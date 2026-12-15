@@ -6,7 +6,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:default;opacity:.45}
 h1,h2,h3,p{margin:0}
-a{color:var(--accent-t)}
+a{color:var(--c-text2);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--s7)}
+a:hover{color:var(--ink);text-decoration-color:currentColor}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #app{height:100%;display:flex;flex-direction:column;overflow:hidden}
 svg.ico{flex:none;display:block}

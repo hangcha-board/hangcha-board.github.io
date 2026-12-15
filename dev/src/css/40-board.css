@@ -3,7 +3,7 @@
  * 같은 종류는 같은 규칙: 업체 · 오더 · 하위 항목 모두  [이름] … [더하기 · 메모] ┆ [✕]  순서, ✕는 늘 맨 오른쪽 */
 .main.board{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);gap:0;padding:0;background:var(--c-bg)}
 .bpane{display:flex;min-width:0;min-height:0}
-.bscroll.bd{flex:1;min-width:0;position:relative;overflow-y:auto;padding:0 max(var(--pad),calc((100% - var(--board-max)) / 2));background:var(--c-bg);--card-px:22px;--cs-gap:calc(24px + var(--tp));--colh-h:46px;--cT:24px}
+.bscroll.bd{flex:1;min-width:0;position:relative;overflow-y:auto;padding:0 max(var(--pad),calc((100% - var(--board-max)) / 2));background:var(--c-bg);--card-px:22px;--card-pr:calc(var(--card-px) + var(--tp));--cs-gap:calc(24px + var(--tp));--colh-h:46px;--cT:24px}
 .bend{height:50vh}
 svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:visible}
 
@@ -30,6 +30,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .mwrap{position:relative;display:flex;flex:1;min-width:0}
 .bmemo{flex:1;min-width:0;min-height:58px;max-height:180px;padding:9px 12px;border:0;border-radius:var(--r3);background:#fff;box-shadow:var(--e-card);font:inherit;font-size:var(--f-md);line-height:1.5;color:var(--c-text);resize:none}
 .bmemo:placeholder-shown{background:transparent;box-shadow:inset 0 0 0 1px var(--s6)}
+.mwrap>textarea.bmemo{padding-top:9px;padding-bottom:9px}      /* 저절로 늘어나는 글상자 기본값(위아래 1px)에 눌려 글이 상자 위에 붙던 것 → 제목 줄과 같은 높이에 */
 .btop .mwrap{max-width:760px}
 .btop .bmemo{min-height:38px}
 .btop .bmemo:placeholder-shown:not(:focus){box-shadow:none}
@@ -43,10 +44,10 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .comemoin .mwrap{max-width:720px}
 
 /* 칸 머리: 내부 회신 대기 · 내 차례 · 고객 회신 대기 (스크롤해도 위에 붙어 있음). 글 왼쪽 끝 = 아래 줄 타일의 왼쪽 끝. 내 차례만 잉크 알약(이 판에서 하나뿐인 짙은 면 = 눈이 먼저 가는 곳) */
-.colh{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);height:var(--colh-h);margin:0 -12px;padding:0 calc(var(--card-px) + 12px);background:var(--c-bg)}
+.colh{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);height:var(--colh-h);margin:0 -12px;padding:0 calc(var(--card-pr) + 12px) 0 calc(var(--card-px) + 12px);background:var(--c-bg)}
 .colg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--lane-gap);align-items:end}
-.colg>span{display:flex;align-items:center;gap:6px;height:30px;margin-bottom:6px;box-shadow:inset 0 -1px 0 var(--s7);font-size:var(--f-md);font-weight:500;letter-spacing:-.008em;color:var(--s11);white-space:nowrap}      /* 칸 머리 = 표 머리: 칸 너비만큼 밑줄(칸이 어디부터 어디까지인지 보임) */
-.colg>.c-me{box-shadow:inset 0 -2px 0 var(--ink);color:var(--ink);font-weight:600}      /* 내 차례: 잉크 글자 + 잉크 밑줄 (누르는 단추처럼 보이는 알약 대신) */
+.colg>span{display:flex;align-items:center;gap:6px;height:30px;margin:0 calc(-1 * var(--tp)) 6px;padding:0 var(--tp);box-shadow:inset 0 -1px 0 var(--s7);font-size:var(--f-md);font-weight:500;letter-spacing:-.008em;color:var(--s11);white-space:nowrap}      /* 칸 머리 = 표 머리: 아래 홈 너비만큼 밑줄(칸이 어디부터 어디까지인지 보임). 글 왼쪽 끝은 타일 왼쪽 끝 */
+.colg>.c-me{color:var(--ink);font-weight:600}      /* 내 차례: 잉크 글자만 진하게. 밑줄은 세 칸 모두 같게(하나만 굵으면 고른 탭 = 누르는 것처럼 보임) */
 .colg .harr{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 .bstick{position:sticky;top:0;z-index:6;margin:0 -12px;padding:0 12px;background:var(--c-bg)}
 .bstick .colh{position:static}
@@ -103,13 +104,13 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .cgrp{position:relative;margin:0 0 14px;border:1px solid transparent;border-radius:var(--r4);background:var(--c-card);box-shadow:var(--e-card)}
 .cgrp.pre{border:1.5px dashed var(--s8);background:#fff;box-shadow:none}      /* PO 전: 아직 확정 아님 = 점선 테 + 그림자 없는 반투명 종이 */
 /* 줄 위아래 안여백: 카드 가장자리 20, 카드 안쪽 줄 사이 14 (칸 홈이 타일 밖으로 8px 나오므로 가는 구분선과 6px 떨어짐) */
-.crow{position:relative;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);padding:var(--rpt) var(--card-px) var(--rpb);--rpt:14px;--rpb:14px}
+.crow{position:relative;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);padding:var(--rpt) var(--card-pr) var(--rpb) var(--card-px);--rpt:14px;--rpb:14px}
 .crow:first-child{--rpt:20px}
 .crow:last-child{--rpb:20px}
 .crow:first-child{border-radius:calc(var(--r4) - 1px) calc(var(--r4) - 1px) 0 0}
 .crow:last-child{border-radius:0 0 calc(var(--r4) - 1px) calc(var(--r4) - 1px)}
 .crow:only-child{border-radius:calc(var(--r4) - 1px)}
-.crow.lotr{border-top:1px solid var(--c-hair);background:rgba(20,20,32,.022)}   /* 항차 줄 = └ 선 + 옅은 음영(빌드 53 규칙) */
+.crow.lotr{border-top:1px solid var(--c-hair);background:rgba(20,20,32,.022);--c-track:#eeeef0}   /* 항차 줄 = └ 선 + 옅은 음영(빌드 53 규칙) */
 .crow.lotr:last-child{border-radius:0 0 calc(var(--r4) - 1px) calc(var(--r4) - 1px)}
 .crow.sel::before{content:'';position:absolute;left:-1px;top:calc(var(--rpt) + 3px);height:22px;width:3px;border-radius:0 2px 2px 0;background:var(--ink)}      /* 고른 오더: 이름 줄 높이만큼만, 카드 왼쪽 가장자리에 */
 .crow.closed{opacity:.72}
@@ -162,10 +163,11 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ifv .fx{flex:0 1 auto;width:auto;min-width:1ch;max-width:100%;margin:0;padding:0;border-radius:0;field-sizing:content;background:transparent !important;box-shadow:none !important}
 .fx::placeholder{color:var(--c-faint);font-weight:400;opacity:1}
 .iph{color:var(--c-faint);font-weight:400}
-.crow:hover>.cs .ifc.empty .fx,.crow:hover>.cs .ifc.empty .fsv,.crow:hover>.cs .ifc.empty .fdv,.crow:hover>.cs .ifc.empty .ifv,.crow:focus-within>.cs .ifc.empty .fx,.crow:focus-within>.cs .ifc.empty .fsv,.crow:focus-within>.cs .ifc.empty .fdv,.crow:focus-within>.cs .ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s7)}      /* 빈 칸 밑줄(여기 누르면 쓸 수 있음)은 그 오더에 올렸을 때만 → 평소엔 빈 양식처럼 안 보임 */
-.crow .cs .ifc.empty.ro .ifs{box-shadow:none}
-.fx:hover,.fsv:hover,.fdv:hover,.ifv:hover{background:var(--s3)}
+.crow:hover>.cs .ifc.empty .fx,.crow:hover>.cs .ifc.empty .fsv,.crow:hover>.cs .ifc.empty .fdv,.crow:hover>.cs .ifc.empty .ifv,.crow:focus-within>.cs .ifc.empty .fx,.crow:focus-within>.cs .ifc.empty .fsv,.crow:focus-within>.cs .ifc.empty .fdv,.crow:focus-within>.cs .ifc.empty .ifv{background:rgba(20,20,32,.035)}      /* 빈 칸 표시(여기 누르면 쓸 수 있음)는 그 카드 줄에 올렸을 때만, 옅은 면으로(밑줄은 옆 이름표 밑까지 뻗어 떠도는 선처럼 보였음) */
+.crow .cs .ifc.empty.ro .ifs{background:transparent}
+.fx:hover,.fsv:hover,.fdv:hover,.ifv:hover,.bd .crow>.cs .ifc .fx:hover,.bd .crow>.cs .ifc .fsv:hover,.bd .crow>.cs .ifc .fdv:hover,.bd .crow>.cs .ifc .ifv:hover{background:rgba(20,20,32,.075)}
 .fx:focus,.bd .ifc .fx:focus,.ifv:focus-within,.bd .ifc.empty .ifv:focus-within{outline:0;background:#fff;box-shadow:var(--e-focus)}
+.bd .crow>.cs .ifc .fx:focus,.bd .crow>.cs .ifc .ifv:focus-within{background:#fff;box-shadow:var(--e-focus)}      /* 쓰는 중인 칸은 올림 표시(옅은 면)보다 먼저: 흰 바탕 + 초점 테 */
 .ifv .fx:focus{outline:0}
 .fsv:focus-visible,.fdv:focus-visible{outline:0;box-shadow:var(--e-focus)}
 .fdv .wd{margin-left:1px;font-size:var(--f-xs);font-weight:400;color:var(--c-text2)}
@@ -174,7 +176,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .fdv.hint{color:var(--c-text3);font-weight:400}
 .fdv.hint em{margin-right:3px;font-style:normal;font-size:var(--f-xs)}
 .fdv.late{color:var(--c-danger)}
-.pretag{display:inline-block;flex:none;height:20px;padding:0 8px;border:0;border-radius:10px;background:var(--coral);color:var(--ink);font:inherit;font-size:var(--f-xs);font-weight:600;line-height:20px;letter-spacing:.01em;cursor:pointer}
+.pretag{display:inline-block;flex:none;height:20px;padding:0 8px;border:0;border-radius:10px;background:var(--coral);color:#3f1408;font:inherit;font-size:var(--f-xs);font-weight:600;line-height:20px;letter-spacing:.01em;cursor:pointer}
 .pretag:hover{background:#f2552f}
 .pretag.sm{height:16px;margin-left:auto;padding:0 6px;border-radius:8px;font-size:11px;line-height:16px;cursor:inherit}
 
