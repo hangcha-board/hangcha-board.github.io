@@ -1464,4 +1464,14 @@ body{letter-spacing:-.005em}
 .bmemo:focus{outline:0;border-color:var(--accent-line);color:var(--t1)}
 @media (max-width:900px){.btop{flex-direction:column;gap:8px}.bname{max-width:none}.bmemo{width:100%}}
 .rkids{box-shadow:none;border:0}
-.ri.on .rfold .fb,.ri.par .rfold .fb{fill:hsl(var(--h) 58% 56%)}
+/* 폴더 아이콘: 빌드 52 회색 한 가지, 고른 것만 강조색 */
+.rfold .fb{fill:#B9BBC6}.rfold .ff{fill:#D9D9E0}
+.ri:hover .rfold .ff{fill:#CDCED6}
+.ri.on .rfold .fb,.ri.par .rfold .fb{fill:#8DA4EF}.ri.on .rfold .ff,.ri.par .rfold .ff{fill:#C1D0FF}
+/* 빌드 54: 형광 파스텔 없앰. 무채색 + 깊은 색 포인트 */
+.colg span,.colg .c-in,.colg .c-me,.colg .c-cu{background:#fff;border:1px solid var(--line);border-radius:8px 8px 3px 3px;color:var(--t1)}
+.colg .c-in{box-shadow:inset 0 -3px 0 #2B6B63;color:#1F4F49}
+.colg .c-me{box-shadow:inset 0 -3px 0 #2F3E8F;color:#25306E}
+.colg .c-cu{box-shadow:inset 0 -3px 0 #5B3F8C;color:#45306B}
+.band{background:#F5F4F1;box-shadow:inset 4px 0 0 var(--bb,#5A5550),inset 0 0 0 1px rgba(60,50,40,.06)}
+.colh{background:var(--bg);box-shadow:0 -14px 0 var(--bg),0 6px 0 var(--bg)}
