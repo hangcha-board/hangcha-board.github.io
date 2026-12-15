@@ -352,6 +352,44 @@ document.addEventListener('dblclick', function (e) { if (railEditStart(e.target)
 document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.rail .ri[data-id]:not(.rall)') && railEditStart(e.target)) e.preventDefault(); });
 document.addEventListener('focusout', function (e) { var el = e.target; if (rendering || !el.classList || !el.classList.contains('rin')) return; setTimeout(function () { if (ui.railEdit && document.activeElement !== document.querySelector('.rin')) { var nc = ui.railEdit.k === 'case' && IX.cs[ui.railEdit.id]; ui.railEdit = null; if (nc && !(nc.name || '').trim() && dropNewCase(nc)) return; if (nc && ui.newCase === nc.id) ui.newCase = ''; render(); } }, 0); });
 /* 왼쪽 목록: 폴더처럼 여러 업체를 같이 펼침. ▸ 누르면 펼치기/접기만, 이름 누르면 들어가기(이미 들어가 있으면 펼치기/접기) */
+/* 빌드 65 (사용자 요청): 왼쪽 목록 방향키. 목록을 누른 뒤(또는 목록에 초점) 글 쓰는 중이 아니면
+ * ↑↓ = 위 · 아래 줄로 옮겨 가 그 화면 열기, → = 접힌 업체 펼치기 / 펼쳐져 있으면 첫 하위로, ← = 하위면 윗줄로 / 펼친 업체면 접기 */
+var railKeys = false;
+document.addEventListener('mousedown', function (e) { railKeys = !!(e.target.closest && e.target.closest('.rail')); }, true);
+function railRows() { return [].filter.call(document.querySelectorAll('.rail .rall, .rail .rco>.ri[data-a="goCo"], .rail .ri.k'), function (x) { return x.offsetParent !== null; }); }
+function railCur(rows) { return rows.filter(function (r) { return r.classList.contains('ri') && r.classList.contains('k') && r.classList.contains('cur'); })[0] || rows.filter(function (r) { return r.classList.contains('on'); })[0] || rows[0]; }
+function railGo(r) {
+  if (!r) return;
+  var id = r.getAttribute('data-id') || '';
+  if (r.classList.contains('k')) ACT.goCase(r);
+  else if ((ui.co || '') !== id || ui.only) ACT.goCo(r);   // 지금 업체를 또 누르는 것(접기)과 다르게, 방향키는 고르기만
+  var n = railCur(railRows()); if (n) { n.focus({ preventScroll: true }); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); }
+}
+document.addEventListener('keydown', function (e) {
+  if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+  var a = document.activeElement;
+  if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  if (!railKeys && !(a && a.closest && a.closest('.rail'))) return;
+  if (ui.modal || ui.menu || rdg) return;
+  var rows = railRows(); if (!rows.length) return;
+  var cur = railCur(rows), i = rows.indexOf(cur), k = e.key;
+  e.preventDefault();
+  if (k === 'ArrowDown') return railGo(rows[Math.min(rows.length - 1, i + 1)]);
+  if (k === 'ArrowUp') return railGo(rows[Math.max(0, i - 1)]);
+  var isCo = cur.getAttribute('data-a') === 'goCo' && !cur.classList.contains('rall'), id = cur.getAttribute('data-id');
+  var c = !isCo && IX.cs[id], nx = rows[i + 1];
+  if (k === 'ArrowRight') {
+    if (isCo) {
+      ui.railOpen = ui.railOpen || {};
+      if (!ui.railOpen[id]) { ui.railOpen[id] = 1; saveUi(); render(); var n = railCur(railRows()); if (n) n.focus({ preventScroll: true }); return; }
+      if (nx && nx.classList.contains('k')) return railGo(nx);
+    } else if (c && !isLot(c) && nx && nx.classList.contains('k2')) return railGo(nx);
+    return;
+  }
+  /* ArrowLeft */
+  if (c) { var p = parentOf(c); if (p) return railGo(document.querySelector('.rail .ri.k[data-id="' + p.id + '"]')); return railGo(document.querySelector('.rail .rco>.ri[data-a="goCo"][data-id="' + c.companyId + '"]')); }
+  if (isCo && ui.railOpen && ui.railOpen[id]) { delete ui.railOpen[id]; saveUi(); render(); var m = railCur(railRows()); if (m) m.focus({ preventScroll: true }); }
+});
 ACT.railFold = function (el, e) {
   if (e) e.stopPropagation();
   var id = el.getAttribute('data-id'); ui.railOpen = ui.railOpen || {};
@@ -446,11 +484,27 @@ document.addEventListener('mousedown', function (e) {
   var co = b.classList.contains('rco'), id = co ? b.querySelector('[data-a="goCo"]').getAttribute('data-id') : b.getAttribute('data-id');
   rdg = { el: b, co: co, id: id, x: e.clientX, y: e.clientY, on: false };
 });
+/* 빌드 65: 같은 층이면 다른 업체 · 다른 오더로도 끌어 옮김 (오더 → 다른 업체, 1차 · 2차 → 다른 오더). 레고 원칙 "어디로든" */
 function railSibs() {
   if (rdg.co) return [].slice.call(document.querySelectorAll('.rail .rco'));
-  var c = IX.cs[rdg.id], ids = {}; if (!c) return [];
-  caseSibs(c).forEach(function (x) { ids[x.id] = 1; });
-  return [].filter.call(document.querySelectorAll('.rail .ri.k'), function (x) { return ids[x.getAttribute('data-id')]; });
+  var c = IX.cs[rdg.id]; if (!c) return [];
+  var lot = isLot(c);
+  return [].filter.call(document.querySelectorAll('.rail .ri.k'), function (x) { var y = IX.cs[x.getAttribute('data-id')]; return y && isLot(y) === lot && !!y.closed === !!c.closed; });
+}
+/* 끌어 놓은 자리가 다른 업체 · 다른 오더면 그쪽으로 옮기고 그 자리 순서에 넣음 (하위 1차 · 2차도 같이 따라감). 같은 곳이면 순서만 */
+function railMove(dr, t, pos) {
+  var tp = parentOf(t), dp = parentOf(dr);
+  if (t.companyId === dr.companyId && (tp ? tp.id : '') === (dp ? dp.id : '')) return caseDrop({ id: t.id, pos: pos, dr: dr.id });
+  change(function () {
+    var co = t.companyId;
+    if (isLot(dr) && tp) dr.parent = tp.id;
+    [dr].concat(isLot(dr) ? [] : lotsOfOrder(dr)).forEach(function (x) { x.companyId = co; touch('cases', x); });
+    var list = Object.keys(IX.cs).map(function (k) { return IX.cs[k]; }).filter(function (x) { return x.companyId === co && !!x.closed === !!t.closed && x.id !== dr.id && isLot(x) === isLot(dr) && (!tp || x.parent === tp.id); })
+      .sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.c || 0) - (b.c || 0); });
+    var i = list.indexOf(t); list.splice(i < 0 ? list.length : pos === 'after' ? i + 1 : i, 0, dr);
+    list.forEach(function (x, k) { if (x.order !== k + 1) { x.order = k + 1; touch('cases', x); } });
+    if (ui.railOpen) ui.railOpen[co] = 1;
+  }, '옮겼어');
 }
 document.addEventListener('mousemove', function (e) {
   if (!rdg) return;
@@ -462,7 +516,9 @@ document.addEventListener('mousemove', function (e) {
     var blk = rdg.co ? rdg.el : (rdg.el.closest('.rk') || rdg.el); rdg.blk = blk;
     var r0 = blk.getBoundingClientRect(); rdg.r0 = r0; rdg.gy = rdg.y - r0.top; rdg.gx = rdg.x - r0.left;
     var g = dgEl('rghost', 'rghost', ''); g.appendChild(blk.cloneNode(true)); g.style.width = r0.width / z + 'px';
-    rdg.sibs = railSibs().map(function (x) { var b = rdg.co ? x : (x.closest('.rk') || x), r = b.getBoundingClientRect(); return { el: x, blk: b, top: r.top, h: r.height, mid: r.top + r.height / 2 }; });
+    var gk = function (x) { if (rdg.co) return ''; var y = IX.cs[x.getAttribute('data-id')]; return y ? (isLot(y) ? y.parent : y.companyId) : ''; };   // 같은 묶음(같은 업체 · 같은 오더)
+    rdg.g = gk(rdg.el);
+    rdg.sibs = railSibs().map(function (x) { var b = rdg.co ? x : (x.closest('.rk') || x), r = b.getBoundingClientRect(); return { el: x, blk: b, top: r.top, h: r.height, mid: r.top + r.height / 2, g: gk(x) }; });
     rdg.i0 = rdg.sibs.map(function (sb) { return sb.el; }).indexOf(rdg.el);
     var nx = rdg.co && rdg.el.nextElementSibling; rdg.extra = nx && nx.classList.contains('rkids') ? nx : null;   // 펼친 업체는 아래 건 목록까지 같이
     rdg.hh = r0.height + (rdg.extra ? rdg.extra.getBoundingClientRect().height : 0) + 2 * z;
@@ -476,14 +532,19 @@ document.addEventListener('mousemove', function (e) {
     var d = 0;
     if (k < rdg.i0 && cy < sb.mid) { d = rdg.hh; if (!down || sb.top < down.top) down = sb; }
     if (k > rdg.i0 && cy > sb.mid) { d = -rdg.hh; if (!up || sb.top > up.top) up = sb; }
+    if (sb.g !== rdg.g) d = 0;   // 다른 업체 · 다른 오더 줄은 밀지 않고, 놓을 자리에 파란 선만
     var nx2 = rdg.co && sb.blk.nextElementSibling, els = [sb.blk].concat(nx2 && nx2.classList.contains('rkids') ? [nx2] : []);
     els.forEach(function (x) { x.style.transform = d ? 'translateY(' + d / z + 'px)' : ''; });
   });
   rdg.at = down ? { el: down.el, pos: 'before' } : up ? { el: up.el, pos: 'after' } : null;
+  [].forEach.call(document.querySelectorAll('.rail .rdb,.rail .rda'), function (x) { x.classList.remove('rdb', 'rda'); });
+  var tg = rdg.at && rdg.sibs.filter(function (sb) { return sb.el === rdg.at.el; })[0];
+  if (tg && tg.g !== rdg.g) rdg.at.el.classList.add(rdg.at.pos === 'before' ? 'rdb' : 'rda');
 });
 function rdgStop() {
   [].forEach.call(document.querySelectorAll('.rail [style*="translateY"]'), function (x) { x.style.transform = ''; });
   [].forEach.call(document.querySelectorAll('.rail .rdsrc'), function (x) { x.classList.remove('rdsrc'); });
+  [].forEach.call(document.querySelectorAll('.rail .rdb,.rail .rda'), function (x) { x.classList.remove('rdb', 'rda'); });
   var g = document.getElementById('rghost'); if (g) g.remove();
   document.documentElement.classList.remove('dragging'); rdg = null;
 }
@@ -497,7 +558,7 @@ document.addEventListener('mouseup', function () {
     var list = companies().filter(function (x) { return x.id !== r.id; }), t = IX.company[tid], me = IX.company[r.id], i = list.indexOf(t); if (!me || i < 0) return;
     list.splice(r.at.pos === 'after' ? i + 1 : i, 0, me);
     change(function () { list.forEach(function (x, k) { if (x.order !== k + 1) { x.order = k + 1; touch('companies', x); } }); });
-  } else caseDrop({ id: tid, pos: r.at.pos, dr: r.id });
+  } else { var D = IX.cs[r.id], TT = IX.cs[tid]; if (D && TT) railMove(D, TT, r.at.pos); }
 });
 document.addEventListener('click', function (e) { if (Date.now() - railJustDragged < 300 && e.target.closest && e.target.closest('.rail')) { e.preventDefault(); e.stopPropagation(); } }, true);
 
