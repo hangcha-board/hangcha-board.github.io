@@ -121,10 +121,9 @@ function lineHtml(it, where, num) {
   /* 줄에 올리면 딱지 자리에 뜨는 단추. 자리를 미리 잡아 둬서 글을 가리거나 밀지 않음 */
   var Q = function (a, label, tip) { return '<button data-a="' + a + '" data-id="' + it.id + '" title="' + tip + '">' + label + '</button>'; }, qa = '';
   /* "종료"는 뺌: 체크(끝냄)·우클릭 "끝"과 같은 일이라 겹침 */
-  if (s !== 'done') {
-    if (s === 'wait') qa += pwQa(it);
-    else qa += (isSub || it.parent ? '' : Q('addSub', '+ 하위 항목 추가', '이 줄 밑에 하위 항목 붙이기')) ;
-  }
+  /* 꼬리 첫 묶음은 모든 줄 같은 함수: + 담당자 + 방식 (+ 하위 항목 추가는 하위를 가질 수 있는 내 차례 윗줄만) */
+  qa += pwQa(it);
+  if (s === 'me' && !isSub && !it.parent) qa += Q('addSub', '+ 하위 항목 추가', '이 줄 밑에 하위 항목 붙이기');
 
   /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음.
    * 묶음 셋을 칸막이로 나눔: [이 줄 정보·구조: 회색 작은 글씨] | [흐름 이어 가기: 강조색] | [지우기] */

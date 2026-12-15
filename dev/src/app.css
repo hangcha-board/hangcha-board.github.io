@@ -1540,9 +1540,9 @@ body{letter-spacing:-.005em}
 .pw .whow .wx{position:absolute;right:-6px;top:-6px;width:16px;height:16px;padding:0;border:1px solid var(--line-3);border-radius:50%;background:#fff;color:var(--t2);font-size:9px;line-height:14px;justify-content:center;visibility:hidden}
 .pw .whow:hover .wx{visibility:visible}
 .pw .whow .wx:hover{background:#FFE5E5;border-color:#CE2C31;color:#CE2C31}
-.board .ln.haspw{flex-wrap:wrap;row-gap:4px}
+.board .ln.haspw{flex-wrap:wrap;row-gap:10px}
 .board .ln.haspw>.pw{flex:0 0 100%;padding-left:27px;max-width:none}
-.board .ln.haspw .tail{top:4px;transform:none}
+.board .ln.haspw .tail{top:1px;transform:none}
 .pw .whow button.wx{visibility:hidden}
 .pw .whow:hover button.wx{visibility:visible}
 .board .pw .whow .who.on{padding-right:22px}

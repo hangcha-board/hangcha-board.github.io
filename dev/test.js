@@ -772,6 +772,34 @@ T['연결하기: 줄 우클릭 → 연결하기 → 다른 칸 줄의 점을 누
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['모든 줄(내부 · 내 차례 · 고객, 띠 · 하위 · 체크된 줄)에 같은 꼬리 + 담당자 + 방식이 있고, 전체 · 업체 안 두 화면 다 같음'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
+  await p.setViewportSize({ width: 1600, height: 2000 });
+  const P = p.locator('.bd .c-me .ln:not(.done):not(.subl)').first();
+  await P.hover(); await P.locator('[data-a="addSub"]').click(); await p.waitForTimeout(120); await p.keyboard.type('하위X'); await p.keyboard.press('Enter'); await p.waitForTimeout(150); await p.keyboard.press('Escape');
+  const audit = () => p.evaluate(() => {
+    const ls = [...document.querySelectorAll('.bd .ln:not(.subadd)')], bad = [];
+    const kind = { in: 0, me: 0, cu: 0, sub: 0, done: 0, band: 0 };
+    ls.forEach(l => {
+      const c = l.closest('.cell'); if (c) ['in', 'me', 'cu'].forEach(k => { if (c.classList.contains('c-' + k)) kind[k]++; });
+      if (l.classList.contains('subl')) kind.sub++; if (l.classList.contains('done')) kind.done++; if (l.closest('.lu.inb')) kind.band++;
+      if (!l.querySelector('.tail [data-a="pPick"]') || !l.querySelector('.tail [data-a="howPick"]')) bad.push(l.querySelector('.tx') && l.querySelector('.tx').textContent);
+    });
+    return { n: ls.length, bad, kind };
+  });
+  for (const screen of ['전체', '업체 안']) {
+    if (screen === '업체 안') { await p.locator('.rail .ri[data-a="goCo"]').first().click(); await p.waitForTimeout(250); }
+    const a = await audit();
+    assert.ok(a.n > 5, screen + ' 줄 수 ' + a.n); assert.deepEqual(a.bad, [], screen + ' 꼬리 없는 줄');
+    for (const k of Object.keys(a.kind)) assert.ok(a.kind[k] > 0, screen + ' ' + k + ' 줄이 없어 검사 못 함');
+  }
+  // 내 차례 줄에서 실제로 담당자 넣기 → 딱지가 보임
+  const M = p.locator('.bd .c-me .ln:not(.done):not(.subl)').first();
+  await M.hover(); await M.locator('.tail [data-a="pPick"]').click(); await p.waitForTimeout(150); await p.keyboard.type('홍길동 과장 / 구매팀'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+  assert.deepEqual(await M.locator('.pw .who.on').allInnerTexts(), ['홍길동 과장 · 구매팀']);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

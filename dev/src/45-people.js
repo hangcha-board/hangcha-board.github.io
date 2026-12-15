@@ -9,18 +9,20 @@ function pidsOf(it) { if (!it) return []; var a = it.pids && it.pids.length ? it
 function setPids(it, a) { var u = []; a.forEach(function (id) { if (u.indexOf(id) < 0) u.push(id); }); if (u.length) it.pids = u; else delete it.pids; delete it.pid; touch('items', it); }
 function personOf(it) { var a = pidsOf(it); return a.length ? IX.person[a[0]] : null; }
 function personLabel(p) { return p ? p.name + (p.dept ? ' · ' + p.dept : '') : ''; }
+/* 담당자 · 방식은 모든 줄에 같게 (내부 · 내 차례 · 고객, 띠 안 · 독립 · 하위 · 체크된 줄). 사람 고르는 범위만 칸 따라: 내부 칸 = 우리, 고객 칸 = 그 업체, 내 차례 = 둘 다 */
+function pSide(it) { var k = colKey(it); return k === 'in' || k === 'cu' ? k : ''; }
 function isWaitLine(it) { var s = showSide(it); return s === 'wait' || (s === 'done' && it.prev === 'wait'); }
 /* 이 줄에 맞는 사람들: 내부 칸이면 우리 회사, 고객 칸이면 그 업체. 최근에 고른 순 */
 function peopleFor(it) {
-  var c = IX.cs[it.caseId], side = whoOf(it);
+  var c = IX.cs[it.caseId], side = pSide(it);
   return Object.keys(IX.person).map(function (k) { return IX.person[k]; }).filter(function (p) {
-    return side === 'in' ? p.side === 'in' : p.side === 'cu' && (!c || p.companyId === c.companyId);
+    var cuOk = p.side === 'cu' && (!c || p.companyId === c.companyId);
+    return side === 'in' ? p.side === 'in' : side === 'cu' ? cuOk : p.side === 'in' || cuOk;   // 내 차례 줄: 내부 + 이 업체 사람 모두
   }).sort(function (a, b) { return (b.last || 0) - (a.last || 0) || a.name.localeCompare(b.name); });
 }
 function pMatch(p, q) { q = q.replace(/\s+/g, '').toLowerCase(); return !q || (p.name + (p.dept || '')).replace(/\s+/g, '').toLowerCase().indexOf(q) >= 0; }
 /* 줄 글 옆에 붙는 딱지 두 개. 정한 건 늘 보이고, 안 정한 건 줄에 올렸을 때만 (지저분하지 않게) */
 function pwHtml(it) {
-  if (!isWaitLine(it)) return '';
   var ps = pidsOf(it), h = howName(it.how), done = showSide(it) === 'done';
   if (!ps.length && !h) return '';
   var shown = ps.length > 3 ? ps.slice(0, 2) : ps, more = ps.length - shown.length;
@@ -67,7 +69,7 @@ ACT.pClear = function (el, e) { if (e) e.stopPropagation(); var it = IX.item[el.
 ENT.pEnter = function (el) {
   var it = IX.item[el.getAttribute('data-id')], q = (el.value || '').trim(); if (!it) return;
   if (!q) { ui.pPick = ''; render(); return; }
-  var all = peopleFor(it), c = IX.cs[it.caseId], side = whoOf(it), add = [], made = [], fixed = [];
+  var all = peopleFor(it), c = IX.cs[it.caseId], side = pSide(it) || 'in', add = [], made = [], fixed = [];
   var parts = q.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
   parts.forEach(function (x) {
     var pr = pParse(x); if (!pr.name) return;
@@ -118,7 +120,6 @@ ACT.pDel = function (el, e) {
 };
 /* 안 정한 '방식' · '담당자'는 줄에 올렸을 때 뜨는 단추 자리에 (평소엔 자리도 안 차지함) */
 function pwQa(it) {
-  if (!isWaitLine(it) || showSide(it) === 'done') return '';
-  return '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="누구 회신을 기다리는지 (여러 명 가능)">+ 담당자</button>' +
-    (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="회신 방식: 메일 · 품의 · 전화 · 회의">+ 방식</button>');
+  return '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="담당자 (여러 명 가능)">+ 담당자</button>' +
+    (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="방식: 메일 · 품의 · 전화 · 회의">+ 방식</button>');
 }

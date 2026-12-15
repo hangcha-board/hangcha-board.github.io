@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":57};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":58};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
@@ -1136,10 +1136,9 @@ function lineHtml(it, where, num) {
   /* 줄에 올리면 딱지 자리에 뜨는 단추. 자리를 미리 잡아 둬서 글을 가리거나 밀지 않음 */
   var Q = function (a, label, tip) { return '<button data-a="' + a + '" data-id="' + it.id + '" title="' + tip + '">' + label + '</button>'; }, qa = '';
   /* "종료"는 뺌: 체크(끝냄)·우클릭 "끝"과 같은 일이라 겹침 */
-  if (s !== 'done') {
-    if (s === 'wait') qa += pwQa(it);
-    else qa += (isSub || it.parent ? '' : Q('addSub', '+ 하위 항목 추가', '이 줄 밑에 하위 항목 붙이기')) ;
-  }
+  /* 꼬리 첫 묶음은 모든 줄 같은 함수: + 담당자 + 방식 (+ 하위 항목 추가는 하위를 가질 수 있는 내 차례 윗줄만) */
+  qa += pwQa(it);
+  if (s === 'me' && !isSub && !it.parent) qa += Q('addSub', '+ 하위 항목 추가', '이 줄 밑에 하위 항목 붙이기');
 
   /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음.
    * 묶음 셋을 칸막이로 나눔: [이 줄 정보·구조: 회색 작은 글씨] | [흐름 이어 가기: 강조색] | [지우기] */
@@ -2555,18 +2554,20 @@ function pidsOf(it) { if (!it) return []; var a = it.pids && it.pids.length ? it
 function setPids(it, a) { var u = []; a.forEach(function (id) { if (u.indexOf(id) < 0) u.push(id); }); if (u.length) it.pids = u; else delete it.pids; delete it.pid; touch('items', it); }
 function personOf(it) { var a = pidsOf(it); return a.length ? IX.person[a[0]] : null; }
 function personLabel(p) { return p ? p.name + (p.dept ? ' · ' + p.dept : '') : ''; }
+/* 담당자 · 방식은 모든 줄에 같게 (내부 · 내 차례 · 고객, 띠 안 · 독립 · 하위 · 체크된 줄). 사람 고르는 범위만 칸 따라: 내부 칸 = 우리, 고객 칸 = 그 업체, 내 차례 = 둘 다 */
+function pSide(it) { var k = colKey(it); return k === 'in' || k === 'cu' ? k : ''; }
 function isWaitLine(it) { var s = showSide(it); return s === 'wait' || (s === 'done' && it.prev === 'wait'); }
 /* 이 줄에 맞는 사람들: 내부 칸이면 우리 회사, 고객 칸이면 그 업체. 최근에 고른 순 */
 function peopleFor(it) {
-  var c = IX.cs[it.caseId], side = whoOf(it);
+  var c = IX.cs[it.caseId], side = pSide(it);
   return Object.keys(IX.person).map(function (k) { return IX.person[k]; }).filter(function (p) {
-    return side === 'in' ? p.side === 'in' : p.side === 'cu' && (!c || p.companyId === c.companyId);
+    var cuOk = p.side === 'cu' && (!c || p.companyId === c.companyId);
+    return side === 'in' ? p.side === 'in' : side === 'cu' ? cuOk : p.side === 'in' || cuOk;   // 내 차례 줄: 내부 + 이 업체 사람 모두
   }).sort(function (a, b) { return (b.last || 0) - (a.last || 0) || a.name.localeCompare(b.name); });
 }
 function pMatch(p, q) { q = q.replace(/\s+/g, '').toLowerCase(); return !q || (p.name + (p.dept || '')).replace(/\s+/g, '').toLowerCase().indexOf(q) >= 0; }
 /* 줄 글 옆에 붙는 딱지 두 개. 정한 건 늘 보이고, 안 정한 건 줄에 올렸을 때만 (지저분하지 않게) */
 function pwHtml(it) {
-  if (!isWaitLine(it)) return '';
   var ps = pidsOf(it), h = howName(it.how), done = showSide(it) === 'done';
   if (!ps.length && !h) return '';
   var shown = ps.length > 3 ? ps.slice(0, 2) : ps, more = ps.length - shown.length;
@@ -2613,7 +2614,7 @@ ACT.pClear = function (el, e) { if (e) e.stopPropagation(); var it = IX.item[el.
 ENT.pEnter = function (el) {
   var it = IX.item[el.getAttribute('data-id')], q = (el.value || '').trim(); if (!it) return;
   if (!q) { ui.pPick = ''; render(); return; }
-  var all = peopleFor(it), c = IX.cs[it.caseId], side = whoOf(it), add = [], made = [], fixed = [];
+  var all = peopleFor(it), c = IX.cs[it.caseId], side = pSide(it) || 'in', add = [], made = [], fixed = [];
   var parts = q.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
   parts.forEach(function (x) {
     var pr = pParse(x); if (!pr.name) return;
@@ -2664,9 +2665,8 @@ ACT.pDel = function (el, e) {
 };
 /* 안 정한 '방식' · '담당자'는 줄에 올렸을 때 뜨는 단추 자리에 (평소엔 자리도 안 차지함) */
 function pwQa(it) {
-  if (!isWaitLine(it) || showSide(it) === 'done') return '';
-  return '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="누구 회신을 기다리는지 (여러 명 가능)">+ 담당자</button>' +
-    (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="회신 방식: 메일 · 품의 · 전화 · 회의">+ 방식</button>');
+  return '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="담당자 (여러 명 가능)">+ 담당자</button>' +
+    (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="방식: 메일 · 품의 · 전화 · 회의">+ 방식</button>');
 }
 
 /* ───────── 창 ───────── */
