@@ -349,7 +349,7 @@ CHG.nameSet = function (el) {
   change(function () { o.name = v; touch(k === 'case' ? 'cases' : 'companies', o); });
 };
 document.addEventListener('dblclick', function (e) { if (railEditStart(e.target)) e.preventDefault(); });
-document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.rail .ri[data-id]:not(.rall)') && railEditStart(e.target)) e.preventDefault(); });
+/* 빌드 66: 목록 우클릭은 이름 바꾸기 · 삭제 메뉴 (40-board.js blkTarget) */
 document.addEventListener('focusout', function (e) { var el = e.target; if (rendering || !el.classList || !el.classList.contains('rin')) return; setTimeout(function () { if (ui.railEdit && document.activeElement !== document.querySelector('.rin')) { var nc = ui.railEdit.k === 'case' && IX.cs[ui.railEdit.id]; ui.railEdit = null; if (nc && !(nc.name || '').trim() && dropNewCase(nc)) return; if (nc && ui.newCase === nc.id) ui.newCase = ''; render(); } }, 0); });
 /* 왼쪽 목록: 폴더처럼 여러 업체를 같이 펼침. ▸ 누르면 펼치기/접기만, 이름 누르면 들어가기(이미 들어가 있으면 펼치기/접기) */
 /* 빌드 65 (사용자 요청): 왼쪽 목록 방향키. 목록을 누른 뒤(또는 목록에 초점) 글 쓰는 중이 아니면

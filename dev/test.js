@@ -1051,6 +1051,34 @@ T['흐름 띠 통째로 끌기: 띠 왼쪽 색 막대를 잡으면 띠 전체가
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['블록 우클릭 삭제: 목록 · 판의 업체 · 오더 · 하위 항목 · 흐름 띠를 우클릭하면 삭제 메뉴, 누른 것만 지우고 Ctrl+Z로 되돌림'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'stress', now: NOW }), p = h.page;
+  const live = () => p.evaluate(() => { const d = JSON.parse(localStorage.getItem(Object.keys(localStorage).filter(k => /^hc_doc/.test(k))[0])); return [d.companies.filter(c => !c.del).length, d.cases.filter(c => !c.del).length, d.items.filter(c => !c.del).length].join('/'); });
+  const n0 = await live();
+  const go = async (sel, label, opt) => {
+    await p.locator(sel).first().click(Object.assign({ button: 'right' }, opt || {})); await p.waitForTimeout(100);
+    assert.ok((await p.locator('.pop.blkpop .pdel').innerText()).includes(label + ' 삭제'), label);
+    await p.locator('.pop [data-a="blkDel"]').click(); await p.waitForTimeout(200);
+    assert.notEqual(await live(), n0, label + ' 지워짐');
+    await p.keyboard.press('Control+z'); await p.waitForTimeout(250);
+    assert.equal(await live(), n0, label + ' 되돌림');
+  };
+  await go('.rail .rco > .ri', '업체');
+  await p.evaluate(() => { const t = document.querySelector('.rail .rco:not(.op) .rtw'); if (t) t.click(); }); await p.waitForTimeout(200);
+  await go('.rail .ri.k:not(.k2)', '오더');
+  await go('.rail .ri.k2', '하위 항목');
+  await go('.cohr .coname', '업체');
+  await go('.crow:not(.lotr) > .cs .c1', '오더');
+  await go('.crow.lotr .cs', '하위 항목');
+  await go('.band', '흐름', { position: { x: 3, y: 3 }, force: true });
+  await p.locator('.rail .ri.k').first().click({ button: 'right' }); await p.locator('.pop [data-a="blkRename"]').click();
+  assert.equal(await p.locator('.rail .rin').count(), 1, '목록은 이름 바꾸기도');
+  await p.keyboard.press('Escape');
+  await p.locator('.ln').first().click({ button: 'right' });
+  assert.equal(await p.locator('.pop [data-a="itDelete"]').count(), 1, '줄은 원래 줄 메뉴');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

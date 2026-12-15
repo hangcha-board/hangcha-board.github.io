@@ -780,6 +780,7 @@ function popHtml() {
   if (ui.pop.type === 'ef') return efPopHtml(ui.pop);
   if (ui.pop.type === 'coMemo' || ui.pop.type === 'fact') return '';   // 빌드 62: 업체 메모 · 고정 메모는 떠 있는 상자 없이 그 자리에서 (41-lanes.js factsSpot · comemoin)
   if (ui.pop.type === 'newcase') return newCasePopHtml(ui.pop);
+  if (ui.pop.type === 'blk') return blkPopHtml(ui.pop);
   if (ui.pop.type === 'item') {
     var it = IX.item[ui.pop.id]; if (!it) return '';
     var g = groupIds(it).length;
@@ -866,11 +867,54 @@ ACT.itEnd = function (el, e) {
 document.addEventListener('contextmenu', function (e) {
   var ln = e.target.closest && e.target.closest('.ln[data-id]'); if (!ln || ui.linkFrom) return;
   if (e.target.closest('input,textarea')) return;
-  e.preventDefault();
+  e.preventDefault(); e.stopImmediatePropagation();
   var lr = ln.getBoundingClientRect();   // 메뉴는 누른 점이 아니라 늘 그 줄 바로 밑 왼쪽에
   ui.pop = { type: 'item', id: ln.getAttribute('data-id'), x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, Math.min(lr.bottom + 4, window.innerHeight - 140)) };
   render();
 });
+/* 빌드 66 (사용자 요청): 블록 우클릭 → 삭제. 업체 · 오더 · 하위 항목(왼쪽 목록 · 판 둘 다) · 흐름 띠.
+ * 묻지 않고 누른 블록만 지움(Ctrl+Z로 그대로). 목록에선 '이름 바꾸기'도 같이 (예전 우클릭 = 이름 바꾸기) */
+function blkDelCo(co) { co.del = 1; touch('companies', co); doc.cases.forEach(function (c) { if (c.companyId === co.id && !c.del) { c.del = 1; touch('cases', c); } }); if (ui.sel && !IX.cs[ui.sel]) ui.sel = ''; if (ui.co === co.id) { ui.co = ''; ui.only = ''; } }
+function blkDelCase(c) { c.del = 1; touch('cases', c); if (!isLot(c)) lotsOfOrder(c).forEach(function (x) { x.del = 1; touch('cases', x); }); if (ui.sel === c.id) ui.sel = ''; if (ui.only === c.id) ui.only = ''; ui.editCase = ''; }
+function blkTarget(t) {
+  if (!t.closest || t.closest('input,textarea,.pop,.menu,.dlg')) return null;
+  var b;
+  if ((b = t.closest('.band[data-ids]'))) return { k: 'band', id: b.getAttribute('data-ids'), el: b };
+  if ((b = t.closest('.rail .ri[data-id]:not(.rall)'))) return { k: b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id: b.getAttribute('data-id'), el: b, rail: 1 };
+  if ((b = t.closest('.crow[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b.querySelector('.cs') || b };
+  if ((b = t.closest('.cohr[data-id]'))) return { k: 'co', id: b.getAttribute('data-id'), el: b };
+  return null;
+}
+document.addEventListener('contextmenu', function (e) {
+  if (ui.linkFrom || ui.modal) return;
+  var T = blkTarget(e.target); if (!T) return;
+  var ok = T.k === 'co' ? IX.company[T.id] : T.k === 'case' ? IX.cs[T.id] : T.id; if (!ok) return;
+  e.preventDefault();
+  var z = window.ZM || 1, mx = Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), my = Math.max(8, Math.min(e.clientY, window.innerHeight - 120 * z));
+  ui.menu = false; ui.pop = { type: 'blk', k: T.k, id: T.id, rail: T.rail ? 1 : 0, x: mx, y: my };
+  render();
+});
+function blkPopHtml(p) {
+  var name = '', what = '';
+  if (p.k === 'co') { var co = IX.company[p.id]; if (!co) return ''; name = co.name; what = '업체'; }
+  else if (p.k === 'case') { var c = IX.cs[p.id]; if (!c) return ''; name = c.name; what = isLot(c) ? '하위 항목' : '오더'; }
+  else { var n = p.id.split(',').filter(function (x) { var it = IX.item[x]; return it && !it.del; }).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' +
+    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') +
+    '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(Ctrl+Z)</span></button></div>';
+}
+ACT.blkRename = function () {
+  var p = ui.pop; ui.pop = null; if (!p) { render(); return; }
+  var el = document.querySelector('.rail .ri[data-id="' + p.id + '"]'); if (!el || !railEditStart(el)) render();
+};
+ACT.blkDel = function () {
+  var p = ui.pop; ui.pop = null; if (!p) { render(); return; }
+  if (p.k === 'co') { var co = IX.company[p.id]; if (co) change(function () { blkDelCo(co); }, '지웠어: ' + co.name + ' (Ctrl+Z로 되돌리기)'); else render(); return; }
+  if (p.k === 'case') { var c = IX.cs[p.id]; if (c) change(function () { blkDelCase(c); }, '지웠어: ' + c.name + ' (Ctrl+Z로 되돌리기)'); else render(); return; }
+  var its = p.id.split(',').map(function (x) { return IX.item[x]; }).filter(function (it) { return it && !it.del; });
+  if (!its.length) { render(); return; }
+  change(function () { its.forEach(function (it) { it.del = 1; it.ref = ''; it.also = []; touch('items', it); }); if (ui.openItem && its.some(function (it) { return it.id === ui.openItem; })) ui.openItem = ''; }, '흐름 띠를 지웠어 (Ctrl+Z로 되돌리기)');
+};
 var hoverGroup = '';
 function groupIds(it) { var r = linkRoot(it); if (!r) return []; var out = [], q = [r.id], seen = {}; while (q.length) { var k = q.shift(); if (seen[k] || !IX.item[k]) continue; seen[k] = 1; out.push(k); (IX.kids[k] || []).forEach(function (c) { q.push(c); }); predsOf(IX.item[k]).forEach(function (p) { q.push(p.id); }); } return out; }
 function drawLinks() {
