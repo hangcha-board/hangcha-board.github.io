@@ -14,6 +14,7 @@ var ICO = {
   plus: svgIco('<path d="M8 3.5v9M3.5 8h9"></path>', 14, 1.7),
   minus: svgIco('<path d="M3.5 8h9"></path>', 14, 1.7),
   x: svgIco('<path d="M4 4l8 8M12 4l-8 8"></path>', 14, 1.6),
+  trash: svgIco('<path d="M2.8 4.3h10.4M6.3 4.3V3a.9.9 0 0 1 .9-.9h1.6a.9.9 0 0 1 .9.9v1.3M4.2 4.3l.6 8.4a1.2 1.2 0 0 0 1.2 1.1h4a1.2 1.2 0 0 0 1.2-1.1l.6-8.4M6.7 7v4.2M9.3 7v4.2"></path>', 14, 1.4),
   more: '<svg class="ico" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.4"></circle><circle cx="8" cy="8" r="1.4"></circle><circle cx="13" cy="8" r="1.4"></circle></svg>',
   note: svgIco('<path d="M10.8 2.7l2.5 2.5L6 12.5l-3.2.7.7-3.2z"></path>', 14),
   memo: svgIco('<path d="M3 4.5h10M3 8h10M3 11.5h6"></path>', 14, 1.6),
@@ -161,6 +162,7 @@ function loginHtml() {
 /* ───────── 알림 띠 ───────── */
 var toastTimer = 0;
 function toast(msg, canUndo) {
+  return;   // 사용자 규칙(빌드 35~): 아래 알림은 띄우지 않음. 되돌리기는 Ctrl+Z
   var el = document.getElementById('toast');
   el.innerHTML = '<div class="toast" role="status"><span>' + esc(msg) + '</span>' + (canUndo ? '<button data-a="undo">되돌리기</button>' : '') + '</div>';
   clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.innerHTML = ''; }, canUndo ? 7000 : 3500);
@@ -169,6 +171,8 @@ function toast(msg, canUndo) {
 /* ───────── 누름·입력 처리 ───────── */
 var ACT = {}, CHG = {}, ENT = {};
 function closeFloat() { var had = ui.menu || ui.pop; ui.menu = false; ui.pop = null; return had; }
+/* 빈 채로 만든 새 줄을 글 없이 두고 나가면 그 빈 줄만 없앰 */
+function dropBlankEdit() { var it = IX.item[ui.editItem], el = document.querySelector('[data-fk="tedit"]'); if (!it || it.text || (el && el.value.trim())) return false; ui.editItem = ''; change(function () { removeLine(it); }); return true; }
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (window.__lpAt && Date.now() - window.__lpAt < 450) { e.preventDefault(); e.stopPropagation(); return; }   // 길게 누른 뒤 따라오는 클릭은 무시
@@ -179,6 +183,7 @@ document.addEventListener('click', function (e) {
   if ((ui.pPick || ui.howPick) && !t.closest('.pbox,.pw')) { ui.pPick = ''; ui.howPick = ''; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.coAdd && !t.closest('.coadd2')) { var ci = document.querySelector('.coinp'); if (ci && ci.value.trim()) { ENT.coAddSave(ci); return; } ui.coAdd = false; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.editCase && !t.closest('.cedit')) { ui.editCase = ''; wasEdit = true; if (!t.closest('[data-a]')) { render(); return; } }
+  if (ui.editItem && !t.closest('.tedit') && dropBlankEdit()) return;
   if (ui.editItem && !t.closest('.tedit')) { ui.editItem = ''; wasEdit = true; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.linkFrom && !t.closest('.ln.ltgt,.lnew,.linkbar')) { e.preventDefault(); e.stopPropagation(); ui.linkFrom = ''; render(); return; }   // 연결 모드: 점 말고 다른 데 누르면 바로 끝
   var el = t.closest('[data-a]');
@@ -241,7 +246,7 @@ document.addEventListener('keydown', function (e) {
   var el = e.target;
   if (e.key === 'Escape') {
     escAt = Date.now(); pendingCommit = null;
-    if (ui.editItem) { ui.editItem = ''; render(); return; }
+    if (ui.editItem) { if (dropBlankEdit()) return; ui.editItem = ''; render(); return; }
     if (ui.editCase) { ui.editCase = ''; render(); return; }
     if (ui.coAdd) { ui.coAdd = false; render(); return; }
     if (ui.pPick || ui.howPick) { ui.pPick = ''; ui.howPick = ''; render(); return; }

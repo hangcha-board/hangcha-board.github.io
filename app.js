@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":48};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":49};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
@@ -670,6 +670,7 @@ var ICO = {
   plus: svgIco('<path d="M8 3.5v9M3.5 8h9"></path>', 14, 1.7),
   minus: svgIco('<path d="M3.5 8h9"></path>', 14, 1.7),
   x: svgIco('<path d="M4 4l8 8M12 4l-8 8"></path>', 14, 1.6),
+  trash: svgIco('<path d="M2.8 4.3h10.4M6.3 4.3V3a.9.9 0 0 1 .9-.9h1.6a.9.9 0 0 1 .9.9v1.3M4.2 4.3l.6 8.4a1.2 1.2 0 0 0 1.2 1.1h4a1.2 1.2 0 0 0 1.2-1.1l.6-8.4M6.7 7v4.2M9.3 7v4.2"></path>', 14, 1.4),
   more: '<svg class="ico" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.4"></circle><circle cx="8" cy="8" r="1.4"></circle><circle cx="13" cy="8" r="1.4"></circle></svg>',
   note: svgIco('<path d="M10.8 2.7l2.5 2.5L6 12.5l-3.2.7.7-3.2z"></path>', 14),
   memo: svgIco('<path d="M3 4.5h10M3 8h10M3 11.5h6"></path>', 14, 1.6),
@@ -817,6 +818,7 @@ function loginHtml() {
 /* ───────── 알림 띠 ───────── */
 var toastTimer = 0;
 function toast(msg, canUndo) {
+  return;   // 사용자 규칙(빌드 35~): 아래 알림은 띄우지 않음. 되돌리기는 Ctrl+Z
   var el = document.getElementById('toast');
   el.innerHTML = '<div class="toast" role="status"><span>' + esc(msg) + '</span>' + (canUndo ? '<button data-a="undo">되돌리기</button>' : '') + '</div>';
   clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.innerHTML = ''; }, canUndo ? 7000 : 3500);
@@ -825,6 +827,8 @@ function toast(msg, canUndo) {
 /* ───────── 누름·입력 처리 ───────── */
 var ACT = {}, CHG = {}, ENT = {};
 function closeFloat() { var had = ui.menu || ui.pop; ui.menu = false; ui.pop = null; return had; }
+/* 빈 채로 만든 새 줄을 글 없이 두고 나가면 그 빈 줄만 없앰 */
+function dropBlankEdit() { var it = IX.item[ui.editItem], el = document.querySelector('[data-fk="tedit"]'); if (!it || it.text || (el && el.value.trim())) return false; ui.editItem = ''; change(function () { removeLine(it); }); return true; }
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (window.__lpAt && Date.now() - window.__lpAt < 450) { e.preventDefault(); e.stopPropagation(); return; }   // 길게 누른 뒤 따라오는 클릭은 무시
@@ -835,6 +839,7 @@ document.addEventListener('click', function (e) {
   if ((ui.pPick || ui.howPick) && !t.closest('.pbox,.pw')) { ui.pPick = ''; ui.howPick = ''; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.coAdd && !t.closest('.coadd2')) { var ci = document.querySelector('.coinp'); if (ci && ci.value.trim()) { ENT.coAddSave(ci); return; } ui.coAdd = false; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.editCase && !t.closest('.cedit')) { ui.editCase = ''; wasEdit = true; if (!t.closest('[data-a]')) { render(); return; } }
+  if (ui.editItem && !t.closest('.tedit') && dropBlankEdit()) return;
   if (ui.editItem && !t.closest('.tedit')) { ui.editItem = ''; wasEdit = true; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.linkFrom && !t.closest('.ln.ltgt,.lnew,.linkbar')) { e.preventDefault(); e.stopPropagation(); ui.linkFrom = ''; render(); return; }   // 연결 모드: 점 말고 다른 데 누르면 바로 끝
   var el = t.closest('[data-a]');
@@ -897,7 +902,7 @@ document.addEventListener('keydown', function (e) {
   var el = e.target;
   if (e.key === 'Escape') {
     escAt = Date.now(); pendingCommit = null;
-    if (ui.editItem) { ui.editItem = ''; render(); return; }
+    if (ui.editItem) { if (dropBlankEdit()) return; ui.editItem = ''; render(); return; }
     if (ui.editCase) { ui.editCase = ''; render(); return; }
     if (ui.coAdd) { ui.coAdd = false; render(); return; }
     if (ui.pPick || ui.howPick) { ui.pPick = ''; ui.howPick = ''; render(); return; }
@@ -1113,7 +1118,7 @@ function lineHtml(it, where, num) {
   if (ui.editItem === it.id) return h + '<textarea rows="1" class="inp tedit autoh" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea></div>';
   if (s === 'wait' || (s === 'done' && it.prev === 'wait')) txt = txt.replace(/^\[답변대기\]\s*/, '');
   /* 누구 답인지 안 정한 옛 줄: 어림한 칸에 두고, 고객 / 내부 단추로 확정 */
-  var wtag = s === 'wait' && it.who !== 'cu' && it.who !== 'in' ? '<span class="wq" title="누구 답을 기다리는지 아직 안 정한 줄이야. 눌러서 정하면 그 칸으로 가">누구 답?</span><button type="button" class="lwait cu" data-a="whoSet" data-who="cu" data-id="' + it.id + '">고객</button><button type="button" class="lwait in" data-a="whoSet" data-who="in" data-id="' + it.id + '">내부</button>' : '';
+  var wtag = '';   // 칸(왼쪽 내부 / 오른쪽 고객)이 곧 구분이라 따로 묻지 않음
   h += '<span class="tx" title="' + txt + '">' + txt + '</span>' + wtag + pwHtml(it);
   var hasWait = liveKids(it).some(function (k) { return showSide(IX.item[k]) === 'wait'; });
   /* 내 차례 → 답 기다림으로 넘기기: 방향이 곧 칸 (왼쪽 = 고객 칸, 오른쪽 = 내부 칸). 이 일은 끝으로, 그 칸에 화살표로 이어진 줄이 생김 */
@@ -1128,7 +1133,7 @@ function lineHtml(it, where, num) {
   }
 
   /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음 */
-  var tail = qa + toMeB + toW + (TOUCH ? '' : '<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="삭제 (Ctrl+Z로 되돌리기)" aria-label="삭제">' + ICO.x + '</button>');
+  var tail = qa + toMeB + toW + (TOUCH ? '' : '<span class="tsep" aria-hidden="true"></span><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.trash + '</button>');
   return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + '</div>' + pwBoxHtml(it);
 }
 /* ───────── 안건마다 메일 붙이기: 줄의 ✉ 단추 → 줄 바로 밑에 붙여넣는 칸 (창 없음). 붙여넣는 순간 저장 ───────── */
@@ -1467,7 +1472,15 @@ ACT.itToWait = function (el) {
   change(function () { it.due = 0; it.day = 0; it.wk = ''; setSide(it, 'wait', '답 기다림으로'); });
 };
 ACT.itToMe = function (el) { var it = IX.item[el.getAttribute('data-id')]; if (it) change(function () { it.due = 0; it.day = 0; it.wk = ''; setSide(it, 'me', '내 차례로'); }); };
-ACT.itDelete = function (el) { var it = IX.item[el.getAttribute('data-id')]; if (it) change(function () { it.del = 1; it.ref = ''; it.also = []; touch('items', it); itemsOf(it.caseId).forEach(function (x) { if (x.id !== it.id && (x.ref === it.id || (x.also || []).indexOf(it.id) >= 0)) { dropPred(x, it.id); touch('items', x); } }); if (ui.openItem === it.id) ui.openItem = ''; ui.pop = null; ui.editItem = ''; }, '안건을 지웠어: ' + it.text); };
+/* 지우기 = 누른 그 줄 하나만. 이어진 앞뒤 줄은 화살표만 끊기고 그대로 남음. 이 줄을 만들면서 자동으로 끝낸 앞 줄은 원래대로 되돌림 */
+function removeLine(it) {
+  it.del = 1; it.ref = ''; it.also = []; touch('items', it);
+  itemsOf(it.caseId).forEach(function (x) { if (x.id !== it.id && (x.ref === it.id || (x.also || []).indexOf(it.id) >= 0)) { dropPred(x, it.id); touch('items', x); } });
+  var pv = it.reopen && IX.item[it.reopen];
+  if (pv && !pv.del && showSide(pv) === 'done' && !liveKids(pv).some(function (k) { return k !== it.id && IX.item[k] && !IX.item[k].del; })) setSide(pv, pv.prev === 'wait' ? 'wait' : 'me', '다시 기다림');
+  if (ui.openItem === it.id) ui.openItem = ''; ui.pop = null; ui.editItem = '';
+}
+ACT.itDelete = function (el, e) { if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')]; if (it) change(function () { removeLine(it); }, '줄을 지웠어' + (it.text ? ': ' + it.text : '')); };
 ACT.itPick = function (el) {
   var it = IX.item[el.getAttribute('data-id')], k = el.getAttribute('data-k'), v = el.getAttribute('data-v'); if (!it) return;
   change(function () {
@@ -1484,7 +1497,9 @@ CHG.itemDue = function (el) {
 };
 CHG.itemRename = function (el) {
   if (el.classList.contains('tedit')) ui.editItem = '';   // 그 자리 고치기는 저장하면서 끝
-  var it = IX.item[el.getAttribute('data-id')], v = oneLine(el.value); if (!it || !v || v === it.text) { render(); return; }
+  var it = IX.item[el.getAttribute('data-id')], v = oneLine(el.value);
+  if (it && !v && !it.text) { change(function () { removeLine(it); }); return; }   // 빈 채로 두고 나가면 그 빈 줄만 없앰
+  if (!it || !v || v === it.text) { render(); return; }
   change(function () { it.text = v; touch('items', it); });
 };
 CHG.itemAfter = function (el) { var it = IX.item[el.getAttribute('data-id')]; if (it) change(function () { it.after = el.value.trim() || 'custom'; touch('items', it); }); };
@@ -2100,12 +2115,13 @@ ACT.itToMe = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var it = IX.item[el.getAttribute('data-id')], nw; if (!it) return; ui.pop = null;
   change(function () {
-    if (showSide(it) !== 'done') setSide(it, 'done', '회신 받음');
-    nw = newItem(it.caseId, 'me', it.text, { stepId: it.stepId, noParse: true, ref: it.id });
+    var was = showSide(it) !== 'done';
+    if (was) setSide(it, 'done', '회신 받음');
+    nw = newItem(it.caseId, 'me', '', { stepId: it.stepId, noParse: true, ref: it.id });   // 빈 줄로 만들고 바로 입력
+    if (was) nw.reopen = it.id;                                                                 // 이 줄을 지우면 앞 줄을 원래대로 (회신 대기로) 되돌림
     nw.c = now() + 1; touch('items', nw);
     ui.editItem = nw.id; ui.focus = 'tedit';
   }, '내 차례로 이었어: ' + it.text);
-  var inp = document.querySelector('[data-fk="tedit"]'); if (inp) { var L = inp.value.length; inp.setSelectionRange(L, L); }
 };
 
 /* ───────── 판: 왼쪽 고객사 목록 + (전체 | 업체 안) + 흐름 띠 ─────────

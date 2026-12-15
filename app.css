@@ -1274,9 +1274,10 @@ svg.links{z-index:2}
   .board .ln .tx{min-width:0}
 }
 /* 줄에 올렸을 때만 뜨는 단추 묶음: 줄의 오른쪽 위에 작은 띠로 떠서 글을 안 가림 */
-.board .ln .tail{position:absolute;right:4px;bottom:calc(100% - 7px);z-index:6;display:none;align-items:center;gap:2px;padding:3px;border:1px solid var(--line-2);border-radius:8px;background:#fff;box-shadow:0 4px 12px rgba(16,24,40,.12)}
+.board .ln .tail{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:6;display:none;align-items:center;gap:2px;padding:3px;border:1px solid var(--line-2);border-radius:8px;background:#fff;box-shadow:0 4px 12px rgba(16,24,40,.12)}
 .board .ln .tail button{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none;position:static;transform:none;visibility:visible;height:24px;min-width:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;box-shadow:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}
 .board .ln .tail button:hover{background:var(--hover);box-shadow:none;color:var(--accent)}
+.board .ln .tail .tsep{flex:none;width:1px;height:18px;margin:0 6px 0 8px;background:var(--line-2)}
 .board .ln .tail .xdel{padding:0;color:var(--t3)}
 .board .ln .tail .xdel:hover{background:var(--red-bg);color:var(--red)}
 @media (hover:hover){.board .ln:hover .tail,.board .ln:focus-within .tail{display:inline-flex}}
@@ -1298,6 +1299,6 @@ svg.links{z-index:2}
 @media (hover:none){
   .board .ln{flex-wrap:wrap}
   .board .ln .tx{min-width:min(100%,11em)}
-  .board .ln .tail{display:flex;position:static;flex:0 0 auto;margin-left:auto;gap:4px;padding:0;border:0;background:transparent;box-shadow:none}
+  .board .ln .tail{display:flex;position:static;transform:none;flex:0 0 auto;margin-left:auto;gap:4px;padding:0;border:0;background:transparent;box-shadow:none}
   .board .ln .tail button{height:26px;padding:0 9px;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--t2);font-weight:500}
 }

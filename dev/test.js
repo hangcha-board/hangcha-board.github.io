@@ -612,6 +612,26 @@ T['왼쪽 목록은 폴더처럼: 여러 업체를 같이 펼치고, ▸나 들�
   assert.equal(await p.locator('.rail .rco.op', { hasText: '업체 B' }).count(), 0);
   assert.deepEqual(h.errors, []); await h.close();
 };
+T['줄 지우기는 누른 그 줄 하나만: 고객 회신 대기 → 내 차례로 만든 줄을 휴지통으로 지우면 앞 줄은 다시 회신 대기로 그대로 남음'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, row = '.crow[data-id="b1"]';
+  await addItem(p, row, 'wait', '사양서 받기'); await p.waitForTimeout(100);
+  const wl = p.locator(row + ' .c-cu .ln:not(.done)', { hasText: '사양서 받기' }), W = await wl.getAttribute('data-id');
+  assert.equal(await p.locator('.wq').count(), 0);                                                 // "누구 답?" 딱지 없음
+  await wl.hover(); await wl.locator('[data-a="itToMe"]').click(); await p.waitForTimeout(150);
+  assert.equal(await p.locator('[data-fk="tedit"]').inputValue(), '');                           // 새 줄은 빈 칸에 바로 입력
+  await p.keyboard.type('사양서 검토'); await p.keyboard.press('Enter'); await p.waitForTimeout(150); await p.mouse.move(5, 5);
+  const ml = p.locator(row + ' .c-me .ln:not(.done)', { hasText: '사양서 검토' });
+  assert.equal(await p.locator('.ln.done[data-id="' + W + '"]').count(), 1);
+  await ml.hover(); await ml.locator('.xdel').click(); await p.waitForTimeout(150);
+  assert.equal(await p.locator(row + ' .ln', { hasText: '사양서 검토' }).count(), 0);
+  assert.equal(await p.locator(row + ' .c-cu .ln:not(.done)[data-id="' + W + '"]').count(), 1);   // 앞 줄은 그대로 (회신 대기)
+  // 빈 채로 두고 다른 곳을 누르면 그 빈 줄만 없어지고 앞 줄은 회신 대기로
+  const wl2 = p.locator(row + ' .ln[data-id="' + W + '"]'); await wl2.hover(); await wl2.locator('[data-a="itToMe"]').click(); await p.waitForTimeout(150);
+  await p.mouse.click(5, 300); await p.waitForTimeout(150);
+  assert.equal(await p.locator(row + ' .c-me .ln:not(.done) .tx:text-is("")').count(), 0);
+  assert.equal(await p.locator(row + ' .c-cu .ln:not(.done)[data-id="' + W + '"]').count(), 1);
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['흐름 띠: 넘긴 줄과 회신 대기 줄이 같은 가로 줄에 놓이고, 화살표는 칸 사이 틈에만. 지난 흐름 전체는 업체 안에서만'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, row = '.crow[data-id="b1"]';
   const top = (sel) => p.locator(sel).first().evaluate(e => { const r = e.closest('.lu').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left), Math.round(r.right)]; });
@@ -685,7 +705,7 @@ T['연결하기: 줄 우클릭 → 연결하기 → 다른 칸 줄의 점을 누
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
     if (only && !k.includes(only)) continue;
-    try { await T[k](); console.log('✓', k); } catch (e) { fail++; console.log('✗', k, '\n   ', String(e && e.message || e).split("\n").slice(0, 16).join('\n    ')); }
+    try { await T[k](); console.log('✓', k); } catch (e) { fail++; console.log('✗', k, '\n   ', String(e && (process.env.HC_ST ? e.stack : e.message) || e).split("\n").slice(0, 16).join('\n    ')); }
   }
   console.log(fail ? fail + '개 실패' : '모두 통과'); process.exit(fail ? 1 : 0);
 })();
