@@ -123,7 +123,7 @@ function lineHtml(it, where, num) {
   if (s !== 'done') {
     if (isEsc(it)) qa += Q('itReply', '회신', '회신 필요: 답이 왔으니 내 차례에 회신 안건을 만들어') + Q('itRetry', '다시', '다시 기다림: ' + esc(retryWord(it))) + Q('itDone', '종료', '종료: 이 줄을 끝으로');
     else if (s === 'wait') qa += pwQa(it) + Q('itDone', '종료', '종료: 이 줄을 끝으로');
-    else qa += (isSub || it.parent ? '' : Q('addSub', '+하위', '하위: 이 일의 한 조각을 밑에 붙여')) ;
+    else qa += (isSub || it.parent ? '' : Q('addSub', '+ 하위 항목 추가', '이 줄 밑에 하위 항목 붙이기')) ;
   }
 
   /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음 */
@@ -436,7 +436,7 @@ function goItem(it) {
 ACT.itemClose = function () { ui.openItem = ''; render(); };
 function itemLog(it, text) { put('logs', { id: uid(), caseId: it.caseId, stepId: it.stepId || '', itemId: it.id, t: now(), from: 'sys', text: text }); }
 function setSide(it, side, note) {
-  it.prev = it.side === 'done' ? it.prev : showSide(it); it.side = side; it.m = now(); delete it.stay;
+  it.prev = it.side === 'done' ? it.prev : showSide(it); it.side = side; it.m = now(); delete it.stay; delete it.ended;
   if (side === 'done') it.doneAt = now();
   if (note) itemLog(it, note);
   touch('items', it);
@@ -712,6 +712,7 @@ function popHtml() {
     var g = groupIds(it).length;
     return '<div class="pop" style="left:' + zx(ui.pop.x) + 'px;top:' + zx(ui.pop.y) + 'px"><div class="ph tx" style="max-width:260px">' + esc(itemText(it)) + '</div>' +
       (showSide(it) === 'done' ? '' : it.side === 'me' ? '<button data-a="itWait" data-who="in" data-id="' + it.id + '">← 내부 회신 대기로 넘기기</button><button data-a="itWait" data-who="cu" data-id="' + it.id + '">고객 회신 대기로 넘기기 →</button>' : '<button data-a="itToMe" data-id="' + it.id + '">내 차례로 잇기</button>') +
+      '<button data-a="itEnd" data-id="' + it.id + '">끝 (이 흐름을 끝난 것으로)</button>' +
       '<button data-a="linkStart" data-id="' + it.id + '">연결하기</button>' +
       (it.ref && IX.item[it.ref] ? '<button data-a="unlink" data-id="' + it.id + '">연결 끊기</button>' : g ? '<button data-a="unlinkAll" data-id="' + it.id + '">이 줄에 이어진 것 모두 끊기</button>' : '') + '<button class="pdel" data-a="itDelete" data-id="' + it.id + '">삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
   }
@@ -775,6 +776,18 @@ ACT.linkStart = function (el, e) { if (e) e.stopPropagation(); var it = IX.item[
 ACT.linkEnd = function () { ui.linkFrom = ''; render(); };
 ACT.unlink = function (el) { var it = IX.item[el.getAttribute('data-id')]; ui.pop = null; if (it) change(function () { it.ref = ''; it.also = []; touch('items', it); }, '연결을 끊었어'); else render(); };
 ACT.unlinkAll = function (el) { var it = IX.item[el.getAttribute('data-id')]; ui.pop = null; if (!it) { render(); return; } change(function () { (IX.kids[it.id] || []).forEach(function (k) { var x = IX.item[k]; if (x) { dropPred(x, it.id); touch('items', x); } }); }, '연결을 모두 끊었어'); };
+/* 우클릭 '끝': 이 줄과 같은 색 화살표(같은 갈래)로 이어진 줄을 끝난 것으로 보냄. 다른 색 화살표로 아직 열린 다른 갈래에 이어진 줄은 남김.
+ * 끝난 것을 펼치면 줄 배치와 화살표가 원래 모양 그대로 보임. 체크로는 절대 끝난 것에 안 들어감 */
+ACT.itEnd = function (el, e) {
+  if (e) e.stopPropagation();
+  var it = IX.item[el.getAttribute('data-id')]; ui.pop = null; if (!it) { render(); return; }
+  var bh = linkRoot(it) ? branchHead(it).id : '', S = bh ? itemsOf(it.caseId).filter(function (x) { return !x.del && linkRoot(x) && branchHead(x).id === bh; }) : [it], inS = {};
+  S.forEach(function (x) { inS[x.id] = 1; });
+  var go = S.filter(function (x) { return !liveKids(x).some(function (k) { var y = IX.item[k]; return y && !inS[y.id] && !y.ended; }); });
+  if (!go.length) { render(); return; }
+  var t = now();
+  change(function () { go.forEach(function (x) { if (showSide(x) !== 'done') setSide(x, 'done', '끝'); x.ended = t; touch('items', x); }); });
+};
 /* 줄 우클릭(폰은 길게 누르기) → 연결하기 메뉴 */
 document.addEventListener('contextmenu', function (e) {
   var ln = e.target.closest && e.target.closest('.ln[data-id]'); if (!ln || ui.linkFrom) return;

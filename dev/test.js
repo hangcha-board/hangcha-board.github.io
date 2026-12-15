@@ -332,7 +332,7 @@ T['고른 줄은 빈 자리(칸 빈 곳 · 줄 밖)를 누르면 풀림'] = asyn
   const pick = async () => { await p.locator('.crow[data-id="b2"] .nm').first().click(); await p.keyboard.press('Escape'); await p.waitForTimeout(100); assert.equal(await n(), 1); };
   await pick();   // 같은 줄의 칸 빈 곳 → 풀림 (입력 상자 안 뜸)
   const cell = p.locator('.crow[data-id="b2"] .lanes'); await cell.scrollIntoViewIfNeeded(); const bx = await cell.boundingBox();
-  await p.mouse.click(bx.x + bx.width / 2, bx.y + 10); await p.waitForTimeout(100);   // 가운데 칸의 빈 첫 줄
+  await p.mouse.click(bx.x + (bx.width - 68) / 3 + 17, bx.y + 10); await p.waitForTimeout(100);   // 칸 사이 빈 틈
   assert.equal(await n(), 0); assert.equal(await p.locator('.add').count(), 0);
   await pick();   // 표 밖 빈 곳 → 풀림
   await p.locator('.bscroll').evaluate(e => { e.scrollTop = e.scrollHeight; }); const sc = await p.locator('.bscroll').boundingBox();
@@ -420,21 +420,34 @@ T['3칸: 칸 머리가 내부 답 · 내 차례 · 고객 답이고, 쓴 칸대�
   assert.equal(await p.locator(row + ' .c-in .ln[data-id="' + nw.id + '"]').count(), 1);
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['끝난 줄: 체크하면 판에서 빠지고 "끝난 것 n"을 눌러야 보임'] = async () => {
+T['체크한 줄은 어떤 경우에도 그 자리에 남고, 우클릭 "끝"으로만 끝난 것에 들어감 (같은 색 흐름만, 다른 갈래에 걸린 줄은 남김, 펼치면 원래 모양)'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, row = '.crow[data-id="b1"]', cell = row + ' .c-me';
   await addItem(p, row, 'me', '서류 보내기');
-  const ln = p.locator(cell + ' .ln', { hasText: '서류 보내기' }); assert.equal(await ln.count(), 1);
-  const before = await p.locator(cell + ' .ln.done').count();
+  const ln = p.locator(cell + ' .ln', { hasText: '서류 보내기' }), X = await ln.getAttribute('data-id');
   await ln.locator('input[type="checkbox"]').click(); await p.waitForTimeout(200);
-  assert.equal(await p.locator(cell + ' .ln', { hasText: '서류 보내기' }).count(), 0);            // 이어진 줄이 없는 끝난 줄은 안 보임
-  assert.equal(await p.locator(cell + ' .ln.done').count(), before);
-  const more = p.locator(cell + ' .dmore'); assert.match(await more.innerText(), /끝난 것 \d+/);
-  await more.click(); await p.waitForTimeout(100);
-  assert.equal(await p.locator(cell + ' .ln.done', { hasText: '서류 보내기' }).count(), 1);
-  await p.locator(cell + ' .dmore').click(); await p.waitForTimeout(100);
-  assert.equal(await p.locator(cell + ' .ln', { hasText: '서류 보내기' }).count(), 0);
-  await p.locator('h1').first().click(); await p.keyboard.press('Control+z'); await p.waitForTimeout(150);      // 되돌리면 다시 열린 줄로
-  assert.equal(await p.locator(cell + ' .ln:not(.done)', { hasText: '서류 보내기' }).count(), 1);
+  assert.equal(await p.locator(cell + ' .ln.done[data-id="' + X + '"]').count(), 1);               // 체크해도 그 자리에
+  await p.reload(); await p.waitForTimeout(400); assert.equal(await p.locator(cell + ' .ln.done[data-id="' + X + '"]').count(), 1);
+  // 흐름: A(내 차례) → 고객 W1, A → 내부 W2 (갈래 둘). W1 갈래에서 '끝' → W1만, A는 W2 갈래가 열려 있어 남음
+  const A = await p.locator(cell + ' .ln:not(.done)').first().getAttribute('data-id'), a = p.locator('.ln[data-id="' + A + '"]');
+  await a.hover(); await a.locator('.lwait.cu').click(); await p.keyboard.type('고객 답'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  await a.hover(); await a.locator('.lwait.in').click(); await p.keyboard.type('내부 답'); await p.keyboard.press('Enter'); await p.waitForTimeout(150); await p.mouse.move(5, 5);
+  const W1 = await p.locator(row + ' .c-cu .ln', { hasText: '고객 답' }).getAttribute('data-id'), W2 = await p.locator(row + ' .c-in .ln', { hasText: '내부 답' }).getAttribute('data-id');
+  await p.locator('.ln[data-id="' + W1 + '"]').click({ button: 'right' }); await p.locator('.pop [data-a="itEnd"]').click(); await p.waitForTimeout(200);
+  assert.equal(await p.locator('.ln[data-id="' + W1 + '"]').count(), 0, '끝낸 갈래는 끝난 것 안으로');
+  assert.equal(await p.locator('.ln[data-id="' + A + '"]').count(), 1, '다른 갈래에 걸린 줄은 남음');
+  assert.equal(await p.locator('.ln[data-id="' + W2 + '"]').count(), 1);
+  // 나중에 남은 갈래를 끝내면 A까지 들어가고, 펼치면 A · W1 · W2와 화살표가 원래 모양 그대로
+  await p.locator('.ln[data-id="' + W2 + '"]').click({ button: 'right' }); await p.locator('.pop [data-a="itEnd"]').click(); await p.waitForTimeout(200);
+  assert.equal(await p.locator('.ln[data-id="' + W2 + '"]').count(), 0);
+  await p.locator('.ln[data-id="' + A + '"]').click({ button: 'right' }); await p.locator('.pop [data-a="itEnd"]').click(); await p.waitForTimeout(200);
+  assert.equal(await p.locator('.ln[data-id="' + A + '"]').count(), 0);
+  const more = p.locator(row + ' .dmore'); assert.match(await more.innerText(), /끝난 것 \d+/);
+  await more.click(); await p.waitForTimeout(250);
+  for (const id of [A, W1, W2]) assert.equal(await p.locator('.lu.endd .ln[data-id="' + id + '"]').count(), 1);
+  assert.equal(await p.locator(row + ' .band').count() >= 1, true);
+  assert.equal(await p.locator('svg.links path[fill="none"]').count() >= 2, true, '화살표도 그대로');
+  await p.locator('h1').first().click(); await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
+  assert.equal(await p.locator('.lu:not(.endd) .ln[data-id="' + A + '"]').count(), 1, 'Ctrl+Z로 되돌림');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['END USER: 메모에 "END USER: 이름"을 쓰면 건 이름 아래 딱지와 "업체 = AGENT"가 뜸'] = async () => {
@@ -667,8 +680,9 @@ T['블록째 끌기: 판의 건 카드 빈 자리, 왼쪽 목록의 업체 폴�
   const n0 = await txts(p, '.bd .cog[data-co="' + await rb.locator('[data-a="goCo"]').getAttribute('data-id') + '"] .crow[data-id] .nm');
   assert.deepEqual(n0, [k0[1], k0[0]]);
   const cardB = (i) => p.locator('.bd .cog', { hasText: '업체 B' }).locator('.cgrp').nth(i);
+  await p.setViewportSize({ width: 1600, height: 2000 }); await cardB(1).scrollIntoViewIfNeeded(); await p.waitForTimeout(150);
   const ra = await cardB(0).boundingBox(), rbb = await cardB(1).boundingBox();
-  await p.mouse.move(ra.x + 60, ra.y + ra.height - 6); await p.mouse.down(); await p.mouse.move(ra.x + 60, ra.y + ra.height, { steps: 3 }); await p.mouse.move(rbb.x + 60, rbb.y + rbb.height - 4, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(300);
+  await p.mouse.move(ra.x + 60, ra.y + ra.height - 6); await p.mouse.down(); await p.mouse.move(ra.x + 60, ra.y + ra.height, { steps: 3 }); await p.mouse.move(rbb.x + 60, rbb.y + rbb.height - 10, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(300);
   assert.deepEqual(await txts(p, '.bd .cog[data-co="' + await rb.locator('[data-a="goCo"]').getAttribute('data-id') + '"] .crow[data-id] .nm'), k0, '판의 카드 빈 자리를 잡아 끌어도 순서가 바뀜');
   assert.deepEqual(h.errors, []); await h.close();
 };
@@ -690,7 +704,7 @@ T['흐름 띠: 넘긴 줄과 회신 대기 줄이 같은 가로 줄에 놓이고
   const r = await top('.ln[data-id="' + R + '"]'), w2 = await top('.ln[data-id="' + W + '"]'); assert.equal(r[0], w2[0]);
   assert.equal(await p.locator(row + ' .band').count(), 1);
   // 전체 화면: 지금 줄과 바로 앞 줄만. 업체 안: 끝난 단계까지 흐름 전체가 같은 띠 안에서 아래 줄로 이어짐
-  assert.equal(await p.locator('.bd .ln[data-id="' + A + '"]').count(), 0);
+  assert.equal(await p.locator('.bd .ln[data-id="' + A + '"]').count(), 1);   // 체크한 줄은 전체 화면에서도 그 자리에
   assert.equal(await p.locator('.bd .ln.done[data-id="' + W + '"]').count(), 1);
   await p.locator('.rail .ri[data-a="goCo"]', { hasText: '업체 B' }).click(); await p.waitForTimeout(250);
   assert.equal(await p.locator('.bd .ln.done[data-id="' + A + '"]').count(), 1);
