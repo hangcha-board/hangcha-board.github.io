@@ -75,7 +75,7 @@
 .tail .xdel{width:24px;height:26px;color:var(--red9)}
 .tail .xdel:hover{background:transparent;color:#a51d22}
 /* 줄 폭에 따라: 좁으면 전부 그림 → 넘기기 단추만 글 → 넓으면 전부 글 */
-@container lu (min-width:300px){.ln>.tail{padding-left:30px}.ln>.tail:hover{background:linear-gradient(90deg,transparent,var(--lnbg) 26px)}.tail .tflow .tt{display:inline}.tail .tflow .ti{display:none}.tail .tflow button{padding:0 7px}.tail button{min-width:26px;padding:0 5px}.tail .xdel{width:26px}}
+@container lu (min-width:300px){.ln>.tail{padding-left:40px}.ln>.tail:hover{background:linear-gradient(90deg,transparent,var(--lnbg) 34px)}.tail .tflow .tt{display:inline}.tail .tflow .ti{display:none}.tail .tflow button{padding:0 7px}.tail button{min-width:26px;padding:0 5px}.tail .xdel{width:26px}}
 @container lu (min-width:560px){.tail .tinfo .tt{display:inline}.tail .tinfo .ti{display:none}.tail .tinfo button{padding:0 7px}}
 .ln>.lsub{display:none}
 .ln.done{--lnbg:var(--s2)}

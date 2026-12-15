@@ -9,6 +9,7 @@
   /* 새 줄 칸: 안내글 대신 흐린 + 하나 (칸마다 같은 글이 줄줄이 보이지 않게). 누르면 안내글 */
   .lanes .qline:not(:focus){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23a0a3ad' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M7 2.5v9M2.5 7h9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px 50%}
   .lanes .qline:not(:focus)::placeholder{color:transparent}
+  .lanes .qline{height:32px;background-color:rgba(0,0,51,.03)}
   .lanes .qline:focus::placeholder{color:var(--c-faint)}
   .fdel{visibility:visible}
   .crow>.cs .ifc.empty .fx,.crow>.cs .ifc.empty .fsv,.crow>.cs .ifc.empty .fdv,.crow>.cs .ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s6)}
@@ -36,7 +37,7 @@
   .colh>div:first-child{display:none}
   .crow{grid-template-columns:minmax(0,1fr);row-gap:8px}
   .crow.lotr{row-gap:4px}
-  .cs:not(.lcs){max-width:560px}
+  .cs:not(.lcs){max-width:var(--case-w)}      /* 위로 올라가도 넓은 화면의 정보 칸과 같은 폭 · 같은 칸 자리 */
   .ifo.lg{grid-template-columns:var(--cN) minmax(0,190px) var(--cB) var(--cC) minmax(0,150px) var(--cB) var(--cC) var(--cT);justify-content:start}
   .lg>.ifc[data-f="ship"]{grid-column:auto}
   .lg>.ltools{grid-column:8;grid-row:1;flex-direction:row-reverse;justify-content:flex-start;margin-left:-28px}
@@ -56,6 +57,7 @@
   .bhead{padding-top:14px}
   .bend{height:30vh}
   .cohr{top:var(--colh-h)}
+  .coname{max-width:calc(100vw - 210px)}
   .btop{flex-direction:column;gap:10px}
   .bname{max-width:100%}
   .mwrap{width:100%}
@@ -97,7 +99,7 @@
   .cell>.qrow{grid-column:2;grid-row:auto !important}
   .cell:has(>.lu)::before{grid-column:1 / -1;margin-top:4px}
   .cell:has(>.lu)>.qrow{grid-column:1 / -1}
-  .qline{height:34px;background:rgba(0,0,51,.035)}
+  .lanes .qline{height:34px}
   .ln{min-height:40px;padding-block:9px}
   .ln.inch::before{display:none}      /* 화살표를 안 그리는 폭에서는 갈래 색 막대도 안 그림 (짝 없는 색만 남으면 뜻을 알 수 없음) */
   .ln>input[type=checkbox]{top:11px}

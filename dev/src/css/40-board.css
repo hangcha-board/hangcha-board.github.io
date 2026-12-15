@@ -54,10 +54,10 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 업체 */
 .cog{margin-top:22px}
 .colh+.cog,.bstick+.cog{margin-top:10px}
-.cohr{position:sticky;top:var(--colh-h);z-index:5;display:flex;align-items:center;gap:4px;height:40px;margin:0 -12px 6px;padding:0 10px 0 12px;background:var(--c-bg)}
+.cohr{position:sticky;top:var(--colh-h);z-index:5;display:flex;align-items:center;gap:4px;height:40px;margin:0 -12px 6px;padding:0 max(10px,calc(100% + 12px - var(--card-px) - var(--case-w))) 0 12px;background:var(--c-bg)}      /* 오른쪽 안여백: 업체 도구 · ✕가 아래 오더들의 도구 · ✕와 같은 세로줄(정보 칸 오른쪽 끝)에 오게 */
 .cohr .pm{margin-left:-4px}
-.cohr::after,.bstick::after{content:'';position:absolute;left:0;right:0;top:100%;height:6px;background:linear-gradient(var(--c-bg),rgba(240,240,243,0));pointer-events:none}      /* 붙어 있는 머리 아래로 카드가 스르륵 사라지게 */
-.coname{display:inline-flex;align-items:center;gap:2px;min-width:0;height:32px;margin-left:-4px;padding:0 4px;border:0;border-radius:var(--r2);background:transparent;color:var(--c-text);cursor:pointer}
+.cohr::after,.bstick::after{content:'';position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--c-bg) 10%,rgba(240,240,243,0));pointer-events:none}      /* 붙어 있는 머리 아래로 카드가 스르륵 사라지게 */
+.coname{display:inline-flex;align-items:center;gap:2px;flex:none;min-width:0;max-width:min(760px,calc(100vw - var(--rail-w) - 260px));height:32px;margin-left:-4px;padding:0 4px;border:0;border-radius:var(--r2);background:transparent;color:var(--c-text);cursor:pointer}
 .coname strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--f-xl);font-weight:600;letter-spacing:-.018em}
 .coname .cgo{flex:none;width:16px;height:16px;fill:none;stroke:var(--s9);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .coname:hover{background:var(--s4)}
@@ -80,7 +80,8 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .comemo .nd{width:5px;height:5px;margin-left:3px;border-radius:50%;background:var(--c-accent)}
 .cohr>.coadd,.cohr>.comemo:not(.has),.cohr>.xdel{visibility:hidden}
 .cohr:hover>.coadd,.cohr:hover>.comemo,.cohr:hover>.xdel,.cohr:focus-within>.coadd,.cohr:focus-within>.comemo,.cohr:focus-within>.xdel{visibility:visible}
-.cohr>.coadd{margin-left:8px}
+.cohr>.coadd{margin-left:auto}
+.cohr>.coadd,.cohr>.comemo{flex:none}
 .cohr>.coadd,.cohr>.comemo,.cohr>.xdel{order:2}      /* 접힌 업체: 이름 · 접힘 · 요약 다음에 도구 */
 .btitle .coadd{visibility:visible}
 /* ✕: 빨간 글리프만 (상자 · 바탕 없음). 늘 그 블록 도구의 맨 끝, 앞 단추와 칸막이로 떨어져 있음. 올리면 지워질 범위에 빨간 테(70-float.css .delmark) */
@@ -88,7 +89,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .xdel svg{width:13px;height:13px}
 .xdel:hover,.wx:hover,.pdx:hover,.fdel:hover,.mx:hover{color:#a51d22}
 .cohr>.xdel,.c1>.xdel{position:relative;margin-left:15px}
-.cohr>.xdel::before,.c1>.xdel::before{content:'';position:absolute;left:-8px;top:5px;bottom:5px;width:1px;background:var(--s6)}
+.cohr>.comemo+.xdel::before,.c1>.ctools+.xdel::before{content:'';position:absolute;left:-8px;top:5px;bottom:5px;width:1px;background:var(--s6)}
 .c1>.xdel{margin-left:auto}
 .c1>.ctools+.xdel{margin-left:15px}
 .addcase{height:36px;margin:2px 0 4px;font-size:var(--f-md)}
@@ -106,7 +107,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .crow:only-child{border-radius:calc(var(--r4) - 1px)}
 .crow.lotr{padding-top:8px;padding-bottom:8px;border-top:1px solid var(--c-hair);background:var(--c-well)}
 .cgrp.pre .crow.lotr{background:rgba(0,0,51,.02)}
-.crow.sel::before{content:'';position:absolute;left:-1px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c-accent)}
+.crow.sel::before{content:'';position:absolute;left:-1px;top:15px;height:22px;width:3px;border-radius:0 2px 2px 0;background:var(--c-accent)}      /* 고른 오더: 이름 줄 높이만큼만, 카드 왼쪽 가장자리에 */
 .crow.closed{opacity:.72}
 .fsumw{display:flex;align-items:center;min-height:30px;cursor:pointer}
 .fsumw .fsum{margin-left:0}
@@ -204,3 +205,10 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .flabs{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}
 .fl{display:inline-flex;align-items:center;flex:none;height:22px;padding:0 7px;border:0;border-radius:5px;background:transparent;color:var(--c-accent-t);font:inherit;font-size:var(--f-xs);font-weight:500;white-space:nowrap;cursor:pointer}
 .fl:hover{background:var(--s3)}
+/* 붙는 머리(업체 줄 · 업체 안 머리)가 실제로 위에 붙어 있는 동안에만 아래 실선: 밑으로 지나가는 카드가 어디서 잘리는지 보이게 (지원하는 브라우저만) */
+@supports (container-type:scroll-state){
+  .cohr,.bstick{container-type:scroll-state}
+  @container scroll-state(stuck:top){
+    .cohr::after,.bstick::after{height:12px;background:linear-gradient(rgba(0,0,47,.13),rgba(0,0,47,.13)) top / 100% 1px no-repeat,linear-gradient(rgba(0,0,47,.07),rgba(0,0,47,0))}
+  }
+}
