@@ -1491,3 +1491,37 @@ body{letter-spacing:-.005em}
 .board .ln .tail .tflow button{font-weight:500;color:var(--accent-t)}
 .board .ln .tail .tflow button:hover{background:var(--accent-bg);color:var(--accent-t)}
 .board .ln .tail .tsep{margin:0 5px}
+/* 빌드 56: 건 정보 두 줄 (출하 → 납기 → 운송 / 장비 · 모델 · 제품번호) */
+.cinfo{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.cir{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-height:24px}
+.fi{position:relative;display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:20px}
+.fi.empty{opacity:.4;transition:opacity .12s}
+.crow:hover .fi.empty,.crow:focus-within .fi.empty{opacity:.7}
+.crow:hover .fi.empty:hover,.fi.empty:focus-within{opacity:1}
+.fi .fk{flex:none;font-size:12px;color:var(--t3)}
+.fi .fv{height:auto;padding:2px 5px;margin-left:-5px;border:1px solid transparent;border-radius:6px;background:transparent;font:inherit;font-size:13px;line-height:20px;font-weight:500;color:var(--t1);cursor:pointer}
+.fi .fv:hover{border-color:var(--line-2);background:#fff}
+.fi .fin{width:auto;min-width:5em;max-width:14em;field-sizing:content;cursor:text}
+.fi .fin:focus{outline:0;border-color:var(--accent-line);background:#fff}
+.fi .fin::placeholder{color:var(--t4);font-weight:400}
+.fi.empty .fdate{color:var(--t4);font-weight:400}
+.fi .fdi{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.fseg{display:inline-flex;padding:1px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line-2);background:#fff}
+.fseg button{height:20px;padding:0 8px;border:0;border-radius:5px;background:transparent;font:inherit;font-size:12px;line-height:18px;color:var(--t3);cursor:pointer}
+.fseg button:hover{color:var(--t1);background:var(--hover)}
+.fseg button.on{background:#E8EAF2;color:var(--t1);font-weight:500}
+.fseg button.on{background:#3E4561;color:#fff}
+/* 빌드 56: 대비 올림 — 허옇게 날아가지 않게. 형광 파스텔 없이 깊은 색의 차분한 틴트 */
+:root{--bg:#ECEDF1;--line:#D9D9E0;--line-2:#CDCED6}
+.bscroll.bd{background:var(--bg)}
+.cgrp{background:#fff;border:1px solid #CDCED6;box-shadow:0 1px 3px rgba(28,32,36,.08)}
+.band{margin:-5px -8px;border-radius:9px;background:color-mix(in srgb,var(--bb,#5A5550) 20%,#F4F3F0);box-shadow:inset 5px 0 0 var(--bb,#5A5550),inset 0 0 0 1px color-mix(in srgb,var(--bb,#5A5550) 28%,#fff)}
+.board .ln{border:1px solid #B9BBC6;background:#fff}
+.board .ln.done{background:#F4F4F6;border-color:#CDCED6}
+.board .ln.done .tx{color:#60646C}
+.colg span,.colg .c-in,.colg .c-me,.colg .c-cu{border-color:#CDCED6}
+.colg .c-in{box-shadow:inset 0 -4px 0 #2B6B63}.colg .c-me{box-shadow:inset 0 -4px 0 #2F3E8F}.colg .c-cu{box-shadow:inset 0 -4px 0 #5B3F8C}
+/* 줄 밑 하위 항목: 왼쪽 목록처럼 들여쓰기 + 진한 └ 가지 선, 마지막 하위에서 끝남 (아래로 삐져나가지 않음) */
+.board .lu>.ln.subl{position:relative;margin-left:30px}
+.board .lu>.ln.subl::after{content:'';position:absolute;left:-19px;top:-7px;bottom:auto;height:calc(50% + 7px);width:14px;border:0;border-left:2px solid #8B8D98;border-bottom:2px solid #8B8D98;border-bottom-left-radius:7px;pointer-events:none}
+.board .lu>.ln.subl:not(:last-child)::before{content:'';position:absolute;left:-19px;top:50%;bottom:-7px;border-left:2px solid #8B8D98;pointer-events:none}

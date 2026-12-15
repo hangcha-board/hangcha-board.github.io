@@ -660,7 +660,7 @@ function dropItem(td, it, at) {
       var tp = parentOf2(tgt);
       it.parent = tp && side === 'me' && !subsOf(it).length ? tp.id : '';
       reindex();
-      var list = caseItems(cid)[col === 'in' ? 'inn' : col].filter(function (x) { return x.id !== it.id; }), i = list.indexOf(tgt);
+      var CI2 = caseItems(cid), list = sortItems(CI2[col === 'in' ? 'inn' : col].concat(CI2[col === 'in' ? 'inDone' : col === 'cu' ? 'cuDone' : 'meDone'])).filter(function (x) { return x.id !== it.id; }), i = list.indexOf(tgt);
       list.splice(i < 0 ? list.length : at.pos === 'after' ? i + 1 : i, 0, it);
       list.forEach(function (x, k) { if (x.ord !== k || x.os !== col) { x.ord = k; x.os = col; touch('items', x); } });
     } else { delete it.ord; delete it.os; }

@@ -6,7 +6,7 @@ var COLS = [['in', 'wait', 'in', '내부 회신 대기'], ['me', 'me', '', '내 
 
 /* 흐름 띠 바탕: 붙은 띠끼리 확 다르게 (파랑 · 초록 · 주황 · 보라 · 청록 · 분홍 · 노랑 · 회청) */
 /* 흐름 띠 바탕: Radix Colors 3단계 (blue · grass · orange · plum · cyan · crimson · gold · iris). 서로 다른 색상이되 같은 밝기라 차분함 */
-var BAND_COLORS = ['#3B4F8C', '#3F6B4A', '#A0522D', '#9A7B2C', '#7A3F6B', '#2F6670', '#5A5550'], BAND_I = 0;
+var BAND_COLORS = ['#3451B2', '#C2410C', '#2F7D3A', '#8E3B9B', '#A27A1E', '#B4233C', '#1F6F7A'], BAND_I = 0;
 /* 줄마다 놓일 가로 줄 번호를 정함 */
 function laneLayout(c, ci, full) {
   var open = { 'in': ci.inn, me: ci.me, cu: ci.cu }, doneBy = { 'in': ci.inDone, me: ci.meDone, cu: ci.cuDone };
@@ -15,7 +15,7 @@ function laneLayout(c, ci, full) {
   ci.done.forEach(function (d) { if (!d.ended || showEnded) keep[d.id] = 1; });
   ['in', 'me', 'cu'].forEach(function (k) {
     rest[k] = doneBy[k].filter(function (d) { return d.ended; });
-    shown = shown.concat(open[k], doneBy[k].filter(function (d) { return keep[d.id]; }));
+    shown = shown.concat(sortItems(open[k].concat(doneBy[k].filter(function (d) { return keep[d.id]; }))));   // 체크해도 순서 그대로: 끝난 줄을 칸 맨 뒤로 보내지 않음
   });
   rest.all = rest['in'].length + rest.me.length + rest.cu.length; rest.open = showEnded;
   var S = {}; shown.forEach(function (x) { S[x.id] = x; });
@@ -24,15 +24,21 @@ function laneLayout(c, ci, full) {
   units.forEach(function (u) { U[u.id] = u; par[u.id] = u.id; });
   var find = function (a) { var n = 0; while (par[a] !== a && n++ < 500) a = par[a]; return a; };
   units.forEach(function (u) {
-    P[u.id] = predsOf(u).filter(function (p) { return U[p.id] && p.id !== u.id; });
+    P[u.id] = predsOf(u).map(function (p) { var q = parentOf2(p); return !U[p.id] && q && U[q.id] ? q : p; }).filter(function (p, i, a) { return U[p.id] && p.id !== u.id && a.indexOf(p) === i; });   // 하위 항목에서 이은 줄은 그 윗줄 블록에 같이
     P[u.id].forEach(function (p) { var a = find(u.id), b = find(p.id); if (a !== b) par[a] = b; });
   });
   var groups = {}, order = [];
   units.forEach(function (u) { var r = find(u.id); if (!groups[r]) { groups[r] = []; order.push(r); } groups[r].push(u); });
   var minC = function (g) { return Math.min.apply(null, g.map(function (u) { return u.c || 0; })); };
   var flows = order.map(function (r) { return groups[r]; }).filter(function (g) { return g.length > 1; }).sort(function (a, b) { return minC(a) - minC(b); });
-  var row = {}, inBand = {}, bands = [], next = 1;
-  flows.forEach(function (g) {
+  /* 블록(흐름 띠) 쌓기: 화살표로 이어진 줄 묶음 = 한 블록, 이어진 데 없는 줄 = 한 줄짜리 블록. 모든 블록이 같은 규칙으로 자기 띠 색을 받음.
+   * 블록은 자기가 쓰는 칸만 가로로 차지하고, 칸마다 비어 있는 맨 위 자리부터 채움 (다른 칸 띠 때문에 아래로 밀리지 않음) */
+  var CI = { 'in': 0, me: 1, cu: 2 }, row = {}, inBand = {}, bands = [], top = [1, 1, 1];
+  var singles = units.filter(function (u) { return !flows.some(function (g) { return g.indexOf(u) >= 0; }); }).map(function (u) { return [u]; });
+  /* 블록 순서 = 칸 안 줄 순서(체크·잇기와 무관하게 고정). 줄을 이어도 그 블록이 다른 블록 위로 튀어 오르지 않음 */
+  var rank = {}, cnt = { 'in': 0, me: 0, cu: 0 }; units.forEach(function (u) { rank[u.id] = cnt[colKey(u)]++; });
+  var key = function (g) { var r = g.filter(function (u) { return !P[u.id].length; }); return Math.min.apply(null, (r.length ? r : g).map(function (u) { return rank[u.id]; })); };   // 흐름의 첫 줄 자리
+  flows.concat(singles).map(function (g, i) { return [key(g), i, g]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }).forEach(function (g) {
     var depth = {}, dep = function (u, n) {
       if (depth[u.id] != null) return depth[u.id];
       depth[u.id] = 0; if (n > 60) return 0;
@@ -41,25 +47,25 @@ function laneLayout(c, ci, full) {
     };
     g.forEach(function (u) { dep(u, 0); });
     g.sort(function (a, b) { return depth[a.id] - depth[b.id] || (a.c || 0) - (b.c || 0); });
-    var occ = {}, loc = {}, h = 0;
+    var occ = {}, loc = {}, h = 0, c0 = 2, c1 = 0;
     g.forEach(function (u) {   // 앞 줄과 칸이 다르면 같은 가로 줄, 같으면(또는 자리가 찼으면) 아래 줄
       var k = colKey(u), r = 0;
       P[u.id].forEach(function (p) { if (loc[p.id] != null) r = Math.max(r, loc[p.id] + (colKey(p) === k ? 1 : 0)); });
       while (occ[r + k]) r++;
-      occ[r + k] = 1; loc[u.id] = r; h = Math.max(h, r + 1);
+      occ[r + k] = 1; loc[u.id] = r; h = Math.max(h, r + 1); c0 = Math.min(c0, CI[k]); c1 = Math.max(c1, CI[k]);
     });
-    g.forEach(function (u) { row[u.id] = next + loc[u.id]; inBand[u.id] = 1; });
-    bands.push({ a: next, b: next + h, color: BAND_COLORS[(BAND_I++) % BAND_COLORS.length] });
-    next += h;
+    var at = 1; for (var i = c0; i <= c1; i++) at = Math.max(at, top[i]);
+    for (var j = c0; j <= c1; j++) top[j] = at + h;
+    g.forEach(function (u) { row[u.id] = at + loc[u.id]; inBand[u.id] = 1; });
+    bands.push({ one: g.length === 1, a: at, b: at + h, c0: c0 + 1, c1: c1 + 2, color: BAND_COLORS[(BAND_I++) % BAND_COLORS.length] });
   });
-  var nL = 0;   // 이어진 데 없는 줄: 띠들 아래에 칸마다 차례로
-  ['in', 'me', 'cu'].forEach(function (k) { var i = 0; units.forEach(function (u) { if (row[u.id] == null && colKey(u) === k) row[u.id] = next + i++; }); nL = Math.max(nL, i); });
+  var next = Math.max.apply(null, top), nL = 0;
   return { units: units, shown: shown, row: row, inBand: inBand, bands: bands, last: next + nL, rest: rest };
 }
 function lanesHtml(c, ci, full) {
   var L = laneLayout(c, ci, full), live = !c.closed, LF = ui.linkFrom && IX.item[ui.linkFrom];
   var h = '<div class="lanes" data-id="' + c.id + '">';
-  L.bands.forEach(function (b) { h += '<div class="band" style="grid-row:' + b.a + ' / ' + b.b + ';--bb:' + b.color + '" aria-hidden="true"></div>'; });
+  L.bands.forEach(function (b) { h += '<div class="band' + (b.one ? ' one' : '') + '" style="grid-row:' + b.a + ' / ' + b.b + ';grid-column:' + b.c0 + ' / ' + b.c1 + ';--bb:' + b.color + '" aria-hidden="true"></div>'; });
   COLS.forEach(function (d) {
     var col = d[0], side = d[1], name = d[3], WA = ' data-side="' + side + '" data-who="' + d[2] + '"';
     var adding = ui.add && ui.add.caseId === c.id && ui.add.side === side && (side === 'me' || (ui.add.who === 'in' ? 'in' : 'cu') === col);
@@ -106,9 +112,32 @@ function crowHtml(c, full) {
     '<div class="cs"><div class="c1">' + (kids.length || folded ? pmBtn(!folded, 'fold', c.id, voy ? '이 주문과 회차' : '이 건과 하위 건') : '') +
      nm + (folded ? '<span class="foldtag">접힘</span>' : '') + tools +
     (TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄 지우기">' + ICO.trash + '</button>') + '</div>' +
-    (folded ? '' : euHtml(c) + factsBoardHtml(c, full)) + '</div>' +
+    (folded ? '' : cinfoHtml(c, kids) + euHtml(c) + factsBoardHtml(c, full)) + '</div>' +
     (fs ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sumText(fs) + '</div>' : lanesHtml(c, ci, full)) + '</div>';
 }
+/* 건 정보 두 줄: 이름 아래 회색 이름표 + 진한 값, 그 자리에서 고치기. 빈 값은 숨고 마우스 올리면 흐리게.
+ * 일정(출하 → 납기 → 운송)은 하위 항목마다, 하위 항목이 없으면 건에. 장비 · 모델 · 제품번호는 건에 한 번만 */
+var EQUIPS = [['chiller', '칠러'], ['scrubber', '스크러버']];
+function dateShort(v) { var r = parseRdd(v); return r ? (r.month ? r.m + '월 중' : fmtMDW(r.t)) : ''; }
+function cinfoHtml(c, kids) {
+  var lot = isLot(c) && parentOf(c), rows = [], id = c.id;
+  var F = function (f, lab, inner, empty) { return '<span class="fi' + (empty ? ' empty' : '') + '" data-f="' + f + '"><span class="fk">' + lab + '</span>' + inner + '</span>'; };
+  var D = function (f, lab) { var v = c[f] || '', iso = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; return F(f, lab, '<button type="button" class="fv fdate" data-a="cinfoDate" data-id="' + id + '" data-f="' + f + '">' + (v ? esc(dateShort(v)) : '날짜') + '</button><input type="date" class="fdi" tabindex="-1" aria-label="' + lab + '" data-c="cinfoSet" data-id="' + id + '" data-f="' + f + '" value="' + iso + '">', !v); };
+  var T = function (f, lab, opts) { return F(f, lab, '<span class="fseg">' + opts.map(function (o) { return '<button type="button" class="' + (c[f] === o[0] ? 'on' : '') + '" data-a="cinfoPick" data-id="' + id + '" data-f="' + f + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</span>', !c[f]); };
+  var I = function (f, lab, ph) { return F(f, lab, '<input class="fv fin" data-c="cinfoSet" data-id="' + id + '" data-f="' + f + '" value="' + esc(c[f] || '') + '" placeholder="' + ph + '" aria-label="' + lab + '">', !c[f]); };
+  if (!lot) rows.push(T('equip', '장비', EQUIPS) + I('model', '모델', '모델명') + I('pn', '제품번호', '제품번호'));
+  if (lot || !kids.length) rows.push(D('ship', '출하') + D('date', '납기') + T('mode', '운송', [['sea', '해운'], ['air', '항공']]));
+  return '<div class="cinfo">' + rows.map(function (r) { return '<div class="cir">' + r + '</div>'; }).join('') + '</div>';
+}
+ACT.cinfoDate = function (el) { var i = el.parentNode.querySelector('.fdi'); if (!i) return; try { i.showPicker(); } catch (x) { i.focus(); i.click(); } };
+ACT.cinfoPick = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c) return;
+  change(function () { c[f] = c[f] === v ? '' : v; if (f === 'mode' && c.shipAuto) { c.ship = ''; autoShip(c, 'date'); } touch('cases', c); });
+};
+CHG.cinfoSet = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!c || (c[f] || '') === v) return;
+  change(function () { c[f] = v; if (f === 'ship') c.shipAuto = 0; if (f === 'date' && c.shipAuto) { c.ship = ''; autoShip(c, 'date'); } touch('cases', c); });
+};
 function coToolsHtml(co) {
   var memo = (co.memo || '').trim();
   return '<button type="button" class="coadd" data-a="newCaseOpen" data-co="' + co.id + '" title="' + esc(co.name) + '에 하위 항목 추가" aria-label="' + esc(co.name) + '에 하위 항목 추가">' + ICO.plus + '하위 항목 추가</button>' +

@@ -276,6 +276,7 @@ T['한 줄에서 답 기다림이 둘로 갈리면 갈래마다 색이 다르고
 
 T['건끼리 끌어서 순서를 바꿈: 카드째 따라오고 다른 카드가 밀려남'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
+  await p.setViewportSize({ width: 1600, height: 2000 }); await p.waitForTimeout(100);
   const names = () => p.locator('.cog', { has: p.locator('.coname', { hasText: '업체 B' }) }).locator('.crow[data-id] .nm').allInnerTexts();
   assert.deepEqual(await names(), ['유상 부품 PO 3건', '전원 장치 고장']);
   const src = p.locator('.crow[data-id="b2"] .nm'), dst = p.locator('.crow[data-id="b1"]');
@@ -296,6 +297,7 @@ T['건끼리 끌어서 순서를 바꿈: 카드째 따라오고 다른 카드가
 
 T['건 이름은 한 번 누르면 창 없이 그 자리에서 고쳐짐'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
+  await p.setViewportSize({ width: 1600, height: 2000 }); await p.waitForTimeout(100);
   const nm = p.locator('.crow[data-id="b2"] .nm'); const b = await nm.boundingBox();
   await p.mouse.click(b.x + 4, b.y + b.height / 2); await p.waitForTimeout(150);
   assert.equal(await p.locator('.pop').count(), 0);
@@ -444,7 +446,7 @@ T['체크한 줄은 어떤 경우에도 그 자리에 남고, 우클릭 "끝"으
   const more = p.locator(row + ' .dmore'); assert.match(await more.innerText(), /끝난 것 \d+/);
   await more.click(); await p.waitForTimeout(250);
   for (const id of [A, W1, W2]) assert.equal(await p.locator('.lu.endd .ln[data-id="' + id + '"]').count(), 1);
-  assert.equal(await p.locator(row + ' .band').count() >= 1, true);
+  assert.equal(await p.locator(row + ' .band:not(.one)').count() >= 1, true);
   assert.equal(await p.locator('svg.links path[fill="none"]').count() >= 2, true, '화살표도 그대로');
   await p.locator('h1').first().click(); await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
   assert.equal(await p.locator('.lu:not(.endd) .ln[data-id="' + A + '"]').count(), 1, 'Ctrl+Z로 되돌림');
@@ -650,6 +652,7 @@ T['줄 지우기는 누른 그 줄 하나만: 이어 만든 줄을 휴지통으�
 };
 T['어떤 줄이든 잡아서 어디로든: 띠 안 줄 · 끝난 줄도 끌 수 있고, 다른 업체의 건으로 옮겨짐'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, row = '.crow[data-id="b1"]';
+  await p.setViewportSize({ width: 1600, height: 2000 }); await p.waitForTimeout(100);
   const A = await p.locator(row + ' .c-me .ln:not(.done)').first().getAttribute('data-id'), a = p.locator('.ln[data-id="' + A + '"]');
   await a.hover(); await a.locator('.lwait.cu').click(); await p.keyboard.type('승인 받기'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); await p.mouse.move(5, 5);
   const W = await p.locator(row + ' .c-cu .ln:not(.done)', { hasText: '승인 받기' }).getAttribute('data-id'), w = p.locator('.ln[data-id="' + W + '"]');
@@ -682,7 +685,7 @@ T['블록째 끌기: 판의 건 카드 빈 자리, 왼쪽 목록의 업체 폴�
   const cardB = (i) => p.locator('.bd .cog', { hasText: '업체 B' }).locator('.cgrp').nth(i);
   await p.setViewportSize({ width: 1600, height: 2000 }); await cardB(1).scrollIntoViewIfNeeded(); await p.waitForTimeout(150);
   const ra = await cardB(0).boundingBox(), rbb = await cardB(1).boundingBox();
-  await p.mouse.move(ra.x + 60, ra.y + ra.height - 6); await p.mouse.down(); await p.mouse.move(ra.x + 60, ra.y + ra.height, { steps: 3 }); await p.mouse.move(rbb.x + 60, rbb.y + rbb.height - 10, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(300);
+  await p.mouse.move(ra.x + 60, ra.y + 6); await p.mouse.down(); await p.mouse.move(ra.x + 60, ra.y + 16, { steps: 3 }); await p.mouse.move(rbb.x + 60, rbb.y + rbb.height - 10, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(300);
   assert.deepEqual(await txts(p, '.bd .cog[data-co="' + await rb.locator('[data-a="goCo"]').getAttribute('data-id') + '"] .crow[data-id] .nm'), k0, '판의 카드 빈 자리를 잡아 끌어도 순서가 바뀜');
   assert.deepEqual(h.errors, []); await h.close();
 };
@@ -690,19 +693,19 @@ T['흐름 띠: 넘긴 줄과 회신 대기 줄이 같은 가로 줄에 놓이고
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, row = '.crow[data-id="b1"]';
   const top = (sel) => p.locator(sel).first().evaluate(e => { const r = e.closest('.lu').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left), Math.round(r.right)]; });
   const ln = p.locator(row + ' .c-me .ln:not(.done)').first(), A = await ln.getAttribute('data-id');
-  assert.equal(await p.locator(row + ' .band').count(), 0);
+  assert.equal(await p.locator(row + ' .band:not(.one)').count(), 0);
   await ln.hover(); await ln.locator('.lwait.cu').click(); await p.keyboard.type(' 승인'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); await p.mouse.move(5, 5);
   const wl = p.locator(row + ' .c-cu .ln:not(.done)', { hasText: '승인' }), W = await wl.getAttribute('data-id');
   const a = await top('.ln[data-id="' + A + '"]'), w = await top('.ln[data-id="' + W + '"]');
   assert.equal(a[0], w[0], '같은 가로 줄');
-  assert.equal(await p.locator(row + ' .band').count(), 1);
+  assert.equal(await p.locator(row + ' .band:not(.one)').count(), 1);
   const ar = await p.locator('svg.links path[fill="none"]').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }));
   assert.equal(ar.length, 1); assert.ok(ar[0][0] >= a[2] - 12 && ar[0][1] <= w[1] + 12, JSON.stringify([ar, a, w]));   // 글 위를 안 지나감
   // 회신이 오면: 전체 화면에선 맨 앞 줄(끝난 지 오래된 단계)이 빠지고 그 자리에 새 내 차례가 들어와 한 줄로 유지
   await wl.hover(); await wl.locator('[data-a="itToMe"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('승인 내용 반영'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); await p.mouse.move(5, 5);
   const R = await p.locator(row + ' .c-me .ln:not(.done)', { hasText: '승인 내용 반영' }).getAttribute('data-id');
   const r = await top('.ln[data-id="' + R + '"]'), w2 = await top('.ln[data-id="' + W + '"]'); assert.ok(r[0] >= w2[0]);   // 체크한 줄도 자리에 남으니 새 줄은 같은 띠 아래로
-  assert.equal(await p.locator(row + ' .band').count(), 1);
+  assert.equal(await p.locator(row + ' .band:not(.one)').count(), 1);
   // 전체 화면: 지금 줄과 바로 앞 줄만. 업체 안: 끝난 단계까지 흐름 전체가 같은 띠 안에서 아래 줄로 이어짐
   assert.equal(await p.locator('.bd .ln[data-id="' + A + '"]').count(), 1);   // 체크한 줄은 전체 화면에서도 그 자리에
   assert.equal(await p.locator('.bd .ln.done[data-id="' + W + '"]').count(), 1);
@@ -710,8 +713,8 @@ T['흐름 띠: 넘긴 줄과 회신 대기 줄이 같은 가로 줄에 놓이고
   assert.equal(await p.locator('.bd .ln.done[data-id="' + A + '"]').count(), 1);
   const a3 = await top('.ln[data-id="' + A + '"]'), w3 = await top('.ln[data-id="' + W + '"]'), r3 = await top('.ln[data-id="' + R + '"]');
   assert.equal(a3[0], w3[0]); assert.ok(r3[0] > w3[0], JSON.stringify([a3, w3, r3]));
-  assert.equal(await p.locator(row + ' .band').count(), 1);
-  const band = await p.locator(row + ' .band').boundingBox(); assert.ok(band.y <= a3[0] + 1 && band.y + band.height >= r3[0] + 20, JSON.stringify([band, a3, r3]));
+  assert.equal(await p.locator(row + ' .band:not(.one)').count(), 1);
+  const band = await p.locator(row + ' .band:not(.one)').boundingBox(); assert.ok(band.y <= a3[0] + 1 && band.y + band.height >= r3[0] + 20, JSON.stringify([band, a3, r3]));
   assert.equal(await p.locator('svg.links path[fill="none"]').count(), 2);
   assert.deepEqual(h.errors, []); await h.close();
 };
@@ -732,6 +735,20 @@ T['단추는 마우스를 올린 줄에만 뜨고, 뺀 기능(단계 · 기한 �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['줄을 이어도(← 내부 · 고객 →) 다른 줄 · 블록 순서와 하위 항목 순서는 그대로'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
+  await p.setViewportSize({ width: 1600, height: 2000 }); await p.locator('.rail .ri[data-a="goCo"]').nth(2).click(); await p.waitForTimeout(250);
+  const card = p.locator('.bd .crow[data-id]').first();
+  for (const t of ['줄1', '줄2', '줄3']) { await card.locator('.c-me .qline').click(); await p.keyboard.type(t); await p.keyboard.press('Enter'); await p.waitForTimeout(120); }
+  await p.keyboard.press('Escape');
+  const P = p.locator('.bd .ln', { hasText: '줄1' });
+  for (const t of ['하위A', '하위B']) { await P.hover(); await P.locator('[data-a="addSub"]').click(); await p.waitForTimeout(100); await p.keyboard.type(t); await p.keyboard.press('Enter'); await p.waitForTimeout(150); await p.keyboard.press('Escape'); }
+  const order = () => p.evaluate(() => [...document.querySelector('.bd .crow[data-id]').querySelectorAll('.lanes .c-me .ln')].map(l => [l.getBoundingClientRect().top, l.querySelector('.tx').textContent.trim()]).sort((a, b) => a[0] - b[0]).map(x => x[1]));
+  const o0 = await order();
+  for (const t of ['줄2', '하위A', '줄3']) { const L = p.locator('.bd .ln', { hasText: t }); await L.hover(); await L.locator('[data-who="in"]').click(); await p.waitForTimeout(120); await p.keyboard.type(t + ' 내부'); await p.keyboard.press('Enter'); await p.waitForTimeout(150); await p.mouse.move(3, 3); assert.deepEqual(await order(), o0, t); }
+  assert.equal(await p.locator('.bd .ln.subl').count(), 2);
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['연결하기: 줄 우클릭 → 연결하기 → 다른 칸 줄의 점을 누르면 이어지고 같은 띠에 놓임, 새 줄 쓰고 바로 잇기도 됨'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, row = '.crow[data-id="t1"]';
   const src = p.locator(row + ' .c-me .ln:not(.done)').nth(1), A = await src.getAttribute('data-id');
@@ -742,7 +759,7 @@ T['연결하기: 줄 우클릭 → 연결하기 → 다른 칸 줄의 점을 누
   assert.equal(await p.locator('.main.linking').count(), 0);                                    // 하나 이으면 바로 끝
   assert.equal((await docOf(p)).items.filter(x => x.id === W)[0].ref, A);
   const tops = await p.evaluate(([a, w]) => [a, w].map(id => Math.round(document.querySelector('.bd .ln[data-id="' + id + '"]').closest('.lu').getBoundingClientRect().top)), [A, W]);
-  assert.equal(tops[0], tops[1]); assert.equal(await p.locator(row + ' .band').count(), 1);
+  assert.equal(tops[0], tops[1]); assert.equal(await p.locator(row + ' .band:not(.one)').count(), 1);
   assert.equal(await p.locator('svg.links path[fill="none"]').count(), 1);
   // 새 줄을 쓰고 바로 잇기
   await p.locator('.bd .ln[data-id="' + A + '"]').click({ button: 'right' }); await p.locator('.pop [data-a="linkStart"]').click(); await p.waitForTimeout(150);
