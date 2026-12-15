@@ -1302,3 +1302,25 @@ svg.links{z-index:2}
   .board .ln .tail{display:flex;position:static;transform:none;flex:0 0 auto;margin-left:auto;gap:4px;padding:0;border:0;background:transparent;box-shadow:none}
   .board .ln .tail button{height:26px;padding:0 9px;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--t2);font-weight:500}
 }
+
+/* ───────── 빌드 50: 줄 하나하나를 카드로, 내 차례 기둥, 업체 머리 고정 ───────── */
+.colg .c-me{justify-self:start;margin:-3px 0;padding:3px 12px;border-radius:999px;background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent-bg2);color:var(--accent-t);font-weight:800}
+.board .c-me>.lu>.ln:not(.done){box-shadow:inset 3px 0 0 var(--accent),0 1px 2px rgba(16,24,40,.05)}
+.board .c-me>.lu>.ln:not(.done):hover{box-shadow:inset 3px 0 0 var(--accent),0 2px 8px rgba(16,24,40,.09)}
+.lanes{row-gap:6px}
+.board .ln{border:1px solid var(--line);background:var(--surface);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.board .ln:hover,.board .ln:focus-within{background:var(--surface);border-color:var(--line-3);box-shadow:0 2px 8px rgba(16,24,40,.09)}
+.board .ln.done{background:#FAFAFB;border-color:#ECEDF0;box-shadow:none}
+.board .ln[data-dg]{cursor:grab}
+.board .ln[data-dg] .tx{cursor:text}
+.band{margin:-5px -8px;background:var(--bb,#EEF0F3);box-shadow:inset 0 0 0 1px rgba(16,24,40,.06)}
+.board .cohr{position:sticky;top:41px;z-index:4;margin:0 -4px 6px;padding:6px 8px;background:var(--bg)}
+@media (max-width:900px){.board .cohr{top:0}}
+.rail .rco,.rail .ri.k{cursor:pointer}
+.dragging .rail,.dragging .rail *{cursor:grabbing !important}
+.rail .rdsrc{opacity:.45}
+.rail .rdb,.rail .rda{position:relative}
+.rail .rdb::after,.rail .rda::after{content:'';position:absolute;left:6px;right:6px;height:3px;border-radius:2px;background:var(--accent);pointer-events:none;z-index:3}
+.rail .rdb::after{top:-2px}.rail .rda::after{bottom:-2px}
+.board .crow[data-id]{cursor:grab}
+.board .crow[data-id] .lanes,.board .crow[data-id] .nm{cursor:default}

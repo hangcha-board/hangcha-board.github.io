@@ -4,6 +4,8 @@
  * 건 하나 = .crow (왼쪽 이름 칸 .cs + 오른쪽 .lanes). .lanes는 3칸 격자이고, 칸(.cell)은 상자 없이(display:contents) 줄만 격자에 올림 */
 var COLS = [['in', 'wait', 'in', '내부 회신 대기'], ['me', 'me', '', '내 차례'], ['cu', 'wait', 'cu', '고객 회신 대기']];
 
+/* 흐름 띠 바탕: 붙은 띠끼리 확 다르게 (파랑 · 초록 · 주황 · 보라 · 청록 · 분홍 · 노랑 · 회청) */
+var BAND_COLORS = ['#DCE8FF', '#D6F2DC', '#FFE6C7', '#EADFFF', '#CFF0EC', '#FFDDE6', '#FFF4BF', '#DDE3EA'], BAND_I = 0;
 /* 줄마다 놓일 가로 줄 번호를 정함 */
 function laneLayout(c, ci, full) {
   var open = { 'in': ci.inn, me: ci.me, cu: ci.cu }, doneBy = { 'in': ci.inDone, me: ci.meDone, cu: ci.cuDone };
@@ -12,6 +14,7 @@ function laneLayout(c, ci, full) {
     var q = ci.inn.concat(ci.me, ci.cu), g = 0;
     while (q.length && g++ < 3000) predsOf(q.pop()).forEach(function (p) { if (showSide(p) === 'done' && !keep[p.id]) { keep[p.id] = 1; q.push(p); } });
   }
+  ci.done.forEach(function (d) { if (d.stay) keep[d.id] = 1; });   // 이어진 줄을 지워도 앞 줄은 보이던 그대로
   ci.done.forEach(function (d) { if (liveKids(d).some(function (k) { return showSide(IX.item[k]) !== 'done'; })) keep[d.id] = 1; });   // 전체: 열린 줄 바로 앞 한 걸음만
   var rest = {}, shown = [];
   ['in', 'me', 'cu'].forEach(function (k) {
@@ -50,7 +53,7 @@ function laneLayout(c, ci, full) {
       occ[r + k] = 1; loc[u.id] = r; h = Math.max(h, r + 1);
     });
     g.forEach(function (u) { row[u.id] = next + loc[u.id]; inBand[u.id] = 1; });
-    bands.push({ a: next, b: next + h, color: g.map(linkColor).filter(Boolean)[0] || '' });
+    bands.push({ a: next, b: next + h, color: BAND_COLORS[(BAND_I++) % BAND_COLORS.length] });
     next += h;
   });
   var nL = 0;   // 이어진 데 없는 줄: 띠들 아래에 칸마다 차례로
@@ -60,7 +63,7 @@ function laneLayout(c, ci, full) {
 function lanesHtml(c, ci, full) {
   var L = laneLayout(c, ci, full), live = !c.closed, LF = ui.linkFrom && IX.item[ui.linkFrom];
   var h = '<div class="lanes" data-id="' + c.id + '">';
-  L.bands.forEach(function (b) { h += '<div class="band" style="grid-row:' + b.a + ' / ' + b.b + (b.color ? ';--lc:' + b.color : '') + '" aria-hidden="true"></div>'; });
+  L.bands.forEach(function (b) { h += '<div class="band" style="grid-row:' + b.a + ' / ' + b.b + ';--bb:' + b.color + '" aria-hidden="true"></div>'; });
   COLS.forEach(function (d) {
     var col = d[0], side = d[1], name = d[3], WA = ' data-side="' + side + '" data-who="' + d[2] + '"';
     var adding = ui.add && ui.add.caseId === c.id && ui.add.side === side && (side === 'me' || (ui.add.who === 'in' ? 'in' : 'cu') === col);
@@ -68,7 +71,6 @@ function lanesHtml(c, ci, full) {
     L.units.forEach(function (u) {
       if (colKey(u) !== col) return;
       var html = lineHtml(u, 'board');
-      if (L.inBand[u.id]) html = html.replace(' data-dg="1"', '');   // 띠 안의 줄은 흐름 순서대로라 끌어서 순서를 못 바꿈
       if (!u.parent && !subFolded(u)) L.shown.forEach(function (y) { if (y.parent === u.id && parentOf2(y)) html += lineHtml(y, 'board'); });
       h += '<div class="lu' + (L.inBand[u.id] ? ' inb' : '') + '" style="grid-row:' + L.row[u.id] + '">' + html + '</div>';
     });
@@ -107,7 +109,7 @@ function crowHtml(c, full) {
   return '<div class="crow' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + '" data-a="select" data-id="' + c.id + '">' +
     '<div class="cs"><div class="c1">' + (kids.length || folded ? pmBtn(!folded, 'fold', c.id, voy ? '이 주문과 회차' : '이 건과 하위 건') : '') +
     (lot ? '<span class="kidtag">' + (lot.kind === 'voy' ? '회차' : '하위') + '</span>' : '') + nm + (folded ? '<span class="foldtag">접힘</span>' : '') + tools +
-    (TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄 지우기">' + ICO.x + '</button>') + '</div>' +
+    (TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄 지우기">' + ICO.trash + '</button>') + '</div>' +
     (folded ? '' : euHtml(c) + factsBoardHtml(c, full)) + '</div>' +
     (fs ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sumText(fs) + '</div>' : lanesHtml(c, ci, full)) + '</div>';
 }
@@ -161,6 +163,7 @@ function cardsHtml(arr, full) {
   return h + (open ? '</div>' : '');
 }
 function boardHtml() {
+  BAND_I = 0;
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
   var full = !!ui.co, list = full ? [IX.company[ui.co]] : cos, body = '', head;
   list.forEach(function (co) {
@@ -170,7 +173,7 @@ function boardHtml() {
       var tot = coOpen ? null : sumOf(cs);
       body += '<div class="cohr' + (coOpen ? '' : ' cofold') + '" data-id="' + co.id + '">' + pmBtn(coOpen, 'coFold', co.id, '업체') +
         '<button type="button" class="coname" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><strong>' + esc(co.name) + '</strong>' + ICO_GO + '</button>' +
-        coToolsHtml(co) + (TOUCH ? '' : '<button type="button" class="xdel" data-a="coDelQuick" data-id="' + co.id + '" title="업체 지우기 (Ctrl+Z로 되돌리기)" aria-label="' + esc(co.name) + ' 지우기">' + ICO.x + '</button>') +
+        coToolsHtml(co) + (TOUCH ? '' : '<button type="button" class="xdel" data-a="coDelQuick" data-id="' + co.id + '" title="업체 지우기 (Ctrl+Z로 되돌리기)" aria-label="' + esc(co.name) + ' 지우기">' + ICO.trash + '</button>') +
         (tot ? '<span class="foldtag">접힘</span>' + sumText(tot) : '') + '</div>';
     }
     if (coOpen) {
@@ -221,3 +224,46 @@ window.addEventListener('popstate', function (e) {
 });
 ACT.toggleClosed = function () { ui.showClosed = !ui.showClosed; render(); };
 ACT.caseReopen = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')]; if (c) change(function () { c.closed = false; touch('cases', c); }, '다시 열었어: ' + c.name); };
+
+/* 왼쪽 목록도 끌어서 순서 바꾸기: 업체 폴더끼리, 같은 업체 안 건끼리 */
+var rdg = null, railJustDragged = 0;
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || TOUCH || !e.target.closest) return;
+  var b = e.target.closest('.rail .rco, .rail .ri.k'); if (!b || e.target.closest('.rtw')) return;
+  var co = b.classList.contains('rco'), id = co ? b.querySelector('[data-a="goCo"]').getAttribute('data-id') : b.getAttribute('data-id');
+  rdg = { el: b, co: co, id: id, x: e.clientX, y: e.clientY, on: false };
+});
+function railSibs() {
+  if (rdg.co) return [].slice.call(document.querySelectorAll('.rail .rco'));
+  var c = IX.cs[rdg.id], ids = {}; if (!c) return [];
+  caseSibs(c).forEach(function (x) { ids[x.id] = 1; });
+  return [].filter.call(document.querySelectorAll('.rail .ri.k'), function (x) { return ids[x.getAttribute('data-id')]; });
+}
+document.addEventListener('mousemove', function (e) {
+  if (!rdg) return;
+  if (!(e.buttons & 1)) { rdgStop(); return; }
+  if (!rdg.on) { if (Math.abs(e.clientY - rdg.y) + Math.abs(e.clientX - rdg.x) < 5) return; rdg.on = true; rdg.el.classList.add('rdsrc'); document.documentElement.classList.add('dragging'); rdg.sibs = railSibs(); }
+  e.preventDefault();
+  rdg.sibs.forEach(function (x) { x.classList.remove('rdb', 'rda'); });
+  rdg.at = null;
+  rdg.sibs.forEach(function (x) {
+    if (x === rdg.el || rdg.at) return;
+    var r = x.getBoundingClientRect(); if (e.clientY < r.top - 2 || e.clientY > r.bottom + 2) return;
+    var pos = e.clientY < r.top + r.height / 2 ? 'before' : 'after'; x.classList.add(pos === 'before' ? 'rdb' : 'rda');
+    rdg.at = { el: x, pos: pos };
+  });
+});
+function rdgStop() { if (!rdg) return; (rdg.sibs || []).forEach(function (x) { x.classList.remove('rdb', 'rda'); }); rdg.el.classList.remove('rdsrc'); document.documentElement.classList.remove('dragging'); rdg = null; }
+document.addEventListener('mouseup', function () {
+  if (!rdg) return;
+  var r = rdg; rdgStop(); if (!r.on) return;
+  railJustDragged = Date.now();
+  if (!r.at) return;
+  var tid = r.co ? r.at.el.querySelector('[data-a="goCo"]').getAttribute('data-id') : r.at.el.getAttribute('data-id');
+  if (r.co) {
+    var list = companies().filter(function (x) { return x.id !== r.id; }), t = IX.company[tid], me = IX.company[r.id], i = list.indexOf(t); if (!me || i < 0) return;
+    list.splice(r.at.pos === 'after' ? i + 1 : i, 0, me);
+    change(function () { list.forEach(function (x, k) { if (x.order !== k + 1) { x.order = k + 1; touch('companies', x); } }); });
+  } else caseDrop({ id: tid, pos: r.at.pos, dr: r.id });
+});
+document.addEventListener('click', function (e) { if (Date.now() - railJustDragged < 300 && e.target.closest && e.target.closest('.rail')) { e.preventDefault(); e.stopPropagation(); } }, true);

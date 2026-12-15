@@ -172,7 +172,7 @@ function toast(msg, canUndo) {
 var ACT = {}, CHG = {}, ENT = {};
 function closeFloat() { var had = ui.menu || ui.pop; ui.menu = false; ui.pop = null; return had; }
 /* 빈 채로 만든 새 줄을 글 없이 두고 나가면 그 빈 줄만 없앰 */
-function dropBlankEdit() { var it = IX.item[ui.editItem], el = document.querySelector('[data-fk="tedit"]'); if (!it || it.text || (el && el.value.trim())) return false; ui.editItem = ''; change(function () { removeLine(it); }); return true; }
+function dropBlankEdit() { var it = IX.item[ui.editItem], el = document.querySelector('[data-fk="tedit"]'); if (!it || it.text || (el && el.value.trim())) return false; ui.editItem = ''; change(function () { removeLine(it, true); }); return true; }
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (window.__lpAt && Date.now() - window.__lpAt < 450) { e.preventDefault(); e.stopPropagation(); return; }   // 길게 누른 뒤 따라오는 클릭은 무시
