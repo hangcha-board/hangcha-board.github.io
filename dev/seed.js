@@ -12,6 +12,38 @@ module.exports = function (name, now) {
   const cs = (id, coId, kind, tpl, nm, date, st, desc) => d.cases.push({ id, u: 1, companyId: coId, kind, tplId: tpl, name: nm, date: date || '', desc: desc || '', ref: '', order: d.cases.length + 1, closed: false, steps: st, c: now - 30 * D });
   const it = (caseId, side, text, o) => d.items.push(Object.assign({ id: 'i' + (++k), u: 1, caseId, stepId: '', text, side, who: '', due: 0, day: 0, wk: '', after: '', c: now - 2 * D + k, m: now - 2 * D }, o || {}));
   const lg = (caseId, stepId, t, from, text, o) => d.logs.push(Object.assign({ id: 'l' + (++k), u: 1, caseId, stepId, itemId: '', t, from, text, sum: '', shared: '' }, o || {}));
+  if (name === 'board') {
+    /* 디자인 기준 장면: 실제로 쓰는 모양(오더 + 1차·2차·3차, 갈라지는 흐름, 체크한 줄, 담당자·방식 딱지, 하위 항목, 메모, PO 전, ETA 지남, 빈 오더). 이름은 전부 지어낸 것 */
+    const ymd = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    d.people = [{ id: 'p1', u: 1, name: '김하늘', dept: '대리', side: 'in', last: 3 }, { id: 'p2', u: 1, name: '박바다', dept: '주임', side: 'in', last: 2 }, { id: 'p3', u: 1, name: 'J. Miller', dept: 'Buyer', side: 'cu', companyId: 'ca', last: 1 }];
+    co('ca', 'ALPHA (AUSTIN)'); co('cb', 'Beta Foundries'); co('cc', 'Gamma Solutions');
+    const C = (id) => d.cases.filter(c => c.id === id)[0], I = () => d.items[d.items.length - 1];
+    cs('a1', 'ca', 'voy', 'tpl-order', '칠러 14대 4~5월', '', steps('a1', 3, 10, 9)); Object.assign(C('a1'), { po: '', equip: 'chiller', term: 'DAP', dest: 'Austin, TX' });
+    [['1차', 'MX-100', '4', 118, 0], ['2차', 'MX-100', '6', 135, 0], ['3차', 'MX-300', '4', 155, 0]].forEach((a, i) => { cs('a1l' + i, 'ca', 'lot', 'tpl-lot', a[0], ymd(now + a[3] * D), steps('a1l' + i, 11, 17, 0)); Object.assign(C('a1l' + i), { parent: 'a1', order: i + 1, model: a[1], qty: a[2] }); });
+    C('a1l0').facts = [{ id: 'fa', k: '', v: '포장 규격 고객 확인 전' }]; C('a1l0').pn = '41200201';
+    it('a1', 'done', '수주검토회의 회의록 작성해서 개발팀이랑 우리랑 메일 보내기 (각 팀 요청사항 + 엑셀파일 첨부 필수)', { prev: 'me', doneAt: now - D }); const m1 = I();
+    it('a1', 'wait', '박 주임 통해 4번대 채번 받기', { who: 'in', ref: m1.id }); const w1 = I();
+    it('a1', 'done', '과거 다른 고객으로 나갔던 사양서 받기', { who: 'in', prev: 'wait', ref: m1.id, how: 'mail', pids: ['p1', 'p2'], doneAt: now - 3 * H }); const w2 = I();
+    it('a1', 'me', '이걸 토대로 고객에 보내주기?', { ref: w2.id });
+    it('a1', 'me', '선적 일정표 초안'); it('a1', 'done', '견적 조건 재확인', { prev: 'me', doneAt: now - 2 * D });
+    it('a1', 'wait', '희망 도착일 회신', { who: 'cu', pids: ['p3'] });
+    it('a1l1', 'me', '선적 서류 준비'); it('a1l1', 'wait', '포워더 스케줄 회신', { who: 'cu' });
+    cs('b1', 'cb', 'voy', 'tpl-order', 'NY', '', steps('b1', 3, 10, 5));
+    it('b1', 'done', '서비스자재팀에 파츠 선구매 요청하기', { prev: 'me', doneAt: now - 2 * D });
+    it('b1', 'done', '서비스자재팀에 파츠 선구매 요청하기 (이건 메일은 아니고 품의? 대기 중) 담당자 현지 법인 이 과장, 권 과장', { prev: 'me', how: 'pum', doneAt: now - D }); const pz = I();
+    it('b1', 'me', '이거 전산 들어가서 납기 확인하기', { parent: pz.id });
+    it('b1', 'me', '빨리 고객한테 PO 발행 요청하기 (선구매 오더)');
+    cs('b2', 'cb', 'voy', 'tpl-order', '새 주문', '', steps('b2', 3, 10, 0));
+    ['PO 2406', 'PO 2407 (유상)', 'PO 2408', 'PO 2350', 'PO 2412', 'PO 2389'].forEach((n, i) => {
+      cs('c' + i, 'cc', 'voy', 'tpl-order', n, '', steps('c' + i, 3, 10, 6)); Object.assign(C('c' + i), { po: n.replace(/\s|\(.*$/g, ''), term: 'FCA', equip: i % 2 ? 'scrubber' : 'chiller', model: i % 2 ? 'SC-20' : 'MX-100', pn: i % 2 ? '41300110' : '41200201', qty: String(1 + i), ship: ymd(now + (20 + i * 9) * D), mode: i % 2 ? 'air' : 'sea' });
+      if (i < 2) C('c' + i).facts = [{ id: 'fe' + i, k: 'ETA', v: ymd(now - (3 + i) * D).slice(5).replace('-', '/') }];
+      if (i === 1) it('c' + i, 'me', '유상 견적 회신'); if (i === 4) it('c' + i, 'wait', '납품예정일 확인', { who: 'in', how: 'call' }); if (i === 5) it('c' + i, 'wait', '통관 서류 회신', { who: 'cu' });
+    });
+    cs('c8', 'cc', 'past', 'tpl-warranty', 'power failure', '', steps('c8', 18, 18, 18)); it('c8', 'me', '원인 분석 보고서 요청'); it('c8', 'wait', '교체품 확보일자', { who: 'in' });
+    cs('c9', 'cc', 'voy', 'tpl-order', '새 오더', '', steps('c9', 3, 10, 0)); C('c9').po = '';
+    cs('cx', 'cc', 'voy', 'tpl-order', 'PO 2301', '', steps('cx', 3, 10, 10)); C('cx').closed = true;
+    return d;
+  }
   if (name === 'stress') {
     /* 디자인 검사용: 긴 업체명(30자) · 긴 안건(60자) · 회차 6개 · 업체 8개. 모두 지어낸 이름 */
     const ymd2 = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };

@@ -790,11 +790,23 @@ function ddText(c) {
 }
 
 /* ───────── 그리기 ───────── */
+/* 초점이 있는 칸을 다시 그린 뒤에도 찾을 수 있게: data-fk가 없으면 그 칸을 가리키는 속성들로 */
+function focusSel(a) {
+  if (!a || !a.getAttribute || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.type === 'checkbox') return '';
+  var s = a.tagName.toLowerCase(), n = 0;
+  ['data-c', 'data-e', 'data-i', 'data-id', 'data-f', 'data-case', 'data-k', 'data-p'].forEach(function (k) { var v = a.getAttribute(k); if (v != null && !/["\\\]]/.test(v)) { s += '[' + k + '="' + v + '"]'; if (k !== 'data-c' && k !== 'data-e' && k !== 'data-i') n++; } });
+  return n ? s : '';
+}
 function render() {
+  /* 누르는 중(mousedown ~ mouseup)에는 화면을 새로 그리지 않음: 그리면 누른 단추가 새 요소로 바뀌어 그 누름(click)이 통째로 사라짐.
+   * (칸에 쓰고 바로 다른 ✕ · 체크 · 목록을 누르면 아무 일도 안 일어나던 원인) 미룬 그리기는 누름이 끝난 직후에 */
+  if (ptrDown) { ptrRender = true; return; }
+  ptrRender = false;
   pendingRender = false;
   var root = document.getElementById('app');
   var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), val, s0, s1;
-  if (fk) { val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }
+  var fsel = !fk && a && root.contains(a) ? focusSel(a) : '';
+  if (fk || fsel) { val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }
   var sc = {};
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { sc[el.getAttribute('data-sc')] = el.scrollTop; });
   if (ui.sel && !IX.cs[ui.sel]) ui.sel = '';
@@ -814,6 +826,9 @@ function render() {
       el.focus();
       try { if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (el.value != null && el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
     }
+  } else if (fsel && !window.__noFocus) {   // data-fk 없는 칸(오더 정보 칸 등)도 다시 그린 뒤 쓰던 글 · 커서 그대로
+    var fe = root.querySelector(fsel);
+    if (fe) { if (val != null) fe.value = val; fe.focus(); try { if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
   }
   var late = 0; Object.keys(IX.item).forEach(function (k) { if (isLate(IX.item[k]) && !IX.cs[IX.item[k].caseId].closed) late++; });
   document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항';
@@ -953,9 +968,13 @@ document.addEventListener('input', function (e) {
  * 그래서 조합이 끝나는 순간에 저장을 대신 실행함. (사파리는 순서가 반대: 조합 끝 → Enter 229) */
 /* 앱 전체 규칙: 입력칸에 쓰다가 다른 곳을 누르면(또는 Tab · 창 전환) 그대로 저장 = Enter와 같음. Esc만 취소.
  * 누르는 중에 바로 저장하면 화면이 다시 그려져 누른 단추가 사라지므로, 클릭이 끝난 다음에 저장함. 창(대화상자) 안 칸과 사람 찾기 칸은 제외 */
-var pendingCommit = null, escAt = 0, ptrDown = false;
-document.addEventListener('mousedown', function () { ptrDown = true; }, true);
-document.addEventListener('mouseup', function () { ptrDown = false; setTimeout(commitPending, 0); }, true);
+var pendingCommit = null, escAt = 0, ptrDown = false, ptrRender = false;
+function ptrFlush() { if (ptrRender && !ptrDown) render(); }
+document.addEventListener('mousedown', function (e) { if (e.button === 0) ptrDown = true; }, true);
+document.addEventListener('mouseup', function () { ptrDown = false; setTimeout(function () { commitPending(); ptrFlush(); }, 0); }, true);
+/* 창 밖에서 단추를 놓아 mouseup을 못 받은 경우: 단추가 안 눌린 채 움직이거나 창이 초점을 잃으면 풀어 줌 (그리기가 계속 미뤄지지 않게) */
+document.addEventListener('mousemove', function (e) { if (ptrDown && !(e.buttons & 1)) { ptrDown = false; ptrFlush(); } }, true);
+window.addEventListener('blur', function () { if (ptrDown) { ptrDown = false; setTimeout(ptrFlush, 0); } });
 document.addEventListener('focusout', function (e) {
   var el = e.target;
   if (rendering || Date.now() - escAt < 300 || !el.matches || !el.matches('input[data-e],textarea[data-e]')) return;
