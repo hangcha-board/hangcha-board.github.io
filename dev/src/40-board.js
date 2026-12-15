@@ -977,7 +977,7 @@ function factsSecHtml(c) {
 }
 function factPopHtml(p) {
   var c = IX.cs[p.caseId]; if (!c) return '';
-  return '<div class="pop factp" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph">' + esc(caseTitle(c)) + ' · 고정 메모</div><div class="pb c">' + factsEditHtml(c, 'p') + '</div></div>';
+  return '<div class="pop factp" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph">' + esc(caseTitle(c)) + ' · 고정 메모</div><div class="pb c">' + factsEditHtml(c, 'p') + '<div class="pkey">Ctrl+Enter 저장</div></div></div>';
 }
 ACT.factOpen = function (el, e) {
   if (e) e.stopPropagation();
@@ -1100,7 +1100,7 @@ ACT.coMemo = function (el, e) {
 function coMemoPopHtml(p) {
   var co = IX.company[p.id]; if (!co) return '';
   return '<div class="pop cmpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="cmh"><b>' + esc(co.name) + ' 메모</b><span class="mut" id="cmSaved"></span><span class="sp"></span><button type="button" class="qi" data-a="popClose" aria-label="닫기" title="닫기 (Esc)">' + ICO.x + '</button></div>' +
-    '<textarea class="inp cmtx" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" rows="9" placeholder="여기에 입력. 치는 순간 저장돼" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea></div>';
+    '<textarea class="inp cmtx" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" rows="9" placeholder="여기에 입력. 치는 순간 저장돼" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea><div class="pkey">Ctrl+Enter 저장</div></div>';
 }
 ACT.coMemoIn = function (el) {
   var co = IX.company[el.getAttribute('data-id')]; if (!co) return;

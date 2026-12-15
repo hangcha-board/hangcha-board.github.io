@@ -25,7 +25,7 @@ const D = path.join(__dirname, '..', 'shots', 'm', size ? arg : 'phone') + path.
   const cdp = await ctx.newCDPSession(p);
   const lp = async (l) => { await l.scrollIntoViewIfNeeded(); const b = await l.locator('.tx').boundingBox(), pt = { x: Math.round(b.x + 20), y: Math.round(b.y + b.height / 2) }; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt] }); await p.waitForTimeout(750); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(700); };
   await T('넘기기', async () => { await lp(p.locator('.bd .ln', { hasText: '폰에서 쓴 줄' })); await S('03-longpress'); ok('길게 누르면 메뉴', await p.locator('.pop').count() === 1); ok('메뉴가 화면 안', await inView('.pop'));
-    await p.locator('.pop [data-a="itWait"][data-who="cu"]').tap(); await p.keyboard.type(' 회신'); await p.keyboard.press('Enter'); await S('03-handoff'); ok('고객 회신 대기로 넘기기', await p.locator('.bd .c-cu .ln:not(.done) .tx', { hasText: '폰에서 쓴 줄 회신' }).count() === 1); });
+    await p.locator('.pop [data-a="itWait"][data-who="cu"]').tap(); await p.keyboard.type('폰에서 쓴 줄 회신'); await p.keyboard.press('Enter'); await S('03-handoff'); ok('고객 회신 대기로 넘기기', await p.locator('.bd .c-cu .ln:not(.done) .tx', { hasText: '폰에서 쓴 줄 회신' }).count() === 1); });
   await p.locator('h1').first().tap();
   await T('잇기', async () => { await lp(p.locator('.bd .c-cu .ln:not(.done)', { hasText: '폰에서 쓴 줄 회신' })); await p.locator('.pop [data-a="itToMe"]').tap(); await p.keyboard.press('Control+a'); await p.keyboard.type('폰 회신 반영'); await p.keyboard.press('Enter'); await S('03-reply'); ok('회신 받고 내 차례로 잇기', await p.locator('.bd .c-me .ln:not(.done) .tx', { hasText: '폰 회신 반영' }).count() === 1); });
   await p.locator('h1').first().tap();

@@ -244,6 +244,11 @@ document.addEventListener('compositionend', function (e) {
 document.addEventListener('keydown', function (e) {
   lastKey = Date.now();
   var el = e.target;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.closest && el.closest('.pop')) {   // 메모: Ctrl+Enter = 저장하고 닫기
+    e.preventDefault();
+    var fe = el.getAttribute && el.getAttribute('data-e'); if (fe && ENT[fe] && (el.value || '').trim()) ENT[fe](el);
+    closeFloat(); render(); return;
+  }
   if (e.key === 'Escape') {
     escAt = Date.now(); pendingCommit = null;
     if (ui.editItem) { if (dropBlankEdit()) return; ui.editItem = ''; render(); return; }
