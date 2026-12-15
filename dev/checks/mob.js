@@ -32,12 +32,12 @@ const D = path.join(__dirname, '..', 'shots', 'm', size ? arg : 'phone') + path.
   await T('체크', async () => { const l = p.locator('.bd .c-me .ln:not(.done)', { hasText: '폰 회신 반영' }); await l.locator('input[type=checkbox]').tap(); await p.waitForTimeout(200); ok('체크하면 빠짐', await p.locator('.bd .c-me .ln:not(.done)', { hasText: '폰 회신 반영' }).count() === 0); });
   await T('메모', async () => { await p.locator('.crow[data-id="b1"]').scrollIntoViewIfNeeded(); await p.locator('.crow[data-id="b1"] [data-a="factOpen"]').tap(); await p.keyboard.type('ETA: 1/18'); await p.keyboard.press('Enter'); await S('04-fact'); ok('건 메모', (await p.locator('.crow[data-id="b1"] .factin .fvi').evaluateAll(e => e.map(x => x.value))).join() === '1/18'); ok('메모 칸이 그 자리(화면 안)', await inView('.crow[data-id="b1"] .factin')); });
   await p.locator('h1').first().tap();
-  await T('하위', async () => { await p.locator('.crow[data-id="b1"] [data-a="newCaseOpen"]').tap(); await p.keyboard.type('PO 2406'); await p.keyboard.press('Enter'); await S('05-sub'); ok('하위 건', await p.locator('.bd .crow.lotr .nm', { hasText: 'PO 2406' }).count() === 1); });
+  await T('하위', async () => { await p.locator('.crow[data-id="b1"] [data-a="newCaseOpen"]').tap(); await p.keyboard.type('PO 2406'); await p.keyboard.press('Enter'); await S('05-sub'); ok('항차', await p.locator('.bd .crow.lotr .nm', { hasText: 'PO 2406' }).count() === 1); });
   await p.locator('h1').first().tap();
   await T('업체', async () => { await p.locator('.rail .ri[data-a="goCo"]', { hasText: '업체 B' }).tap(); await S('07-company'); ok('업체 안으로', await p.locator('.bd .cog').count() === 1 && (await p.locator('.bhead .bttl').inputValue()) === '업체 B'); await p.evaluate(() => history.back()); await p.waitForTimeout(300); ok('뒤로 가기로 나옴', await p.locator('.bd .cog').count() > 1); });
   await T('업체 메모', async () => { await p.locator('.cohr .comemo').first().tap(); await S('08-comemo'); ok('업체 메모 칸이 그 자리(화면 안)', await inView('.comemoin')); });
   await p.locator('h1').first().tap();
-  await T('더보기', async () => { await p.locator('.hd [data-a="menu"]').last().tap(); await S('09-menu'); ok('더보기가 화면 안', await inView('.menu')); await p.locator('.menu [data-a="caseNew"]').tap(); await S('10-casenew'); ok('건 추가 창이 화면 안', await inView('.dlg')); });
+  await T('더보기', async () => { await p.locator('.hd [data-a="menu"]').last().tap(); await S('09-menu'); ok('더보기가 화면 안', await inView('.menu')); await p.locator('.menu [data-a="caseNew"]').tap(); await S('10-casenew'); ok('PO 추가 창이 화면 안', await inView('.dlg')); });
   await T('사람', async () => { const l = p.locator('.bd .c-in .ln:not(.done)').first(); await l.scrollIntoViewIfNeeded(); await l.locator('.who').tap(); await S('11-who'); ok('담당자 칸', await p.locator('.pbox .pq').count() === 1); });
   await p.screenshot({ path: D + '12-full.png', fullPage: true });
   ok('콘솔 오류 없음', errs.length === 0, JSON.stringify(errs));

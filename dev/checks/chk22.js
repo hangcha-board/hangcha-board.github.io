@@ -23,12 +23,12 @@ const S = '/home/user/dankanlab.github.io/hangcha/dev/shots/';
     await p.click('[data-a="caseSave"]'); await p.waitForTimeout(400);
     const ids = await p.locator('.bd tbody tr').evaluateAll(e => e.map(x => x.querySelector('.nm') && x.querySelector('.nm').textContent + '|' + (x.querySelector('.sub')||{}).textContent));
     console.log(w, ids.filter(x => x && (/PO 2002|^\dì°¨|차\|/.test(x))));
-    // 회차 줄에 안건 쓰기 (PC)
+    // 항차 줄에 안건 쓰기 (PC)
     const lot = p.locator('tr.lotr', { hasText: '희망 도착 3/15' });
     console.log(w, 'lot row', await lot.count());
     await lot.locator('.nm').click(); await p.waitForTimeout(300);
     await p.screenshot({ path: S + 'o-lotside-' + w + '.png' });
-    // 주문 상세에서 회차 목록 + 날짜 드롭다운 고치기
+    // 주문 상세에서 항차 목록 + 날짜 드롭다운 고치기
     await p.locator('[data-a="select"]', { hasText: '주문 보기' }).click(); await p.waitForTimeout(300);
     const lr = p.locator('.lr'); console.log(w, 'lot list', await lr.count());
     await lr.nth(2).locator('.ds-m').selectOption('7'); await p.waitForTimeout(300);

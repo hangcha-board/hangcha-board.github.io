@@ -31,11 +31,11 @@ function clone(o) { return JSON.parse(JSON.stringify(o)); }
  * 모든 줄(record)은 id, u(고친 시각), del(지움 표시)을 가져. 기기끼리 합칠 때 줄마다 u가 큰 쪽이 이겨. */
 var COLLS = ['companies', 'templates', 'cases', 'items', 'logs', 'notes', 'meta', 'people'];
 var KINDS = [
-  { k: 'voy', name: '오더', hint: '스팟 오더. 몇 번에 나눠 보낼지 쓰면 회차마다 따로 줄이 생겨 (회차마다 안건 · 단계 · 기록 따로)', tpl: 'tpl-order' },
-  { k: 'past', name: '지난 납품 오더', hint: '이미 납품한 것의 수리 · 부품 · 보증', tpl: '' },
+  { k: 'voy', name: 'PO', hint: '스팟 PO. 몇 번에 나눠 보낼지 쓰면 항차마다 따로 줄이 생겨 (항차마다 안건 · 단계 · 기록 따로)', tpl: 'tpl-order' },
+  { k: 'past', name: '지난 납품 PO', hint: '이미 납품한 것의 수리 · 부품 · 보증', tpl: '' },
   { k: 'new', name: '신규 업체 준비', hint: '처음 거래하는 곳', tpl: 'tpl-new' },
-  { k: 'misc', name: '종합', hint: '어느 오더에도 안 묶이는 일', tpl: '' },
-  { k: 'lot', name: '납품 회차', hint: '오더를 나눠 보내는 한 번', tpl: 'tpl-lot', hide: 1 }
+  { k: 'misc', name: '종합', hint: '어느 PO에도 안 묶이는 일', tpl: '' },
+  { k: 'lot', name: '항차', hint: 'PO를 나눠 보내는 한 번', tpl: 'tpl-lot', hide: 1 }
 ];
 function kindName(k) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i].k === k) return KINDS[i].name; return ''; }
 
@@ -52,7 +52,7 @@ function defaultTemplates() {
   function pick(a, b) { return clone(all.filter(function (s) { return +s.no >= a && +s.no <= b; })); }
   return [
     { id: 'tpl-order', u: 0, name: '주문 받기까지', order: 1, steps: pick(3, 10) },
-    { id: 'tpl-lot', u: 0, name: '납품 회차', order: 2, steps: pick(11, 17) },
+    { id: 'tpl-lot', u: 0, name: '항차', order: 2, steps: pick(11, 17) },
     { id: 'tpl-voyage', u: 0, name: '장비 납품 전체 (한 줄로)', order: 3, steps: pick(3, 18) },
     { id: 'tpl-po', u: 0, name: '유상 부품 PO', order: 2, steps: pick(6, 16) },
     { id: 'tpl-warranty', u: 0, name: '무상 보증 고장', order: 3, steps: pick(18, 18) },
@@ -125,7 +125,7 @@ function casesOf(companyId, closed) {
   var srt = function (a, b) { return (a.order || 0) - (b.order || 0) || (a.c || 0) - (b.c || 0); };   // 손으로 끌어 정한 순서(order) 그대로
   var tops = all.filter(function (c) { return !isLot(c) || !parentOf(c) || parentOf(c).companyId !== companyId; }).sort(srt), out = [];
   tops.forEach(function (c) { out.push(c); all.filter(function (x) { return isLot(x) && x.parent === c.id && tops.indexOf(x) < 0; }).sort(srt).forEach(function (x) { out.push(x); }); });
-  all.forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });   // 주문은 접혔는데 회차만 열려 있는 경우 등
+  all.forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });   // 주문은 접혔는데 항차만 열려 있는 경우 등
   return out;
 }
 function allCases(closed) { var out = []; companies().forEach(function (co) { out = out.concat(casesOf(co.id, closed)); }); return out; }
@@ -175,17 +175,17 @@ function setStep(c, st, status) {
 }
 function sysLog(c, st, text) { put('logs', { id: uid(), caseId: c.id, stepId: st ? st.id : '', itemId: '', t: now(), from: 'sys', text: text }); }
 
-/* ───────── 주문 · 분할 납품 회차 ─────────
- * 주문 = kind 'voy' 건. 회차 = kind 'lot' 건(parent = 주문 id, name '1차', qty 대수, date 희망 도착일).
- * 회차는 동시에 굴러가고 메일이 많아서 전체 판에서 자기 줄(안건 · 단계 · 기록 · 노트)을 따로 가짐. */
+/* ───────── 주문 · 분할 납품 항차 ─────────
+ * 주문 = kind 'voy' 건. 항차 = kind 'lot' 건(parent = 주문 id, name '1차', qty 대수, date 희망 도착일).
+ * 항차는 동시에 굴러가고 메일이 많아서 전체 판에서 자기 줄(안건 · 단계 · 기록 · 노트)을 따로 가짐. */
 function lotNo(i) { return (i + 1) + '차'; }
 function isLot(c) { return c && c.kind === 'lot'; }
 function parentOf(c) { return isLot(c) ? IX.cs[c.parent] || null : null; }
 function lotsOfOrder(o) { return Object.keys(IX.cs).map(function (k) { return IX.cs[k]; }).filter(function (c) { return c.parent === o.id && isLot(c); }).sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.c || 0) - (b.c || 0); }); }
 function hasKids(c) { return !isLot(c) && lotsOfOrder(c).length > 0; }
-/* 하위 건: 주문 아래 회차와 같은 방식(kind 'lot' + parent)인데 윗 건이 주문이 아닌 것. 이름은 자유(예: PO 2412) */
+/* 항차: 주문 아래 항차와 같은 방식(kind 'lot' + parent)인데 윗 PO가 주문이 아닌 것. 이름은 자유(예: PO 2412) */
 function isSubCase(c) { var p = parentOf(c); return !!(p && p.kind !== 'voy'); }
-/* 하위 건은 자기 이름(PO 번호 등)을 앞에: 좁은 자리에서 잘려도 어느 줄인지 보이게 */
+/* 항차는 자기 이름(PO 번호 등)을 앞에: 좁은 자리에서 잘려도 어느 줄인지 보이게 */
 function caseTitle(c) { var p = parentOf(c); return !p ? c.name : p.kind === 'voy' ? p.name + ' ' + c.name : c.name + ' · ' + p.name; }
 /* 희망 도착일: '' = 일정 확인 필요, 'YYYY-MM' = 그 달 중, 'YYYY-MM-DD' */
 function parseRdd(v) {
@@ -221,22 +221,22 @@ function arrivedDone(c) { return passedStep(c, 14); }   // 도착 · 인수 끝
  * 출하일을 손으로 고치면 shipAuto=0 이 되어 그 값을 지킴. dk = 반입일 키('date' 또는 대화창의 'rdd') */
 var MODES = [['air', '항공'], ['sea', '해운']];
 function modeName(m) { return m === 'air' ? '항공' : m === 'sea' ? '해운' : ''; }
-/* 오더 = 업체 바로 아래 항목(kind voy · past …). 1차 · 2차 같은 하위 항목(kind lot)은 윗 오더의 조건 · 운송 일수를 따름 */
+/* PO = 업체 바로 아래 항목(kind voy · past …). 1차 · 2차 같은 항차(kind lot)은 윗 PO의 조건 · 운송 일수를 따름 */
 function orderOf(c) { return (c && parentOf(c)) || c; }
 /* 인코텀즈: 'FCA' = 출하(인도)일이 고객 약속, 'DAP' = 도착일이 고객 약속. 빈 값 = 아직 모름(둘 다 그냥 보여 줌) */
 var TERMS = [['FCA', 'FCA'], ['DAP', 'DAP']];
 function termOf(c) { var o = orderOf(c); return (o && o.term) || ''; }
 function promiseKey(c) { var t = termOf(c); return t === 'FCA' ? 'ship' : t === 'DAP' ? 'date' : ''; }
-/* 운송 일수: 오더에 적은 값(목적지마다 다름)이 먼저, 없으면 설정값 */
+/* 운송 일수: PO에 적은 값(목적지마다 다름)이 먼저, 없으면 설정값 */
 function leadOwn(c, mode) { var o = orderOf(c), v = !o ? '' : mode === 'air' ? o.leadAir : mode === 'sea' ? o.leadSea : ''; v = parseInt(v, 10); return v >= 0 ? v : null; }
 function leadDays(mode, c) { var own = c ? leadOwn(c, mode) : null; if (own != null) return own; var m = meta(), v = mode === 'air' ? m.leadAir : mode === 'sea' ? m.leadSea : ''; v = parseInt(v, 10); return v >= 0 ? v : null; }
-/* 모델 · 품번은 하위 항목마다. 하위 항목에 없으면 윗 오더 값을 그대로 보여 줌(빌드 56에서 오더에 적어 둔 값) */
+/* 모델 · 코드는 항차마다. 항차에 없으면 윗 PO 값을 그대로 보여 줌(빌드 56에서 PO에 적어 둔 값) */
 function lotVal(c, f) { var p = parentOf(c); return (c && c[f]) || (p && p[f]) || ''; }
-/* 오더 총 대수: 하위 항목이 있으면 그 합, 없으면 오더에 적은 대수 */
+/* PO 총 대수: 항차가 있으면 그 합, 없으면 PO에 적은 대수 */
 function qtyNum(v) { var m = String(v || '').match(/\d+/); return m ? +m[0] : null; }
 function qtyBare(v) { return String(v || '').replace(/\s+/g, ' ').trim().replace(/\s*대$/, ''); }   // '6대' → '6', '약 6' 그대로
 function orderQty(o) { var ks = lotsOfOrder(o), n = 0; if (!ks.length) return qtyNum(o.qty) || 0; ks.forEach(function (k) { n += qtyNum(k.qty) || 0; }); return n; }
-/* 오더 줄에 보일 총 대수 글자: 하위 항목 합(하나라도 '약 3'처럼 어림이면 '약'), 하위 항목이 없으면 오더에 적은 글자 그대로 */
+/* PO 줄에 보일 총 대수 글자: 항차 합(하나라도 '약 3'처럼 어림이면 '약'), 항차가 없으면 PO에 적은 글자 그대로 */
 function orderQtyText(o) {
   var ks = lotsOfOrder(o);
   if (!ks.length) { var b = qtyBare(o.qty); return b ? b + '대' : ''; }

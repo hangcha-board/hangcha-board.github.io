@@ -1,4 +1,4 @@
-/* 빌드 57 계산 검사 (화면 없이): 조건(FCA/DAP) · 오더별 운송 일수 · 자동 출하일 · 주말/공휴일 · 총 대수
+/* 빌드 57 계산 검사 (화면 없이): 조건(FCA/DAP) · PO별 운송 일수 · 자동 출하일 · 주말/공휴일 · 총 대수
  *   node checks/calc57.js */
 process.env.TZ = 'Asia/Seoul';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
@@ -18,9 +18,9 @@ const O = mk({ id: 'o', kind: 'voy', term: 'DAP', leadSea: '40' });
 const L1 = mk({ id: 'l1', kind: 'lot', parent: 'o', order: 1, qty: '4', date: '2027-04-13', mode: 'sea', model: 'MX-100' });
 const L2 = mk({ id: 'l2', kind: 'lot', parent: 'o', order: 2, qty: '6', date: '2027-04-30', mode: 'sea' });
 const L3 = mk({ id: 'l3', kind: 'lot', parent: 'o', order: 3, qty: '4', date: '2027-05-20', mode: 'air' });
-// 오더 찾기 · 조건 따라가기
+// PO 찾기 · 조건 따라가기
 assert.equal(F.orderOf(L1), O); assert.equal(F.termOf(L1), 'DAP'); assert.equal(F.promiseKey(L1), 'date');
-// 운송 일수: 오더 값(해운 40) 먼저, 없으면 설정(항공 5)
+// 운송 일수: PO 값(해운 40) 먼저, 없으면 설정(항공 5)
 assert.equal(F.leadDays('sea', L1), 40); assert.equal(F.leadDays('air', L3), 5); assert.equal(F.leadDays('sea'), 30);
 // DAP: 출하일이 비면 '늦어도' = 도착 − 운송 일수 (실제 메일 검산: 4/13 → 3/4, 4/30 → 3/21, 항공 5/20 → 5/15)
 assert.equal(F.shipVal(L1), ''); assert.equal(F.latestShip(L1), '2027-03-04'); assert.equal(F.latestShip(L2), '2027-03-21'); assert.equal(F.latestShip(L3), '2027-05-15');
@@ -29,7 +29,7 @@ L1.ship = '2027-03-01'; L1.shipAuto = 1; assert.equal(F.shipVal(L1), ''); assert
 // 직접 넣은 출하일이 먼저: 3/2 + 40 = 4/11 ≤ 4/13 → 안 늦음, 3/10 + 40 = 4/19 > 4/13 → 늦음(6일)
 L1.ship = '2027-03-02'; L1.shipAuto = 0; assert.equal(F.shipVal(L1), '2027-03-02'); assert.equal(F.latestShip(L1), ''); assert.equal(F.shipLate(L1), null);
 L1.ship = '2027-03-10'; assert.deepEqual(JSON.parse(JSON.stringify(F.shipLate(L1))), { exp: '2027-04-19', lead: 40, days: 6 });
-// 운송 일수를 오더에서 바꾸면 안내 · 경고가 바로 따라감
+// 운송 일수를 PO에서 바꾸면 안내 · 경고가 바로 따라감
 O.leadSea = '30'; assert.equal(F.shipLate(L1), null); assert.equal(F.latestShip(L2), '2027-03-31'); O.leadSea = '40';
 // FCA: 출하일이 고객 약속. 도착은 안 보이고 '늦어도' · 늦음 계산 없음
 O.term = 'FCA'; assert.equal(F.promiseKey(L1), 'ship'); assert.equal(F.latestShip(L2), ''); assert.equal(F.shipLate(L1), null); assert.equal(F.autoShip(L2, 'date'), false);

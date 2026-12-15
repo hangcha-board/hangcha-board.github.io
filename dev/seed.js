@@ -13,7 +13,7 @@ module.exports = function (name, now) {
   const it = (caseId, side, text, o) => d.items.push(Object.assign({ id: 'i' + (++k), u: 1, caseId, stepId: '', text, side, who: '', due: 0, day: 0, wk: '', after: '', c: now - 2 * D + k, m: now - 2 * D }, o || {}));
   const lg = (caseId, stepId, t, from, text, o) => d.logs.push(Object.assign({ id: 'l' + (++k), u: 1, caseId, stepId, itemId: '', t, from, text, sum: '', shared: '' }, o || {}));
   if (name === 'board') {
-    /* 디자인 기준 장면: 실제로 쓰는 모양(오더 + 1차·2차·3차, 갈라지는 흐름, 체크한 줄, 담당자·방식 딱지, 하위 항목, 메모, PO 전, ETA 지남, 빈 오더). 이름은 전부 지어낸 것 */
+    /* 디자인 기준 장면: 실제로 쓰는 모양(PO + 1차·2차·3차, 갈라지는 흐름, 체크한 줄, 담당자·방식 딱지, 하위 항목, 메모, PO 전, ETA 지남, 빈 PO). 이름은 전부 지어낸 것 */
     const ymd = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
     d.people = [{ id: 'p1', u: 1, name: '김하늘', dept: '대리', side: 'in', last: 3 }, { id: 'p2', u: 1, name: '박바다', dept: '주임', side: 'in', last: 2 }, { id: 'p3', u: 1, name: 'J. Miller', dept: 'Buyer', side: 'cu', companyId: 'ca', last: 1 }];
     co('ca', 'ALPHA (AUSTIN)'); co('cb', 'Beta Foundries'); co('cc', 'Gamma Solutions');
@@ -32,7 +32,7 @@ module.exports = function (name, now) {
     it('b1', 'done', '서비스자재팀에 파츠 선구매 요청하기', { prev: 'me', doneAt: now - 2 * D });
     it('b1', 'done', '서비스자재팀에 파츠 선구매 요청하기 (이건 메일은 아니고 품의? 대기 중) 담당자 현지 법인 이 과장, 권 과장', { prev: 'me', how: 'pum', doneAt: now - D }); const pz = I();
     it('b1', 'me', '이거 전산 들어가서 납기 확인하기', { parent: pz.id });
-    it('b1', 'me', '빨리 고객한테 PO 발행 요청하기 (선구매 오더)');
+    it('b1', 'me', '빨리 고객한테 PO 발행 요청하기 (선구매 PO)');
     cs('b2', 'cb', 'voy', 'tpl-order', '새 주문', '', steps('b2', 3, 10, 0));
     ['PO 2406', 'PO 2407 (유상)', 'PO 2408', 'PO 2350', 'PO 2412', 'PO 2389'].forEach((n, i) => {
       cs('c' + i, 'cc', 'voy', 'tpl-order', n, '', steps('c' + i, 3, 10, 6)); Object.assign(C('c' + i), { po: n.replace(/\s|\(.*$/g, ''), term: 'FCA', equip: i % 2 ? 'scrubber' : 'chiller', model: i % 2 ? 'SC-20' : 'MX-100', pn: i % 2 ? '41300110' : '41200201', qty: String(1 + i), ship: ymd(now + (20 + i * 9) * D), mode: i % 2 ? 'air' : 'sea' });
@@ -40,12 +40,12 @@ module.exports = function (name, now) {
       if (i === 1) it('c' + i, 'me', '유상 견적 회신'); if (i === 4) it('c' + i, 'wait', '납품예정일 확인', { who: 'in', how: 'call' }); if (i === 5) it('c' + i, 'wait', '통관 서류 회신', { who: 'cu' });
     });
     cs('c8', 'cc', 'past', 'tpl-warranty', 'power failure', '', steps('c8', 18, 18, 18)); it('c8', 'me', '원인 분석 보고서 요청'); it('c8', 'wait', '교체품 확보일자', { who: 'in' });
-    cs('c9', 'cc', 'voy', 'tpl-order', '새 오더', '', steps('c9', 3, 10, 0)); C('c9').po = '';
+    cs('c9', 'cc', 'voy', 'tpl-order', '새 PO', '', steps('c9', 3, 10, 0)); C('c9').po = '';
     cs('cx', 'cc', 'voy', 'tpl-order', 'PO 2301', '', steps('cx', 3, 10, 10)); C('cx').closed = true;
     return d;
   }
   if (name === 'stress') {
-    /* 디자인 검사용: 긴 업체명(30자) · 긴 안건(60자) · 회차 6개 · 업체 8개. 모두 지어낸 이름 */
+    /* 디자인 검사용: 긴 업체명(30자) · 긴 안건(60자) · 항차 6개 · 업체 8개. 모두 지어낸 이름 */
     const ymd2 = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
     const CN = ['가나다 인터내셔널 테크놀로지 북미 법인 (오스틴)', '업체 B', 'LONGNAME GLOBAL MANUFACTURING HOLDINGS', '라마바 정밀기계 유럽 판매 법인 주식회사', '업체 E', '사아자 에너지 솔루션즈 아시아 퍼시픽', '업체 G', 'QRS Advanced Materials & Components Co.'];
     CN.forEach((n, i) => co('s' + i, n));
@@ -72,7 +72,7 @@ module.exports = function (name, now) {
     b[0].ref = a[0].id; b[1].ref = a[1].id;
     it('s0o', 'me', '회신: 납기', { ref: b[0].id });
     it('s0o', 'me', '사양서 표지 · 개정 이력 정리', { parent: a[1].id }); it('s0o', 'me', '회의실 예약', { parent: a[1].id });
-/* 고정 메모 · 하위 건(PO마다 한 줄) · 갈라지는 흐름 */
+/* 고정 메모 · 항차(PO마다 한 줄) · 갈라지는 흐름 */
     const cById = (x) => d.cases.filter(c => c.id === x)[0];
     cById('s0o').facts = [{ id: 'f1', k: 'ETA', v: '1/18 (부산 출항 기준, 통관 2일 포함)' }, { id: 'f2', k: '품번', v: 'AB-1234-XZ / AB-1234-YY' }, { id: 'f3', k: '담당자', v: '구매팀 김대리 (내선 1234)' }, { id: 'f4', k: '결제 조건', v: 'T/T 30일' }, { id: 'f5', k: '', v: '라벨은 영문 표기만 허용' }];
     cById('s0l0').facts = [{ id: 'f6', k: 'ETA', v: '2/3' }, { id: 'f7', k: '포워더', v: '담당 박과장' }];

@@ -6,6 +6,12 @@
 .pop .pb.c{flex-direction:column;align-items:stretch;gap:6px}
 .pop :where(button:not(.fl):not(.btn):not(.qi):not(.lnk):not(.d):not(.flt)){display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:0;border-radius:var(--r1);background:transparent;font:inherit;font-size:var(--f-md);color:var(--c-text);text-align:left;white-space:nowrap;cursor:pointer}
 .pop :where(button:not(.fl):not(.btn):not(.qi):not(.lnk):not(.d):not(.flt)):hover{background:var(--s3)}
+/* 줄 우클릭 메뉴의 "하위 항목 추가": 놓을 칸 셋을 판과 같은 자리(왼쪽 내부 · 가운데 내 차례 · 오른쪽 고객)로 */
+.pop .psub{display:flex;flex-direction:column;gap:4px;margin:5px 0;padding:7px 0 7px;border-top:1px solid var(--c-hair);border-bottom:1px solid var(--c-hair)}
+.pop .psub .psl{padding:0 10px;font-size:var(--f-xs);font-weight:500;color:var(--c-text2)}
+.pop .pseg{display:flex;gap:4px;padding:0 5px}
+.pop .pseg button{flex:1 1 0;justify-content:center;height:30px;padding:0 8px;background:var(--s3);font-weight:500}
+.pop .pseg button:hover{background:var(--s5)}
 .pop .pdel{position:relative;margin-top:9px;color:var(--c-danger)}
 .pop .pdel::before{content:'';position:absolute;left:-5px;right:-5px;top:-5px;height:1px;background:var(--c-hair)}
 .pop .pdel:hover{background:var(--red3)}

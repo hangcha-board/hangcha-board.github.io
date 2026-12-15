@@ -30,7 +30,7 @@ function chipHtml(c) { return c ? '<span class="chip ' + c.cls + '">' + esc(c.la
 function ddText(c) {
   if (c.kind === 'voy' && !isLot(c)) {
     var ls = lotsOfOrder(c).filter(function (x) { return !x.closed && stageState(x) !== 'end'; });
-    if (lotsOfOrder(c).length) { if (!ls.length) return '모든 회차 끝'; var nx = ls[0]; var nr = parseRdd(nx.date); if (!nr) return '다음 ' + nx.name + ' 일정 확인 필요'; if (nr.month) return '다음 ' + nx.name + ' ' + nr.m + '월 중'; var nt = nr.t; var nd = dayDiff(nt, now()); return '다음 ' + nx.name + ' ' + (nd > 0 ? 'D-' + nd : nd === 0 ? 'D-day' : -nd + '일 지남'); }
+    if (lotsOfOrder(c).length) { if (!ls.length) return '모든 항차 끝'; var nx = ls[0]; var nr = parseRdd(nx.date); if (!nr) return '다음 ' + nx.name + ' 일정 확인 필요'; if (nr.month) return '다음 ' + nx.name + ' ' + nr.m + '월 중'; var nt = nr.t; var nd = dayDiff(nt, now()); return '다음 ' + nx.name + ' ' + (nd > 0 ? 'D-' + nd : nd === 0 ? 'D-day' : -nd + '일 지남'); }
   }
   if (isLot(c)) {
     if (dateClash(c)) return '반입이 출하보다 빠름';
@@ -74,7 +74,6 @@ function render() {
   try { root.innerHTML = lastHtml = html; } finally { rendering = false; }
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; });
   [].forEach.call(root.querySelectorAll('textarea.autoh'), autoH);
-  markMl(root);
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
     var el = root.querySelector('[data-fk="' + want + '"]');
@@ -83,15 +82,25 @@ function render() {
       el.focus();
       try { if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (el.value != null && el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
     }
-  } else if (fsel && !window.__noFocus) {   // data-fk 없는 칸(오더 정보 칸 등)도 다시 그린 뒤 쓰던 글 · 커서 그대로
+  } else if (fsel && !window.__noFocus) {   // data-fk 없는 칸(PO 정보 칸 등)도 다시 그린 뒤 쓰던 글 · 커서 그대로
     var fe = root.querySelector(fsel);
     if (fe) { if (val != null) fe.value = val; fe.focus(); try { if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
   }
   var late = 0; Object.keys(IX.item).forEach(function (k) { if (isLate(IX.item[k]) && !IX.cs[IX.item[k].caseId].closed) late++; });
   document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항';
+  popFit();
   drawLinks();
   delMarkBtn = null; ctxMark();   // 우클릭 메뉴가 열려 있으면 그 대상에 테 (40-board.js)
   if (fl && flipPlay(root, fl)) setTimeout(drawLinks, 230);
+}
+/* 떠 있는 메뉴가 화면 아래 · 오른쪽으로 넘치면 안으로. 줄 메뉴(data-ay = 그 줄 윗변)는 아래에 자리가 없으면 줄 위쪽에 띄움(대상 줄을 안 가림) */
+function popFit() {
+  var z = window.ZM || 1;
+  [].forEach.call(document.querySelectorAll('.pop'), function (p) {
+    var r = p.getBoundingClientRect(), ay = parseFloat(p.getAttribute('data-ay'));
+    if (r.bottom > window.innerHeight - 8) p.style.top = Math.max(8, ay >= 0 && ay - r.height - 4 >= 8 ? ay - r.height - 4 : window.innerHeight - 8 - r.height) / z + 'px';
+    if (r.right > window.innerWidth - 8) p.style.left = Math.max(8, window.innerWidth - 8 - r.width) / z + 'px';
+  });
 }
 /* 접기 · 펴기 · 옮기기 때 줄들이 순간 이동하지 않고 스르륵 (FLIP: 그리기 전 자리 → 새 자리로 0.2초) */
 var FLIP_SEL = '.bd .crow[data-id], .bd .cohr[data-id], .bd .ln[data-id]';
@@ -155,7 +164,7 @@ function menuHtml() {
     (mode === 'google' ? '<div class="mi">' + esc(auth.email || '') + ' 로 로그인함</div>' : '<div class="mi">로그인 없이 이 PC에만 저장 중</div>') +
     (mode === 'local' ? '<button data-a="login">구글로 로그인해서 드라이브에도 저장</button>' : '') +
     '<hr>' +
-    '<button data-a="caseNew">오더 추가</button>' +
+    '<button data-a="caseNew">PO 추가</button>' +
     '<button data-a="coNew">업체 추가</button>' +
     '<button data-a="people">사람 목록</button>' +
     '<button data-a="companies">업체 관리</button>' +
@@ -168,7 +177,7 @@ function menuHtml() {
 function loginHtml() {
   var err = ui.loginErr ? '<div class="chip red err">' + esc(ui.loginErr) + '</div>' : '';
   return '<div class="login"><div class="bx"><h1>' + LOGO + '승훈스 진행사항</h1>' +
-    '<p class="mut">업체별 오더마다 내 차례와 회신 대기를 한 화면에서 챙기는 판이야.</p>' + err +
+    '<p class="mut">업체별 PO마다 내 차례와 회신 대기를 한 화면에서 챙기는 판이야.</p>' + err +
     '<button class="btn pri" data-a="login">구글로 로그인</button>' +
     '<p class="tip">자료는 네 구글 드라이브의 숨은 앱 폴더와 이 브라우저에만 저장돼. 다른 서버로는 안 보내.</p>' +
     '<p class="tip">처음 로그인할 때 \'확인되지 않은 앱\' 화면이 나오면 고급 → 이동을 누르면 돼. 구글 심사를 안 받은 개인 앱이라 나오는 화면이야.</p>' +
@@ -378,7 +387,3 @@ function boardCols() {
 }
 var lastCols = 0;
 window.addEventListener('resize', function () { applyZoom(); if (mode && ui.tab === 'board' && boardCols() !== lastCols) { if (typing()) pendingRender = true; else render(); } });
-
-/* 빌드 64: 글이 두 줄 이상인 내 차례 줄은 "+ 하위 항목 추가"를 줄 오른쪽 아래 빈자리에 (한 줄이면 꼬리 안). 그리기 · 창 크기 바뀔 때 잼 */
-function markMl(r) { [].forEach.call((r || document).querySelectorAll('.board .ln>.lsub'), function (b) { var l = b.parentNode; l.classList.toggle('ml', l.offsetHeight > 44); }); }
-window.addEventListener('resize', function () { markMl(document); });
