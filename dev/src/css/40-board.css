@@ -93,13 +93,13 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .empty0 strong{font-size:var(--f-lg);font-weight:600}
 
 /* 오더 카드 = 오더 한 줄 + 그 아래 하위 항목 줄들 */
-.cgrp{position:relative;margin:0 0 14px;border:1px solid transparent;border-radius:var(--r4);background:var(--c-card);box-shadow:var(--e-card)}
+.cgrp{position:relative;margin:0 0 12px;border:1px solid transparent;border-radius:var(--r4);background:var(--c-card);box-shadow:var(--e-card)}
 .cgrp.pre{border:1px dashed var(--s8);background:rgba(255,255,255,.62);box-shadow:none}      /* PO 전: 아직 확정 아님 = 점선 테 + 반투명 */
-.crow{position:relative;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);padding:14px var(--card-px) 14px}
+.crow{position:relative;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);padding:12px var(--card-px) 12px}
 .crow:first-child{border-radius:calc(var(--r4) - 1px) calc(var(--r4) - 1px) 0 0}
 .crow:last-child{border-radius:0 0 calc(var(--r4) - 1px) calc(var(--r4) - 1px)}
 .crow:only-child{border-radius:calc(var(--r4) - 1px)}
-.crow.lotr{padding-top:9px;padding-bottom:9px;border-top:1px solid var(--c-hair);background:var(--c-well)}
+.crow.lotr{padding-top:8px;padding-bottom:8px;border-top:1px solid var(--c-hair);background:var(--c-well)}
 .cgrp.pre .crow.lotr{background:rgba(0,0,51,.02)}
 .crow.sel::before{content:'';position:absolute;left:-1px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c-accent)}
 .crow.closed{opacity:.72}
@@ -115,7 +115,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .c1 .foldtag{margin-left:6px}
 .ctools{display:inline-flex;align-items:center;gap:0;flex:none;margin-left:auto;padding-left:8px;visibility:hidden}
 .ctools.on{visibility:visible}
-.cs:hover .ctools,.cs:focus-within .ctools,.cs:hover .xdel,.cs:focus-within .xdel,.cs:hover .ltools>*,.cs:focus-within .ltools>*{visibility:visible}
+.crow:hover>.cs .ctools,.cs:focus-within .ctools,.crow:hover>.cs .xdel,.cs:focus-within .xdel,.crow:hover>.cs .ltools>*,.cs:focus-within .ltools>*{visibility:visible}
 .ctool.ic{width:var(--cT);height:24px;padding:0;justify-content:center;color:var(--s10)}
 .ctool.ic svg{width:14px;height:14px}
 .cedit{flex:1;min-width:0;margin:0 0 0 -7px;padding:2px 6px;border:0;border-radius:var(--r1);background:#fff;box-shadow:var(--e-focus);font:inherit;font-size:var(--f-lg);font-weight:600;letter-spacing:-.012em;line-height:24px;color:var(--c-text);resize:none;outline:0}
@@ -123,7 +123,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 
 /* 하위 항목(1차 · 2차): └ 가지 + 이름 | 모델 · 대수 · 코드 / 출하 · 도착 · 운송 */
 .cs.lcs{padding-left:24px}
-.cs.lcs::before{content:'';position:absolute;left:5px;top:-9px;width:11px;height:24px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:7px;pointer-events:none}
+.cs.lcs::before{content:'';position:absolute;left:5px;top:-8px;width:11px;height:24px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:7px;pointer-events:none}
 .lcs .nm{font-size:var(--f-md);line-height:26px}
 .lcs .c1 .nm{font-size:var(--f-base)}
 

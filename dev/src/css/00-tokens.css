@@ -70,5 +70,5 @@
   --ring:0 0 0 3px rgba(62,99,221,.18);
   --side-w:520px; --co-bg:var(--s12); --co-bar:#263042;
 }
-@media (max-width:1599px){:root{--case-w:440px;--cN:32px;--cE:80px;--cB:90px;--cC:104px;--cg:6px;--pad:20px;--lane-gap:22px}}
-@media (max-width:1280px){:root{--case-w:424px;--cN:28px;--cE:76px;--cB:88px;--cC:100px;--cg:5px;--rail-w:216px;--pad:16px;--lane-gap:20px}}
+@media (max-width:1919px){:root{--case-w:440px;--cN:32px;--cE:80px;--cB:90px;--cC:104px;--cg:6px;--pad:20px;--lane-gap:22px}}
+@media (max-width:1280px){:root{--rail-w:216px;--pad:16px;--lane-gap:18px}}

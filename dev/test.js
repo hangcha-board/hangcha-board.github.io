@@ -731,10 +731,13 @@ T['단추는 마우스를 올린 줄에만 뜨고, 뺀 기능(단계 · 기한 �
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, row = '.crow[data-id="b1"]';
   await p.mouse.move(5, 5);
   const ln = p.locator(row + ' .c-me .ln:not(.done)').first();
-  const st = () => p.locator(row).evaluate(e => [getComputedStyle(e.querySelector('.ln .tail')).visibility, getComputedStyle(e.querySelector('.ctools')).visibility, getComputedStyle(e.querySelector('.qrow')).opacity]);
+  /* 빌드 67: 꼬리 단추는 줄의 오른쪽에 마우스가 갔을 때만 펼쳐짐(줄 왼쪽에 올리면 "⋯" 표시만 → 글을 안 덮음). 그래서 꼬리 상자가 아니라 그 안 단추가 보이는지를 봄 */
+  const st = () => p.locator(row).evaluate(e => [getComputedStyle(e.querySelector('.ln .tail button')).visibility, getComputedStyle(e.querySelector('.ctools')).visibility, getComputedStyle(e.querySelector('.qrow')).opacity]);
   assert.deepEqual(await st(), ['hidden', 'hidden', '0']);                                         // 꼬리는 자리 차지 없이 숨어 있다가 그 자리에 나타남
-  await ln.hover(); await p.waitForTimeout(300);
-  const s2 = await p.locator(row).evaluate(e => [getComputedStyle(e.querySelector('.c-me .ln:not(.done) .tail')).visibility, getComputedStyle(e.querySelector('.ctools')).visibility, getComputedStyle(e.querySelector('.qrow')).opacity]);
+  await ln.scrollIntoViewIfNeeded(); const lb0 = await ln.boundingBox(); await p.mouse.move(lb0.x + 40, lb0.y + 16); await p.waitForTimeout(200);
+  assert.equal(await ln.evaluate(l => getComputedStyle(l.querySelector('.tail button')).visibility), 'hidden', '줄 왼쪽(글 위)에 올렸을 땐 단추가 글을 덮지 않음');
+  await p.mouse.move(lb0.x + lb0.width - 40, lb0.y + 16); await p.waitForTimeout(300);
+  const s2 = await p.locator(row).evaluate(e => [getComputedStyle(e.querySelector('.c-me .ln:not(.done) .tail button')).visibility, getComputedStyle(e.querySelector('.ctools')).visibility, getComputedStyle(e.querySelector('.qrow')).opacity]);
   assert.deepEqual(s2, ['visible', 'visible', '1']);
   assert.ok(await p.locator(row + ' .c-me .ln:not(.done)').first().evaluate(l => { const a = l.getBoundingClientRect(), b = l.querySelector('.tail').getBoundingClientRect(); return b.left >= a.left - 1 && b.right <= a.right + 1 && b.top >= a.top - 1; }), '꼬리는 줄 안에');
   await addItem(p, row, 'me', '12/20까지 견적 회신, 1시간 뒤 전화');                          // 날짜 · 시간을 기한으로 읽지 않음
@@ -1018,16 +1021,17 @@ T['끌기: 줄 가운데를 잡고(꼬리 단추가 떠 있어도) 끌면 유령
   await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down();
   for (let i = 1; i <= 8; i++) { await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + i * 12); await p.waitForTimeout(20); }
   let s = await st(); assert.ok(s.ghost && s.moved > 0, '줄 ' + JSON.stringify(s)); await p.mouse.up(); await p.waitForTimeout(150);
-  const C = p.locator('.bd .crow[data-id]').first(), cb = await C.boundingBox();
-  await p.mouse.move(cb.x + 100, cb.y + 60); await p.mouse.down();
-  for (let i = 1; i <= 15; i++) { await p.mouse.move(cb.x + 100, cb.y + 60 + i * 40); await p.waitForTimeout(20); }
+  await p.setViewportSize({ width: 1600, height: 1800 }); await p.waitForTimeout(150);   // 첫 카드가 얼마나 크든 다음 카드까지 화면 안에 들어오게
+  const C = p.locator('.bd .crow[data-id]').first(), cb = await C.boundingBox(), nb = await p.locator('.bd .cgrp').nth(1).boundingBox();
+  await p.mouse.move(cb.x + 100, cb.y + 8); await p.mouse.down();
+  for (let i = 1; i <= 15; i++) { await p.mouse.move(cb.x + 100, cb.y + 8 + (nb.y + 60 - cb.y - 8) * i / 15); await p.waitForTimeout(20); }   // 다음 카드 안으로 60px만 들어가면 밀려남(카드 키와 무관)
   s = await st(); assert.ok(s.ghost && s.moved > 0, '카드 ' + JSON.stringify(s)); await p.mouse.up();
   assert.deepEqual(h.errors, []); await h.close();
 };
 
 T['흐름 띠 통째로 끌기: 띠 왼쪽 색 막대를 잡으면 띠 전체가 유령으로 따라오고 다른 띠가 밀려남, 다른 오더로도 옮겨지고 Ctrl+Z로 되돌림'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
-  await p.setViewportSize({ width: 1600, height: 1000 });
+  await p.setViewportSize({ width: 1600, height: 1800 });   // 옮겨 갈 오더(t2)까지 화면 안에
   const order = (c) => p.evaluate(c => [...document.querySelectorAll('.lanes[data-id="' + c + '"] .band')].map(b => b.getAttribute('data-ids')), c);
   const S = p.locator('.lanes[data-id="t1"] .c-me .ln:not(.done)').first(); await S.hover(); await S.locator('[data-who="cu"]').click(); await p.waitForTimeout(120); await p.keyboard.type('띠 확인 회신'); await p.keyboard.press('Enter'); await p.waitForTimeout(120); await p.keyboard.press('Escape'); await p.mouse.move(5, 990); await p.waitForTimeout(250);
   const ids = await p.locator('.lanes[data-id="t1"] .band:not(.one)').first().getAttribute('data-ids'), o0 = await order('t1');
@@ -1079,6 +1083,39 @@ T['블록 우클릭 삭제: 목록 · 판의 업체 · 오더 · 하위 항목 �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+/* ───────── 빌드 67 ───────── */
+T['칸에 글을 쓰고 바로 다른 ✕ · 체크 · 목록을 눌러도 그 누름이 먹음 (쓰던 칸은 저장됨)'] = async () => {
+  const r = await require('./checks/lost.js')(true);
+  assert.deepEqual(r.bad, []); assert.deepEqual(r.errors, []);
+};
+T['같은 종류 = 같은 규칙: 모든 업체 · 오더 · 하위 항목 · 줄의 ✕가 올리면 보이고, 빨간 테 = 실제로 지워질 것, 누르면 그것만 지워지고 Ctrl+Z로 돌아옴'] = async () => {
+  const r = await require('./checks/same.js')('board', [1920, 1080], true);
+  assert.ok(r.n > 40, '✕ ' + r.n + '개뿐'); assert.deepEqual(r.bad, []); assert.deepEqual(r.errors, []);
+};
+T['우클릭 메뉴: 열려 있는 동안 대상에 테, "삭제" · "끝"에 올리면 지워질(치워질) 줄 전부에 빨간 테'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'board', now: NOW }), p = h.page;
+  const marks = (c) => p.evaluate((c) => [...document.querySelectorAll('.bd .' + c)].map(e => e.matches('.ln') ? 'ln:' + e.getAttribute('data-id') : e.matches('.band') ? 'band' : e.matches('.cgrp') ? 'cgrp' : e.matches('.crow') ? 'crow:' + e.getAttribute('data-id') : e.className).sort(), c);
+  const band = p.locator('.bd .band:not(.one)').first(), ids = (await band.getAttribute('data-ids')).split(','), bb = await band.boundingBox();
+  await p.mouse.click(bb.x + 3, bb.y + bb.height - 4, { button: 'right' }); await p.waitForTimeout(150);
+  assert.deepEqual(await marks('ctxmark'), ['band'].concat(ids.map(i => 'ln:' + i)).sort(), '흐름 메뉴가 가리키는 대상');
+  await p.locator('.pop .pdel').hover(); await p.waitForTimeout(100);
+  assert.deepEqual(await marks('delmark'), ['band'].concat(ids.map(i => 'ln:' + i)).sort(), '흐름 삭제에 올리면 그 흐름의 줄 전부');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  assert.equal((await marks('ctxmark')).length + (await marks('delmark')).length, 0, '메뉴를 닫으면 테도 사라짐');
+  const ln = p.locator('.bd .ln[data-id="' + ids[0] + '"]'); await ln.click({ button: 'right', position: { x: 30, y: 10 } }); await p.waitForTimeout(150);
+  assert.deepEqual(await marks('ctxmark'), ['ln:' + ids[0]]);
+  await p.locator('.pop [data-a="itDelete"]').hover(); await p.waitForTimeout(100);
+  assert.deepEqual(await marks('delmark'), ['ln:' + ids[0]], '줄 삭제는 그 줄 하나만');
+  await p.locator('.pop [data-a="itEnd"]').hover(); await p.waitForTimeout(100);
+  const endMarks = await marks('delmark'), e0 = (await docOf(p)).items.filter(x => x.ended).map(x => x.id);
+  await p.locator('.pop [data-a="itEnd"]').click(); await p.waitForTimeout(200);
+  const e1 = (await docOf(p)).items.filter(x => x.ended && !e0.includes(x.id)).map(x => 'ln:' + x.id).sort();
+  assert.deepEqual(endMarks, e1, '"끝"에 올렸을 때 테 = 실제로 끝난 것으로 간 줄');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(200);
+  const crow = p.locator('.bd .crow.lotr').first(), cid = await crow.getAttribute('data-id'); await crow.locator('.nm').click({ button: 'right' }); await p.waitForTimeout(150);
+  assert.deepEqual(await marks('ctxmark'), ['crow:' + cid], '하위 항목 메뉴는 그 줄만');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
