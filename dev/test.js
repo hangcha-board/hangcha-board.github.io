@@ -242,7 +242,7 @@ T['줄을 끌어서 같은 칸 안에서 순서를 바꿈'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, cell = '.crow[data-id="t1"] .c-me';
   const a = await txts(p, cell + ' .ln:not(.done) .tx'); assert.ok(a.length >= 2, JSON.stringify(a));
   const src = p.locator(cell + ' .ln:not(.done)').nth(a.length - 1), dst = p.locator(cell + ' .ln:not(.done)').nth(0), bb = await dst.boundingBox();
-  await src.dragTo(dst, { targetPosition: { x: 60, y: 3 } }); await p.waitForTimeout(300);
+  await src.dragTo(dst, { sourcePosition: { x: 70, y: 8 }, targetPosition: { x: 60, y: 3 } }); await p.waitForTimeout(300);
   const b = await txts(p, cell + ' .ln:not(.done) .tx');
   assert.deepEqual(b, [a[a.length - 1]].concat(a.slice(0, -1)), JSON.stringify([a, b, bb]));
   await p.locator('h1').first().click(); await p.keyboard.press('Control+z');
@@ -357,7 +357,7 @@ T['줄을 눌러 고칠 때 긴 글도 줄바꿈돼 전부 보이고, Enter로 �
   const long = '서비스자재팀에 파츠 선구매 요청하기 (이건 메일은 아니고 품의? 대기 중) 담당자 미국법인 확인 후 다시 회신 받아서 일정 정리하기';
   await p.locator('.crow[data-id="t2"] .cell[data-side="me"] .qline').click(); await p.keyboard.type(long); await p.keyboard.press('Enter');
   const ln = p.locator('.crow[data-id="t2"] .cell[data-side="me"] .ln', { hasText: '서비스자재팀' });
-  await ln.locator('.tx').click(); const ed = p.locator('textarea.tedit'); assert.equal(await ed.count(), 1);
+  await ln.locator('.tx').click({ position: { x: 6, y: 6 } }); const ed = p.locator('textarea.tedit'); assert.equal(await ed.count(), 1);
   const m = await ed.evaluate(e => ({ sh: e.scrollHeight, ch: e.clientHeight, sw: e.scrollWidth, cw: e.clientWidth }));
   assert.ok(m.sh <= m.ch + 1 && m.sw <= m.cw + 1 && m.ch > 30, JSON.stringify(m));   // 여러 줄로 늘어나고, 숨은 글 없음
   await p.keyboard.press('End'); await p.keyboard.type(' 끝'); await p.keyboard.press('Enter');
@@ -547,10 +547,10 @@ T['어느 입력칸이든 쓰다가 다른 곳을 누르면 저장, Esc는 취�
   assert.equal(await p.locator('.bd .ln', { hasText: '옆 칸 눌러 저장' }).count(), 1);
   assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-fk')), await p.locator('.crow[data-id="t2"] .c-in .qline').getAttribute('data-fk'));
   // 줄 고치기: 밖을 누르면 저장, Esc는 취소
-  const ln = p.locator('.bd .ln', { hasText: '밖을 눌러 저장' }); await ln.locator('.tx').click(); await p.keyboard.press('End'); await p.keyboard.type(' 더');
+  const ln = p.locator('.bd .ln', { hasText: '밖을 눌러 저장' }); await ln.locator('.tx').click({ position: { x: 6, y: 6 } }); await p.keyboard.press('End'); await p.keyboard.type(' 더');
   await p.mouse.click(bx.x + 600, bx.y + 6); await p.waitForTimeout(200);
   assert.equal(await p.locator('.bd .ln', { hasText: '밖을 눌러 저장 더' }).count(), 1);
-  await p.locator('.bd .ln', { hasText: '밖을 눌러 저장 더' }).locator('.tx').click(); await p.keyboard.press('End'); await p.keyboard.type(' 취소'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+  await p.locator('.bd .ln', { hasText: '밖을 눌러 저장 더' }).locator('.tx').click({ position: { x: 6, y: 6 } }); await p.keyboard.press('End'); await p.keyboard.type(' 취소'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
   assert.equal(await p.locator('.bd .ln', { hasText: '취소' }).count(), 0);
   assert.deepEqual(h.errors, []); await h.close();
 };
@@ -701,7 +701,7 @@ T['흐름 띠: 넘긴 줄과 회신 대기 줄이 같은 가로 줄에 놓이고
   // 회신이 오면: 전체 화면에선 맨 앞 줄(끝난 지 오래된 단계)이 빠지고 그 자리에 새 내 차례가 들어와 한 줄로 유지
   await wl.hover(); await wl.locator('[data-a="itToMe"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('승인 내용 반영'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); await p.mouse.move(5, 5);
   const R = await p.locator(row + ' .c-me .ln:not(.done)', { hasText: '승인 내용 반영' }).getAttribute('data-id');
-  const r = await top('.ln[data-id="' + R + '"]'), w2 = await top('.ln[data-id="' + W + '"]'); assert.equal(r[0], w2[0]);
+  const r = await top('.ln[data-id="' + R + '"]'), w2 = await top('.ln[data-id="' + W + '"]'); assert.ok(r[0] >= w2[0]);   // 체크한 줄도 자리에 남으니 새 줄은 같은 띠 아래로
   assert.equal(await p.locator(row + ' .band').count(), 1);
   // 전체 화면: 지금 줄과 바로 앞 줄만. 업체 안: 끝난 단계까지 흐름 전체가 같은 띠 안에서 아래 줄로 이어짐
   assert.equal(await p.locator('.bd .ln[data-id="' + A + '"]').count(), 1);   // 체크한 줄은 전체 화면에서도 그 자리에

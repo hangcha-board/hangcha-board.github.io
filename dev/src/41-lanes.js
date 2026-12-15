@@ -114,6 +114,14 @@ function coToolsHtml(co) {
   return '<button type="button" class="coadd" data-a="newCaseOpen" data-co="' + co.id + '" title="' + esc(co.name) + '에 하위 항목 추가" aria-label="' + esc(co.name) + '에 하위 항목 추가">' + ICO.plus + '하위 항목 추가</button>' +
     '<button type="button" class="comemo' + (memo ? ' has' : '') + '" data-a="coMemo" data-id="' + co.id + '" title="' + esc(memo || '이 업체 메모') + '">메모' + (memo ? '<i class="nd"></i>' : '') + '</button>';
 }
+function coAddBtn(co) { return '<button type="button" class="coadd" data-a="newCaseOpen" data-co="' + co.id + '" title="' + esc(co.name) + '에 하위 항목 추가">' + ICO.plus + '하위 항목 추가</button>'; }
+/* 업체 안 제목 아래 정식 이름 · 담당자: 그 자리에서 바로 고치고, 다른 데 누르면 저장 */
+CHG.coFieldSet = function (el) {
+  var co = IX.company[el.getAttribute('data-id')], f = el.getAttribute('data-f') === 'full' ? 'full' : 'contact'; if (!co) return;
+  var v = el.value.replace(/\s+/g, ' ').trim(); if (f === 'contact') v = v.split(/\s*·\s*/).filter(Boolean).join('\n');
+  if ((co[f] || '') === v) return;
+  change(function () { co[f] = v; touch('companies', co); });
+};
 function coConHtml(co) {
   var ls = (co.contact || '').split('\n').filter(Boolean);
   return '<button type="button" class="cocon' + (ls.length ? '' : ' empty') + '" data-a="coEdit" data-id="' + co.id + '" title="업체 정보 고치기">' + (ls.length ? '<span class="tx">' + esc(ls.join('  ·  ')) + '</span>' : '+ 정식 이름 · 담당자') + '</button>';
@@ -193,8 +201,11 @@ function boardHtml() {
   if (full) {
     var co = IX.company[ui.co], ONLY = ui.only && IX.cs[ui.only];
     head = '<div class="bhead"><div class="bcrumb"><button type="button" class="lnk" data-a="goCo" data-id="">전체</button><span aria-hidden="true">›</span>' + (ONLY ? '<button type="button" class="lnk" data-a="goCo" data-id="' + co.id + '">' + esc(co.name) + '</button><span aria-hidden="true">›</span><span>' + esc(ONLY.name) + '</span>' : '<span>' + esc(co.name) + '</span>') + '</div>' +
-      '<div class="btitle"><h2 class="big">' + esc(ONLY ? ONLY.name : co.name) + '</h2>' + (ONLY ? '' : coToolsHtml(co)) + '</div>' + (ONLY ? '</div>' :
-      '<div class="binfo">' + (co.full ? '<span class="cofull">' + esc(co.full) + '</span>' : '') + coConHtml(co) + ((co.memo || '').trim() ? '<button type="button" class="comemot" data-a="coMemo" data-id="' + co.id + '" title="업체 메모 고치기">' + esc(co.memo.trim()) + '</button>' : '') + '</div></div>');
+      (ONLY ? '<div class="btitle"><h2 class="big">' + esc(ONLY.name) + '</h2></div></div>' :
+      '<div class="btop"><div class="bname"><div class="btitle"><h2 class="big">' + esc(co.name) + '</h2>' + coAddBtn(co) + '</div>' +
+      '<div class="bsub"><input class="bin bfull" data-c="coFieldSet" data-f="full" data-id="' + co.id + '" value="' + esc(co.full || '') + '" placeholder="정식 이름" aria-label="정식 이름" size="' + Math.max(6, (co.full || '').length + 2) + '"><span class="bdot" aria-hidden="true">·</span>' +
+      '<input class="bin bcon" data-c="coFieldSet" data-f="contact" data-id="' + co.id + '" value="' + esc((co.contact || '').split('\n').filter(Boolean).join('  ·  ')) + '" placeholder="담당자" aria-label="담당자"></div></div>' +
+      '<textarea class="bmemo autoh" rows="2" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea></div></div>');
   } else head = '<div class="bhead"><div class="btitle"><h2 class="big">전체</h2></div></div>';
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 건이 없어.</strong><span class="mut">건 추가로 업체와 첫 건을 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">건 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
   var colh = cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';

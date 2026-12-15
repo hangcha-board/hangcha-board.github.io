@@ -1341,7 +1341,7 @@ svg.links{z-index:2}
 /* 트리 선: 세로선은 마지막 항목 가운데서 └ 로 끝남 */
 .rkids{margin:2px 0 4px 32px;padding-left:14px}
 .rkids::before{display:none}
-.rkids.d2{margin:0 0 2px 10px}
+.rkids.d2{margin:0 0 2px 16px}
 .rk{position:relative}
 .rk::before{content:'';position:absolute;left:-14px;top:0;bottom:0;width:1.5px;background:var(--line-2)}
 .rk:last-child::before{bottom:auto;height:15px}
@@ -1388,9 +1388,6 @@ body{letter-spacing:-.005em}
 .rall{border:0 !important;box-shadow:none !important}
 .rbadge,.rbadge.rb0{width:22px;height:22px;border-radius:6px;background:transparent;box-shadow:none;color:var(--t3);font-weight:500}
 .ri.on .rbadge{color:var(--accent)}
-.rfold .fb{fill:#B9BBC6}.rfold .ff{fill:#D9D9E0}
-.ri:hover .rfold .ff{fill:#CDCED6}
-.ri.on .rfold .fb,.ri.par .rfold .fb{fill:#8DA4EF}.ri.on .rfold .ff,.ri.par .rfold .ff{fill:#C1D0FF}
 .ri .n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--press);color:var(--t3);font-size:12px;font-weight:500;line-height:20px}
 .ri.on .n{background:var(--accent);color:#fff}
 .ri.k{font-size:13.5px;color:var(--t3)}
@@ -1449,3 +1446,22 @@ body{letter-spacing:-.005em}
 .colg .c-in{background:#CCF3EA;color:#0D3D38;box-shadow:inset 0 -3px 0 #12A594}
 .colg .c-me{background:#E1E9FF;color:#1F2D5C;box-shadow:inset 0 -3px 0 #3E63DD}
 .colg .c-cu{background:#EBE4FF;color:#2F265F;box-shadow:inset 0 -3px 0 #6E56CF}
+/* 업체 안 제목: 이름 아래 정식 이름 · 담당자(회색 작은 글씨, 그 자리 고치기), 오른쪽 업체 메모 */
+.btop{display:flex;align-items:flex-start;gap:28px}
+.bname{flex:none;min-width:0;max-width:50%}
+.bsub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:13px;color:var(--t3)}
+.bin{min-width:4em;max-width:340px;padding:2px 4px;margin-left:-4px;border:1px solid transparent;border-radius:6px;background:transparent;font:inherit;color:var(--t3)}
+.bin.bcon{flex:1}
+.bin:hover{border-color:var(--line-2)}
+.bin:focus{outline:0;border-color:var(--accent-line);background:#fff;color:var(--t1)}
+.bin:placeholder-shown{opacity:0}
+.bhead:hover .bin:placeholder-shown,.bin:focus:placeholder-shown{opacity:1}
+.bin::placeholder{color:var(--t4)}
+.bfull:placeholder-shown+.bdot{visibility:hidden}
+.bhead:hover .bdot{visibility:visible !important}
+.bmemo{flex:1;min-height:58px;max-height:180px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13.5px;line-height:1.5;color:var(--t2);resize:none}
+.bmemo:placeholder-shown{border-style:dashed;background:transparent}
+.bmemo:focus{outline:0;border-color:var(--accent-line);color:var(--t1)}
+@media (max-width:900px){.btop{flex-direction:column;gap:8px}.bname{max-width:none}.bmemo{width:100%}}
+.rkids{box-shadow:none;border:0}
+.ri.on .rfold .fb,.ri.par .rfold .fb{fill:hsl(var(--h) 58% 56%)}
