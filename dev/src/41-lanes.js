@@ -37,7 +37,10 @@ function laneLayout(c, ci, full) {
   var singles = units.filter(function (u) { return !flows.some(function (g) { return g.indexOf(u) >= 0; }); }).map(function (u) { return [u]; });
   /* 블록 순서 = 칸 안 줄 순서(체크·잇기와 무관하게 고정). 줄을 이어도 그 블록이 다른 블록 위로 튀어 오르지 않음 */
   var rank = {}, cnt = { 'in': 0, me: 0, cu: 0 }; units.forEach(function (u) { rank[u.id] = cnt[colKey(u)]++; });
-  var key = function (g) { var r = g.filter(function (u) { return !P[u.id].length; }); return Math.min.apply(null, (r.length ? r : g).map(function (u) { return rank[u.id]; })); };   // 흐름의 첫 줄 자리
+  var key = function (g) {   // 흐름의 첫 줄 자리. 띠를 통째로 끌어 정한 순서(모든 줄에 ord)가 있으면 그 값(칸을 넘어 공통)
+    if (g.every(function (u) { return ordOf(u) != null; })) return Math.min.apply(null, g.map(ordOf));
+    var r = g.filter(function (u) { return !P[u.id].length; }); return 1e6 + Math.min.apply(null, (r.length ? r : g).map(function (u) { return rank[u.id]; }));
+  };
   flows.concat(singles).map(function (g, i) { return [key(g), i, g]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }).forEach(function (g) {
     var depth = {}, dep = function (u, n) {
       if (depth[u.id] != null) return depth[u.id];
@@ -57,7 +60,7 @@ function laneLayout(c, ci, full) {
     var at = 1; for (var i = c0; i <= c1; i++) at = Math.max(at, top[i]);
     for (var j = c0; j <= c1; j++) top[j] = at + h;
     g.forEach(function (u) { row[u.id] = at + loc[u.id]; inBand[u.id] = 1; });
-    bands.push({ one: g.length === 1, a: at, b: at + h, c0: c0 + 1, c1: c1 + 2, color: BAND_COLORS[(BAND_I++) % BAND_COLORS.length] });
+    bands.push({ ids: g.map(function (u) { return u.id; }), one: g.length === 1, a: at, b: at + h, c0: c0 + 1, c1: c1 + 2, color: BAND_COLORS[(BAND_I++) % BAND_COLORS.length] });
   });
   var next = Math.max.apply(null, top), nL = 0;
   return { units: units, shown: shown, row: row, inBand: inBand, bands: bands, last: next + nL, rest: rest };
@@ -65,7 +68,7 @@ function laneLayout(c, ci, full) {
 function lanesHtml(c, ci, full) {
   var L = laneLayout(c, ci, full), live = !c.closed, LF = ui.linkFrom && IX.item[ui.linkFrom];
   var h = '<div class="lanes" data-id="' + c.id + '">';
-  L.bands.forEach(function (b) { h += '<div class="band' + (b.one ? ' one' : '') + '" style="grid-row:' + b.a + ' / ' + b.b + ';grid-column:' + b.c0 + ' / ' + b.c1 + ';--bb:' + b.color + '" aria-hidden="true"></div>'; });
+  L.bands.forEach(function (b) { h += '<div class="band' + (b.one ? ' one' : '') + '" data-ids="' + b.ids.join(',') + '" style="grid-row:' + b.a + ' / ' + b.b + ';grid-column:' + b.c0 + ' / ' + b.c1 + ';--bb:' + b.color + '">' + (TOUCH ? '' : '<i class="bgrip" title="잡고 끌면 이 흐름(띠)을 통째로 옮겨" aria-hidden="true"></i>') + '</div>'; });
   COLS.forEach(function (d) {
     var col = d[0], side = d[1], name = d[3], WA = ' data-side="' + side + '" data-who="' + d[2] + '"';
     var adding = ui.add && ui.add.caseId === c.id && ui.add.side === side && (side === 'me' || (ui.add.who === 'in' ? 'in' : 'cu') === col);

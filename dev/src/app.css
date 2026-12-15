@@ -1553,3 +1553,14 @@ body{letter-spacing:-.005em}
   .board .ln .tail,.board .ln.haspw .tail{top:auto;bottom:calc(100% - 3px);right:6px;transform:none}
 }
 @media (hover:hover){ .board .ln .tail{max-width:calc(100% - 8px);flex-wrap:wrap;justify-content:flex-end;row-gap:2px} }
+/* 흐름 띠 통째로 끌기: 왼쪽 색 막대가 손잡이 */
+.board .band{position:relative}
+.board .band .bgrip{position:absolute;left:0;top:0;bottom:0;width:9px;border-radius:9px 0 0 9px;cursor:grab;z-index:3}
+.board .band .bgrip:hover{background:var(--bb,#5A5550)}
+.dragging,.dragging *{cursor:grabbing !important}
+.band.dsrc{background:var(--accent-bg) !important;box-shadow:inset 0 0 0 1.5px var(--accent-line) !important}
+.lu.dsrc{visibility:hidden}
+.dghost2.gbandw{background:transparent;overflow:visible;box-shadow:none}
+.dghost2.gbandw>.gband{box-shadow:0 14px 34px rgba(16,24,40,.22),inset 5px 0 0 var(--bb,#5A5550)}
+.dghost2.gbandw>.lu{z-index:1}
+.lanes.ldrop{outline:2px dashed var(--accent);outline-offset:4px;border-radius:10px}

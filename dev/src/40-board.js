@@ -526,12 +526,15 @@ function dgStop() {
   clearDropMarks(); document.documentElement.classList.remove('dragging');
   [].forEach.call(document.querySelectorAll('.cbefore,.cafter'), function (x) { x.classList.remove('cbefore', 'cafter'); });
   [].forEach.call(document.querySelectorAll('.dsrc,.dsib'), function (x) { x.classList.remove('dsrc', 'dsib'); x.style.transform = ''; });
+  [].forEach.call(document.querySelectorAll('.lanes.ldrop'), function (x) { x.classList.remove('ldrop'); });
   ['dghost', 'dlabel'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
   dg = null; dropAt = null;
 }
 document.addEventListener('mousedown', function (e) {
   if (e.button !== 0 || ui.linkFrom || ui.editItem || ui.editCase || TOUCH) return;
   if (!e.target.closest || e.target.closest('input,button,textarea,select,a')) return;
+  var bg = e.target.closest('.bgrip');   // 띠 왼쪽 색 막대 = 흐름 통째로 끌기
+  if (bg) { var bd = bg.parentNode, lz = bd.closest('.lanes'); dg = { band: 1, id: bd.getAttribute('data-ids'), ids: bd.getAttribute('data-ids').split(','), cid: lz.getAttribute('data-id'), el: bd, x: e.clientX, y: e.clientY, on: false }; e.preventDefault(); return; }
   var ln = e.target.closest('.ln[data-dg]');
   if (ln) { dg = { id: ln.getAttribute('data-id'), el: ln, x: e.clientX, y: e.clientY, on: false }; return; }
   var tr0 = e.target.closest('.bd .crow[data-id]');   // 건 카드의 빈 자리 어디든 잡으면 카드째 순서 바꾸기 (줄 · 입력칸은 제외)
@@ -557,7 +560,15 @@ function caseBlockRows(tr, id) {
 function dgSetup(e) {
   var z = window.ZM || 1, r0 = dg.el.getBoundingClientRect(), g = dgEl('dghost', 'dghost2', '');
   dg.gx = dg.x - r0.left; dg.gy = dg.y - r0.top; dg.r0 = r0;
-  if (dg.cs) {
+  if (dg.band) {
+    var lz = dg.el.closest('.lanes'), bandEls = function (b) { var ids = b.getAttribute('data-ids').split(','); return [b].concat(ids.map(function (id) { var l = lz.querySelector('.ln[data-id="' + id + '"]'); return l && l.closest('.lu'); }).filter(Boolean)); };
+    dg.rows = bandEls(dg.el); dg.h = r0.height + 10 * z;
+    var gb = document.createElement('div'); gb.className = 'band gband'; gb.style.cssText = dg.el.getAttribute('style') + ';position:absolute;left:0;top:0;width:100%;height:100%;margin:0';
+    g.appendChild(gb); g.style.width = r0.width / z + 'px'; g.style.height = r0.height / z + 'px'; g.classList.add('gbandw');
+    dg.rows.slice(1).forEach(function (lu) { var r = lu.getBoundingClientRect(), cl = lu.cloneNode(true); cl.style.cssText = 'position:absolute;left:' + (r.left - r0.left) / z + 'px;top:' + (r.top - r0.top) / z + 'px;width:' + r.width / z + 'px;margin:0'; g.appendChild(cl); });
+    dg.sibs = [].filter.call(lz.querySelectorAll('.band[data-ids]'), function (b) { return b !== dg.el; }).map(function (b) { var r = b.getBoundingClientRect(); return { id: b.getAttribute('data-ids'), els: bandEls(b), top: r.top, h: r.height + 10 * z, mid: r.top + r.height / 2 }; });
+    dg.rows.forEach(function (x) { x.classList.add('dsrc', 'dsib'); });
+  } else if (dg.cs) {
     dg.rows = caseBlockRows(dg.el, dg.id);
     var tb = document.createElement('div'); tb.className = 'bd dgt';
     dg.rows.forEach(function (tr) { var cl = tr.cloneNode(true); cl.removeAttribute('data-id'); [].forEach.call(cl.querySelectorAll('.crow[data-id]'), function (x) { x.removeAttribute('data-id'); }); tb.appendChild(cl); });
@@ -586,11 +597,12 @@ function dgShift(cy) {   // cy = 잡은 블록의 가운데(화면 좌표). null
       var k = Math.min(sb.h / 2, 48);
       if (sb.above && cy < sb.top + sb.h - k) d = dg.h; else if (!sb.above && cy > sb.top + k) d = -dg.h;
     }
-    if (d > 0) { srcDy -= sb.h + (dg.cs ? 0 : dg.h - dg.r0.height); if (!down || sb.top < down.top) down = sb; }
-    if (d < 0) { srcDy += sb.h + (dg.cs ? 0 : dg.h - dg.r0.height); if (!up || sb.top > up.top) up = sb; }
+    var blk = dg.cs || dg.band;
+    if (d > 0) { srcDy -= sb.h + (blk ? 0 : dg.h - dg.r0.height); if (!down || sb.top < down.top) down = sb; }
+    if (d < 0) { srcDy += sb.h + (blk ? 0 : dg.h - dg.r0.height); if (!up || sb.top > up.top) up = sb; }
     sb.els.forEach(function (x) { x.style.transform = d ? 'translateY(' + d / z + 'px)' : ''; });
   });
-  (dg.cs ? dg.rows : [dg.el]).forEach(function (x) { x.style.transform = srcDy ? 'translateY(' + srcDy / z + 'px)' : ''; });
+  (dg.cs || dg.band ? dg.rows : [dg.el]).forEach(function (x) { x.style.transform = srcDy ? 'translateY(' + srcDy / z + 'px)' : ''; });
   return down ? { id: down.id, pos: 'before', sort: 1 } : up ? { id: up.id, pos: 'after', sort: 1 } : null;
 }
 document.addEventListener('mousemove', function (e) {
@@ -598,15 +610,27 @@ document.addEventListener('mousemove', function (e) {
   if (!(e.buttons & 1)) { dgStop(); return; }
   if (!dg.on) {
     if (Math.abs(e.clientX - dg.x) + Math.abs(e.clientY - dg.y) < 5) return;
-    var it0 = dg.cs ? IX.cs[dg.id] : IX.item[dg.id]; if (!it0) { dgStop(); return; }
+    var it0 = dg.band ? IX.cs[dg.cid] : dg.cs ? IX.cs[dg.id] : IX.item[dg.id]; if (!it0) { dgStop(); return; }
     dg.on = true; document.documentElement.classList.add('dragging');
     try { window.getSelection().removeAllRanges(); } catch (x) {}
     dgSetup(e);
   }
   e.preventDefault(); dgGhost(e);
-  var z = window.ZM || 1, lab = dgEl('dlabel', 'dlabel'), cy = dg.cs ? e.clientY : e.clientY - dg.gy + dg.r0.height / 2;
+  var z = window.ZM || 1, lab = dgEl('dlabel', 'dlabel'), cy = dg.cs || dg.band ? e.clientY : e.clientY - dg.gy + dg.r0.height / 2;
   clearDropMarks(); dropAt = null; lab.style.display = 'none';
   var under = document.elementFromPoint(e.clientX, e.clientY);
+  [].forEach.call(document.querySelectorAll('.lanes.ldrop'), function (x) { x.classList.remove('ldrop'); });
+  if (dg.band) {   // 흐름 띠: 같은 오더 안이면 다른 띠가 밀려나고, 다른 오더 위면 그 오더로 옮김
+    var lz2 = under && under.closest && (under.closest('.lanes') || (under.closest('.bd .crow[data-id]') && under.closest('.bd .crow[data-id]').querySelector('.lanes')));
+    if (lz2 && lz2.getAttribute('data-id') === dg.cid) { var a2 = dgShift(cy); dropAt = a2 ? { ids: a2.id, pos: a2.pos, cid: dg.cid } : null; return; }
+    dgShift(null);
+    if (lz2 && IX.cs[lz2.getAttribute('data-id')]) {
+      lz2.classList.add('ldrop'); var bu = under.closest('.band[data-ids]'), br = bu && bu.getBoundingClientRect();
+      dropAt = { cid: lz2.getAttribute('data-id'), ids: bu ? bu.getAttribute('data-ids') : '', pos: br && e.clientY < br.top + br.height / 2 ? 'before' : 'after' };
+      var lr = lz2.getBoundingClientRect(); lab.textContent = '이 오더로 옮기기'; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z + 'px'; lab.style.left = (lr.right - 8) / z + 'px';
+    }
+    return;
+  }
   if (dg.cs) {   // 건: 같은 업체 · 같은 층 안에서만
     var tr = under && under.closest && under.closest('.bd .crow[data-id]'), t = tr && IX.cs[tr.getAttribute('data-id')];
     var inGroup = t ? (t.id === dg.id || dg.rows.some(function (x) { return x.contains(tr); }) || dg.sibs.some(function (sb) { return sb.els.some(function (x) { return x.contains(tr); }); })) : !!(under && under.closest && under.closest('.cog') && under.closest('.cog') === dg.el.closest('.cog'));
@@ -635,7 +659,7 @@ document.addEventListener('mousemove', function (e) {
 });
 document.addEventListener('mouseup', function (e) {
   if (!dg) return;
-  var on = dg.on, at = dropAt, cs = dg.cs, id = dg.id, srcTd = dg.td;
+  var on = dg.on, at = dropAt, cs = dg.cs, id = dg.id, srcTd = dg.td, band = dg.band, bandIds = dg.ids, bandCid = dg.cid;
   if (!on) { dgStop(); return; }
   dragJustEnded = Date.now();
   var under = document.elementFromPoint(e.clientX, e.clientY), td = at && at.sort ? srcTd : cellAt(under, e.clientX);
@@ -643,6 +667,7 @@ document.addEventListener('mouseup', function (e) {
   if (at) window.__flipPre = flipMeasure(document.getElementById('app'));   // 밀려난 자리 그대로에서 새 자리로 스르륵
   dgStop();
   if (cs) { if (at) { at.dr = id; caseDrop(at); } else render(); return; }
+  if (band) { if (at) bandDrop(bandIds, bandCid, at); else render(); return; }
   var it = IX.item[id];
   if (td && it) dropItem(td, it, at); else render();
 });
@@ -650,6 +675,38 @@ document.addEventListener('mouseup', function (e) {
 document.addEventListener('click', function (e) { if (Date.now() - dragJustEnded < 300) { e.preventDefault(); e.stopPropagation(); } }, true);
 window.addEventListener('blur', function () { if (dg) dgStop(); });
 document.addEventListener('keydown', function (e) { if (dg && e.key === 'Escape') { dgStop(); dragJustEnded = Date.now(); } }, true);
+/* 흐름 띠 통째로 놓기: 띠 순서 = 화면의 띠 순서. 놓은 뒤 그 오더의 모든 줄에 띠 순서대로 번호(ord = 띠 번호×100 + 띠 안 순서)를 매김.
+ * 다른 오더로 옮기면 띠의 줄(과 하위 줄 · 메일)을 그 오더로 옮기고, 띠 안 화살표는 그대로 */
+function bandDrop(ids, srcCid, at) {
+  var cid = at.cid, tc = IX.cs[cid]; if (!tc) { render(); return; }
+  var mv = ids.map(function (id) { return IX.item[id]; }).filter(Boolean); if (!mv.length) { render(); return; }
+  var lz = document.querySelector('.bd .lanes[data-id="' + cid + '"]');
+  var blocks = lz ? [].map.call(lz.querySelectorAll('.band[data-ids]'), function (b) { return b.getAttribute('data-ids'); }) : [];
+  var me = ids.join(','); blocks = blocks.filter(function (x) { return x !== me; });
+  var i = at.ids ? blocks.indexOf(at.ids) : -1;
+  blocks.splice(i < 0 ? blocks.length : at.pos === 'after' ? i + 1 : i, 0, me);
+  change(function () {
+    if (cid !== srcCid) {
+      var set = {}, all = [];
+      mv.forEach(function (it) { all.push(it); subsOf(it).forEach(function (x) { all.push(x); }); });
+      all.forEach(function (it) { set[it.id] = 1; });
+      var cur = curStep(tc);
+      all.forEach(function (it) {
+        it.caseId = cid; it.stepId = cur ? cur.id : '';
+        if (it.ref && !set[it.ref]) it.ref = '';
+        if (it.also) it.also = it.also.filter(function (x) { return set[x]; });
+        if (it.parent && !set[it.parent]) it.parent = '';
+        touch('items', it);
+        doc.logs.forEach(function (l) { if (l.itemId === it.id && !l.del) { l.caseId = cid; l.stepId = it.stepId; l.u = now(); } });
+      });
+    }
+    blocks.forEach(function (b, k) {
+      var its = b.split(',').map(function (id) { return IX.item[id]; }).filter(Boolean);
+      its.forEach(function (x, j) { var col = colKey(x), o = k * 100 + j; if (x.ord !== o || x.os !== col) { x.ord = o; x.os = col; touch('items', x); } });
+    });
+    ui.sel = cid;
+  }, cid !== srcCid ? '흐름을 다른 오더로 옮겼어' : '흐름 순서를 바꿨어');
+}
 function dropItem(td, it, at) {
   var tgt = at && IX.item[at.id];
   if (tgt && at.pos === 'into' && canNest(it, tgt)) {

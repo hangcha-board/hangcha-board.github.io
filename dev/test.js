@@ -815,6 +815,32 @@ T['끌기: 줄 가운데를 잡고(꼬리 단추가 떠 있어도) 끌면 유령
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['흐름 띠 통째로 끌기: 띠 왼쪽 색 막대를 잡으면 띠 전체가 유령으로 따라오고 다른 띠가 밀려남, 다른 오더로도 옮겨지고 Ctrl+Z로 되돌림'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
+  await p.setViewportSize({ width: 1600, height: 1000 });
+  const order = (c) => p.evaluate(c => [...document.querySelectorAll('.lanes[data-id="' + c + '"] .band')].map(b => b.getAttribute('data-ids')), c);
+  const S = p.locator('.lanes[data-id="t1"] .c-me .ln:not(.done)').first(); await S.hover(); await S.locator('[data-who="cu"]').click(); await p.waitForTimeout(120); await p.keyboard.type('띠 확인 회신'); await p.keyboard.press('Enter'); await p.waitForTimeout(120); await p.keyboard.press('Escape'); await p.mouse.move(5, 990); await p.waitForTimeout(250);
+  const ids = await p.locator('.lanes[data-id="t1"] .band:not(.one)').first().getAttribute('data-ids'), o0 = await order('t1');
+  const b = await p.locator('.lanes[data-id="t1"] .band:not(.one) .bgrip').first().boundingBox();
+  await p.mouse.move(b.x + 4, b.y + 10); await p.mouse.down();
+  for (let i = 1; i <= 10; i++) { await p.mouse.move(b.x + 20, b.y + 10 + i * 14); await p.waitForTimeout(20); }
+  const st = await p.evaluate(() => ({ ghost: !!document.getElementById('dghost'), moved: [...document.querySelectorAll('.dsib:not(.dsrc)')].filter(x => /translate/.test(x.style.transform)).length }));
+  assert.ok(st.ghost && st.moved > 0, JSON.stringify(st));
+  await p.mouse.up(); await p.waitForTimeout(300);
+  const o1 = await order('t1'); assert.ok(o1.indexOf(ids) > o0.indexOf(ids), '아래로 안 감 ' + o0.indexOf(ids) + '→' + o1.indexOf(ids));
+  assert.equal(o1.length, o0.length);
+  const b2 = await p.locator('.band[data-ids="' + ids + '"] .bgrip').boundingBox(), T = await p.locator('.lanes[data-id="t2"]').boundingBox();
+  await p.mouse.move(b2.x + 4, b2.y + 10); await p.mouse.down();
+  for (let i = 1; i <= 20; i++) { await p.mouse.move(b2.x + 4 + (T.x + 200 - b2.x) * i / 20, b2.y + 10 + (T.y + 20 - b2.y) * i / 20); await p.waitForTimeout(20); }
+  await p.mouse.up(); await p.waitForTimeout(300);
+  assert.ok((await order('t2')).includes(ids), '다른 오더로 안 감'); assert.ok(!(await order('t1')).includes(ids));
+  const d = await docOf(p), its = ids.split(',').map(id => d.items.filter(x => x.id === id)[0]);
+  assert.ok(its.every(x => x.caseId === 't2') && its.some(x => its.some(y => y.ref === x.id)), '화살표 유지');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(300);
+  assert.ok((await order('t1')).includes(ids));
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
