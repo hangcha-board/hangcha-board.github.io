@@ -36,7 +36,7 @@
   .colh{grid-template-columns:minmax(0,1fr)}
   .colh>div:first-child{display:none}
   /* 정보 칸이 위로 올라가면 홈은 줄마다 따로: 정보 아래에 둥근 홈 셋 */
-  .crow{grid-template-columns:minmax(0,1fr);row-gap:calc(10px + var(--tp));--rpt:14px;--rpb:calc(8px + var(--tp));--ti-t:0px;--ti-b:0px}
+  .crow{grid-template-columns:minmax(0,1fr);row-gap:calc(10px + var(--tp));--rpt:14px;--rpb:calc(8px + var(--tp));--ti-t:0px;--ti-b:0px;--bt:var(--tp)}
   .crow:first-child{--rpt:18px;--ti-t:0px}
   .crow:last-child{--rpb:calc(12px + var(--tp));--ti-b:0px}
   .crow.lotr{row-gap:calc(6px + var(--tp))}

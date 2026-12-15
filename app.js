@@ -2535,7 +2535,7 @@ function laneLayout(c, ci, full) {
 function lanesHtml(c, ci, full) {
   var L = laneLayout(c, ci, full), live = !c.closed, LF = ui.linkFrom && IX.item[ui.linkFrom];
   var h = '<div class="lanes" data-id="' + c.id + '"><i class="trk" aria-hidden="true"></i><i class="trk" aria-hidden="true"></i><i class="trk" aria-hidden="true"></i>';   // 칸 홈 세 줄기(내부 · 내 차례 · 고객): 카드에 파인 면, 줄 타일이 그 위에 놓임
-  L.bands.forEach(function (b) { h += '<div class="band' + (b.one ? ' one' : '') + '" data-ids="' + b.ids.join(',') + '" style="grid-row:' + b.a + ' / ' + b.b + ';grid-column:' + b.c0 + ' / ' + b.c1 + ';--bb:' + b.color + '">' + (TOUCH ? '' : '<i class="bgrip" title="잡고 끌면 이 흐름(띠)을 통째로 옮겨" aria-hidden="true"></i>') + '</div>'; });
+  L.bands.forEach(function (b) { h += '<div class="band' + (b.one ? ' one' : '') + (+b.a === 1 ? ' top' : '') + '" data-ids="' + b.ids.join(',') + '" style="grid-row:' + b.a + ' / ' + b.b + ';grid-column:' + b.c0 + ' / ' + b.c1 + ';--bb:' + b.color + '">' + (TOUCH ? '' : '<i class="bgrip" title="잡고 끌면 이 흐름(띠)을 통째로 옮겨" aria-hidden="true"></i>') + '</div>'; });
   COLS.forEach(function (d) {
     var col = d[0], side = d[1], name = d[3], WA = ' data-side="' + side + '" data-who="' + d[2] + '"';
     var adding = ui.add && ui.add.caseId === c.id && ui.add.side === side && (side === 'me' || (ui.add.who === 'in' ? 'in' : 'cu') === col);
