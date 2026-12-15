@@ -120,15 +120,36 @@ function coConHtml(co) {
   var ls = (co.contact || '').split('\n').filter(Boolean);
   return '<button type="button" class="cocon' + (ls.length ? '' : ' empty') + '" data-a="coEdit" data-id="' + co.id + '" title="업체 정보 고치기">' + (ls.length ? '<span class="tx">' + esc(ls.join('  ·  ')) + '</span>' : '+ 정식 이름 · 담당자') + '</button>';
 }
+function railOpen(id) { return !!(ui.railOpen && ui.railOpen[id]); }
+/* 업체 이름 → 작은 색 딱지(첫 글자). 같은 이름은 늘 같은 색 */
+var RAIL_HUES = [221, 262, 172, 200, 334, 28, 145, 286];
+function coHue(name) { var h = 0; String(name || '').split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return RAIL_HUES[h % RAIL_HUES.length]; }
+var ICO_FOLD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d="M3 7.2C3 6 4 5 5.2 5h4.1c.6 0 1.1.2 1.5.6l1.3 1.3c.4.4.9.6 1.5.6h5.2C20 7.5 21 8.5 21 9.7v7.1c0 1.2-1 2.2-2.2 2.2H5.2C4 19 3 18 3 16.8z"/><path class="ff" d="M3 10.2C3 9.5 3.5 9 4.2 9h15.6c.7 0 1.2.5 1.2 1.2v6.6c0 1.2-1 2.2-2.2 2.2H5.2C4 19 3 18 3 16.8z"/></svg>';
+var ICO_FOPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d="M3 7.2C3 6 4 5 5.2 5h4.1c.6 0 1.1.2 1.5.6l1.3 1.3c.4.4.9.6 1.5.6h5.2C20 7.5 21 8.5 21 9.7V11H3z"/><path class="ff" d="M5.1 10.4c.2-.8.9-1.4 1.8-1.4h13.4c1.2 0 2.1 1.2 1.8 2.4l-1.3 5.8c-.3 1-1.1 1.8-2.2 1.8H5.2C4 19 3 18 3 16.8V12z"/></svg>';
+function coInit(name) { var m = String(name || '').trim().match(/[0-9A-Za-z가-힣]/); return m ? m[0].toUpperCase() : '·'; }
+var ICO_ALL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.3"/></svg>';
 function railHtml(cos) {
-  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri' + (ui.co ? '' : ' on') + '" data-a="goCo" data-id=""><span class="tx">전체</span></button><div class="rh">고객사</div>';
+  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span></button><div class="rsep" aria-hidden="true"></div>';
   cos.forEach(function (co) {
-    var n = meCount(co), on = ui.co === co.id;
-    h += '<button type="button" class="ri' + (on ? ' on' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + '"><span class="tx">' + esc(co.name) + '</span>' + (n ? '<span class="n" title="내 차례 ' + n + '">' + n + '</span>' : '') + '</button>';
-    if (on) casesOf(co.id, false).forEach(function (c) { h += '<button type="button" class="ri k' + (isLot(c) ? ' k2' : '') + (ui.sel === c.id ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + '"><span class="tx">' + esc(c.name) + '</span></button>'; });
+    var n = meCount(co), here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
+    var kids = op ? casesOf(co.id, false) : [];
+    h += '<div class="rco' + (op ? ' op' : '') + (here ? ' here' : '') + '"><button type="button" class="rtw" data-a="railFold" data-id="' + co.id + '" aria-expanded="' + op + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' +
+      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + '"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span><span class="tx">' + esc(co.name) + '</span>' + (n ? '<span class="n" title="내 차례 ' + n + '">' + n + '</span>' : '') + '</button></div>';
+    if (kids.length) {
+      h += '<div class="rkids">';
+      kids.forEach(function (c) { h += '<button type="button" class="ri k' + (isLot(c) ? ' k2' : '') + (here && ui.only === c.id ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + '"><i class="rdot" aria-hidden="true"></i><span class="tx">' + esc(c.name) + '</span></button>'; });
+      h += '</div>';
+    }
   });
   return h + coAddHtml() + '</nav>';
 }
+/* 왼쪽 목록: 폴더처럼 여러 업체를 같이 펼침. ▸ 누르면 펼치기/접기만, 이름 누르면 들어가기(이미 들어가 있으면 펼치기/접기) */
+ACT.railFold = function (el, e) {
+  if (e) e.stopPropagation();
+  var id = el.getAttribute('data-id'); ui.railOpen = ui.railOpen || {};
+  if (ui.railOpen[id]) delete ui.railOpen[id]; else ui.railOpen[id] = 1;
+  saveUi(); render();
+};
 /* 건 하나(와 그 아래 회차 · 하위 건) = 흰 카드 하나 */
 function cardsHtml(arr, full) {
   var ids = {}, h = '', open = false; arr.forEach(function (c) { ids[c.id] = 1; });
@@ -140,7 +161,7 @@ function cardsHtml(arr, full) {
   return h + (open ? '</div>' : '');
 }
 function boardHtml() {
-  var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = '';
+  var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
   var full = !!ui.co, list = full ? [IX.company[ui.co]] : cos, body = '', head;
   list.forEach(function (co) {
     var cs = casesOf(co.id, false), coOpen = full || !(ui.coFold && ui.coFold[co.id]);
@@ -153,9 +174,10 @@ function boardHtml() {
         (tot ? '<span class="foldtag">접힘</span>' + sumText(tot) : '') + '</div>';
     }
     if (coOpen) {
+      if (full && ui.only) cs = cs.filter(function (c) { for (var x = c; x; x = parentOf(x)) if (x.id === ui.only) return true; return false; });
       var shown = cs.filter(function (c) { var p = parentOf(c); return !(p && !p.closed === !c.closed && p.companyId === co.id && isFolded(p) && ui.sel !== c.id); });
       body += cs.length ? cardsHtml(shown, full) : '<div class="cgrp none"><button type="button" class="addcase" data-a="newCaseOpen" data-co="' + co.id + '">' + ICO.plus + '건 추가</button></div>';
-      if (full) {
+      if (full && !ui.only) {
         var closed = casesOf(co.id, true);
         if (closed.length) body += '<button type="button" class="closedb" data-a="toggleClosed" aria-expanded="' + !!ui.showClosed + '">끝난 건 ' + closed.length + '</button>' + (ui.showClosed ? cardsHtml(closed, full) : '');
       }
@@ -163,10 +185,10 @@ function boardHtml() {
     body += '</section>';
   });
   if (full) {
-    var co = IX.company[ui.co];
-    head = '<div class="bhead"><div class="bcrumb"><button type="button" class="lnk" data-a="goCo" data-id="">전체</button><span aria-hidden="true">›</span><span>' + esc(co.name) + '</span></div>' +
-      '<div class="btitle"><h2 class="big">' + esc(co.name) + '</h2>' + coToolsHtml(co) + '</div>' +
-      '<div class="binfo">' + (co.full ? '<span class="cofull">' + esc(co.full) + '</span>' : '') + coConHtml(co) + ((co.memo || '').trim() ? '<button type="button" class="comemot" data-a="coMemo" data-id="' + co.id + '" title="업체 메모 고치기">' + esc(co.memo.trim()) + '</button>' : '') + '</div></div>';
+    var co = IX.company[ui.co], ONLY = ui.only && IX.cs[ui.only];
+    head = '<div class="bhead"><div class="bcrumb"><button type="button" class="lnk" data-a="goCo" data-id="">전체</button><span aria-hidden="true">›</span>' + (ONLY ? '<button type="button" class="lnk" data-a="goCo" data-id="' + co.id + '">' + esc(co.name) + '</button><span aria-hidden="true">›</span><span>' + esc(ONLY.name) + '</span>' : '<span>' + esc(co.name) + '</span>') + '</div>' +
+      '<div class="btitle"><h2 class="big">' + esc(ONLY ? ONLY.name : co.name) + '</h2>' + (ONLY ? '' : coToolsHtml(co)) + '</div>' + (ONLY ? '</div>' :
+      '<div class="binfo">' + (co.full ? '<span class="cofull">' + esc(co.full) + '</span>' : '') + coConHtml(co) + ((co.memo || '').trim() ? '<button type="button" class="comemot" data-a="coMemo" data-id="' + co.id + '" title="업체 메모 고치기">' + esc(co.memo.trim()) + '</button>' : '') + '</div></div>');
   } else head = '<div class="bhead"><div class="btitle"><h2 class="big">전체</h2></div></div>';
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 건이 없어.</strong><span class="mut">건 추가로 업체와 첫 건을 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">건 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
   var colh = cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
@@ -181,15 +203,20 @@ var ICO_GO = '<svg class="cgo" viewBox="0 0 16 16" aria-hidden="true"><path d="M
 ACT.goCo = function (el, e) {
   if (e) e.stopPropagation();
   var id = el.getAttribute('data-id') || ''; if (id && !IX.company[id]) id = '';
-  if ((ui.co || '') === id) return;
-  closeFloat(); ui.co = id; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  if ((ui.co || '') === id) {
+    if (id && ui.only) { ui.only = ''; ui.sel = ''; ui.railOpen = ui.railOpen || {}; ui.railOpen[id] = 1; saveUi(); render(); }
+    else if (id) ACT.railFold(el);
+    return;
+  }
+  if (id) { ui.railOpen = ui.railOpen || {}; ui.railOpen[id] = 1; saveUi(); }
+  closeFloat(); ui.co = id; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
   try { if (id) history.pushState({ hcCo: id }, ''); else history.replaceState({ hcCo: '' }, ''); } catch (x) {}
   render();
   var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
 };
 window.addEventListener('popstate', function (e) {
   if (!mode) return;
-  var id = (e.state && e.state.hcCo) || ''; ui.co = IX.company[id] ? id : '';
+  var id = (e.state && e.state.hcCo) || ''; ui.co = IX.company[id] ? id : ''; ui.only = (e.state && e.state.hcOnly && IX.cs[e.state.hcOnly]) ? e.state.hcOnly : '';
   closeFloat(); ui.sel = ''; ui.add = null; if (typing()) pendingRender = true; else render();
 });
 ACT.toggleClosed = function () { ui.showClosed = !ui.showClosed; render(); };

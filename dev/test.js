@@ -575,9 +575,14 @@ T['폴더식: 왼쪽 목록에서 업체를 누르면 그 업체만 크게 보�
   assert.deepEqual(await txts(p, '.bd .crow[data-id] .nm'), ['유상 부품 PO 3건', '전원 장치 고장']);
   await p.locator('.rail .ri.k', { hasText: '전원 장치 고장' }).click(); await p.waitForTimeout(150);
   assert.equal(await p.locator('.crow.sel[data-id="b2"]').count(), 1);                           // 목록의 건을 누르면 그 건이 골라짐
+  assert.deepEqual(await txts(p, '.bd .crow[data-id] .nm'), ['전원 장치 고장']);                  // 그 건만 보임
+  assert.equal(await p.locator('.bhead .big').innerText(), '전원 장치 고장');
+  assert.equal(await p.locator('.rail .ri.k.cur').innerText(), '전원 장치 고장');
   await addItem(p, '.crow[data-id="b2"]', 'me', '견적 회신'); await p.waitForTimeout(100);
-  assert.equal((await p.locator('.rail .ri.on .n').innerText()).trim(), '2');
-  await p.locator('.bcrumb .lnk').click(); await p.waitForTimeout(150);                           // 위 경로로 나옴
+  assert.equal((await p.locator('.rail .ri.par .n').innerText()).trim(), '2');
+  await p.locator('.bcrumb .lnk', { hasText: '업체 B' }).click(); await p.waitForTimeout(150);   // 경로의 업체 → 그 업체 건 전부
+  assert.deepEqual(await txts(p, '.bd .crow[data-id] .nm'), ['유상 부품 PO 3건', '전원 장치 고장']);
+  await p.locator('.bcrumb .lnk').first().click(); await p.waitForTimeout(150);                   // 위 경로로 나옴
   assert.equal(await p.locator('.bd .cog').count(), n0); assert.equal((await p.locator('.rail .ri.on').innerText()).trim(), '전체');
   await p.locator('.coname', { hasText: '업체 A' }).click(); await p.waitForTimeout(150);        // 판의 업체 이름으로도 들어감
   assert.equal(await p.locator('.bd .cog').count(), 1); assert.equal(await p.locator('.bhead .big').innerText(), '업체 A');
@@ -585,6 +590,26 @@ T['폴더식: 왼쪽 목록에서 업체를 누르면 그 업체만 크게 보�
   assert.equal(await p.locator('.bd .cog').count(), n0);
   assert.equal(new URL(p.url()).hash, '');
   await p.locator('.rail .ri[data-a="goCo"]', { hasText: '업체 A' }).click(); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['왼쪽 목록은 폴더처럼: 여러 업체를 같이 펼치고, ▸나 들어간 업체 이름을 한 번 더 누르면 닫히고, 펼친 상태는 다시 열어도 그대로'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
+  assert.equal(await p.locator('.rail .rh').count(), 0);                                          // "고객사" 머리 글자 없음
+  assert.equal(await p.locator('.rail .ri.k').count(), 0);
+  await p.locator('.rail .rco', { hasText: '업체 A' }).locator('.rtw').click(); await p.waitForTimeout(100);
+  await p.locator('.rail .rco', { hasText: '업체 B' }).locator('.rtw').click(); await p.waitForTimeout(100);
+  assert.equal((await p.locator('.rail .ri.on').innerText()).trim(), '전체');                     // ▸는 펼치기만, 화면은 그대로
+  const both = await txts(p, '.rail .ri.k .tx'); assert.ok(both.includes('전원 장치 고장') && both.length > 2, JSON.stringify(both));
+  await p.reload(); await p.waitForTimeout(400);
+  assert.deepEqual(await txts(p, '.rail .ri.k .tx'), both);                                       // 펼친 상태 저장
+  const riB = p.locator('.rail .ri[data-a="goCo"]', { hasText: '업체 B' });
+  await riB.click(); await p.waitForTimeout(150); assert.equal(await p.locator('.bhead .big').innerText(), '업체 B');
+  await riB.click(); await p.waitForTimeout(150);                                                  // 한 번 더 → 닫힘
+  assert.equal(await p.locator('.rail .rco.op', { hasText: '업체 B' }).count(), 0);
+  assert.equal(await p.locator('.rail .rco.op', { hasText: '업체 A' }).count(), 1);
+  await riB.click(); await p.waitForTimeout(150); assert.equal(await p.locator('.rail .rco.op', { hasText: '업체 B' }).count(), 1);
+  await p.locator('.rail .rco', { hasText: '업체 B' }).locator('.rtw').click(); await p.waitForTimeout(100);
+  assert.equal(await p.locator('.rail .rco.op', { hasText: '업체 B' }).count(), 0);
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['흐름 띠: 넘긴 줄과 회신 대기 줄이 같은 가로 줄에 놓이고, 화살표는 칸 사이 틈에만. 지난 흐름 전체는 업체 안에서만'] = async () => {

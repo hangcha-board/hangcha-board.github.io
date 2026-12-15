@@ -196,7 +196,13 @@ function addBoxHtml() {
 }
 function unfoldTo(c) { if (!c) return; if (ui.coFold) delete ui.coFold[c.companyId]; var p = parentOf(c); if (ui.fold) { delete ui.fold[c.id]; if (p) delete ui.fold[p.id]; } }
 ACT.goCase = function (el) {
-  var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
+  var c = IX.cs[el.getAttribute('data-id')]; if (!c || !IX.company[c.companyId]) return;
+  // 왼쪽 목록에서 건을 누르면 그 건(과 그 아래 회차 · 하위 건)만 크게
+  closeFloat(); ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  var top = c; while (parentOf(top) && parentOf(top).companyId === c.companyId) top = parentOf(top);
+  var moved = ui.co !== c.companyId || ui.only !== top.id;
+  ui.co = c.companyId; ui.only = top.id; ui.railOpen = ui.railOpen || {}; ui.railOpen[c.companyId] = 1;
+  if (moved) { try { history.pushState({ hcCo: c.companyId, hcOnly: top.id }, ''); } catch (x) {} }
   unfoldTo(c); ui.sel = c.id; saveUi(); render();
   var tr = document.querySelector('.bd .crow[data-id="' + c.id + '"]'); if (tr && tr.scrollIntoView) tr.scrollIntoView({ block: 'center' });
 };
