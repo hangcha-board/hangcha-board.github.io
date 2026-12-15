@@ -1474,4 +1474,20 @@ body{letter-spacing:-.005em}
 .colg .c-me{box-shadow:inset 0 -3px 0 #2F3E8F;color:#25306E}
 .colg .c-cu{box-shadow:inset 0 -3px 0 #5B3F8C;color:#45306B}
 .band{background:#F5F4F1;box-shadow:inset 4px 0 0 var(--bb,#5A5550),inset 0 0 0 1px rgba(60,50,40,.06)}
-.colh{background:var(--bg);box-shadow:0 -14px 0 var(--bg),0 6px 0 var(--bg)}
+.colh{background:var(--bg);box-shadow:0 6px 0 var(--bg)}
+/* 빌드 55: 글자 위아래 잘림 없앰 + 이름 그 자리 고치기 */
+.bin{box-sizing:content-box;height:auto;line-height:20px;padding:2px 5px;field-sizing:content}
+.bin.bcon{flex:1 1 auto;min-width:6em}
+.big .bttl{display:block;max-width:100%;min-width:3em;padding:0 6px;margin-left:-7px;font:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;line-height:1.5;color:var(--t1);border-radius:8px}
+.big .bttl:focus{color:var(--t1)}
+.rin{flex:1;min-width:0;height:28px;padding:0 6px;margin-left:-6px;border:1px solid var(--accent-line);border-radius:6px;background:#fff;font:inherit;line-height:26px;color:var(--t1);outline:0}
+.ri.redit{cursor:default;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+/* 칸 머리 줄은 판 맨 위(여백 없이)에 붙고, 업체 이름 줄은 바로 그 아래에 붙음: 사이로 카드가 비쳐 보이지 않게 */
+@media (min-width:901px){.colh{top:-22px}.board .cohr{top:36px}}
+/* 줄 꼬리 단추: 묶음별로 위계 구분 — 정보·구조는 회색 작은 글씨, 흐름은 강조색, 지우기는 따로 */
+.board .ln .tail .tg{display:inline-flex;align-items:center;gap:2px}
+.board .ln .tail .tinfo button{height:22px;padding:0 6px;font-size:12px;font-weight:400;color:var(--t2)}
+.board .ln .tail .tinfo button:hover{background:var(--hover);color:var(--t1)}
+.board .ln .tail .tflow button{font-weight:500;color:var(--accent-t)}
+.board .ln .tail .tflow button:hover{background:var(--accent-bg);color:var(--accent-t)}
+.board .ln .tail .tsep{margin:0 5px}

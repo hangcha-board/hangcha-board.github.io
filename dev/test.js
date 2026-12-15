@@ -583,13 +583,13 @@ T['폴더식: 왼쪽 목록에서 업체를 누르면 그 업체만 크게 보�
   assert.equal((await riB.locator('.n').innerText()).trim(), '1');                               // 목록의 숫자 = 그 업체의 내 차례
   await riB.click(); await p.waitForTimeout(150);
   assert.equal(await p.locator('.bd .cog').count(), 1);
-  assert.equal(await p.locator('.bhead .big').innerText(), '업체 B');
+  assert.equal(await p.locator('.bhead .big').evaluate(e => { const i = e.querySelector('input'); return i ? i.value : e.innerText; }), '업체 B');
   assert.deepEqual(await txts(p, '.rail .ri.k .tx'), ['유상 부품 PO 3건', '전원 장치 고장']);   // 들어간 업체만 건이 펼쳐짐
   assert.deepEqual(await txts(p, '.bd .crow[data-id] .nm'), ['유상 부품 PO 3건', '전원 장치 고장']);
   await p.locator('.rail .ri.k', { hasText: '전원 장치 고장' }).click(); await p.waitForTimeout(150);
   assert.equal(await p.locator('.crow.sel[data-id="b2"]').count(), 1);                           // 목록의 건을 누르면 그 건이 골라짐
   assert.deepEqual(await txts(p, '.bd .crow[data-id] .nm'), ['전원 장치 고장']);                  // 그 건만 보임
-  assert.equal(await p.locator('.bhead .big').innerText(), '전원 장치 고장');
+  assert.equal(await p.locator('.bhead .big').evaluate(e => { const i = e.querySelector('input'); return i ? i.value : e.innerText; }), '전원 장치 고장');
   assert.equal(await p.locator('.rail .ri.k.cur').innerText(), '전원 장치 고장');
   await addItem(p, '.crow[data-id="b2"]', 'me', '견적 회신'); await p.waitForTimeout(100);
   assert.equal((await p.locator('.rail .ri.par .n').innerText()).trim(), '2');
@@ -598,7 +598,7 @@ T['폴더식: 왼쪽 목록에서 업체를 누르면 그 업체만 크게 보�
   await p.locator('.bcrumb .lnk').first().click(); await p.waitForTimeout(150);                   // 위 경로로 나옴
   assert.equal(await p.locator('.bd .cog').count(), n0); assert.equal((await p.locator('.rail .ri.on').innerText()).trim(), '전체');
   await p.locator('.coname', { hasText: '업체 A' }).click(); await p.waitForTimeout(150);        // 판의 업체 이름으로도 들어감
-  assert.equal(await p.locator('.bd .cog').count(), 1); assert.equal(await p.locator('.bhead .big').innerText(), '업체 A');
+  assert.equal(await p.locator('.bd .cog').count(), 1); assert.equal(await p.locator('.bhead .big').evaluate(e => { const i = e.querySelector('input'); return i ? i.value : e.innerText; }), '업체 A');
   await p.evaluate(() => history.back()); await p.waitForTimeout(300);                            // 브라우저 · 폰의 뒤로 가기
   assert.equal(await p.locator('.bd .cog').count(), n0);
   assert.equal(new URL(p.url()).hash, '');
@@ -616,7 +616,7 @@ T['왼쪽 목록은 폴더처럼: 여러 업체를 같이 펼치고, ▸나 들�
   await p.reload(); await p.waitForTimeout(400);
   assert.deepEqual(await txts(p, '.rail .ri.k .tx'), both);                                       // 펼친 상태 저장
   const riB = p.locator('.rail .ri[data-a="goCo"]', { hasText: '업체 B' });
-  await riB.click(); await p.waitForTimeout(150); assert.equal(await p.locator('.bhead .big').innerText(), '업체 B');
+  await riB.click(); await p.waitForTimeout(150); assert.equal(await p.locator('.bhead .big').evaluate(e => { const i = e.querySelector('input'); return i ? i.value : e.innerText; }), '업체 B');
   await riB.click(); await p.waitForTimeout(150);                                                  // 한 번 더 → 닫힘
   assert.equal(await p.locator('.rail .rco.op', { hasText: '업체 B' }).count(), 0);
   assert.equal(await p.locator('.rail .rco.op', { hasText: '업체 A' }).count(), 1);

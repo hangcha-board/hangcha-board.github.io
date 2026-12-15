@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":54};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":55};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
@@ -900,7 +900,9 @@ document.addEventListener('compositionend', function (e) {
 document.addEventListener('keydown', function (e) {
   lastKey = Date.now();
   var el = e.target;
-  if (e.key === 'Enter' && el.classList && el.classList.contains('bin')) { e.preventDefault(); el.blur(); return; }
+  if (e.key === 'Enter' && el.classList && (el.classList.contains('bin') || el.classList.contains('rin'))) { e.preventDefault(); el.blur(); return; }
+  if (e.key === 'Escape' && el.classList && el.classList.contains('bin')) { el.value = el.defaultValue; escAt = Date.now(); el.blur(); return; }
+  if (e.key === 'Escape' && ui.railEdit) { escAt = Date.now(); if (el.setAttribute) el.setAttribute('data-esc', '1'); ui.railEdit = null; render(); return; }
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.classList && el.classList.contains('bmemo')) { e.preventDefault(); el.blur(); return; }
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.closest && el.closest('.pop')) {   // 메모: Ctrl+Enter = 저장하고 닫기
     e.preventDefault();
@@ -1133,14 +1135,19 @@ function lineHtml(it, where, num) {
   var toW = ''; if (colKey(it) === 'me' && !TOUCH) toW = '<button type="button" class="lwait in hov" data-a="itWait" data-who="in" data-id="' + it.id + '" title="회사 내부 답을 기다리는 줄을 왼쪽 칸에 화살표로 이어 만들어">← 내부</button><button type="button" class="lwait cu hov" data-a="itWait" data-who="cu" data-id="' + it.id + '" title="고객 답을 기다리는 줄을 오른쪽 칸에 화살표로 이어 만들어">고객 →</button>';
   /* 줄에 올리면 딱지 자리에 뜨는 단추. 자리를 미리 잡아 둬서 글을 가리거나 밀지 않음 */
   var Q = function (a, label, tip) { return '<button data-a="' + a + '" data-id="' + it.id + '" title="' + tip + '">' + label + '</button>'; }, qa = '';
+  /* "종료"는 뺌: 체크(끝냄)·우클릭 "끝"과 같은 일이라 겹침 */
   if (s !== 'done') {
-    if (isEsc(it)) qa += Q('itReply', '회신', '회신 필요: 답이 왔으니 내 차례에 회신 안건을 만들어') + Q('itRetry', '다시', '다시 기다림: ' + esc(retryWord(it))) + Q('itDone', '종료', '종료: 이 줄을 끝으로');
-    else if (s === 'wait') qa += pwQa(it) + Q('itDone', '종료', '종료: 이 줄을 끝으로');
+    if (s === 'wait') qa += pwQa(it);
     else qa += (isSub || it.parent ? '' : Q('addSub', '+ 하위 항목 추가', '이 줄 밑에 하위 항목 붙이기')) ;
   }
 
-  /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음 */
-  var tail = qa + toMeB + toW + (TOUCH ? '' : '<span class="tsep" aria-hidden="true"></span><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.trash + '</button>');
+  /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음.
+   * 묶음 셋을 칸막이로 나눔: [이 줄 정보·구조: 회색 작은 글씨] | [흐름 이어 가기: 강조색] | [지우기] */
+  var SEP = '<span class="tsep" aria-hidden="true"></span>', grp = [];
+  if (qa) grp.push('<span class="tg tinfo">' + qa + '</span>');
+  if (toMeB + toW) grp.push('<span class="tg tflow">' + toMeB + toW + '</span>');
+  if (!TOUCH) grp.push('<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.trash + '</button>');
+  var tail = grp.join(SEP);
   return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + '</div>' + pwBoxHtml(it);
 }
 /* ───────── 안건마다 메일 붙이기: 줄의 ✉ 단추 → 줄 바로 밑에 붙여넣는 칸 (창 없음). 붙여넣는 순간 저장 ───────── */
@@ -1208,7 +1215,8 @@ function addBoxHtml() {
   return h + '</div>';
 }
 function unfoldTo(c) { if (!c) return; if (ui.coFold) delete ui.coFold[c.companyId]; var p = parentOf(c); if (ui.fold) { delete ui.fold[c.id]; if (p) delete ui.fold[p.id]; } }
-ACT.goCase = function (el) {
+ACT.goCase = function (el, e) {
+  if (e && e.detail > 1 && el.closest('.rail')) return;
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || !IX.company[c.companyId]) return;
   // 왼쪽 목록에서 건을 누르면 그 건(과 그 아래 회차 · 하위 건)만 크게
   closeFloat(); ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
@@ -2293,7 +2301,8 @@ function railHtml(cos) {
     var n = meCount(co), here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
     var kids = op ? casesOf(co.id, false) : [];
     h += '<div class="rco' + (op ? ' op' : '') + (here ? ' here' : '') + '"><button type="button" class="rtw" data-a="railFold" data-id="' + co.id + '" aria-expanded="' + op + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' +
-      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + '"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span><span class="tx">' + esc(co.name) + '</span>' + (n ? '<span class="n" title="내 차례 ' + n + '">' + n + '</span>' : '') + '</button></div>';
+      (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + rinHtml('co', co.id, co.name) + '</div></div>' :
+      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span><span class="tx">' + esc(co.name) + '</span>' + (n ? '<span class="n" title="내 차례 ' + n + '">' + n + '</span>' : '') + '</button></div>');
     if (kids.length) {   // 트리: 윗 항목 밑에 하위 항목을 한 단계씩 더 들여서, 마지막 항목에서 └ 로 끊김
       var byPar = {}, ids = {}; kids.forEach(function (c) { ids[c.id] = 1; });
       kids.forEach(function (c) { var p = parentOf(c), k = p && ids[p.id] ? p.id : ''; (byPar[k] = byPar[k] || []).push(c); });
@@ -2301,7 +2310,8 @@ function railHtml(cos) {
         var arr = byPar[pid] || []; if (!arr.length) return '';
         return '<div class="rkids d' + d + '">' + arr.map(function (c) {
           var on = here && (ui.only === c.id || (ui.only && ui.sel === c.id && d > 1));
-          return '<div class="rk"><button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + '"><i class="rdot" aria-hidden="true"></i><span class="tx">' + esc(c.name) + '</span></button>' + tree(c.id, d + 1) + '</div>';
+          return '<div class="rk">' + (railEd('case', c.id) ? '<div class="ri k redit' + (d > 1 ? ' k2' : '') + '"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>' :
+            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (두 번 누르면 이름 바꾸기)"><i class="rdot" aria-hidden="true"></i><span class="tx">' + esc(c.name) + '</span></button>') + tree(c.id, d + 1) + '</div>';
         }).join('') + '</div>';
       };
       h += tree('', 1);
@@ -2309,6 +2319,27 @@ function railHtml(cos) {
   });
   return h + coAddHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
 }
+/* 이름 그 자리 고치기: 왼쪽 목록은 두 번 누르기(또는 우클릭 · 길게 누르기), 업체 안 제목은 한 번 누르기. Enter · 바깥 클릭 저장, Esc 취소 */
+function railEd(k, id) { return ui.railEdit && ui.railEdit.k === k && ui.railEdit.id === id; }
+function rinHtml(k, id, v) { return '<input class="rin" data-fk="rin" data-c="nameSet" data-k="' + k + '" data-id="' + id + '" value="' + esc(v) + '" aria-label="이름 바꾸기">'; }
+function railEditStart(t) {
+  var b = t.closest && t.closest('.rail .ri[data-id]'); if (!b || b.classList.contains('rall')) return false;
+  var k = b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id = b.getAttribute('data-id'); if (!id) return false;
+  ui.railEdit = { k: k, id: id }; ui.focus = 'rin'; render();
+  var el = document.querySelector('.rin'); if (el) el.select();
+  return true;
+}
+CHG.nameSet = function (el) {
+  if (el.getAttribute('data-esc')) return;
+  var k = el.getAttribute('data-k'), o = k === 'case' ? IX.cs[el.getAttribute('data-id')] : IX.company[el.getAttribute('data-id')];
+  var v = (el.value || '').replace(/\s+/g, ' ').trim(), wasRail = el.classList.contains('rin');
+  if (wasRail) ui.railEdit = null;
+  if (!o || !v || v === o.name) { if (!v) el.value = o ? o.name : ''; if (wasRail) render(); return; }
+  change(function () { o.name = v; touch(k === 'case' ? 'cases' : 'companies', o); });
+};
+document.addEventListener('dblclick', function (e) { if (railEditStart(e.target)) e.preventDefault(); });
+document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.rail .ri[data-id]:not(.rall)') && railEditStart(e.target)) e.preventDefault(); });
+document.addEventListener('focusout', function (e) { var el = e.target; if (rendering || !el.classList || !el.classList.contains('rin')) return; setTimeout(function () { if (ui.railEdit && document.activeElement !== document.querySelector('.rin')) { ui.railEdit = null; render(); } }, 0); });
 /* 왼쪽 목록: 폴더처럼 여러 업체를 같이 펼침. ▸ 누르면 펼치기/접기만, 이름 누르면 들어가기(이미 들어가 있으면 펼치기/접기) */
 ACT.railFold = function (el, e) {
   if (e) e.stopPropagation();
@@ -2354,8 +2385,8 @@ function boardHtml() {
   if (full) {
     var co = IX.company[ui.co], ONLY = ui.only && IX.cs[ui.only];
     head = '<div class="bhead"><div class="bcrumb"><button type="button" class="lnk" data-a="goCo" data-id="">전체</button><span aria-hidden="true">›</span>' + (ONLY ? '<button type="button" class="lnk" data-a="goCo" data-id="' + co.id + '">' + esc(co.name) + '</button><span aria-hidden="true">›</span><span>' + esc(ONLY.name) + '</span>' : '<span>' + esc(co.name) + '</span>') + '</div>' +
-      (ONLY ? '<div class="btitle"><h2 class="big">' + esc(ONLY.name) + '</h2></div></div>' :
-      '<div class="btop"><div class="bname"><div class="btitle"><h2 class="big">' + esc(co.name) + '</h2>' + coAddBtn(co) + '</div>' +
+      (ONLY ? '<div class="btitle"><h2 class="big"><input class="bin bttl" data-c="nameSet" data-k="case" data-id="' + ONLY.id + '" value="' + esc(ONLY.name) + '" aria-label="건 이름"></h2></div></div>' :
+      '<div class="btop"><div class="bname"><div class="btitle"><h2 class="big"><input class="bin bttl" data-c="nameSet" data-k="co" data-id="' + co.id + '" value="' + esc(co.name) + '" aria-label="업체 이름"></h2>' + coAddBtn(co) + '</div>' +
       '<div class="bsub"><input class="bin bfull" data-c="coFieldSet" data-f="full" data-id="' + co.id + '" value="' + esc(co.full || '') + '" placeholder="정식 이름" aria-label="정식 이름" size="' + Math.max(6, (co.full || '').length + 2) + '"><span class="bdot" aria-hidden="true">·</span>' +
       '<input class="bin bcon" data-c="coFieldSet" data-f="contact" data-id="' + co.id + '" value="' + esc((co.contact || '').split('\n').filter(Boolean).join('  ·  ')) + '" placeholder="담당자" aria-label="담당자"></div></div>' +
       '<textarea class="bmemo autoh" rows="2" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea></div></div>');
@@ -2372,6 +2403,7 @@ var ICO_GO = '<svg class="cgo" viewBox="0 0 16 16" aria-hidden="true"><path d="M
 /* 업체 안으로 들어가기 / 전체로 나오기. 브라우저 · 폰의 뒤로 가기로도 나옴 (주소는 안 바꿈) */
 ACT.goCo = function (el, e) {
   if (e) e.stopPropagation();
+  if (e && e.detail > 1 && el.closest('.rail')) return;   // 두 번 누르기 = 이름 바꾸기, 열고 닫기는 한 번만
   var id = el.getAttribute('data-id') || ''; if (id && !IX.company[id]) id = '';
   if ((ui.co || '') === id) {
     if (id && ui.only) { ui.only = ''; ui.sel = ''; ui.railOpen = ui.railOpen || {}; ui.railOpen[id] = 1; saveUi(); render(); }
@@ -2396,7 +2428,7 @@ ACT.caseReopen = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el
 var rdg = null, railJustDragged = 0;
 document.addEventListener('mousedown', function (e) {
   if (e.button !== 0 || TOUCH || !e.target.closest) return;
-  var b = e.target.closest('.rail .rco, .rail .ri.k'); if (!b || e.target.closest('.rtw')) return;
+  var b = e.target.closest('.rail .rco, .rail .ri.k'); if (!b || e.target.closest('.rtw,.rin')) return;
   var co = b.classList.contains('rco'), id = co ? b.querySelector('[data-a="goCo"]').getAttribute('data-id') : b.getAttribute('data-id');
   rdg = { el: b, co: co, id: id, x: e.clientX, y: e.clientY, on: false };
 });
@@ -2564,8 +2596,8 @@ ACT.pDel = function (el) {
 /* 안 정한 '방식' · '담당자'는 줄에 올렸을 때 뜨는 단추 자리에 (평소엔 자리도 안 차지함) */
 function pwQa(it) {
   if (!isWaitLine(it) || showSide(it) === 'done') return '';
-  return (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="회신 방식: 메일 · 품의 · 전화 · 회의">+방식</button>') +
-    (personOf(it) ? '' : '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="누구 회신을 기다리는지">+담당자</button>');
+  return (personOf(it) ? '' : '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="누구 회신을 기다리는지">+ 담당자</button>') +
+    (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="회신 방식: 메일 · 품의 · 전화 · 회의">+ 방식</button>');
 }
 
 /* ───────── 창 ───────── */

@@ -244,7 +244,9 @@ document.addEventListener('compositionend', function (e) {
 document.addEventListener('keydown', function (e) {
   lastKey = Date.now();
   var el = e.target;
-  if (e.key === 'Enter' && el.classList && el.classList.contains('bin')) { e.preventDefault(); el.blur(); return; }
+  if (e.key === 'Enter' && el.classList && (el.classList.contains('bin') || el.classList.contains('rin'))) { e.preventDefault(); el.blur(); return; }
+  if (e.key === 'Escape' && el.classList && el.classList.contains('bin')) { el.value = el.defaultValue; escAt = Date.now(); el.blur(); return; }
+  if (e.key === 'Escape' && ui.railEdit) { escAt = Date.now(); if (el.setAttribute) el.setAttribute('data-esc', '1'); ui.railEdit = null; render(); return; }
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.classList && el.classList.contains('bmemo')) { e.preventDefault(); el.blur(); return; }
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.closest && el.closest('.pop')) {   // 메모: Ctrl+Enter = 저장하고 닫기
     e.preventDefault();

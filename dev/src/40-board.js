@@ -120,14 +120,19 @@ function lineHtml(it, where, num) {
   var toW = ''; if (colKey(it) === 'me' && !TOUCH) toW = '<button type="button" class="lwait in hov" data-a="itWait" data-who="in" data-id="' + it.id + '" title="회사 내부 답을 기다리는 줄을 왼쪽 칸에 화살표로 이어 만들어">← 내부</button><button type="button" class="lwait cu hov" data-a="itWait" data-who="cu" data-id="' + it.id + '" title="고객 답을 기다리는 줄을 오른쪽 칸에 화살표로 이어 만들어">고객 →</button>';
   /* 줄에 올리면 딱지 자리에 뜨는 단추. 자리를 미리 잡아 둬서 글을 가리거나 밀지 않음 */
   var Q = function (a, label, tip) { return '<button data-a="' + a + '" data-id="' + it.id + '" title="' + tip + '">' + label + '</button>'; }, qa = '';
+  /* "종료"는 뺌: 체크(끝냄)·우클릭 "끝"과 같은 일이라 겹침 */
   if (s !== 'done') {
-    if (isEsc(it)) qa += Q('itReply', '회신', '회신 필요: 답이 왔으니 내 차례에 회신 안건을 만들어') + Q('itRetry', '다시', '다시 기다림: ' + esc(retryWord(it))) + Q('itDone', '종료', '종료: 이 줄을 끝으로');
-    else if (s === 'wait') qa += pwQa(it) + Q('itDone', '종료', '종료: 이 줄을 끝으로');
+    if (s === 'wait') qa += pwQa(it);
     else qa += (isSub || it.parent ? '' : Q('addSub', '+ 하위 항목 추가', '이 줄 밑에 하위 항목 붙이기')) ;
   }
 
-  /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음 */
-  var tail = qa + toMeB + toW + (TOUCH ? '' : '<span class="tsep" aria-hidden="true"></span><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.trash + '</button>');
+  /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음.
+   * 묶음 셋을 칸막이로 나눔: [이 줄 정보·구조: 회색 작은 글씨] | [흐름 이어 가기: 강조색] | [지우기] */
+  var SEP = '<span class="tsep" aria-hidden="true"></span>', grp = [];
+  if (qa) grp.push('<span class="tg tinfo">' + qa + '</span>');
+  if (toMeB + toW) grp.push('<span class="tg tflow">' + toMeB + toW + '</span>');
+  if (!TOUCH) grp.push('<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.trash + '</button>');
+  var tail = grp.join(SEP);
   return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + '</div>' + pwBoxHtml(it);
 }
 /* ───────── 안건마다 메일 붙이기: 줄의 ✉ 단추 → 줄 바로 밑에 붙여넣는 칸 (창 없음). 붙여넣는 순간 저장 ───────── */
@@ -195,7 +200,8 @@ function addBoxHtml() {
   return h + '</div>';
 }
 function unfoldTo(c) { if (!c) return; if (ui.coFold) delete ui.coFold[c.companyId]; var p = parentOf(c); if (ui.fold) { delete ui.fold[c.id]; if (p) delete ui.fold[p.id]; } }
-ACT.goCase = function (el) {
+ACT.goCase = function (el, e) {
+  if (e && e.detail > 1 && el.closest('.rail')) return;
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || !IX.company[c.companyId]) return;
   // 왼쪽 목록에서 건을 누르면 그 건(과 그 아래 회차 · 하위 건)만 크게
   closeFloat(); ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';

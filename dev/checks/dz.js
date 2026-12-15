@@ -35,6 +35,8 @@ const audit = () => {
   document.querySelectorAll('.ln .tail').forEach(el => { if (!vis(el)) return; const r = el.getBoundingClientRect(), b = document.querySelector('.bscroll').getBoundingClientRect(); if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < 0) out.push('tail-out ' + [r.left, r.top, r.right].map(Math.round).join(',')); });
   // 왼쪽 목록과 판이 겹침
   const rl = document.querySelector('.rail'), bp = document.querySelector('.bpane'); if (rl && bp && vis(rl) && innerWidth > 900) { const a = rl.getBoundingClientRect(), b = bp.getBoundingClientRect(); if (a.right > b.left + 1) out.push('rail-over-board'); }
+  // 글자 위아래 잘림: 입력칸의 글자 높이가 줄 높이보다 작거나, 넘침 숨김 상자에서 세로로 넘침
+  document.querySelectorAll('input:not([type=checkbox]):not([type=radio]),textarea,select,button,.tx,.nm,h1,h2,h3,span,strong,a,label').forEach(el => { if (!vis(el)) return; const c = getComputedStyle(el), fs = parseFloat(c.fontSize); if (el.matches('input,select')) { const ch = el.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom); if (ch < fs * 1.35 - 0.5) out.push('v-clip ' + el.className + ' content ' + ch.toFixed(1) + 'px < ' + (fs * 1.35).toFixed(1) + ' "' + (el.value || '').slice(0, 16) + '"'); return; } if (!el.textContent.trim() || c.overflowY === 'visible' && c.overflow === 'visible') return; if (el.scrollHeight > el.clientHeight + 1 && c.whiteSpace === 'nowrap') out.push('v-clip ' + (el.className || el.tagName) + ' ' + el.scrollHeight + '>' + el.clientHeight + ' "' + el.textContent.trim().slice(0, 16) + '"'); else { const lh = parseFloat(c.lineHeight); if (lh && lh < fs * 1.15 && c.whiteSpace === 'nowrap') out.push('v-clip-lh ' + (el.className || el.tagName) + ' lh ' + lh + ' fs ' + fs + ' "' + el.textContent.trim().slice(0, 16) + '"'); } });
   return [...new Set(out)];
 };
 (async () => {
@@ -51,7 +53,7 @@ const audit = () => {
     if (what === 'all') {
       await T('03', async () => { await p.locator(R + ' .c-me .ln:not(.done)').first().hover(); await S('03-hover-me'); });
       await T('04', async () => { await p.locator('.bd .c-in .ln:not(.done), .bd .c-cu .ln:not(.done)').first().hover(); await S('04-hover-wait'); });
-      await T('05', async () => { await p.locator(R + ' .c-me .ln:not(.done) .tx').first().click(); await S('05-inline-edit'); });
+      await T('05', async () => { await p.locator(R + ' .c-me .ln:not(.done) .tx').first().click({ position: { x: 6, y: 6 } }); await S('05-inline-edit'); });
       await T('06', async () => { const l = p.locator('.bd .c-in .ln:not(.done)').first(); await l.hover(); await l.locator('.how').click(); await S('06-how'); await p.keyboard.press('Escape'); await l.hover(); await l.locator('.who').click(); await S('06-who'); });
       await T('07', async () => { await p.locator('.bd .c-cu .ln:not(.done)').first().click({ button: 'right' }); await S('07-ctx'); });
       await T('08', async () => { const l = p.locator(R + ' .c-me .ln:not(.done)').first(); await l.hover(); await l.locator('.lwait.cu').click(); await p.keyboard.type(' 회신'); await p.keyboard.press('Enter'); await p.mouse.move(3, 3); await S('08-band'); await p.locator('h1').first().click(); await p.keyboard.press('Control+z'); });
@@ -73,7 +75,7 @@ const audit = () => {
       await T('30', async () => { await p.locator('.rail .ri[data-a="goCo"]').nth(1).click(); await S('30-company'); });
       await T('31', async () => { await p.locator('.bd .c-me .ln:not(.done)').first().hover(); await S('31-company-hover'); });
       await T('32', async () => { await p.locator('.rail .ri.k').nth(1).click(); await S('32-company-case'); });
-      await T('33', async () => { await p.locator('.binfo .cocon').click(); await S('33-coedit'); });
+      await T('33', async () => { await p.locator('.bttl').click(); await S('33-coedit'); });
       await T('34', async () => { if (await p.locator('.closedb').count()) { await p.locator('.closedb').click(); await S('34-closed'); } });
       await T('35', async () => { await p.locator('.rail .ri[data-a="goCo"]').last().click(); await S('35-last-company'); await p.locator('.bcrumb .lnk').click(); });
     }

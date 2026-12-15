@@ -98,6 +98,6 @@ ACT.pDel = function (el) {
 /* 안 정한 '방식' · '담당자'는 줄에 올렸을 때 뜨는 단추 자리에 (평소엔 자리도 안 차지함) */
 function pwQa(it) {
   if (!isWaitLine(it) || showSide(it) === 'done') return '';
-  return (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="회신 방식: 메일 · 품의 · 전화 · 회의">+방식</button>') +
-    (personOf(it) ? '' : '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="누구 회신을 기다리는지">+담당자</button>');
+  return (personOf(it) ? '' : '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="누구 회신을 기다리는지">+ 담당자</button>') +
+    (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="회신 방식: 메일 · 품의 · 전화 · 회의">+ 방식</button>');
 }
