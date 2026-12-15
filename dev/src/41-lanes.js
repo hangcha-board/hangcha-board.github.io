@@ -125,7 +125,7 @@ function crowHtml(c, full) {
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +
     (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 오더 아래에 하위 항목 한 줄 더하기">' + ICO.plus + '하위 항목 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 오더 아래에 하위 항목 한 줄 더하기">' + ICO.plus + '하위 항목 추가</button>') +
-    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 품번 · 담당자 · END USER처럼 이 오더에서 계속 볼 것">메모</button></span>';
+    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 코드 · 담당자 · END USER처럼 이 오더에서 계속 볼 것">메모</button></span>';
   var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄 지우기">' + ICO.x + '</button>';
   var info = !folded && hasInfo(c), cs;
   var ltools = c.closed ? '' : '<button type="button" class="ctool ic" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 담당자처럼 이 줄에서 계속 볼 것" aria-label="메모">' + ICO.memo + '</button>' + del;

@@ -41,7 +41,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 칸 머리: 내부 회신 대기 · 내 차례 · 고객 회신 대기 (스크롤해도 위에 붙어 있음). 글은 진하게, 아래 굵은 선 — 내 차례만 검정 */
 .colh{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);height:var(--colh-h);margin:0 -12px;padding:0 calc(var(--card-px) + 12px);background:var(--c-bg)}
 .colg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--lane-gap);align-items:end}
-.colg>span{display:flex;align-items:center;gap:6px;height:36px;border-bottom:2px solid var(--s7);font-size:var(--f-md);font-weight:600;letter-spacing:-.005em;color:var(--s11);white-space:nowrap}
+.colg>span{display:flex;align-items:center;gap:6px;height:36px;border-bottom:2px solid var(--s8);font-size:var(--f-md);font-weight:600;letter-spacing:-.005em;color:var(--s12);white-space:nowrap}
 .colg>.c-me{border-bottom-color:var(--s12);color:var(--s12)}
 .colg .harr{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 .bstick{position:sticky;top:0;z-index:6;margin:0 -12px;padding:0 12px;background:var(--c-bg)}
@@ -50,9 +50,10 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 업체 */
 .cog{margin-top:22px}
 .colh+.cog,.bstick+.cog{margin-top:10px}
-.cohr{position:sticky;top:var(--colh-h);z-index:5;display:flex;align-items:center;gap:4px;height:42px;margin:0 -12px;padding:0 10px 0 12px;background:var(--c-bg)}
+.cohr{position:sticky;top:var(--colh-h);z-index:5;display:flex;align-items:center;gap:4px;height:40px;margin:0 -12px 6px;padding:0 10px 0 12px;background:var(--c-bg)}
 .cohr .pm{margin-left:-4px}
-.coname{display:inline-flex;align-items:center;gap:2px;min-width:0;height:32px;margin-left:-6px;padding:0 4px 0 6px;border:0;border-radius:var(--r2);background:transparent;color:var(--c-text);cursor:pointer}
+.cohr::after,.bstick::after{content:'';position:absolute;left:0;right:0;top:100%;height:6px;background:linear-gradient(var(--c-bg),rgba(240,240,243,0));pointer-events:none}      /* 붙어 있는 머리 아래로 카드가 스르륵 사라지게 */
+.coname{display:inline-flex;align-items:center;gap:2px;min-width:0;height:32px;margin-left:-4px;padding:0 4px;border:0;border-radius:var(--r2);background:transparent;color:var(--c-text);cursor:pointer}
 .coname strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--f-xl);font-weight:600;letter-spacing:-.018em}
 .coname .cgo{flex:none;width:16px;height:16px;fill:none;stroke:var(--s9);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .coname:hover{background:var(--s4)}
@@ -152,7 +153,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ifv .fx{flex:0 1 auto;width:auto;min-width:1ch;max-width:100%;margin:0;padding:0;border-radius:0;field-sizing:content;background:transparent !important;box-shadow:none !important}
 .fx::placeholder{color:var(--c-faint);font-weight:400;opacity:1}
 .iph{color:var(--c-faint);font-weight:400}
-.ifc.empty .fx,.ifc.empty .fsv,.ifc.empty .fdv,.ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s6)}
+.ifc.empty .fx,.ifc.empty .fsv,.ifc.empty .fdv,.ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s7)}
 .ifc.empty.ro .ifs{box-shadow:none}
 .fx:hover,.fsv:hover,.fdv:hover,.ifv:hover{background:var(--s3)}
 .crow.lotr .fx:hover,.crow.lotr .fsv:hover,.crow.lotr .fdv:hover,.crow.lotr .ifv:hover{background:var(--s4)}
@@ -193,7 +194,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .fdel{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--red9);visibility:hidden;cursor:pointer}
 .fdel svg{width:12px;height:12px}
 .fr:hover .fdel,.fr:focus-within .fdel{visibility:visible}
-.fed .qline{height:28px;margin-top:2px;padding:0 4px;margin-left:-4px;border-radius:5px;box-shadow:inset 0 -1px 0 var(--s7)}
+.fed .qline{flex:none;height:28px;margin-top:2px;padding:0 4px;margin-left:-4px;border-radius:5px;box-shadow:inset 0 -1px 0 var(--s7)}
 .fed .qline::placeholder{color:var(--c-text3)}
 .fed .qline:focus{background:#fff;box-shadow:var(--e-focus)}
 .flabs{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}

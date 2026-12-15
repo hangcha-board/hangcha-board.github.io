@@ -367,9 +367,9 @@ function caseItems(caseId) {
   o.cu = W(o.wait, 'cu'); o.inn = W(o.wait, 'in'); o.cuDone = W(o.waitDone, 'cu'); o.inDone = W(o.waitDone, 'in');
   return o;
 }
-/* ───────── 고정 메모: 건마다 '이름: 값' 줄 (ETA · 품번 · 담당자처럼 종류가 그때그때 다른 것). c.facts = [{id, k, v}] ───────── */
+/* ───────── 고정 메모: 건마다 '이름: 값' 줄 (ETA · 코드 · 담당자처럼 종류가 그때그때 다른 것). c.facts = [{id, k, v}] ───────── */
 function factsOf(c) { return Array.isArray(c && c.facts) ? c.facts.filter(function (f) { return f && f.id && ((f.k || '').trim() || (f.v || '').trim()); }) : []; }
-var FACT_DEF = ['ETA', '품번', '담당자', 'END USER'];
+var FACT_DEF = ['ETA', '코드', '담당자', 'END USER'];
 /* 빌드 64 (사용자: "ETA 날짜가 지나면 왼쪽 목록에서 노란 음영"): 메모 이름이 ETA인 칸의 글에서 날짜를 읽음.
  * 260118 · 20260118 · 2026-01-18 · 26.1.18 · 1/18 · 1월 18일. 날짜가 여럿이면 마지막(가장 최근에 고친 값). 없으면 '' */
 function etaOf(c, today) {
@@ -2588,7 +2588,7 @@ function crowHtml(c, full) {
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +
     (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 오더 아래에 하위 항목 한 줄 더하기">' + ICO.plus + '하위 항목 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 오더 아래에 하위 항목 한 줄 더하기">' + ICO.plus + '하위 항목 추가</button>') +
-    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 품번 · 담당자 · END USER처럼 이 오더에서 계속 볼 것">메모</button></span>';
+    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 코드 · 담당자 · END USER처럼 이 오더에서 계속 볼 것">메모</button></span>';
   var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄 지우기">' + ICO.x + '</button>';
   var info = !folded && hasInfo(c), cs;
   var ltools = c.closed ? '' : '<button type="button" class="ctool ic" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 담당자처럼 이 줄에서 계속 볼 것" aria-label="메모">' + ICO.memo + '</button>' + del;

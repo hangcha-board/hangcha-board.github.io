@@ -1,7 +1,7 @@
 /* ═════════ 줄: 세 칸 · 흐름 묶음 · 줄 타일 · 꼬리 단추 · 딱지 · 새 줄 칸 ═════════
  * 줄 = 타일 하나(모든 칸 · 모든 오더에서 같은 모양). 열린 줄은 또렷하게, 체크한 줄은 물러남.
  * 화살표로 이어진 줄 묶음(흐름)만 옅은 바탕으로 묶고, 색은 갈래마다 하나: 줄 왼쪽 색 막대 = 화살표 색. 혼자 있는 줄은 색 없음 */
-.lanes{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--lane-gap);row-gap:6px;align-content:start;min-width:0;--tile:#fff;--tile-edge:var(--s6)}
+.lanes{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--lane-gap);row-gap:6px;align-content:start;min-width:0;--tile:#fff;--tile-edge:rgba(0,0,47,.14)}
 .cell{display:contents}
 .c-in>.lu,.c-in>.qrow{grid-column:1}
 .c-me>.lu,.c-me>.qrow{grid-column:2}
@@ -9,27 +9,28 @@
 .lu{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;min-width:0;container:lu / inline-size}
 
 /* 흐름 묶음 */
-.band{position:relative;z-index:0;margin:-2px -6px;border-radius:11px;background:rgba(0,0,51,.045)}
-.band.one{background:transparent}
-.band .bgrip{position:absolute;left:0;top:0;bottom:0;width:10px;border-radius:11px 0 0 11px;cursor:grab}
-.band .bgrip:hover{background:rgba(0,0,51,.1)}
+.band{position:relative;z-index:0;margin:-2px -6px -2px -11px;border-radius:11px;background:rgba(0,0,51,.045)}
+.band.one{margin-left:-6px;background:transparent}
+/* 흐름 손잡이: 묶음 왼쪽 끝의 점 세 개. 잡고 끌면 흐름이 통째로 옮겨짐 */
+.band .bgrip{position:absolute;left:0;top:0;bottom:0;width:11px;border-radius:11px 0 0 11px;cursor:grab;background:radial-gradient(circle at 5.5px calc(50% - 5px),var(--s8) 1.2px,transparent 1.6px),radial-gradient(circle at 5.5px 50%,var(--s8) 1.2px,transparent 1.6px),radial-gradient(circle at 5.5px calc(50% + 5px),var(--s8) 1.2px,transparent 1.6px)}
+.band .bgrip:hover{background:radial-gradient(circle at 5.5px calc(50% - 5px),var(--s11) 1.3px,transparent 1.7px),radial-gradient(circle at 5.5px 50%,var(--s11) 1.3px,transparent 1.7px),radial-gradient(circle at 5.5px calc(50% + 5px),var(--s11) 1.3px,transparent 1.7px),rgba(0,0,51,.08)}
 .band.one .bgrip{display:none}
 
 /* 줄 타일 */
-.ln{position:relative;display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:9px;min-height:34px;padding:6px 10px;border-radius:var(--r2);background:var(--tile);box-shadow:inset 0 0 0 1px var(--tile-edge),0 1px 1.5px rgba(28,32,36,.05);font-size:var(--f-base);line-height:22px;color:var(--c-text);--lnbg:var(--tile)}
+.ln{position:relative;display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:9px;min-height:34px;padding:6px 10px;border-radius:var(--r2);background:var(--tile);box-shadow:0 0 0 1px var(--tile-edge),0 1px 2px rgba(0,0,47,.06);font-size:var(--f-base);line-height:22px;color:var(--c-text);--lnbg:var(--tile)}
 .ln[data-dg]{cursor:grab}
-.ln:hover{--tile-edge:var(--s8)}
+.ln:hover{--tile-edge:rgba(0,0,47,.3)}
 .ln>input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;border:1.5px solid var(--s8);border-radius:5px;background-color:#fff}
 .ln>input[type=checkbox]:hover{border-color:var(--c-accent)}
 .ln>input[type=checkbox]:checked{border-color:var(--s9);background-color:var(--s9)}
 .ln .tx{flex:1 1 0;min-width:0;font-weight:500;letter-spacing:-.006em;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
-.ln.done{--tile:var(--s2);--tile-edge:var(--s4);box-shadow:inset 0 0 0 1px var(--tile-edge)}
-.ln.done:hover{--tile-edge:var(--s7)}
+.ln.done{--tile:var(--s2);--tile-edge:rgba(0,0,47,.07);box-shadow:0 0 0 1px var(--tile-edge)}
+.ln.done:hover{--tile-edge:rgba(0,0,47,.2)}
 .ln.done .tx{font-weight:400;color:var(--s10)}
 .ln.late:not(.done) .tx{color:var(--c-danger)}
 .ln.late:not(.done){--tile-edge:var(--red6)}
 .ln.soon:not(.done){--tile-edge:var(--amber6)}
-.ln.open{box-shadow:inset 0 0 0 1.5px var(--c-accent)}
+.ln.open{box-shadow:0 0 0 1.5px var(--c-accent)}
 .ln.hl{--tile-edge:color-mix(in srgb,var(--lc,var(--s9)) 55%,#fff)}
 /* 흐름에 든 줄: 왼쪽 색 막대 (= 이 갈래의 화살표 색) */
 .ln.inch::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:0 2px 2px 0;background:var(--lc)}

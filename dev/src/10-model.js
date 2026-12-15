@@ -363,9 +363,9 @@ function caseItems(caseId) {
   o.cu = W(o.wait, 'cu'); o.inn = W(o.wait, 'in'); o.cuDone = W(o.waitDone, 'cu'); o.inDone = W(o.waitDone, 'in');
   return o;
 }
-/* ───────── 고정 메모: 건마다 '이름: 값' 줄 (ETA · 품번 · 담당자처럼 종류가 그때그때 다른 것). c.facts = [{id, k, v}] ───────── */
+/* ───────── 고정 메모: 건마다 '이름: 값' 줄 (ETA · 코드 · 담당자처럼 종류가 그때그때 다른 것). c.facts = [{id, k, v}] ───────── */
 function factsOf(c) { return Array.isArray(c && c.facts) ? c.facts.filter(function (f) { return f && f.id && ((f.k || '').trim() || (f.v || '').trim()); }) : []; }
-var FACT_DEF = ['ETA', '품번', '담당자', 'END USER'];
+var FACT_DEF = ['ETA', '코드', '담당자', 'END USER'];
 /* 빌드 64 (사용자: "ETA 날짜가 지나면 왼쪽 목록에서 노란 음영"): 메모 이름이 ETA인 칸의 글에서 날짜를 읽음.
  * 260118 · 20260118 · 2026-01-18 · 26.1.18 · 1/18 · 1월 18일. 날짜가 여럿이면 마지막(가장 최근에 고친 값). 없으면 '' */
 function etaOf(c, today) {

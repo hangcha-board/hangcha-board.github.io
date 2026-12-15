@@ -2,16 +2,31 @@
  * 1101px ~      : 왼쪽 목록 | 정보 칸 | 세 칸  (PC)
  * 701 ~ 1100px  : 정보 칸이 카드 위쪽으로 올라가고 그 아래 세 칸이 나란히 (폴드 펼침 · 태블릿 · 좁은 창)
  * ~ 700px       : 한 줄로 쌓음. 칸 이름표(내 차례 · 내부 회신 대기 · 고객 회신 대기)가 칸마다 붙음 (폰 · 폴드 접음)
- * 손가락 화면(hover 없음): 마우스를 올려야 보이던 것(도구 · 새 줄 칸 안내)을 늘 보이게. 줄의 꼬리 단추 · ✕는 안 그리고 길게 누르는 메뉴로 */
+ * 손가락 화면(hover 없음): 마우스를 올려야 보이던 것(도구 · 줄 단추 · 새 줄 칸)을 늘 보이게. 넘기기 · 지우기는 길게 누르는 메뉴로 */
 @media (hover:none){
-  .ctools,.cohr>.coadd,.cohr>.comemo,.lg>.ltools>*{visibility:visible}
+  .ctools,.cohr>.coadd,.cohr>.comemo.comemo,.lg>.ltools>*{visibility:visible}
   .qrow{opacity:1}
   /* 새 줄 칸: 안내글 대신 흐린 + 하나 (칸마다 같은 글이 줄줄이 보이지 않게). 누르면 안내글 */
   .lanes .qline:not(:focus){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23a0a3ad' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M7 2.5v9M2.5 7h9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px 50%}
   .lanes .qline:not(:focus)::placeholder{color:transparent}
   .lanes .qline:focus::placeholder{color:var(--c-faint)}
   .fdel{visibility:visible}
-  .ln>.tail{display:none}
+  /* 줄 단추(담당자 · 방식 · 하위 항목): 올려 볼 수 없으니 줄 오른쪽 끝에 늘 그림으로. 글이 길면 글 아래 줄 오른쪽으로 내려감 */
+  .ln{padding-left:37px}
+  .ln>input[type=checkbox]{position:absolute;left:10px;top:8px;margin:0}
+  .ln .tx{flex:1 1 auto}       /* 글이 짧으면 단추가 같은 줄 오른쪽에, 길면 글이 폭을 다 쓰고 단추는 아래로 */
+  .ln>.tail{position:static;order:1;height:26px;margin:-2px -5px -2px auto;padding:0;gap:0;background:none}
+  .ln>.tail:hover{background:none}
+  .ln>.tail>*{visibility:visible}
+  .ln>.tail::after{display:none}
+  /* 딱지가 있는 줄: 글 한 줄, 그 아래 [딱지 … 단추] 한 줄 */
+  .ln.haspw .tx{flex-basis:100%}
+  .ln>.pw{order:1;flex:1 1 0;padding-left:0}
+  .ln.haspw>.tail{order:2;margin-top:3px;align-self:flex-start}
+  .tail button,.tail .tinfo button{min-width:32px;height:30px;padding:0;color:var(--s9)}
+  .tail .tinfo .tt{display:none}
+  .tail .tinfo .ti{display:inline-grid}
+  .tail .ti svg{width:16px;height:16px}
 }
 
 /* 정보 칸을 위로: 세 칸이 줄 글을 담기엔 좁아지는 폭부터. 하위 항목은 한 줄 띠(이름 | 모델 · 대수 · 코드 · 출하 · 도착 · 운송) */
@@ -81,6 +96,7 @@
   .cell:has(>.lu)::before{grid-column:1 / -1;margin-top:4px}
   .cell:has(>.lu)>.qrow{grid-column:1 / -1}
   .qline{height:34px;background:rgba(0,0,51,.035)}
-  .ln{min-height:40px;padding:9px 10px}
+  .ln{min-height:40px;padding-block:9px}
+  .ln>input[type=checkbox]{top:11px}
   .pop{max-width:calc(100vw - 16px)}
 }

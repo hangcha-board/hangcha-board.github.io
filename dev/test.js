@@ -195,12 +195,12 @@ T['고정 메모: "이름: 값"으로 쓰면 건 칸에 보이고, 고치고 지
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, row = '.crow[data-id="b1"]';
   await p.locator(row + ' .nm').hover(); await p.click(row + ' [data-a="factOpen"]');
   await p.keyboard.type('ETA: 1/18'); await p.keyboard.press('Enter');
-  await p.keyboard.type('품번 AB-12'); await p.keyboard.press('Enter');           // 써 본 이름은 콜론 없이도
+  await p.keyboard.type('코드 AB-12'); await p.keyboard.press('Enter');           // 써 본 이름은 콜론 없이도
   await p.keyboard.type('10:30 회의 때 확인'); await p.keyboard.press('Enter');     // 시간은 이름으로 안 읽음
   assert.equal(await p.locator('.pop').count(), 0);                                   // 떠 있는 상자 없이 그 자리(정보 칸 아래)에서
-  assert.deepEqual(await p.locator(row + ' .factin .fki').evaluateAll(e => e.map(x => x.value)), ['ETA', '품번', '']);                                   // 떠 있는 상자 없이 그 자리(정보 칸 아래)에서
+  assert.deepEqual(await p.locator(row + ' .factin .fki').evaluateAll(e => e.map(x => x.value)), ['ETA', '코드', '']);                                   // 떠 있는 상자 없이 그 자리(정보 칸 아래)에서
   await p.keyboard.press('Escape'); assert.equal(await p.locator('.factin').count(), 0);
-  assert.deepEqual(await txts(p, row + ' .fxs .fk'), ['ETA', '품번']);
+  assert.deepEqual(await txts(p, row + ' .fxs .fk'), ['ETA', '코드']);
   assert.deepEqual(await txts(p, row + ' .fxs .fv'), ['1/18', 'AB-12', '10:30 회의 때 확인']);
   await p.click(row + ' .fxs');                                                     // 메모 줄을 누르면 그 자리에서 다시 고치기
   await p.fill('.factin .fr:first-child .fvi', '1/25'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
@@ -208,9 +208,9 @@ T['고정 메모: "이름: 값"으로 쓰면 건 칸에 보이고, 고치고 지
   await p.locator('.factin .fr').first().hover(); await p.click('.factin .fr:first-child .fdel');
   await p.locator('h1').first().click(); await p.waitForTimeout(100);                 // 바깥을 누르면 닫히고 보기로
   assert.equal(await p.locator('.factin').count(), 0);
-  assert.deepEqual(await txts(p, row + ' .fxs .fk'), ['품번']);
+  assert.deepEqual(await txts(p, row + ' .fxs .fk'), ['코드']);
   await p.keyboard.press('Control+z');
-  assert.deepEqual(await txts(p, row + ' .fxs .fk'), ['ETA', '품번']);
+  assert.deepEqual(await txts(p, row + ' .fxs .fk'), ['ETA', '코드']);
   const saved = await p.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).filter(k => /^hc_doc/.test(k))[0])).cases.filter(c => c.id === 'b1')[0].facts.length);
   assert.equal(saved, 3);
   assert.equal((await txts(p, row + ' .fxs .fv'))[0], '1/25');

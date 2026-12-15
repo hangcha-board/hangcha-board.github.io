@@ -47,16 +47,18 @@ const audit = () => {
     const T = async (n, f) => { try { await f(); } catch (e) { bad++; console.log('[' + w + ' ' + n + '] STEP FAILED ' + String(e.message).split('\n')[0]); } await p.keyboard.press('Escape'); await p.mouse.move(3, 3); };
     const first = seed === 'stress' ? 's0o' : 't1', R = '.crow[data-id="' + first + '"]';
     const sel = async (id) => { await p.locator('.crow[data-id="' + id + '"] .nm').click(); await p.keyboard.press('Escape'); };
+    /* 꼬리 단추는 줄 오른쪽 끝에 마우스가 가야 펼쳐짐 (빌드 67) */
+    const tailOf = async (l) => { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 14); await p.mouse.move(b.x + b.width - 16, b.y + 14); };
     const menu = async (a) => { await p.locator('.hd [data-a="menu"]').last().click(); if (a) await p.locator('.menu [data-a="' + a + '"]').click(); };
     await S('01-home');
     await T('02', async () => { await sel(first); await S('02-case-sel'); });
     if (what === 'all') {
-      await T('03', async () => { await p.locator(R + ' .c-me .ln:not(.done)').first().hover(); await S('03-hover-me'); });
-      await T('04', async () => { await p.locator('.bd .c-in .ln:not(.done), .bd .c-cu .ln:not(.done)').first().hover(); await S('04-hover-wait'); });
+      await T('03', async () => { const l = p.locator(R + ' .c-me .ln:not(.done)').first(); await l.hover(); await S('03-hover-me'); await tailOf(l); await S('03b-tail-me'); });
+      await T('04', async () => { const l = p.locator('.bd .c-in .ln:not(.done), .bd .c-cu .ln:not(.done)').first(); await l.hover(); await S('04-hover-wait'); await tailOf(l); await S('04b-tail-wait'); });
       await T('05', async () => { await p.locator(R + ' .c-me .ln:not(.done) .tx').first().click({ position: { x: 6, y: 6 } }); await S('05-inline-edit'); });
-      await T('06', async () => { const l = p.locator('.bd .c-in .ln:not(.done)').first(); await l.hover(); await l.locator('.how').click(); await S('06-how'); await p.keyboard.press('Escape'); await l.hover(); await l.locator('.who').click(); await S('06-who'); });
+      await T('06', async () => { const l = p.locator('.bd .c-in .ln:not(.done)').first(); await tailOf(l); await l.locator('.how').click(); await S('06-how'); await p.keyboard.press('Escape'); await tailOf(l); await l.locator('.who').click(); await S('06-who'); });
       await T('07', async () => { await p.locator('.bd .c-cu .ln:not(.done)').first().click({ button: 'right' }); await S('07-ctx'); });
-      await T('08', async () => { const l = p.locator(R + ' .c-me .ln:not(.done)').first(); await l.hover(); await l.locator('.lwait.cu').click(); await p.keyboard.type(' 회신'); await p.keyboard.press('Enter'); await p.mouse.move(3, 3); await S('08-band'); await p.locator('h1').first().click(); await p.keyboard.press('Control+z'); });
+      await T('08', async () => { const l = p.locator(R + ' .c-me .ln:not(.done)').first(); await tailOf(l); await l.locator('.lwait.cu').click(); await p.keyboard.type(' 회신'); await p.keyboard.press('Enter'); await p.mouse.move(3, 3); await S('08-band'); await p.locator('h1').first().click(); await p.keyboard.press('Control+z'); });
       await T('09', async () => { await p.locator(R + ' .c-me .qline').click(); await S('09-qline'); });
       await T('21', async () => { await p.locator(R + ' .c1').hover(); await p.locator(R + ' [data-a="factOpen"]').first().click(); await S('21-factpop'); });
       await T('22', async () => { await p.locator('.cohr').first().hover(); await p.locator('.cohr .coadd').first().click(); await S('22-newcase'); await p.keyboard.press('Escape'); await p.locator('h1').first().click(); await p.keyboard.press('Control+z'); });
