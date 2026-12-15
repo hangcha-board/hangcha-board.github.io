@@ -366,6 +366,23 @@ function caseItems(caseId) {
 /* ───────── 고정 메모: 건마다 '이름: 값' 줄 (ETA · 품번 · 담당자처럼 종류가 그때그때 다른 것). c.facts = [{id, k, v}] ───────── */
 function factsOf(c) { return Array.isArray(c && c.facts) ? c.facts.filter(function (f) { return f && f.id && ((f.k || '').trim() || (f.v || '').trim()); }) : []; }
 var FACT_DEF = ['ETA', '품번', '담당자', 'END USER'];
+/* 빌드 64 (사용자: "ETA 날짜가 지나면 왼쪽 목록에서 노란 음영"): 메모 이름이 ETA인 칸의 글에서 날짜를 읽음.
+ * 260118 · 20260118 · 2026-01-18 · 26.1.18 · 1/18 · 1월 18일. 날짜가 여럿이면 마지막(가장 최근에 고친 값). 없으면 '' */
+function etaOf(c, today) {
+  var f = factsOf(c).filter(function (x) { return /^\s*eta\s*$/i.test(x.k || ''); }).pop(); if (!f) return '';
+  var v = String(f.v || ''), out = '', m, re = /(\d{4}[-.\/]\d{1,2}[-.\/]\d{1,2}|\d{2}[-.\/]\d{1,2}[-.\/]\d{1,2}|\d{1,2}\s*월\s*\d{1,2}\s*일?|\d{1,2}\/\d{1,2}|\d{8}|\d{6})/g;
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; }, ok = function (y, mo, d) { var t = new Date(y, mo - 1, d); return t.getFullYear() === y && t.getMonth() === mo - 1 && t.getDate() === d ? y + '-' + p2(mo) + '-' + p2(d) : ''; };
+  while ((m = re.exec(v))) {
+    var x = m[1], r = '', pre = v.charAt(m.index - 1), post = v.charAt(m.index + x.length);
+    if (/\d/.test(pre) || /\d/.test(post)) continue;
+    if (/^\d{8}$/.test(x)) r = ok(+x.slice(0, 4), +x.slice(4, 6), +x.slice(6));
+    else if (/^\d{6}$/.test(x)) r = ok(2000 + +x.slice(0, 2), +x.slice(2, 4), +x.slice(4));
+    else r = parseDateIn(x, today) || '';
+    if (r) out = r;
+  }
+  return out;
+}
+function etaPast(c, today) { var e = etaOf(c, today); if (!e) return false; var t = new Date(today || Date.now()); return e < t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
 /* END USER: 고정 메모에 'END USER: 이름'으로 적은 것. 적혀 있으면 그 건에서 업체는 AGENT(중간 상대)라는 뜻 */
 function isEuKey(k) { return /^(end[\s-]*user|엔드\s*유저|최종\s*고객)$/i.test((k || '').trim()); }
 function euOf(c) { var f = factsOf(c).filter(function (x) { return isEuKey(x.k) && (x.v || '').trim(); })[0]; return f ? f.v.trim() : ''; }

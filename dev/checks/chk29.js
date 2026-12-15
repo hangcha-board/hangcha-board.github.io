@@ -6,7 +6,7 @@ const S = '/home/user/dankanlab.github.io/hangcha/dev/shots/';
     const cell = p.locator('tr[data-id="t1"] td[data-side="me"]');
     const par = () => cell.locator('.ln', { hasText: '수주검토 회의' }).first();
     if (w > 700) await par().hover(); 
-    if (w > 700) await par().locator('[data-a="addSub"]').click({ force: true }); else { await par().locator('[data-a="itemMore"]').click(); await p.waitForTimeout(200); await p.locator('.side [data-a="addSub"]').click(); }
+    if (w > 700) await par().locator('[data-a="addSub"]:visible').click({ force: true }); else { await par().locator('[data-a="itemMore"]').click(); await p.waitForTimeout(200); await p.locator('.side [data-a="addSub"]').click(); }
     await p.waitForTimeout(200);
     console.log(w, 'addbox label', await p.locator('.add .addref').first().innerText().catch(() => 'none'));
     await p.keyboard.type('담당자 통해 4번대 채번 오늘'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);

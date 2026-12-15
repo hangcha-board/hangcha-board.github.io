@@ -1715,11 +1715,79 @@ body{letter-spacing:-.005em}
   .board.inco .bstick .bmemo{max-height:84px;overflow-y:auto}
   .board.inco .bstick + *{margin-top:12px}
 }
-/* 왼쪽 목록 계층 색 (빌드 63): 업체 = 검정 굵게, 오더 = 남색 + 남색 네모 점, 1차·2차 = 청록 + 청록 동그라미. 숫자 · 선 · 폴더는 회색 그대로 */
-.rail .rco>.ri .tx{color:#1C2024;font-weight:600}
+/* 왼쪽 목록 계층 (빌드 64, 사용자 지시): 글자 = 업체 검정 15px 600 · 오더 검정 13.5px 500(굵되 업체보다 작고 덜 굵게) · 1차·2차 파랑 400. 숫자 = 위 단계일수록 진하고 굵게 (업체 진한 회색 바탕 흰 글자 → 오더 옅은 회색 바탕 → 하위 바탕 없이 회색), 0은 흐리게 */
+.rail .rco>.ri .tx{color:#1C2024;font-size:15px;font-weight:600;letter-spacing:-.01em}
 .rail .rco>.ri.on .tx{color:var(--accent-t)}
-.rail .ri.k:not(.k2),.rail .ri.k:not(.k2):hover,.rail .ri.k.cur:not(.k2){color:#3A5BC7}
-.rail .ri.k:not(.k2) .rdot{width:6px;height:6px;border-radius:2px;background:#3E63DD;box-shadow:none}
-.rail .ri.k.k2,.rail .ri.k.k2:hover,.rail .ri.k.k2.cur{color:#008573}
-.rail .ri.k.k2 .rdot{width:6px;height:6px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #12A594}
-.rail .ri.k.cur .tx{font-weight:600}
+.rail .ri.k:not(.k2),.rail .ri.k:not(.k2):hover,.rail .ri.k.cur:not(.k2){color:#1C2024;font-weight:500}
+.rail .ri.k:not(.k2) .tx{font-size:13.5px;font-weight:500}
+.rail .ri.k:not(.k2) .rdot{width:6px;height:6px;border-radius:2px;background:#80838D;box-shadow:none}
+.rail .ri.k.k2,.rail .ri.k.k2:hover,.rail .ri.k.k2.cur{color:var(--accent-t);font-weight:400}
+.rail .ri.k.k2 .tx{font-weight:400}
+.rail .ri.k.k2 .rdot{width:6px;height:6px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
+
+.rail .rco>.ri .n:not(.z){background:#60646C;color:#fff;font-weight:600}
+.rail .rco>.ri.on .n:not(.z){background:var(--accent);color:#fff}
+.rail .ri.k:not(.k2) .n:not(.z){background:#E0E1E6;color:#1C2024;font-weight:500}
+.rail .ri.k.k2 .n:not(.z){background:transparent;color:#60646C;font-weight:400}
+.rail .ri .n.z{background:transparent;color:#C1C2C9;font-weight:400}
+/* 왼쪽 목록 오더 이름 옆 +도 업체와 같음: 자리는 늘 잡혀 있고 마우스를 올리면 보이기만 (누르면 하위 항목 추가) */
+.rail .ri:has(.radd) .tx{flex:0 1 auto}
+.rail .ri:has(.radd) .radd+.n{margin-left:auto}
+.rail .ri.k .radd{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:-5px;border-radius:5px;color:var(--accent);visibility:hidden;cursor:pointer}
+.rail .ri.k .radd svg{width:12px;height:12px}
+.rail .ri.k:hover .radd,.rail .ri.k:focus-visible .radd{visibility:visible}
+.rail .ri.k .radd:hover{background:rgba(20,23,28,.08)}
+/* 오더 · 하위를 고르면 그 줄만 칠함. 윗 업체는 칠하지 않음(선택이 둘로 보이지 않게, 어느 업체인지는 위 경로가 알려 줌) */
+.rail .ri.par,.rail .ri.par:hover{background:transparent;box-shadow:none}
+.rail .ri.par .tx{color:#1C2024}
+.rail .ri.par .rfold .fb{fill:#B9BBC6}.rail .ri.par .rfold .ff{fill:#D9D9E0}
+.rail .ri.par:hover{background:var(--hover)}
+
+/* 빌드 64 그라데이션 (사용자: "고급스럽게 살짝"): 자리·크기는 그대로, 바탕만 아주 옅게 흐름 */
+.rail .ri.on,.rail .ri.on:hover,.rail .ri.k.cur,.rail .ri.k.cur:hover{background:linear-gradient(90deg,#E3EAFD 0%,#EEF2FE 55%,#F6F8FF 100%)}
+.colg .c-in{background:linear-gradient(180deg,#fff 35%,#EEF5F3 100%)}
+.colg .c-me{background:linear-gradient(180deg,#fff 35%,#EFF2FB 100%)}
+.colg .c-cu{background:linear-gradient(180deg,#fff 35%,#F3F0F8 100%)}
+
+/* ═════════ 빌드 64: 마우스 올릴 때만 뜨는 단추는 자리를 미리 비워 두지 않고 글자 위에 겹쳐서 (사용자: "글씨 겹쳐도 되니까 전부 동일하게") ═════════
+ * 지우기는 어디서든 빨간 ✕ 글자만. 올려도 상자 · 바탕 없이 색만 진해짐 */
+.xdel:hover,.wx:hover,.pdx:hover,.fdel:hover,.mx:hover,
+.board .ln .tail .xdel:hover,.board .cs .xdel:hover,.board .cohr .xdel:hover,.board .lg .ltools .xdel:hover,.board .factin .fdel:hover,
+.pw .whow .wx:hover,.board .pw .whow button.wx:hover{background:transparent !important;box-shadow:none !important;border-color:transparent !important;color:#A51D22 !important}
+/* 줄 꼬리 단추도 올렸을 때 상자 없이 밑줄만 */
+.board .ln .tail button:hover{background:transparent !important;box-shadow:none !important;text-decoration:underline;text-underline-offset:3px}
+/* 담당자 알약: ✕ 자리 비워 두던 오른쪽 여백 없앰 → 좌우 여백 같음. ✕는 올렸을 때 알약 오른쪽 끝 글자 위에 겹쳐 뜸 */
+.board .pw .whow .who.on{padding-right:8px}
+.board .pw .whow button.wx{right:0;top:0;bottom:0;z-index:1;width:22px;height:auto;padding:0 4px 0 6px;border:0;border-radius:0 10px 10px 0;background:linear-gradient(90deg,rgba(0,0,0,0),color-mix(in srgb,var(--lnbg,#fff) 94%,#000) 7px);color:#CE2C31;font-size:10px;line-height:normal;box-shadow:none;justify-content:flex-end}
+.board .pw .whow .who.on:hover+button.wx{background:linear-gradient(90deg,rgba(0,0,0,0),var(--press) 7px)}
+/* 왼쪽 목록 +: 자리 안 차지(오른쪽 음수 여백). 이름이 길면 숫자 위에 겹쳐 뜸 */
+.rail .rco .ri .radd,.rail .ri.k .radd{position:relative;z-index:1;margin-left:-2px;margin-right:-18px;background:var(--hover)}
+.rail .ri.on .radd{background:#F4F7FF}
+.rail .rco .ri .radd:hover,.rail .ri.k .radd:hover{background:var(--hover);color:var(--accent-h)}
+.rail .rco .ri .radd:hover svg,.rail .ri.k .radd:hover svg{stroke-width:2.6}
+/* 업체 메모: 올리면 오른쪽 위에 빨간 ✕ (메모가 있을 때만), 누르면 메모 비움 */
+.mwrap{position:relative;display:flex;flex:1;min-width:0}
+.mwrap>.bmemo{flex:1;min-width:0}
+.board .comemoin .mwrap{max-width:720px}
+.mwrap>.mx{position:absolute;top:4px;right:6px;display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border:0;background:transparent;color:#CE2C31;visibility:hidden;cursor:pointer}
+.mwrap>.mx svg{width:12px;height:12px}
+.mwrap:hover>.bmemo:not(:placeholder-shown)+.mx{visibility:visible}
+@media (max-width:900px){.mwrap{width:100%}}
+/* 내 차례 줄 "+ 하위 항목 추가": 글이 두 줄 이상이면 줄 오른쪽 아래 빈자리에 상자 없이(.ln.ml, 30-core.js markMl). 한 줄이면 꼬리 안 */
+.board .ln>.lsub{display:none}
+@media (hover:hover){
+  .board .ln.ml>.lsub{position:absolute;right:4px;bottom:3px;z-index:2;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 6px 0 16px;border:0;background:linear-gradient(90deg,rgba(255,255,255,0),var(--lnbg,#fff) 12px);color:var(--accent-t);font-size:12.5px;font-weight:500;white-space:nowrap;visibility:hidden;cursor:pointer}
+  .board .ln.ml>.lsub svg{width:11px;height:11px}
+  .board .ln.ml:hover>.lsub,.board .ln.ml:focus-within>.lsub{visibility:visible}
+  .board .ln.ml>.lsub:hover{text-decoration:underline;text-underline-offset:3px}
+  .board .ln.ml .tail .tsub{display:none}
+}
+.dghost2 .lsub,.dragging .lsub,.linking .lsub{display:none !important}
+/* 알약 ✕에 올려도 밑 글자를 가리는 흐림은 그대로 (상자 아님) */
+.board .pw .whow button.wx:hover{background:linear-gradient(90deg,rgba(0,0,0,0),color-mix(in srgb,var(--lnbg,#fff) 94%,#000) 7px) !important}
+/* 빌드 64: ETA 날짜가 지난 오더 · 하위 항목 = 왼쪽 목록에서 노란 음영 (고른 줄이면 파란 바탕 + 왼쪽 노란 막대) */
+.rail .ri.k.eta{background:#FCEFC7;box-shadow:inset 3px 0 0 #E2A336}
+.rail .ri.k.eta:hover{background:#F9E6AE}
+.rail .ri.k.eta.cur,.rail .ri.k.eta.cur:hover,.rail .ri.k.eta.on{background:linear-gradient(90deg,#E3EAFD 0%,#EEF2FE 55%,#F6F8FF 100%);box-shadow:inset 3px 0 0 #E2A336,0 0 0 1px var(--accent-line)}
+.rail .ri.k.cur .radd{background:#EEF2FE}
+.rail .ri.k.eta .radd{background:#F9E6AE}

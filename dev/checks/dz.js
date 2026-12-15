@@ -23,7 +23,7 @@ const audit = () => {
   // 떠 있는 창이 화면 밖으로 나감
   document.querySelectorAll('.pop,.menu,.dlg').forEach(el => { if (!vis(el)) return; const r = el.getBoundingClientRect(); if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('offscreen ' + el.className + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(',') + ' in ' + innerWidth + 'x' + innerHeight); });
   // 건 칸 · 업체 머리줄 안에서 옆 요소끼리 겹침
-  document.querySelectorAll('.c1,.cohr,.btitle,.fr,.ri').forEach(row => { const k = [...row.children].filter(c => vis(c) && getComputedStyle(c).visibility !== 'hidden').map(c => c.getBoundingClientRect()); for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) { const a = k[i], b = k[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) { out.push('row-overlap ' + row.className + ' "' + row.textContent.trim().slice(0, 20) + '"'); return; } } });
+  document.querySelectorAll('.c1,.cohr,.btitle,.fr,.ri').forEach(row => { const k = [...row.children].filter(c => vis(c) && getComputedStyle(c).visibility !== 'hidden' && !c.classList.contains('radd')).map(c => c.getBoundingClientRect()); for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) { const a = k[i], b = k[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) { out.push('row-overlap ' + row.className + ' "' + row.textContent.trim().slice(0, 20) + '"'); return; } } });
   // 머리줄 아이템끼리 겹침
   const hs = [...document.querySelectorAll('.hd > *, .hd .hr > *')].filter(vis).map(e => [e, e.getBoundingClientRect()]);
   for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) { const a = hs[i][1], b = hs[j][1]; if (hs[i][0].contains(hs[j][0]) || hs[j][0].contains(hs[i][0])) continue; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push('header-overlap ' + hs[i][0].className + ' x ' + hs[j][0].className); }
@@ -74,7 +74,7 @@ const audit = () => {
       await T('20', async () => { await p.locator('.cohr').first().hover(); await p.locator('.pm[data-a="coFold"]').first().click(); await p.locator('.cohr').nth(1).hover(); const c2 = p.locator('.cog').nth(1).locator('.crow').first(); await c2.locator('.c1').hover(); if (await c2.locator('.pm').count()) await c2.locator('.pm').click(); await S('20-folded'); await p.locator('.cohr').first().hover(); await p.locator('.pm[data-a="coFold"]').first().click(); });
       await T('30', async () => { await p.locator('.rail .ri[data-a="goCo"]').nth(1).locator('.tx').click(); await S('30-company'); });
       await T('31', async () => { await p.locator('.bd .c-me .ln:not(.done)').first().hover(); await S('31-company-hover'); });
-      await T('32', async () => { await p.locator('.rail .ri.k').nth(1).click(); await S('32-company-case'); });
+      await T('32', async () => { await p.locator('.rail .ri.k').nth(1).locator('.tx').click(); await S('32-company-case'); });
       await T('33', async () => { await p.locator('.bttl').click(); await S('33-coedit'); });
       await T('34', async () => { if (await p.locator('.closedb').count()) { await p.locator('.closedb').click(); await S('34-closed'); } });
       await T('35', async () => { await p.locator('.rail .ri[data-a="goCo"]').last().locator('.tx').click(); await S('35-last-company'); await p.locator('.bcrumb .lnk').click(); });

@@ -123,7 +123,9 @@ function lineHtml(it, where, num) {
   /* "종료"는 뺌: 체크(끝냄)·우클릭 "끝"과 같은 일이라 겹침 */
   /* 꼬리 첫 묶음은 모든 줄 같은 함수: + 담당자 + 방식 (+ 하위 항목 추가는 하위를 가질 수 있는 내 차례 윗줄만) */
   qa += pwQa(it);
-  if (s === 'me' && !isSub && !it.parent) qa += Q('addSub', '+ 하위 항목 추가', '이 줄 밑에 하위 항목 붙이기', 'sub');
+  /* 빌드 64: 체크한 내 차례 줄에도 (사용자 "왜 없앰?"). 글이 두 줄 이상이면 줄 오른쪽 아래 빈자리에 따로 뜨고(.lsub, 30-core.js markMl), 한 줄이면 꼬리 안에 */
+  var canSub = colKey(it) === 'me' && !isSub && !it.parent;
+  if (canSub) qa += '<button class="tsub" data-a="addSub" data-id="' + it.id + '" title="이 줄 밑에 하위 항목 붙이기" aria-label="하위 항목 추가">' + tlab('sub', '+ 하위 항목 추가') + '</button>';
 
   /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음.
    * 묶음 셋을 칸막이로 나눔: [이 줄 정보·구조: 회색 작은 글씨] | [흐름 이어 가기: 강조색] | [지우기] */
@@ -132,7 +134,7 @@ function lineHtml(it, where, num) {
   if (toMeB + toW) grp.push('<span class="tg tflow">' + toMeB + toW + '</span>');
   if (!TOUCH) grp.push('<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button>');
   var tail = grp.join(SEP);
-  return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + '</div>' + pwBoxHtml(it);
+  return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + (canSub && !TOUCH ? '<button type="button" class="lsub" data-a="addSub" data-id="' + it.id + '" title="이 줄 밑에 하위 항목 붙이기">' + ICO.plus + '하위 항목 추가</button>' : '') + '</div>' + pwBoxHtml(it);
 }
 /* ───────── 안건마다 메일 붙이기: 줄의 ✉ 단추 → 줄 바로 밑에 붙여넣는 칸 (창 없음). 붙여넣는 순간 저장 ───────── */
 function itemMails(it) { return logsOf(it.caseId).filter(function (l) { return l.itemId === it.id && l.from !== 'sys' && !l.del; }).sort(function (a, b) { return a.t - b.t; }); }
@@ -1208,6 +1210,12 @@ ACT.coMemoIn = function (el) {
   co.memo = el.value; touch('companies', co); persist();
   var s = document.getElementById('cmSaved'); if (s) s.textContent = '저장됨';
   var b = document.querySelector('.comemo[data-id="' + co.id + '"]'); if (b) { var has = !!el.value.trim(); b.classList.toggle('has', has); if (has && !b.querySelector('.nd')) b.insertAdjacentHTML('beforeend', '<i class="nd"></i>'); if (!has) { var d = b.querySelector('.nd'); if (d) d.remove(); } }
+};
+/* 업체 메모 지우기 (빌드 64): 메모 칸에 마우스를 올리면 오른쪽 위에 빨간 ✕, 누르면 메모를 비움(Ctrl+Z로 되돌리기) */
+ACT.coMemoClr = function (el, e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  var co = IX.company[el.getAttribute('data-id')]; if (!co || !co.memo) return;
+  change(function () { co.memo = ''; touch('companies', co); }, '업체 메모를 지웠어');
 };
 ACT.popClose = ACT.popClose || function (el, e) { if (e) e.stopPropagation(); closeFloat(); render(); };
 

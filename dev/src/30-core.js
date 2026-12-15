@@ -62,6 +62,7 @@ function render() {
   try { root.innerHTML = lastHtml = html; } finally { rendering = false; }
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; });
   [].forEach.call(root.querySelectorAll('textarea.autoh'), autoH);
+  markMl(root);
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
     var el = root.querySelector('[data-fk="' + want + '"]');
@@ -356,3 +357,7 @@ function boardCols() {
 }
 var lastCols = 0;
 window.addEventListener('resize', function () { applyZoom(); if (mode && ui.tab === 'board' && boardCols() !== lastCols) { if (typing()) pendingRender = true; else render(); } });
+
+/* 빌드 64: 글이 두 줄 이상인 내 차례 줄은 "+ 하위 항목 추가"를 줄 오른쪽 아래 빈자리에 (한 줄이면 꼬리 안). 그리기 · 창 크기 바뀔 때 잼 */
+function markMl(r) { [].forEach.call((r || document).querySelectorAll('.board .ln>.lsub'), function (b) { var l = b.parentNode; l.classList.toggle('ml', l.offsetHeight > 44); }); }
+window.addEventListener('resize', function () { markMl(document); });
