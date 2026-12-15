@@ -1050,7 +1050,7 @@ body{letter-spacing:-.01em}
   --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px;
   --sh-pop:0 0 0 1px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.16);
   --ring:0 0 0 3px rgba(36,89,217,.2);
-  --case-w:250px; --rail-w:228px; --gap:34px; --co-bg:#14171C; --hd-h:48px;
+  --case-w:250px; --rail-w:252px; --gap:34px; --co-bg:#14171C; --hd-h:48px;
 }
 .hd{gap:10px;padding:0 14px}
 .hd h1{font-size:15px;font-weight:600;letter-spacing:-.01em}
@@ -1248,7 +1248,7 @@ svg.links{z-index:2}
 .board .linkbar{margin:8px 0;border:0;border-radius:10px}
 .board .empty0{padding:40px 6px}
 
-@media (max-width:1280px){:root{--case-w:210px;--rail-w:196px;--gap:26px}.bscroll.bd{padding-left:20px;padding-right:20px}}
+@media (max-width:1280px){:root{--case-w:210px;--rail-w:216px;--gap:26px}.bscroll.bd{padding-left:20px;padding-right:20px}}
 @media (max-width:900px){
   .main.board{display:flex;flex-direction:column}
   .rail{flex:none;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 12px;border-right:0;border-bottom:1px solid rgba(0,0,0,.08)}
@@ -1505,102 +1505,74 @@ body{letter-spacing:-.005em}
 .board .lu>.ln.subl{position:relative;margin-left:30px}
 .board .lu>.ln.subl::after{content:'';position:absolute;left:-19px;top:-7px;bottom:auto;height:calc(50% + 7px);width:14px;border:0;border-left:2px solid #8B8D98;border-bottom:2px solid #8B8D98;border-bottom-left-radius:7px;pointer-events:none}
 .board .lu>.ln.subl:not(:last-child)::before{content:'';position:absolute;left:-19px;top:50%;bottom:-7px;border-left:2px solid #8B8D98;pointer-events:none}
-/* ═════════ 빌드 57: 오더 · 하위 항목 정보 (Fable A안 "두 줄 요약") ═════════
- * 값은 늘 글자로. 고치는 도구(입력칸 바탕 · 해운/항공 단추)와 빈 칸은 정보 칸에 마우스를 올렸을 때 · 입력 중에만. 두 줄 높이는 고정이라 안 튐 */
-:root{--case-w:360px}
-@media (max-width:1599px){:root{--case-w:330px}}
-@media (max-width:1280px){:root{--case-w:290px}}
+/* ═════════ 빌드 62: 오더 · 하위 항목 정보 = 이름표 + 값, 고정 칸 ═════════
+ * 모든 칸 = 작은 회색 이름표 + 진한 값. 비면 같은 자리에 "—" + 점선 밑줄(눌러서 쓰는 칸).
+ * 칸 자리 · 크기는 보기 · 고치기 · 마우스 올림 모두 같음: 마우스를 올리면 값 바탕색만 바뀜(display · 크기 바꾸는 :hover 규칙 금지).
+ * 1차 · 2차 줄은 같은 열(이름 | A 모델 · 출하 | B 대수 · 도착 | C 코드 · 운송)이라 줄끼리 열이 맞음 */
+/* 열 폭은 실제 글자 폭으로 잼: 코드 8자리 · "도착 12/31 수" · "출하 늦어도 12/31 수" · "PO 번호 PO1234"가 안 잘리게 */
+:root{--case-w:440px;--cN:36px;--cE:80px;--cB:96px;--cC:110px;--cg:10px}
+@media (max-width:1599px){:root{--case-w:420px;--cN:32px;--cB:88px;--cC:104px;--cg:8px}}
+@media (max-width:1280px){:root{--case-w:410px;--cN:28px;--cB:88px;--cC:102px;--cg:6px}}
 .ifo{font-feature-settings:"tnum";color:#1C2024}
-.ifo .fe{display:inline-flex;align-items:baseline;min-width:0;white-space:nowrap}
-.ifo .fe.empty{display:none}
-.ifo .fk{flex:none;margin-right:4px;font-size:13px;color:#60646C}
-.ifo .u{flex:none;margin-left:1px}
-.fx{min-width:1ch;width:auto;field-sizing:content;height:21px;padding:0 3px;margin:0 -3px;border:0;border-radius:4px;background:transparent;font:inherit;line-height:21px;color:inherit;text-overflow:ellipsis}
-.fx::placeholder{color:#8B8D98;font-weight:400}
-.fx::-webkit-calendar-picker-indicator{display:none !important}
-.fx::-webkit-list-button{display:none !important}
-.fx:focus{outline:0;background:#fff;box-shadow:0 0 0 1.5px var(--accent)}
-.fdv{display:inline-flex;align-items:baseline;gap:4px;height:21px;padding:0 3px;margin:0 -3px;border:0;border-radius:4px;background:transparent;font:inherit;line-height:21px;color:#1C2024;cursor:pointer;white-space:nowrap}
-.fdv.key{font-weight:600}
-.fdv.hint{color:#60646C}
-.fdv em{font-style:normal;font-size:12.5px;color:#60646C}
-.fdv.late,.fdv.late .wd{color:#CE2C31}
-.fdv .wd.off{color:#CE2C31}
-.fdv .ph{color:#8B8D98;font-weight:400}
-.ifo .fdi{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.ifo .fdate{position:relative}
-.ifo .fsw .fsg{display:none;border:1px solid #CDCED6;border-radius:6px;overflow:hidden;background:#fff}
-.ifo .fsw .fsg button{height:19px;padding:0 6px;border:0;background:transparent;font:inherit;font-size:12.5px;line-height:19px;font-weight:500;color:#60646C;cursor:pointer}
-.ifo .fsw .fsg button:hover{background:#F0F0F3;color:#1C2024}
-.ifo .fsw .fsg button.on{background:#1C2024;color:#fff}
-.iadd{height:22px;padding:0;border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:500;line-height:22px;color:#3A5BC7;cursor:pointer;white-space:nowrap}
-.iadd:hover{text-decoration:underline;text-underline-offset:3px}
-/* 고치는 모양: 정보 칸에 마우스 · 입력 중 · 빈 줄의 "+ … 입력"을 누름 (터치는 고른 줄) */
-.cs:hover .ifo .fe.empty,.cs:focus-within .ifo .fe.empty,.cs.iedit .ifo .fe.empty{display:inline-flex}
-.cs:hover .ifo .iadd,.cs:focus-within .ifo .iadd,.cs.iedit .ifo .iadd{display:none}
-.cs:hover .ifo .fsw .fsv,.cs:focus-within .ifo .fsw .fsv,.cs.iedit .ifo .fsw .fsv{display:none}
-.cs:hover .ifo .fsw .fsg,.cs:focus-within .ifo .fsw .fsg,.cs.iedit .ifo .fsw .fsg{display:inline-flex}
-.cs:hover .fx,.cs:focus-within .fx,.cs.iedit .fx,.cs:hover .fdv,.cs:focus-within .fdv,.cs.iedit .fdv{background:#F0F0F3}
-.cs .fx:focus{background:#fff}
-@media (hover:none){
-  .crow.sel .ifo .fe.empty{display:inline-flex}.crow.sel .ifo .iadd{display:none}
-  .crow.sel .ifo .fsw .fsv{display:none}.crow.sel .ifo .fsw .fsg{display:inline-flex}
-  .crow.sel .fx,.crow.sel .fdv{background:#F0F0F3}
-}
-/* 오더: 이름 / PO 번호 · 장비 · 총 대수 · 조건 / (DAP만) 도착지 · 해운 N일 · 항공 N일 */
-.ifo.og{margin-top:1px}
-.og .m1,.og .m2{display:flex;flex-wrap:wrap;align-items:baseline;row-gap:2px;min-height:21px;font-size:13.5px;line-height:21px;color:#60646C}
-.og .m1>.fe:not(.empty)~.fe:not(.empty)::before,.og .m2>.fe:not(.empty)~.fe:not(.empty)::before{content:"·";margin:0 6px;color:#B9BBC6}
-.cs:hover .og .m1>.fe~.fe::before,.cs:focus-within .og .m1>.fe~.fe::before,.cs.iedit .og .m1>.fe~.fe::before,
-.cs:hover .og .m2>.fe~.fe::before,.cs:focus-within .og .m2>.fe~.fe::before,.cs.iedit .og .m2>.fe~.fe::before{content:"·";margin:0 6px;color:#B9BBC6}
-.og .pon{font-weight:500;color:#1C2024}
-.og .qt{color:#60646C}
-.og .tm .fsv{font-weight:500;color:#1C2024}
-.og .ld{text-align:right}
-.pretag{display:inline-block;height:18px;padding:0 7px;border:0;border-radius:4px;background:#B4520A;color:#fff;font:inherit;font-size:12px;font-weight:600;line-height:18px;letter-spacing:.01em;cursor:pointer;align-self:center}
-.pretag.sm{height:16px;margin-left:auto;padding:0 5px;font-size:11px;line-height:16px;cursor:inherit;flex:none}
+.ifc{display:flex;align-items:center;min-width:0;height:24px;white-space:nowrap}
+.ifl{flex:none;margin-right:6px;font-size:12px;font-weight:400;line-height:24px;color:#80838D}
+.ifc.key .ifl{color:#1C2024}
+/* 값 상자: 글자처럼 보이는 입력칸 · 날짜 단추 · 고르는 단추 · 숫자+단위. 크기는 칸이 정함 */
+.ifo .fx,.ifo .fdv,.ifo .fsv,.ifo .ifv,.ifo .ifs{flex:1 1 0;min-width:0;width:100%;height:22px;padding:0 4px;margin:0 0 0 -4px;border:0;border-radius:4px;background-color:transparent;font:inherit;font-size:14px;font-weight:500;line-height:22px;color:#1C2024;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ifo .fx::placeholder{color:#B9BBC6;font-weight:400;opacity:1}
+.ifo .fx.n:not([placeholder="—"])::placeholder{color:#8B8D98}
+.ifo .fx::-webkit-calendar-picker-indicator{display:none !important}
+.ifo .fx::-webkit-list-button{display:none !important}
+.ifo .ifv{display:flex;align-items:center;cursor:text}
+.ifo .ifv .fx{flex:0 1 auto;width:auto;field-sizing:content;min-width:1ch;max-width:100%;height:22px;padding:0;margin:0;background:transparent !important;box-shadow:none !important}
+.ifo .ifv .u{flex:none;margin-left:1px}
+.ifo .fx[placeholder="—"]:placeholder-shown+.u{display:none}
+.ifo .fdv,.ifo .fsv{display:flex;align-items:center;gap:3px;cursor:pointer}
+.ifo .ifs{cursor:default}
+.iph{color:#B9BBC6;font-weight:400}
+/* 빈 칸 = 점선 밑줄 (자리 차지 없이 바탕 그림으로) */
+.ifc.empty .fx:not(.n),.ifc.empty .ifv,.ifc.empty .fdv,.ifc.empty .fsv{background-image:linear-gradient(90deg,#B9BBC6 0 3px,transparent 3px 6px);background-size:6px 1px;background-repeat:repeat-x;background-position:4px calc(100% - 1px)}
+/* 마우스 올림 · 고른 줄 = 바탕색만 */
+.cs:hover .ifo .fx:not(.n),.cs:hover .ifo .ifv,.cs:hover .ifo .fdv,.cs:hover .ifo .fsv{background-color:#F0F0F3}
+@media (hover:none){.crow.sel .ifo .fx:not(.n),.crow.sel .ifo .ifv,.crow.sel .ifo .fdv,.crow.sel .ifo .fsv{background-color:#F0F0F3}}
+.ifo .fx:not(.n):focus,.ifo .ifv:focus-within{outline:0;background-color:#fff !important;background-image:none;box-shadow:0 0 0 1.5px var(--accent)}
+.ifo .fdv:focus-visible,.ifo .fsv:focus-visible{outline:0;box-shadow:0 0 0 1.5px var(--accent)}
+/* 날짜 */
+.ifo .fdv.key{font-weight:600}
+.ifo .fdv.hint{color:#60646C;font-weight:400}
+.ifo .fdv em{font-style:normal;font-size:12px;color:#80838D;margin-right:1px}
+.ifo .fdv .wd{font-weight:400;color:#60646C}
+.ifo .fdv.late,.ifo .fdv.late .wd,.ifo .fdv .wd.off{color:#CE2C31}
+/* 날짜를 누르면 같은 자리가 글 칸으로 바뀜 (예: 3/21). 달력 상자 안 띄움 */
+.ifo .fx.dt::placeholder{color:#8B8D98}
+/* 고르는 칸(장비 · 조건 · 운송): 그 자리에서 누를 때마다 다음 값 (목록 상자 없음) */
+.ifo .fsv{user-select:none}
+/* 오더: 이름 / PO 번호 · 장비 · 총 대수 · 조건 / (DAP) 도착지 · 해운 · 항공 / (하위 항목 없음) 모델 · 코드 / 출하 · 도착 · 운송 */
+.ifo.og{margin-top:2px}
+/* 오더 줄도 1차 · 2차와 같은 오른쪽 두 열(B · C)을 씀: 총 대수 · 해운 · 도착 = B(대수 열), 조건 · 항공 · 코드 · 운송 = C */
+.og .m1,.og .m2,.og .isolo{display:grid;grid-template-columns:minmax(0,1fr) var(--cE) var(--cB) var(--cC);column-gap:var(--cg)}
+.og .m2 .ifc[data-f="dest"],.og .isolo .ifc[data-f="ship"]{grid-column:1/3}
+.og .isolo .ifc[data-f="model"]{grid-column:1/4}
+.og .isolo .ifc[data-f="pn"]{grid-column:4}
+@media (max-width:1280px){.og .m1 .ifc[data-f="po"]{grid-column:1/3}.og .m1 .ifc[data-f="equip"]{grid-row:2;grid-column:1/3}}
+.og .pon{font-weight:500}
+.pretag{display:inline-block;height:18px;padding:0 7px;border:0;border-radius:4px;background:#B4520A;color:#fff;font:inherit;font-size:12px;font-weight:600;line-height:18px;letter-spacing:.01em;cursor:pointer;flex:none}
+.pretag.sm{height:16px;margin-left:auto;padding:0 5px;font-size:11px;line-height:16px;cursor:inherit}
 .cgrp.pre{border:1.5px dashed #B9BBC6}
-.og .l1.solo,.og .l2{margin-top:0}
-/* 비어 있는 정보 줄은 평소엔 숨기고, 정보 칸에 올리거나 고칠 때만 보임 */
-.og .m1.emp,.og .l1.solo.bare,.og .l1.solo.emp~.l2,.lg.emp .l2{display:none}
-.cs:hover .og .m1.emp,.cs:focus-within .og .m1.emp,.cs.iedit .og .m1.emp,.cs:hover .og .l1.solo.bare,.cs:focus-within .og .l1.solo.bare,.cs.iedit .og .l1.solo.bare,
-.cs:hover .og .l1.solo.emp~.l2,.cs:focus-within .og .l1.solo.emp~.l2,.cs.iedit .og .l1.solo.emp~.l2,.cs:hover .lg.emp .l2,.cs:focus-within .lg.emp .l2,.cs.iedit .lg.emp .l2{display:flex}
-@media (hover:none){.crow.sel .og .m1.emp,.crow.sel .og .l1.solo.bare,.crow.sel .og .l1.solo.emp~.l2,.crow.sel .lg.emp .l2{display:flex}}
-/* 대수가 비었을 땐 "대" 글자 안 붙임 */
-.ifo .fx.q:placeholder-shown+.u{display:none}
-/* 1차 · 2차: 차수 · 모델 · 대수 …… 코드 / 출하 → 도착 …… 해운 */
-.lcs .ifo.lg{display:grid;grid-template-columns:minmax(30px,max-content) minmax(0,1fr);column-gap:8px;align-items:baseline}
-.lg .lno{grid-row:1;min-width:0}
-.crow.lotr .lcs .lno .nm{font-size:15px;font-weight:600;line-height:22px;color:#1C2024}
+/* 1차 · 2차: 이름 | 모델 · 대수 · 코드 / (메모 · 지우기) | 출하 · 도착 · 운송 */
+.lcs .ifo.lg{display:grid;grid-template-columns:var(--cN) minmax(0,1fr) var(--cB) var(--cC);column-gap:var(--cg);align-items:center}
+.lg .lno{min-width:0;overflow:hidden}
+.crow.lotr .lcs .lno .nm{display:block;max-width:100%;font-size:15px;font-weight:600;line-height:24px;color:#1C2024;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lg .lno .cedit{font-size:15px}
-.ifo .l1{display:flex;align-items:baseline;gap:0 8px;min-width:0;min-height:22px;font-size:15px;line-height:22px;white-space:nowrap}
-.lg .l1{grid-column:2;grid-row:1}
-.ifo .l1 .md{font-weight:500}
-.ifo .l1 .q{font-weight:600}
-.ifo .l1 .fe[data-f="qty"]{font-weight:600}
-.ifo .l1 .pnw{flex:none;margin-left:auto;padding-left:8px;font-size:12.5px;color:#60646C}
-.ifo .l1 .fe[data-f="model"]{flex:0 1 auto;min-width:3em;overflow:hidden}
-.ifo .l1 .fe[data-f="qty"]{flex:none}
-.ifo .l1 .pnw .fx{max-width:9em;color:#60646C}
-.ifo .l2{display:flex;align-items:baseline;min-height:21px;font-size:14px;line-height:21px;white-space:nowrap}
-.lg .l2{grid-column:2;grid-row:2}
-.lcs .ifo.lg.lname{grid-template-columns:minmax(0,1fr)}
-.lg.lname .lno{grid-column:1;grid-row:1;overflow:hidden}
-.lg.lname .lno .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lg.lname .l1{grid-column:1;grid-row:2}
-.lg.lname .l2{grid-column:1;grid-row:3}
-.ifo .l2 .fe[data-f="ship"]{min-width:98px}
-.ifo .l2 .ar{flex:none;justify-content:center;width:24px;color:#8B8D98}
-.ifo .l2 .mo{margin-left:auto;padding-left:8px}
-.ifo .l2 .mo .fsv{font-weight:500}
-.og .l1.solo .pnw{font-size:12.5px}
-/* 1차 · 2차 줄의 메모 · 지우기 단추는 정보 칸에 올렸을 때만, 자리를 미리 차지하지 않음 */
-.lcs .l1 .ctools:not(.on),.lcs .l1 .xdel{display:none}
-.lcs:hover .l1 .ctools,.lcs:hover .l1 .xdel{display:inline-flex;visibility:visible}
-.lcs:focus-within .l1 .ctools:not(.on),.lcs:focus-within .l1 .xdel{display:none}
-.lcs .l1 .ctools{flex:none;margin-left:4px}
-@media (hover:none){.lcs .l1 .ctools{display:inline-flex}}
-.crow.lotr{padding-top:7px;padding-bottom:5px}
+.lg.lname .lno{grid-column:1/-1}
+.lg .ltools{display:flex;align-items:center;height:24px;margin-left:-3px;visibility:hidden}
+.crow:hover .lg .ltools,.crow.sel .lg .ltools,.lg .ltools:focus-within{visibility:visible}
+@media (hover:none){.lg .ltools{visibility:visible}}
+.board .lg .ltools .ctool.ic{width:20px;height:22px;padding:0;justify-content:center;color:#60646C}
+.board .lg .ltools .ctool.ic .ico{width:13px;height:13px}
+.board .lg .ltools .xdel{width:20px;height:22px}
+.lg .lclosed{grid-column:2/-1}
+.crow.lotr{padding-top:6px;padding-bottom:6px}
 
 /* 하위 항목 쓰는 칸: 누른 줄 바로 아래 └ 자리에 긴 밑줄 + 커서 (상자 · 안내 없음) */
 .board .lu>.ln.subadd{background:transparent;border:0;box-shadow:none;padding:0 4px;min-height:34px;cursor:text}
@@ -1640,3 +1612,106 @@ body{letter-spacing:-.005em}
 .dghost2.gbandw>.gband{box-shadow:0 14px 34px rgba(16,24,40,.22),inset 5px 0 0 var(--bb,#5A5550)}
 .dghost2.gbandw>.lu{z-index:1}
 .lanes.ldrop{outline:2px dashed var(--accent);outline-offset:4px;border-radius:10px}
+
+/* ═════════ 빌드 62: 줄 꼬리 = 줄 안 오른쪽 끝 고정 자리, 상자 없이 글자 단추만 ═════════
+ * 마우스를 올리면 그 자리에 스르륵 나타남(자리 차지 없음 → 줄 크기 · 글 자리 그대로). 꼬리 밑 글은 꼬리 앞에서 흐려짐.
+ * 꼬리 단추를 잡고 끌어도 줄째 끌림(40-board.js mousedown). 지우기는 빨간 ✕ */
+.board .ln{--lnbg:#fff}
+.board .ln.done{--lnbg:#F4F4F6}
+@media (hover:hover){
+  .board .ln .tail,.board .ln.haspw .tail{display:inline-flex;top:0;bottom:auto;right:0;height:32px;max-width:none;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:0;padding:0 6px 0 28px;border:0;border-radius:0 7px 0 0;box-shadow:none;transform:none;background:linear-gradient(90deg,rgba(255,255,255,0),var(--lnbg) 24px);visibility:hidden;opacity:0;transition:opacity .16s ease,visibility 0s linear .16s}
+  .board .ln.done .tail{height:28px}
+  .board .ln:hover .tail,.board .ln:focus-within .tail{visibility:visible;opacity:1;transition:opacity .16s ease}
+}
+.board .ln .tail button{height:24px;border-radius:5px;box-shadow:none}
+.board .ln .tail .xdel{width:24px;min-width:24px;padding:0;color:#CE2C31}
+.board .ln .tail .xdel .ico,.board .ln .tail .xdel svg{width:13px;height:13px}
+.board .ln .tail .xdel:hover{background:#FFE5E5;color:#CE2C31}
+.board .ln .tail .tsep{height:14px;margin:0 6px;background:#D9D9E0}
+.dghost2 .tail,.dragging .tail,.linking .tail{display:none !important}
+/* 지우기는 어디서든 빨간 ✕ (휴지통 아이콘 안 씀) */
+.board .cs .xdel,.board .cohr .xdel,.board .lg .ltools .xdel{color:#CE2C31}
+.board .cs .xdel:hover,.board .cohr .xdel:hover{background:#FFE5E5;color:#CE2C31}
+/* 꼬리는 줄 폭을 절대 넘지 않음(옆 띠 손잡이 · 다른 칸을 덮지 않게). 좁은 줄에선 글자 · 틈을 줄임 */
+.board .ln{container-type:inline-size}
+@media (hover:hover){.board .ln .tail,.board .ln.haspw .tail{max-width:100%;overflow:hidden}}
+@container (max-width:420px){
+  .board .ln .tail,.board .ln.haspw .tail{padding-left:12px;background:linear-gradient(90deg,rgba(255,255,255,0),var(--lnbg) 10px)}
+  .board .ln .tail .tinfo button{padding:0 4px;font-size:11.5px}
+  .board .ln .tail .tflow button{padding:0 5px;font-size:12px}
+  .board .ln .tail .tsep{margin:0 3px}
+}
+
+/* 왼쪽 목록 숫자: 0도 같은 자리에 흐리게 (숫자 열이 늘 같은 자리) */
+.ri .n.z{background:transparent;color:#B9BBC6;font-weight:400}
+.ri.on .n.z{background:transparent;color:#B9BBC6}
+/* 오더 제목 줄: 이름이 길면 이름만 줄바꿈, 단추(접기 · 하위 항목 추가 · 메모 · ✕)는 늘 그 줄 오른쪽 끝 같은 자리 (빈 줄 안 생김) */
+.board .cs>.c1{flex-wrap:nowrap;align-items:flex-start}
+.board .cs>.c1>.nm{flex:0 1 auto;margin-right:auto;line-height:24px;padding-top:3px}
+.board .cs>.c1>.cedit{flex:1 1 auto;margin-right:6px}
+.board .cs>.c1>:not(.nm):not(.cedit){flex:none;margin-top:4px}
+/* 고정 메모 보기: 이름표(회색 작게) + 값(진하게), 정보 칸과 같은 말투 */
+.board .cs .fxs{font-size:13.5px;line-height:20px}
+.board .cs .fxs .fk{font-size:12px;color:#80838D}
+.board .cs .fxs .fv{font-weight:500;color:#1C2024}
+/* 고정 메모 고치기: 떠 있는 상자 없이 그 자리(정보 칸 아래)에서. 칸 모양은 정보 칸과 같음 */
+.board .factin{margin-top:6px;cursor:default}
+.board .factin .fed{gap:2px}
+.board .factin .fr{gap:6px;height:26px}
+.board .factin .fki,.board .factin .fvi{height:24px;padding:0 4px;border:0;border-radius:4px;background-color:transparent;box-shadow:none}
+.board .factin .fki{flex:0 0 92px;margin-left:-4px;font-size:12px;font-weight:400;color:#80838D}
+.board .factin .fvi{font-size:14px;font-weight:500;color:#1C2024}
+.board .factin .fki:hover,.board .factin .fvi:hover{border:0;background-color:#F0F0F3}
+.board .factin .fki:focus,.board .factin .fvi:focus{border:0;background-color:#fff;box-shadow:0 0 0 1.5px var(--accent)}
+.board .factin .fdel{flex:none;width:22px;height:22px;padding:0;border:0;background:transparent;box-shadow:none;color:#CE2C31}
+.board .factin .fdel:hover{background:#FFE5E5;color:#CE2C31;box-shadow:none}
+.board .factin .fed .qline,.board .factin .fed .qline:hover,.board .factin .fed .qline:focus{width:100%;height:26px;margin-top:2px;padding:0 2px;border:0;border-bottom:1.5px dashed #B9BBC6;border-radius:0;background:transparent;box-shadow:none;outline:0;font:inherit;font-size:13.5px;color:#1C2024}
+.board .factin .fed .qline:focus{border-bottom:2px solid var(--accent);caret-color:var(--accent)}
+.board .factin .flabs{gap:2px;margin-top:4px}
+.board .factin .flabs .fl{height:22px;padding:0 6px;border:0;border-radius:4px;background:transparent;box-shadow:none;color:var(--accent);font-size:12px;font-weight:500}
+.board .factin .flabs .fl:hover{background:#F0F0F3}
+/* 전체 판 업체 메모: 업체 이름 줄 바로 아래 그 자리 */
+.board .comemoin{display:flex;margin:0 0 12px}
+.board .comemoin .bmemo{max-width:720px}
+/* 꼬리 단추 그림: 넓은 줄은 글만, 좁은 줄(340px 아래)은 그림만 — 꼬리가 줄 폭 안에 다 들어가게 (단추가 잘려 안 보이는 일 없음) */
+.board .ln .tail .ti{display:none;flex:none;width:14px;height:14px}
+.board .ln .tail .ti svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@container (max-width:340px){
+  .board .ln .tail .tt{display:none}
+  .board .ln .tail .ti{display:inline-flex}
+  .board .ln .tail .tinfo button,.board .ln .tail .tflow button{width:24px;min-width:24px;padding:0;justify-content:center}
+  .board .ln .tail .tg{gap:0}
+}
+/* 담당자 · 방식 고르기: 줄 바로 아래 그 자리에 상자(테두리 · 그림자) 없이. 쓰는 칸은 밑줄 */
+.board .pbox{margin:2px 0 6px 26px;padding:2px 0 4px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.board .pbox .pq,.board .pbox .pq:hover,.board .pbox .pq:focus{height:30px;padding:0 2px;border:0;border-bottom:2px solid var(--accent);border-radius:0;background:transparent;box-shadow:none;outline:0;caret-color:var(--accent)}
+.board .pbox.hbox{flex-direction:row;flex-wrap:wrap;gap:2px}
+.board .pbox .hopt,.board .pbox .hopt:hover{height:26px;padding:0 8px;border:0;border-radius:5px;background:transparent;box-shadow:none;color:var(--accent-t);font-size:13px;font-weight:500}
+.board .pbox .hopt:hover{background:#F0F0F3}
+.board .pbox .hopt.on{background:var(--accent-bg)}
+.board .pbox .hopt.clr{color:#CE2C31}
+/* 왼쪽 목록 업체 이름 바로 옆 작은 +: 자리는 늘 잡아 두고 마우스를 올리면 보이기만 함 (누르면 오더 추가) */
+.rail .rco .ri .tx{flex:0 1 auto}
+.rail .rco .ri .n{margin-left:auto}
+.rail .rco .ri .radd{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:-5px;border-radius:5px;color:var(--accent);visibility:hidden;cursor:pointer}
+.rail .rco .ri .radd svg{width:13px;height:13px}
+.rail .rco .ri:hover .radd,.rail .rco .ri:focus-visible .radd{visibility:visible}
+.rail .rco .ri .radd:hover{background:rgba(20,23,28,.08)}
+.rail .rin::placeholder{color:#8B8D98;font-weight:400}
+/* 왼쪽 목록 그 자리 이름 쓰기: 상자 없이 밑줄 + 커서 (하위 항목 추가와 같은 모양) */
+.rail .rin,.rail .rin:focus{border:0;border-bottom:2px solid var(--accent);border-radius:0;background:transparent;box-shadow:none;outline:0;caret-color:var(--accent)}
+.rail .ri.redit{background:transparent;box-shadow:none}
+/* 꼬리 바탕(흐림 띠 · 틈)은 누름이 줄 글로 그대로 감: 단추만 눌림. 좁은 줄은 단추를 더 작게 → 줄 글 앞부분이 보이고 눌러서 고칠 수 있음 */
+@media (hover:hover){.board .ln .tail{pointer-events:none}.board .ln .tail button{pointer-events:auto}}
+@container (max-width:340px){
+  .board .ln .tail,.board .ln.haspw .tail{padding-left:8px;padding-right:4px;background:linear-gradient(90deg,rgba(255,255,255,0),var(--lnbg) 6px)}
+  .board .ln .tail .tinfo button,.board .ln .tail .tflow button,.board .ln .tail .xdel{width:20px;min-width:20px;height:22px}
+  .board .ln .tail .tsep{margin:0 2px}
+}
+/* 업체 안 화면: 경로 · 업체 이름 · 정식 이름 · 메모 · 칸 머리를 한 덩어리로 스크롤해도 위에 고정 (모양 · 크기 그대로, 줄어들거나 바뀌지 않음) */
+@media (min-width:901px){
+  .board.inco .bstick{position:sticky;top:-22px;z-index:7;margin-top:-10px;padding-top:10px;background:var(--bg);box-shadow:0 1.5px 0 var(--line-2)}
+  .board.inco .bstick .colh{position:relative;top:auto;margin-bottom:0;box-shadow:none}
+  .board.inco .bstick .bmemo{max-height:84px;overflow-y:auto}
+  .board.inco .bstick + *{margin-top:12px}
+}

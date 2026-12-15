@@ -41,7 +41,7 @@ function pwBoxHtml(it) {
   if (ui.pPick !== it.id) return '';
   var side = whoOf(it), c = IX.cs[it.caseId], co = c && IX.company[c.companyId];
   return '<div class="pbox" data-a="noop">' +
-    '<input class="inp pq" data-fk="pq" data-i="pFilter" data-e="pEnter" data-id="' + it.id + '" autocomplete="off" placeholder="이름 직급 / 팀  (여러 명은 쉼표로)" aria-label="담당자 이름">' +
+    '<input class="inp pq" data-fk="pq" data-i="pFilter" data-e="pEnter" data-id="' + it.id + '" autocomplete="off" placeholder="이름 직급 / 팀" title="여러 명은 쉼표로 (예: 김철수 과장 / 구매팀, 이영희)" aria-label="담당자 이름">' +
     '<div class="plist" id="plist">' + pListHtml(it, '') + '</div>' +
     (pidsOf(it).length ? '<div class="prow"><button type="button" class="btn sm" data-a="pClear" data-id="' + it.id + '">담당자 모두 빼기</button></div>' : '') + '</div>';
 }
@@ -119,7 +119,16 @@ ACT.pDel = function (el, e) {
   change(function () { p.del = 1; touch('people', p); doc.items.forEach(function (it) { if (pidsOf(it).indexOf(p.id) >= 0 || it.pid === p.id) setPids(it, pidsOf(it).filter(function (x) { return x !== p.id; })); }); }, '지웠어: ' + p.name + ' (Ctrl+Z로 되돌리기)');
 };
 /* 안 정한 '방식' · '담당자'는 줄에 올렸을 때 뜨는 단추 자리에 (평소엔 자리도 안 차지함) */
+/* 꼬리 단추 = 그림(좁은 줄) + 글(넓은 줄). 어느 쪽을 보일지는 줄 폭이 정함(app.css @container) — 자리 · 크기는 마우스와 상관없이 고정 */
+var TI = {
+  who: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.4" r="2.6"/><path d="M2.8 13.6c.9-2.5 2.8-3.7 5.2-3.7s4.3 1.2 5.2 3.7"/></svg></i>',
+  how: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2.3" y="3.8" width="11.4" height="8.6" rx="1.6"/><path d="M2.8 4.6 8 8.6l5.2-4"/></svg></i>',
+  sub: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 2.8v4.6c0 1.2.9 2.1 2.1 2.1H10"/><path d="M8 7.3l2.2 2.2L8 11.7"/><path d="M12.6 2.6v4M10.6 4.6h4"/></svg></i>',
+  l: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13 8H3m4-4L3 8l4 4"/></svg></i>',
+  r: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i>'
+};
+function tlab(ic, t) { return TI[ic] + '<span class="tt">' + t + '</span>'; }
 function pwQa(it) {
-  return '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="담당자 (여러 명 가능)">+ 담당자</button>' +
-    (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="방식: 메일 · 품의 · 전화 · 회의">+ 방식</button>');
+  return '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="담당자 (여러 명 가능)" aria-label="담당자">' + tlab('who', '+ 담당자') + '</button>' +
+    (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="방식: 메일 · 품의 · 전화 · 회의" aria-label="방식">' + tlab('how', '+ 방식') + '</button>');
 }

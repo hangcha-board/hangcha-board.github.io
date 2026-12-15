@@ -193,6 +193,25 @@ function parseRdd(v) {
   if (m[3]) return { t: new Date(+m[1], +m[2] - 1, +m[3]).getTime(), month: false };
   return { t: new Date(+m[1], +m[2], 0).getTime(), month: true, m: +m[2] };
 }
+/* 칸에 쓴 날짜 → 'YYYY-MM-DD'. "3/21", "3.21", "3월 21일", "27-3-21", "2027-03-21" 모두. 연도가 없으면 오늘 90일 전부터 앞으로 9개월 안의 날짜로 봄.
+ * 못 알아보면 null (칸 값 그대로 둠), 빈 칸은 '' */
+function parseDateIn(v, today) {
+  v = String(v || '').trim().replace(/\s*(월|일)\s*/g, function (x, k) { return k === '월' ? '/' : ''; }).replace(/\s+/g, '');
+  if (!v) return '';
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; }, mk = function (y, m, d) { var t = new Date(y, m - 1, d); return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d ? y + '-' + p2(m) + '-' + p2(d) : null; };
+  var m = /^(\d{4}|\d{2})[-.\/](\d{1,2})[-.\/](\d{1,2})\.?$/.exec(v);
+  if (m) return mk(m[1].length === 2 ? 2000 + +m[1] : +m[1], +m[2], +m[3]);
+  m = /^(\d{1,2})[-.\/](\d{1,2})\.?$/.exec(v); if (!m) return null;
+  var t0 = today || Date.now(), y = new Date(t0).getFullYear(), r = mk(y, +m[1], +m[2]); if (!r) return null;
+  if (new Date(y, +m[1] - 1, +m[2]).getTime() < t0 - 90 * 864e5) r = mk(y + 1, +m[1], +m[2]);
+  return r;
+}
+/* 고치는 칸에 넣어 둘 글: 날짜 범위 안이면 "M/D", 아니면 전체 */
+function dateInText(v, today) {
+  var r = parseRdd(v); if (!r || r.month) return v || '';
+  var d = new Date(r.t), t0 = today || Date.now(), md = (d.getMonth() + 1) + '/' + d.getDate();
+  return parseDateIn(md, t0) === v ? md : v;
+}
 /* 출하일(우리, c.ship)과 반입일(고객사, c.date). 반입이 출하보다 빠르거나 같으면 날짜가 꼬인 것 */
 function dateClash(c) { var a = parseRdd(c.ship), b = parseRdd(c.date); return !!(a && b && !a.month && !b.month && d0(b.t) <= d0(a.t)); }
 function passedStep(c, no) { var cur = curStep(c); return stageState(c) === 'end' || !!(cur && +cur.no > no) || (c.steps || []).some(function (s) { return s.no === String(no) && s.st === 'done'; }); }

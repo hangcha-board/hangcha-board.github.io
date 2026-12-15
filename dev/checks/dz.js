@@ -32,7 +32,7 @@ const audit = () => {
   // 흐름 격자: 같은 건 안에서 줄끼리 겹치면 안 됨 (같은 칸 · 같은 가로 줄에 둘이 들어간 것)
   document.querySelectorAll('.lanes').forEach(g => { const k = [...g.querySelectorAll('.lu,.qrow')].filter(vis).map(c => [c, c.getBoundingClientRect()]); for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) { const a = k[i][1], b = k[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) { out.push('lane-overlap "' + k[i][0].textContent.trim().slice(0, 16) + '" x "' + k[j][0].textContent.trim().slice(0, 16) + '"'); return; } } });
   // 줄에 올리면 뜨는 단추 띠가 판 밖으로 나감
-  document.querySelectorAll('.ln .tail').forEach(el => { if (!vis(el)) return; const r = el.getBoundingClientRect(), b = document.querySelector('.bscroll').getBoundingClientRect(); if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < 0) out.push('tail-out ' + [r.left, r.top, r.right].map(Math.round).join(',')); });
+  document.querySelectorAll('.ln .tail').forEach(el => { if (!vis(el) || getComputedStyle(el).visibility === 'hidden') return; const r = el.getBoundingClientRect(), b = document.querySelector('.bscroll').getBoundingClientRect(), lr = el.closest('.ln').getBoundingClientRect(); if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < 0 && lr.top >= 0 || r.left < lr.left - 1 || r.right > lr.right + 1) out.push('tail-out ' + [r.left, r.top, r.right].map(Math.round).join(',')); });
   // 왼쪽 목록과 판이 겹침
   const rl = document.querySelector('.rail'), bp = document.querySelector('.bpane'); if (rl && bp && vis(rl) && innerWidth > 900) { const a = rl.getBoundingClientRect(), b = bp.getBoundingClientRect(); if (a.right > b.left + 1) out.push('rail-over-board'); }
   // 글자 위아래 잘림: 입력칸의 글자 높이가 줄 높이보다 작거나, 넘침 숨김 상자에서 세로로 넘침
@@ -72,12 +72,12 @@ const audit = () => {
       await T('15', async () => { await menu('people'); await S('15-people'); });
       await T('16', async () => { await p.locator('.rail .coplus').click(); await S('16-coadd'); });
       await T('20', async () => { await p.locator('.cohr').first().hover(); await p.locator('.pm[data-a="coFold"]').first().click(); await p.locator('.cohr').nth(1).hover(); const c2 = p.locator('.cog').nth(1).locator('.crow').first(); await c2.locator('.c1').hover(); if (await c2.locator('.pm').count()) await c2.locator('.pm').click(); await S('20-folded'); await p.locator('.cohr').first().hover(); await p.locator('.pm[data-a="coFold"]').first().click(); });
-      await T('30', async () => { await p.locator('.rail .ri[data-a="goCo"]').nth(1).click(); await S('30-company'); });
+      await T('30', async () => { await p.locator('.rail .ri[data-a="goCo"]').nth(1).locator('.tx').click(); await S('30-company'); });
       await T('31', async () => { await p.locator('.bd .c-me .ln:not(.done)').first().hover(); await S('31-company-hover'); });
       await T('32', async () => { await p.locator('.rail .ri.k').nth(1).click(); await S('32-company-case'); });
       await T('33', async () => { await p.locator('.bttl').click(); await S('33-coedit'); });
       await T('34', async () => { if (await p.locator('.closedb').count()) { await p.locator('.closedb').click(); await S('34-closed'); } });
-      await T('35', async () => { await p.locator('.rail .ri[data-a="goCo"]').last().click(); await S('35-last-company'); await p.locator('.bcrumb .lnk').click(); });
+      await T('35', async () => { await p.locator('.rail .ri[data-a="goCo"]').last().locator('.tx').click(); await S('35-last-company'); await p.locator('.bcrumb .lnk').click(); });
     }
     if (h.errors.length) { bad += h.errors.length; console.log('[' + w + '] console errors', h.errors); }
     await h.close();

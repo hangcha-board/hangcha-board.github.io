@@ -176,7 +176,7 @@ function dropBlankEdit() { var it = IX.item[ui.editItem], el = document.querySel
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (window.__lpAt && Date.now() - window.__lpAt < 450) { e.preventDefault(); e.stopPropagation(); return; }   // 길게 누른 뒤 따라오는 클릭은 무시
-  if (ui.menu || ui.pop) { if (!t.closest('.menu,.pop') && !t.closest('[data-a="menu"],[data-a="stepPop"],[data-a="logPop"],[data-a="efOpen"],[data-a="factOpen"],[data-a="newCaseOpen"],[data-a="coMemo"],#toast')) { closeFloat(); render(); return; } }
+  if (ui.menu || ui.pop) { if (!t.closest('.menu,.pop,.factin,.comemoin') && !t.closest('[data-a="menu"],[data-a="stepPop"],[data-a="logPop"],[data-a="efOpen"],[data-a="factOpen"],[data-a="newCaseOpen"],[data-a="coMemo"],#toast')) { closeFloat(); render(); return; } }
   var wasEdit = false;
   if (ui.waitPick && !t.closest('.lwait')) { ui.waitPick = ''; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.mailIt && !t.closest('.mbox,.lmail')) { ui.mailIt = ''; if (!t.closest('[data-a]')) { render(); return; } }
@@ -246,9 +246,9 @@ document.addEventListener('keydown', function (e) {
   var el = e.target;
   if (e.key === 'Enter' && el.classList && (el.classList.contains('bin') || el.classList.contains('rin') || el.classList.contains('fin'))) { e.preventDefault(); el.blur(); return; }
   if (e.key === 'Escape' && el.classList && (el.classList.contains('bin') || el.classList.contains('fin'))) { el.value = el.defaultValue; escAt = Date.now(); el.blur(); return; }
-  if (e.key === 'Escape' && ui.railEdit) { escAt = Date.now(); if (el.setAttribute) el.setAttribute('data-esc', '1'); ui.railEdit = null; render(); return; }
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.classList && el.classList.contains('bmemo')) { e.preventDefault(); el.blur(); return; }
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.closest && el.closest('.pop')) {   // 메모: Ctrl+Enter = 저장하고 닫기
+  if (e.key === 'Escape' && ui.railEdit) { escAt = Date.now(); if (el.setAttribute) el.setAttribute('data-esc', '1'); var rnc = ui.railEdit.k === 'case' && IX.cs[ui.railEdit.id]; ui.railEdit = null; if (rnc && dropNewCase(rnc)) return; render(); return; }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.classList && el.classList.contains('bmemo') && !el.closest('.comemoin')) { e.preventDefault(); el.blur(); return; }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.closest && el.closest('.pop,.factin,.comemoin')) {   // 메모: Ctrl+Enter = 저장하고 닫기
     e.preventDefault();
     var fe = el.getAttribute && el.getAttribute('data-e'); if (fe && ENT[fe] && (el.value || '').trim()) ENT[fe](el);
     closeFloat(); render(); return;
