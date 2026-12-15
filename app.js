@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":58};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":59};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
@@ -1597,7 +1597,10 @@ function dgShift(cy) {   // cy = 잡은 블록의 가운데(화면 좌표). null
   var z = window.ZM || 1, srcDy = 0, down = null, up = null;
   dg.sibs.forEach(function (sb) {
     var d = 0;
-    if (cy != null) { if (sb.above && cy < sb.mid) d = dg.h; else if (!sb.above && cy > sb.mid) d = -dg.h; }
+    if (cy != null) {   // 마우스가 옆 블록 안으로 조금(최대 48px)만 들어가도 밀려남: 키 큰 오더 카드도 끝까지 안 끌어도 됨
+      var k = Math.min(sb.h / 2, 48);
+      if (sb.above && cy < sb.top + sb.h - k) d = dg.h; else if (!sb.above && cy > sb.top + k) d = -dg.h;
+    }
     if (d > 0) { srcDy -= sb.h + (dg.cs ? 0 : dg.h - dg.r0.height); if (!down || sb.top < down.top) down = sb; }
     if (d < 0) { srcDy += sb.h + (dg.cs ? 0 : dg.h - dg.r0.height); if (!up || sb.top > up.top) up = sb; }
     sb.els.forEach(function (x) { x.style.transform = d ? 'translateY(' + d / z + 'px)' : ''; });
@@ -1616,7 +1619,7 @@ document.addEventListener('mousemove', function (e) {
     dgSetup(e);
   }
   e.preventDefault(); dgGhost(e);
-  var z = window.ZM || 1, lab = dgEl('dlabel', 'dlabel'), cy = e.clientY - dg.gy + dg.r0.height / 2;
+  var z = window.ZM || 1, lab = dgEl('dlabel', 'dlabel'), cy = dg.cs ? e.clientY : e.clientY - dg.gy + dg.r0.height / 2;
   clearDropMarks(); dropAt = null; lab.style.display = 'none';
   var under = document.elementFromPoint(e.clientX, e.clientY);
   if (dg.cs) {   // 건: 같은 업체 · 같은 층 안에서만

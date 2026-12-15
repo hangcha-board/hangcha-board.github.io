@@ -1548,3 +1548,8 @@ body{letter-spacing:-.005em}
 .board .pw .whow .who.on{padding-right:22px}
 .board .pw .whow button.wx{position:absolute;right:3px;top:2px;width:16px;height:16px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--t2);font-size:10px;line-height:16px;box-shadow:none}
 .board .pw .whow button.wx:hover{background:#FFE5E5;color:#CE2C31}
+/* 줄 꼬리 단추는 줄 위쪽에 떠서 뜸: 줄 글을 가리지 않고, 줄 어디를 잡아도 끌 수 있게 */
+@media (hover:hover){
+  .board .ln .tail,.board .ln.haspw .tail{top:auto;bottom:calc(100% - 3px);right:6px;transform:none}
+}
+@media (hover:hover){ .board .ln .tail{max-width:calc(100% - 8px);flex-wrap:wrap;justify-content:flex-end;row-gap:2px} }

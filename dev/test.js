@@ -800,6 +800,21 @@ T['모든 줄(내부 · 내 차례 · 고객, 띠 · 하위 · 체크된 줄)에
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['끌기: 줄 가운데를 잡고(꼬리 단추가 떠 있어도) 끌면 유령이 따라오고 옆 줄이 밀려남, 키 큰 오더 카드도 조금만 끌면 옆 카드가 밀려남'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
+  await p.setViewportSize({ width: 1600, height: 900 });
+  const st = () => p.evaluate(() => ({ ghost: !!document.getElementById('dghost'), moved: [...document.querySelectorAll('.dsib')].filter(x => /translate/.test(x.style.transform) && !x.classList.contains('dsrc')).length }));
+  const L = p.locator('.bd .c-me .ln:not(.done)').nth(1); await L.hover(); const b = await L.boundingBox();
+  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down();
+  for (let i = 1; i <= 8; i++) { await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + i * 12); await p.waitForTimeout(20); }
+  let s = await st(); assert.ok(s.ghost && s.moved > 0, '줄 ' + JSON.stringify(s)); await p.mouse.up(); await p.waitForTimeout(150);
+  const C = p.locator('.bd .crow[data-id]').first(), cb = await C.boundingBox();
+  await p.mouse.move(cb.x + 100, cb.y + 60); await p.mouse.down();
+  for (let i = 1; i <= 15; i++) { await p.mouse.move(cb.x + 100, cb.y + 60 + i * 40); await p.waitForTimeout(20); }
+  s = await st(); assert.ok(s.ghost && s.moved > 0, '카드 ' + JSON.stringify(s)); await p.mouse.up();
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
