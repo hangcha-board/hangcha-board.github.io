@@ -1356,3 +1356,96 @@ svg.links{z-index:2}
 .rghost{position:fixed;z-index:60;pointer-events:none;opacity:.85;background:var(--surface);border-radius:10px;box-shadow:0 10px 28px rgba(16,24,40,.22)}
 .rghost .rco,.rghost .rk{transform:none !important}
 .cgrp>.crow.lotr:last-child{border-radius:0 0 11px 11px}
+
+/* ═════════ 빌드 52: 디자인 체계 다시 정리 (모양만) ═════════
+ * 색: Radix Colors(검증된 12단계 색 체계)에서 골라 씀. 회색 = slate, 강조 = indigo, 내부 = teal, 고객 = violet.
+ *   단계 규칙: 2–3 바탕 · 5–6 선 · 9 진한 칠 · 11 글자. 진한 칠(9)은 아주 작은 곳(체크·기둥 선)에만.
+ * 글자: Pretendard 400(본문) · 500(강조) · 600(제목·이름). 700 넘는 굵기 안 씀.
+ * 크기: 12 · 13 · 14 · 15(본문) · 17 · 22 / 모서리: 6 · 8 · 12 */
+:root{
+  --bg:#F9F9FB; --surface:#FFFFFF; --sunken:#F9F9FB; --hover:#F0F0F3; --press:#E8E8EC;
+  --line:#E8E8EC; --line-2:#D9D9E0; --line-3:#B9BBC6;
+  --t1:#1C2024; --t2:#3C4048; --t3:#60646C; --t4:#8B8D98;
+  --accent:#3E63DD; --accent-h:#3358D4; --accent-bg:#EDF2FE; --accent-bg2:#E1E9FF; --accent-line:#ABBDF9; --accent-t:#3A5BC7;
+  --red:#DC3E42; --red-bg:#FEEBEC; --red-line:#FDBDBE; --red-t:#CE2C31;
+  --in-bg:#E0F8F3; --in-line:#A1DED2; --in-t:#008573; --in-9:#12A594;
+  --cu-bg:#F4F0FE; --cu-line:#D4CAFE; --cu-t:#6550B9; --cu-9:#6E56CF;
+  --ring:0 0 0 3px rgba(62,99,221,.18);
+  --co-bg:#1C2024;
+}
+body{letter-spacing:-.005em}
+.board b,.board strong,.rail b,.rail strong{font-weight:600}
+
+/* 머리줄 */
+.hd{background:#fff;border-bottom:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+.hd h1{font-size:15px;font-weight:600}
+
+/* 왼쪽 목록: 폴더 아이콘은 한 가지 회색, 고른 것만 강조색 */
+.rail{background:#fff;border-right:1px solid var(--line)}
+.ri{font-size:14px;font-weight:400;color:var(--t2)}
+.ri:hover{background:var(--hover);color:var(--t1)}
+.ri.on,.ri.on:hover,.ri.par{background:var(--accent-bg);color:var(--accent-t);font-weight:500;box-shadow:none}
+.rall{border:0 !important;box-shadow:none !important}
+.rbadge,.rbadge.rb0{width:22px;height:22px;border-radius:6px;background:transparent;box-shadow:none;color:var(--t3);font-weight:500}
+.ri.on .rbadge{color:var(--accent)}
+.rfold .fb{fill:#B9BBC6}.rfold .ff{fill:#D9D9E0}
+.ri:hover .rfold .ff{fill:#CDCED6}
+.ri.on .rfold .fb,.ri.par .rfold .fb{fill:#8DA4EF}.ri.on .rfold .ff,.ri.par .rfold .ff{fill:#C1D0FF}
+.ri .n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--press);color:var(--t3);font-size:12px;font-weight:500;line-height:20px}
+.ri.on .n{background:var(--accent);color:#fff}
+.ri.k{font-size:13.5px;color:var(--t3)}
+.ri.k.cur{background:var(--hover);color:var(--t1);font-weight:500}
+.rail .coplus{border:0;color:var(--accent-t);font-weight:500}
+
+/* 제목 · 칸 머리: 진한 칠 띠 대신 옅은 바탕 + 그 색 글자 */
+.bhead{margin-bottom:6px}
+.big{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+.bcrumb{font-size:13px}
+.colh{margin:4px 0 12px;padding-top:8px;padding-bottom:8px;background:var(--bg);box-shadow:none}
+.colg span{justify-content:center;height:34px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:600;letter-spacing:0;box-shadow:none}
+.colg .c-in{background:var(--in-bg);color:var(--in-t)}
+.colg .c-me{background:var(--accent-bg);color:var(--accent-t);box-shadow:none}
+.colg .c-cu{background:var(--cu-bg);color:var(--cu-t)}
+.colg .harr{width:14px;height:14px;stroke-width:1.8}
+
+/* 업체 · 건 */
+.board .cohr{background:var(--bg)}
+.board .coname{font-size:18px;font-weight:600;letter-spacing:-.015em}
+.board .coname strong{font-weight:600}
+.cgo{stroke:var(--t4)}
+.board .coname:hover .cgo{stroke:var(--accent)}
+.cgrp{border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(28,32,36,.04)}
+.crow{border-top-color:var(--line)}
+.board .cs .nm{font-size:15.5px;font-weight:600;color:var(--t1)}
+.crow.lotr .cs .nm{font-size:14.5px;font-weight:500}
+.board .kidtag{background:var(--hover);color:var(--t3);font-weight:500}
+.board .ctool,.board .comemo,.binfo .cocon.empty{font-weight:500;color:var(--accent-t)}
+.board .fxs .fv{font-weight:400;color:var(--t2)}
+.board .euc{background:#FFF7C2;color:#AB6400;font-weight:500}
+.board .euc b{color:#AB6400;font-weight:600}
+
+/* 줄: 그림자 없이 가는 선만, 내 차례는 왼쪽 2px 강조색 */
+.board .ln{border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:none;font-size:14.5px}
+.board .ln:hover,.board .ln:focus-within{border-color:var(--line-3);box-shadow:none}
+.board .c-me>.lu>.ln:not(.done),.board .c-me>.lu>.ln:not(.done):hover{box-shadow:inset 2px 0 0 var(--accent)}
+.board .ln .tx{color:var(--t1);font-weight:400}
+.board .ln.inch.t3:not(.done) .tx{font-weight:500}
+.board .ln.done{background:var(--sunken);border-color:var(--line)}
+.board .ln.done .tx{color:var(--t4)}
+.board .ln>input[type=checkbox]{border-color:var(--line-3);border-radius:4px}
+.board .ln>input[type=checkbox]:checked{background-color:var(--t4);border-color:var(--t4)}
+.band{background:var(--bb,#F0F0F3);box-shadow:none}
+.board .pw button{font-weight:500}
+.board .ln .tail{border-color:var(--line-2);box-shadow:0 4px 12px rgba(28,32,36,.10)}
+.board .ln .tail button{font-weight:500;color:var(--accent-t)}
+.board .qline::placeholder{color:var(--t4)}
+.board .dmore{color:var(--t3);font-weight:400}
+.closedb,.addcase{font-weight:500}
+.btn{font-weight:500}
+.btn.pri{background:var(--accent);border-color:var(--accent)}
+.btn.pri:hover{background:var(--accent-h);border-color:var(--accent-h)}
+/* 칸 머리는 빌드 51 요청대로 크고 눈에 띄게: 옅은 4단계 바탕 + 진한 12단계 글자 + 아래 9단계 굵은 선 */
+.colg span{height:40px;border-radius:8px 8px 4px 4px;font-size:15px;font-weight:600}
+.colg .c-in{background:#CCF3EA;color:#0D3D38;box-shadow:inset 0 -3px 0 #12A594}
+.colg .c-me{background:#E1E9FF;color:#1F2D5C;box-shadow:inset 0 -3px 0 #3E63DD}
+.colg .c-cu{background:#EBE4FF;color:#2F265F;box-shadow:inset 0 -3px 0 #6E56CF}

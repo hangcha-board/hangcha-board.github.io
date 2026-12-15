@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":52};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":53};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
@@ -1749,7 +1749,8 @@ ACT.caseClose = function (el) { var c = IX.cs[el.getAttribute('data-id')]; if (c
  * 자식 안건의 ref 가 부모 안건 id. 선은 평소엔 안 그리고, 줄에 마우스를 올리거나 펼쳤을 때 그 묶음만 그림 → 안 꼬임.
  * 평소에는 줄 앞의 색 점으로 묶음만 표시. */
 // 흐름 색: 의미 색(고객 보라·우리 파랑·내부 청록·메모 회색)과 겹치지 않게
-var LINK_COLORS = ['#C77700', '#C2185B', '#4E7D0E', '#A0522D', '#5D6B7A', '#7C7A00'];
+/* 화살표 색: Radix Colors 11단계 (amber · crimson · grass · brown · slate · cyan) */
+var LINK_COLORS = ['#AB6400', '#CB1D63', '#2A7E3B', '#815E46', '#60646C', '#107D98'];
 /* 흐름(체인): it.ref = 바로 앞 줄. 앞 → 뒤로 화살표. 한 줄 뒤에 여러 줄이 올 수 있음 */
 function predOf(it) { var p = it && it.ref && IX.item[it.ref]; return p && !p.del && p.caseId === it.caseId ? p : null; }
 function topOf(it) { var x = it, n = 0, p; while ((p = predOf(x)) && n++ < 60) x = p; return x; }
@@ -2155,7 +2156,8 @@ ACT.itToMe = function (el, e) {
 var COLS = [['in', 'wait', 'in', '내부 회신 대기'], ['me', 'me', '', '내 차례'], ['cu', 'wait', 'cu', '고객 회신 대기']];
 
 /* 흐름 띠 바탕: 붙은 띠끼리 확 다르게 (파랑 · 초록 · 주황 · 보라 · 청록 · 분홍 · 노랑 · 회청) */
-var BAND_COLORS = ['#DCE8FF', '#D6F2DC', '#FFE6C7', '#EADFFF', '#CFF0EC', '#FFDDE6', '#FFF4BF', '#DDE3EA'], BAND_I = 0;
+/* 흐름 띠 바탕: Radix Colors 3단계 (blue · grass · orange · plum · cyan · crimson · gold · iris). 서로 다른 색상이되 같은 밝기라 차분함 */
+var BAND_COLORS = ['#E6F4FE', '#E9F6E9', '#FFEFD6', '#FBEBFB', '#DEF7F9', '#FFE9F0', '#F2F0E7', '#F0F1FE'], BAND_I = 0;
 /* 줄마다 놓일 가로 줄 번호를 정함 */
 function laneLayout(c, ci, full) {
   var open = { 'in': ci.inn, me: ci.me, cu: ci.cu }, doneBy = { 'in': ci.inDone, me: ci.meDone, cu: ci.cuDone };

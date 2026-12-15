@@ -5,7 +5,8 @@
 var COLS = [['in', 'wait', 'in', '내부 회신 대기'], ['me', 'me', '', '내 차례'], ['cu', 'wait', 'cu', '고객 회신 대기']];
 
 /* 흐름 띠 바탕: 붙은 띠끼리 확 다르게 (파랑 · 초록 · 주황 · 보라 · 청록 · 분홍 · 노랑 · 회청) */
-var BAND_COLORS = ['#DCE8FF', '#D6F2DC', '#FFE6C7', '#EADFFF', '#CFF0EC', '#FFDDE6', '#FFF4BF', '#DDE3EA'], BAND_I = 0;
+/* 흐름 띠 바탕: Radix Colors 3단계 (blue · grass · orange · plum · cyan · crimson · gold · iris). 서로 다른 색상이되 같은 밝기라 차분함 */
+var BAND_COLORS = ['#E6F4FE', '#E9F6E9', '#FFEFD6', '#FBEBFB', '#DEF7F9', '#FFE9F0', '#F2F0E7', '#F0F1FE'], BAND_I = 0;
 /* 줄마다 놓일 가로 줄 번호를 정함 */
 function laneLayout(c, ci, full) {
   var open = { 'in': ci.inn, me: ci.me, cu: ci.cu }, doneBy = { 'in': ci.inDone, me: ci.meDone, cu: ci.cuDone };
