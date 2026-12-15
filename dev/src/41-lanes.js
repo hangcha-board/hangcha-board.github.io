@@ -74,11 +74,12 @@ function lanesHtml(c, ci, full) {
       if (colKey(u) !== col) return;
       var html = lineHtml(u, 'board');
       if (!u.parent && !subFolded(u)) L.shown.forEach(function (y) { if (y.parent === u.id && parentOf2(y)) html += lineHtml(y, 'board'); });
+      if (ui.add && ui.add.parent === u.id && ui.add.caseId === c.id) html += subAddHtml();   // 하위 항목 쓰는 칸: 그 줄의 마지막 하위 바로 아래, └ 가지 자리
       h += '<div class="lu' + (L.inBand[u.id] ? ' inb' : '') + (u.ended ? ' endd' : '') + '" style="grid-row:' + L.row[u.id] + '">' + html + '</div>';
     });
     var R = L.rest;
-    h += '<div class="qrow' + (adding ? ' adding' : '') + '" style="grid-row:' + L.last + '">';
-    if (adding) h += addBoxHtml();
+    h += '<div class="qrow' + (adding && !ui.add.parent ? ' adding' : '') + '" style="grid-row:' + L.last + '">';
+    if (adding && !ui.add.parent) h += addBoxHtml();
     else if (live && !ui.linkFrom) h += '<input type="text" class="qline" data-a="noop" data-fk="ql-' + c.id + '-' + col + '" data-case="' + c.id + '"' + WA + ' data-e="qlineSave" placeholder="여기에 입력하고 Enter" aria-label="' + name + ' 바로 쓰기">';
     if (col === 'me' && R.all) h += '<button type="button" class="dmore" data-a="doneMore" data-k="' + c.id + '">' + (R.open ? '끝난 것 접기' : '끝난 것 ' + R.all) + '</button>';
     if (LF && LF.caseId === c.id && side !== colOf(LF)) h += '<button class="lnew" data-a="linkNew"' + WA + '>+ 다음 ' + name + ' 쓰고 바로 잇기</button>';
@@ -102,7 +103,7 @@ function sumText(x) { return '<span class="fsum">내 차례 ' + x.me + ' · 내�
 function meCount(co) { var n = 0; casesOf(co.id, false).forEach(function (c) { n += caseItems(c.id).me.length; }); return n; }
 function crowHtml(c, full) {
   var ci = caseItems(c.id), lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c), fs = folded ? sumOf([c].concat(kids)) : null;
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '" placeholder="이름을 여기에 입력하고 Enter (예: PO 2412)" aria-label="건 이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="이름을 여기에 입력하고 Enter (예: PO 2412)"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +

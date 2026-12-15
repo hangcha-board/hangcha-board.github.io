@@ -1525,3 +1525,26 @@ body{letter-spacing:-.005em}
 .board .lu>.ln.subl{position:relative;margin-left:30px}
 .board .lu>.ln.subl::after{content:'';position:absolute;left:-19px;top:-7px;bottom:auto;height:calc(50% + 7px);width:14px;border:0;border-left:2px solid #8B8D98;border-bottom:2px solid #8B8D98;border-bottom-left-radius:7px;pointer-events:none}
 .board .lu>.ln.subl:not(:last-child)::before{content:'';position:absolute;left:-19px;top:50%;bottom:-7px;border-left:2px solid #8B8D98;pointer-events:none}
+
+/* 하위 항목 쓰는 칸: 누른 줄 바로 아래 └ 자리에 긴 밑줄 + 커서 (상자 · 안내 없음) */
+.board .lu>.ln.subadd{background:transparent;border:0;box-shadow:none;padding:0 4px;min-height:34px;cursor:text}
+.board .lu>.ln.subadd:hover{background:transparent;box-shadow:none}
+.ln.subadd .subin{flex:1;min-width:0;height:30px;padding:0 2px;border:0;border-bottom:2px solid var(--accent);border-radius:0;background:transparent;font:inherit;font-size:var(--fs-base);color:var(--t1);outline:0;caret-color:var(--accent)}
+.board .cedit.cnew{border:0;border-bottom:2px solid var(--accent);border-radius:0;box-shadow:none;background:transparent;padding-left:2px;caret-color:var(--accent)}
+.popw{position:relative;display:flex}
+.popw .popt{flex:1;min-width:0;padding-right:34px}
+.pdx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--t2);font-size:13px;line-height:24px;cursor:pointer;opacity:0}
+.popw:hover .pdx,.pdx:focus-visible{opacity:1}
+.pdx:hover{background:#FFE5E5;color:#CE2C31}
+.pw .whow{position:relative;display:inline-flex}
+.pw .whow .wx{position:absolute;right:-6px;top:-6px;width:16px;height:16px;padding:0;border:1px solid var(--line-3);border-radius:50%;background:#fff;color:var(--t2);font-size:9px;line-height:14px;justify-content:center;visibility:hidden}
+.pw .whow:hover .wx{visibility:visible}
+.pw .whow .wx:hover{background:#FFE5E5;border-color:#CE2C31;color:#CE2C31}
+.board .ln.haspw{flex-wrap:wrap;row-gap:4px}
+.board .ln.haspw>.pw{flex:0 0 100%;padding-left:27px;max-width:none}
+.board .ln.haspw .tail{top:4px;transform:none}
+.pw .whow button.wx{visibility:hidden}
+.pw .whow:hover button.wx{visibility:visible}
+.board .pw .whow .who.on{padding-right:22px}
+.board .pw .whow button.wx{position:absolute;right:3px;top:2px;width:16px;height:16px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--t2);font-size:10px;line-height:16px;box-shadow:none}
+.board .pw .whow button.wx:hover{background:#FFE5E5;color:#CE2C31}

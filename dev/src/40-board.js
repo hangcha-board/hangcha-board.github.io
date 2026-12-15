@@ -105,7 +105,7 @@ function lineHtml(it, where, num) {
   var LF = ui.linkFrom && IX.item[ui.linkFrom], lkCls = LF ? (LF.id === it.id ? ' lsrc' : LF.caseId === it.caseId ? ' ltgt' + (linked(LF, it) ? ' lon' : '') : '') : '';
   var past = where === 'board' && (IX.kids[it.id] || []).some(function (k) { var x = IX.item[k]; return x && !x.del; });
   var lcc = linkColor(it), ht = lcc ? chainHeight(it) : 0;
-  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : (s !== 'done' && it.due && (dayDiff(it.due, now()) <= 0 || it.due - now() < 3 * HOUR)) ? ' soon' : '') + (s === 'done' ? ' done' : '') + (open ? ' open' : '') + lkCls + '"' + (lcc ? ' style="--lc:' + lcc + '"' : '') + ' draggable="false"' + (TOUCH ? '' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '">';
+  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : (s !== 'done' && it.due && (dayDiff(it.due, now()) <= 0 || it.due - now() < 3 * HOUR)) ? ' soon' : '') + (s === 'done' ? ' done' : '') + (open ? ' open' : '') + lkCls + '"' + (lcc ? ' style="--lc:' + lcc + '"' : '') + ' draggable="false"' + (TOUCH ? '' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '">';
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
   // 하위 줄은 늘 윗줄 밑에 보이고, 끝난 하위는 끝난 줄 규칙대로 접힘 (숫자 딱지 없음)
@@ -198,6 +198,10 @@ function addBoxHtml() {
   if (par) h += '<div class="row addref"><i class="lk" style="background:' + (linkColor(par) || LINK_COLORS[0]) + '"></i><span class="tx">↳ ' + esc(itemText(par)) + '에 이어서</span><button type="button" class="lnk" data-keep="1" data-a="addNoRef" aria-label="잇지 않기">✕</button></div>';
   h += '<input type="text" data-fk="add" data-m="add.text" data-e="addSave" value="' + esc(a.text) + '" placeholder="여기에 입력하고 Enter" aria-label="' + (a.side === 'wait' ? '답 기다리는 것 쓰기' : '내 차례 쓰기') + '">';
   return h + '</div>';
+}
+/* 하위 항목 쓰는 칸: 상자 · 안내 없이 긴 밑줄 하나. Enter = 저장하고 다음 줄, 바깥 클릭 = 저장(빈 채면 사라짐), Esc = 취소 */
+function subAddHtml() {
+  return '<div class="ln subl subadd" data-a="noop"><input type="text" class="subin" data-fk="add" data-m="add.text" data-e="addSave" value="' + esc(ui.add.text || '') + '" autocomplete="off" aria-label="하위 항목 쓰기"></div>';
 }
 function unfoldTo(c) { if (!c) return; if (ui.coFold) delete ui.coFold[c.companyId]; var p = parentOf(c); if (ui.fold) { delete ui.fold[c.id]; if (p) delete ui.fold[p.id]; } }
 ACT.goCase = function (el, e) {
@@ -371,7 +375,7 @@ ACT.lotAdd = function (el) {
     x = n ? addLotCase(o, n, '', '', '') : addLotCase(o, 0, o.qty || '', o.date || '', o.ship || '', o.mode || '', o.shipAuto);
     o.closed = false; touch('cases', o);
   }, x0msg(o));
-  if (x) { if (ui.fold) delete ui.fold[o.id]; selectCase(x.id, false, true); }
+  if (x) { if (ui.fold) delete ui.fold[o.id]; ui.editCase = x.id; ui.newCase = x.id; ui.focus = 'cedit'; selectCase(x.id, false, true); var inp = document.querySelector('[data-fk="cedit"]'); if (inp) inp.select(); }   // 새 회차 줄 이름칸에 바로 커서 (n차 선택된 채)
 };
 
 /* ───────── 안건 동작 ───────── */
@@ -847,13 +851,18 @@ function quietChange(fn) { snapshot(); fn(); reindex(); persist(); setTimeout(fu
 document.addEventListener('focusout', function (e) {
   if (rendering) return;   // 화면을 다시 그리느라 빠진 것은 무시
   var el = e.target, fk = el.getAttribute && el.getAttribute('data-fk'), to = e.relatedTarget;
+  if (fk === 'cedit' && ui.newCase && !(el.value || '').trim()) {   // 새 하위 항목을 빈 채로 나가면 그 줄은 사라짐
+    var nc = IX.cs[el.getAttribute('data-case')];
+    setTimeout(function () { if (document.activeElement === el) return; ui.editCase = ''; if (!dropNewCase(nc)) render(); }, 0);
+    return;
+  }
   if (fk === 'add' || fk === 'addAfter') {
     var a = ui.add; if (!a) return;
     if (to && to.closest && to.closest('.add')) return;          // 같은 상자 안 (지나면 직접 쓰기 칸 등)
     var text = (a.text || '').trim(); ui.add = null;
     if (!text) { setTimeout(function () { if (!typing()) render(); }, 250); return; }
     var after = a.after === 'custom' ? (a.afterText || '').trim() : a.after;
-    quietChange(function () { newItem(a.caseId, a.side, text, { who: a.who, until: a.until, after: after, noParse: a.noParse, ref: a.ref }); });
+    quietChange(function () { newItem(a.caseId, a.side, text, { who: a.who, until: a.until, after: after, noParse: a.noParse, ref: a.ref, parent: a.parent }); });
     toast('저장했어: ' + text, true);
   } else if (fk === 'qa-me' || fk === 'qa-cu' || fk === 'qa-in') {
     var col = fk.slice(3), t = (ui.qadd[col] || '').trim(); if (!t || !IX.cs[ui.sel]) return;
@@ -1048,14 +1057,23 @@ ACT.newCaseOpen = function (el, e) {
   if (co) { var tops = casesOf(co, false).filter(function (c) { return !isLot(c); }).sort(function (a, b) { return (b.c || 0) - (a.c || 0); }); if (tops[0]) kind = tops[0].kind; }
   closeFloat(); ui.editItem = '';
   change(function () {
-    if (par) { x = addSubCase(par, '새 하위 건'); if (par.closed) { par.closed = false; touch('cases', par); } if (ui.fold) delete ui.fold[par.id]; if (ui.coFold) delete ui.coFold[par.companyId]; }
+    if (par) { x = addSubCase(par, ''); ui.newCase = x.id; if (par.closed) { par.closed = false; touch('cases', par); } if (ui.fold) delete ui.fold[par.id]; if (ui.coFold) delete ui.coFold[par.companyId]; }
     else { x = addTopCase(co, kind, kind === 'voy' ? '새 주문' : '새 건'); if (ui.coFold) delete ui.coFold[co]; }
     ui.editCase = x.id; ui.focus = 'cedit'; saveUi();
   }, par ? '하위 건을 한 줄 만들었어' : '건을 한 줄 만들었어');
   var inp = document.querySelector('[data-fk="cedit"]'); if (inp) { inp.select(); if (inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest' }); }
 };
+/* 방금 만든 하위 항목: 이름칸을 비운 채 나가거나 Esc면 그 줄은 없앰 */
+function dropNewCase(c) {
+  var nw = ui.newCase; ui.newCase = '';
+  if (!c || c.id !== nw) return false;
+  change(function () { c.del = 1; touch('cases', c); if (ui.sel === c.id) ui.sel = ''; });
+  return true;
+}
 CHG.caseRename = function (el) {
   var c = IX.cs[el.getAttribute('data-case')], v = (el.value || '').replace(/\s+/g, ' ').trim(); ui.editCase = '';
+  if (c && !v && dropNewCase(c)) return;
+  ui.newCase = '';
   if (!c || !v || v === c.name) { render(); return; }
   change(function () { c.name = v; touch('cases', c); });
 };

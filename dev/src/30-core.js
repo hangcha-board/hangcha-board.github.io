@@ -256,7 +256,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') {
     escAt = Date.now(); pendingCommit = null;
     if (ui.editItem) { if (dropBlankEdit()) return; ui.editItem = ''; render(); return; }
-    if (ui.editCase) { ui.editCase = ''; render(); return; }
+    if (ui.editCase) { var ec = IX.cs[ui.editCase]; ui.editCase = ''; if (dropNewCase(ec)) return; render(); return; }
     if (ui.coAdd) { ui.coAdd = false; render(); return; }
     if (ui.pPick || ui.howPick) { ui.pPick = ''; ui.howPick = ''; render(); return; }
     if (ui.mailIt) { ui.mailIt = ''; render(); return; }
