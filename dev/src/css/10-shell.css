@@ -354,12 +354,12 @@ body{letter-spacing:-.005em}
 .hd .btn{border-color:transparent}
 .zm{border-color:var(--s6)}
 .zm .zv{border-left-color:var(--s5);border-right-color:var(--s5)}
-.ov{background:rgba(18,14,70,.36)}
-.dlg{border-radius:16px;box-shadow:0 0 0 1px rgba(22,17,94,.06),0 28px 64px -16px rgba(22,17,94,.42)}
+.ov{background:rgba(16,16,24,.34)}
+.dlg{border-radius:16px;box-shadow:0 0 0 1px rgba(20,20,32,.06),0 28px 64px -16px rgba(20,20,32,.42)}
 .dlg-h{border-bottom-color:var(--s5)}
 .dlg-f{border-top-color:var(--s5);background:var(--s2)}
 .menu{border-radius:12px;box-shadow:var(--e-pop)}
-.toast{background:var(--ink);box-shadow:0 10px 28px rgba(22,17,94,.36)}
+.toast{background:var(--ink);box-shadow:0 10px 28px rgba(20,20,32,.36)}
 .toast button{background:rgba(255,255,255,.16)}
 .toast button:hover{background:rgba(255,255,255,.26)}
-.login .bx{border:0;border-radius:20px;box-shadow:var(--e-card)}
+.login .bx{border:0;border-radius:20px;box-shadow:var(--e-card);word-break:keep-all;overflow-wrap:break-word}

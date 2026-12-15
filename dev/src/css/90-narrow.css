@@ -36,11 +36,10 @@
   .colh{grid-template-columns:minmax(0,1fr)}
   .colh>div:first-child{display:none}
   /* 정보 칸이 위로 올라가면 홈은 줄마다 따로: 정보 아래에 둥근 홈 셋 */
-  .crow{grid-template-columns:minmax(0,1fr);row-gap:calc(10px + var(--tp));--rpt:14px;--rpb:calc(8px + var(--tp));--ti-t:0px;--ti-b:0px;--bt:var(--tp)}
-  .crow:first-child{--rpt:18px;--ti-t:0px}
-  .crow:last-child{--rpb:calc(12px + var(--tp));--ti-b:0px}
-  .crow.lotr{row-gap:calc(6px + var(--tp))}
-  .trk{top:calc(-1 * var(--tp));bottom:calc(-1 * var(--tp));border-radius:10px}
+  .crow{grid-template-columns:minmax(0,1fr);row-gap:18px;--rpt:14px;--rpb:18px}
+  .crow:first-child{--rpt:18px}
+  .crow:last-child{--rpb:22px}
+  .crow.lotr{row-gap:14px}
   .cs:not(.lcs){max-width:var(--case-w)}      /* 위로 올라가도 넓은 화면의 정보 칸과 같은 폭 · 같은 칸 자리 */
   .ifo.lg{grid-template-columns:var(--cN) minmax(0,190px) var(--cB) var(--cC) minmax(0,150px) var(--cB) var(--cC) var(--cT);justify-content:start}
   .lg>.ifc[data-f="ship"]{grid-column:auto}
@@ -90,7 +89,7 @@
   .lg>.ltools{position:absolute;right:0;top:0;flex-direction:row}
   /* 세 칸을 아래로 쌓음: 내 차례 → 내부 → 고객. 이어진 줄은 색 막대로만 표시(화살표 · 묶음 바탕은 숨김) */
   .lanes{display:flex;flex-direction:column;gap:8px}
-  .trk{display:none}
+  .well,.lu.wl::before{display:none}
   .band{display:none}
   svg.links{display:none}
   .cell{display:grid;grid-template-columns:104px minmax(0,1fr);gap:5px 6px;align-items:center;padding:8px;border-radius:10px;background:var(--c-track)}      /* 칸 하나 = 홈 하나 (넓은 화면의 세로 홈을 가로로 눕힌 것) */

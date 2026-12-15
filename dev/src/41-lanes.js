@@ -67,8 +67,13 @@ function laneLayout(c, ci, full) {
 }
 function lanesHtml(c, ci, full) {
   var L = laneLayout(c, ci, full), live = !c.closed, LF = ui.linkFrom && IX.item[ui.linkFrom];
-  var h = '<div class="lanes" data-id="' + c.id + '"><i class="trk" aria-hidden="true"></i><i class="trk" aria-hidden="true"></i><i class="trk" aria-hidden="true"></i>';   // 칸 홈 세 줄기(내부 · 내 차례 · 고객): 카드에 파인 면, 줄 타일이 그 위에 놓임
-  L.bands.forEach(function (b) { h += '<div class="band' + (b.one ? ' one' : '') + (+b.a === 1 ? ' top' : '') + '" data-ids="' + b.ids.join(',') + '" style="grid-row:' + b.a + ' / ' + b.b + ';grid-column:' + b.c0 + ' / ' + b.c1 + ';--bb:' + b.color + '">' + (TOUCH ? '' : '<i class="bgrip" title="잡고 끌면 이 흐름(띠)을 통째로 옮겨" aria-hidden="true"></i>') + '</div>'; });
+  var h = '<div class="lanes" data-id="' + c.id + '">';
+  /* 칸 홈: 줄이 있는 칸만, 그 칸의 첫 줄부터 마지막 줄까지만 옅은 면으로 감쌈. 빈 칸은 흰 종이 그대로(빈 회색 상자를 그리지 않음) */
+  /* 홈 모양: 첫 줄 ~ 마지막 줄 바로 앞까지는 격자 조각(.well), 마지막 줄은 그 줄 자신(.lu.wl)이 자기 키만큼만 칠함 → 옆 칸 줄이 길어도 홈이 헛되이 늘어나지 않음 */
+  var WI = { 'in': 0, me: 1, cu: 2 }, W = [null, null, null], WL = {};
+  L.units.forEach(function (u) { var i = WI[colKey(u)], r = L.row[u.id]; if (i == null || r == null) return; if (!W[i]) W[i] = [r, r, u.id]; else { W[i][0] = Math.min(W[i][0], r); if (r >= W[i][1]) { W[i][1] = r; W[i][2] = u.id; } } });
+  W.forEach(function (w, i) { if (!w) return; WL[w[2]] = w[0] === w[1] ? ' wl w1' : ' wl'; if (w[1] > w[0]) h += '<i class="well" aria-hidden="true" style="grid-column:' + (i + 1) + ';grid-row:' + w[0] + ' / ' + w[1] + '"></i>'; });
+  L.bands.forEach(function (b) { h += '<div class="band' + (b.one ? ' one' : '') + '" data-ids="' + b.ids.join(',') + '" style="grid-row:' + b.a + ' / ' + b.b + ';grid-column:' + b.c0 + ' / ' + b.c1 + ';--bb:' + b.color + '">' + (TOUCH ? '' : '<i class="bgrip" title="잡고 끌면 이 흐름(띠)을 통째로 옮겨" aria-hidden="true"></i>') + '</div>'; });
   COLS.forEach(function (d) {
     var col = d[0], side = d[1], name = d[3], WA = ' data-side="' + side + '" data-who="' + d[2] + '"';
     var adding = ui.add && ui.add.caseId === c.id && ui.add.side === side && (side === 'me' || (ui.add.who === 'in' ? 'in' : 'cu') === col);
@@ -78,7 +83,7 @@ function lanesHtml(c, ci, full) {
       var html = lineHtml(u, 'board');
       if (!u.parent && !subFolded(u)) L.shown.forEach(function (y) { if (y.parent === u.id && parentOf2(y)) html += lineHtml(y, 'board'); });
       if (ui.add && ui.add.parent === u.id && ui.add.caseId === c.id) html += subAddHtml();   // 하위 항목 쓰는 칸: 그 줄의 마지막 하위 바로 아래, └ 가지 자리
-      h += '<div class="lu' + (L.inBand[u.id] ? ' inb' : '') + (u.ended ? ' endd' : '') + '" style="grid-row:' + L.row[u.id] + '">' + html + '</div>';
+      h += '<div class="lu' + (L.inBand[u.id] ? ' inb' : '') + (u.ended ? ' endd' : '') + (WL[u.id] || '') + '" style="grid-row:' + L.row[u.id] + '">' + html + '</div>';
     });
     var R = L.rest;
     h += '<div class="qrow' + (adding && !ui.add.parent ? ' adding' : '') + '" style="grid-row:' + L.tops[{ 'in': 0, me: 1, cu: 2 }[col]] + '">';   // 새 줄 입력칸 = 그 칸 마지막 블록 바로 아래 (칸마다 따로)

@@ -1,5 +1,5 @@
 /* ═════════ 판: 바탕 · 칸 머리 · 업체 · 오더 카드 · 정보 칸 ═════════
- * 층: 바탕(회색 책상) → 오더 카드(흰 종이 + 그림자) → 칸 홈(카드에 파인 세 줄기, 50-lines.css .trk) → 줄(홈 위의 흰 타일). 하위 항목(1차 · 2차)은 같은 카드 안에서 가는 선으로만 나뉨
+ * 층: 바탕(회색 책상) → 오더 카드(흰 종이 + 그림자) → 칸 홈(줄이 있는 칸만 감싸는 옅은 면, 50-lines.css .well) → 줄(홈 위의 흰 타일). 하위 항목(1차 · 2차)은 같은 카드 안에서 가는 선으로만 나뉨
  * 같은 종류는 같은 규칙: 업체 · 오더 · 하위 항목 모두  [이름] … [더하기 · 메모] ┆ [✕]  순서, ✕는 늘 맨 오른쪽 */
 .main.board{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);gap:0;padding:0;background:var(--c-bg)}
 .bpane{display:flex;min-width:0;min-height:0}
@@ -45,8 +45,8 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 칸 머리: 내부 회신 대기 · 내 차례 · 고객 회신 대기 (스크롤해도 위에 붙어 있음). 글 왼쪽 끝 = 아래 줄 타일의 왼쪽 끝. 내 차례만 잉크 알약(이 판에서 하나뿐인 짙은 면 = 눈이 먼저 가는 곳) */
 .colh{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);height:var(--colh-h);margin:0 -12px;padding:0 calc(var(--card-px) + 12px);background:var(--c-bg)}
 .colg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--lane-gap);align-items:end}
-.colg>span{display:flex;align-items:center;gap:6px;justify-self:start;height:28px;margin-bottom:7px;font-size:var(--f-md);font-weight:600;letter-spacing:-.008em;color:var(--s11);white-space:nowrap}
-.colg>.c-me{margin-left:-12px;padding:0 13px 0 12px;border-radius:14px;background:var(--ink);color:#fff;letter-spacing:0}
+.colg>span{display:flex;align-items:center;gap:6px;height:30px;margin-bottom:6px;box-shadow:inset 0 -1px 0 var(--s7);font-size:var(--f-md);font-weight:500;letter-spacing:-.008em;color:var(--s11);white-space:nowrap}      /* 칸 머리 = 표 머리: 칸 너비만큼 밑줄(칸이 어디부터 어디까지인지 보임) */
+.colg>.c-me{box-shadow:inset 0 -2px 0 var(--ink);color:var(--ink);font-weight:600}      /* 내 차례: 잉크 글자 + 잉크 밑줄 (누르는 단추처럼 보이는 알약 대신) */
 .colg .harr{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 .bstick{position:sticky;top:0;z-index:6;margin:0 -12px;padding:0 12px;background:var(--c-bg)}
 .bstick .colh{position:static}
@@ -56,7 +56,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .colh+.cog,.bstick+.cog{margin-top:6px}
 .cohr{position:sticky;top:var(--colh-h);z-index:5;display:flex;align-items:center;gap:4px;height:42px;margin:0 -12px 6px;padding:0 max(10px,calc(100% + 12px - var(--card-px) - var(--case-w))) 0 12px;background:var(--c-bg)}      /* 오른쪽 안여백: 업체 도구 · ✕가 아래 오더들의 도구 · ✕와 같은 세로줄(정보 칸 오른쪽 끝)에 오게 */
 .cohr .pm{margin-left:-4px}
-.cohr::after,.bstick::after{content:'';position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--c-bg) 10%,rgba(232,232,236,0));pointer-events:none}      /* 붙어 있는 머리 아래로 카드가 스르륵 사라지게 */
+.cohr::after,.bstick::after{content:'';position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--c-bg) 10%,rgba(236,236,238,0));pointer-events:none}      /* 붙어 있는 머리 아래로 카드가 스르륵 사라지게 */
 .coname{display:inline-flex;align-items:center;gap:2px;flex:none;min-width:0;max-width:min(760px,calc(100vw - var(--rail-w) - 260px));height:32px;margin-left:-4px;padding:0 4px;border:0;border-radius:var(--r2);background:transparent;color:var(--c-text);cursor:pointer}
 .coname strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--f-xl);font-weight:600;letter-spacing:-.024em}
 .coname .cgo{flex:none;width:16px;height:16px;fill:none;stroke:var(--s9);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -102,14 +102,14 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 오더 카드 = 오더 한 줄 + 그 아래 하위 항목 줄들 */
 .cgrp{position:relative;margin:0 0 14px;border:1px solid transparent;border-radius:var(--r4);background:var(--c-card);box-shadow:var(--e-card)}
 .cgrp.pre{border:1.5px dashed var(--s8);background:#fff;box-shadow:none}      /* PO 전: 아직 확정 아님 = 점선 테 + 그림자 없는 반투명 종이 */
-/* 줄 위아래 안여백: 카드 가장자리 줄은 홈 바깥 여백 10 + 홈 안여백 10 = 20, 카드 안쪽 줄 사이는 홈 안여백 10 (홈은 줄 끝까지 이어지고 가는 선만 지나감) */
-.crow{position:relative;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);padding:var(--rpt) var(--card-px) var(--rpb);--rpt:10px;--rpb:10px;--ti-t:0px;--ti-b:0px;--tr-t:0px;--tr-b:0px;--bt:calc(var(--rpt) - var(--ti-t))}
-.crow:first-child{--rpt:20px;--ti-t:10px;--tr-t:10px}
-.crow:last-child{--rpb:20px;--ti-b:10px;--tr-b:10px}
+/* 줄 위아래 안여백: 카드 가장자리 20, 카드 안쪽 줄 사이 14 (칸 홈이 타일 밖으로 8px 나오므로 가는 구분선과 6px 떨어짐) */
+.crow{position:relative;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);padding:var(--rpt) var(--card-px) var(--rpb);--rpt:14px;--rpb:14px}
+.crow:first-child{--rpt:20px}
+.crow:last-child{--rpb:20px}
 .crow:first-child{border-radius:calc(var(--r4) - 1px) calc(var(--r4) - 1px) 0 0}
 .crow:last-child{border-radius:0 0 calc(var(--r4) - 1px) calc(var(--r4) - 1px)}
 .crow:only-child{border-radius:calc(var(--r4) - 1px)}
-.crow.lotr{border-top:1px solid var(--c-hair);background:#fafafc}   /* 항차 줄 = └ 선 + 옅은 음영(빌드 53 규칙) */
+.crow.lotr{border-top:1px solid var(--c-hair);background:rgba(20,20,32,.022)}   /* 항차 줄 = └ 선 + 옅은 음영(빌드 53 규칙) */
 .crow.lotr:last-child{border-radius:0 0 calc(var(--r4) - 1px) calc(var(--r4) - 1px)}
 .crow.sel::before{content:'';position:absolute;left:-1px;top:calc(var(--rpt) + 3px);height:22px;width:3px;border-radius:0 2px 2px 0;background:var(--ink)}      /* 고른 오더: 이름 줄 높이만큼만, 카드 왼쪽 가장자리에 */
 .crow.closed{opacity:.72}
@@ -211,6 +211,6 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 @supports (container-type:scroll-state){
   .cohr,.bstick{container-type:scroll-state}
   @container scroll-state(stuck:top){
-    .cohr::after,.bstick::after{height:12px;background:linear-gradient(rgba(22,17,94,.14),rgba(22,17,94,.14)) top / 100% 1px no-repeat,linear-gradient(rgba(22,17,94,.07),rgba(22,17,94,0))}
+    .cohr::after,.bstick::after{height:12px;background:linear-gradient(rgba(20,20,32,.14),rgba(20,20,32,.14)) top / 100% 1px no-repeat,linear-gradient(rgba(20,20,32,.07),rgba(20,20,32,0))}
   }
 }

@@ -1,6 +1,6 @@
 /* 왼쪽 목록 (사용자가 마음에 들어한 빌드 65 모양 그대로. 12/16 확정: 함부로 바꾸지 말 것) */
 
-.coplus{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 7px;border:1px solid var(--line-3);border-radius:var(--r-sm);background:var(--surface);color:var(--t1);font-size:var(--fs-sm);font-weight:700;cursor:pointer}
+.coplus{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 7px;border:1px solid var(--line-3);border-radius:var(--r-sm);background:var(--surface);color:var(--t1);font-size:var(--fs-sm);font-weight:600;cursor:pointer}
 .coplus svg{width:14px;height:14px}
 .coplus:hover{border-color:var(--co-bg);background:var(--co-bg);color:#fff}
 .coadd2{display:flex;align-items:center;height:40px}
@@ -10,11 +10,11 @@
 .ri{position:relative;display:flex;align-items:center;gap:10px;flex:none;width:100%;min-height:38px;padding:0 10px 0 8px;border:0;border-radius:10px;background:transparent;color:var(--t2);font:inherit;font-size:14.5px;font-weight:550;letter-spacing:-.005em;text-align:left;cursor:pointer;transition:background .12s,color .12s,box-shadow .12s}
 .ri .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ri:hover{background:rgba(20,23,28,.045);color:var(--t1)}
-.ri.on,.ri.on:hover{background:var(--surface);color:var(--accent-t);font-weight:700;box-shadow:0 0 0 1px var(--accent-line),0 2px 8px rgba(36,89,217,.12)}
-.ri.par{color:var(--t1);font-weight:700}
-.ri .n{flex:none;min-width:22px;height:20px;padding:0 7px;border-radius:10px;background:#FDECEA;color:var(--red-t);font-size:12px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+.ri.on,.ri.on:hover{background:var(--surface);color:var(--accent-t);font-weight:600;box-shadow:0 0 0 1px var(--accent-line),0 2px 8px rgba(36,89,217,.12)}
+.ri.par{color:var(--t1);font-weight:600}
+.ri .n{flex:none;min-width:22px;height:20px;padding:0 7px;border-radius:10px;background:#FDECEA;color:var(--red-t);font-size:12px;font-weight:600;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .ri.on .n{background:var(--accent);color:#fff}
-.rbadge{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:hsl(var(--h) 70% 94%);color:hsl(var(--h) 55% 36%);box-shadow:inset 0 0 0 1px hsl(var(--h) 55% 84%);font-size:12.5px;font-weight:800;line-height:1}
+.rbadge{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:hsl(var(--h) 70% 94%);color:hsl(var(--h) 55% 36%);box-shadow:inset 0 0 0 1px hsl(var(--h) 55% 84%);font-size:12.5px;font-weight:600;line-height:1}
 .rbadge.rb0{background:var(--accent-bg);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-bg2)}
 .rbadge svg{width:13px;height:13px;fill:currentColor}
 .rfold{flex:none;display:grid;place-items:center;width:24px;height:24px}
@@ -41,7 +41,7 @@
 .ri.k::before{content:"";position:absolute;left:-12px;top:50%;width:8px;height:1.5px;background:var(--line-2)}
 .ri.k2{padding-left:22px}
 .ri.k:hover{color:var(--t1)}
-.ri.k.cur,.ri.k.cur:hover{background:var(--surface);color:var(--accent-t);font-weight:700;box-shadow:0 0 0 1px var(--accent-line),0 2px 8px rgba(36,89,217,.12)}
+.ri.k.cur,.ri.k.cur:hover{background:var(--surface);color:var(--accent-t);font-weight:600;box-shadow:0 0 0 1px var(--accent-line),0 2px 8px rgba(36,89,217,.12)}
 .ri.k.cur::before{background:var(--accent)}
 .rail .coplus{align-self:flex-start;flex:none;margin:12px 0 0 20px;height:32px;padding:0 12px 0 8px;border:1px dashed var(--line-2);border-radius:9px;background:transparent;color:var(--accent);font-size:13.5px;font-weight:600}
 .rail .coplus:hover{border-color:var(--accent-line);background:var(--accent-bg);color:var(--accent)}

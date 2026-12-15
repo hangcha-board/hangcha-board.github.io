@@ -813,7 +813,7 @@ ACT.caseClose = function (el) { var c = IX.cs[el.getAttribute('data-id')]; if (c
  * 평소에는 줄 앞의 색 점으로 묶음만 표시. */
 // 흐름 색: 의미 색(고객 보라·우리 파랑·내부 청록·메모 회색)과 겹치지 않게
 /* 갈래 색 (줄 왼쪽 막대 = 화살표): Radix Colors 11단계 blue · orange · grass · plum · teal · amber · iris · crimson. 빨강(지우기 · 늦음)과 강조색(고른 것)은 피함 */
-var LINK_COLORS = ['#3730AA', '#FF653F', '#2A7E3B', '#CB1D63', '#008573', '#AB6400', '#953EA3', '#0D74CE'];   // 갈래 색: 팔레트의 남보라 · 주황을 앞에, 이웃한 색끼리 확 다르게
+var LINK_COLORS = ['#3730AA', '#008573', '#AB6400', '#953EA3', '#0D74CE', '#2A7E3B', '#CC4E00', '#CB1D63'];   // 갈래 색: 남보라를 앞에, 깊고 차분한 색만. 주황(FF653F)은 'PO 전' 신호에만 써서 여기엔 없음
 /* 흐름(체인): it.ref = 바로 앞 줄. 앞 → 뒤로 화살표. 한 줄 뒤에 여러 줄이 올 수 있음 */
 function predOf(it) { var p = it && it.ref && IX.item[it.ref]; return p && !p.del && p.caseId === it.caseId ? p : null; }
 function topOf(it) { var x = it, n = 0, p; while ((p = predOf(x)) && n++ < 60) x = p; return x; }
