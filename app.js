@@ -763,8 +763,8 @@ var ICO = {
   memo: svgIco('<path d="M3 4.5h10M3 8h10M3 11.5h6"></path>', 14, 1.6),
   sub: svgIco('<path d="M3.5 2.5v6.5h5"></path><path d="M11.5 6.5v5M9 9h5"></path>', 14, 1.6),
   mail: svgIco('<rect x="2" y="3.5" width="12" height="9" rx="1.5"></rect><path d="M2.5 4.5L8 8.8l5.5-4.3"></path>'),
-  pmP: '<svg class="ico" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 1.5v7M1.5 5h7"></path></svg>',
-  pmM: '<svg class="ico" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5h7"></path></svg>'
+  pmP: '<svg class="ico" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg>',   // 접힘: ›
+  pmM: '<svg class="ico" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg>'    // 펼침: ⌄
 };
 var FROM = { cu: ['고객 → 우리', 'cu'], us: ['우리 → 고객', 'us'], 'in': ['내부', 'in'], memo: ['메모', 'memo'], sys: ['완료 표시', 'line'] };
 function fromChip(f, short) { var x = FROM[f] || FROM.memo; return '<span class="chip ' + x[1] + '">' + (short && f === 'cu' ? '고객' : x[0]) + '</span>'; }
@@ -833,6 +833,7 @@ function render() {
   var late = 0; Object.keys(IX.item).forEach(function (k) { if (isLate(IX.item[k]) && !IX.cs[IX.item[k].caseId].closed) late++; });
   document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항';
   drawLinks();
+  delMarkBtn = null; ctxMark();   // 우클릭 메뉴가 열려 있으면 그 대상에 테 (40-board.js)
   if (fl && flipPlay(root, fl)) setTimeout(drawLinks, 230);
 }
 /* 접기 · 펴기 · 옮기기 때 줄들이 순간 이동하지 않고 스르륵 (FLIP: 그리기 전 자리 → 새 자리로 0.2초) */
@@ -1098,8 +1099,9 @@ ACT.home = function () {
 };
 
 /* 화면 배율: 0 = 자동(넓은 화면일수록 작게), 나머지는 고른 값 */
-var ZOOMS = [1, 0.9, 0.8, 0.75, 0.67];
-function autoZoom() { var w = window.innerWidth; return w >= 3000 ? 0.75 : w >= 2300 ? 0.8 : w >= 1800 ? 0.9 : 1; }
+/* 빌드 67: 자동 = 늘 100% (본문 11pt 그대로. 넓은 모니터는 글을 줄이는 대신 판이 넓어짐). 크게(110 · 125 · 150%)도 고를 수 있음 */
+var ZOOMS = [1.5, 1.25, 1.1, 1, 0.9, 0.8, 0.75, 0.67];
+function autoZoom() { return 1; }
 function curZoom() { return window.innerWidth <= 900 ? 1 : (ui.zoom || autoZoom()); }
 function applyZoom() { var z = curZoom(), d = document.documentElement; if (String(d.style.zoom || '1') !== String(z)) d.style.zoom = z === 1 ? '' : z; window.ZM = z; }
 function zoomCtl() {
@@ -1938,8 +1940,8 @@ ACT.caseClose = function (el) { var c = IX.cs[el.getAttribute('data-id')]; if (c
  * 자식 안건의 ref 가 부모 안건 id. 선은 평소엔 안 그리고, 줄에 마우스를 올리거나 펼쳤을 때 그 묶음만 그림 → 안 꼬임.
  * 평소에는 줄 앞의 색 점으로 묶음만 표시. */
 // 흐름 색: 의미 색(고객 보라·우리 파랑·내부 청록·메모 회색)과 겹치지 않게
-/* 화살표 색: Radix Colors 11단계 (amber · crimson · grass · brown · slate · cyan) */
-var LINK_COLORS = ['#AB6400', '#CB1D63', '#2A7E3B', '#815E46', '#60646C', '#107D98'];
+/* 갈래 색 (줄 왼쪽 막대 = 화살표): Radix Colors 11단계 blue · orange · grass · plum · teal · amber · iris · crimson. 빨강(지우기 · 늦음)과 강조색(고른 것)은 피함 */
+var LINK_COLORS = ['#0D74CE', '#CC4E00', '#2A7E3B', '#953EA3', '#008573', '#AB6400', '#5753C6', '#CB1D63'];
 /* 흐름(체인): it.ref = 바로 앞 줄. 앞 → 뒤로 화살표. 한 줄 뒤에 여러 줄이 올 수 있음 */
 function predOf(it) { var p = it && it.ref && IX.item[it.ref]; return p && !p.del && p.caseId === it.caseId ? p : null; }
 function topOf(it) { var x = it, n = 0, p; while ((p = predOf(x)) && n++ < 60) x = p; return x; }
@@ -2041,6 +2043,62 @@ ACT.blkDel = function () {
   if (!its.length) { render(); return; }
   change(function () { its.forEach(function (it) { it.del = 1; it.ref = ''; it.also = []; touch('items', it); }); if (ui.openItem && its.some(function (it) { return it.id === ui.openItem; })) ui.openItem = ''; }, '흐름 띠를 지웠어 (Ctrl+Z로 되돌리기)');
 };
+/* ───────── 빌드 67: 지울 범위 미리 보기 ─────────
+ * 사용자: "✕를 누르면 바로 앞의 것이 지워질 줄 알았는데 엉뚱한 게 지워졌다. 마우스를 올리면 뭐가 지워질지 테두리라도 보여 줘."
+ * ✕ · 메뉴의 "삭제" · "끝"에 마우스를 올리면 실제로 지워질(치워질) 것 전부에 빨간 테(.delmark). 판과 왼쪽 목록 둘 다.
+ * 우클릭 메뉴가 떠 있는 동안에는 그 메뉴가 가리키는 대상에 회색 테(.ctxmark). 지우는 코드와 같은 규칙으로 대상을 셈 */
+function markEls(kind, id) {
+  var q = function (sel) { return [].slice.call(document.querySelectorAll(sel)); }, out = [];
+  if (kind === 'item') out = q('.bd .ln[data-id="' + id + '"]');
+  else if (kind === 'items') String(id).split(',').forEach(function (x) { out = out.concat(q('.bd .ln[data-id="' + x + '"]')); });
+  else if (kind === 'band') { out = q('.bd .band[data-ids="' + id + '"]'); String(id).split(',').forEach(function (x) { out = out.concat(q('.bd .ln[data-id="' + x + '"]')); }); }
+  else if (kind === 'case') {
+    var c = IX.cs[id]; if (!c) return [];
+    var ids = [c.id].concat(isLot(c) ? [] : lotsOfOrder(c).map(function (x) { return x.id; })), rows = [];
+    ids.forEach(function (x) { rows = rows.concat(q('.bd .crow[data-id="' + x + '"]')); out = out.concat(q('.rail .ri[data-id="' + x + '"]')); });
+    var g = rows[0] && rows[0].parentNode;   // 카드 안의 줄이 전부 지워지면 카드째로 표시
+    if (g && g.classList.contains('cgrp') && g.querySelectorAll('.crow').length === rows.length && rows.every(function (r) { return r.parentNode === g; })) out.push(g); else out = out.concat(rows);
+  }
+  else if (kind === 'co') {   // 판: 업체 구역 전체. 목록: 업체 줄 + 그 아래 오더 · 하위 항목 줄 전부
+    out = q('.bd .cog[data-co="' + id + '"]').concat(q('.rail .ri[data-a="goCo"][data-id="' + id + '"]'));
+    doc.cases.forEach(function (c) { if (c.companyId === id && !c.del) out = out.concat(q('.rail .ri[data-id="' + c.id + '"]')); });
+  }
+  return out;
+}
+/* 이 단추를 누르면 지워질 것들 */
+function delTargets(b) {
+  var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), it;
+  if (a === 'itDelete') return markEls('item', id);
+  if (a === 'caseDelQuick') return markEls('case', id);
+  if (a === 'coDelQuick') return markEls('co', id);
+  if (a === 'blkDel' && ui.pop && ui.pop.type === 'blk') return markEls(ui.pop.k, ui.pop.id);
+  if (a === 'itEnd' && (it = IX.item[id])) {   // '끝' = 같은 갈래(같은 색 화살표)로 이어진 줄들
+    var bh = linkRoot(it) ? branchHead(it).id : '', S = bh ? itemsOf(it.caseId).filter(function (x) { return !x.del && linkRoot(x) && branchHead(x).id === bh; }) : [it], inS = {};
+    S.forEach(function (x) { inS[x.id] = 1; });
+    return markEls('items', S.filter(function (x) { return !liveKids(x).some(function (k) { var y = IX.item[k]; return y && !inS[y.id] && !y.ended; }); }).map(function (x) { return x.id; }).join(','));
+  }
+  if (a === 'pOut') { var w = b.closest('.whow'); return w ? [w] : []; }
+  if (a === 'factDel') { var fr = b.closest('.fr'); return fr ? [fr] : []; }
+  if (a === 'pDel') { var pw = b.closest('.popw'); return pw ? [pw] : []; }
+  if (a === 'coMemoClr') { var mw = b.closest('.mwrap'); return mw ? [mw.querySelector('.bmemo') || mw] : []; }
+  return [];
+}
+var delMarkBtn = null;
+function delMarkClear() { delMarkBtn = null; [].forEach.call(document.querySelectorAll('.delmark'), function (x) { x.classList.remove('delmark'); }); }
+function delMarkAt(t) {
+  var b = t && t.closest ? t.closest('[data-a="itDelete"],[data-a="caseDelQuick"],[data-a="coDelQuick"],[data-a="blkDel"],.pop [data-a="itEnd"],[data-a="pOut"],[data-a="factDel"],[data-a="pDel"],[data-a="coMemoClr"]') : null;
+  if (b === delMarkBtn) return;
+  delMarkClear(); if (!b) return;
+  delMarkBtn = b; delTargets(b).forEach(function (x) { x.classList.add('delmark'); });
+}
+document.addEventListener('mouseover', function (e) { delMarkAt(e.target); });
+document.addEventListener('focusin', function (e) { delMarkAt(e.target); });
+document.addEventListener('mouseleave', delMarkClear);
+/* 우클릭 메뉴가 가리키는 대상 표시 (그릴 때마다) */
+function ctxMark() {
+  var p = ui.pop; if (!p || (p.type !== 'blk' && p.type !== 'item')) return;
+  (p.type === 'item' ? markEls('item', p.id) : markEls(p.k, p.id)).forEach(function (x) { x.classList.add('ctxmark'); });
+}
 var hoverGroup = '';
 function groupIds(it) { var r = linkRoot(it); if (!r) return []; var out = [], q = [r.id], seen = {}; while (q.length) { var k = q.shift(); if (seen[k] || !IX.item[k]) continue; seen[k] = 1; out.push(k); (IX.kids[k] || []).forEach(function (c) { q.push(c); }); predsOf(IX.item[k]).forEach(function (p) { q.push(p.id); }); } return out; }
 function drawLinks() {
@@ -2595,7 +2653,7 @@ function lotInfoHtml(c, nm, tools, closedTools) {
   var r1 = ftext(c, 'model', '모델', 'md', lotVal(c, 'model')) + fnum(c, 'qty', '대수', '대', qb) + ftext(c, 'pn', '코드', 'pn', lotVal(c, 'pn'));
   var tl = '<span class="ltools">' + tools + '</span>';
   return '<div class="ifo lg' + (lname ? ' lname' : '') + '"><div class="lno">' + nm + '</div>' +
-    (lname ? tl + r1 + '<span></span>' : r1 + tl) + dateCells(c) + (closedTools ? '<div class="lclosed">' + closedTools + '</div>' : '') + '</div>';
+    r1 + dateCells(c) + tl + (closedTools ? '<div class="lclosed">' + closedTools + '</div>' : '') + '</div>';   // 도구(메모 · ✕)는 늘 맨 오른쪽 열 (40-board.css .lg>.ltools)
 }
 function orderInfoHtml(c, kids) {
   var pre = isPre(c), dap = termOf(c) === 'DAP', qt = kids.length ? orderQtyText(c) : '', qb = qtyBare(c.qty);
@@ -2853,7 +2911,8 @@ function boardHtml() {
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> 다음으로 이어질 줄의 점을 눌러.</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   lastCols = 1;
   return '<main class="main board' + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
-    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정 '<div class="bend" aria-hidden="true"></div></div></section>' +
+    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
+    '<div class="bend" aria-hidden="true"></div></div></section>' +
     '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';
 }
 var ICO_GO = '<svg class="cgo" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';

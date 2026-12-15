@@ -190,7 +190,7 @@ function lotInfoHtml(c, nm, tools, closedTools) {
   var r1 = ftext(c, 'model', '모델', 'md', lotVal(c, 'model')) + fnum(c, 'qty', '대수', '대', qb) + ftext(c, 'pn', '코드', 'pn', lotVal(c, 'pn'));
   var tl = '<span class="ltools">' + tools + '</span>';
   return '<div class="ifo lg' + (lname ? ' lname' : '') + '"><div class="lno">' + nm + '</div>' +
-    (lname ? tl + r1 + '<span></span>' : r1 + tl) + dateCells(c) + (closedTools ? '<div class="lclosed">' + closedTools + '</div>' : '') + '</div>';
+    r1 + dateCells(c) + tl + (closedTools ? '<div class="lclosed">' + closedTools + '</div>' : '') + '</div>';   // 도구(메모 · ✕)는 늘 맨 오른쪽 열 (40-board.css .lg>.ltools)
 }
 function orderInfoHtml(c, kids) {
   var pre = isPre(c), dap = termOf(c) === 'DAP', qt = kids.length ? orderQtyText(c) : '', qb = qtyBare(c.qty);
@@ -448,7 +448,8 @@ function boardHtml() {
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> 다음으로 이어질 줄의 점을 눌러.</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   lastCols = 1;
   return '<main class="main board' + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
-    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정 '<div class="bend" aria-hidden="true"></div></div></section>' +
+    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
+    '<div class="bend" aria-hidden="true"></div></div></section>' +
     '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';
 }
 var ICO_GO = '<svg class="cgo" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';

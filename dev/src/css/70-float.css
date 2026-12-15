@@ -1,0 +1,81 @@
+/* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
+/* 메뉴 (우클릭 · 고르기) */
+.pop{position:fixed;z-index:45;display:flex;flex-direction:column;min-width:176px;padding:5px;border-radius:var(--r3);background:#fff;box-shadow:var(--e-pop)}
+.pop .ph{padding:6px 10px 5px;font-size:var(--f-xs);font-weight:500;color:var(--c-text2)}
+.pop .pb{display:flex;align-items:center;gap:8px;padding:4px 8px 8px}
+.pop .pb.c{flex-direction:column;align-items:stretch;gap:6px}
+.pop :where(button:not(.fl):not(.btn):not(.qi):not(.lnk):not(.d):not(.flt)){display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:0;border-radius:var(--r1);background:transparent;font:inherit;font-size:var(--f-md);color:var(--c-text);text-align:left;white-space:nowrap;cursor:pointer}
+.pop :where(button:not(.fl):not(.btn):not(.qi):not(.lnk):not(.d):not(.flt)):hover{background:var(--s3)}
+.pop .pdel{position:relative;margin-top:9px;color:var(--c-danger)}
+.pop .pdel::before{content:'';position:absolute;left:-5px;right:-5px;top:-5px;height:1px;background:var(--c-hair)}
+.pop .pdel:hover{background:var(--red3)}
+.pop .pdel .mut{margin-left:auto;padding-left:14px;font-size:var(--f-xs);color:var(--c-text3)}
+.pop .pkey{margin-top:6px;font-size:var(--f-xs);color:var(--c-text3);text-align:right}
+.pop .stgp{width:520px;max-width:92vw;gap:10px}
+.pop .ntp{width:580px;max-width:92vw;gap:8px}
+.qi{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--c-text2)}
+
+/* 지울 범위 미리 보기: ✕ · 메뉴의 "삭제"에 마우스를 올리면 지워질 것 전체에 빨간 테 + 옅은 빨강. 우클릭 메뉴가 열려 있는 동안은 그 대상에 회색 테 */
+.ctxmark{outline:2px solid var(--s9);outline-offset:2px}
+.delmark,.ctxmark.delmark{outline:2px solid var(--red9);outline-offset:2px;box-shadow:inset 0 0 0 999px rgba(229,72,77,.07) !important}
+.ln.delmark,.ln.ctxmark,.band.delmark,.band.ctxmark{outline-offset:1px}
+.cog.delmark,.cog.ctxmark{outline-offset:6px;border-radius:var(--r4)}
+.cog.delmark>.cohr,.cog.ctxmark>.cohr{background:transparent}
+.crow.delmark,.crow.ctxmark{outline-offset:-2px;z-index:1}
+.whow.delmark,.fr.delmark,.ri.delmark,.ri.ctxmark{outline-offset:0;border-radius:var(--r1)}
+
+/* 끌기 */
+html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !important}
+.ln.dbefore::after,.ln.dafter::after{content:'';position:absolute;left:-2px;right:0;width:auto;height:3px;border:0;border-radius:2px;background:var(--c-accent);box-shadow:0 0 0 2px rgba(255,255,255,.9);pointer-events:none;z-index:3}
+.ln.dbefore::after{top:-5px}
+.ln.dafter::after{top:auto;bottom:-5px}
+.ln.dinto{box-shadow:inset 0 0 0 2px var(--c-accent);background:var(--a3)}
+.dlabel{position:fixed;z-index:79;transform:translateX(-100%);height:22px;padding:0 10px;border-radius:11px;background:var(--c-accent);color:#fff;font-size:var(--f-xs);font-weight:600;line-height:22px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(62,99,221,.35)}
+.dghost{position:fixed;z-index:80;display:flex;align-items:center;gap:8px;max-width:340px;padding:6px 10px 6px 6px;border-radius:var(--r2);background:#fff;box-shadow:var(--e-drag);font-size:var(--f-md);pointer-events:none;transform:rotate(-1.5deg)}
+.dghost .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dghost2{position:fixed;z-index:80;pointer-events:none;opacity:.92;background:#fff;border-radius:var(--r3);box-shadow:var(--e-drag);overflow:hidden}
+.dghost2>.ln{margin:0}
+.dghost2 .dgt>.crow{background:#fff;padding-left:16px;padding-right:16px}
+.dghost2 .cgrp{margin:0}
+.dghost2.gbandw{background:transparent;overflow:visible;box-shadow:none}
+.dghost2.gbandw>.gband{border-radius:11px;background:rgba(240,240,243,.96);box-shadow:var(--e-drag)}
+.dghost2.gbandw>.lu{z-index:1}
+.ln.dsrc{background:var(--a3) !important;box-shadow:inset 0 0 0 1.5px var(--a7) !important}
+.ln.dsrc>*{visibility:hidden}
+.ln.dsrc::before,.ln.dsrc::after{display:none}
+.lu.dsrc{visibility:hidden}
+.band.dsrc{background:var(--a3) !important;box-shadow:inset 0 0 0 1.5px var(--a7) !important}
+.crow.dsrc{background:var(--a3)}
+.crow.dsrc>*{visibility:hidden}
+.cgrp.dsrc{background:var(--a3);box-shadow:inset 0 0 0 1.5px var(--a7)}
+.cgrp.dsrc>*{visibility:hidden}
+.crow.cbefore{box-shadow:inset 0 3px 0 var(--c-accent)}
+.crow.cafter{box-shadow:inset 0 -3px 0 var(--c-accent)}
+.lanes.ldrop{outline:2px dashed var(--c-accent);outline-offset:4px;border-radius:var(--r3)}
+.dghost2 .tail,.dragging .tail,.linking .tail,.dghost2 .xdel,.dragging .xdel{display:none !important}
+.dragging .ctools,.dragging .ltools>*,.dragging .cohr>.coadd,.dragging .cohr>.comemo{visibility:hidden !important}
+
+/* 잇기(연결하기) */
+.linkbar{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border-radius:var(--r3);background:var(--a3);font-size:var(--f-md);color:var(--a12)}
+.linkbar .tx{white-space:normal}
+.cdot{flex:none;width:16px;height:16px;margin-top:3px;border:2px solid var(--c-accent);border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(62,99,221,.15)}
+.cdot.on,.ln.lon .cdot{background:var(--c-accent)}
+.cdot.sm{width:10px;height:10px;margin:6px 4px 0;border-width:1.5px;border-color:var(--s9);box-shadow:none}
+.ln.lsrc{box-shadow:inset 0 0 0 2px var(--c-accent);background:var(--a3)}
+.ln.ltgt{cursor:pointer}
+.linking .ln input[type=checkbox]{display:none}
+.linking .lanes{pointer-events:none}
+.linking .lanes .ln.ltgt,.linking .lanes .ln.lsrc,.linking .lanes .lnew{pointer-events:auto}
+.linking .ln:not(.lsrc):not(.ltgt),.linking .cs{opacity:.3;pointer-events:none}
+.linking .cohr,.linking .bhead{opacity:.35;pointer-events:none}
+.linking .rail{opacity:.35;pointer-events:none}
+.linking .ln.ltgt{box-shadow:inset 0 0 0 1px var(--a7)}
+.linking .ln.ltgt .tx{cursor:pointer}
+.linking .ln.ltgt:hover{background:var(--a3);box-shadow:inset 0 0 0 2px var(--c-accent)}
+.linking .ln.ltgt:hover .cdot{background:var(--a7)}
+.linking .ln.ltgt.lsame{opacity:.6;box-shadow:inset 0 0 0 1px var(--s6)}
+.linking .ln.ltgt.lsame:hover{opacity:1}
+.linking .ln.lon{background:var(--a3)}
+.linking .ln.lsrc{cursor:pointer}
+.linking .dmore{display:none}
+.linking .qrow .qline{visibility:hidden}
