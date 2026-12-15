@@ -772,6 +772,51 @@ T['연결하기: 줄 우클릭 → 연결하기 → 다른 칸 줄의 점을 누
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['앱 문구에 "건" 없음 (오더로 부름) · 계산 검사'] = async () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  const files = ['app.js', 'index.html', 'privacy.html', 'terms.html', 'manifest.webmanifest'];
+  const bad = [];
+  files.forEach(f => {
+    let s = fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/([;{}),])\s*\/\/[^\n'"]*$/gm, '$1');
+    (s.match(/'[^'\n]*'|"[^"\n]*"|>[^<>\n]+</g) || []).forEach(t => { if (/건/.test(t.replace(/안건|건너|조건/g, ''))) bad.push(f + ': ' + t.slice(0, 60)); });
+  });
+  assert.deepEqual(bad, []);
+  require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'checks', 'calc57.js')]);
+};
+
+T['오더 정보 칸: PO 전 딱지 → 번호 넣으면 PO1234로 풀림, 모델 넣으면 코드 자동, DAP는 늦어도 날짜'] = async () => {
+  const h = await H.open({ mode: 'local', now: NOW }), p = h.page;
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await addCase(p, '업체 A', '오더 하나'); await p.waitForTimeout(300);
+  const id = await p.evaluate(() => JSON.parse(localStorage.getItem('hc_doc:local')).cases.filter(c => c.name === '오더 하나')[0].id);
+  const cs = '.crow[data-id="' + id + '"] .cs';
+  await p.locator('.rail .ri', { hasText: '업체 A' }).first().click(); await p.waitForTimeout(250);
+  assert.equal(await p.locator('.cgrp.pre').count(), 1); assert.equal(await p.locator('.rail .pretag').count(), 1);
+  await p.locator(cs + ' .pretag').click(); await p.waitForTimeout(150);
+  assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-f')), 'po');
+  await p.keyboard.type('1234'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+  assert.equal(await p.locator(cs + ' .fe[data-f="po"] input').inputValue(), 'PO1234');
+  assert.equal(await p.locator('.cgrp.pre').count(), 0); assert.equal(await p.locator('.rail .pretag').count(), 0);
+  // 모델 · 코드 · 조건 · 도착일
+  await p.locator(cs).hover();
+  await p.locator(cs + ' .fe[data-f="model"] input').fill('MX-200'); await p.keyboard.press('Enter');
+  await p.locator(cs).hover(); await p.locator(cs + ' .fe[data-f="pn"] input').fill('40000001'); await p.keyboard.press('Enter');
+  await p.locator(cs).hover(); await p.locator(cs + ' [data-a="cinfoPick"][data-f="term"][data-v="DAP"]').click();
+  await p.locator(cs).hover(); await p.locator(cs + ' .fe[data-f="leadSea"] input').fill('40'); await p.keyboard.press('Enter');
+  await p.locator(cs).hover(); await p.locator(cs + ' [data-a="cinfoPick"][data-f="mode"][data-v="sea"]').click();
+  await p.locator(cs + ' input.fdi[data-f="date"]').fill('2027-04-13'); await p.locator(cs + ' input.fdi[data-f="date"]').dispatchEvent('change'); await p.waitForTimeout(200);
+  await p.mouse.move(5, 1070); await p.waitForTimeout(150);
+  const l2 = (await p.locator(cs + ' .l2').innerText()).replace(/\s+/g, ' ');
+  assert.ok(/늦어도 3\/4/.test(l2) && /도착 4\/13/.test(l2), l2);
+  assert.equal(await p.locator(cs + ' .pnw input').inputValue(), '40000001');
+  // 다른 오더에 같은 모델을 넣으면 코드가 따라옴
+  await addCase(p, '업체 A', '오더 둘'); await p.waitForTimeout(300);
+  const id2 = await p.evaluate(() => JSON.parse(localStorage.getItem('hc_doc:local')).cases.filter(c => c.name === '오더 둘')[0].id), cs2 = '.crow[data-id="' + id2 + '"] .cs';
+  await p.locator(cs2).hover(); await p.locator(cs2 + ' .fe[data-f="model"] input').click(); await p.keyboard.type('mx-200'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);   // 진짜 클릭으로도 칸이 열림(끌기와 안 섞임)
+  assert.equal(await p.locator(cs2 + ' .fe[data-f="pn"] input').inputValue(), '40000001', await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('hc_doc:local')).cases.map(c => [c.name, c.model, c.pn, c.term, c.po]))));
+  assert.equal(await p.locator(cs2 + ' .fe[data-f="pn"] input').getAttribute('placeholder'), '코드');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['모든 줄(내부 · 내 차례 · 고객, 띠 · 하위 · 체크된 줄)에 같은 꼬리 + 담당자 + 방식이 있고, 전체 · 업체 안 두 화면 다 같음'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
   await p.setViewportSize({ width: 1600, height: 2000 });

@@ -31,11 +31,11 @@ function clone(o) { return JSON.parse(JSON.stringify(o)); }
  * 모든 줄(record)은 id, u(고친 시각), del(지움 표시)을 가져. 기기끼리 합칠 때 줄마다 u가 큰 쪽이 이겨. */
 var COLLS = ['companies', 'templates', 'cases', 'items', 'logs', 'notes', 'meta', 'people'];
 var KINDS = [
-  { k: 'voy', name: '주문', hint: '스팟 주문. 몇 번에 나눠 보낼지 쓰면 회차마다 따로 줄이 생겨 (회차마다 안건 · 단계 · 기록 따로)', tpl: 'tpl-order' },
-  { k: 'past', name: '지난 납품 건', hint: '이미 납품한 것의 수리 · 부품 · 보증', tpl: '' },
+  { k: 'voy', name: '오더', hint: '스팟 오더. 몇 번에 나눠 보낼지 쓰면 회차마다 따로 줄이 생겨 (회차마다 안건 · 단계 · 기록 따로)', tpl: 'tpl-order' },
+  { k: 'past', name: '지난 납품 오더', hint: '이미 납품한 것의 수리 · 부품 · 보증', tpl: '' },
   { k: 'new', name: '신규 업체 준비', hint: '처음 거래하는 곳', tpl: 'tpl-new' },
-  { k: 'misc', name: '종합', hint: '어느 건에도 안 묶이는 일', tpl: '' },
-  { k: 'lot', name: '납품 회차', hint: '주문을 나눠 보내는 한 번', tpl: 'tpl-lot', hide: 1 }
+  { k: 'misc', name: '종합', hint: '어느 오더에도 안 묶이는 일', tpl: '' },
+  { k: 'lot', name: '납품 회차', hint: '오더를 나눠 보내는 한 번', tpl: 'tpl-lot', hide: 1 }
 ];
 function kindName(k) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i].k === k) return KINDS[i].name; return ''; }
 
@@ -202,13 +202,64 @@ function arrivedDone(c) { return passedStep(c, 14); }   // 도착 · 인수 끝
  * 출하일을 손으로 고치면 shipAuto=0 이 되어 그 값을 지킴. dk = 반입일 키('date' 또는 대화창의 'rdd') */
 var MODES = [['air', '항공'], ['sea', '해운']];
 function modeName(m) { return m === 'air' ? '항공' : m === 'sea' ? '해운' : ''; }
-function leadDays(mode) { var m = meta(), v = mode === 'air' ? m.leadAir : mode === 'sea' ? m.leadSea : ''; v = parseInt(v, 10); return v >= 0 ? v : null; }
+/* 오더 = 업체 바로 아래 항목(kind voy · past …). 1차 · 2차 같은 하위 항목(kind lot)은 윗 오더의 조건 · 운송 일수를 따름 */
+function orderOf(c) { return (c && parentOf(c)) || c; }
+/* 인코텀즈: 'FCA' = 출하(인도)일이 고객 약속, 'DAP' = 도착일이 고객 약속. 빈 값 = 아직 모름(둘 다 그냥 보여 줌) */
+var TERMS = [['FCA', 'FCA'], ['DAP', 'DAP']];
+function termOf(c) { var o = orderOf(c); return (o && o.term) || ''; }
+function promiseKey(c) { var t = termOf(c); return t === 'FCA' ? 'ship' : t === 'DAP' ? 'date' : ''; }
+/* 운송 일수: 오더에 적은 값(목적지마다 다름)이 먼저, 없으면 설정값 */
+function leadOwn(c, mode) { var o = orderOf(c), v = !o ? '' : mode === 'air' ? o.leadAir : mode === 'sea' ? o.leadSea : ''; v = parseInt(v, 10); return v >= 0 ? v : null; }
+function leadDays(mode, c) { var own = c ? leadOwn(c, mode) : null; if (own != null) return own; var m = meta(), v = mode === 'air' ? m.leadAir : mode === 'sea' ? m.leadSea : ''; v = parseInt(v, 10); return v >= 0 ? v : null; }
+/* 모델 · 품번은 하위 항목마다. 하위 항목에 없으면 윗 오더 값을 그대로 보여 줌(빌드 56에서 오더에 적어 둔 값) */
+function lotVal(c, f) { var p = parentOf(c); return (c && c[f]) || (p && p[f]) || ''; }
+/* 오더 총 대수: 하위 항목이 있으면 그 합, 없으면 오더에 적은 대수 */
+function qtyNum(v) { var m = String(v || '').match(/\d+/); return m ? +m[0] : null; }
+function qtyBare(v) { return String(v || '').replace(/\s+/g, ' ').trim().replace(/\s*대$/, ''); }   // '6대' → '6', '약 6' 그대로
+function orderQty(o) { var ks = lotsOfOrder(o), n = 0; if (!ks.length) return qtyNum(o.qty) || 0; ks.forEach(function (k) { n += qtyNum(k.qty) || 0; }); return n; }
+/* 오더 줄에 보일 총 대수 글자: 하위 항목 합(하나라도 '약 3'처럼 어림이면 '약'), 하위 항목이 없으면 오더에 적은 글자 그대로 */
+function orderQtyText(o) {
+  var ks = lotsOfOrder(o);
+  if (!ks.length) { var b = qtyBare(o.qty); return b ? b + '대' : ''; }
+  var n = 0, any = false, approx = false;
+  ks.forEach(function (k) { var b = qtyBare(k.qty), x = qtyNum(b); if (!b) return; if (x == null || !/^\d+$/.test(b)) approx = true; if (x != null) { n += x; any = true; } });
+  return any ? (approx ? '약 ' : '') + n + '대' : '';
+}
+/* 한국 공휴일(대체공휴일 · 선거일 포함, 2026–2030). 출하일이 주말 · 공휴일이면 알려 주려고 씀 */
+var HOLI_KR = {'260101':'신정','260216':'설날 전날','260217':'설날','260218':'설날 다음날','260301':'삼일절','260302':'삼일절 대체공휴일','260501':'노동절','260505':'어린이날','260524':'부처님오신날','260525':'부처님오신날 대체공휴일','260603':'지방선거일','260606':'현충일','260717':'제헌절','260815':'광복절','260817':'광복절 대체공휴일','260924':'추석 전날','260925':'추석','260926':'추석 다음날','261003':'개천절','261005':'개천절 대체공휴일','261009':'한글날','261225':'성탄절','270101':'신정','270206':'설날 전날','270207':'설날','270208':'설날 다음날','270209':'설날 대체공휴일','270301':'삼일절','270501':'노동절','270503':'노동절 대체공휴일','270505':'어린이날','270513':'부처님오신날','270606':'현충일','270717':'제헌절','270719':'제헌절 대체공휴일','270815':'광복절','270816':'광복절 대체공휴일','270914':'추석 전날','270915':'추석','270916':'추석 다음날','271003':'개천절','271004':'개천절 대체공휴일','271009':'한글날','271011':'한글날 대체공휴일','271225':'성탄절','271227':'성탄절 대체공휴일','280101':'신정','280126':'설날 전날','280127':'설날','280128':'설날 다음날','280301':'삼일절','280412':'국회의원 선거일','280501':'노동절','280502':'부처님오신날','280505':'어린이날','280606':'현충일','280717':'제헌절','280815':'광복절','281002':'추석 전날','281003':'개천절·추석','281004':'추석 다음날','281005':'추석 대체공휴일','281009':'한글날','281225':'성탄절','290101':'신정','290212':'설날 전날','290213':'설날','290214':'설날 다음날','290301':'삼일절','290501':'노동절','290505':'어린이날','290507':'어린이날 대체공휴일','290520':'부처님오신날','290521':'부처님오신날 대체공휴일','290606':'현충일','290717':'제헌절','290815':'광복절','290921':'추석 전날','290922':'추석','290923':'추석 다음날','290924':'추석 대체공휴일','291003':'개천절','291009':'한글날','291225':'성탄절','300101':'신정','300202':'설날 전날','300203':'설날','300204':'설날 다음날','300205':'설날 대체공휴일','300301':'삼일절','300327':'대통령 선거일','300501':'노동절','300505':'어린이날','300506':'어린이날 대체공휴일','300509':'부처님오신날','300606':'현충일','300612':'지방선거일','300717':'제헌절','300815':'광복절','300911':'추석 전날','300912':'추석','300913':'추석 다음날','301003':'개천절','301009':'한글날','301225':'성탄절'};
+function dayOff(v) {
+  var r = parseRdd(v); if (!r || r.month) return '';
+  var d = new Date(r.t), k = String(d.getFullYear()).slice(2) + p2(d.getMonth() + 1) + p2(d.getDate());
+  return HOLI_KR[k] || (d.getDay() === 0 ? '일요일' : d.getDay() === 6 ? '토요일' : '');
+}
 function autoShip(o, dk) {
   if (o.ship && !o.shipAuto) return false;
-  var L = leadDays(o.mode), r = parseRdd(o[dk]);
+  if (termOf(o) === 'FCA') return false;   // FCA는 출하일이 고객이 정한 날이라 거꾸로 계산하지 않음
+  var L = leadDays(o.mode, o), r = parseRdd(o[dk]);
   if (L == null || !r || r.month) return false;
   var t = r.t - L * DAY; o.ship = ymd(t); o.shipAuto = 1; return true;
 }
+/* 출하일 (빌드 57): 손으로 넣은 값만 진짜 출하일. 예전 자동 계산 값(shipAuto)은 없는 것으로 봄.
+ * 비어 있으면 '늦어도 M/D'(도착 − 운송 일수)를 안내만 하고, 넣은 출하일 + 운송 일수가 도착을 넘으면 늦음 */
+function shipVal(c) { return c && c.ship && !c.shipAuto ? c.ship : ''; }
+function arrVal(c) { return termOf(c) === 'FCA' ? '' : (c && c.date) || ''; }
+function latestShip(c) {
+  if (shipVal(c) || termOf(c) === 'FCA') return '';
+  var L = leadDays(c.mode, c), r = parseRdd(c.date); if (L == null || !r || r.month) return '';
+  return ymd(r.t - L * DAY);
+}
+function shipLate(c) {
+  if (termOf(c) === 'FCA') return null;
+  var L = leadDays(c.mode, c), a = parseRdd(shipVal(c)), b = parseRdd(c.date); if (L == null || !a || !b || a.month || b.month) return null;
+  var exp = a.t + L * DAY; return d0(exp) > d0(b.t) ? { exp: ymd(exp), lead: L, days: Math.round((d0(exp) - d0(b.t)) / DAY) } : null;
+}
+/* 모델 → 품번: 모델마다 품번이 하나라, 전에 같은 모델에 넣은 품번을 찾아 줌 */
+function pnOfModel(model, except) {
+  var k = String(model || '').trim().toUpperCase(), best = null; if (!k) return '';
+  Object.keys(IX.cs).forEach(function (id) { var x = IX.cs[id]; if (x === except || x.del || !x.pn || String(x.model || '').trim().toUpperCase() !== k) return; if (!best || (x.u || 0) > (best.u || 0)) best = x; });
+  return best ? best.pn : '';
+}
+function knownModels() { var seen = {}, out = []; Object.keys(IX.cs).forEach(function (id) { var m = String(IX.cs[id].model || '').trim(); if (m && !IX.cs[id].del && !seen[m.toUpperCase()]) { seen[m.toUpperCase()] = 1; out.push(m); } }); return out.sort(); }
 function rddLabel(v, short) { var r = parseRdd(v); if (!r) return '일정 확인 필요'; return r.month ? r.m + '월 중' : short ? fmtMD(r.t) : fmtFull(r.t); }
 /* 날짜 드롭다운(년 · 월 · 일). 월에서 '일정 확인 필요'를 고르면 날짜가 비어. key는 CHG.dsel이 값을 넣을 곳 */
 function dateSelHtml(v, attrs, big) {

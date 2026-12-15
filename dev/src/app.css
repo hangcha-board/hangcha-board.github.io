@@ -1491,26 +1491,6 @@ body{letter-spacing:-.005em}
 .board .ln .tail .tflow button{font-weight:500;color:var(--accent-t)}
 .board .ln .tail .tflow button:hover{background:var(--accent-bg);color:var(--accent-t)}
 .board .ln .tail .tsep{margin:0 5px}
-/* 빌드 56: 건 정보 두 줄 (출하 → 납기 → 운송 / 장비 · 모델 · 제품번호) */
-.cinfo{display:flex;flex-direction:column;gap:2px;margin-top:6px}
-.cir{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-height:24px}
-.fi{position:relative;display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:20px}
-.fi.empty{opacity:.4;transition:opacity .12s}
-.crow:hover .fi.empty,.crow:focus-within .fi.empty{opacity:.7}
-.crow:hover .fi.empty:hover,.fi.empty:focus-within{opacity:1}
-.fi .fk{flex:none;font-size:12px;color:var(--t3)}
-.fi .fv{height:auto;padding:2px 5px;margin-left:-5px;border:1px solid transparent;border-radius:6px;background:transparent;font:inherit;font-size:13px;line-height:20px;font-weight:500;color:var(--t1);cursor:pointer}
-.fi .fv:hover{border-color:var(--line-2);background:#fff}
-.fi .fin{width:auto;min-width:5em;max-width:14em;field-sizing:content;cursor:text}
-.fi .fin:focus{outline:0;border-color:var(--accent-line);background:#fff}
-.fi .fin::placeholder{color:var(--t4);font-weight:400}
-.fi.empty .fdate{color:var(--t4);font-weight:400}
-.fi .fdi{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
-.fseg{display:inline-flex;padding:1px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line-2);background:#fff}
-.fseg button{height:20px;padding:0 8px;border:0;border-radius:5px;background:transparent;font:inherit;font-size:12px;line-height:18px;color:var(--t3);cursor:pointer}
-.fseg button:hover{color:var(--t1);background:var(--hover)}
-.fseg button.on{background:#E8EAF2;color:var(--t1);font-weight:500}
-.fseg button.on{background:#3E4561;color:#fff}
 /* 빌드 56: 대비 올림 — 허옇게 날아가지 않게. 형광 파스텔 없이 깊은 색의 차분한 틴트 */
 :root{--bg:#ECEDF1;--line:#D9D9E0;--line-2:#CDCED6}
 .bscroll.bd{background:var(--bg)}
@@ -1525,6 +1505,102 @@ body{letter-spacing:-.005em}
 .board .lu>.ln.subl{position:relative;margin-left:30px}
 .board .lu>.ln.subl::after{content:'';position:absolute;left:-19px;top:-7px;bottom:auto;height:calc(50% + 7px);width:14px;border:0;border-left:2px solid #8B8D98;border-bottom:2px solid #8B8D98;border-bottom-left-radius:7px;pointer-events:none}
 .board .lu>.ln.subl:not(:last-child)::before{content:'';position:absolute;left:-19px;top:50%;bottom:-7px;border-left:2px solid #8B8D98;pointer-events:none}
+/* ═════════ 빌드 57: 오더 · 하위 항목 정보 (Fable A안 "두 줄 요약") ═════════
+ * 값은 늘 글자로. 고치는 도구(입력칸 바탕 · 해운/항공 단추)와 빈 칸은 정보 칸에 마우스를 올렸을 때 · 입력 중에만. 두 줄 높이는 고정이라 안 튐 */
+:root{--case-w:360px}
+@media (max-width:1599px){:root{--case-w:330px}}
+@media (max-width:1280px){:root{--case-w:290px}}
+.ifo{font-feature-settings:"tnum";color:#1C2024}
+.ifo .fe{display:inline-flex;align-items:baseline;min-width:0;white-space:nowrap}
+.ifo .fe.empty{display:none}
+.ifo .fk{flex:none;margin-right:4px;font-size:13px;color:#60646C}
+.ifo .u{flex:none;margin-left:1px}
+.fx{min-width:1ch;width:auto;field-sizing:content;height:21px;padding:0 3px;margin:0 -3px;border:0;border-radius:4px;background:transparent;font:inherit;line-height:21px;color:inherit;text-overflow:ellipsis}
+.fx::placeholder{color:#8B8D98;font-weight:400}
+.fx::-webkit-calendar-picker-indicator{display:none !important}
+.fx::-webkit-list-button{display:none !important}
+.fx:focus{outline:0;background:#fff;box-shadow:0 0 0 1.5px var(--accent)}
+.fdv{display:inline-flex;align-items:baseline;gap:4px;height:21px;padding:0 3px;margin:0 -3px;border:0;border-radius:4px;background:transparent;font:inherit;line-height:21px;color:#1C2024;cursor:pointer;white-space:nowrap}
+.fdv.key{font-weight:600}
+.fdv.hint{color:#60646C}
+.fdv em{font-style:normal;font-size:12.5px;color:#60646C}
+.fdv.late,.fdv.late .wd{color:#CE2C31}
+.fdv .wd.off{color:#CE2C31}
+.fdv .ph{color:#8B8D98;font-weight:400}
+.ifo .fdi{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ifo .fdate{position:relative}
+.ifo .fsw .fsg{display:none;border:1px solid #CDCED6;border-radius:6px;overflow:hidden;background:#fff}
+.ifo .fsw .fsg button{height:19px;padding:0 6px;border:0;background:transparent;font:inherit;font-size:12.5px;line-height:19px;font-weight:500;color:#60646C;cursor:pointer}
+.ifo .fsw .fsg button:hover{background:#F0F0F3;color:#1C2024}
+.ifo .fsw .fsg button.on{background:#1C2024;color:#fff}
+.iadd{height:22px;padding:0;border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:500;line-height:22px;color:#3A5BC7;cursor:pointer;white-space:nowrap}
+.iadd:hover{text-decoration:underline;text-underline-offset:3px}
+/* 고치는 모양: 정보 칸에 마우스 · 입력 중 · 빈 줄의 "+ … 입력"을 누름 (터치는 고른 줄) */
+.cs:hover .ifo .fe.empty,.cs:focus-within .ifo .fe.empty,.cs.iedit .ifo .fe.empty{display:inline-flex}
+.cs:hover .ifo .iadd,.cs:focus-within .ifo .iadd,.cs.iedit .ifo .iadd{display:none}
+.cs:hover .ifo .fsw .fsv,.cs:focus-within .ifo .fsw .fsv,.cs.iedit .ifo .fsw .fsv{display:none}
+.cs:hover .ifo .fsw .fsg,.cs:focus-within .ifo .fsw .fsg,.cs.iedit .ifo .fsw .fsg{display:inline-flex}
+.cs:hover .fx,.cs:focus-within .fx,.cs.iedit .fx,.cs:hover .fdv,.cs:focus-within .fdv,.cs.iedit .fdv{background:#F0F0F3}
+.cs .fx:focus{background:#fff}
+@media (hover:none){
+  .crow.sel .ifo .fe.empty{display:inline-flex}.crow.sel .ifo .iadd{display:none}
+  .crow.sel .ifo .fsw .fsv{display:none}.crow.sel .ifo .fsw .fsg{display:inline-flex}
+  .crow.sel .fx,.crow.sel .fdv{background:#F0F0F3}
+}
+/* 오더: 이름 / PO 번호 · 장비 · 총 대수 · 조건 / (DAP만) 도착지 · 해운 N일 · 항공 N일 */
+.ifo.og{margin-top:1px}
+.og .m1,.og .m2{display:flex;flex-wrap:wrap;align-items:baseline;row-gap:2px;min-height:21px;font-size:13.5px;line-height:21px;color:#60646C}
+.og .m1>.fe:not(.empty)~.fe:not(.empty)::before,.og .m2>.fe:not(.empty)~.fe:not(.empty)::before{content:"·";margin:0 6px;color:#B9BBC6}
+.cs:hover .og .m1>.fe~.fe::before,.cs:focus-within .og .m1>.fe~.fe::before,.cs.iedit .og .m1>.fe~.fe::before,
+.cs:hover .og .m2>.fe~.fe::before,.cs:focus-within .og .m2>.fe~.fe::before,.cs.iedit .og .m2>.fe~.fe::before{content:"·";margin:0 6px;color:#B9BBC6}
+.og .pon{font-weight:500;color:#1C2024}
+.og .qt{color:#60646C}
+.og .tm .fsv{font-weight:500;color:#1C2024}
+.og .ld{text-align:right}
+.pretag{display:inline-block;height:18px;padding:0 7px;border:0;border-radius:4px;background:#B4520A;color:#fff;font:inherit;font-size:12px;font-weight:600;line-height:18px;letter-spacing:.01em;cursor:pointer;align-self:center}
+.pretag.sm{height:16px;margin-left:auto;padding:0 5px;font-size:11px;line-height:16px;cursor:inherit;flex:none}
+.cgrp.pre{border:1.5px dashed #B9BBC6}
+.og .l1.solo,.og .l2{margin-top:0}
+/* 비어 있는 정보 줄은 평소엔 숨기고, 정보 칸에 올리거나 고칠 때만 보임 */
+.og .m1.emp,.og .l1.solo.bare,.og .l1.solo.emp~.l2,.lg.emp .l2{display:none}
+.cs:hover .og .m1.emp,.cs:focus-within .og .m1.emp,.cs.iedit .og .m1.emp,.cs:hover .og .l1.solo.bare,.cs:focus-within .og .l1.solo.bare,.cs.iedit .og .l1.solo.bare,
+.cs:hover .og .l1.solo.emp~.l2,.cs:focus-within .og .l1.solo.emp~.l2,.cs.iedit .og .l1.solo.emp~.l2,.cs:hover .lg.emp .l2,.cs:focus-within .lg.emp .l2,.cs.iedit .lg.emp .l2{display:flex}
+@media (hover:none){.crow.sel .og .m1.emp,.crow.sel .og .l1.solo.bare,.crow.sel .og .l1.solo.emp~.l2,.crow.sel .lg.emp .l2{display:flex}}
+/* 대수가 비었을 땐 "대" 글자 안 붙임 */
+.ifo .fx.q:placeholder-shown+.u{display:none}
+/* 1차 · 2차: 차수 · 모델 · 대수 …… 코드 / 출하 → 도착 …… 해운 */
+.lcs .ifo.lg{display:grid;grid-template-columns:minmax(30px,max-content) minmax(0,1fr);column-gap:8px;align-items:baseline}
+.lg .lno{grid-row:1;min-width:0}
+.crow.lotr .lcs .lno .nm{font-size:15px;font-weight:600;line-height:22px;color:#1C2024}
+.lg .lno .cedit{font-size:15px}
+.ifo .l1{display:flex;align-items:baseline;gap:0 8px;min-width:0;min-height:22px;font-size:15px;line-height:22px;white-space:nowrap}
+.lg .l1{grid-column:2;grid-row:1}
+.ifo .l1 .md{font-weight:500}
+.ifo .l1 .q{font-weight:600}
+.ifo .l1 .fe[data-f="qty"]{font-weight:600}
+.ifo .l1 .pnw{flex:none;margin-left:auto;padding-left:8px;font-size:12.5px;color:#60646C}
+.ifo .l1 .fe[data-f="model"]{flex:0 1 auto;min-width:3em;overflow:hidden}
+.ifo .l1 .fe[data-f="qty"]{flex:none}
+.ifo .l1 .pnw .fx{max-width:9em;color:#60646C}
+.ifo .l2{display:flex;align-items:baseline;min-height:21px;font-size:14px;line-height:21px;white-space:nowrap}
+.lg .l2{grid-column:2;grid-row:2}
+.lcs .ifo.lg.lname{grid-template-columns:minmax(0,1fr)}
+.lg.lname .lno{grid-column:1;grid-row:1;overflow:hidden}
+.lg.lname .lno .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg.lname .l1{grid-column:1;grid-row:2}
+.lg.lname .l2{grid-column:1;grid-row:3}
+.ifo .l2 .fe[data-f="ship"]{min-width:98px}
+.ifo .l2 .ar{flex:none;justify-content:center;width:24px;color:#8B8D98}
+.ifo .l2 .mo{margin-left:auto;padding-left:8px}
+.ifo .l2 .mo .fsv{font-weight:500}
+.og .l1.solo .pnw{font-size:12.5px}
+/* 1차 · 2차 줄의 메모 · 지우기 단추는 정보 칸에 올렸을 때만, 자리를 미리 차지하지 않음 */
+.lcs .l1 .ctools:not(.on),.lcs .l1 .xdel{display:none}
+.lcs:hover .l1 .ctools,.lcs:hover .l1 .xdel{display:inline-flex;visibility:visible}
+.lcs:focus-within .l1 .ctools:not(.on),.lcs:focus-within .l1 .xdel{display:none}
+.lcs .l1 .ctools{flex:none;margin-left:4px}
+@media (hover:none){.lcs .l1 .ctools{display:inline-flex}}
+.crow.lotr{padding-top:7px;padding-bottom:5px}
 
 /* 하위 항목 쓰는 칸: 누른 줄 바로 아래 └ 자리에 긴 밑줄 + 커서 (상자 · 안내 없음) */
 .board .lu>.ln.subadd{background:transparent;border:0;box-shadow:none;padding:0 4px;min-height:34px;cursor:text}

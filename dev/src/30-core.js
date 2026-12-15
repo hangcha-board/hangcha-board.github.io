@@ -138,7 +138,7 @@ function menuHtml() {
     (mode === 'google' ? '<div class="mi">' + esc(auth.email || '') + ' 로 로그인함</div>' : '<div class="mi">로그인 없이 이 PC에만 저장 중</div>') +
     (mode === 'local' ? '<button data-a="login">구글로 로그인해서 드라이브에도 저장</button>' : '') +
     '<hr>' +
-    '<button data-a="caseNew">건 추가</button>' +
+    '<button data-a="caseNew">오더 추가</button>' +
     '<button data-a="coNew">업체 추가</button>' +
     '<button data-a="people">사람 목록</button>' +
     '<button data-a="companies">업체 관리</button>' +
@@ -151,7 +151,7 @@ function menuHtml() {
 function loginHtml() {
   var err = ui.loginErr ? '<div class="chip red err">' + esc(ui.loginErr) + '</div>' : '';
   return '<div class="login"><div class="bx"><h1>' + LOGO + '승훈스 진행사항</h1>' +
-    '<p class="mut">업체별 건마다 내 차례와 회신 대기를 한 화면에서 챙기는 판이야.</p>' + err +
+    '<p class="mut">업체별 오더마다 내 차례와 회신 대기를 한 화면에서 챙기는 판이야.</p>' + err +
     '<button class="btn pri" data-a="login">구글로 로그인</button>' +
     '<p class="tip">자료는 네 구글 드라이브의 숨은 앱 폴더와 이 브라우저에만 저장돼. 다른 서버로는 안 보내.</p>' +
     '<p class="tip">처음 로그인할 때 \'확인되지 않은 앱\' 화면이 나오면 고급 → 이동을 누르면 돼. 구글 심사를 안 받은 개인 앱이라 나오는 화면이야.</p>' +

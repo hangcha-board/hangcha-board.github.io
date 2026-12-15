@@ -110,37 +110,130 @@ function crowHtml(c, full) {
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +
-    (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 건 아래에 하위 항목 한 줄 더하기">' + ICO.plus + '하위 항목 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 건 아래에 하위 항목 한 줄 더하기">' + ICO.plus + '하위 항목 추가</button>') +
-    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 품번 · 담당자 · END USER처럼 이 건에서 계속 볼 것">메모</button></span>';
-  return '<div class="crow' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + '" data-a="select" data-id="' + c.id + '">' +
-    '<div class="cs"><div class="c1">' + (kids.length || folded ? pmBtn(!folded, 'fold', c.id, voy ? '이 주문과 회차' : '이 건과 하위 건') : '') +
-     nm + (folded ? '<span class="foldtag">접힘</span>' : '') + tools +
-    (TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄 지우기">' + ICO.trash + '</button>') + '</div>' +
-    (folded ? '' : cinfoHtml(c, kids) + euHtml(c) + factsBoardHtml(c, full)) + '</div>' +
+    (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 오더 아래에 하위 항목 한 줄 더하기">' + ICO.plus + '하위 항목 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 오더 아래에 하위 항목 한 줄 더하기">' + ICO.plus + '하위 항목 추가</button>') +
+    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 품번 · 담당자 · END USER처럼 이 오더에서 계속 볼 것">메모</button></span>';
+  var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄 지우기">' + ICO.trash + '</button>';
+  var info = !folded && hasInfo(c), cs;
+  if (lot) cs = '<div class="cs lcs">' + (info ? lotInfoHtml(c, nm, tools + del) : '<div class="c1">' + nm + tools + del + '</div>') + euHtml(c) + factsBoardHtml(c, full) + '</div>';
+  else cs = '<div class="cs"><div class="c1">' + (kids.length || folded ? pmBtn(!folded, 'fold', c.id, voy ? '이 오더와 회차' : '이 오더와 하위 항목') : '') +
+    nm + (folded ? '<span class="foldtag">접힘</span>' : '') + tools + del + '</div>' +
+    (info ? orderInfoHtml(c, kids) : '') + (folded ? '' : euHtml(c) + factsBoardHtml(c, full)) + '</div>';
+  return '<div class="crow' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + '" data-a="select" data-id="' + c.id + '">' + cs +
     (fs ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sumText(fs) + '</div>' : lanesHtml(c, ci, full)) + '</div>';
 }
-/* 건 정보 두 줄: 이름 아래 회색 이름표 + 진한 값, 그 자리에서 고치기. 빈 값은 숨고 마우스 올리면 흐리게.
- * 일정(출하 → 납기 → 운송)은 하위 항목마다, 하위 항목이 없으면 건에. 장비 · 모델 · 제품번호는 건에 한 번만 */
-var EQUIPS = [['chiller', '칠러'], ['scrubber', '스크러버']];
-function dateShort(v) { var r = parseRdd(v); return r ? (r.month ? r.m + '월 중' : fmtMDW(r.t)) : ''; }
-function cinfoHtml(c, kids) {
-  var lot = isLot(c) && parentOf(c), rows = [], id = c.id;
-  var F = function (f, lab, inner, empty) { return '<span class="fi' + (empty ? ' empty' : '') + '" data-f="' + f + '"><span class="fk">' + lab + '</span>' + inner + '</span>'; };
-  var D = function (f, lab) { var v = c[f] || '', iso = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; return F(f, lab, '<button type="button" class="fv fdate" data-a="cinfoDate" data-id="' + id + '" data-f="' + f + '">' + (v ? esc(dateShort(v)) : '날짜') + '</button><input type="date" class="fdi" tabindex="-1" aria-label="' + lab + '" data-c="cinfoSet" data-id="' + id + '" data-f="' + f + '" value="' + iso + '">', !v); };
-  var T = function (f, lab, opts) { return F(f, lab, '<span class="fseg">' + opts.map(function (o) { return '<button type="button" class="' + (c[f] === o[0] ? 'on' : '') + '" data-a="cinfoPick" data-id="' + id + '" data-f="' + f + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</span>', !c[f]); };
-  var I = function (f, lab, ph) { return F(f, lab, '<input class="fv fin" data-c="cinfoSet" data-id="' + id + '" data-f="' + f + '" value="' + esc(c[f] || '') + '" placeholder="' + ph + '" aria-label="' + lab + '">', !c[f]); };
-  if (!lot) rows.push(T('equip', '장비', EQUIPS) + I('model', '모델', '모델명') + I('pn', '제품번호', '제품번호'));
-  if (lot || !kids.length) rows.push(D('ship', '출하') + D('date', '납기') + T('mode', '운송', [['sea', '해운'], ['air', '항공']]));
-  return '<div class="cinfo">' + rows.map(function (r) { return '<div class="cir">' + r + '</div>'; }).join('') + '</div>';
+
+/* ───────── 빌드 57: 오더 · 하위 항목 정보 (Fable A안 "두 줄 요약") ─────────
+ * 오더 줄: 이름 / PO 번호 · 장비 · 총 대수 · 조건 / (DAP만) 도착지 · 해운 N일 · 항공 N일
+ * 1차 · 2차 줄: 차수 · 모델 · 대수 …… 코드 / 출하 M/D 요일 → 도착 M/D 요일 …… 해운
+ * 값은 늘 글자로 보이고, 고치는 도구(입력칸 테두리 · 해운/항공 단추)와 빈 칸은 정보 칸에 마우스를 올렸을 때(또는 입력 중)만.
+ * 하위 항목이 없는 오더는 1차 줄의 두 줄(모델 · 날짜)을 오더 줄에 바로 가짐 */
+var EQUIPS = [['chiller', '칠러'], ['scrubber', '스크러버']], SHIPMODES = [['sea', '해운'], ['air', '항공']];
+function hasInfo(c) { var o = orderOf(c); return !!o && (o.kind === 'voy' || o.kind === 'past'); }
+/* PO 전 = 새로 만든 오더(kind voy)의 PO 번호 칸이 비어 있음. 빌드 57 전에 만든 오더는 PO 번호 칸이 없어서(undefined) 딱지를 안 붙임 */
+function isPre(c) { return !!c && !isLot(c) && c.kind === 'voy' && c.po === '' && !c.closed; }
+function fx(c, f, ph, cls, v) {   // 글자처럼 보이는 입력칸. 값이 있으면 늘 보이고, 비면 고칠 때만
+  v = v != null ? v : c[f] || '';
+  return '<input class="fx' + (cls ? ' ' + cls : '') + '" data-c="cinfoSet" data-id="' + c.id + '" data-f="' + f + '" value="' + esc(v) + '" placeholder="' + ph + '" aria-label="' + ph + '" spellcheck="false" autocomplete="off"' + (f === 'model' ? ' list="hcModels"' : '') + '>';
 }
+function fe(f, inner, empty, cls) { return '<span class="fe' + (empty ? ' empty' : '') + (cls ? ' ' + cls : '') + '" data-f="' + f + '">' + inner + '</span>'; }
+function fseg(c, f, opts, cls) {
+  var v = c[f] || '', on = opts.filter(function (o) { return o[0] === v; })[0];
+  return fe(f, '<span class="fsv">' + (on ? esc(on[1]) : '') + '</span><span class="fsg">' + opts.map(function (o) { return '<button type="button" class="' + (v === o[0] ? 'on' : '') + '" data-a="cinfoPick" data-id="' + c.id + '" data-f="' + f + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</span>', !on, 'fsw' + (cls ? ' ' + cls : ''));
+}
+/* 날짜: "출하 3/2 화". 약속 날짜만 굵게. 출하일 요일이 주말 · 공휴일이면 요일만 빨강. 비어 있는 출하일은 '늦어도 M/D' 안내(회색, 저장 안 된 값) */
+function fdate(c, f, lab, key) {
+  var v = f === 'ship' ? shipVal(c) : c[f] || '', r = parseRdd(v), hint = f === 'ship' && !v ? latestShip(c) : '', late = f === 'ship' && v ? shipLate(c) : null;
+  var show = function (val, isHint) {
+    var q = parseRdd(val); if (!q) return '';
+    if (q.month) return q.m + '월 중';
+    var d = new Date(q.t), off = f === 'ship' ? dayOff(val) : '';
+    return (isHint ? '<em>늦어도</em> ' : '') + (d.getMonth() + 1) + '/' + d.getDate() + ' <span class="wd' + (off ? ' off" title="' + esc(off) : '') + '">' + WD[d.getDay()] + '</span>';
+  };
+  var txt = r ? show(v) : hint ? show(hint, 1) : '';
+  var tip = late ? ' title="' + modeName(c.mode) + ' ' + late.lead + '일이면 도착 ' + esc(fmtMDW(parseRdd(late.exp).t)) + ' · ' + late.days + '일 늦음"' : '';
+  var iso = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : hint;
+  return fe(f, '<span class="fk">' + lab + '</span><button type="button" class="fdv' + (key && r ? ' key' : '') + (hint ? ' hint' : '') + (late ? ' late' : '') + '" data-a="cinfoDate" data-id="' + c.id + '" data-f="' + f + '"' + tip + '>' + (txt || '<span class="ph">날짜</span>') + '</button>' +
+    '<input type="date" class="fdi" tabindex="-1" aria-label="' + lab + '" data-c="cinfoSet" data-id="' + c.id + '" data-f="' + f + '" value="' + iso + '">', !r && !hint, 'fdate');
+}
+/* 날짜 줄: 출하 → 도착 …… 해운. FCA는 출하만(고객 약속) */
+function dateLineHtml(c) {
+  var pk = promiseKey(c), fca = termOf(c) === 'FCA', both = (shipVal(c) || latestShip(c)) && c.date;
+  return '<div class="l2">' + fdate(c, 'ship', '출하', pk === 'ship') + (fca ? '' : fe('ar', '→', !both, 'ar') + fdate(c, 'date', '도착', pk === 'date')) + fseg(c, 'mode', SHIPMODES, 'mo') + '</div>';
+}
+/* 하위 항목 이름이 길면(예: "PO 2408 (…)") 이름을 한 줄 다 쓰고 정보는 그 아래로 */
+function nameLong(n) { var w = 0; String(n || '').split('').forEach(function (ch) { w += /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af\u4e00-\u9fff]/.test(ch) ? 15 : 8.5; }); return w > 96; }
+function lotEmpty(c) { return !lotVal(c, 'model') && !c.qty && !lotVal(c, 'pn') && !shipVal(c) && !c.date && !c.mode; }
+function lotInfoHtml(c, nm, tools) {
+  var empty = lotEmpty(c), qb = qtyBare(c.qty);
+  var l1 = fe('model', fx(c, 'model', '모델', 'md', lotVal(c, 'model')), !lotVal(c, 'model')) +
+    fe('qty', fx(c, 'qty', '대수', 'q', qb) + '<span class="u">대</span>', !qb) +
+    fe('pn', fx(c, 'pn', '코드', 'pn', lotVal(c, 'pn')), !lotVal(c, 'pn'), 'pnw');
+  return '<div class="ifo lg' + (empty ? ' emp' : '') + (nameLong(c.name) ? ' lname' : '') + '"><div class="lno">' + nm + '</div>' +
+    '<div class="l1">' + (empty ? '<button type="button" class="iadd" data-a="cinfoOpen" data-id="' + c.id + '" data-f="model">+ 모델 · 대수 · 날짜 입력</button>' : '') + l1 + tools + '</div>' +
+    dateLineHtml(c) + '</div>';
+}
+function orderInfoHtml(c, kids) {
+  var pre = isPre(c), dap = termOf(c) === 'DAP', qt = kids.length ? orderQtyText(c) : '', qb = qtyBare(c.qty);
+  var po = pre && ui.poEdit !== c.id ? fe('po', '<button type="button" class="pretag" data-a="poEdit" data-id="' + c.id + '" title="PO 번호를 넣으면 풀려">PO 전</button>', false, 'pre')
+    : fe('po', fx(c, 'po', 'PO 번호', 'pon'), !c.po && ui.poEdit !== c.id);
+  var m1 = po + fseg(c, 'equip', EQUIPS) +
+    (kids.length ? fe('qty', '<span class="qt">' + esc(qt) + '</span>', !qt) : fe('qty', fx(c, 'qty', '대수', 'q', qb) + '<span class="u">대</span>', !qb)) +
+    fseg(c, 'term', TERMS, 'tm');
+  var m1none = !pre && !c.po && !c.equip && !(kids.length ? qt : qb) && !c.term;
+  var h = '<div class="ifo og"><div class="m1' + (m1none ? ' emp' : '') + '">' + m1 + '</div>';
+  if (dap) {
+    var none = !c.dest && !c.leadSea && !c.leadAir;
+    h += '<div class="m2' + (none ? ' emp' : '') + '">' + (none ? '<button type="button" class="iadd" data-a="cinfoOpen" data-id="' + c.id + '" data-f="dest">+ 도착지 · 운송 일수</button>' : '') +
+      fe('dest', fx(c, 'dest', '도착지', 'ds'), !c.dest) +
+      fe('leadSea', '<span class="fk">해운</span>' + fx(c, 'leadSea', String(meta().leadSea || '') || '일수', 'ld') + '<span class="u">일</span>', !c.leadSea) +
+      fe('leadAir', '<span class="fk">항공</span>' + fx(c, 'leadAir', String(meta().leadAir || '') || '일수', 'ld') + '<span class="u">일</span>', !c.leadAir) + '</div>';
+  }
+  if (!kids.length) {   // 하위 항목 없이 한 번에 보내는 오더: 모델 · 품번 / 날짜 줄을 오더에 바로
+    var empty = !c.model && !c.pn && !shipVal(c) && !c.date && !c.mode;
+    h += '<div class="l1 solo' + (empty ? ' emp' + (c.kind === 'voy' ? '' : ' bare') : '') + '">' + (empty && c.kind === 'voy' ? '<button type="button" class="iadd" data-a="cinfoOpen" data-id="' + c.id + '" data-f="model">+ 모델 · 날짜 입력</button>' : '') +
+      fe('model', fx(c, 'model', '모델', 'md'), !c.model) + fe('pn', fx(c, 'pn', '코드', 'pn'), !c.pn, 'pnw') + '</div>' + dateLineHtml(c);
+  }
+  return h + '</div>';
+}
+/* 빈 정보 줄의 "+ … 입력": 그 줄을 고치는 모양으로 열고 첫 칸에 커서 */
+ACT.cinfoOpen = function (el, e) {
+  if (e) e.stopPropagation();
+  var cs = el.closest('.cs'), f = el.getAttribute('data-f'); if (!cs) return;
+  cs.classList.add('iedit');
+  var inp = cs.querySelector('.fe[data-f="' + f + '"] input.fx') || cs.querySelector('input.fx'); if (inp) inp.focus();
+};
+ACT.poEdit = function (el, e) { if (e) e.stopPropagation(); ui.poEdit = el.getAttribute('data-id'); ui.focus = 'po-' + ui.poEdit; render(); var i = document.querySelector('.fe[data-f="po"] input[data-id="' + ui.poEdit + '"]'); if (i) i.focus(); };
+document.addEventListener('focusout', function (e) {
+  var el = e.target; if (rendering || !el.classList || !el.classList.contains('fx')) return;
+  setTimeout(function () {
+    var cs = el.closest && el.closest('.cs'); if (cs && !cs.contains(document.activeElement)) cs.classList.remove('iedit');
+    if (ui.poEdit && el.getAttribute('data-f') === 'po' && !(document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-f') === 'po')) { ui.poEdit = ''; if (!typing()) render(); }
+  }, 0);
+});
+document.addEventListener('keydown', function (e) {
+  var el = e.target; if (!el.classList || !el.classList.contains('fx')) return;
+  if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); el.blur(); }
+  else if (e.key === 'Escape') { el.value = el.defaultValue; el.blur(); }
+});
 ACT.cinfoDate = function (el) { var i = el.parentNode.querySelector('.fdi'); if (!i) return; try { i.showPicker(); } catch (x) { i.focus(); i.click(); } };
 ACT.cinfoPick = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c) return;
-  change(function () { c[f] = c[f] === v ? '' : v; if (f === 'mode' && c.shipAuto) { c.ship = ''; autoShip(c, 'date'); } touch('cases', c); });
+  change(function () { c[f] = c[f] === v ? '' : v; touch('cases', c); });
 };
 CHG.cinfoSet = function (el) {
-  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!c || (c[f] || '') === v) return;
-  change(function () { c[f] = v; if (f === 'ship') c.shipAuto = 0; if (f === 'date' && c.shipAuto) { c.ship = ''; autoShip(c, 'date'); } touch('cases', c); });
+  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!c) return;
+  if (f === 'leadSea' || f === 'leadAir') v = v.replace(/[^\d]/g, '');
+  if (f === 'qty') v = qtyBare(v);
+  if (f === 'po') v = v.replace(/^p\.?\s*o\.?\s*(?=\d)/i, 'PO').replace(/^(\d)/, 'PO$1');   // 'PO1234' 그대로, 숫자만 쓰면 PO를 붙임
+  var cur = f === 'ship' ? shipVal(c) : (f === 'model' || f === 'pn') && isLot(c) ? lotVal(c, f) : c[f] || '';
+  if (cur === v) return;
+  change(function () {
+    c[f] = v;
+    if (f === 'ship') c.shipAuto = 0;
+    if (f === 'model' && v && !lotVal(c, 'pn')) { var pn = pnOfModel(v, c); if (pn) c.pn = pn; }   // 모델마다 품번이 하나: 전에 넣은 품번을 채움
+    if (f === 'po' && v) ui.poEdit = '';
+    touch('cases', c);
+  });
 };
 function coToolsHtml(co) {
   var memo = (co.memo || '').trim();
@@ -183,7 +276,7 @@ function railHtml(cos) {
         return '<div class="rkids d' + d + '">' + arr.map(function (c) {
           var on = here && (ui.only === c.id || (ui.only && ui.sel === c.id && d > 1));
           return '<div class="rk">' + (railEd('case', c.id) ? '<div class="ri k redit' + (d > 1 ? ' k2' : '') + '"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>' :
-            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (두 번 누르면 이름 바꾸기)"><i class="rdot" aria-hidden="true"></i><span class="tx">' + esc(c.name) + '</span></button>') + tree(c.id, d + 1) + '</div>';
+            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (두 번 누르면 이름 바꾸기)"><i class="rdot" aria-hidden="true"></i><span class="tx">' + esc(c.name) + '</span>' + (isPre(c) ? '<span class="pretag sm">PO 전</span>' : '') + '</button>') + tree(c.id, d + 1) + '</div>';
         }).join('') + '</div>';
       };
       h += tree('', 1);
@@ -224,7 +317,7 @@ function cardsHtml(arr, full) {
   var ids = {}, h = '', open = false; arr.forEach(function (c) { ids[c.id] = 1; });
   arr.forEach(function (c) {
     var p = parentOf(c);
-    if (!(p && ids[p.id] && open)) { h += (open ? '</div>' : '') + '<div class="cgrp">'; open = true; }
+    if (!(p && ids[p.id] && open)) { h += (open ? '</div>' : '') + '<div class="cgrp' + (isPre(c) ? ' pre' : '') + '">'; open = true; }
     h += crowHtml(c, full);
   });
   return h + (open ? '</div>' : '');
@@ -249,7 +342,7 @@ function boardHtml() {
       body += cs.length ? cardsHtml(shown, full) : '<div class="cgrp none"><button type="button" class="addcase" data-a="newCaseOpen" data-co="' + co.id + '">' + ICO.plus + '하위 항목 추가</button></div>';
       if (full && !ui.only) {
         var closed = casesOf(co.id, true);
-        if (closed.length) body += '<button type="button" class="closedb" data-a="toggleClosed" aria-expanded="' + !!ui.showClosed + '">끝난 건 ' + closed.length + '</button>' + (ui.showClosed ? cardsHtml(closed, full) : '');
+        if (closed.length) body += '<button type="button" class="closedb" data-a="toggleClosed" aria-expanded="' + !!ui.showClosed + '">끝난 오더 ' + closed.length + '</button>' + (ui.showClosed ? cardsHtml(closed, full) : '');
       }
     }
     body += '</section>';
@@ -257,19 +350,20 @@ function boardHtml() {
   if (full) {
     var co = IX.company[ui.co], ONLY = ui.only && IX.cs[ui.only];
     head = '<div class="bhead"><div class="bcrumb"><button type="button" class="lnk" data-a="goCo" data-id="">전체</button><span aria-hidden="true">›</span>' + (ONLY ? '<button type="button" class="lnk" data-a="goCo" data-id="' + co.id + '">' + esc(co.name) + '</button><span aria-hidden="true">›</span><span>' + esc(ONLY.name) + '</span>' : '<span>' + esc(co.name) + '</span>') + '</div>' +
-      (ONLY ? '<div class="btitle"><h2 class="big"><input class="bin bttl" data-c="nameSet" data-k="case" data-id="' + ONLY.id + '" value="' + esc(ONLY.name) + '" aria-label="건 이름"></h2></div></div>' :
+      (ONLY ? '<div class="btitle"><h2 class="big"><input class="bin bttl" data-c="nameSet" data-k="case" data-id="' + ONLY.id + '" value="' + esc(ONLY.name) + '" aria-label="오더 이름"></h2></div></div>' :
       '<div class="btop"><div class="bname"><div class="btitle"><h2 class="big"><input class="bin bttl" data-c="nameSet" data-k="co" data-id="' + co.id + '" value="' + esc(co.name) + '" aria-label="업체 이름"></h2>' + coAddBtn(co) + '</div>' +
       '<div class="bsub"><input class="bin bfull" data-c="coFieldSet" data-f="full" data-id="' + co.id + '" value="' + esc(co.full || '') + '" placeholder="정식 이름" aria-label="정식 이름" size="' + Math.max(6, (co.full || '').length + 2) + '"><span class="bdot" aria-hidden="true">·</span>' +
       '<input class="bin bcon" data-c="coFieldSet" data-f="contact" data-id="' + co.id + '" value="' + esc((co.contact || '').split('\n').filter(Boolean).join('  ·  ')) + '" placeholder="담당자" aria-label="담당자"></div></div>' +
       '<textarea class="bmemo autoh" rows="2" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea></div></div>');
   } else head = '<div class="bhead"><div class="btitle"><h2 class="big">전체</h2></div></div>';
-  if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 건이 없어.</strong><span class="mut">건 추가로 업체와 첫 건을 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">건 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
+  if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 오더가 없어.</strong><span class="mut">하위 항목 추가로 업체와 첫 오더를 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + '하위 항목 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
   var colh = cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
   var LF = ui.linkFrom && IX.item[ui.linkFrom];
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> 다음으로 이어질 줄의 점을 눌러.</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   lastCols = 1;
   return '<main class="main board' + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
-    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + head + banner + colh + body + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + head + banner + colh + body + '<div class="bend" aria-hidden="true"></div></div></section>' +
+    '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';
 }
 var ICO_GO = '<svg class="cgo" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
 /* 업체 안으로 들어가기 / 전체로 나오기. 브라우저 · 폰의 뒤로 가기로도 나옴 (주소는 안 바꿈) */
