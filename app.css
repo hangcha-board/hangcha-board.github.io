@@ -576,6 +576,8 @@ body{letter-spacing:-.005em}
 .rail .ri.k.eta.cur,.rail .ri.k.eta.cur:hover,.rail .ri.k.eta.on{background:linear-gradient(90deg,#E3EAFD 0%,#EEF2FE 55%,#F6F8FF 100%);box-shadow:inset 3px 0 0 #E2A336,0 0 0 1px var(--accent-line)}
 .rail .ri.k.cur .radd{background:#EEF2FE}
 .rail .ri.k.eta .radd{background:#F9E6AE}
+/* 빌드 67: + 가 뜰 때 숫자는 잠깐 숨김 (+ 뒤로 숫자 끝이 삐져나와 겹쳐 보이던 것) */
+.rail .ri:hover .radd+.n,.rail .ri:focus-visible .radd+.n{visibility:hidden}
 .rail .ri.k.rdb{box-shadow:inset 0 2px 0 var(--accent)}
 .rail .ri.k.rda{box-shadow:inset 0 -2px 0 var(--accent)}
 .rail .ri:focus-visible{outline:none}
@@ -585,8 +587,8 @@ body{letter-spacing:-.005em}
  * 같은 종류는 같은 규칙: 업체 · 오더 · 하위 항목 모두  [이름] … [더하기 · 메모] ┆ [✕]  순서, ✕는 늘 맨 오른쪽 */
 .main.board{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);gap:0;padding:0;background:var(--c-bg)}
 .bpane{display:flex;min-width:0;min-height:0}
-.bscroll.bd{flex:1;min-width:0;position:relative;overflow-y:auto;padding:0 max(var(--pad),calc((100% - var(--board-max)) / 2));background:var(--c-bg);--card-px:20px;--cs-gap:28px;--colh-h:44px;--cT:24px}
-.bend{height:38vh}
+.bscroll.bd{flex:1;min-width:0;position:relative;overflow-y:auto;padding:0 max(var(--pad),calc(100% - var(--board-max) - var(--pad))) 0 var(--pad);background:var(--c-bg);--card-px:20px;--cs-gap:28px;--colh-h:44px;--cT:24px}
+.bend{height:50vh}
 svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:visible}
 
 /* 제목 줄 */
@@ -612,6 +614,10 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .mwrap{position:relative;display:flex;flex:1;min-width:0}
 .bmemo{flex:1;min-width:0;min-height:58px;max-height:180px;padding:9px 12px;border:0;border-radius:var(--r3);background:#fff;box-shadow:var(--e-card);font:inherit;font-size:var(--f-md);line-height:1.5;color:var(--c-text);resize:none}
 .bmemo:placeholder-shown{background:transparent;box-shadow:inset 0 0 0 1px var(--s6)}
+.btop .mwrap{max-width:760px}
+.btop .bmemo{min-height:38px}
+.btop .bmemo:placeholder-shown:not(:focus){box-shadow:none}
+.btop .bmemo:placeholder-shown:not(:focus):hover{background:var(--s4)}
 .bmemo::placeholder{color:var(--c-text3)}
 .bmemo:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
 .mwrap>.mx{position:absolute;top:6px;right:6px;display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--c-danger);visibility:hidden;cursor:pointer}
@@ -623,9 +629,9 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 칸 머리: 내부 회신 대기 · 내 차례 · 고객 회신 대기 (스크롤해도 위에 붙어 있음). 글은 진하게, 아래 굵은 선 — 내 차례만 검정 */
 .colh{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);height:var(--colh-h);margin:0 -12px;padding:0 calc(var(--card-px) + 12px);background:var(--c-bg)}
 .colg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--lane-gap);align-items:end}
-.colg>span{display:flex;align-items:center;gap:6px;height:36px;border-bottom:2px solid var(--s8);font-size:var(--f-md);font-weight:600;letter-spacing:-.005em;color:var(--s12);white-space:nowrap}
-.colg>.c-me{border-bottom-color:var(--s12);color:var(--s12)}
-.colg .harr{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.colg>span{display:flex;align-items:center;gap:6px;height:36px;border-bottom:1px solid var(--s7);font-size:16px;font-weight:600;letter-spacing:-.012em;color:var(--s11);white-space:nowrap}
+.colg>.c-me{color:var(--s12)}
+.colg .harr{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 .bstick{position:sticky;top:0;z-index:6;margin:0 -12px;padding:0 12px;background:var(--c-bg)}
 .bstick .colh{position:static}
 
@@ -665,10 +671,10 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .xdel{position:static;display:inline-grid;place-items:center;flex:none;width:var(--cT,24px);height:24px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--red9);visibility:hidden;cursor:pointer}
 .xdel svg{width:13px;height:13px}
 .xdel:hover,.wx:hover,.pdx:hover,.fdel:hover,.mx:hover{color:#a51d22}
-.cohr>.xdel,.c1>.xdel{position:relative;margin-left:9px}
-.cohr>.xdel::before,.c1>.xdel::before{content:'';position:absolute;left:-5px;top:5px;bottom:5px;width:1px;background:var(--s6)}
+.cohr>.xdel,.c1>.xdel{position:relative;margin-left:15px}
+.cohr>.xdel::before,.c1>.xdel::before{content:'';position:absolute;left:-8px;top:5px;bottom:5px;width:1px;background:var(--s6)}
 .c1>.xdel{margin-left:auto}
-.c1>.ctools+.xdel{margin-left:9px}
+.c1>.ctools+.xdel{margin-left:15px}
 .addcase{height:36px;margin:2px 0 4px;font-size:var(--f-md)}
 .cgrp.none{padding:6px 12px;background:transparent;box-shadow:none}
 .closedb{margin:4px 0 10px}
@@ -692,7 +698,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 정보 칸 */
 .cs{position:relative;min-width:0;cursor:grab}
 .c1{display:flex;align-items:center;gap:4px;min-height:28px}
-.c1 .pm{margin-left:-5px}
+.c1 .pm{width:18px;margin-left:-20px;margin-right:-2px}
 .cs .nm{min-width:0;font-size:var(--f-lg);font-weight:600;letter-spacing:-.012em;line-height:24px;color:var(--c-text);overflow-wrap:anywhere;cursor:text}
 .c1 .nm{flex:0 1 auto;padding:2px 0}
 .c1 .foldtag{margin-left:6px}
@@ -735,8 +741,8 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ifv .fx{flex:0 1 auto;width:auto;min-width:1ch;max-width:100%;margin:0;padding:0;border-radius:0;field-sizing:content;background:transparent !important;box-shadow:none !important}
 .fx::placeholder{color:var(--c-faint);font-weight:400;opacity:1}
 .iph{color:var(--c-faint);font-weight:400}
-.ifc.empty .fx,.ifc.empty .fsv,.ifc.empty .fdv,.ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s7)}
-.ifc.empty.ro .ifs{box-shadow:none}
+.crow:hover>.cs .ifc.empty .fx,.crow:hover>.cs .ifc.empty .fsv,.crow:hover>.cs .ifc.empty .fdv,.crow:hover>.cs .ifc.empty .ifv,.crow:focus-within>.cs .ifc.empty .fx,.crow:focus-within>.cs .ifc.empty .fsv,.crow:focus-within>.cs .ifc.empty .fdv,.crow:focus-within>.cs .ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s7)}      /* 빈 칸 밑줄(여기 누르면 쓸 수 있음)은 그 오더에 올렸을 때만 → 평소엔 빈 양식처럼 안 보임 */
+.crow .cs .ifc.empty.ro .ifs{box-shadow:none}
 .fx:hover,.fsv:hover,.fdv:hover,.ifv:hover{background:var(--s3)}
 .crow.lotr .fx:hover,.crow.lotr .fsv:hover,.crow.lotr .fdv:hover,.crow.lotr .ifv:hover{background:var(--s4)}
 .fx:focus,.bd .ifc .fx:focus,.ifv:focus-within,.bd .ifc.empty .ifv:focus-within{outline:0;background:#fff;box-shadow:var(--e-focus)}
@@ -819,7 +825,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ln.hl{--tile-edge:color-mix(in srgb,var(--lc,var(--s9)) 55%,#fff)}
 /* 흐름에 든 줄: 왼쪽 색 막대 (= 이 갈래의 화살표 색) */
 .ln.inch::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:0 2px 2px 0;background:var(--lc)}
-.ln.inch.done::before{opacity:.45}
+.ln.inch.done::before{background:color-mix(in srgb,var(--lc) 38%,var(--s8))}      /* 끝난 줄: 색을 회색 쪽으로 가라앉힘 (흰색 쪽으로 빼면 파스텔이 됨) */
 /* 하위 줄: 윗줄 아래 └ 가지 */
 .ln.subl{margin-left:26px}
 .ln.subl::after{content:'';position:absolute;left:-15px;top:-4px;width:10px;height:21px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:6px;pointer-events:none}
@@ -838,15 +844,16 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .pw .whow:hover .who.on{background:var(--s5);color:var(--s12)}
 
 /* 꼬리 단추: 줄 오른쪽 끝, 줄 안에 겹쳐 뜸(자리를 안 먹음).  [담당자 · 방식 · 하위] ┆ [넘기기] ┆ [✕]
- * 줄에 올리면 오른쪽 끝에 "⋯" 만 흐리게 보이고(글을 안 가림), 마우스가 줄 오른쪽으로 가면 그때 단추가 펼쳐짐.
- * 그래서 글을 읽거나 눌러 고치려고 줄 왼쪽 · 가운데에 올렸을 때는 단추가 글을 덮지 않고, 글 대신 단추가 눌리는 일도 없음 */
-.ln>.tail{position:absolute;top:3px;right:4px;z-index:2;display:flex;align-items:center;gap:1px;height:28px;padding-left:14px;border-radius:0 var(--r1) var(--r1) 0;background:transparent}
+ * 줄에 올리면 오른쪽 끝에 "⋯" 만 보이고(글을 안 가림), 마우스가 그 "⋯" 위로 가면 단추가 그 왼쪽으로 펼쳐짐.
+ * "⋯" 자리(오른쪽 끝 26px)만 마우스를 받고 나머지 꼬리는 펼쳐지기 전엔 마우스를 그냥 통과시킴 → 글을 읽거나 눌러 고칠 때 단추가 글을 덮거나 대신 눌리는 일이 없음.
+ * "⋯" 자리 자체는 단추가 아님(눌러도 아무 일 없음). ✕는 그 바로 왼쪽 */
+.ln>.tail{position:absolute;top:3px;right:4px;z-index:2;display:flex;align-items:center;gap:1px;height:28px;padding:0 32px 0 14px;border-radius:var(--r1);background:transparent;pointer-events:none}
 .ln>.tail>*{visibility:hidden}
-.ln>.tail::after{content:'';position:absolute;right:2px;top:5px;width:18px;height:18px;border-radius:5px;background:radial-gradient(circle at 4px 9px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 9px 9px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 14px 9px,var(--s9) 1.3px,transparent 1.7px),var(--lnbg);box-shadow:-6px 0 6px var(--lnbg);pointer-events:none;visibility:hidden}
+.ln>.tail::after{content:'';position:absolute;right:0;top:1px;width:26px;height:26px;border-radius:var(--r1);background:radial-gradient(circle at 8px 13px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 13px 13px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 18px 13px,var(--s9) 1.3px,transparent 1.7px),var(--lnbg);box-shadow:-6px 0 6px var(--lnbg);pointer-events:auto;visibility:hidden}
 .ln:hover>.tail::after{visibility:visible}
-.ln>.tail:hover{background:linear-gradient(90deg,transparent,var(--lnbg) 14px)}
+.ln>.tail:hover{pointer-events:auto;background:linear-gradient(90deg,transparent,var(--lnbg) 14px)}
 .ln>.tail:hover>*{visibility:visible}
-.ln>.tail:hover::after{display:none}
+.ln>.tail:hover::after{background:radial-gradient(circle at 8px 13px,var(--s8) 1.3px,transparent 1.7px),radial-gradient(circle at 13px 13px,var(--s8) 1.3px,transparent 1.7px),radial-gradient(circle at 18px 13px,var(--s8) 1.3px,transparent 1.7px),var(--s3);box-shadow:none}
 .tail .tg{display:inline-flex;align-items:center;gap:0}
 .tail button{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-width:24px;height:26px;padding:0 4px;border:0;border-radius:var(--r1);background:transparent;color:var(--s11);font:inherit;font-size:12.5px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
 .tail button:hover{background:var(--s4);color:var(--s12)}
@@ -879,11 +886,11 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .pnone{padding:4px 8px;font-size:var(--f-sm);color:var(--c-text2)}
 .prow{display:flex;align-items:center;gap:6px}
 .prow .hint{font-size:var(--f-xs);color:var(--c-text2)}
-.pbox.hbox{flex-direction:row;flex-wrap:wrap;gap:2px}
-.hopt{height:26px;padding:0 9px;border:0;border-radius:var(--r1);background:transparent;color:var(--c-accent-t);font:inherit;font-size:var(--f-sm);font-weight:500;cursor:pointer}
-.hopt:hover{background:var(--s3)}
-.hopt.on{background:var(--a3)}
-.hopt.clr{color:var(--c-danger)}
+.pbox.hbox{flex-direction:row;flex-wrap:wrap;gap:4px}
+.hopt{height:24px;padding:0 9px;border:0;border-radius:var(--r1);background:var(--s3);color:var(--s11);font:inherit;font-size:var(--f-xs);font-weight:500;cursor:pointer}      /* 고르면 줄에 붙는 딱지와 같은 모양 */
+.hopt:hover{background:var(--s5);color:var(--s12)}
+.hopt.on{background:var(--a3);color:var(--a11)}
+.hopt.clr{background:transparent;color:var(--c-danger)}
 
 /* 새 줄 칸: 칸마다 마지막 줄 바로 아래. 평소엔 안 보이고, 그 오더에 올리면 흐리게, 그 칸에 올리면 또렷이 */
 .qrow{position:relative;z-index:1;display:flex;align-items:center;gap:6px;min-width:0;opacity:0}
@@ -1004,11 +1011,12 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
   .lanes .qline:not(:focus)::placeholder{color:transparent}
   .lanes .qline:focus::placeholder{color:var(--c-faint)}
   .fdel{visibility:visible}
+  .crow>.cs .ifc.empty .fx,.crow>.cs .ifc.empty .fsv,.crow>.cs .ifc.empty .fdv,.crow>.cs .ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s6)}
   /* 줄 단추(담당자 · 방식 · 하위 항목): 올려 볼 수 없으니 줄 오른쪽 끝에 늘 그림으로. 글이 길면 글 아래 줄 오른쪽으로 내려감 */
   .ln{padding-left:37px}
   .ln>input[type=checkbox]{position:absolute;left:10px;top:8px;margin:0}
   .ln .tx{flex:1 1 auto}       /* 글이 짧으면 단추가 같은 줄 오른쪽에, 길면 글이 폭을 다 쓰고 단추는 아래로 */
-  .ln>.tail{position:static;order:1;height:26px;margin:-2px -5px -2px auto;padding:0;gap:0;background:none}
+  .ln>.tail{position:static;order:1;height:26px;margin:-2px -5px -2px auto;padding:0;gap:0;background:none;pointer-events:auto}
   .ln>.tail:hover{background:none}
   .ln>.tail>*{visibility:visible}
   .ln>.tail::after{display:none}
@@ -1029,7 +1037,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
   .crow{grid-template-columns:minmax(0,1fr);row-gap:8px}
   .crow.lotr{row-gap:4px}
   .cs:not(.lcs){max-width:560px}
-  .ifo.lg{grid-template-columns:var(--cN) minmax(0,1.3fr) var(--cB) var(--cC) minmax(0,1fr) var(--cB) var(--cC) var(--cT);max-width:920px}
+  .ifo.lg{grid-template-columns:var(--cN) minmax(0,190px) var(--cB) var(--cC) minmax(0,150px) var(--cB) var(--cC) var(--cT);justify-content:start}
   .lg>.ifc[data-f="ship"]{grid-column:auto}
   .lg>.ltools{grid-column:8;grid-row:1;flex-direction:row-reverse;justify-content:flex-start;margin-left:-28px}
   .lg.lname>.lno{grid-column:1 / 8}
@@ -1037,6 +1045,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 }
 @media (max-width:1100px){
   .bscroll.bd{--card-px:16px}
+  .c1 .pm{width:22px;margin-left:-5px;margin-right:0}      /* 카드 여백이 좁아지면 접기 화살표는 이름 앞에 */
 }
 
 @media (max-width:900px){
@@ -1090,6 +1099,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
   .cell:has(>.lu)>.qrow{grid-column:1 / -1}
   .qline{height:34px;background:rgba(0,0,51,.035)}
   .ln{min-height:40px;padding-block:9px}
+  .ln.inch::before{display:none}      /* 화살표를 안 그리는 폭에서는 갈래 색 막대도 안 그림 (짝 없는 색만 남으면 뜻을 알 수 없음) */
   .ln>input[type=checkbox]{top:11px}
   .pop{max-width:calc(100vw - 16px)}
 }

@@ -34,7 +34,7 @@
 .ln.hl{--tile-edge:color-mix(in srgb,var(--lc,var(--s9)) 55%,#fff)}
 /* 흐름에 든 줄: 왼쪽 색 막대 (= 이 갈래의 화살표 색) */
 .ln.inch::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:0 2px 2px 0;background:var(--lc)}
-.ln.inch.done::before{opacity:.45}
+.ln.inch.done::before{background:color-mix(in srgb,var(--lc) 38%,var(--s8))}      /* 끝난 줄: 색을 회색 쪽으로 가라앉힘 (흰색 쪽으로 빼면 파스텔이 됨) */
 /* 하위 줄: 윗줄 아래 └ 가지 */
 .ln.subl{margin-left:26px}
 .ln.subl::after{content:'';position:absolute;left:-15px;top:-4px;width:10px;height:21px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:6px;pointer-events:none}
@@ -53,15 +53,16 @@
 .pw .whow:hover .who.on{background:var(--s5);color:var(--s12)}
 
 /* 꼬리 단추: 줄 오른쪽 끝, 줄 안에 겹쳐 뜸(자리를 안 먹음).  [담당자 · 방식 · 하위] ┆ [넘기기] ┆ [✕]
- * 줄에 올리면 오른쪽 끝에 "⋯" 만 흐리게 보이고(글을 안 가림), 마우스가 줄 오른쪽으로 가면 그때 단추가 펼쳐짐.
- * 그래서 글을 읽거나 눌러 고치려고 줄 왼쪽 · 가운데에 올렸을 때는 단추가 글을 덮지 않고, 글 대신 단추가 눌리는 일도 없음 */
-.ln>.tail{position:absolute;top:3px;right:4px;z-index:2;display:flex;align-items:center;gap:1px;height:28px;padding-left:14px;border-radius:0 var(--r1) var(--r1) 0;background:transparent}
+ * 줄에 올리면 오른쪽 끝에 "⋯" 만 보이고(글을 안 가림), 마우스가 그 "⋯" 위로 가면 단추가 그 왼쪽으로 펼쳐짐.
+ * "⋯" 자리(오른쪽 끝 26px)만 마우스를 받고 나머지 꼬리는 펼쳐지기 전엔 마우스를 그냥 통과시킴 → 글을 읽거나 눌러 고칠 때 단추가 글을 덮거나 대신 눌리는 일이 없음.
+ * "⋯" 자리 자체는 단추가 아님(눌러도 아무 일 없음). ✕는 그 바로 왼쪽 */
+.ln>.tail{position:absolute;top:3px;right:4px;z-index:2;display:flex;align-items:center;gap:1px;height:28px;padding:0 32px 0 14px;border-radius:var(--r1);background:transparent;pointer-events:none}
 .ln>.tail>*{visibility:hidden}
-.ln>.tail::after{content:'';position:absolute;right:2px;top:5px;width:18px;height:18px;border-radius:5px;background:radial-gradient(circle at 4px 9px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 9px 9px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 14px 9px,var(--s9) 1.3px,transparent 1.7px),var(--lnbg);box-shadow:-6px 0 6px var(--lnbg);pointer-events:none;visibility:hidden}
+.ln>.tail::after{content:'';position:absolute;right:0;top:1px;width:26px;height:26px;border-radius:var(--r1);background:radial-gradient(circle at 8px 13px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 13px 13px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 18px 13px,var(--s9) 1.3px,transparent 1.7px),var(--lnbg);box-shadow:-6px 0 6px var(--lnbg);pointer-events:auto;visibility:hidden}
 .ln:hover>.tail::after{visibility:visible}
-.ln>.tail:hover{background:linear-gradient(90deg,transparent,var(--lnbg) 14px)}
+.ln>.tail:hover{pointer-events:auto;background:linear-gradient(90deg,transparent,var(--lnbg) 14px)}
 .ln>.tail:hover>*{visibility:visible}
-.ln>.tail:hover::after{display:none}
+.ln>.tail:hover::after{background:radial-gradient(circle at 8px 13px,var(--s8) 1.3px,transparent 1.7px),radial-gradient(circle at 13px 13px,var(--s8) 1.3px,transparent 1.7px),radial-gradient(circle at 18px 13px,var(--s8) 1.3px,transparent 1.7px),var(--s3);box-shadow:none}
 .tail .tg{display:inline-flex;align-items:center;gap:0}
 .tail button{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-width:24px;height:26px;padding:0 4px;border:0;border-radius:var(--r1);background:transparent;color:var(--s11);font:inherit;font-size:12.5px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
 .tail button:hover{background:var(--s4);color:var(--s12)}
@@ -94,11 +95,11 @@
 .pnone{padding:4px 8px;font-size:var(--f-sm);color:var(--c-text2)}
 .prow{display:flex;align-items:center;gap:6px}
 .prow .hint{font-size:var(--f-xs);color:var(--c-text2)}
-.pbox.hbox{flex-direction:row;flex-wrap:wrap;gap:2px}
-.hopt{height:26px;padding:0 9px;border:0;border-radius:var(--r1);background:transparent;color:var(--c-accent-t);font:inherit;font-size:var(--f-sm);font-weight:500;cursor:pointer}
-.hopt:hover{background:var(--s3)}
-.hopt.on{background:var(--a3)}
-.hopt.clr{color:var(--c-danger)}
+.pbox.hbox{flex-direction:row;flex-wrap:wrap;gap:4px}
+.hopt{height:24px;padding:0 9px;border:0;border-radius:var(--r1);background:var(--s3);color:var(--s11);font:inherit;font-size:var(--f-xs);font-weight:500;cursor:pointer}      /* 고르면 줄에 붙는 딱지와 같은 모양 */
+.hopt:hover{background:var(--s5);color:var(--s12)}
+.hopt.on{background:var(--a3);color:var(--a11)}
+.hopt.clr{background:transparent;color:var(--c-danger)}
 
 /* 새 줄 칸: 칸마다 마지막 줄 바로 아래. 평소엔 안 보이고, 그 오더에 올리면 흐리게, 그 칸에 올리면 또렷이 */
 .qrow{position:relative;z-index:1;display:flex;align-items:center;gap:6px;min-width:0;opacity:0}

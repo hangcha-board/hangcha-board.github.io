@@ -1956,11 +1956,15 @@ function liveKids(it) { return (IX.kids[it.id] || []).filter(function (k) { var 
 function isHead(x) { var p = predOf(x); return p ? liveKids(p).length > 1 : liveKids(x).length > 0; }
 function branchHead(it) { var x = it, n = 0, p; while ((p = predOf(x)) && n++ < 60) { if (liveKids(p).length > 1) return x; x = p; } return x; }
 var lcMemo = { at: null, m: {} };
+/* 줄기: 앞 줄 없이 바로 둘 이상으로 갈라지는 첫 줄. 어느 갈래에도 안 속하므로 색 대신 회색 (빌드 67: 화살표와 짝이 없는 색 막대가 생기던 것) */
+var LINK_TRUNK = '#80838D';
+function isTrunk(x) { return !predOf(x) && liveKids(x).length > 1; }
 function linkColor(it) {
   if (!linkRoot(it)) return '';
   if (lcMemo.at !== IX) lcMemo = { at: IX, m: {} };
-  var hs = lcMemo.m[it.caseId] || (lcMemo.m[it.caseId] = itemsOf(it.caseId).filter(function (x) { return !x.del && isHead(x); }).sort(function (a, b) { return (a.c || 0) - (b.c || 0); }).map(function (x) { return x.id; }));
-  return LINK_COLORS[Math.max(0, hs.indexOf(branchHead(it).id)) % LINK_COLORS.length];
+  var bh = branchHead(it); if (isTrunk(bh)) return LINK_TRUNK;
+  var hs = lcMemo.m[it.caseId] || (lcMemo.m[it.caseId] = itemsOf(it.caseId).filter(function (x) { return !x.del && isHead(x) && !isTrunk(x); }).sort(function (a, b) { return (a.c || 0) - (b.c || 0); }).map(function (x) { return x.id; }));
+  return LINK_COLORS[Math.max(0, hs.indexOf(bh.id)) % LINK_COLORS.length];
 }
 function linked(a, b) { return hasPred(b, a.id) || hasPred(a, b.id); }
 function linkClick(id) {
@@ -2903,7 +2907,7 @@ function boardHtml() {
       '<div class="btop"><div class="bname"><div class="btitle"><h2 class="big"><input class="bin bttl" data-c="nameSet" data-k="co" data-id="' + co.id + '" value="' + esc(co.name) + '" aria-label="업체 이름"></h2>' + coAddBtn(co) + '</div>' +
       '<div class="bsub"><input class="bin bfull" data-c="coFieldSet" data-f="full" data-id="' + co.id + '" value="' + esc(co.full || '') + '" placeholder="정식 이름" aria-label="정식 이름" size="' + Math.max(6, (co.full || '').length + 2) + '"><span class="bdot" aria-hidden="true">·</span>' +
       '<input class="bin bcon" data-c="coFieldSet" data-f="contact" data-id="' + co.id + '" value="' + esc((co.contact || '').split('\n').filter(Boolean).join('  ·  ')) + '" placeholder="담당자" aria-label="담당자"></div></div>' +
-      '<span class="mwrap"><textarea class="bmemo autoh" rows="2" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="업체 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="업체 메모 지우기">' + ICO.x + '</button>' + '</span></div></div>');
+      '<span class="mwrap"><textarea class="bmemo autoh" rows="1" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="업체 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="업체 메모 지우기">' + ICO.x + '</button>' + '</span></div></div>');
   } else head = '<div class="bhead"><div class="btitle"><h2 class="big">전체</h2></div></div>';
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 오더가 없어.</strong><span class="mut">하위 항목 추가로 업체와 첫 오더를 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + '하위 항목 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
   var colh = cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';

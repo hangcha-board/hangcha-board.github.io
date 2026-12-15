@@ -48,7 +48,7 @@ const audit = () => {
     const first = seed === 'stress' ? 's0o' : 't1', R = '.crow[data-id="' + first + '"]';
     const sel = async (id) => { await p.locator('.crow[data-id="' + id + '"] .nm').click(); await p.keyboard.press('Escape'); };
     /* 꼬리 단추는 줄 오른쪽 끝에 마우스가 가야 펼쳐짐 (빌드 67) */
-    const tailOf = async (l) => { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 14); await p.mouse.move(b.x + b.width - 16, b.y + 14); };
+    const tailOf = async (l) => { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 14); await p.mouse.move(b.x + b.width - 17, b.y + 17); await p.waitForTimeout(40); };
     const menu = async (a) => { await p.locator('.hd [data-a="menu"]').last().click(); if (a) await p.locator('.menu [data-a="' + a + '"]').click(); };
     await S('01-home');
     await T('02', async () => { await sel(first); await S('02-case-sel'); });

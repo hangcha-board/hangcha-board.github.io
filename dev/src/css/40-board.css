@@ -3,8 +3,8 @@
  * 같은 종류는 같은 규칙: 업체 · 오더 · 하위 항목 모두  [이름] … [더하기 · 메모] ┆ [✕]  순서, ✕는 늘 맨 오른쪽 */
 .main.board{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);gap:0;padding:0;background:var(--c-bg)}
 .bpane{display:flex;min-width:0;min-height:0}
-.bscroll.bd{flex:1;min-width:0;position:relative;overflow-y:auto;padding:0 max(var(--pad),calc((100% - var(--board-max)) / 2));background:var(--c-bg);--card-px:20px;--cs-gap:28px;--colh-h:44px;--cT:24px}
-.bend{height:38vh}
+.bscroll.bd{flex:1;min-width:0;position:relative;overflow-y:auto;padding:0 max(var(--pad),calc(100% - var(--board-max) - var(--pad))) 0 var(--pad);background:var(--c-bg);--card-px:20px;--cs-gap:28px;--colh-h:44px;--cT:24px}
+.bend{height:50vh}
 svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:visible}
 
 /* 제목 줄 */
@@ -30,6 +30,10 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .mwrap{position:relative;display:flex;flex:1;min-width:0}
 .bmemo{flex:1;min-width:0;min-height:58px;max-height:180px;padding:9px 12px;border:0;border-radius:var(--r3);background:#fff;box-shadow:var(--e-card);font:inherit;font-size:var(--f-md);line-height:1.5;color:var(--c-text);resize:none}
 .bmemo:placeholder-shown{background:transparent;box-shadow:inset 0 0 0 1px var(--s6)}
+.btop .mwrap{max-width:760px}
+.btop .bmemo{min-height:38px}
+.btop .bmemo:placeholder-shown:not(:focus){box-shadow:none}
+.btop .bmemo:placeholder-shown:not(:focus):hover{background:var(--s4)}
 .bmemo::placeholder{color:var(--c-text3)}
 .bmemo:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
 .mwrap>.mx{position:absolute;top:6px;right:6px;display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--c-danger);visibility:hidden;cursor:pointer}
@@ -41,9 +45,9 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 칸 머리: 내부 회신 대기 · 내 차례 · 고객 회신 대기 (스크롤해도 위에 붙어 있음). 글은 진하게, 아래 굵은 선 — 내 차례만 검정 */
 .colh{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);height:var(--colh-h);margin:0 -12px;padding:0 calc(var(--card-px) + 12px);background:var(--c-bg)}
 .colg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--lane-gap);align-items:end}
-.colg>span{display:flex;align-items:center;gap:6px;height:36px;border-bottom:2px solid var(--s8);font-size:var(--f-md);font-weight:600;letter-spacing:-.005em;color:var(--s12);white-space:nowrap}
-.colg>.c-me{border-bottom-color:var(--s12);color:var(--s12)}
-.colg .harr{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.colg>span{display:flex;align-items:center;gap:6px;height:36px;border-bottom:1px solid var(--s7);font-size:16px;font-weight:600;letter-spacing:-.012em;color:var(--s11);white-space:nowrap}
+.colg>.c-me{color:var(--s12)}
+.colg .harr{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 .bstick{position:sticky;top:0;z-index:6;margin:0 -12px;padding:0 12px;background:var(--c-bg)}
 .bstick .colh{position:static}
 
@@ -83,10 +87,10 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .xdel{position:static;display:inline-grid;place-items:center;flex:none;width:var(--cT,24px);height:24px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--red9);visibility:hidden;cursor:pointer}
 .xdel svg{width:13px;height:13px}
 .xdel:hover,.wx:hover,.pdx:hover,.fdel:hover,.mx:hover{color:#a51d22}
-.cohr>.xdel,.c1>.xdel{position:relative;margin-left:9px}
-.cohr>.xdel::before,.c1>.xdel::before{content:'';position:absolute;left:-5px;top:5px;bottom:5px;width:1px;background:var(--s6)}
+.cohr>.xdel,.c1>.xdel{position:relative;margin-left:15px}
+.cohr>.xdel::before,.c1>.xdel::before{content:'';position:absolute;left:-8px;top:5px;bottom:5px;width:1px;background:var(--s6)}
 .c1>.xdel{margin-left:auto}
-.c1>.ctools+.xdel{margin-left:9px}
+.c1>.ctools+.xdel{margin-left:15px}
 .addcase{height:36px;margin:2px 0 4px;font-size:var(--f-md)}
 .cgrp.none{padding:6px 12px;background:transparent;box-shadow:none}
 .closedb{margin:4px 0 10px}
@@ -110,7 +114,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 정보 칸 */
 .cs{position:relative;min-width:0;cursor:grab}
 .c1{display:flex;align-items:center;gap:4px;min-height:28px}
-.c1 .pm{margin-left:-5px}
+.c1 .pm{width:18px;margin-left:-20px;margin-right:-2px}
 .cs .nm{min-width:0;font-size:var(--f-lg);font-weight:600;letter-spacing:-.012em;line-height:24px;color:var(--c-text);overflow-wrap:anywhere;cursor:text}
 .c1 .nm{flex:0 1 auto;padding:2px 0}
 .c1 .foldtag{margin-left:6px}
@@ -153,8 +157,8 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ifv .fx{flex:0 1 auto;width:auto;min-width:1ch;max-width:100%;margin:0;padding:0;border-radius:0;field-sizing:content;background:transparent !important;box-shadow:none !important}
 .fx::placeholder{color:var(--c-faint);font-weight:400;opacity:1}
 .iph{color:var(--c-faint);font-weight:400}
-.ifc.empty .fx,.ifc.empty .fsv,.ifc.empty .fdv,.ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s7)}
-.ifc.empty.ro .ifs{box-shadow:none}
+.crow:hover>.cs .ifc.empty .fx,.crow:hover>.cs .ifc.empty .fsv,.crow:hover>.cs .ifc.empty .fdv,.crow:hover>.cs .ifc.empty .ifv,.crow:focus-within>.cs .ifc.empty .fx,.crow:focus-within>.cs .ifc.empty .fsv,.crow:focus-within>.cs .ifc.empty .fdv,.crow:focus-within>.cs .ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s7)}      /* 빈 칸 밑줄(여기 누르면 쓸 수 있음)은 그 오더에 올렸을 때만 → 평소엔 빈 양식처럼 안 보임 */
+.crow .cs .ifc.empty.ro .ifs{box-shadow:none}
 .fx:hover,.fsv:hover,.fdv:hover,.ifv:hover{background:var(--s3)}
 .crow.lotr .fx:hover,.crow.lotr .fsv:hover,.crow.lotr .fdv:hover,.crow.lotr .ifv:hover{background:var(--s4)}
 .fx:focus,.bd .ifc .fx:focus,.ifv:focus-within,.bd .ifc.empty .ifv:focus-within{outline:0;background:#fff;box-shadow:var(--e-focus)}

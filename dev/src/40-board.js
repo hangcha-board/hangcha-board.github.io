@@ -828,11 +828,15 @@ function liveKids(it) { return (IX.kids[it.id] || []).filter(function (k) { var 
 function isHead(x) { var p = predOf(x); return p ? liveKids(p).length > 1 : liveKids(x).length > 0; }
 function branchHead(it) { var x = it, n = 0, p; while ((p = predOf(x)) && n++ < 60) { if (liveKids(p).length > 1) return x; x = p; } return x; }
 var lcMemo = { at: null, m: {} };
+/* 줄기: 앞 줄 없이 바로 둘 이상으로 갈라지는 첫 줄. 어느 갈래에도 안 속하므로 색 대신 회색 (빌드 67: 화살표와 짝이 없는 색 막대가 생기던 것) */
+var LINK_TRUNK = '#80838D';
+function isTrunk(x) { return !predOf(x) && liveKids(x).length > 1; }
 function linkColor(it) {
   if (!linkRoot(it)) return '';
   if (lcMemo.at !== IX) lcMemo = { at: IX, m: {} };
-  var hs = lcMemo.m[it.caseId] || (lcMemo.m[it.caseId] = itemsOf(it.caseId).filter(function (x) { return !x.del && isHead(x); }).sort(function (a, b) { return (a.c || 0) - (b.c || 0); }).map(function (x) { return x.id; }));
-  return LINK_COLORS[Math.max(0, hs.indexOf(branchHead(it).id)) % LINK_COLORS.length];
+  var bh = branchHead(it); if (isTrunk(bh)) return LINK_TRUNK;
+  var hs = lcMemo.m[it.caseId] || (lcMemo.m[it.caseId] = itemsOf(it.caseId).filter(function (x) { return !x.del && isHead(x) && !isTrunk(x); }).sort(function (a, b) { return (a.c || 0) - (b.c || 0); }).map(function (x) { return x.id; }));
+  return LINK_COLORS[Math.max(0, hs.indexOf(bh.id)) % LINK_COLORS.length];
 }
 function linked(a, b) { return hasPred(b, a.id) || hasPred(a, b.id); }
 function linkClick(id) {

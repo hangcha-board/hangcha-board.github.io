@@ -154,6 +154,8 @@
 .rail .ri.k.eta.cur,.rail .ri.k.eta.cur:hover,.rail .ri.k.eta.on{background:linear-gradient(90deg,#E3EAFD 0%,#EEF2FE 55%,#F6F8FF 100%);box-shadow:inset 3px 0 0 #E2A336,0 0 0 1px var(--accent-line)}
 .rail .ri.k.cur .radd{background:#EEF2FE}
 .rail .ri.k.eta .radd{background:#F9E6AE}
+/* 빌드 67: + 가 뜰 때 숫자는 잠깐 숨김 (+ 뒤로 숫자 끝이 삐져나와 겹쳐 보이던 것) */
+.rail .ri:hover .radd+.n,.rail .ri:focus-visible .radd+.n{visibility:hidden}
 .rail .ri.k.rdb{box-shadow:inset 0 2px 0 var(--accent)}
 .rail .ri.k.rda{box-shadow:inset 0 -2px 0 var(--accent)}
 .rail .ri:focus-visible{outline:none}
