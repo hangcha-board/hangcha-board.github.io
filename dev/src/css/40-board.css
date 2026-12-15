@@ -1,16 +1,16 @@
 /* ═════════ 판: 바탕 · 칸 머리 · 업체 · 오더 카드 · 정보 칸 ═════════
- * 층: 바탕(회색) → 오더 카드(흰 면 + 옅은 그림자) → 줄(카드 위의 타일). 하위 항목(1차 · 2차)은 카드 안에서 한 톤 가라앉은 줄
+ * 층: 바탕(회색 책상) → 오더 카드(흰 종이 + 그림자) → 칸 홈(카드에 파인 세 줄기, 50-lines.css .trk) → 줄(홈 위의 흰 타일). 하위 항목(1차 · 2차)은 같은 카드 안에서 가는 선으로만 나뉨
  * 같은 종류는 같은 규칙: 업체 · 오더 · 하위 항목 모두  [이름] … [더하기 · 메모] ┆ [✕]  순서, ✕는 늘 맨 오른쪽 */
 .main.board{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);gap:0;padding:0;background:var(--c-bg)}
 .bpane{display:flex;min-width:0;min-height:0}
-.bscroll.bd{flex:1;min-width:0;position:relative;overflow-y:auto;padding:0 max(var(--pad),calc(100% - var(--board-max) - var(--pad))) 0 var(--pad);background:var(--c-bg);--card-px:20px;--cs-gap:28px;--colh-h:44px;--cT:24px}
+.bscroll.bd{flex:1;min-width:0;position:relative;overflow-y:auto;padding:0 max(var(--pad),calc((100% - var(--board-max)) / 2));background:var(--c-bg);--card-px:22px;--cs-gap:calc(24px + var(--tp));--colh-h:46px;--cT:24px}
 .bend{height:50vh}
 svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:visible}
 
 /* 제목 줄 */
-.bhead{padding:24px 2px 4px}
+.bhead{padding:26px 2px 2px}
 .btitle{display:flex;align-items:center;gap:10px;min-height:36px}
-.bhead .big{font-size:var(--f-2xl);font-weight:600;letter-spacing:-.022em;line-height:34px;color:var(--c-text)}
+.bhead .big{font-size:var(--f-2xl);font-weight:600;letter-spacing:-.028em;line-height:34px;color:var(--c-text)}
 .bcrumb{display:flex;align-items:center;gap:6px;margin-bottom:2px;font-size:var(--f-sm);color:var(--c-text2)}
 .bcrumb .lnk{padding:0;border:0;background:none;color:var(--c-accent-t);font:inherit;text-decoration:none;cursor:pointer}
 .bcrumb .lnk:hover{text-decoration:underline}
@@ -42,39 +42,40 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .comemoin{display:flex;margin:2px 0 12px}
 .comemoin .mwrap{max-width:720px}
 
-/* 칸 머리: 내부 회신 대기 · 내 차례 · 고객 회신 대기 (스크롤해도 위에 붙어 있음). 글은 진하게, 아래 굵은 선 — 내 차례만 검정 */
+/* 칸 머리: 내부 회신 대기 · 내 차례 · 고객 회신 대기 (스크롤해도 위에 붙어 있음). 글 왼쪽 끝 = 아래 줄 타일의 왼쪽 끝. 내 차례만 잉크 알약(이 판에서 하나뿐인 짙은 면 = 눈이 먼저 가는 곳) */
 .colh{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);height:var(--colh-h);margin:0 -12px;padding:0 calc(var(--card-px) + 12px);background:var(--c-bg)}
 .colg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--lane-gap);align-items:end}
-.colg>span{display:flex;align-items:center;gap:6px;height:36px;border-bottom:1px solid var(--s7);font-size:16px;font-weight:600;letter-spacing:-.012em;color:var(--s11);white-space:nowrap}
-.colg>.c-me{color:var(--s12)}
-.colg .harr{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.colg>span{display:flex;align-items:center;gap:6px;justify-self:start;height:28px;margin-bottom:7px;font-size:var(--f-md);font-weight:600;letter-spacing:-.008em;color:var(--s11);white-space:nowrap}
+.colg>.c-me{margin-left:-12px;padding:0 13px 0 12px;border-radius:14px;background:var(--ink);color:#fff;letter-spacing:0}
+.colg .harr{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 .bstick{position:sticky;top:0;z-index:6;margin:0 -12px;padding:0 12px;background:var(--c-bg)}
 .bstick .colh{position:static}
 
 /* 업체 */
-.cog{margin-top:22px}
-.colh+.cog,.bstick+.cog{margin-top:10px}
-.cohr{position:sticky;top:var(--colh-h);z-index:5;display:flex;align-items:center;gap:4px;height:40px;margin:0 -12px 6px;padding:0 max(10px,calc(100% + 12px - var(--card-px) - var(--case-w))) 0 12px;background:var(--c-bg)}      /* 오른쪽 안여백: 업체 도구 · ✕가 아래 오더들의 도구 · ✕와 같은 세로줄(정보 칸 오른쪽 끝)에 오게 */
+.cog{margin-top:26px}
+.colh+.cog,.bstick+.cog{margin-top:6px}
+.cohr{position:sticky;top:var(--colh-h);z-index:5;display:flex;align-items:center;gap:4px;height:42px;margin:0 -12px 6px;padding:0 max(10px,calc(100% + 12px - var(--card-px) - var(--case-w))) 0 12px;background:var(--c-bg)}      /* 오른쪽 안여백: 업체 도구 · ✕가 아래 오더들의 도구 · ✕와 같은 세로줄(정보 칸 오른쪽 끝)에 오게 */
 .cohr .pm{margin-left:-4px}
-.cohr::after,.bstick::after{content:'';position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--c-bg) 10%,rgba(240,240,243,0));pointer-events:none}      /* 붙어 있는 머리 아래로 카드가 스르륵 사라지게 */
+.cohr::after,.bstick::after{content:'';position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--c-bg) 10%,rgba(232,232,236,0));pointer-events:none}      /* 붙어 있는 머리 아래로 카드가 스르륵 사라지게 */
 .coname{display:inline-flex;align-items:center;gap:2px;flex:none;min-width:0;max-width:min(760px,calc(100vw - var(--rail-w) - 260px));height:32px;margin-left:-4px;padding:0 4px;border:0;border-radius:var(--r2);background:transparent;color:var(--c-text);cursor:pointer}
-.coname strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--f-xl);font-weight:600;letter-spacing:-.018em}
+.coname strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--f-xl);font-weight:600;letter-spacing:-.024em}
 .coname .cgo{flex:none;width:16px;height:16px;fill:none;stroke:var(--s9);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.coname:hover{background:var(--s4)}
+.coname:hover{background:var(--s5)}
 .coname:hover .cgo{stroke:var(--s12)}
 .cohr .foldtag{margin-left:6px}
 .fsum{margin-left:8px;font-size:var(--f-sm);color:var(--c-text2);white-space:nowrap}
-.foldtag{flex:none;height:20px;padding:0 8px;border-radius:10px;background:var(--s5);color:var(--s11);font-size:var(--f-xs);font-weight:600;line-height:20px;white-space:nowrap}
+.foldtag{flex:none;height:20px;padding:0 8px;border-radius:10px;background:var(--s6);color:var(--s11);font-size:var(--f-xs);font-weight:600;line-height:20px;white-space:nowrap}
 
 /* 블록 도구 (업체 · 오더 · 하위 항목 공통): 마우스를 올린 블록에서만 보임. 자리는 늘 잡혀 있어 올려도 아무것도 안 움직임 */
 .pm{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--s10)}
-.pm:hover{background:var(--s4);color:var(--s12)}
+.pm:hover{background:var(--s5);color:var(--s12)}
 .pm[aria-expanded="false"]{color:var(--s12)}
 .coadd,.comemo,.ctool,.addcase,.closedb{display:inline-flex;align-items:center;gap:3px;flex:none;height:26px;padding:0 8px;border:0;border-radius:var(--r1);background:transparent;font-size:var(--f-sm);font-weight:500;white-space:nowrap;cursor:pointer}
 .coadd,.ctool[data-a="lotAdd"],.ctool[data-a="newCaseOpen"],.addcase{color:var(--c-accent-t)}
 .comemo,.ctool,.closedb{color:var(--c-text2)}
 .coadd svg,.ctool svg,.addcase svg{width:13px;height:13px}
-.coadd:hover,.comemo:hover,.ctool:hover,.addcase:hover,.closedb:hover{background:var(--s4)}
+.coadd:hover,.comemo:hover,.ctool:hover,.addcase:hover,.closedb:hover{background:var(--s5)}
+.cs .ctool:hover,.cs .pm:hover{background:var(--s3)}
 .comemo:hover,.ctool:hover,.closedb:hover{color:var(--c-text)}
 .comemo{position:relative}
 .comemo .nd{width:5px;height:5px;margin-left:3px;border-radius:50%;background:var(--c-accent)}
@@ -99,15 +100,17 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .empty0 strong{font-size:var(--f-lg);font-weight:600}
 
 /* 오더 카드 = 오더 한 줄 + 그 아래 하위 항목 줄들 */
-.cgrp{position:relative;margin:0 0 12px;border:1px solid transparent;border-radius:var(--r4);background:var(--c-card);box-shadow:var(--e-card)}
-.cgrp.pre{border:1px dashed var(--s8);background:rgba(255,255,255,.62);box-shadow:none}      /* PO 전: 아직 확정 아님 = 점선 테 + 반투명 */
-.crow{position:relative;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);padding:12px var(--card-px) 12px}
+.cgrp{position:relative;margin:0 0 14px;border:1px solid transparent;border-radius:var(--r4);background:var(--c-card);box-shadow:var(--e-card)}
+.cgrp.pre{border:1.5px dashed var(--s8);background:#fff;box-shadow:none}      /* PO 전: 아직 확정 아님 = 점선 테 + 그림자 없는 반투명 종이 */
+/* 줄 위아래 안여백: 카드 가장자리 줄은 홈 바깥 여백 10 + 홈 안여백 10 = 20, 카드 안쪽 줄 사이는 홈 안여백 10 (홈은 줄 끝까지 이어지고 가는 선만 지나감) */
+.crow{position:relative;display:grid;grid-template-columns:var(--case-w) minmax(0,1fr);column-gap:var(--cs-gap);padding:var(--rpt) var(--card-px) var(--rpb);--rpt:10px;--rpb:10px;--ti-t:0px;--ti-b:0px;--tr-t:0px;--tr-b:0px}
+.crow:first-child{--rpt:20px;--ti-t:10px;--tr-t:10px}
+.crow:last-child{--rpb:20px;--ti-b:10px;--tr-b:10px}
 .crow:first-child{border-radius:calc(var(--r4) - 1px) calc(var(--r4) - 1px) 0 0}
 .crow:last-child{border-radius:0 0 calc(var(--r4) - 1px) calc(var(--r4) - 1px)}
 .crow:only-child{border-radius:calc(var(--r4) - 1px)}
-.crow.lotr{padding-top:8px;padding-bottom:8px;border-top:1px solid var(--c-hair);background:var(--c-well)}
-.cgrp.pre .crow.lotr{background:rgba(0,0,51,.02)}
-.crow.sel::before{content:'';position:absolute;left:-1px;top:15px;height:22px;width:3px;border-radius:0 2px 2px 0;background:var(--c-accent)}      /* 고른 오더: 이름 줄 높이만큼만, 카드 왼쪽 가장자리에 */
+.crow.lotr{border-top:1px solid var(--c-hair)}
+.crow.sel::before{content:'';position:absolute;left:-1px;top:calc(var(--rpt) + 3px);height:22px;width:3px;border-radius:0 2px 2px 0;background:var(--ink)}      /* 고른 오더: 이름 줄 높이만큼만, 카드 왼쪽 가장자리에 */
 .crow.closed{opacity:.72}
 .fsumw{display:flex;align-items:center;min-height:30px;cursor:pointer}
 .fsumw .fsum{margin-left:0}
@@ -116,7 +119,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .cs{position:relative;min-width:0;cursor:grab}
 .c1{display:flex;align-items:center;gap:4px;min-height:28px}
 .c1 .pm{width:18px;margin-left:-20px;margin-right:-2px}
-.cs .nm{min-width:0;font-size:var(--f-lg);font-weight:600;letter-spacing:-.012em;line-height:24px;color:var(--c-text);overflow-wrap:anywhere;cursor:text}
+.cs .nm{min-width:0;font-size:var(--f-lg);font-weight:600;letter-spacing:-.016em;line-height:24px;color:var(--c-text);overflow-wrap:anywhere;cursor:text}
 .c1 .nm{flex:0 1 auto;padding:2px 0}
 .c1 .foldtag{margin-left:6px}
 .ctools{display:inline-flex;align-items:center;gap:0;flex:none;margin-left:auto;padding-left:8px;visibility:hidden}
@@ -129,12 +132,12 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 
 /* 하위 항목(1차 · 2차): └ 가지 + 이름 | 모델 · 대수 · 코드 / 출하 · 도착 · 운송 */
 .cs.lcs{padding-left:24px}
-.cs.lcs::before{content:'';position:absolute;left:5px;top:-8px;width:11px;height:24px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:7px;pointer-events:none}
+.cs.lcs::before{content:'';position:absolute;left:5px;top:calc(-1 * var(--rpt));width:11px;height:calc(var(--rpt) + 14px);border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:7px;pointer-events:none}
 .lcs .nm{font-size:var(--f-md);line-height:26px}
 .lcs .c1 .nm{font-size:var(--f-base)}
 
 /* 고정 칸: 이름표(작은 회색) + 값(진하게). 비면 같은 자리에 "—" + 가는 밑줄(= 눌러서 쓰는 칸). 올려도 · 고쳐도 자리와 크기는 같고 바탕만 바뀜 */
-.ifo{display:grid;row-gap:1px;margin-top:4px}
+.ifo{display:grid;row-gap:1px;margin-top:6px}
 .og .m1,.og .m2,.og .isolo{display:grid;grid-template-columns:minmax(0,1fr) var(--cE) var(--cB) var(--cC);column-gap:var(--cg);row-gap:1px;padding-right:calc(var(--cT) + var(--cg))}
 .og .m2 .ifc[data-f="dest"]{grid-column:1 / 3}
 .og .isolo .ifc[data-f="model"]{grid-column:1 / 4}
@@ -148,7 +151,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .lg.lname>.lno{grid-column:1 / 5;white-space:normal}
 .lg.lname>.ifc[data-f="model"]{grid-column:2}
 .ifc{display:flex;align-items:center;gap:6px;min-width:0;height:26px}
-.ifl{flex:none;font-size:var(--f-xs);line-height:16px;color:var(--c-text3);white-space:nowrap}
+.ifl{flex:none;font-size:var(--f-xs);line-height:16px;letter-spacing:.01em;color:var(--c-text2);white-space:nowrap}
 .ifv .u,.ifs .u{flex:none;margin-left:1px;font-size:var(--f-xs);font-weight:400;color:var(--c-text2)}
 .ifc.empty .u{display:none}
 .fx,.fsv,.fdv,.ifs,.ifv{flex:1 1 0;min-width:0;width:100%;height:24px;margin:0 -4px;padding:0 4px;border:0;border-radius:5px;background:transparent;font:inherit;font-size:var(--f-md);font-weight:500;line-height:24px;letter-spacing:-.005em;color:var(--c-text);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
@@ -161,7 +164,6 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .crow:hover>.cs .ifc.empty .fx,.crow:hover>.cs .ifc.empty .fsv,.crow:hover>.cs .ifc.empty .fdv,.crow:hover>.cs .ifc.empty .ifv,.crow:focus-within>.cs .ifc.empty .fx,.crow:focus-within>.cs .ifc.empty .fsv,.crow:focus-within>.cs .ifc.empty .fdv,.crow:focus-within>.cs .ifc.empty .ifv{box-shadow:inset 0 -1px 0 var(--s7)}      /* 빈 칸 밑줄(여기 누르면 쓸 수 있음)은 그 오더에 올렸을 때만 → 평소엔 빈 양식처럼 안 보임 */
 .crow .cs .ifc.empty.ro .ifs{box-shadow:none}
 .fx:hover,.fsv:hover,.fdv:hover,.ifv:hover{background:var(--s3)}
-.crow.lotr .fx:hover,.crow.lotr .fsv:hover,.crow.lotr .fdv:hover,.crow.lotr .ifv:hover{background:var(--s4)}
 .fx:focus,.bd .ifc .fx:focus,.ifv:focus-within,.bd .ifc.empty .ifv:focus-within{outline:0;background:#fff;box-shadow:var(--e-focus)}
 .ifv .fx:focus{outline:0}
 .fsv:focus-visible,.fdv:focus-visible{outline:0;box-shadow:var(--e-focus)}
@@ -171,9 +173,9 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .fdv.hint{color:var(--c-text3);font-weight:400}
 .fdv.hint em{margin-right:3px;font-style:normal;font-size:var(--f-xs)}
 .fdv.late{color:var(--c-danger)}
-.pretag{display:inline-block;flex:none;height:20px;padding:0 8px;border:0;border-radius:var(--r1);background:var(--orange11);color:#fff;font:inherit;font-size:var(--f-xs);font-weight:600;line-height:20px;letter-spacing:.01em;cursor:pointer}
-.pretag:hover{background:#a84000}
-.pretag.sm{height:16px;margin-left:auto;padding:0 5px;font-size:11px;line-height:16px;cursor:inherit}
+.pretag{display:inline-block;flex:none;height:20px;padding:0 8px;border:0;border-radius:10px;background:var(--coral);color:var(--ink);font:inherit;font-size:var(--f-xs);font-weight:600;line-height:20px;letter-spacing:.01em;cursor:pointer}
+.pretag:hover{background:#f2552f}
+.pretag.sm{height:16px;margin-left:auto;padding:0 6px;border-radius:8px;font-size:11px;line-height:16px;cursor:inherit}
 
 /* END USER · 고정 메모 (정보 칸 아래) */
 .eur{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:var(--f-xs);color:var(--c-text2)}
@@ -182,7 +184,6 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .euc:hover{background:var(--s4)}
 .fxs{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);column-gap:8px;row-gap:1px;width:auto;max-width:100%;margin:6px 0 0 -6px;padding:3px 6px;border:0;border-radius:var(--r1);background:transparent;text-align:left;font:inherit;font-size:var(--f-sm);line-height:20px;cursor:pointer}
 .fxs:hover{background:var(--s3)}
-.crow.lotr .fxs:hover{background:var(--s4)}
 .fxs .fk{max-width:112px;font-size:var(--f-xs);color:var(--c-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fxs .fv{min-width:0;font-weight:500;color:var(--c-text);white-space:normal;overflow-wrap:anywhere}
 .fxs .fv.solo,.fxs .fmore{grid-column:1 / -1}
@@ -209,6 +210,6 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 @supports (container-type:scroll-state){
   .cohr,.bstick{container-type:scroll-state}
   @container scroll-state(stuck:top){
-    .cohr::after,.bstick::after{height:12px;background:linear-gradient(rgba(0,0,47,.13),rgba(0,0,47,.13)) top / 100% 1px no-repeat,linear-gradient(rgba(0,0,47,.07),rgba(0,0,47,0))}
+    .cohr::after,.bstick::after{height:12px;background:linear-gradient(rgba(22,17,94,.14),rgba(22,17,94,.14)) top / 100% 1px no-repeat,linear-gradient(rgba(22,17,94,.07),rgba(22,17,94,0))}
   }
 }

@@ -1,15 +1,18 @@
-/* ═════════ 승훈스 진행사항 · 디자인 체계 (빌드 67에서 새로 씀) ═════════
- * 원칙  1) 바탕은 무채색(Radix slate), 색은 뜻이 있을 때만: 강조 1색(indigo) + 상태색(빨강 = 지우기·늦음, 호박 = PO 전·ETA 지남, 초록 = 저장됨) + 흐름 색(이어진 묶음 구분)
- *       2) 구조는 선보다 여백·면·옅은 그림자로 (카드 = 흰 면 + 2겹 그림자). 상자 안에 상자를 겹치지 않음
- *       3) 굵기는 400 본문 · 500 값·강조 · 600 제목까지만. 크기는 12 · 13 · 14 · 15(본문 11pt) · 16 · 19 · 24
+/* ═════════ 승훈스 진행사항 · 디자인 체계 (빌드 68: 빌드 67 체계 위에 색 · 면 · 깊이를 다시 잡음) ═════════
+ * 원칙  1) 두 가지로 끝낸다: 종이(흰 면)와 잉크(짙은 남색). 색은 뜻이 있을 때만 — 강조 1색(남보라) · 신호 2색(주황 = PO 전, 노랑 = ETA 지남) · 빨강(지우기 · 늦음) · 흐름 색(이어진 묶음 구분)
+ *       2) 구조는 테두리가 아니라 면의 밝기 차이와 그림자로: 바탕(회색) → 오더 카드(흰 종이) → 칸(카드에 파인 홈) → 줄(홈 위에 놓인 흰 타일). 상자 테두리를 겹치지 않음
+ *       3) 굵기는 400 본문 · 500 값·강조 · 600 제목까지만. 크기는 12 · 13 · 14 · 15(본문 11pt) · 16 · 20 · 24
  *       4) 같은 종류 부품은 어디서든 같은 모양 · 같은 동작. 마우스를 올려도 자리 · 크기는 안 바뀌고 색만 바뀜
- * 색 값은 전부 Radix Colors 3.0 (slate · indigo · red · amber · grass · 흐름 8색의 11단계). 임의로 섞은 색 없음 */
+ * 색: 무채색은 Radix slate. 잉크 · 강조 · 주황 · 노랑은 Color Hunt 팔레트 16115E · 3730AA · FF653F · FFC85C (colorhunt.co/palette/16115e3730aaff653fffc85c). 강조의 옅은 단계는 그 색을 흰색에 섞은 값
+ * 참고한 화면(무엇을 가져왔는지는 dev/README 대신 커밋 글에): Workloom(홈 + 흰 타일, 잉크 알약) · Meridian Freight CRM(두 색 절제, 두 단 글자) · Commerza(넉넉한 카드 여백, 이름표/값) */
 @font-face{font-family:"Pretendard";src:url(fonts/PretendardVariable.woff2) format("woff2-variations"),url(fonts/PretendardVariable.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{
   /* 무채색 (slate 1–12) */
   --s1:#fcfcfd; --s2:#f9f9fb; --s3:#f0f0f3; --s4:#e8e8ec; --s5:#e0e1e6; --s6:#d9d9e0; --s7:#cdced6; --s8:#b9bbc6; --s9:#8b8d98; --s10:#80838d; --s11:#60646c; --s12:#1c2024;
-  /* 강조 (indigo) */
-  --a2:#f7f9ff; --a3:#edf2fe; --a4:#e1e9ff; --a5:#d2deff; --a7:#abbdf9; --a8:#8da4ef; --a9:#3e63dd; --a10:#3358d4; --a11:#3a5bc7; --a12:#1f2d5c;
+  /* 강조 (남보라 3730AA와 그 옅은 단계 · 12 = 잉크 16115E) */
+  --a2:#f7f7fc; --a3:#efeef8; --a4:#e7e6f5; --a5:#dbdaf0; --a7:#b9b7e1; --a8:#9b98d5; --a9:#3730aa; --a10:#2b2590; --a11:#3730aa; --a12:#16115e;
+  /* 팔레트 원색 */
+  --ink:#16115e; --indigo:#3730aa; --coral:#ff653f; --sun:#ffc85c;
   /* 상태 */
   --red3:#feebec; --red6:#fdbdbe; --red9:#e5484d; --red11:#ce2c31;
   --amber3:#fff7c2; --amber4:#ffee9c; --amber6:#f3d673; --amber9:#ffc53d; --amber11:#ab6400;
@@ -17,9 +20,10 @@
   --grass9:#46a758; --grass11:#2a7e3b;
 
   /* 쓰임새 이름 */
-  --c-bg:var(--s3);            /* 판 바탕 */
+  --c-bg:var(--s4);            /* 판 바탕 (책상) */
   --c-card:#fff;               /* 카드 · 뜨는 것 */
-  --c-well:var(--s2);          /* 옅게 가라앉은 면 (하위 항목 줄 · 흐름 묶음) */
+  --c-well:var(--s2);          /* 옅게 가라앉은 면 */
+  --c-track:#f1f1f5;           /* 칸 홈: 카드에 파인 세 줄기 (내부 · 내 차례 · 고객) */
   --c-hover:var(--s3);
   --c-press:var(--s4);
   --c-hair:var(--s5);          /* 가는 구분선 */
@@ -33,17 +37,20 @@
   --c-danger:var(--red11);
 
   /* 그림자: 가는 테 + 가까운 그림자 + 먼 그림자 (Refactoring UI의 2겹 그림자) */
-  --e-card:0 0 0 1px rgba(28,32,36,.05),0 1px 2px rgba(28,32,36,.04),0 4px 14px -4px rgba(28,32,36,.07);
-  --e-pop:0 0 0 1px rgba(28,32,36,.07),0 4px 10px -2px rgba(28,32,36,.08),0 16px 40px -8px rgba(28,32,36,.18);
-  --e-drag:0 0 0 1px rgba(28,32,36,.08),0 10px 28px -6px rgba(28,32,36,.22);
-  --e-focus:0 0 0 1.5px var(--a9),0 0 0 4px rgba(62,99,221,.16);
+  --e-card:0 0 0 1px rgba(22,17,94,.045),0 1px 1px rgba(22,17,94,.04),0 6px 16px -8px rgba(22,17,94,.12),0 20px 40px -24px rgba(22,17,94,.14);
+  --e-tile:0 0 0 1px rgba(22,17,94,.075),0 1px 2px rgba(22,17,94,.09);      /* 줄 타일: 가는 잉크 테 + 바로 밑 그림자 */
+  --e-tile-h:0 0 0 1px rgba(22,17,94,.2),0 2px 6px -1px rgba(22,17,94,.14);
+  --e-pop:0 0 0 1px rgba(22,17,94,.07),0 4px 10px -2px rgba(22,17,94,.08),0 16px 40px -8px rgba(22,17,94,.2);
+  --e-drag:0 0 0 1px rgba(22,17,94,.08),0 10px 28px -6px rgba(22,17,94,.26);
+  --e-focus:0 0 0 1.5px var(--a9),0 0 0 4px rgba(55,48,170,.16);
 
   /* 모서리 · 크기 */
-  --r1:6px; --r2:8px; --r3:10px; --r4:14px;
-  --f-xs:12px; --f-sm:13px; --f-md:14px; --f-base:15px; --f-lg:16px; --f-xl:19px; --f-2xl:24px;
+  --r1:6px; --r2:8px; --r3:10px; --r4:16px;
+  --f-xs:12px; --f-sm:13px; --f-md:14px; --f-base:15px; --f-lg:16px; --f-xl:20px; --f-2xl:24px;
   --row-h:34px;                /* 줄 한 줄 높이 */
   --pad:28px;                  /* 판 좌우 여백 */
-  --lane-gap:24px;             /* 칸 사이 (화살표가 지나는 틈) */
+  --lane-gap:36px;             /* 칸 사이: 홈 안여백(--tp) 둘 + 홈 사이 흰 틈 (화살표가 지나는 길) */
+  --tp:12px;                   /* 홈 좌우 안여백 = 타일이 홈 가장자리에서 떨어진 거리 */
   --board-max:2400px;          /* 넓은 모니터에서 판이 퍼지는 한도 */
 
   /* 오더 정보 칸 고정 열: 이름 · 장비 · 대수/도착 · 코드/조건/운송 */
@@ -67,8 +74,8 @@
   --sh-1:0 1px 2px rgba(16,24,40,.06);
   --sh-pop:var(--e-pop);
   --sh-dlg:0 24px 56px rgba(16,24,40,.26);
-  --ring:0 0 0 3px rgba(62,99,221,.18);
+  --ring:0 0 0 3px rgba(55,48,170,.18);
   --side-w:520px; --co-bg:var(--s12); --co-bar:#263042;
 }
-@media (max-width:1919px){:root{--case-w:440px;--cN:32px;--cE:80px;--cB:90px;--cC:104px;--cg:6px;--pad:20px;--lane-gap:22px}}
-@media (max-width:1280px){:root{--rail-w:216px;--pad:16px;--lane-gap:18px}}
+@media (max-width:1919px){:root{--case-w:440px;--cN:32px;--cE:80px;--cB:90px;--cC:104px;--cg:6px;--pad:20px;--lane-gap:30px;--tp:10px}}
+@media (max-width:1280px){:root{--rail-w:216px;--pad:16px;--lane-gap:26px;--tp:9px}}

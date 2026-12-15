@@ -877,7 +877,7 @@ function syncHtml() {
   return '<button class="sync ' + cls + '" data-a="menu" title="' + esc(SY.msg || auth.email || '') + '"><i></i>' + tx + '</button>';
 }
 function paintSync() { var el = document.getElementById('sync'); if (el) el.innerHTML = syncHtml(); }
-var LOGO = '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#2459D9"/><circle cx="150" cy="176" r="54" fill="#fff"/><circle cx="362" cy="336" r="54" fill="#fff" opacity=".9"/><path d="M204 176 C270 176 270 336 276 336" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M244 300 L284 336 L244 372" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var LOGO = '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16115E"/><circle cx="150" cy="176" r="54" fill="#fff"/><circle cx="362" cy="336" r="54" fill="#FF653F"/><path d="M204 176 C270 176 270 336 276 336" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M244 300 L284 336 L244 372" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function headerHtml() {
   var n = new Date(now());
   return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="승훈스 진행사항, 처음 화면으로">' + LOGO + '<h1>승훈스 진행사항</h1></button>' +
@@ -1941,7 +1941,7 @@ ACT.caseClose = function (el) { var c = IX.cs[el.getAttribute('data-id')]; if (c
  * 평소에는 줄 앞의 색 점으로 묶음만 표시. */
 // 흐름 색: 의미 색(고객 보라·우리 파랑·내부 청록·메모 회색)과 겹치지 않게
 /* 갈래 색 (줄 왼쪽 막대 = 화살표): Radix Colors 11단계 blue · orange · grass · plum · teal · amber · iris · crimson. 빨강(지우기 · 늦음)과 강조색(고른 것)은 피함 */
-var LINK_COLORS = ['#0D74CE', '#CC4E00', '#2A7E3B', '#953EA3', '#008573', '#AB6400', '#5753C6', '#CB1D63'];
+var LINK_COLORS = ['#3730AA', '#FF653F', '#2A7E3B', '#CB1D63', '#008573', '#AB6400', '#953EA3', '#0D74CE'];   // 갈래 색: 팔레트의 남보라 · 주황을 앞에, 이웃한 색끼리 확 다르게
 /* 흐름(체인): it.ref = 바로 앞 줄. 앞 → 뒤로 화살표. 한 줄 뒤에 여러 줄이 올 수 있음 */
 function predOf(it) { var p = it && it.ref && IX.item[it.ref]; return p && !p.del && p.caseId === it.caseId ? p : null; }
 function topOf(it) { var x = it, n = 0, p; while ((p = predOf(x)) && n++ < 60) x = p; return x; }
@@ -2534,7 +2534,7 @@ function laneLayout(c, ci, full) {
 }
 function lanesHtml(c, ci, full) {
   var L = laneLayout(c, ci, full), live = !c.closed, LF = ui.linkFrom && IX.item[ui.linkFrom];
-  var h = '<div class="lanes" data-id="' + c.id + '">';
+  var h = '<div class="lanes" data-id="' + c.id + '"><i class="trk" aria-hidden="true"></i><i class="trk" aria-hidden="true"></i><i class="trk" aria-hidden="true"></i>';   // 칸 홈 세 줄기(내부 · 내 차례 · 고객): 카드에 파인 면, 줄 타일이 그 위에 놓임
   L.bands.forEach(function (b) { h += '<div class="band' + (b.one ? ' one' : '') + '" data-ids="' + b.ids.join(',') + '" style="grid-row:' + b.a + ' / ' + b.b + ';grid-column:' + b.c0 + ' / ' + b.c1 + ';--bb:' + b.color + '">' + (TOUCH ? '' : '<i class="bgrip" title="잡고 끌면 이 흐름(띠)을 통째로 옮겨" aria-hidden="true"></i>') + '</div>'; });
   COLS.forEach(function (d) {
     var col = d[0], side = d[1], name = d[3], WA = ' data-side="' + side + '" data-who="' + d[2] + '"';
