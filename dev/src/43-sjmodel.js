@@ -109,7 +109,7 @@ function sjOut(v) { return String(v || '').split('\n').map(function (x) { return
 function sjIsItem(o) { return !!o && o.caseId != null; }
 function sjOwner(id) { return IX.cs[id] || IX.item[id] || null; }
 function sjBg(o) {
-  var cp = function (x) { var r = { t: String(x.t) }; if (x.urg) r.urg = x.urg; if (x.rep) r.rep = x.rep; return r; };
+  var cp = function (x) { var r = { t: String(x.t) }; if (x.urg) r.urg = x.urg; if (x.rep) r.rep = x.rep; if (x.rt) { r.rt = String(x.rt); r.rb = String(x.rb || ''); } return r; };   // rt · rb = 보고용 글 · 고칠 때의 판 글
   var B = Array.isArray(o.bgl) ? o.bgl.filter(function (x) { return x && String(x.t || '').trim(); }) : [];
   if (sjIsItem(o)) return B.map(cp);
   var S = sjStoryLines(o);
@@ -118,7 +118,7 @@ function sjBg(o) {
   return S.map(function (t) { for (var i = 0; i < B.length; i++) if (!used[i] && String(B[i].t).trim() === t) { used[i] = 1; var r = cp(B[i]); r.t = t; return r; } return { t: t }; });
 }
 function sjBgSave(o, L) {
-  var nb = L.filter(function (x) { return x && x.t; }).map(function (x) { var r = { t: x.t }; if (x.urg) r.urg = x.urg; if (x.rep) r.rep = x.rep; return r; });
+  var nb = L.filter(function (x) { return x && x.t; }).map(function (x) { var r = { t: x.t }; if (x.urg) r.urg = x.urg; if (x.rep) r.rep = x.rep; if (x.rt) { r.rt = x.rt; r.rb = x.rb || ''; } return r; });
   var st = nb.map(function (x) { return x.t; }).join('\n');
   if (JSON.stringify(nb) === JSON.stringify(o.bgl || []) && (sjIsItem(o) || (o.story || '') === st)) return false;
   o.bgl = nb; if (!sjIsItem(o)) o.story = st;

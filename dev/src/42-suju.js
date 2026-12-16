@@ -249,7 +249,7 @@ ui.cur = null;   // {t:'s', cid, i} | {t:'i', id}
 var XC_COLS = SJ ? ['s', 'in', 'me', 'cu'] : ['in', 'me', 'cu'];
 ui.xcLast = 'me';
 function sjAfterEnter(t, cid, nx, n) {
-  if (SJ && nx >= 3 && nx < n) ui.sjf.bgOpen[cid] = 1;   // 3줄 넘는 곳으로 가면 배경을 펼침
+  if (SJ && nx >= sjBgN() && nx < n) ui.sjf.bgOpen[cid] = 1;   // 접혀 안 보이는 줄로 가면 배경을 펼침
   if (nx < n) { ui.cur = { t: 's', cid: cid, i: nx }; ui.focus = ''; var ae = document.activeElement; if (ae && ae.blur && ae.tagName === 'TEXTAREA') { window.__noFocus = true; try { ae.blur(); } finally { window.__noFocus = false; } } }
   else { ui.cur = null; ui.focus = 'sjs-' + cid + '-n'; }
 }
