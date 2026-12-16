@@ -266,7 +266,7 @@ function sjBgHtml(o, live) {
 }
 /* 판 위 오른쪽: 배경 3줄만 / 다 보기 · 만약 줄 보임 / 숨김 */
 function sjBarHtml() {
-  var tab = ui.sjf.tab === 'rep' ? 'rep' : 'board', tabs = '<span class="sjtabs" role="tablist">' + [['board', '판'], ['rep', '보고']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span>';
+  var tab = ui.sjf.tab === 'rep' || ui.sjf.tab === 'flow' ? ui.sjf.tab : 'board', tabs = '<span class="sjtabs" role="tablist">' + [['board', '판'], ['flow', '구상'], ['rep', '보고']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span>';
   if (tab !== 'board') return '<div class="sjbar">' + tabs + '</div>';
   return '<div class="sjbar">' +
     '<button type="button" class="sjtg" data-a="sjBgAll" aria-pressed="' + !!ui.sjf.bgAll + '" title="배경 칸을 3줄만 보일지, 다 보일지">' + (ui.sjf.bgAll ? '배경 다 보기' : '배경 3줄만') + '<i class="cv" aria-hidden="true"></i></button>' +
