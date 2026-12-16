@@ -139,7 +139,7 @@ function sjHeadHtml(h, st, live, fold) {
   return '<div class="sjih" data-xcol="h">' +
     (h.ended ? '<span class="sjfb" aria-hidden="true"></span>' : '<button type="button" class="sjfb" data-a="sjFold" data-id="' + h.id + '" aria-expanded="' + !fold + '" title="' + (fold ? '펼치기' : '머리만 남기고 접기') + '" aria-label="' + (fold ? '펼치기' : '접기') + '">' + (fold ? ICO.pmP : ICO.pmM) + '</button>') +
     '<span class="sjdm" aria-hidden="true"></span><span class="sjlab">일어난 일</span>' + (ui.sjDate === h.id ? sjDateIn(h) : sjDateChip(h)) +
-    '<div class="ln sjhx' + (edit ? ' editing' : '') + '" draggable="false"' + (TOUCH || h.ended ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + h.id + '">' + tx + '</div>' +
+    '<div class="ln sjhx' + (edit ? ' editing' : '') + '" draggable="false"' + (h.ended ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + h.id + '">' + tx + '</div>' +
     '<span class="sjhr">' + prog + nowH + '</span>' +
     (TOUCH || !live ? '' : '<button type="button" class="xdel" data-a="sjIssueDel" data-id="' + h.id + '" title="이 이슈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 이슈 지우기">' + ICO.x + '</button>') + '</div>';
 }
@@ -224,7 +224,7 @@ function sjTileHtml(x, r) {
 function sjEvHtml(it, live) {
   var edit = ui.editItem === it.id;
   return '<span class="sjlab">일어난 일</span>' + (ui.sjDate === it.id ? sjDateIn(it) : sjDateChip(it)) +
-    '<div class="ln sjev' + (urgOwn(it) ? ' u-' + it.urg : '') + (edit ? ' editing' : '') + '" draggable="false"' + (TOUCH ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + it.id + '">' +
+    '<div class="ln sjev' + (urgOwn(it) ? ' u-' + it.urg : '') + (edit ? ' editing' : '') + '" draggable="false"' + ' data-sdg="1"' + ' data-a="itemOpen" data-id="' + it.id + '">' +
     (edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="일어난 일 고치기">' + esc(it.text) + '</textarea>' : '<span class="tx">' + esc(it.text) + '</span>') +
     (TOUCH || !live ? '' : '<span class="tail"><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button></span>') + '</div>';
 }
