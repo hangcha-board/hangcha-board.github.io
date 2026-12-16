@@ -129,7 +129,7 @@ function pmBtn(open, a, id, label) { var t = open ? label + ' 접기' : label + 
 function sumText(x) { return '<span class="fsum">내 차례 ' + x.me + ' · 내부 ' + x.inn + ' · 고객 ' + x.cu + '</span>'; }
 /* 왼쪽 목록 숫자 = 체크 안 된 줄 수. 칸(내부 · 내 차례 · 고객) · 하위 줄 상관없이 전부 세고, 체크하면 하나 줆 (사용자 12/15).
  * 1차 · 2차 = 자기 줄, PO = 자기 줄 + 그 아래 항차 숫자의 합, 업체 = PO 숫자의 합 */
-function openOwn(c) { var n = 0; itemsOf(c.id).forEach(function (it) { if (showSide(it) !== 'done') n++; }); return n; }
+function openOwn(c) { if (SJ) return sjOpenOwn(c); var n = 0; itemsOf(c.id).forEach(function (it) { if (showSide(it) !== 'done') n++; }); return n; }
 function openTree(cases) {
   var ids = {}, kidsOf = {}, tot = {}, all = 0;
   cases.forEach(function (c) { ids[c.id] = 1; });
@@ -143,6 +143,7 @@ function openCount(co) { return openTree(casesOf(co.id, false)).all; }
 function factsSpot(c, full) { return ui.pop && ui.pop.type === 'fact' && ui.pop.caseId === c.id ? '<div class="factin" data-a="noop">' + factsEditHtml(c, 'p') + '</div>' : factsBoardHtml(c, full); }
 function railNum(n) { n = n || 0; return '<span class="n' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">' + n + '</span>'; }   // 0도 같은 자리에(숫자 열 고정), 흐리게
 function crowHtml(c, full) {
+  if (SJ) return sjCrowHtml(c, full);   // 신규 수주: 머리 한 줄 + 이슈 묶음 (44-sjboard.js)
   var ci = caseItems(c.id), lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c), fs = folded ? sumOf([c].concat(kids)) : null;
   var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="' + (SJ ? '이름을 여기에 입력하고 Enter' : '이름을 여기에 입력하고 Enter (예: PO 2412)') + '"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
   var tools = '';
@@ -536,6 +537,7 @@ function boardHtml() {
       '<input class="bin bcon" data-c="coFieldSet" data-f="contact" data-id="' + co.id + '" value="' + esc((co.contact || '').split('\n').filter(Boolean).join('  ·  ')) + '" placeholder="담당자" aria-label="담당자"></div></div>' +
       '<span class="mwrap"><textarea class="bmemo autoh" rows="1" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="업체 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="업체 메모 지우기">' + ICO.x + '</button>' + '</span></div></div>');
   } else head = '<div class="bhead"><div class="btitle"><h2 class="big">전체</h2></div></div>';
+  if (SJ && cos.length) head = head.slice(0, -6) + sjBarHtml() + '</div>';   // 신규 수주: 판 위 오른쪽 보기 단추 (.bhead 안 맨 끝)
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 PO가 없어.</strong><span class="mut">PO 추가로 업체와 첫 PO를 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + 'PO 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
   var colh = cos.length && SJ ? sjColh() : cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
   var LF = ui.linkFrom && IX.item[ui.linkFrom];

@@ -118,6 +118,7 @@ function urgOfCase(c) {
   var own = urgOwn(c), eff = own;
   (IX.itemsBy[c.id] || []).forEach(function (it) { if (it.side !== 'done' && !it.ended) eff = urgMax(eff, urgOwn(it)); });
   if (!isLot(c)) lotsOfOrder(c).forEach(function (l) { if (!l.closed) eff = urgMax(eff, urgOfCase(l).eff); });
+  if (SJ) eff = urgMax(eff, sjUrgExtra(c));   // 신규 수주: 배경 줄 색도
   return { own: own, eff: eff };
 }
 function urgOfCo(co) { var own = urgOwn(co), eff = own; casesOf(co.id, false).forEach(function (c) { if (!isLot(c)) eff = urgMax(eff, urgOfCase(c).eff); }); return { own: own, eff: eff }; }
@@ -169,6 +170,7 @@ function reindex() {
   IX.kids = {};
   doc.items.forEach(function (r) { if (IX.item[r.id]) predIds(r).forEach(function (pid) { if (IX.item[pid] && IX.item[pid].caseId === r.caseId) (IX.kids[pid] = IX.kids[pid] || []).push(r.id); }); });
   doc.notes.forEach(function (r) { if (!r.del && IX.cs[r.caseId]) IX.note[r.id] = r; });
+  if (SJ) sjIndex();   // 신규 수주: 이슈 묶음 목록 (43-sjmodel.js)
 }
 /* 앞 줄: it.ref(첫 앞 줄) + it.also(같은 줄로 모이는 다른 앞 줄들). 내 차례 여러 개 → 답 기다림 하나 가능 */
 function predIds(it) { var a = []; if (it.ref) a.push(it.ref); (Array.isArray(it.also) ? it.also : []).forEach(function (x) { if (x && a.indexOf(x) < 0) a.push(x); }); return a; }

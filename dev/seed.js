@@ -44,6 +44,56 @@ module.exports = function (name, now) {
     cs('cx', 'cc', 'voy', 'tpl-order', 'PO 2301', '', steps('cx', 3, 10, 10)); C('cx').closed = true;
     return d;
   }
+  if (name === 'sj' || name === 'sj-old') {
+    /* 신규 수주 앱 예시 (지어낸 이름). sj = 새 모양(이슈 · 순서 · 동시에 · 하위 · 만약 2단 · 급한 배경 · 이슈 없는 줄 · 배경만 있는 옛 PO), sj-old = 수주 10까지의 옛 모양(지금 상황 글 + 줄 + 하위 + 플랜 B) */
+    const ymd = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    d.people = [{ id: 'p1', u: 1, name: '김하늘', dept: '기술팀', side: 'in', last: 3 }, { id: 'p2', u: 1, name: 'J. Miller', dept: 'Buyer', side: 'cu', companyId: 'ca', last: 2 }];
+    co('ca', 'ALPHA (AUSTIN)'); co('cb', 'Beta Foundries');
+    const C = (id) => d.cases.filter(c => c.id === id)[0], I = () => d.items[d.items.length - 1];
+    cs('a1', 'ca', 'voy', 'tpl-order', '칠러 증설 문의', ymd(now + 90 * D), []); Object.assign(C('a1'), { stage: 'spec' });
+    cs('a1l0', 'ca', 'lot', 'tpl-lot', '1공장', ymd(now + 80 * D), []); Object.assign(C('a1l0'), { parent: 'a1', model: 'MX-100', qty: '4', stage: 'quote' });
+    cs('a1l1', 'ca', 'lot', 'tpl-lot', '2공장', '', []); Object.assign(C('a1l1'), { parent: 'a1', model: 'SC-20', qty: '2' });
+    cs('b1', 'cb', 'voy', 'tpl-order', '스크러버 신규', '', []); Object.assign(C('b1'), { stage: 'ask', story: '첫 문의 받음\n현장 방문이 필요하다고 함\n담당자는 구매팀' });
+    if (name === 'sj-old') {
+      C('a1').story = '고객 라인 증설 계획 (2공장)\n기존 MX-100 6대 운영 중\n예산 확정은 3월 말\n담당 바이어 변경 예정';
+      it('a1', 'done', '사양 문의 메일 회신', { prev: 'me', doneAt: now - 3 * D }); const o1 = I();
+      it('a1', 'me', '기술팀에 용량 검토 요청'); const o2 = I(); o2.planb = ['검토가 늦으면 작년 자료로 안내'];
+      it('a1', 'me', '작년 견적서 찾기', { parent: o2.id });
+      it('a1', 'wait', '고객 도면 회신', { who: 'cu', pids: ['p2'] });
+      it('a1l0', 'wait', '포장 규격 회신', { who: 'in' }); it('a1l0', 'me', '샘플 발송 일정 확인');
+      it('b1', 'me', '현장 방문 일정 잡기'); I().planb = ['방문이 어려우면 화상 회의', '도면으로 먼저 검토'];
+      it('b1', 'wait', '도면 요청', { who: 'cu' });
+      return d;
+    }
+    C('a1').story = '고객 라인 증설 계획 (2공장)\n기존 MX-100 6대 운영 중\n예산 확정은 3월 말\n담당 바이어 변경 예정\n작년 견적 참고';
+    C('a1').bgl = [{ t: '고객 라인 증설 계획 (2공장)' }, { t: '기존 MX-100 6대 운영 중' }, { t: '예산 확정은 3월 말', urg: 'r' }, { t: '담당 바이어 변경 예정', rep: 1 }, { t: '작년 견적 참고' }];
+    /* 이슈 1 (PO): 1층 끝 → 2층 동시에 둘(내부 · 고객) → 3층(하위 줄 + 만약) */
+    it('a1', 'me', '고객이 사양 변경 요청', { kind: 'ev', at: ymd(now - 5 * D), c: now - 5 * D }); const h1 = I(); h1.bgl = [{ t: '냉각 용량 20% 상향 요구' }, { t: '납기는 그대로 유지' }];
+    it('a1', 'done', '변경 사양 정리해서 기술팀에 전달', { parent: h1.id, prev: 'me', doneAt: now - 4 * D });
+    it('a1', 'wait', '기술팀 검토 회신', { parent: h1.id, who: 'in', pids: ['p1'], m: now - 4 * D });
+    it('a1', 'wait', '고객 도면 회신', { parent: h1.id, who: 'cu', par: 1, pids: ['p2'], m: now - 4 * D });
+    it('a1', 'me', '수정 견적서 발송', { parent: h1.id }); const l3 = I();
+    it('a1', 'me', '원가 다시 계산', { parent: l3.id });
+    it('a1', 'me', '견적이 늦어지면 임시 가격 안내', { parent: l3.id, kind: 'if' });
+    /* 이슈 2 (1공장): 1층 안 됨 → 만약 안 됨 → 그것도 안 되면(지금) */
+    it('a1l0', 'me', '포장 규격 문의 들어옴', { kind: 'ev', at: ymd(now - 2 * D), c: now - 2 * D }); const h2 = I();
+    it('a1l0', 'wait', '포장 규격 확인 요청', { parent: h2.id, who: 'cu', fail: 1, failAt: now - D }); const f1 = I();
+    it('a1l0', 'me', '기존 규격으로 진행 제안', { parent: f1.id, kind: 'if', fail: 1, failAt: now - D }); const f2 = I();
+    it('a1l0', 'wait', '기술팀에 대안 포장 문의', { parent: f2.id, kind: 'if', who: 'in', m: now - D });
+    it('a1l0', 'me', '포장 사양 확정 메일', { parent: h2.id });
+    /* 이슈 없는 줄 (옛 자료 모양) */
+    it('a1l0', 'me', '샘플 발송 일정 확인'); it('a1l0', 'wait', '통관 코드 확인', { who: 'in' }); const lz = I();
+    it('a1l0', 'me', '작년 코드 찾기', { parent: lz.id });
+    /* 2공장: 다 됨 이슈 + 막힌 이슈 */
+    it('a1l1', 'me', '샘플 도착', { kind: 'ev', at: ymd(now - 9 * D), c: now - 9 * D }); const h3 = I();
+    it('a1l1', 'done', '샘플 상태 확인', { parent: h3.id, prev: 'me', doneAt: now - 8 * D });
+    it('a1l1', 'done', '시험 결과 공유', { parent: h3.id, who: 'cu', prev: 'wait', doneAt: now - 6 * D });
+    it('a1l1', 'me', '고객 일정 보류 통보', { kind: 'ev', at: ymd(now - D), c: now - D, urg: 'y' }); const h4 = I();
+    it('a1l1', 'wait', '재개 시점 회신', { parent: h4.id, who: 'cu', fail: 1, failAt: now - 3 * H });
+    /* 배경만 있는 옛 PO (b1) */
+    it('b1', 'me', '현장 방문 일정 잡기'); it('b1', 'wait', '도면 요청', { who: 'cu' });
+    return d;
+  }
   if (name === 'stress') {
     /* 디자인 검사용: 긴 업체명(30자) · 긴 안건(60자) · 항차 6개 · 업체 8개. 모두 지어낸 이름 */
     const ymd2 = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
