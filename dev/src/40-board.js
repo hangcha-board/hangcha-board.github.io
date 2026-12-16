@@ -128,7 +128,7 @@ function lineHtml(it, where, o) {
   var past = where === 'board' && (IX.kids[it.id] || []).some(function (k) { var x = IX.item[k]; return x && !x.del; });
   var lcc = linkColor(it), ht = lcc ? chainHeight(it) : 0;
   var sty = (lcc ? '--lc:' + lcc + ';' : '') + (nestD > 1 ? '--sd:' + Math.min(nestD, 3) + ';' : '');
-  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : (s !== 'done' && it.due && (dayDiff(it.due, now()) <= 0 || it.due - now() < 3 * HOUR)) ? ' soon' : '') + (s === 'done' ? ' done' : '') + (open ? ' open' : '') + lkCls + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (TOUCH ? '' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
+  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (TOUCH ? '' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
   if (tie) h += suprHtml(tie);   // 다른 칸에 있는 윗줄 이름 (하위 항목이라는 표시)
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
@@ -830,7 +830,7 @@ function popHtml() {
     var g = groupIds(it).length, own = colKey(it);
     /* 빌드 69: 하위 항목 추가 = 모든 줄의 메뉴에. 놓을 칸을 판과 같은 자리(왼쪽 내부 · 가운데 내 차례 · 오른쪽 고객)의 단추로 고름 */
     var SB = function (col, lab, tip) { return '<button type="button" data-a="addSub" data-col="' + col + '" data-id="' + it.id + '" title="하위 항목을 ' + tip + ' 칸에 달기"' + (own === col ? ' class="own"' : '') + '>' + lab + '</button>'; };
-    return '<div class="pop ipop" data-ay="' + (ui.pop.ay != null ? ui.pop.ay : -1) + '" style="left:' + zx(ui.pop.x) + 'px;top:' + zx(ui.pop.y) + 'px"><div class="ph tx" style="max-width:260px">' + esc(itemText(it)) + '</div>' +
+    return '<div class="pop ipop" data-ay="' + (ui.pop.ay != null ? ui.pop.ay : -1) + '" style="left:' + zx(ui.pop.x) + 'px;top:' + zx(ui.pop.y) + 'px"><div class="ph tx" style="max-width:260px">' + esc(itemText(it)) + '</div>' + urgRowHtml('item', it.id, urgOwn(it)) +   // 급한 정도는 블록 메뉴와 같은 자리(이름 바로 밑): 줄을 우클릭하면 색 단추가 손 바로 밑에
       (showSide(it) === 'done' ? '' : it.side === 'me' ? '<button data-a="itWait" data-who="in" data-id="' + it.id + '">← 내부 회신 대기로 넘기기</button><button data-a="itWait" data-who="cu" data-id="' + it.id + '">고객 회신 대기로 넘기기 →</button>' : '<button data-a="itToMe" data-id="' + it.id + '">내 차례로 잇기</button>') +
       '<div class="psub"><span class="psl">하위 항목 추가</span><span class="pseg">' + SB('in', '← 내부', '내부 회신 대기') + SB('me', '내 차례', '내 차례') + SB('cu', '고객 →', '고객 회신 대기') + '</span></div>' +
       '<button data-a="itEnd" data-id="' + it.id + '">끝 (이 흐름을 끝난 것으로)</button>' +
@@ -969,14 +969,22 @@ document.addEventListener('contextmenu', function (e) {
   render();
 });
 function blkPopHtml(p) {
-  var name = '', what = '';
-  if (p.k === 'co') { var co = IX.company[p.id]; if (!co) return ''; name = co.name; what = '업체'; }
-  else if (p.k === 'case') { var c = IX.cs[p.id]; if (!c) return ''; name = c.name; what = isLot(c) ? '항차' : 'PO'; }
+  var name = '', what = '', urg = '';
+  if (p.k === 'co') { var co = IX.company[p.id]; if (!co) return ''; name = co.name; what = '업체'; urg = urgRowHtml('co', co.id, urgOwn(co)); }
+  else if (p.k === 'case') { var c = IX.cs[p.id]; if (!c) return ''; name = c.name; what = isLot(c) ? '항차' : 'PO'; urg = urgRowHtml('case', c.id, urgOwn(c)); }
   else { var n = bandLines(p.id).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
-  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' +
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' + urg +
     (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') +
     '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button></div>';
 }
+/* 빌드 71: 급한 정도 고르기 (줄 · 항차 · PO · 업체 공통). 같은 값을 다시 고르면 그대로 닫힘 */
+ACT.urgSet = function (el, e) {
+  if (e) e.stopPropagation();
+  var k = el.getAttribute('data-k'), id = el.getAttribute('data-id'), v = el.getAttribute('data-v') || '';
+  var x = k === 'item' ? IX.item[id] : k === 'case' ? IX.cs[id] : IX.company[id]; ui.pop = null;
+  if (!x || urgOwn(x) === v) { render(); return; }
+  change(function () { x.urg = v; touch(k === 'item' ? 'items' : k === 'case' ? 'cases' : 'companies', x); }, '급한 정도: ' + urgName(v));
+};
 ACT.blkRename = function () {
   var p = ui.pop; ui.pop = null; if (!p) { render(); return; }
   var el = document.querySelector('.rail .ri[data-id="' + p.id + '"]'); if (!el || !railEditStart(el)) render();

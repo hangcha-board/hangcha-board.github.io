@@ -12,6 +12,12 @@
 .pop .pseg{display:flex;gap:4px;padding:0 5px}
 .pop .pseg button{flex:1 1 0;justify-content:center;height:30px;padding:0 8px;background:var(--s3);font-weight:500}
 .pop .pseg button:hover{background:var(--s5)}
+/* 급한 정도 고르는 줄 (줄 · 항차 · PO · 업체 메뉴 공통) */
+.pop .psub+.psub{margin-top:-5px;border-top:0}
+.pop .purg .pseg button{gap:6px;padding:0 6px;white-space:nowrap}
+.pop .purg .pseg button.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--s11);font-weight:600}
+.pop .purg .ud{width:9px;height:9px;box-shadow:none}
+.pop .ph+.psub{margin-top:2px}      /* 이름 바로 밑의 급한 정도 줄 (줄 메뉴 · 블록 메뉴 같은 자리) */
 .pop .pdel{position:relative;margin-top:9px;color:var(--c-danger)}
 .pop .pdel::before{content:'';position:absolute;left:-5px;right:-5px;top:-5px;height:1px;background:var(--c-hair)}
 .pop .pdel:hover{background:var(--red3)}

@@ -4,6 +4,16 @@
  *   await h.shot('board'); await h.close();
  */
 const fs = require('fs'), path = require('path'), http = require('http');
+/* HC_URG=1: 예시 자료에 급한 정도(빨강 · 노랑 · 초록)를 골고루 섞음 → 배치 · 흔들림 검사를 색 표시가 있는 채로도 돌림
+ *   HC_URG=1 node checks/dz.js stress 1536x740 board */
+function urgSeed(d) {
+  if (!process.env.HC_URG || !d) return d;
+  const V = ['r', 'y', 'g', ''];
+  d.items.forEach((x, i) => { if (V[i % 4]) x.urg = V[i % 4]; });
+  d.cases.forEach((x, i) => { if (V[(i + 1) % 4]) x.urg = V[(i + 1) % 4]; });
+  d.companies.forEach((x, i) => { if (V[(i + 2) % 4]) x.urg = V[(i + 2) % 4]; });
+  return d;
+}
 const { chromium } = require(process.env.PW_PATH || '/opt/node22/lib/node_modules/playwright');
 const ROOT = path.join(__dirname, '..');
 const OUT = process.env.HC_SHOT_DIR || path.join(__dirname, 'shots');
@@ -74,7 +84,7 @@ async function open(o) {
   if (o.now) await page.clock.install({ time: new Date(o.now) });
   if (o.seed || o.mode === 'local') {
     await page.goto(base + 'terms.html');
-    await page.evaluate(([doc, mode]) => { if (doc) localStorage.setItem('hc_doc:local', JSON.stringify(doc)); if (mode) localStorage.setItem('hc_mode', JSON.stringify(mode)); }, [o.seed ? require('./seed')(o.seed, o.now ? new Date(o.now).getTime() : Date.now()) : null, o.login ? '' : 'local']);
+    await page.evaluate(([doc, mode]) => { if (doc) localStorage.setItem('hc_doc:local', JSON.stringify(doc)); if (mode) localStorage.setItem('hc_mode', JSON.stringify(mode)); }, [o.seed ? urgSeed(require('./seed')(o.seed, o.now ? new Date(o.now).getTime() : Date.now())) : null, o.login ? '' : 'local']);
   }
   await page.goto(base);
   if (o.login) { await page.click('[data-a="login"]'); await page.waitForSelector('.hd'); await page.waitForTimeout(300); }

@@ -25,6 +25,10 @@
   --c-card:#fff;               /* 카드 · 뜨는 것 */
   --c-well:var(--s2);          /* 옅게 가라앉은 면 */
   --c-track:#f3f3f5;           /* 칸 홈: 줄이 있는 칸을 감싸는 옅은 면 */
+  /* 급한 정도(빌드 71): 빨강 · 노랑 · 초록. Radix red9 · amber(조금 짙게) · grass9 = 형광 아닌 차분한 신호색. 줄 타일은 아주 옅은 면 + 같은 색 테 */
+  --u-r:#e5484d; --u-r-face:#fff7f7; --u-r-edge:#eb8e90; --u-r-soft:#feebec;
+  --u-y:#eaa800; --u-y-face:#fffbee; --u-y-edge:#e2b03c; --u-y-soft:#fff3c4;
+  --u-g:#46a758; --u-g-face:#f5fbf6; --u-g-edge:#74c082; --u-g-soft:#e2f3e5;
   --c-head:#f7f7f9;            /* 정보 칸이 위로 올라갔을 때의 PO 머리 띠 (홈보다 옅게) */
   --c-hover:var(--s3);
   --c-press:var(--s4);

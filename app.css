@@ -25,6 +25,10 @@
   --c-card:#fff;               /* 카드 · 뜨는 것 */
   --c-well:var(--s2);          /* 옅게 가라앉은 면 */
   --c-track:#f3f3f5;           /* 칸 홈: 줄이 있는 칸을 감싸는 옅은 면 */
+  /* 급한 정도(빌드 71): 빨강 · 노랑 · 초록. Radix red9 · amber(조금 짙게) · grass9 = 형광 아닌 차분한 신호색. 줄 타일은 아주 옅은 면 + 같은 색 테 */
+  --u-r:#e5484d; --u-r-face:#fff7f7; --u-r-edge:#eb8e90; --u-r-soft:#feebec;
+  --u-y:#eaa800; --u-y-face:#fffbee; --u-y-edge:#e2b03c; --u-y-soft:#fff3c4;
+  --u-g:#46a758; --u-g-face:#f5fbf6; --u-g-edge:#74c082; --u-g-soft:#e2f3e5;
   --c-head:#f7f7f9;            /* 정보 칸이 위로 올라갔을 때의 PO 머리 띠 (홈보다 옅게) */
   --c-hover:var(--s3);
   --c-press:var(--s4);
@@ -644,6 +648,13 @@ body{letter-spacing:-.005em}
   .rtnote{padding-left:6px}
 }
 
+/* 빌드 71: 급한 정도. PO · 항차는 이름 앞 점 자리에, 업체는 폴더 그림 오른쪽 위에 (자리를 새로 차지하지 않음) */
+.rfold{position:relative}
+.rfold>.ud{position:absolute;right:-4px;top:-2px;width:9px;height:9px;box-shadow:0 0 0 1.5px #fff}
+.rfold>.ud.inh{box-shadow:inset 0 0 0 2.5px var(--uc)}
+.rail .ri.k .rdot.ud:is(.u-r,.u-y,.u-g){width:9px;height:9px;margin:0 -1.5px;border-radius:50%;background:var(--uc);box-shadow:none}
+.rail .ri.k .rdot.ud.inh:is(.u-r,.u-y,.u-g){background:transparent;box-shadow:inset 0 0 0 2.5px var(--uc)}
+
 /* ═════════ 판: 바탕 · 칸 머리 · 업체 · PO 카드 · 정보 칸 ═════════
  * 층: 바탕(회색 책상) → PO 카드(흰 종이 + 그림자) → 칸 홈(줄이 있는 칸만 감싸는 옅은 면, 50-lines.css .well) → 줄(홈 위의 흰 타일). 항차(1차 · 2차)은 같은 카드 안에서 가는 선으로만 나뉨
  * 같은 종류는 같은 규칙: 업체 · PO · 항차 모두  [이름] … [더하기 · 메모] ┆ [✕]  순서, ✕는 늘 맨 오른쪽 */
@@ -863,6 +874,19 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
   }
 }
 
+/* ───────── 빌드 71: 급한 정도 점 (업체 · PO · 항차, 판과 왼쪽 목록 같은 모양) ─────────
+ * 꽉 찬 점 = 그것에 직접 표시함. 테만 있는 점 = 그 안(아래 PO · 항차 · 줄)에 그 색 표시가 있음. 색은 안에서 가장 급한 것 */
+.ud{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--uc);box-shadow:0 0 0 2px #fff}
+.ud.u-r{--uc:var(--u-r)}
+.ud.u-y{--uc:var(--u-y)}
+.ud.u-g{--uc:var(--u-g)}
+.ud.inh{background:#fff;box-shadow:inset 0 0 0 2.5px var(--uc)}
+.c1 .ud.nmd{margin-left:6px}
+.coname .ud.cod{margin:0 3px 0 7px}
+.btitle .ud.cod{width:12px;height:12px;margin-left:-2px}
+.cs.lcs>.ud.lnode{position:absolute;left:12px;top:10px;width:8px;height:8px;box-shadow:0 0 0 2px #fafafa}      /* 항차: └ 가지가 끝나는 자리(이름 바로 앞). 칸 자리를 차지하지 않아서 1차 · 2차 열이 그대로 맞음 */
+.cs.lcs>.ud.lnode.inh{background:#fafafa;box-shadow:inset 0 0 0 2px var(--uc),0 0 0 2px #fafafa}
+
 /* ═════════ 줄: 세 칸 · 칸 홈 · 흐름 묶음 · 줄 타일 · 꼬리 단추 · 딱지 · 새 줄 칸 ═════════
  * 칸 홈(.well) = 줄이 있는 칸에서만, 첫 줄부터 마지막 줄까지 감싸는 옅은 면. 빈 칸은 흰 종이 그대로 둠(빈 회색 상자 없음).
  * 줄 = 홈 위에 놓인 흰 타일 하나(모든 칸 · 모든 PO에서 같은 모양). 열린 줄은 흰 면 + 그림자로 떠 있고, 체크한 줄은 그림자 없이 홈에 가라앉음.
@@ -901,7 +925,14 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ln.done .tx{font-weight:400;color:var(--s10)}
 .ln.late:not(.done) .tx{color:var(--c-danger)}
 .ln.late:not(.done){--tile-edge:var(--red6)}
-.ln.soon:not(.done){--tile:#fffbee;--lnbg:#fffbee;--tile-edge:#e9cf86}      /* 곧 마감: 옅은 노란 면 + 노란 테 (테만 있으면 잘못 남은 초점 테처럼 보임) */
+/* 빌드 71: 옛 "곧 마감" 노란 줄(.soon)은 없앰. 기한을 넣는 곳이 없어져서 끌 수도 없었고, 노란 줄은 이제 "노랑으로 표시한 줄" 하나뿐 */
+/* 급한 정도(빌드 71): 열린 줄에만. 옅은 면 + 같은 색 테 + 체크 상자 색 (체크하면 보통 끝난 줄 모양으로 가라앉음) */
+.ln.u-r{--tile:var(--u-r-face);--lnbg:var(--u-r-face);--tile-edge:var(--u-r-edge);--uc:var(--u-r);--us:var(--u-r-soft)}
+.ln.u-y{--tile:var(--u-y-face);--lnbg:var(--u-y-face);--tile-edge:var(--u-y-edge);--uc:var(--u-y);--us:var(--u-y-soft)}
+.ln.u-g{--tile:var(--u-g-face);--lnbg:var(--u-g-face);--tile-edge:var(--u-g-edge);--uc:var(--u-g);--us:var(--u-g-soft)}
+.ln.u-r:hover,.ln.u-y:hover,.ln.u-g:hover{--tile-edge:var(--uc)}
+.ln.u-r>input[type=checkbox],.ln.u-y>input[type=checkbox],.ln.u-g>input[type=checkbox]{border-color:var(--uc);border-width:2px;background-color:var(--us)}
+.ln.u-r>input[type=checkbox]:hover,.ln.u-y>input[type=checkbox]:hover,.ln.u-g>input[type=checkbox]:hover{border-color:var(--uc)}
 .ln.open{box-shadow:0 0 0 1.5px var(--c-accent)}
 .ln.hl{--tile-edge:color-mix(in srgb,var(--lc,var(--s9)) 55%,#fff)}
 /* 흐름에 든 줄: 왼쪽 색 막대 (= 이 갈래의 화살표 색) */
@@ -1018,6 +1049,12 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .pop .pseg{display:flex;gap:4px;padding:0 5px}
 .pop .pseg button{flex:1 1 0;justify-content:center;height:30px;padding:0 8px;background:var(--s3);font-weight:500}
 .pop .pseg button:hover{background:var(--s5)}
+/* 급한 정도 고르는 줄 (줄 · 항차 · PO · 업체 메뉴 공통) */
+.pop .psub+.psub{margin-top:-5px;border-top:0}
+.pop .purg .pseg button{gap:6px;padding:0 6px;white-space:nowrap}
+.pop .purg .pseg button.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--s11);font-weight:600}
+.pop .purg .ud{width:9px;height:9px;box-shadow:none}
+.pop .ph+.psub{margin-top:2px}      /* 이름 바로 밑의 급한 정도 줄 (줄 메뉴 · 블록 메뉴 같은 자리) */
 .pop .pdel{position:relative;margin-top:9px;color:var(--c-danger)}
 .pop .pdel::before{content:'';position:absolute;left:-5px;right:-5px;top:-5px;height:1px;background:var(--c-hair)}
 .pop .pdel:hover{background:var(--red3)}
@@ -1197,6 +1234,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
   .og .isolo .ifc[data-f="ship"]{grid-column:auto}
   .cs.lcs{padding-left:18px}
   .cs.lcs::before{left:2px;width:9px}
+  .cs.lcs>.ud.lnode{left:7px}
   .ifo.lg{position:relative;grid-template-columns:repeat(2,minmax(0,1fr))}
   .lg>.lno,.lg.lname>.lno{grid-column:1 / -1;padding-right:30px}
   .lg>.ifc[data-f="ship"],.lg.lname>.ifc[data-f="model"]{grid-column:auto}

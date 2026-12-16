@@ -36,7 +36,14 @@
 .ln.done .tx{font-weight:400;color:var(--s10)}
 .ln.late:not(.done) .tx{color:var(--c-danger)}
 .ln.late:not(.done){--tile-edge:var(--red6)}
-.ln.soon:not(.done){--tile:#fffbee;--lnbg:#fffbee;--tile-edge:#e9cf86}      /* 곧 마감: 옅은 노란 면 + 노란 테 (테만 있으면 잘못 남은 초점 테처럼 보임) */
+/* 빌드 71: 옛 "곧 마감" 노란 줄(.soon)은 없앰. 기한을 넣는 곳이 없어져서 끌 수도 없었고, 노란 줄은 이제 "노랑으로 표시한 줄" 하나뿐 */
+/* 급한 정도(빌드 71): 열린 줄에만. 옅은 면 + 같은 색 테 + 체크 상자 색 (체크하면 보통 끝난 줄 모양으로 가라앉음) */
+.ln.u-r{--tile:var(--u-r-face);--lnbg:var(--u-r-face);--tile-edge:var(--u-r-edge);--uc:var(--u-r);--us:var(--u-r-soft)}
+.ln.u-y{--tile:var(--u-y-face);--lnbg:var(--u-y-face);--tile-edge:var(--u-y-edge);--uc:var(--u-y);--us:var(--u-y-soft)}
+.ln.u-g{--tile:var(--u-g-face);--lnbg:var(--u-g-face);--tile-edge:var(--u-g-edge);--uc:var(--u-g);--us:var(--u-g-soft)}
+.ln.u-r:hover,.ln.u-y:hover,.ln.u-g:hover{--tile-edge:var(--uc)}
+.ln.u-r>input[type=checkbox],.ln.u-y>input[type=checkbox],.ln.u-g>input[type=checkbox]{border-color:var(--uc);border-width:2px;background-color:var(--us)}
+.ln.u-r>input[type=checkbox]:hover,.ln.u-y>input[type=checkbox]:hover,.ln.u-g>input[type=checkbox]:hover{border-color:var(--uc)}
 .ln.open{box-shadow:0 0 0 1.5px var(--c-accent)}
 .ln.hl{--tile-edge:color-mix(in srgb,var(--lc,var(--s9)) 55%,#fff)}
 /* 흐름에 든 줄: 왼쪽 색 막대 (= 이 갈래의 화살표 색) */

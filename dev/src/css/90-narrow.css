@@ -102,6 +102,7 @@
   .og .isolo .ifc[data-f="ship"]{grid-column:auto}
   .cs.lcs{padding-left:18px}
   .cs.lcs::before{left:2px;width:9px}
+  .cs.lcs>.ud.lnode{left:7px}
   .ifo.lg{position:relative;grid-template-columns:repeat(2,minmax(0,1fr))}
   .lg>.lno,.lg.lname>.lno{grid-column:1 / -1;padding-right:30px}
   .lg>.ifc[data-f="ship"],.lg.lname>.ifc[data-f="model"]{grid-column:auto}

@@ -1317,6 +1317,159 @@ T['삭제한 것: 지운 게 없으면 안 보이고, ✕ · 우클릭 삭제 ·
   assert.equal(await count(), 0, '7일이 지나면 목록에서 사라짐');
   assert.deepEqual(h.errors, []); await h.close();
 };
+/* ───────── 빌드 71: 급한 정도 (빨강 · 노랑 · 초록) ───────── */
+const urgPick = async (p, sel, v, opt) => {
+  await p.locator(sel).first().click(Object.assign({ button: 'right' }, opt || {})); await p.waitForTimeout(120);
+  await p.locator('.pop [data-a="urgSet"][data-v="' + v + '"]').click(); await p.waitForTimeout(200);
+};
+const LNP = { position: { x: 40, y: 12 } };
+/* 점 읽기: 'r' = 꽉 찬 빨강(직접 표시), 'ro' = 테만 빨강(안에 있음), '' = 없음 */
+const urgMarks = p => p.evaluate(() => {
+  const cls = e => e ? (['u-r', 'u-y', 'u-g'].filter(c => e.classList.contains(c))[0] || '??').slice(2) + (e.classList.contains('inh') ? 'o' : '') : '';
+  const out = { bd: {}, rail: {}, ln: {} };
+  document.querySelectorAll('.bd .crow[data-id]').forEach(r => { out.bd[r.getAttribute('data-id')] = cls(r.querySelector(':scope > .cs .ud')); });
+  document.querySelectorAll('.bd .cohr[data-id]').forEach(r => { out.bd[r.getAttribute('data-id')] = cls(r.querySelector('.ud')); });
+  document.querySelectorAll('.rail .ri.k[data-id]').forEach(r => { out.rail[r.getAttribute('data-id')] = cls(r.querySelector('.rdot.ud')); });
+  document.querySelectorAll('.rail .ri[data-a="goCo"][data-id]').forEach(r => { out.rail[r.getAttribute('data-id')] = cls(r.querySelector('.rfold .ud')); });
+  document.querySelectorAll('.bd .ln[data-id]').forEach(l => { const c = ['u-r', 'u-y', 'u-g'].filter(c => l.classList.contains(c))[0]; if (c) out.ln[l.getAttribute('data-id')] = c.slice(2); });
+  return out;
+});
+const railOpenAll = async p => { for (let i = 0; i < 6; i++) { const n = await p.evaluate(() => { const t = document.querySelector('.rail .rco:not(.op) .rtw'); if (t) t.click(); return !!t; }); await p.waitForTimeout(120); if (!n) break; } };
+T['급한 정도: 모든 줄(체크한 줄 · 내부 · 고객 · 하위 줄) 우클릭 메뉴에 빨강 · 노랑 · 초록 · 없음, 고른 줄만 색이 바뀌고 크기는 그대로, 체크하면 색이 꺼지고 풀면 돌아옴, 새로 고쳐도 남고 Ctrl+Z로 되돌림'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'board', now: NOW }), p = h.page;
+  assert.deepEqual((await urgMarks(p)).ln, {}, '처음엔 표시 없음');
+  // 같은 종류 = 같은 규칙: 판의 모든 줄에서 같은 네 단추
+  const all = await p.evaluate(() => [...document.querySelectorAll('.bd .ln[data-id]:not(.subadd)')].map(l => l.getAttribute('data-id')));
+  assert.ok(all.length > 10, '줄 ' + all.length + '개뿐');
+  for (const id of all) {
+    await p.locator('.bd .ln[data-id="' + id + '"]').click(Object.assign({ button: 'right' }, LNP)); await p.waitForTimeout(100);
+    assert.deepEqual(await p.locator('.pop .purg [data-a="urgSet"]').evaluateAll(b => b.map(x => x.getAttribute('data-v') + ':' + x.innerText.trim())), ['r:빨강', 'y:노랑', 'g:초록', ':없음'], id + ' 메뉴');
+    assert.deepEqual(await p.locator('.pop .purg [data-a="urgSet"].on').evaluateAll(b => b.map(x => x.getAttribute('data-v'))), [''], id + ' 처음엔 "없음"이 골라져 있음');
+    const fit = await p.evaluate(() => { const r = document.querySelector('.pop').getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; });
+    assert.ok(fit, id + ' 메뉴가 화면 안');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(60);
+  }
+  // 칸마다 하나씩: 내부 = 빨강, 내 차례 = 노랑, 고객 = 초록
+  const pick = await p.evaluate(() => { const f = s => { const l = document.querySelector(s); return l && l.getAttribute('data-id'); }; return { in: f('.bd .c-in .ln[data-id]:not(.done):not(.subadd)'), me: f('.bd .c-me .ln[data-id]:not(.done):not(.subadd)'), cu: f('.bd .c-cu .ln[data-id]:not(.done):not(.subadd)') }; });
+  assert.ok(pick.in && pick.me && pick.cu, JSON.stringify(pick));
+  const L = id => '.bd .ln[data-id="' + id + '"]';
+  const box = async id => { const a = await p.locator(L(id)).boundingBox(), b = await p.locator(L(id) + ' > input[type=checkbox]').boundingBox(); return [a.x, a.y, a.width, a.height, b.x, b.y, b.width, b.height].map(v => Math.round(v * 10) / 10).join(','); };
+  await p.locator(L(pick.in)).scrollIntoViewIfNeeded(); const b0 = await box(pick.in);
+  await urgPick(p, L(pick.in), 'r', LNP);
+  assert.equal(await p.locator('.pop').count(), 0, '고르면 메뉴가 닫힘');
+  await p.mouse.move(2, 2); await p.waitForTimeout(100);
+  assert.equal(await box(pick.in), b0, '색을 넣어도 줄 · 체크 칸 자리와 크기는 그대로');
+  await urgPick(p, L(pick.me), 'y', LNP); await urgPick(p, L(pick.cu), 'g', LNP);
+  const want = {}; want[pick.in] = 'r'; want[pick.me] = 'y'; want[pick.cu] = 'g';
+  assert.deepEqual((await urgMarks(p)).ln, want, '고른 줄만');
+  let d = await docOf(p); assert.deepEqual(d.items.filter(i => i.urg).map(i => i.id + i.urg).sort(), Object.keys(want).map(k => k + want[k]).sort());
+  // 바탕 · 테 · 체크 칸 색이 실제로 다름 (빨강 줄은 붉은 테)
+  const col = await p.evaluate(sel => { const l = document.querySelector(sel), c = l.querySelector(':scope > input[type=checkbox]'); return [getComputedStyle(l).getPropertyValue('--tile-edge').trim(), getComputedStyle(c).borderTopColor]; }, L(pick.in));
+  assert.equal(col[0], '#eb8e90'); assert.equal(col[1], 'rgb(229, 72, 77)');
+  // 메뉴를 다시 열면 지금 색이 골라져 있음
+  await p.locator(L(pick.in)).click(Object.assign({ button: 'right' }, LNP)); await p.waitForTimeout(100);
+  assert.deepEqual(await p.locator('.pop .purg [data-a="urgSet"].on').evaluateAll(b => b.map(x => x.getAttribute('data-v'))), ['r']);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(60);
+  // 체크하면 색이 꺼지고(끝난 일은 급하지 않음), 풀면 돌아옴. 줄은 그 자리 그대로
+  await p.locator(L(pick.me) + ' input[data-c="itemDone"]').click(); await p.waitForTimeout(250);
+  assert.ok(await p.locator(L(pick.me) + '.done').count(), '체크됨'); assert.equal((await urgMarks(p)).ln[pick.me], undefined, '체크한 줄은 색 없음');
+  await p.locator(L(pick.me) + ' input[data-c="itemDone"]').click(); await p.waitForTimeout(250);
+  assert.equal((await urgMarks(p)).ln[pick.me], 'y', '체크를 풀면 색이 돌아옴');
+  // 새로 고쳐도 남음
+  await p.reload(); await p.waitForTimeout(500);
+  assert.deepEqual((await urgMarks(p)).ln, want, '새로 고친 뒤');
+  // 없음 → 지워짐, Ctrl+Z → 돌아옴, 같은 색을 다시 골라도 그대로
+  await urgPick(p, L(pick.cu), '', LNP); assert.equal((await urgMarks(p)).ln[pick.cu], undefined);
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(250); assert.equal((await urgMarks(p)).ln[pick.cu], 'g', 'Ctrl+Z');
+  await urgPick(p, L(pick.cu), 'g', LNP); assert.deepEqual((await urgMarks(p)).ln, want);
+  // 업체 안 화면도 같은 색
+  const coOf = await p.evaluate(sel => { const r = document.querySelector(sel).closest('.crow'); return r && r.getAttribute('data-id'); }, L(pick.in));
+  d = await docOf(p); const coId = d.cases.filter(c => c.id === coOf)[0].companyId;
+  await p.locator('.rail .ri[data-a="goCo"][data-id="' + coId + '"] .tx').click(); await p.waitForTimeout(250);
+  assert.equal((await urgMarks(p)).ln[pick.in], 'r', '업체 안 화면');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['급한 정도: 업체 · PO · 항차도 목록 · 판 어디서나 같은 우클릭 메뉴, 꽉 찬 점 = 직접 표시 · 테만 있는 점 = 안에 있음(가장 급한 색), 판과 목록이 늘 같고, 체크한 줄 · 끝난 PO는 안 셈'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'board', now: NOW }), p = h.page;
+  await railOpenAll(p);
+  const same = async (why) => {   // 판과 목록에 둘 다 있는 것은 점이 똑같아야 함
+    const m = await urgMarks(p), bad = Object.keys(m.rail).filter(id => id in m.bd && m.bd[id] !== m.rail[id]).map(id => id + ' 판=' + m.bd[id] + ' 목록=' + m.rail[id]);
+    assert.deepEqual(bad, [], why + ': 판과 목록이 다름'); assert.ok(Object.keys(m.rail).filter(id => id in m.bd).length > 8, '비교할 게 모자람'); return m;
+  };
+  let m = await same('처음'); assert.deepEqual(Object.values(m.bd).concat(Object.values(m.rail)).filter(Boolean), [], '처음엔 점 없음');
+  // 같은 종류 = 같은 규칙: 목록의 모든 줄, 판의 모든 업체 · PO · 항차에서 같은 네 단추
+  const rows = await p.evaluate(() => [...document.querySelectorAll('.rail .ri[data-id]:not(.rall)')].filter(e => e.offsetParent).map(e => '.rail .ri[data-id="' + e.getAttribute('data-id') + '"]')
+    .concat([...document.querySelectorAll('.bd .cohr[data-id]')].map(e => '.bd .cohr[data-id="' + e.getAttribute('data-id') + '"] .coname'))
+    .concat([...document.querySelectorAll('.bd .crow[data-id]:not(.lotr):not(.closed)')].map(e => '.bd .crow[data-id="' + e.getAttribute('data-id') + '"] > .cs .c1 .nm'))
+    .concat([...document.querySelectorAll('.bd .crow.lotr[data-id]:not(.closed)')].map(e => '.bd .crow[data-id="' + e.getAttribute('data-id') + '"] > .cs .nm')));
+  assert.ok(rows.length > 25, '블록 ' + rows.length + '개뿐');
+  for (const sel of rows) {
+    await p.locator(sel).first().click({ button: 'right' }); await p.waitForTimeout(100);
+    assert.deepEqual(await p.locator('.pop.blkpop .purg [data-a="urgSet"]').evaluateAll(b => b.map(x => x.getAttribute('data-v'))), ['r', 'y', 'g', ''], sel + ' 메뉴');
+    const fit = await p.evaluate(() => { const r = document.querySelector('.pop').getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; });
+    assert.ok(fit, sel + ' 메뉴가 화면 안');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(60);
+  }
+  // 흐름 띠 메뉴에는 없음(띠는 줄 묶음일 뿐)
+  await p.locator('.band').first().click({ button: 'right', position: { x: 3, y: 3 }, force: true }); await p.waitForTimeout(100);
+  assert.equal(await p.locator('.pop.blkpop [data-a="blkDel"]').count(), 1); assert.equal(await p.locator('.pop.blkpop .purg').count(), 0, '흐름 띠 메뉴에는 급한 정도 없음');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(60);
+  // 줄 → 항차 → PO → 업체로 올라감: 항차 2차의 줄을 초록으로
+  const lotLine = await p.evaluate(() => document.querySelector('.bd .crow[data-id="a1l1"] .ln[data-id]:not(.done):not(.subadd)').getAttribute('data-id'));
+  await urgPick(p, '.bd .ln[data-id="' + lotLine + '"]', 'g', LNP);
+  m = await same('줄 초록'); assert.equal(m.bd.a1l1, 'go'); assert.equal(m.bd.a1, 'go'); assert.equal(m.bd.ca, 'go'); assert.equal(m.bd.a1l0, ''); assert.equal(m.bd.cb, '');
+  // 항차에 직접 노랑(목록에서): 꽉 찬 노랑, 위는 테만 노랑
+  await urgPick(p, '.rail .ri.k[data-id="a1l1"]', 'y');
+  m = await same('항차 노랑'); assert.equal(m.bd.a1l1, 'y'); assert.equal(m.bd.a1, 'yo'); assert.equal(m.bd.ca, 'yo');
+  // PO 바로 밑 줄을 빨강: PO · 업체는 가장 급한 빨강(테만), 항차는 그대로 노랑
+  const poLine = await p.evaluate(() => document.querySelector('.bd .crow[data-id="a1"] .ln[data-id]:not(.done):not(.subadd)').getAttribute('data-id'));
+  await urgPick(p, '.bd .ln[data-id="' + poLine + '"]', 'r', LNP);
+  m = await same('줄 빨강'); assert.equal(m.bd.a1, 'ro'); assert.equal(m.bd.ca, 'ro'); assert.equal(m.bd.a1l1, 'y');
+  // PO에 직접 초록(판에서): 안에 더 급한 빨강이 있으니 여전히 빨강 테. 메뉴에는 내가 고른 초록이 골라져 있음
+  await urgPick(p, '.bd .crow[data-id="a1"] > .cs .c1 .nm', 'g');
+  m = await same('PO 초록'); assert.equal(m.bd.a1, 'ro');
+  await p.locator('.rail .ri.k[data-id="a1"]').click({ button: 'right' }); await p.waitForTimeout(100);
+  assert.deepEqual(await p.locator('.pop .purg [data-a="urgSet"].on').evaluateAll(b => b.map(x => x.getAttribute('data-v'))), ['g']);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(60);
+  // 빨강 줄을 체크하면 안 셈 → PO는 항차의 노랑(테만)
+  await p.locator('.bd .ln[data-id="' + poLine + '"] input[data-c="itemDone"]').click(); await p.waitForTimeout(250);
+  m = await same('빨강 줄 체크'); assert.equal(m.bd.a1, 'yo'); assert.equal(m.bd.ca, 'yo');
+  // 항차 표시를 지우면 PO 자기 초록이 꽉 찬 점으로
+  await urgPick(p, '.bd .crow[data-id="a1l1"] > .cs .nm', ''); await urgPick(p, '.bd .ln[data-id="' + lotLine + '"]', '', LNP);
+  m = await same('항차 지움'); assert.equal(m.bd.a1l1, ''); assert.equal(m.bd.a1, 'g'); assert.equal(m.bd.ca, 'go');
+  // 업체에 직접 빨강(판 머리에서) → 목록 폴더에도 꽉 찬 빨강. 다른 업체는 그대로
+  await urgPick(p, '.bd .cohr[data-id="ca"] .coname', 'r');
+  m = await same('업체 빨강'); assert.equal(m.bd.ca, 'r'); assert.equal(m.bd.cb, ''); assert.equal(m.bd.cc, '');
+  // 목록에서 다른 업체 노랑 → 판 머리에도
+  await urgPick(p, '.rail .ri[data-a="goCo"][data-id="cb"]', 'y');
+  m = await same('목록에서 업체 노랑'); assert.equal(m.bd.cb, 'y');
+  let d = await docOf(p);
+  assert.deepEqual(d.companies.filter(c => c.urg).map(c => c.id + c.urg).sort(), ['car', 'cby']); assert.deepEqual(d.cases.filter(c => c.urg).map(c => c.id + c.urg).sort(), ['a1g']);
+  // 새로 고쳐도 같고, 업체 안 화면 제목 옆 점도 같음
+  await p.reload(); await p.waitForTimeout(500); await railOpenAll(p);
+  m = await same('새로 고침'); assert.equal(m.bd.ca, 'r'); assert.equal(m.bd.a1, 'g'); assert.equal(m.bd.cb, 'y');
+  await p.locator('.rail .ri[data-a="goCo"][data-id="ca"] .tx').click(); await p.waitForTimeout(250);
+  assert.deepEqual(await p.locator('.bd .btitle .ud').evaluateAll(e => e.map(x => x.className.replace(/\s*cod\s*/, ' ').trim())), ['ud u-r'], '업체 안 화면 제목');
+  m = await urgMarks(p); assert.equal(m.bd.a1, 'g'); assert.equal(m.rail.a1, 'g');
+  await p.locator('.rail .rall .tx').click(); await p.waitForTimeout(250);
+  // Ctrl+Z는 방금 고른 것만 되돌림
+  await urgPick(p, '.rail .ri.k[data-id="a1"]', ''); m = await same('PO 지움'); assert.equal(m.bd.a1, '');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(250); m = await same('Ctrl+Z'); assert.equal(m.bd.a1, 'g');
+  // 끝난(닫힌) PO의 표시는 업체로 안 올라감
+  await p.evaluate(() => { const k = Object.keys(localStorage).filter(k => /^hc_doc/.test(k))[0], d = JSON.parse(localStorage.getItem(k)); d.cases.forEach(c => { if (c.id === 'cx') { c.urg = 'r'; c.u = Date.now(); } }); localStorage.setItem(k, JSON.stringify(d)); });
+  await p.reload(); await p.waitForTimeout(500); await railOpenAll(p);
+  d = await docOf(p); assert.ok(d.cases.filter(c => c.id === 'cx')[0].closed, '시드의 cx는 끝난 PO');
+  m = await same('끝난 PO'); assert.equal(m.bd.cc, '', '끝난 PO의 빨강은 업체에 안 올라감');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['급한 정도: 표시 안 한 줄은 모두 흰 줄 — 옛 기한이 남은 줄도 저절로 노랗게 되지 않음(노란 줄 = 노랑으로 표시한 줄뿐)'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'stress', now: NOW }), p = h.page;
+  const d = await docOf(p); assert.ok(d.items.filter(i => i.due && i.side !== 'done').length > 10, '시드에 옛 기한이 있는 줄이 있어야 함');
+  const faces = await p.evaluate(() => { const o = {}; document.querySelectorAll('.bd .ln[data-id]:not(.done):not(.subadd)').forEach(l => { const k = getComputedStyle(l).getPropertyValue('--tile').trim() + ' ' + getComputedStyle(l).backgroundColor; o[k] = (o[k] || 0) + 1; }); return o; });
+  assert.deepEqual(Object.keys(faces), ['#fff rgb(255, 255, 255)'], JSON.stringify(faces));
+  assert.equal(await p.locator('.bd .ud, .rail .ud').count(), 0, '표시가 없으면 점도 없음');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 /* 빌드 67: 줄의 꼬리 단추는 줄 오른쪽 끝 "⋯"에 마우스가 가야 펼쳐짐 (사람처럼 줄 → ⋯ 순서로 감) */
 async function tailOn(l) { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(), pg = l.page(); await pg.mouse.move(b.x + b.width / 2, b.y + 14); await pg.mouse.move(b.x + b.width - 17, b.y + 17); await pg.waitForTimeout(30); }
 (async () => {

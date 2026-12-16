@@ -103,6 +103,33 @@ var doc = emptyDoc();
  * 줄(안건) · 기록은 건드리지 않음: 윗 PO가 지워지면 안 보이다가 되살리면 그대로 돌아옴.
  * 7일은 목록에 보이는 기간. 자료에서 실제로 빼는 것은 예전처럼 90일 뒤(purge: 다른 기기와 합칠 때 되살아나지 않게) */
 var TRASH_DAYS = 7;
+/* ───────── 빌드 71: 급한 정도 (사용자: "목록이나 메인 창에서 urgent한 거 표기하게. 빨강 노랑 초록") ─────────
+ * 줄 · 항차 · PO · 업체에 urg = 'r'(빨강) | 'y'(노랑) | 'g'(초록) | ''(없음). 기한으로 자동 판정하지 않고 사람이 고름(우클릭 메뉴).
+ * 윗단(항차 → PO → 업체)은 own = 자기 표시, eff = 자기 표시와 그 안의 열린 것 중 가장 급한 색. 체크한 줄 · 끝난 줄 · 끝난 PO는 세지 않음.
+ * 화면: 꽉 찬 점 = 자기 표시, 테만 있는 점 = 안에 그 색 표시가 있음 */
+var URGS = [['r', '빨강', '급함'], ['y', '노랑', '챙길 것'], ['g', '초록', '여유']];
+function urgRank(v) { return v === 'r' ? 3 : v === 'y' ? 2 : v === 'g' ? 1 : 0; }
+function urgMax(a, b) { return urgRank(b) > urgRank(a) ? b : a; }
+function urgOwn(x) { return x && urgRank(x.urg) ? x.urg : ''; }
+function urgName(v) { return v === 'r' ? '빨강' : v === 'y' ? '노랑' : v === 'g' ? '초록' : '없음'; }
+function urgOfCase(c) {
+  var own = urgOwn(c), eff = own;
+  (IX.itemsBy[c.id] || []).forEach(function (it) { if (it.side !== 'done' && !it.ended) eff = urgMax(eff, urgOwn(it)); });
+  if (!isLot(c)) lotsOfOrder(c).forEach(function (l) { if (!l.closed) eff = urgMax(eff, urgOfCase(l).eff); });
+  return { own: own, eff: eff };
+}
+function urgOfCo(co) { var own = urgOwn(co), eff = own; casesOf(co.id, false).forEach(function (c) { if (!isLot(c)) eff = urgMax(eff, urgOfCase(c).eff); }); return { own: own, eff: eff }; }
+/* 점 하나. u = { own, eff } */
+function urgDot(u, cls) {
+  if (!u || !u.eff) return '';
+  var inh = u.own !== u.eff, t = inh ? '안에 ' + urgName(u.eff) + ' 표시가 있어' : urgName(u.eff) + ' 표시';
+  return '<i class="ud u-' + u.eff + (inh ? ' inh' : '') + (cls ? ' ' + cls : '') + '" role="img" title="' + t + '" aria-label="' + t + '"></i>';
+}
+/* 메뉴 안의 고르는 줄: 빨강 · 노랑 · 초록 · 없음 (줄 · 항차 · PO · 업체 메뉴가 모두 같은 줄을 씀) */
+function urgRowHtml(k, id, cur) {
+  var B = function (v, lab, tip) { return '<button type="button" data-a="urgSet" data-k="' + k + '" data-id="' + id + '" data-v="' + v + '" title="' + tip + '"' + (cur === v ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (v ? '<i class="ud u-' + v + '" aria-hidden="true"></i>' : '') + lab + '</button>'; };
+  return '<div class="psub purg"><span class="psl">급한 정도</span><span class="pseg">' + URGS.map(function (u) { return B(u[0], u[1], u[1] + ' = ' + u[2]); }).join('') + B('', '없음', '표시 지우기') + '</span></div>';
+}
 function trashMark(coll, r, root, t) { r.del = 1; r.delAt = t; r.delBy = root; touch(coll, r); }
 function trashRoots() {
   var lim = now() - TRASH_DAYS * DAY, co = {}, cs = {}, out = [];
