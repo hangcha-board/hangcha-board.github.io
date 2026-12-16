@@ -160,6 +160,7 @@ function trashRestore(k, id) {
 }
 var IX = {};
 function reindex() {
+  if (SJ) sjMigrate();   // 신규 수주: 옛 플랜 B 글 → 만약 줄 (43-sjmodel.js, 원래 자료는 먼저 따로 보관)
   IX = { company: {}, tpl: {}, cs: {}, item: {}, itemsBy: {}, logsBy: {}, note: {}, person: {} };
   (doc.people || []).forEach(function (r) { if (!r.del) IX.person[r.id] = r; });
   doc.companies.forEach(function (r) { if (!r.del) IX.company[r.id] = r; });

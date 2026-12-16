@@ -137,3 +137,29 @@ function sjLoose(cid) { return sjTops(cid).filter(function (t) { return !sjIsHea
 /* 이슈 통째로(머리 + 그 아래 전부) */
 function sjIssueAll(h) { return [h].concat(subTree(h)); }
 function sjToday() { return ymd(now()); }
+/* 플랜 B → 만약 줄 (수주 앱만): 옛 it.planb 글을 그 줄의 만약 줄로 옮김(한 자료로). 자료가 바뀌므로 옮기기 전 원래 자료 전체를
+ * 'hc_doc_backup_YYYYMMDD'(구글 계정이면 뒤에 :계정)에 그대로 보관 — 그날 첫 것만 남김. 보관을 못 하면 옮기지 않음(옛 모양대로 보임).
+ * 새 줄 id는 원래 줄 id + 글로 정해짐 → 두 기기가 따로 옮겨도 같은 줄 하나로 합쳐짐 */
+function sjHash(s) { var a = 2166136261, b = 5381; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = (Math.imul(b, 33) + c) >>> 0; } return a.toString(36) + b.toString(36); }
+function sjPlanbRaw(it) { return (it && it.planb || []).filter(function (x) { return x && String(x).trim(); }); }
+function sjMigrate() {
+  if (!doc || !doc.items) return false;
+  var todo = doc.items.filter(function (it) { return !it.del && sjPlanbRaw(it).length; });
+  if (!todo.length) return false;
+  var w = who(), bk = 'hc_doc_backup_' + ymd(now()).replace(/-/g, '') + (w === 'local' ? '' : ':' + w);
+  if (lsGet(bk, null) == null && !lsSet(bk, doc)) return false;
+  var ids = {}; doc.items.forEach(function (r) { ids[r.id] = r; });
+  todo.forEach(function (it) {
+    var seen = {};
+    sjPlanbRaw(it).forEach(function (t, k) {
+      t = String(t).trim(); seen[t] = (seen[t] || 0) + 1;
+      var id = 'pb-' + sjHash(it.id + '\n' + t + '\n' + seen[t]);
+      if (ids[id] && !ids[id].del) return;   // 다른 기기에서 이미 옮김
+      var x = { id: id, caseId: it.caseId, stepId: '', text: t, side: 'me', who: '', due: 0, day: 0, wk: '', after: '', parent: it.id, kind: 'if', c: (it.c || 0) + k + 1, m: (it.c || 0) + k + 1 };
+      if (ids[id]) { var old = ids[id]; Object.keys(old).forEach(function (q) { delete old[q]; }); Object.assign(old, x); put('items', old); } else { put('items', x); ids[id] = x; }
+    });
+    it.planb = []; put('items', it);
+  });
+  lsSet(docKey(), doc);
+  return true;
+}
