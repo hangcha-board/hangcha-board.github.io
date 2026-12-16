@@ -98,6 +98,29 @@ function purge(d) {
 
 /* ───────── 지금 자료 + 찾기 ───────── */
 var doc = emptyDoc();
+/* ───────── 빌드 70: 지운 업체 · PO · 항차는 7일 동안 "삭제한 것"에 보관 (사용자: "실수할 수 있으니 접혀 있는 삭제 탭에 7일간만 보관") ─────────
+ * 지울 때 del = 1 + delAt(지운 때) + delBy(같이 지워진 묶음의 맨 윗것 id). 되살리기 = 그 묶음 전부의 del을 풂(원래 업체 · 원래 순서 그대로).
+ * 줄(안건) · 기록은 건드리지 않음: 윗 PO가 지워지면 안 보이다가 되살리면 그대로 돌아옴.
+ * 7일은 목록에 보이는 기간. 자료에서 실제로 빼는 것은 예전처럼 90일 뒤(purge: 다른 기기와 합칠 때 되살아나지 않게) */
+var TRASH_DAYS = 7;
+function trashMark(coll, r, root, t) { r.del = 1; r.delAt = t; r.delBy = root; touch(coll, r); }
+function trashRoots() {
+  var lim = now() - TRASH_DAYS * DAY, co = {}, cs = {}, out = [];
+  doc.companies.forEach(function (r) { co[r.id] = r; }); doc.cases.forEach(function (r) { cs[r.id] = r; });
+  doc.companies.forEach(function (r) { if (r.del && r.delBy === r.id && (r.delAt || 0) > lim) out.push({ k: 'co', r: r, n: doc.cases.filter(function (c) { return c.del && c.delBy === r.id && c.kind !== 'lot'; }).length }); });
+  doc.cases.forEach(function (r) {
+    if (!(r.del && r.delBy === r.id && (r.delAt || 0) > lim)) return;
+    var c = co[r.companyId], lot = r.kind === 'lot', p = lot ? cs[r.parent] : null;
+    if (!c || c.del || (lot && (!p || p.del))) return;   // 윗것(업체 · PO)이 지워져 있으면 윗것을 되살린 뒤에 보임
+    out.push({ k: 'case', r: r, co: c, p: p, n: doc.cases.filter(function (x) { return x.del && x.delBy === r.id && x.id !== r.id; }).length });
+  });
+  return out.sort(function (a, b) { return (b.r.delAt || 0) - (a.r.delAt || 0); });
+}
+function trashRestore(k, id) {
+  var un = function (coll, r) { r.del = 0; r.delAt = 0; r.delBy = ''; touch(coll, r); };
+  if (k === 'co') doc.companies.forEach(function (r) { if (r.id === id && r.del) un('companies', r); });
+  doc.cases.forEach(function (r) { if (r.del && r.delBy === id) un('cases', r); });
+}
 var IX = {};
 function reindex() {
   IX = { company: {}, tpl: {}, cs: {}, item: {}, itemsBy: {}, logsBy: {}, note: {}, person: {} };

@@ -782,29 +782,39 @@ T['ETA 날짜가 지나면 왼쪽 목록 그 PO가 노란 음영 (261201 · 12/1
   assert.equal(await p.locator('.rail .ri.k[data-id="' + ids[0] + '"]').evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(252, 239, 199)');
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['왼쪽 목록 끌기: PO를 다른 업체로, 1차 · 2차를 다른 PO로 옮김 (줄 · 하위도 같이), Ctrl+Z로 되돌림'] = async () => {
-  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page;
-  await p.setViewportSize({ width: 1600, height: 1000 });
-  for (const n of ['업체 A', '업체 B']) { await p.locator('.rail .rco', { hasText: n }).locator('.rtw').click(); await p.waitForTimeout(100); }
-  const drag = async (a, b, below) => { const ra = await a.locator('.tx').boundingBox(), rb = await b.boundingBox(); const x = ra.x + ra.width / 2, y0 = ra.y + ra.height / 2, y1 = rb.y + (below ? rb.height - 3 : 3); await p.mouse.move(x, y0); await p.mouse.down(); for (let k = 1; k <= 14; k++) { await p.mouse.move(x, y0 + (y1 - y0) * k / 14); await p.waitForTimeout(16); } await p.mouse.up(); await p.waitForTimeout(250); };
-  const d0 = await docOf(p), A = d0.companies.filter(c => c.name === '업체 A')[0].id, B = d0.companies.filter(c => c.name === '업체 B')[0].id;
-  const ob = d0.cases.filter(c => c.companyId === B && !c.parent && !c.del && !c.closed)[0], oa = d0.cases.filter(c => c.companyId === A && !c.parent && !c.del && !c.closed)[0];
-  const nItems = d0.items.filter(i => i.caseId === ob.id && !i.del).length;
-  await drag(p.locator('.rail .ri.k[data-id="' + ob.id + '"]'), p.locator('.rail .ri.k[data-id="' + oa.id + '"]'), false);   // 업체 B PO → 업체 A 첫 PO 위
-  let d1 = await docOf(p), mv = d1.cases.filter(c => c.id === ob.id)[0];
-  assert.equal(mv.companyId, A, '다른 업체로 옮겨짐');
-  assert.equal(d1.items.filter(i => i.caseId === ob.id && !i.del).length, nItems, '줄도 같이');
-  const aOrders = d1.cases.filter(c => c.companyId === A && !c.parent && !c.del && !c.closed).sort((x, y) => (x.order || 0) - (y.order || 0)).map(c => c.id);
-  assert.equal(aOrders[0], ob.id, '놓은 자리(맨 위)');
-  await p.keyboard.press('Control+z'); await p.waitForTimeout(200);
-  assert.equal((await docOf(p)).cases.filter(c => c.id === ob.id)[0].companyId, B, 'Ctrl+Z');
-  // 1차 · 2차 → 다른 PO
-  const lots = d0.cases.filter(c => c.kind === 'lot' && !c.del), lot = lots[0], other = d0.cases.filter(c => !c.parent && !c.del && !c.closed && c.id !== lot.parent && c.companyId === lot.companyId)[0];
-  if (lot && other) {
-    await drag(p.locator('.rail .ri.k[data-id="' + lot.id + '"]'), p.locator('.rail .ri.k[data-id="' + other.id + '"]').locator('xpath=ancestor::*[contains(@class,"rk")][1]'), true);
-    const lt = (await docOf(p)).cases.filter(c => c.id === lot.id)[0];
-    assert.ok(lt.parent === other.id || lt.parent === lot.parent, JSON.stringify(lt));
+T['왼쪽 목록 끌기: PO · 항차는 자기 업체 안에서만 (다른 업체로는 안 옮겨지고 파란 선도 안 뜸), 같은 업체 안 순서 바꾸기 · 항차를 같은 업체의 다른 PO로는 됨, Ctrl+Z로 되돌림'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'board', now: NOW }), p = h.page;
+  await p.setViewportSize({ width: 1600, height: 1100 });
+  for (const id of ['ca', 'cb', 'cc']) { await p.locator('.rail .rco:has(.ri[data-id="' + id + '"]) .rtw').click(); await p.waitForTimeout(100); }
+  const R = id => p.locator('.rail .ri.k[data-id="' + id + '"]');
+  const snap = async () => JSON.stringify((await docOf(p)).cases.filter(c => !c.del).map(c => [c.id, c.companyId, c.parent || '', c.order || 0]).sort());
+  // 끌어서 놓기 직전에 파란 선(.rdb · .rda)이 있는지도 봄
+  const drag = async (a, b, below) => { const ra = await a.locator('.tx').boundingBox(), rb = await b.boundingBox(); const x = ra.x + ra.width / 2, y0 = ra.y + ra.height / 2, y1 = rb.y + (below ? rb.height - 3 : 3); await p.mouse.move(x, y0); await p.mouse.down(); for (let k = 1; k <= 14; k++) { await p.mouse.move(x, y0 + (y1 - y0) * k / 14); await p.waitForTimeout(16); } const line = await p.locator('.rail .rdb, .rail .rda').count(); await p.mouse.up(); await p.waitForTimeout(250); return line; };
+  const home = async () => JSON.stringify((await docOf(p)).cases.filter(c => !c.del).map(c => [c.id, c.companyId, c.parent || '']).sort());   // 어느 업체 · 어느 PO 밑인지 (순서는 빼고)
+  const d0 = await docOf(p), s0 = await snap(), h0 = await home();
+  const tops = d0.cases.filter(c => !c.del && !c.closed && c.kind !== 'lot'), lots = d0.cases.filter(c => !c.del && !c.closed && c.kind === 'lot');
+  assert.ok(tops.length >= 6 && lots.length >= 3, '검사할 PO · 항차가 모자람');
+  // 모든 PO를 다른 업체의 PO 위로: 업체 밖으로 안 나감 (자기 업체 끝에서 멈춤 = 자기 업체 안 순서만 바뀔 수 있음), 다른 업체에 놓을 자리 표시도 안 뜸
+  for (const c of tops) {
+    const other = tops.filter(x => x.companyId !== c.companyId)[0];
+    const line = await drag(R(c.id), R(other.id), false);
+    assert.equal(line, 0, c.name + ' → 다른 업체: 놓을 자리 표시가 뜨면 안 됨'); assert.equal(await home(), h0, c.name + ' → 다른 업체로 옮겨지면 안 됨');
+    if (await snap() !== s0) { await p.keyboard.press('Control+z'); await p.waitForTimeout(200); } assert.equal(await snap(), s0);
   }
+  // 모든 항차를 다른 업체의 PO로: 업체 밖으로 안 나감
+  for (const l of lots) { const other = tops.filter(x => x.companyId !== l.companyId)[0]; await drag(R(l.id), R(other.id), true); assert.equal(await home(), h0, l.name + ' → 다른 업체'); if (await snap() !== s0) { await p.keyboard.press('Control+z'); await p.waitForTimeout(200); } assert.equal(await snap(), s0); }
+  // 같은 업체 안 순서 바꾸기는 됨
+  const cc = tops.filter(c => c.companyId === 'cc').sort((a, b) => (a.order || 0) - (b.order || 0));
+  await drag(R(cc[1].id), R(cc[0].id), false);
+  const after = (await docOf(p)).cases.filter(c => c.companyId === 'cc' && !c.del && !c.closed && c.kind !== 'lot').sort((a, b) => (a.order || 0) - (b.order || 0)).map(c => c.id);
+  assert.equal(after[0], cc[1].id, '같은 업체 안에서는 순서가 바뀜'); assert.ok((await docOf(p)).cases.every(c => c.companyId === d0.cases.filter(x => x.id === c.id)[0].companyId));
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(200); assert.equal(await snap(), s0, 'Ctrl+Z');
+  // 항차 → 같은 업체의 다른 PO 밑으로 (그 PO에 항차가 있을 때 그 항차 자리로)
+  const d1 = await docOf(p), lot = lots[0], par = lot.parent;
+  await p.evaluate(() => 0);
+  const sib = d1.cases.filter(c => c.kind === 'lot' && !c.del && c.companyId === lot.companyId && c.parent !== par)[0];
+  if (sib) { await drag(R(lot.id), R(sib.id), true); const lt = (await docOf(p)).cases.filter(c => c.id === lot.id)[0]; assert.equal(lt.parent, sib.parent); assert.equal(lt.companyId, lot.companyId); await p.keyboard.press('Control+z'); await p.waitForTimeout(200); }
+  assert.equal(await snap(), s0);
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['왼쪽 목록 방향키: ↑↓ 위아래 줄로 옮겨 가 열고, → 펼치기 · 첫 하위로, ← 윗줄로 · 접기 (글 쓰는 중엔 안 움직임)'] = async () => {
@@ -1209,6 +1219,103 @@ T['좁은 창(1560 이하): PO 정보는 카드 폭 전체의 머리 띠(내부 
   const w = await p.evaluate(() => { const c = document.querySelector('.bd .crow:not(.lotr)'), cs = c.querySelector(':scope > .cs').getBoundingClientRect(), inn = document.querySelector('.colh .c-in').getBoundingClientRect(); return { right: cs.right, head: inn.left }; });
   assert.ok(w.right <= w.head + 1, '넓은 창: 정보 칸이 칸 머리와 겹침 ' + JSON.stringify(w));
   await h.close();
+};
+/* ───────── 빌드 70: 목록 Delete · 삭제한 것(7일 보관) ───────── */
+const liveOf = d => ({ co: d.companies.filter(c => !c.del).map(c => c.id).sort(), cs: d.cases.filter(c => !c.del).map(c => c.id).sort(), it: d.items.filter(c => !c.del).length });
+const railNames = p => p.evaluate(() => [...document.querySelectorAll('.rail .rall, .rail .rco>.ri[data-a="goCo"], .rail .ri.k')].filter(e => e.offsetParent).map(e => (e.classList.contains('cur') || (e.classList.contains('on') && !document.querySelector('.rail .ri.k.cur')) ? '*' : '') + e.querySelector('.tx').textContent.trim()));
+T['왼쪽 목록 Delete: 고른 업체 · PO · 항차를 지우고 다음 줄로 감, 글 쓰는 중 · 판을 누른 뒤 · "전체" · 키 누르고 있기(반복)에는 안 지워짐, Ctrl+Z로 되돌림'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'board', now: NOW }), p = h.page;
+  const d0 = await docOf(p), L0 = liveOf(d0), same = async (m) => assert.deepEqual(liveOf(await docOf(p)), L0, m);
+  // "전체"에서는 아무것도 안 지워짐
+  await p.locator('.rail .rall .tx').click(); await p.waitForTimeout(150); await p.keyboard.press('Delete'); await p.waitForTimeout(150); await same('전체');
+  // 업체를 고르고 ↓ 로 첫 PO → Delete: 그 PO만 지워지고 다음 PO가 골라짐
+  await p.locator('.rail .ri[data-a="goCo"][data-id="cc"] .tx').click(); await p.waitForTimeout(200);
+  await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150);
+  const n0 = await railNames(p), i0 = n0.findIndex(x => x[0] === '*'); assert.equal(n0[i0], '*PO 2406');
+  await p.keyboard.press('Delete'); await p.waitForTimeout(250);
+  let d = await docOf(p), c0 = d.cases.filter(c => c.id === 'c0')[0];
+  assert.ok(c0.del && c0.delAt > 0 && c0.delBy === 'c0', 'PO가 보관 표시와 함께 지워짐'); assert.equal(liveOf(d).cs.length, L0.cs.length - 1, 'PO 하나만'); assert.equal(liveOf(d).co.length, L0.co.length);
+  const n1 = await railNames(p); assert.equal(n1[i0], '*' + n0[i0 + 1], '다음 줄이 골라짐'); assert.ok(!n1.includes('PO 2406'));
+  assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.closest('.rail') ? 1 : 0), 1, '초점은 목록에 남음(계속 방향키 · Delete)');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(250); await same('Ctrl+Z (PO)');
+  // 키를 누르고 있어서 생기는 반복 입력은 무시
+  await p.locator('.rail .ri.k[data-id="c2"] .tx').click(); await p.waitForTimeout(200);
+  await p.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', repeat: true, bubbles: true, cancelable: true }))); await p.waitForTimeout(150); await same('키 반복');
+  // 이름 고치는 중(입력칸)에는 글자만 지움
+  await p.locator('.rail .ri.k[data-id="c2"] .tx').dblclick(); await p.waitForTimeout(200);
+  assert.equal(await p.locator('.rail .rin').count(), 1); await p.keyboard.press('Home'); await p.keyboard.press('Delete'); await p.waitForTimeout(120); await same('이름 고치는 중'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+  // 판을 누른 뒤에는 목록 키가 아님
+  await p.locator('.rail .ri.k[data-id="c2"] .tx').click(); await p.waitForTimeout(200); await p.locator('.bd .bcrumb').click({ position: { x: 300, y: 4 } }); await p.waitForTimeout(100);
+  await p.keyboard.press('Delete'); await p.waitForTimeout(150); await same('판을 누른 뒤');
+  // 판의 입력칸에 쓰는 중
+  await p.locator('.bd .c-me .qline').first().click(); await p.keyboard.type('쓰는 중'); await p.keyboard.press('Home'); await p.keyboard.press('Delete'); await p.waitForTimeout(120); await same('판에 쓰는 중'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+  // 항차: 그 항차만
+  await p.locator('.rail .ri[data-a="goCo"][data-id="ca"] .tx').click(); await p.waitForTimeout(200);
+  await p.locator('.rail .ri.k[data-id="a1l1"] .tx').click(); await p.waitForTimeout(200); await p.keyboard.press('Delete'); await p.waitForTimeout(250);
+  d = await docOf(p); assert.deepEqual(L0.cs.filter(x => !liveOf(d).cs.includes(x)), ['a1l1'], '항차 하나만'); assert.equal((await railNames(p)).filter(x => x[0] === '*')[0], '*3차', '다음 항차로');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(250); await same('Ctrl+Z (항차)');
+  // PO: 딸린 항차도 같이
+  await p.locator('.rail .ri.k[data-id="a1"] .tx').click(); await p.waitForTimeout(200); await p.keyboard.press('Delete'); await p.waitForTimeout(250);
+  d = await docOf(p); assert.deepEqual(L0.cs.filter(x => !liveOf(d).cs.includes(x)).sort(), ['a1', 'a1l0', 'a1l1', 'a1l2']); assert.ok(d.cases.filter(c => /^a1/.test(c.id)).every(c => c.delBy === 'a1'));
+  assert.equal((await railNames(p)).filter(x => x[0] === '*')[0], '*ALPHA (AUSTIN)', '남은 PO가 없으면 업체 줄로');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(250); await same('Ctrl+Z (PO + 항차)');
+  // 업체: 그 업체와 그 안의 PO 전부
+  await p.locator('.rail .ri[data-a="goCo"][data-id="cb"] .tx').click(); await p.waitForTimeout(200); await p.keyboard.press('Delete'); await p.waitForTimeout(250);
+  d = await docOf(p); assert.deepEqual(L0.co.filter(x => !liveOf(d).co.includes(x)), ['cb']); assert.deepEqual(L0.cs.filter(x => !liveOf(d).cs.includes(x)).sort(), ['b1', 'b2']);
+  assert.equal((await railNames(p)).filter(x => x[0] === '*')[0], '*Gamma Solutions', '다음 업체로');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(250); await same('Ctrl+Z (업체)');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['삭제한 것: 지운 게 없으면 안 보이고, ✕ · 우클릭 삭제 · Delete로 지운 업체 · PO · 항차가 접힌 채 모임, 되살리면 원래 자리 · 줄도 그대로, 윗것이 지워져 있으면 윗것부터, 7일 지나면 사라짐'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'board', now: NOW }), p = h.page;
+  await p.setViewportSize({ width: 1600, height: 1100 });
+  for (const id of ['ca', 'cb', 'cc']) { await p.locator('.rail .rco:has(.ri[data-id="' + id + '"]) .rtw').click(); await p.waitForTimeout(100); }
+  const d0 = await docOf(p), L0 = liveOf(d0), names0 = (await railNames(p)).map(x => x.replace(/^\*/, ''));
+  const orders0 = JSON.stringify(d0.cases.map(c => [c.id, c.companyId, c.parent || '', c.order || 0]));
+  const count = async () => (await p.locator('.rail .rtrash').count()) ? +(await p.locator('.rail .rth .tn').innerText()) : 0;
+  const entries = () => p.locator('.rail .rte .rtn').allInnerTexts();
+  assert.equal(await count(), 0, '지운 게 없으면 줄 자체가 없음');
+  // 1) 판의 ✕로 PO 지우기
+  await p.locator('.bd .crow[data-id="c3"] .cs .nm').hover(); await p.locator('.bd .xdel[data-a="caseDelQuick"][data-id="c3"]').click(); await p.waitForTimeout(250);
+  assert.equal(await count(), 1); assert.equal(await p.locator('.rail .rtl').count(), 0, '기본은 접힘');
+  // 2) 목록 우클릭 → 삭제로 항차
+  await p.locator('.rail .ri.k[data-id="a1l2"]').click({ button: 'right' }); await p.waitForTimeout(150); await p.locator('.pop [data-a="blkDel"]').click(); await p.waitForTimeout(250);
+  // 3) 판의 업체 ✕
+  await p.locator('.bd .cohr[data-id="cb"]').hover(); await p.locator('.bd .xdel[data-a="coDelQuick"][data-id="cb"]').click(); await p.waitForTimeout(250);
+  // 4) Delete 키로 PO
+  await p.locator('.rail .ri.k[data-id="c5"] .tx').click(); await p.waitForTimeout(200); await p.keyboard.press('Delete'); await p.waitForTimeout(250);
+  assert.equal(await count(), 4); assert.equal(await p.locator('.rail .rtl').count(), 0, '지워도 저절로 안 펴짐');
+  await p.reload(); await p.waitForTimeout(500); assert.equal(await count(), 4, '새로고침해도 보관'); assert.equal(await p.locator('.rail .rtl').count(), 0, '다시 열어도 접힌 채');
+  await p.locator('.rail .rth').click(); await p.waitForTimeout(200);
+  assert.deepEqual((await entries()).sort(), ['3차', 'Beta Foundries', 'PO 2350', 'PO 2389'].sort());
+  assert.ok((await p.locator('.rail .rte .rtm').allInnerTexts()).every(t => /7일 남음/.test(t)), '남은 날');
+  // 되살리기: 하나씩, 원래 자리로
+  for (const [k, id] of [['case', 'c3'], ['co', 'cb'], ['case', 'a1l2'], ['case', 'c5']]) { await p.locator('.rail .rtb[data-k="' + k + '"][data-id="' + id + '"]').click(); await p.waitForTimeout(250); }
+  assert.equal(await count(), 0, '다 되살리면 줄이 사라짐');
+  let d = await docOf(p); assert.deepEqual(liveOf(d), L0, '업체 · PO · 항차 · 줄 수가 처음과 같음'); assert.equal(JSON.stringify(d.cases.map(c => [c.id, c.companyId, c.parent || '', c.order || 0])), orders0, '원래 업체 · 원래 순서');
+  for (const id of ['ca', 'cb', 'cc']) if (!(await p.locator('.rail .rco.op:has(.ri[data-id="' + id + '"])').count())) { await p.locator('.rail .rco:has(.ri[data-id="' + id + '"]) .rtw').click(); await p.waitForTimeout(100); }
+  assert.deepEqual((await railNames(p)).map(x => x.replace(/^\*/, '')), names0, '목록이 처음과 같음');
+  // 겹쳐 지우기: 항차 → 그 PO → 그 업체. 목록에는 맨 윗것(업체)만, 되살리면 한 단계씩 드러남
+  const del = async id => { await p.locator('.rail .ri[data-id="' + id + '"]').first().click({ button: 'right' }); await p.waitForTimeout(150); await p.locator('.pop [data-a="blkDel"]').click(); await p.waitForTimeout(250); };
+  await del('a1l0'); await del('a1'); await del('ca');
+  await p.locator('.rail .rth').click(); await p.waitForTimeout(200); if (!(await p.locator('.rail .rtl').count())) { await p.locator('.rail .rth').click(); await p.waitForTimeout(200); }
+  assert.deepEqual(await entries(), ['ALPHA (AUSTIN)']);
+  await p.locator('.rail .rtb').first().click(); await p.waitForTimeout(250); assert.deepEqual(await entries(), ['칠러 14대 4~5월'], '업체를 되살리면 따로 지웠던 PO가 보임');
+  await p.locator('.rail .rtb').first().click(); await p.waitForTimeout(250); assert.deepEqual(await entries(), ['1차']);
+  await p.locator('.rail .rtb').first().click(); await p.waitForTimeout(250); assert.equal(await count(), 0);
+  d = await docOf(p); assert.deepEqual(liveOf(d), L0); assert.equal(JSON.stringify(d.cases.map(c => [c.id, c.companyId, c.parent || '', c.order || 0])), orders0);
+  // 되살린 것은 지운 것보다 나중에 고친 것(u가 큼): 다른 기기와 합칠 때 되살린 쪽이 남음
+  await del('c0'); const uDel = (await docOf(p)).cases.filter(c => c.id === 'c0')[0].u; await p.waitForTimeout(30);
+  await p.locator('.rail .rth').click(); await p.waitForTimeout(200); await p.locator('.rail .rtb[data-id="c0"]').click(); await p.waitForTimeout(250);
+  const c0 = (await docOf(p)).cases.filter(c => c.id === 'c0')[0]; assert.ok(!c0.del && c0.u > uDel, '되살림이 더 새로움');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(250); assert.equal(await count(), 1, '되살리기도 Ctrl+Z로 되돌림'); await p.keyboard.press('Control+y'); await p.waitForTimeout(250);
+  // 7일: 6일 뒤엔 "1일 남음"쯤으로 보이고, 8일 뒤엔 목록에서 사라짐(자료는 90일 뒤에 치움)
+  await del('c1'); await p.clock.fastForward(6 * 86400000); await p.locator('.rail .rall .tx').click(); await p.waitForTimeout(200);
+  assert.equal(await count(), 1); if (!(await p.locator('.rail .rtl').count())) { await p.locator('.rail .rth').click(); await p.waitForTimeout(200); }
+  assert.ok(/오늘까지|1일 남음/.test((await p.locator('.rail .rte .rtm').allInnerTexts())[0]), '남은 날이 줄어듦');
+  await p.clock.fastForward(2 * 86400000); await p.locator('.rail .rall .tx').click(); await p.waitForTimeout(200);
+  assert.equal(await count(), 0, '7일이 지나면 목록에서 사라짐');
+  assert.deepEqual(h.errors, []); await h.close();
 };
 /* 빌드 67: 줄의 꼬리 단추는 줄 오른쪽 끝 "⋯"에 마우스가 가야 펼쳐짐 (사람처럼 줄 → ⋯ 순서로 감) */
 async function tailOn(l) { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(), pg = l.page(); await pg.mouse.move(b.x + b.width / 2, b.y + 14); await pg.mouse.move(b.x + b.width - 17, b.y + 17); await pg.waitForTimeout(30); }

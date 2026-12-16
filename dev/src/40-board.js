@@ -938,8 +938,18 @@ document.addEventListener('contextmenu', function (e) {
 });
 /* 빌드 66 (사용자 요청): 블록 우클릭 → 삭제. 업체 · PO · 항차(왼쪽 목록 · 판 둘 다) · 흐름 띠.
  * 묻지 않고 누른 블록만 지움(Ctrl+Z로 그대로). 목록에선 '이름 바꾸기'도 같이 (예전 우클릭 = 이름 바꾸기) */
-function blkDelCo(co) { co.del = 1; touch('companies', co); doc.cases.forEach(function (c) { if (c.companyId === co.id && !c.del) { c.del = 1; touch('cases', c); } }); if (ui.sel && !IX.cs[ui.sel]) ui.sel = ''; if (ui.co === co.id) { ui.co = ''; ui.only = ''; } }
-function blkDelCase(c) { c.del = 1; touch('cases', c); if (!isLot(c)) lotsOfOrder(c).forEach(function (x) { x.del = 1; touch('cases', x); }); if (ui.sel === c.id) ui.sel = ''; if (ui.only === c.id) ui.only = ''; ui.editCase = ''; }
+function blkDelCo(co) {
+  var t = now(); trashMark('companies', co, co.id, t);
+  doc.cases.forEach(function (c) { if (c.companyId === co.id && !c.del) trashMark('cases', c, co.id, t); });
+  if (ui.sel && (IX.cs[ui.sel] || {}).companyId === co.id) ui.sel = ''; if (ui.co === co.id) { ui.co = ''; ui.only = ''; } ui.trashHot = Date.now();
+}
+function blkDelCase(c) {
+  var t = now(), kids = !isLot(c) ? lotsOfOrder(c) : [];
+  trashMark('cases', c, c.id, t); kids.forEach(function (x) { trashMark('cases', x, c.id, t); });
+  if (ui.sel === c.id || kids.some(function (x) { return x.id === ui.sel; })) ui.sel = '';
+  if (ui.only === c.id || kids.some(function (x) { return x.id === ui.only; })) ui.only = '';
+  ui.editCase = ''; ui.trashHot = Date.now();
+}
 function blkTarget(t) {
   if (!t.closest || t.closest('input,textarea,.pop,.menu,.dlg')) return null;
   var b;
@@ -965,7 +975,7 @@ function blkPopHtml(p) {
   else { var n = bandLines(p.id).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' +
     (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') +
-    '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(Ctrl+Z)</span></button></div>';
+    '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button></div>';
 }
 ACT.blkRename = function () {
   var p = ui.pop; ui.pop = null; if (!p) { render(); return; }
@@ -1371,7 +1381,7 @@ ENT.coAddSave = function (el) {
 ACT.coDelQuick = function (el, e) {
   if (e) e.stopPropagation();
   var co = IX.company[el.getAttribute('data-id')]; if (!co) return;
-  change(function () { co.del = 1; touch('companies', co); doc.cases.forEach(function (c) { if (c.companyId === co.id && !c.del) { c.del = 1; touch('cases', c); } }); if (ui.sel && !IX.cs[ui.sel]) ui.sel = ''; }, '지웠어: ' + co.name + ' (Ctrl+Z로 되돌리기)');
+  change(function () { blkDelCo(co); }, '지웠어: ' + co.name + ' (Ctrl+Z로 되돌리기)');
 };
 
 /* 업체 메모: 업체 이름 줄의 '메모' → 작은 창. 치는 즉시 저장, ✕ · Esc로 닫힘 */

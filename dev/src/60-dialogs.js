@@ -159,9 +159,9 @@ ACT.caseDelete = function () {
 ACT.caseDelQuick = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
-  change(function () { c.del = 1; touch('cases', c); if (!isLot(c)) lotsOfOrder(c).forEach(function (x) { x.del = 1; touch('cases', x); }); if (ui.sel === c.id) ui.sel = ''; ui.editCase = ''; }, '지웠어: ' + c.name + ' (Ctrl+Z로 되돌리기)');
+  change(function () { blkDelCase(c); }, '지웠어: ' + c.name + ' (Ctrl+Z로 되돌리기)');
 };
-ACT.caseDeleteDo = function () { var c = IX.cs[ui.modal.id]; ui.modal = null; if (c) change(function () { c.del = 1; touch('cases', c); if (!isLot(c)) lotsOfOrder(c).forEach(function (x) { x.del = 1; touch('cases', x); }); if (ui.sel === c.id) ui.sel = ''; }, '지웠어: ' + c.name); else render(); };
+ACT.caseDeleteDo = function () { var c = IX.cs[ui.modal.id]; ui.modal = null; if (c) change(function () { blkDelCase(c); }, '지웠어: ' + c.name); else render(); };
 ACT.caseToggleClosed = function () { var c = IX.cs[ui.modal.id]; ui.modal = null; if (c) change(function () { c.closed = !c.closed; touch('cases', c); if (!isLot(c)) lotsOfOrder(c).forEach(function (x) { x.closed = c.closed; touch('cases', x); }); if (c.closed && ui.sel === c.id) ui.sel = ''; }, c.closed ? '다시 열었어: ' + c.name : '끝난 PO로 접었어: ' + c.name); };
 
 /* ── 업체 관리 ── */

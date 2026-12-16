@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":69};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":70};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
@@ -102,6 +102,29 @@ function purge(d) {
 
 /* ───────── 지금 자료 + 찾기 ───────── */
 var doc = emptyDoc();
+/* ───────── 빌드 70: 지운 업체 · PO · 항차는 7일 동안 "삭제한 것"에 보관 (사용자: "실수할 수 있으니 접혀 있는 삭제 탭에 7일간만 보관") ─────────
+ * 지울 때 del = 1 + delAt(지운 때) + delBy(같이 지워진 묶음의 맨 윗것 id). 되살리기 = 그 묶음 전부의 del을 풂(원래 업체 · 원래 순서 그대로).
+ * 줄(안건) · 기록은 건드리지 않음: 윗 PO가 지워지면 안 보이다가 되살리면 그대로 돌아옴.
+ * 7일은 목록에 보이는 기간. 자료에서 실제로 빼는 것은 예전처럼 90일 뒤(purge: 다른 기기와 합칠 때 되살아나지 않게) */
+var TRASH_DAYS = 7;
+function trashMark(coll, r, root, t) { r.del = 1; r.delAt = t; r.delBy = root; touch(coll, r); }
+function trashRoots() {
+  var lim = now() - TRASH_DAYS * DAY, co = {}, cs = {}, out = [];
+  doc.companies.forEach(function (r) { co[r.id] = r; }); doc.cases.forEach(function (r) { cs[r.id] = r; });
+  doc.companies.forEach(function (r) { if (r.del && r.delBy === r.id && (r.delAt || 0) > lim) out.push({ k: 'co', r: r, n: doc.cases.filter(function (c) { return c.del && c.delBy === r.id && c.kind !== 'lot'; }).length }); });
+  doc.cases.forEach(function (r) {
+    if (!(r.del && r.delBy === r.id && (r.delAt || 0) > lim)) return;
+    var c = co[r.companyId], lot = r.kind === 'lot', p = lot ? cs[r.parent] : null;
+    if (!c || c.del || (lot && (!p || p.del))) return;   // 윗것(업체 · PO)이 지워져 있으면 윗것을 되살린 뒤에 보임
+    out.push({ k: 'case', r: r, co: c, p: p, n: doc.cases.filter(function (x) { return x.del && x.delBy === r.id && x.id !== r.id; }).length });
+  });
+  return out.sort(function (a, b) { return (b.r.delAt || 0) - (a.r.delAt || 0); });
+}
+function trashRestore(k, id) {
+  var un = function (coll, r) { r.del = 0; r.delAt = 0; r.delBy = ''; touch(coll, r); };
+  if (k === 'co') doc.companies.forEach(function (r) { if (r.id === id && r.del) un('companies', r); });
+  doc.cases.forEach(function (r) { if (r.del && r.delBy === id) un('cases', r); });
+}
 var IX = {};
 function reindex() {
   IX = { company: {}, tpl: {}, cs: {}, item: {}, itemsBy: {}, logsBy: {}, note: {}, person: {} };
@@ -2071,8 +2094,18 @@ document.addEventListener('contextmenu', function (e) {
 });
 /* 빌드 66 (사용자 요청): 블록 우클릭 → 삭제. 업체 · PO · 항차(왼쪽 목록 · 판 둘 다) · 흐름 띠.
  * 묻지 않고 누른 블록만 지움(Ctrl+Z로 그대로). 목록에선 '이름 바꾸기'도 같이 (예전 우클릭 = 이름 바꾸기) */
-function blkDelCo(co) { co.del = 1; touch('companies', co); doc.cases.forEach(function (c) { if (c.companyId === co.id && !c.del) { c.del = 1; touch('cases', c); } }); if (ui.sel && !IX.cs[ui.sel]) ui.sel = ''; if (ui.co === co.id) { ui.co = ''; ui.only = ''; } }
-function blkDelCase(c) { c.del = 1; touch('cases', c); if (!isLot(c)) lotsOfOrder(c).forEach(function (x) { x.del = 1; touch('cases', x); }); if (ui.sel === c.id) ui.sel = ''; if (ui.only === c.id) ui.only = ''; ui.editCase = ''; }
+function blkDelCo(co) {
+  var t = now(); trashMark('companies', co, co.id, t);
+  doc.cases.forEach(function (c) { if (c.companyId === co.id && !c.del) trashMark('cases', c, co.id, t); });
+  if (ui.sel && (IX.cs[ui.sel] || {}).companyId === co.id) ui.sel = ''; if (ui.co === co.id) { ui.co = ''; ui.only = ''; } ui.trashHot = Date.now();
+}
+function blkDelCase(c) {
+  var t = now(), kids = !isLot(c) ? lotsOfOrder(c) : [];
+  trashMark('cases', c, c.id, t); kids.forEach(function (x) { trashMark('cases', x, c.id, t); });
+  if (ui.sel === c.id || kids.some(function (x) { return x.id === ui.sel; })) ui.sel = '';
+  if (ui.only === c.id || kids.some(function (x) { return x.id === ui.only; })) ui.only = '';
+  ui.editCase = ''; ui.trashHot = Date.now();
+}
 function blkTarget(t) {
   if (!t.closest || t.closest('input,textarea,.pop,.menu,.dlg')) return null;
   var b;
@@ -2098,7 +2131,7 @@ function blkPopHtml(p) {
   else { var n = bandLines(p.id).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' +
     (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') +
-    '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(Ctrl+Z)</span></button></div>';
+    '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button></div>';
 }
 ACT.blkRename = function () {
   var p = ui.pop; ui.pop = null; if (!p) { render(); return; }
@@ -2504,7 +2537,7 @@ ENT.coAddSave = function (el) {
 ACT.coDelQuick = function (el, e) {
   if (e) e.stopPropagation();
   var co = IX.company[el.getAttribute('data-id')]; if (!co) return;
-  change(function () { co.del = 1; touch('companies', co); doc.cases.forEach(function (c) { if (c.companyId === co.id && !c.del) { c.del = 1; touch('cases', c); } }); if (ui.sel && !IX.cs[ui.sel]) ui.sel = ''; }, '지웠어: ' + co.name + ' (Ctrl+Z로 되돌리기)');
+  change(function () { blkDelCo(co); }, '지웠어: ' + co.name + ' (Ctrl+Z로 되돌리기)');
 };
 
 /* 업체 메모: 업체 이름 줄의 '메모' → 작은 창. 치는 즉시 저장, ✕ · Esc로 닫힘 */
@@ -2699,7 +2732,7 @@ function crowHtml(c, full) {
   else if (!folded) tools = '<span class="ctools">' +
     (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>') +
     '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 코드 · 담당자 · END USER처럼 이 PO에서 계속 볼 것">메모</button></span>';
-  var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄 지우기">' + ICO.x + '</button>';
+  var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 줄 지우기">' + ICO.x + '</button>';
   var info = !folded && hasInfo(c), cs;
   var ltools = c.closed ? '' : '<button type="button" class="ctool ic" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 담당자처럼 이 줄에서 계속 볼 것" aria-label="메모">' + ICO.memo + '</button>' + del;
   if (lot) cs = '<div class="cs lcs">' + (info ? lotInfoHtml(c, nm, ltools, c.closed ? tools : '') : '<div class="c1">' + nm + tools + del + '</div>') + euHtml(c) + factsSpot(c, full) + '</div>';
@@ -2852,7 +2885,7 @@ function railHtml(cos) {
     var kids = op ? casesOf(co.id, false) : [];
     h += '<div class="rco' + (op ? ' op' : '') + (here ? ' here' : '') + '"><button type="button" class="rtw" data-a="railFold" data-id="' + co.id + '" aria-expanded="' + op + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' +
       (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + rinHtml('co', co.id, co.name) + '</div></div>' :
-      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span><span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
+      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span><span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
     if (kids.length) {   // 트리: 윗 항목 밑에 항차를 한 단계씩 더 들여서, 마지막 항목에서 └ 로 끊김
       var byPar = {}, ids = {}; kids.forEach(function (c) { ids[c.id] = 1; });
       kids.forEach(function (c) { var p = parentOf(c), k = p && ids[p.id] ? p.id : ''; (byPar[k] = byPar[k] || []).push(c); });
@@ -2862,14 +2895,36 @@ function railHtml(cos) {
           var sl = ui.sel && IX.cs[ui.sel], slp = sl && parentOf(sl);
           var on = here && ((ui.only === c.id && !(slp && slp.id === c.id)) || (ui.only && ui.sel === c.id && d > 1));   // 고른 줄 하나만 칠함 (하위를 고르면 윗 PO는 안 칠함)
           return '<div class="rk">' + (railEd('case', c.id) ? '<div class="ri k redit' + (d > 1 ? ' k2' : '') + '"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>' :
-            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기)"><i class="rdot" aria-hidden="true"></i><span class="tx">' + esc(c.name) + '</span>' + (d === 1 && !TOUCH && !c.closed ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 항차(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 항차 추가">' + ICO.plus + '</span>' : '') + (isPre(c) ? '<span class="pretag sm">PO 전</span>' : '') + railNum(OT.tot[c.id]) + '</button>') + tree(c.id, d + 1) + '</div>';
+            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)"><i class="rdot" aria-hidden="true"></i><span class="tx">' + esc(c.name) + '</span>' + (d === 1 && !TOUCH && !c.closed ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 항차(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 항차 추가">' + ICO.plus + '</span>' : '') + (isPre(c) ? '<span class="pretag sm">PO 전</span>' : '') + railNum(OT.tot[c.id]) + '</button>') + tree(c.id, d + 1) + '</div>';
         }).join('') + '</div>';
       };
       h += tree('', 1);
     }
   });
-  return h + coAddHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
+  return h + coAddHtml() + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
 }
+/* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · PO · 항차를 7일 보관, "되살리기"로 원래 자리에 ─────────
+ * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
+function trashLeft(r) { var d = Math.ceil(((r.delAt || 0) + TRASH_DAYS * DAY - now()) / DAY); return d <= 1 ? '오늘까지' : d + '일 남음'; }
+function trashHtml() {
+  var rs = trashRoots(); if (!rs.length) { ui.trashOpen = false; return ''; }
+  var op = !!ui.trashOpen, hot = ui.trashHot && Date.now() - ui.trashHot < 1500;
+  var h = '<div class="rtrash' + (op ? ' op' : '') + (hot ? ' hot' : '') + '"><button type="button" class="rth" data-a="trashToggle" aria-expanded="' + op + '" title="지운 업체 · PO · 항차. 7일 동안 되살릴 수 있어">' +
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg><span class="tx">삭제한 것</span><span class="tn">' + rs.length + '</span></button>';
+  if (op) h += '<div class="rtl" role="list"><div class="rtlh"><strong>삭제한 것</strong><button type="button" class="btn txt sm" data-a="trashToggle">닫기</button></div>' + rs.map(function (x) {
+    var r = x.r, lot = x.k === 'case' && r.kind === 'lot';
+    /* 종류 · 남은 날 · 어디 있던 것인지 (좁으면 맨 뒤 '어디'부터 잘림) */
+    var meta = (x.k === 'co' ? '업체' + (x.n ? ' · PO ' + x.n + '개' : '') : lot ? '항차' : 'PO' + (x.n ? ' · 항차 ' + x.n + '개' : '')) + ' · ' + trashLeft(r) + (x.k === 'co' ? '' : ' · ' + x.co.name + (lot ? ' › ' + x.p.name : ''));
+    return '<div class="rte" role="listitem" data-id="' + r.id + '"><div class="rtx"><span class="rtn" title="' + esc(r.name) + '">' + esc(r.name || '(이름 없음)') + '</span><span class="rtm" title="' + esc(meta) + '">' + esc(meta) + '</span></div>' +
+      '<button type="button" class="rtb" data-a="trashRestore" data-k="' + x.k + '" data-id="' + r.id + '" title="원래 자리로 되살리기" aria-label="' + esc(r.name) + ' 되살리기">되살리기</button></div>';
+  }).join('') + '<div class="rtnote">지운 지 7일이 지나면 여기서 사라져.</div></div>';
+  return h + '</div>';
+}
+ACT.trashToggle = function () { ui.trashOpen = !ui.trashOpen; ui.trashHot = 0; render(); };
+ACT.trashRestore = function (el) {
+  var k = el.getAttribute('data-k'), id = el.getAttribute('data-id'), co = k === 'co' ? id : (doc.cases.filter(function (c) { return c.id === id; })[0] || {}).companyId;
+  change(function () { trashRestore(k, id); ui.trashHot = 0; if (co) { ui.railOpen = ui.railOpen || {}; ui.railOpen[co] = 1; saveUi(); } }, '되살렸어');
+};
 /* 이름 그 자리 고치기: 왼쪽 목록은 두 번 누르기(또는 우클릭 · 길게 누르기), 업체 안 제목은 한 번 누르기. Enter · 바깥 클릭 저장, Esc 취소 */
 function railEd(k, id) { return ui.railEdit && ui.railEdit.k === k && ui.railEdit.id === id; }
 function rinHtml(k, id, v) { var nw = k === 'case' && ui.newCase === id, lot = nw && isLot(IX.cs[id]); return '<input class="rin" data-fk="rin" data-c="nameSet" data-k="' + k + '" data-id="' + id + '" value="' + esc(v) + '"' + (nw ? ' placeholder="' + (lot ? '항차' : 'PO') + ' 이름 쓰고 Enter"' : '') + ' aria-label="' + (nw ? (lot ? '새 항차 이름' : '새 PO 이름') : '이름 바꾸기') + '">'; }
@@ -2963,6 +3018,27 @@ document.addEventListener('keydown', function (e) {
   if (c) { var p = parentOf(c); if (p) return railGo(document.querySelector('.rail .ri.k[data-id="' + p.id + '"]')); return railGo(document.querySelector('.rail .rco>.ri[data-a="goCo"][data-id="' + c.companyId + '"]')); }
   if (isCo && ui.railOpen && ui.railOpen[id]) { delete ui.railOpen[id]; saveUi(); render(); var m = railCur(railRows()); if (m) m.focus({ preventScroll: true }); }
 });
+/* 빌드 70 (사용자: "방향키로 목록 왔다 갔다 하다가 Delete로 지워지게. 업체든 PO든 항차든"): 목록에서 지금 고른 줄을 지움.
+ * 방향키와 같은 조건(목록을 누른 뒤이거나 목록에 초점, 글 쓰는 중 · 창 · 메뉴 · 끌기 중이 아님). "전체"는 못 지움. 키를 누르고 있어도 한 번만.
+ * 지운 것은 "삭제한 것"에 7일 보관 + Ctrl+Z. 지운 뒤에는 그 자리의 다음 줄(없으면 윗줄)로 */
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Delete' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+  var a = document.activeElement;
+  if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  if (!railKeys && !(a && a.closest && a.closest('.rail'))) return;
+  if (ui.modal || ui.menu || ui.pop || ui.linkFrom || rdg || ui.railEdit) return;
+  var rows = railRows(), cur = rows.length ? railCur(rows) : null; if (!cur || cur.classList.contains('rall')) return;
+  e.preventDefault(); if (e.repeat) return;
+  var id = cur.getAttribute('data-id'), isCo = cur.getAttribute('data-a') === 'goCo', i = rows.indexOf(cur);
+  var co = isCo && IX.company[id], c = !isCo && IX.cs[id]; if (!co && !c) return;
+  var back = c && (parentOf(c) ? parentOf(c).id : ''), coId = c ? c.companyId : '';
+  change(function () { if (co) blkDelCo(co); else blkDelCase(c); }, '지웠어: ' + (co || c).name + ' (Ctrl+Z로 되돌리기)');
+  var rs = railRows(), nx = rs[Math.min(i, rs.length - 1)];
+  /* PO · 항차를 지웠으면 같은 업체 안에서만 다음 줄로. 그 업체에 남은 줄이 없으면 윗줄(PO → 업체) */
+  if (c) { var same = function (r) { var y = r && r.classList.contains('k') && IX.cs[r.getAttribute('data-id')]; return y && y.companyId === coId; };
+    if (!same(nx)) nx = same(rs[i - 1]) ? rs[i - 1] : (back && document.querySelector('.rail .ri.k[data-id="' + back + '"]')) || document.querySelector('.rail .rco>.ri[data-a="goCo"][data-id="' + coId + '"]') || nx; }
+  railKeys = true; railGo(nx);
+});
 ACT.railFold = function (el, e) {
   if (e) e.stopPropagation();
   var id = el.getAttribute('data-id'); ui.railOpen = ui.railOpen || {};
@@ -2990,7 +3066,7 @@ function boardHtml() {
       var tot = coOpen ? null : sumOf(cs);
       body += '<div class="cohr' + (coOpen ? '' : ' cofold') + '" data-id="' + co.id + '">' + pmBtn(coOpen, 'coFold', co.id, '업체') +
         '<button type="button" class="coname" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><strong>' + esc(co.name) + '</strong>' + ICO_GO + '</button>' +
-        coToolsHtml(co) + (TOUCH ? '' : '<button type="button" class="xdel" data-a="coDelQuick" data-id="' + co.id + '" title="업체 지우기 (Ctrl+Z로 되돌리기)" aria-label="' + esc(co.name) + ' 지우기">' + ICO.x + '</button>') +
+        coToolsHtml(co) + (TOUCH ? '' : '<button type="button" class="xdel" data-a="coDelQuick" data-id="' + co.id + '" title="업체 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="' + esc(co.name) + ' 지우기">' + ICO.x + '</button>') +
         (tot ? '<span class="foldtag">접힘</span>' + sumText(tot) : '') + '</div>';
       if (ui.pop && ui.pop.type === 'coMemo' && ui.pop.id === co.id)   // 업체 메모: 떠 있는 상자 대신 업체 이름 줄 바로 아래 그 자리
         body += '<div class="comemoin"><span class="mwrap"><textarea class="bmemo autoh" rows="2" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모 (치는 순간 저장, Ctrl+Enter · Esc 닫기)" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="업체 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="업체 메모 지우기">' + ICO.x + '</button>' + '</span></div>';
@@ -3058,16 +3134,18 @@ document.addEventListener('mousedown', function (e) {
   var co = b.classList.contains('rco'), id = co ? b.querySelector('[data-a="goCo"]').getAttribute('data-id') : b.getAttribute('data-id');
   rdg = { el: b, co: co, id: id, x: e.clientX, y: e.clientY, on: false };
 });
-/* 빌드 65: 같은 층이면 다른 업체 · 다른 PO로도 끌어 옮김 (PO → 다른 업체, 1차 · 2차 → 다른 PO). 레고 원칙 "어디로든" */
+/* 빌드 70 (사용자: "PO · 항차는 딱 그 업체 안에서만 움직이게, 블록이 그 밖으로는 못 나가게"): 놓을 수 있는 자리 = 같은 업체 안의 같은 층.
+ * PO는 자기 업체 안에서 순서만, 항차(1차 · 2차)는 같은 업체의 다른 PO 밑으로는 옮길 수 있음. 다른 업체 줄은 밀리지도, 파란 선이 뜨지도 않음 */
 function railSibs() {
   if (rdg.co) return [].slice.call(document.querySelectorAll('.rail .rco'));
   var c = IX.cs[rdg.id]; if (!c) return [];
   var lot = isLot(c);
-  return [].filter.call(document.querySelectorAll('.rail .ri.k'), function (x) { var y = IX.cs[x.getAttribute('data-id')]; return y && isLot(y) === lot && !!y.closed === !!c.closed; });
+  return [].filter.call(document.querySelectorAll('.rail .ri.k'), function (x) { var y = IX.cs[x.getAttribute('data-id')]; return y && isLot(y) === lot && !!y.closed === !!c.closed && y.companyId === c.companyId; });
 }
-/* 끌어 놓은 자리가 다른 업체 · 다른 PO면 그쪽으로 옮기고 그 자리 순서에 넣음 (하위 1차 · 2차도 같이 따라감). 같은 곳이면 순서만 */
+/* 끌어 놓은 자리가 같은 업체의 다른 PO 밑이면 그쪽으로 옮기고 그 자리 순서에 넣음. 같은 곳이면 순서만. 다른 업체로는 안 옮김 */
 function railMove(dr, t, pos) {
   var tp = parentOf(t), dp = parentOf(dr);
+  if (t.companyId !== dr.companyId) return;
   if (t.companyId === dr.companyId && (tp ? tp.id : '') === (dp ? dp.id : '')) return caseDrop({ id: t.id, pos: pos, dr: dr.id });
   change(function () {
     var co = t.companyId;
@@ -3441,9 +3519,9 @@ ACT.caseDelete = function () {
 ACT.caseDelQuick = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
-  change(function () { c.del = 1; touch('cases', c); if (!isLot(c)) lotsOfOrder(c).forEach(function (x) { x.del = 1; touch('cases', x); }); if (ui.sel === c.id) ui.sel = ''; ui.editCase = ''; }, '지웠어: ' + c.name + ' (Ctrl+Z로 되돌리기)');
+  change(function () { blkDelCase(c); }, '지웠어: ' + c.name + ' (Ctrl+Z로 되돌리기)');
 };
-ACT.caseDeleteDo = function () { var c = IX.cs[ui.modal.id]; ui.modal = null; if (c) change(function () { c.del = 1; touch('cases', c); if (!isLot(c)) lotsOfOrder(c).forEach(function (x) { x.del = 1; touch('cases', x); }); if (ui.sel === c.id) ui.sel = ''; }, '지웠어: ' + c.name); else render(); };
+ACT.caseDeleteDo = function () { var c = IX.cs[ui.modal.id]; ui.modal = null; if (c) change(function () { blkDelCase(c); }, '지웠어: ' + c.name); else render(); };
 ACT.caseToggleClosed = function () { var c = IX.cs[ui.modal.id]; ui.modal = null; if (c) change(function () { c.closed = !c.closed; touch('cases', c); if (!isLot(c)) lotsOfOrder(c).forEach(function (x) { x.closed = c.closed; touch('cases', x); }); if (c.closed && ui.sel === c.id) ui.sel = ''; }, c.closed ? '다시 열었어: ' + c.name : '끝난 PO로 접었어: ' + c.name); };
 
 /* ── 업체 관리 ── */
