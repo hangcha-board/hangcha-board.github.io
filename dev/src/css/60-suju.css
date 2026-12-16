@@ -1,0 +1,37 @@
+/* ───────── 신규 수주 관리 (.main.sj 안에서만. 42-suju.js) : 판 오른쪽 = [지금 상황] [할 일] 두 칸 ───────── */
+.main.sj .colg.sjg{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.main.sj .colg.sjg em{margin-left:6px;font-style:normal;font-size:var(--f-xs);font-weight:400;color:var(--c-faint)}
+.main.sj .lanes.sjl{grid-template-columns:minmax(0,5fr) minmax(0,7fr);row-gap:0;align-items:start}
+.main.sj .sjc{display:flex;flex-direction:column;gap:6px;min-width:0}
+.main.sj .sjt{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0 calc(-1 * var(--tp));padding:8px var(--tp);border-radius:12px;background:var(--c-track)}
+.main.sj .sjc>.qrow{grid-column:auto}
+.main.sj .sjst{min-width:0;margin:0 calc(-1 * var(--tp));padding:0 var(--tp)}
+.main.sj .sjstory{display:block;width:calc(100% + 12px);height:auto;min-height:28px;margin:0 -6px;padding:3px 6px;border-radius:7px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;text-overflow:clip;font-size:var(--f-md);font-weight:400;line-height:1.6;letter-spacing:-.006em;color:var(--c-text)}
+.main.sj .sjstory::placeholder{color:transparent}
+.main.sj .crow:hover .sjstory::placeholder,.main.sj .sjstory:focus::placeholder{color:var(--c-faint)}
+.main.sj .sjstory:hover{background:rgba(20,20,32,.05)}
+.main.sj .sjstory:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
+/* 줄 딱지: 누구 차례 */
+.sjw{flex:none;min-width:46px;height:20px;margin:2px 2px 0 0;padding:0 6px;text-align:center;border:0;border-radius:6px;font:inherit;font-size:var(--f-xs);font-weight:600;letter-spacing:-.01em;line-height:20px;white-space:nowrap;cursor:pointer}
+.sjw.w-me{background:rgba(22,17,94,.08);color:var(--ink)}
+.sjw.w-in{background:var(--in-bg);color:var(--in-t)}
+.sjw.w-cu{background:var(--cu-bg);color:var(--cu-t)}
+.sjw.dn{opacity:.55}
+.sjw:hover{filter:brightness(.95)}
+.main.sj .og.sjo .m1{grid-template-columns:minmax(0,1fr) var(--cB) var(--cC);padding-right:0}
+.main.sj .og.sjo .isolo{grid-template-columns:minmax(0,1fr);padding-right:0}
+.main.sj .ifo.lg.sjlot{grid-template-columns:minmax(0,1fr) var(--cB) var(--cC) var(--cT)}
+.main.sj .lg.sjlot>.lno{grid-column:1 / 4;grid-row:1;white-space:normal}
+.main.sj .lg.sjlot>.ifc[data-f="model"]{grid-column:1;grid-row:2}
+.main.sj .lg.sjlot>.ifc[data-f="qty"]{grid-column:2;grid-row:2}
+.main.sj .lg.sjlot>.ifc[data-f="date"]{grid-column:3;grid-row:2}
+.main.sj .lg.sjlot>.ltools{grid-column:4;grid-row:1 / span 2}
+@media (max-width:900px){
+  .main.sj .lanes.sjl{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .main.sj .colh{display:none}
+  .main.sj .sjst{margin:0;padding:0}
+  .main.sj .cell.sjc{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;background:transparent;border-radius:0}
+  .main.sj .cell.sjc::before{content:none}
+  .main.sj .sjt{margin:0;padding:8px}
+  .main.sj .sjstory::placeholder{color:var(--c-faint)}
+}

@@ -1,5 +1,6 @@
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
+var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
 var DAY = 86400000, HOUR = 3600000, MIN = 60000;
 var WD = '일월화수목금토';
@@ -37,6 +38,7 @@ var KINDS = [
   { k: 'misc', name: '종합', hint: '어느 PO에도 안 묶이는 일', tpl: '' },
   { k: 'lot', name: '항차', hint: 'PO를 나눠 보내는 한 번', tpl: 'tpl-lot', hide: 1 }
 ];
+if (SJ) KINDS.forEach(function (k) { if (k.k !== 'voy') k.hide = 1; });
 function kindName(k) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i].k === k) return KINDS[i].name; return ''; }
 
 function S(no, name, phase, star, note, defs) { return { id: 's' + no, no: String(no), name: name, phase: phase, star: star || '', note: note || '', defs: defs || [] }; }
