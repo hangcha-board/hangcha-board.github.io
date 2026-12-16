@@ -1323,6 +1323,11 @@ button.sjw:hover{filter:brightness(.95)}
 .sjrt .roth td{border-bottom-left-radius:10px;border-bottom-right-radius:10px}
 .sjrf{margin-top:6px;font-size:var(--f-xs);color:var(--c-text3)}
 .sjr0{padding:20px 2px}
+.sjrt .sjrx{border-radius:4px;cursor:text}
+.sjrt .sjrx:hover{background:var(--s3)}
+.sjrt .sjrx.sjrxd::after{content:'';display:inline-block;width:6px;height:6px;margin:0 0 2px 5px;border-radius:50%;background:var(--a9);vertical-align:middle}
+.sjrt .sjrxc{display:inline-block;height:18px;margin-left:6px;padding:0 5px;border-radius:4px;background:var(--amber-bg);color:var(--amber-t);font-size:11px;font-weight:600;line-height:18px;white-space:nowrap;vertical-align:1px}
+.sjrt textarea.sjrxi{display:block;box-sizing:border-box;width:calc(100% + 10px);min-height:26px;margin:-3px -5px;padding:3px 5px;border:0;border-radius:5px;background:#fff;box-shadow:var(--e-focus);font:inherit;line-height:1.45;color:inherit;resize:none;outline:0;overflow:hidden}
 @page sjrep{size:A4 landscape;margin:10mm}
 @media print{
   body:has(.main.sj.rep) .hd,.main.sj.rep .rail,.main.sj.rep .bhead,.main.sj.rep .sjrb,.main.sj.rep .bend{display:none !important}
@@ -1336,6 +1341,8 @@ button.sjw:hover{filter:brightness(.95)}
   .main.sj.rep .sjk{box-shadow:0 0 0 1px #ccc}
   .main.sj.rep .sjrh{margin:0 0 8px}.main.sj.rep .sjrn{margin-bottom:12px}.main.sj.rep .sjrg{margin-bottom:12px}.main.sj.rep .sjrf{margin:0}
   .main.sj.rep *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .main.sj.rep .sjrx.sjrxd::after,.main.sj.rep .sjrxc{display:none}
+  .main.sj.rep .sjrx:hover{background:none}
 }
 
 /* ── 구상 탭 (순서도) ── */
@@ -1403,6 +1410,47 @@ button.sjw:hover{filter:brightness(.95)}
 .fbx.fdrop{box-shadow:0 0 0 2px var(--sj-am)}
 .fbx.fdrb::before,.fbx.fdra::after{content:'';position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--a9)}
 .fbx.fdrb::before{top:-11px}.fbx.fdra::after{bottom:-11px}
+
+/* ── 1560 이하 (nb): 배경 칸이 이슈 머리 밑 가로 띠로 (명세 5-7) ── */
+.main.sj.nb{--sj-bgw:0px;--sj-g1:0px}
+.main.sj.nb .colh.sjch .sjc-bg{display:none}
+.main.sj.nb .sjbl2{display:none}   /* 왼쪽 칸이 없어 '지금' 글자 둘 곳이 없음: 남색 번호 · 띠 · 머리의 '지금'으로 보임 */
+.sjbgs{min-width:0;margin:0 0 4px}
+.sjst.sjsts{display:grid;grid-template-columns:calc(var(--sj-sp) + var(--sj-g2)) minmax(0,1fr);align-items:start;gap:0;padding:2px 0}
+.sjsts>.sjbl{margin:7px 0 0}
+.sjsb{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sjsf{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.sjsf>.sjmore{flex:none;margin:4px 0 0 -6px}
+.main.sj .sjsf>.sjq{flex:1 1 0;width:auto;min-width:0;margin:0 0 0 -9px}
+.main.sj .sjsf>.sjmore+.sjq{margin-left:0}
+
+/* ── 폰 700 이하 (ph): 한 줄로 세우기 — 층 번호 + 타일(차례 딱지) · 만약은 들여쓰기 + 마름모 · 이슈 머리는 두 줄 ── */
+.main.sj.ph{--sj-sp:44px;--sj-xs:9px;--sj-cols:0px 0px var(--sj-sp) var(--sj-g2) minmax(0,1fr) 0px 0px 0px 0px}
+.main.sj.ph .colh.sjch{display:none}
+.main.sj.ph .sjcl>.lu>.ln:first-child>.sjw{display:block}
+.main.sj.ph .sjih{flex-wrap:wrap;row-gap:2px}
+.main.sj.ph .sjhr{flex:1 0 100%;flex-wrap:wrap;gap:4px 10px;margin-left:0;padding-left:0}
+.main.sj.ph .sjbar{position:static;flex-wrap:wrap;justify-content:flex-end;margin:6px 0 2px}
+.main.sj.ph .cohr{margin-left:-10px;margin-right:-10px}
+
+/* 폰: 보고 = 표 대신 이슈 카드 */
+.main.sj.ph .sjrh{flex-wrap:wrap}
+.main.sj.ph .sjrn{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.main.sj.ph .sjk{padding:8px 10px}
+.main.sj.ph .sjk b{font-size:20px;line-height:26px}
+.main.sj.ph .sjrt,.main.sj.ph .sjrt tbody,.main.sj.ph .sjrt tr,.main.sj.ph .sjrt td{display:block;width:auto}
+.main.sj.ph .sjrt{background:transparent;box-shadow:none}
+.main.sj.ph .sjrt colgroup,.main.sj.ph .sjrt thead{display:none}
+.main.sj.ph .sjrt tbody tr{margin-bottom:8px;padding:10px 12px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px var(--s5)}
+.main.sj.ph .sjrt td{padding:2px 0;border:0}
+.main.sj.ph .sjrt td:has(>.mut:only-child),.main.sj.ph .sjrt td:empty{display:none}
+.main.sj.ph .sjrt td[data-l]::before{content:attr(data-l);display:block;margin-top:6px;font-size:var(--f-xs);color:var(--c-text3)}
+.main.sj.ph .sjrt .r1{display:flex;align-items:baseline;gap:6px;font-size:var(--f-xs);color:var(--c-text2)}
+.main.sj.ph .sjrt .r1 b{display:inline;font-weight:500}
+.main.sj.ph .sjrt .r1 small{display:inline;margin:0}
+.main.sj.ph .sjrt .r2{font-size:var(--f-md);font-weight:600}
+.main.sj.ph .sjrt .roth td{padding:4px 2px;background:none;border-radius:0}
+.main.sj.flow .sjfc{max-width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden}   /* 캔버스가 창보다 넓으면 그 캔버스만 가로 스크롤 */
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */

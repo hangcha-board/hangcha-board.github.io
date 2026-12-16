@@ -1900,7 +1900,7 @@ T['수주: 보고 표 = 판 자료에서 뽑은 기대 행 (진행 · 지금 · 
   await p.click('.sjtab[data-v="rep"]'); await p.waitForTimeout(200);
   assert.ok(await p.locator('.main.sj.rep .sjrt').count(), '보고 탭'); assert.equal(await p.locator('.main .sjbody').count(), 0);
   const d = await h.doc(), E = sjExpect(d), heads = d.items.filter(x => x.kind === 'ev' && !x.parent && !x.del && !x.ended);
-  const rows = await p.$$eval('.sjrt tr[data-id]', a => a.map(r => ({ id: r.getAttribute('data-id'), po: r.querySelector('.r1 b').textContent, lot: (r.querySelector('.r1 small') || {}).textContent || '', what: r.querySelector('.r2 .rtx').textContent, prog: (r.querySelector('.r3 .sjpn') || {}).textContent || '', now: [].map.call(r.querySelectorAll('.r4 .rn .rtx'), x => x.textContent), st: r.querySelector('.r4').textContent, next: (r.querySelector('.r5 .rtx') || {}).textContent || '', nextN: (r.querySelector('.r5 small') || {}).textContent || '', flags: r.querySelector('.r6').textContent })));
+  const rows = await p.$$eval('.sjrt tr[data-id]', a => a.map(r => ({ id: r.getAttribute('data-id'), po: r.querySelector('.r1 b').textContent, lot: (r.querySelector('.r1 small') || {}).textContent || '', what: r.querySelector('.r2 .sjrx').textContent, prog: (r.querySelector('.r3 .sjpn') || {}).textContent || '', now: [].map.call(r.querySelectorAll('.r4 .rn .sjrx'), x => x.textContent), st: r.querySelector('.r4').textContent, next: (r.querySelector('.r5 .sjrx') || {}).textContent || '', nextN: (r.querySelector('.r5 small') || {}).textContent || '', flags: r.querySelector('.r6').textContent })));
   assert.deepEqual(rows.map(r => r.id), heads.map(x => x.id).filter(id => E[id]), '행 = 끝 처리 안 한 이슈, 판 순서');
   for (const r of rows) {
     const e = E[r.id], hd = heads.find(x => x.id === r.id), c = d.cases.find(x => x.id === hd.caseId), par = c.parent && d.cases.find(x => x.id === c.parent);
@@ -2031,6 +2031,138 @@ T['수주: 구상 탭 — 예시 자료 모든 이슈 · 넓은 화면 · 좁은
   assert.deepEqual(await sjFlowOverlaps(p), []);
   await p.keyboard.press('Control+z'); await p.waitForTimeout(100); await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
   d2 = await h.doc(); assert.deepEqual(d2.items.filter(x => !x.del).map(x => [x.id, x.parent || '', x.kind || '', x.sjo]), d.items.filter(x => !x.del).map(x => [x.id, x.parent || '', x.kind || '', x.sjo]).map((r, i) => r), 'Ctrl+Z로 처음 그대로');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+/* 좁은 창 · 폰 (명세 5-7): 넘침 · 잘림 재기 (checks/dz.js 방식을 줄여 씀) */
+const sjAudit = () => {
+  const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+  const de = document.documentElement, bs = document.querySelector('.bscroll');
+  if (de.scrollWidth > de.clientWidth + 1) out.push('page-x ' + de.scrollWidth + '>' + de.clientWidth);
+  if (bs && bs.scrollWidth > bs.clientWidth + 1 && !document.querySelector('.main.sj.flow')) out.push('board-x ' + bs.scrollWidth + '>' + bs.clientWidth);
+  const box = bs ? bs.getBoundingClientRect() : { left: 0, right: innerWidth };
+  document.querySelectorAll('.main.sj .sjbody *, .main.sj .sjrp *, .main.sj .bhead *').forEach(el => {
+    if (!vis(el)) return; const c = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (c.position !== 'absolute' && c.position !== 'fixed' && (r.right > box.right + 1 || r.left < box.left - 1)) out.push('out ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 16) + '"');
+    if (el.children.length || !el.textContent.trim()) return;
+    if (el.scrollWidth > el.clientWidth + 1 && (c.overflow !== 'visible' || c.overflowX !== 'visible') && el.tagName !== 'TEXTAREA') out.push('clip-x ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 16) + '"');
+    if (el.scrollHeight > el.clientHeight + 2 && c.overflowY !== 'visible' && el.tagName !== 'TEXTAREA') out.push('clip-y ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 16) + '"');
+  });
+  document.querySelectorAll('.main.sj textarea').forEach(el => { if (vis(el) && el.scrollHeight > el.clientHeight + 2) out.push('ta-clip "' + el.value.slice(0, 16) + '"'); });
+  document.querySelectorAll('.main.sj .ln .tx').forEach(el => { if (vis(el) && el.clientWidth < 90) out.push('squeezed ' + el.clientWidth + ' "' + el.textContent.trim().slice(0, 16) + '"'); });
+  document.querySelectorAll('.main.sj .ln').forEach(ln => { const k = [...ln.children].filter(c => vis(c) && getComputedStyle(c).position !== 'absolute').map(c => c.getBoundingClientRect()); for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) { const a = k[i], b = k[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 3 && b.top < a.bottom - 3) /* 폰 꼬리 단추 줄은 원래 2px 겹쳐 붙음(90-narrow.css) */ { out.push('line-overlap "' + ln.textContent.trim().slice(0, 16) + '"'); return; } } });
+  return [...new Set(out)];
+};
+const sjSizes = [['1536x740', { width: 1536, height: 740 }], ['712x900 펼친 폴드', { width: 712, height: 900 }], ['360x780 접은 폴드', { width: 360, height: 780 }]];
+T['수주: 좁은 창 · 폰 — 1536×740 · 약 712 · 약 360에서 판 · 구상 · 보고 가로 넘침 · 글자 잘림 없음'] = async () => {
+  for (const [nm, vp] of sjSizes) {
+    const touch = vp.width < 900, h = await sjOpen({ seed: 'sj', viewport: vp, touch }), p = h.page; await p.waitForTimeout(300);
+    for (const tab of ['board', 'flow', 'rep']) {
+      if (tab !== 'board') { await p.click('.sjtab[data-v="' + tab + '"]'); await p.waitForTimeout(250); }
+      const bad = await p.evaluate(sjAudit);
+      assert.deepEqual(bad, [], nm + ' · ' + tab);
+    }
+    assert.deepEqual(h.errors, [], nm); await h.close();
+  }
+};
+T['수주: 1560 이하 — 배경이 이슈 머리 밑 가로 띠(1줄 + 표시한 줄 + N줄 더), 넓히면 왼쪽 칸으로, 고치기 · 엑셀 칸 그대로'] = async () => {
+  const bgl = [{ t: '첫 배경 줄' }, { t: '둘째 줄' }, { t: '급한 줄', urg: 'r' }, { t: '넷째 줄' }, { t: '보고 줄', rep: 1 }];
+  const doc = sjDoc([{ id: 'H', kind: 'ev', text: '고객이 사양 변경 요청', at: '2026-12-11', bgl }, { id: 'L1', parent: 'H', text: '변경 사양 정리' }, { id: 'L2', parent: 'H', side: 'wait', who: 'in', text: '기술팀 검토 회신' }]);
+  const h = await sjOpen({ doc, viewport: { width: 1536, height: 740 } }), p = h.page; await p.waitForTimeout(300);
+  const S = '.sji[data-id="H"]';
+  assert.equal(await p.locator(S + ' .sjbg').count(), 0, '왼쪽 배경 칸 없음'); assert.equal(await p.locator(S + ' .sjbgs').count(), 1, '가로 띠');
+  assert.equal(await p.locator('.colh.sjch .sjc-bg').isVisible(), false, '칸 머리 배경 숨김');
+  const vals = () => p.$$eval(S + ' .sjbgs .sjsr textarea', a => a.map(x => x.value));
+  assert.deepEqual(await vals(), ['첫 배경 줄', '급한 줄', '보고 줄'], '1줄 + 색 · 보고 표시한 줄');
+  assert.equal(await p.locator(S + ' .sjbgs .sjmore').innerText(), '+ 2줄 더');
+  const hb = await p.locator(S + ' .sjih').boundingBox(), bb = await p.locator(S + ' .sjbgs').boundingBox(), gb = await p.locator(S + ' .sjg').boundingBox();
+  assert.ok(bb.y >= hb.y + hb.height - 1 && bb.y + bb.height <= gb.y + 1, '머리 바로 밑, 줄들 위');
+  assert.ok(bb.width > gb.width * 0.9, '가로로 넓은 띠');
+  await p.click(S + ' .sjbgs .sjmore'); await p.waitForTimeout(150);
+  assert.deepEqual(await vals(), bgl.map(x => x.t), '+ N줄 더 = 다 보임');
+  assert.equal(await p.locator(S + ' .sjbgs .sjmore').innerText(), '1줄만');
+  // 띠에서 고치기 · Enter = 아래 줄 고르기 (넓은 창과 같은 규칙)
+  await p.click(S + ' .sjbgs .sjsr >> nth=1'); await p.keyboard.press('End'); await p.keyboard.type(' 고침'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  let d = await h.doc(); assert.equal(d.items.find(x => x.id === 'H').bgl[1].t, '둘째 줄 고침');
+  assert.equal(await p.locator(S + ' .sjbgs .sjsr.csel textarea').inputValue(), '급한 줄', 'Enter = 아래 칸 골라짐');
+  // ← · → 로 띠와 칸 사이를 오감
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(100);
+  assert.ok(await p.locator(S + ' .ln.csel').count(), '→ = 오른쪽 칸 줄');
+  await p.keyboard.press('Escape');
+  // 창을 넓히면 왼쪽 칸으로
+  await p.setViewportSize({ width: 1920, height: 900 }); await p.waitForTimeout(300);
+  assert.equal(await p.locator(S + ' .sjbgs').count(), 0); assert.equal(await p.locator(S + ' .sjbg').count(), 1, '넓으면 왼쪽 칸');
+  await p.setViewportSize({ width: 1500, height: 900 }); await p.waitForTimeout(300);
+  assert.equal(await p.locator(S + ' .sjbgs').count(), 1, '다시 좁히면 띠');
+  d = await h.doc(); assert.equal(d.items.find(x => x.id === 'H').bgl.length, 5, '자료 그대로');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주: 폰 — 층 번호 + 타일 한 줄(차례 딱지), 만약은 들여쓰기 + 마름모, 이슈 머리 두 줄, 보고 = 이슈 카드'] = async () => {
+  const doc = sjDoc([{ id: 'H', kind: 'ev', text: '고객이 사양 변경 요청', at: '2026-12-11' }, { id: 'L1', parent: 'H', text: '변경 사양 정리' },
+    { id: 'L2', parent: 'H', side: 'wait', who: 'in', text: '기술팀 검토 회신' }, { id: 'L2b', parent: 'H', side: 'wait', who: 'cu', par: 1, text: '고객 도면 회신' },
+    { id: 'F1', parent: 'L2', kind: 'if', text: '회신 없으면 다시 묻기' }, { id: 'F2', parent: 'F1', kind: 'if', text: '그래도 없으면 팀장 보고' }, { id: 'L3', parent: 'H', text: '수정 견적서 발송' }]);
+  const h = await sjOpen({ doc, viewport: { width: 360, height: 780 }, touch: true }), p = h.page; await p.waitForTimeout(300);
+  assert.ok(await p.locator('.main.sj.ph').count(), '폰 모양'); assert.equal(await p.locator('.colh.sjch').isVisible(), false, '칸 머리 없음');
+  const bx = async id => p.locator('.sjbody .ln[data-id="' + id + '"]').boundingBox();
+  const a = await bx('L1'), b = await bx('L2'), c = await bx('L2b'), e = await bx('L3');
+  assert.ok(Math.abs(a.x - b.x) < 2 && Math.abs(b.x - c.x) < 2 && Math.abs(c.x - e.x) < 2, '모든 타일이 한 줄(같은 왼쪽)');
+  assert.ok(a.y < b.y && b.y < c.y && c.y < e.y, '층 순서대로 위에서 아래');
+  for (const id of ['L1', 'L2', 'L2b', 'L3']) assert.ok(await p.locator('.sjbody .ln[data-id="' + id + '"] > .sjw').isVisible(), '차례 딱지: ' + id);
+  assert.deepEqual(await p.$$eval('.sjbody .ln[data-id="L2"] > .sjw, .sjbody .ln[data-id="L2b"] > .sjw', x => x.map(y => y.textContent)), ['내부', '고객']);
+  const f1 = await bx('F1'), f2 = await bx('F2');
+  assert.ok(f2.x > f1.x + 8, '그것도 안 되면 = 더 들여씀'); assert.equal(await p.locator('.sji[data-id="H"] .sjsp .sdm').count(), 2, '마름모 둘');
+  const t = await p.locator('.sji[data-id="H"] .sjhx').boundingBox(), r = await p.locator('.sji[data-id="H"] .sjhr').boundingBox();
+  assert.ok(r.y >= t.y + t.height - 2, '머리 둘째 줄 = 진행 · 지금');
+  assert.equal(await p.locator('.sji[data-id="H"] .sjqc').count(), 1, '입력줄 하나');
+  await p.click('.sjtab[data-v="rep"]'); await p.waitForTimeout(200);
+  assert.equal(await p.locator('.sjrt thead').isVisible(), false, '표 머리 없음');
+  const tr = await p.locator('.sjrt tr[data-id="H"]').boundingBox(), vw = 360;
+  assert.ok(tr.width <= vw && tr.height > 80, '이슈 카드');
+  assert.deepEqual(await p.$$eval('.sjrt tr[data-id="H"] td', a => a.filter(t => getComputedStyle(t).display !== 'none').map(t => getComputedStyle(t, '::before').content)), ['none', 'none', '"진행"', '"지금 누구 차례"', '"다음"'], '카드 안 이름표 (걸리는 점이 없으면 그 칸은 안 보임)');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주: 보고용 글 — 보고 표에서 글을 눌러 그 자리 고침(판 글은 그대로) · 작은 점 · 판 글이 바뀌면 원문 바뀜 · 비우면 판 글로'] = async () => {
+  const bgl = [{ t: '예산 확정은 3월 말', urg: 'r' }];
+  const doc = sjDoc([{ id: 'H', kind: 'ev', text: '고객이 사양 변경 요청', at: '2026-12-11', bgl }, { id: 'L1', parent: 'H', text: '변경 사양 정리' }, { id: 'L2', parent: 'H', side: 'wait', who: 'in', text: '기술팀 검토 회신' }]);
+  const h = await sjOpen({ doc, viewport: { width: 1920, height: 1000 } }), p = h.page; await p.waitForTimeout(300);
+  await p.click('.sjtab[data-v="rep"]'); await p.waitForTimeout(200);
+  const R = 'tr[data-id="H"]';
+  await p.click(R + ' .r2 .sjrx'); await p.waitForTimeout(150);
+  assert.ok(await p.locator(R + ' .r2 textarea.sjrxi').count(), '그 자리 고치기'); assert.equal(await p.evaluate(() => document.activeElement.className.includes('sjrxi')), true);
+  await p.keyboard.press('Control+a'); await p.keyboard.type('고객 사양 변경 요청(냉각 용량)'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  let d = await h.doc(), H = d.items.find(x => x.id === 'H');
+  assert.equal(H.text, '고객이 사양 변경 요청', '판 글은 그대로'); assert.equal(H.repText, '고객 사양 변경 요청(냉각 용량)'); assert.equal(H.repBase, '고객이 사양 변경 요청');
+  assert.equal(await p.locator(R + ' .r2 .sjrx').innerText(), '고객 사양 변경 요청(냉각 용량)'); assert.ok(await p.locator(R + ' .r2 .sjrx.sjrxd').count(), '작은 점');
+  // 지금 칸 · 걸리는 점(배경 줄)도 같은 규칙
+  await p.click(R + ' .r4 .sjrx'); await p.keyboard.press('Control+a'); await p.keyboard.type('사양 정리 중'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  await p.click(R + ' .r6 .sjrx'); await p.keyboard.press('Control+a'); await p.keyboard.type('예산은 3월 말 확정'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  d = await h.doc(); H = d.items.find(x => x.id === 'H');
+  assert.equal(d.items.find(x => x.id === 'L1').repText, '사양 정리 중'); assert.equal(d.items.find(x => x.id === 'L1').text, '변경 사양 정리');
+  assert.deepEqual(H.bgl[0], { t: '예산 확정은 3월 말', urg: 'r', rt: '예산은 3월 말 확정', rb: '예산 확정은 3월 말' });
+  // Esc = 안 고침
+  await p.click(R + ' .r2 .sjrx'); await p.keyboard.type(' 더'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).items.find(x => x.id === 'H').repText, '고객 사양 변경 요청(냉각 용량)');
+  // 글로 복사도 보고용 글
+  await h.ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await p.click('[data-a="sjRepCopy"]'); await p.waitForTimeout(200);
+  const clip = await p.evaluate(() => navigator.clipboard.readText());
+  assert.ok(clip.includes('고객 사양 변경 요청(냉각 용량) → 지금: (내 차례) 사양 정리 중 / 다음: 기술팀 검토 회신') && clip.includes('예산은 3월 말 확정'), clip);
+  // 판 글이 바뀌면 '원문 바뀜'
+  assert.equal(await p.locator(R + ' .sjrxc').count(), 0);
+  await p.click('.sjtab[data-v="board"]'); await p.waitForTimeout(150);
+  await p.locator('.sji[data-id="H"] .sjhx').click(); await p.waitForTimeout(150);
+  await p.keyboard.press('Control+a'); await p.keyboard.type('고객이 냉각 사양 변경 요청'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).items.find(x => x.id === 'H').text, '고객이 냉각 사양 변경 요청');
+  await p.click('.sjtab[data-v="rep"]'); await p.waitForTimeout(150);
+  assert.equal(await p.locator(R + ' .r2 .sjrxc').innerText(), '원문 바뀜');
+  // 비우면 판 글로 돌아감
+  await p.click(R + ' .r2 .sjrx'); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  d = await h.doc(); H = d.items.find(x => x.id === 'H');
+  assert.equal(H.repText, undefined); assert.equal(H.repBase, undefined);
+  assert.equal(await p.locator(R + ' .r2 .sjrx').innerText(), '고객이 냉각 사양 변경 요청'); assert.equal(await p.locator(R + ' .r2 .sjrxc').count(), 0);
+  assert.equal(await p.locator(R + ' .r2 .sjrx.sjrxd').count(), 0);
+  // Ctrl+Z
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).items.find(x => x.id === 'H').repText, '고객 사양 변경 요청(냉각 용량)', 'Ctrl+Z로 되돌림');
   assert.deepEqual(h.errors, []); await h.close();
 };
 /* 빌드 67: 줄의 꼬리 단추는 줄 오른쪽 끝 "⋯"에 마우스가 가야 펼쳐짐 (사람처럼 줄 → ⋯ 순서로 감) */

@@ -545,7 +545,7 @@ function boardHtml() {
   var LF = ui.linkFrom && IX.item[ui.linkFrom];
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> 다음으로 이어질 줄의 점을 눌러.</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   lastCols = 1;
-  return '<main class="main board' + (SJ ? ' sj' + (ui.sjf.tab === 'rep' ? ' rep' : ui.sjf.tab === 'flow' ? ' flow' : '') : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
+  return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
     '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
     '<div class="bend" aria-hidden="true"></div></div></section>' +
     '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';
