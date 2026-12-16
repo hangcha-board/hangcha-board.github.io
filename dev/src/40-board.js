@@ -133,7 +133,7 @@ function lineHtml(it, where, o) {
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
   // 하위 줄은 늘 윗줄 밑에 보이고, 끝난 하위는 끝난 줄 규칙대로 접힘 (숫자 딱지 없음)
-  if (ui.editItem === it.id) return h + '<textarea rows="1" class="inp tedit autoh" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea></div>';
+  if (ui.editItem === it.id) return h + '<textarea rows="1" class="inp tedit autoh"' + (SJ ? ' data-nl="1"' : '') + ' data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea></div>';
   if (s === 'wait' || (s === 'done' && it.prev === 'wait')) txt = txt.replace(/^\[답변대기\]\s*/, '');
   /* 누구 답인지 안 정한 옛 줄: 어림한 칸에 두고, 고객 / 내부 단추로 확정 */
   var wtag = '';   // 칸(왼쪽 내부 / 오른쪽 고객)이 곧 구분이라 따로 묻지 않음
@@ -230,7 +230,8 @@ function addBoxHtml() {
 /* d = 들여 그릴 단계(윗줄과 같은 칸), tie = 다른 칸에 있는 윗줄(그 칸에 따로 선 자리 + 윗줄 이름) */
 function subAddHtml(d, tie) {
   return '<div class="ln ' + (tie ? 'subx' : 'subl') + ' subadd" data-a="noop"' + (!tie && d > 1 ? ' style="--sd:' + Math.min(d, 3) + '"' : '') + (tie ? ' data-up="' + tie.id + '"' : '') + '>' + (tie ? suprHtml(tie) : '') +
-    '<input type="text" class="subin" data-fk="add" data-m="add.text" data-e="addSave" value="' + esc(ui.add.text || '') + '" autocomplete="off" aria-label="하위 항목 쓰기"></div>';
+    (SJ ? '<textarea rows="1" class="subin autoh" data-fk="add" data-m="add.text" data-e="addSave" data-nl="1" aria-label="하위 항목 쓰기">' + esc(ui.add.text || '') + '</textarea></div>' :
+    '<input type="text" class="subin" data-fk="add" data-m="add.text" data-e="addSave" value="' + esc(ui.add.text || '') + '" autocomplete="off" aria-label="하위 항목 쓰기"></div>');
 }
 function unfoldTo(c) { if (!c) return; if (ui.coFold) delete ui.coFold[c.companyId]; var p = parentOf(c); if (ui.fold) { delete ui.fold[c.id]; if (p) delete ui.fold[p.id]; } }
 ACT.goCase = function (el, e) {
@@ -442,7 +443,7 @@ function newItem(caseId, side, text, o) {
 }
 ENT.addSave = function () {
   var a = ui.add; if (!a) return;
-  var text = (a.text || '').trim(); if (!text) return;
+  var text = SJ ? lineText(a.text) : (a.text || '').trim(); if (!text) return;
   var after = a.after === 'custom' ? (a.afterText || '').trim() : a.after;
   ui.add = { caseId: a.caseId, side: a.side, ref: a.ref || '', parent: a.parent || '', text: '', who: a.who || '', until: '', after: '', afterText: '', noParse: false };
   ui.focus = 'add';
@@ -536,7 +537,7 @@ CHG.itemDue = function (el) {
 };
 CHG.itemRename = function (el) {
   if (el.classList.contains('tedit')) ui.editItem = '';   // 그 자리 고치기는 저장하면서 끝
-  var it = IX.item[el.getAttribute('data-id')], v = oneLine(el.value);
+  var it = IX.item[el.getAttribute('data-id')], v = lineText(el.value);
   if (it && !v && !it.text) { change(function () { removeLine(it, true); }); return; }   // 빈 채로 두고 나가면 그 빈 줄만 없앰
   if (!it || !v || v === it.text) { render(); return; }
   change(function () { it.text = v; touch('items', it); });
@@ -1251,7 +1252,7 @@ function zx(v) { return Math.round(v / (window.ZM || 1)); }
 function zr(el) { var r = el.getBoundingClientRect(), z = window.ZM || 1; return { left: r.left / z, right: r.right / z, top: r.top / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z }; }
 
 ENT.qlineSave = function (el) {
-  var text = (el.value || '').trim(), cid = el.getAttribute('data-case'), side = el.getAttribute('data-side'); if (!text || !IX.cs[cid]) return;
+  var text = lineText(el.value), cid = el.getAttribute('data-case'), side = el.getAttribute('data-side'); if (!text || !IX.cs[cid]) return;
   el.value = ''; ui.focus = el.getAttribute('data-fk');
   change(function () { newItem(cid, side, text, { who: el.getAttribute('data-who') || '' }); });
 };
@@ -1271,7 +1272,8 @@ function factsEditHtml(c, w) {
     return '<div class="fr"><input type="text" class="fki" ' + A(f, 'k') + ' value="' + esc(f.k || '') + '" placeholder="이름" aria-label="메모 이름"><input type="text" class="fvi" ' + A(f, 'v') + ' value="' + esc(f.v || '') + '" placeholder="내용" aria-label="' + esc(f.k || '메모') + ' 내용">' +
       '<button type="button" class="qi fdel" data-a="factDel" data-case="' + c.id + '" data-id="' + f.id + '" title="이 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="지우기">' + ICO.x + '</button></div>';
   }).join('') +
-    '<input type="text" class="qline" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter (예: ETA: 1/18)" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기">' +
+    (SJ ? '<textarea rows="1" class="qline autoh" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기"></textarea>' :
+    '<input type="text" class="qline" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter (예: ETA: 1/18)" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기">') +
     '<div class="flabs">' + factLabels().map(function (l) { return '<button type="button" class="fl" data-keep="1" data-a="factLabel" data-t="' + fa + '" data-v="' + esc(l) + '">' + esc(l) + '</button>'; }).join('') + '</div></div>';
 }
 function factsSecHtml(c) {

@@ -70,7 +70,7 @@ function sjLanesHtml(c, ci, full) {
   if (roots.length) { h += '<div class="sjt">'; roots.forEach(function (x) { h += '<div class="lu' + (x.ended ? ' endd' : '') + '">' + tree(x, 0) + '</div>'; }); h += '</div>'; }
   h += '<div class="qrow' + (adding ? ' adding' : '') + '">';
   if (adding) h += addBoxHtml();
-  else if (live) h += '<input type="text" class="qline" data-a="noop" data-fk="ql-' + c.id + '-me" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" placeholder="여기에 입력하고 Enter" aria-label="할 일 바로 쓰기">';
+  else if (live) h += '<textarea rows="1" class="qline autoh" data-a="noop" data-fk="ql-' + c.id + '-me" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="할 일 바로 쓰기"></textarea>';
   if (nEnded) h += '<button type="button" class="dmore" data-a="doneMore" data-k="' + c.id + '">' + (showEnded ? '끝난 것 접기' : '끝난 것 ' + nEnded) + '</button>';
   return h + '</div></div></div>';
 }

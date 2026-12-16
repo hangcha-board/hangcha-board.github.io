@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":5,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":6,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -932,6 +932,8 @@ function flipPlay(root, fl) {
 /* 고치는 칸은 글 전체가 줄바꿈돼 한 번에 보이게: 글 길이만큼 높이를 늘림 (옆으로 스크롤 X) */
 function autoH(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
 function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }
+/* 신규 수주: 줄 글은 Shift+Enter로 넣은 줄바꿈을 살림(원래 앱은 한 줄) */
+function lineText(v) { return SJ ? (v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n') : oneLine(v); }
 function appHtml() { return !mode ? loginHtml() : headerHtml() + barsHtml() + boardHtml() + (ui.menu ? menuHtml() : '') + (ui.pop ? popHtml() : '') + (ui.modal ? modalHtml() : ''); }
 var lastHtml = '';
 /* 시간이 흘러서 다시 그릴 때: 쓰는 중이면 미루고, 바뀐 게 없으면 화면을 건드리지 않음 */
@@ -1326,7 +1328,7 @@ function lineHtml(it, where, o) {
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
   // 하위 줄은 늘 윗줄 밑에 보이고, 끝난 하위는 끝난 줄 규칙대로 접힘 (숫자 딱지 없음)
-  if (ui.editItem === it.id) return h + '<textarea rows="1" class="inp tedit autoh" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea></div>';
+  if (ui.editItem === it.id) return h + '<textarea rows="1" class="inp tedit autoh"' + (SJ ? ' data-nl="1"' : '') + ' data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea></div>';
   if (s === 'wait' || (s === 'done' && it.prev === 'wait')) txt = txt.replace(/^\[답변대기\]\s*/, '');
   /* 누구 답인지 안 정한 옛 줄: 어림한 칸에 두고, 고객 / 내부 단추로 확정 */
   var wtag = '';   // 칸(왼쪽 내부 / 오른쪽 고객)이 곧 구분이라 따로 묻지 않음
@@ -1423,7 +1425,8 @@ function addBoxHtml() {
 /* d = 들여 그릴 단계(윗줄과 같은 칸), tie = 다른 칸에 있는 윗줄(그 칸에 따로 선 자리 + 윗줄 이름) */
 function subAddHtml(d, tie) {
   return '<div class="ln ' + (tie ? 'subx' : 'subl') + ' subadd" data-a="noop"' + (!tie && d > 1 ? ' style="--sd:' + Math.min(d, 3) + '"' : '') + (tie ? ' data-up="' + tie.id + '"' : '') + '>' + (tie ? suprHtml(tie) : '') +
-    '<input type="text" class="subin" data-fk="add" data-m="add.text" data-e="addSave" value="' + esc(ui.add.text || '') + '" autocomplete="off" aria-label="하위 항목 쓰기"></div>';
+    (SJ ? '<textarea rows="1" class="subin autoh" data-fk="add" data-m="add.text" data-e="addSave" data-nl="1" aria-label="하위 항목 쓰기">' + esc(ui.add.text || '') + '</textarea></div>' :
+    '<input type="text" class="subin" data-fk="add" data-m="add.text" data-e="addSave" value="' + esc(ui.add.text || '') + '" autocomplete="off" aria-label="하위 항목 쓰기"></div>');
 }
 function unfoldTo(c) { if (!c) return; if (ui.coFold) delete ui.coFold[c.companyId]; var p = parentOf(c); if (ui.fold) { delete ui.fold[c.id]; if (p) delete ui.fold[p.id]; } }
 ACT.goCase = function (el, e) {
@@ -1635,7 +1638,7 @@ function newItem(caseId, side, text, o) {
 }
 ENT.addSave = function () {
   var a = ui.add; if (!a) return;
-  var text = (a.text || '').trim(); if (!text) return;
+  var text = SJ ? lineText(a.text) : (a.text || '').trim(); if (!text) return;
   var after = a.after === 'custom' ? (a.afterText || '').trim() : a.after;
   ui.add = { caseId: a.caseId, side: a.side, ref: a.ref || '', parent: a.parent || '', text: '', who: a.who || '', until: '', after: '', afterText: '', noParse: false };
   ui.focus = 'add';
@@ -1729,7 +1732,7 @@ CHG.itemDue = function (el) {
 };
 CHG.itemRename = function (el) {
   if (el.classList.contains('tedit')) ui.editItem = '';   // 그 자리 고치기는 저장하면서 끝
-  var it = IX.item[el.getAttribute('data-id')], v = oneLine(el.value);
+  var it = IX.item[el.getAttribute('data-id')], v = lineText(el.value);
   if (it && !v && !it.text) { change(function () { removeLine(it, true); }); return; }   // 빈 채로 두고 나가면 그 빈 줄만 없앰
   if (!it || !v || v === it.text) { render(); return; }
   change(function () { it.text = v; touch('items', it); });
@@ -2444,7 +2447,7 @@ function zx(v) { return Math.round(v / (window.ZM || 1)); }
 function zr(el) { var r = el.getBoundingClientRect(), z = window.ZM || 1; return { left: r.left / z, right: r.right / z, top: r.top / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z }; }
 
 ENT.qlineSave = function (el) {
-  var text = (el.value || '').trim(), cid = el.getAttribute('data-case'), side = el.getAttribute('data-side'); if (!text || !IX.cs[cid]) return;
+  var text = lineText(el.value), cid = el.getAttribute('data-case'), side = el.getAttribute('data-side'); if (!text || !IX.cs[cid]) return;
   el.value = ''; ui.focus = el.getAttribute('data-fk');
   change(function () { newItem(cid, side, text, { who: el.getAttribute('data-who') || '' }); });
 };
@@ -2464,7 +2467,8 @@ function factsEditHtml(c, w) {
     return '<div class="fr"><input type="text" class="fki" ' + A(f, 'k') + ' value="' + esc(f.k || '') + '" placeholder="이름" aria-label="메모 이름"><input type="text" class="fvi" ' + A(f, 'v') + ' value="' + esc(f.v || '') + '" placeholder="내용" aria-label="' + esc(f.k || '메모') + ' 내용">' +
       '<button type="button" class="qi fdel" data-a="factDel" data-case="' + c.id + '" data-id="' + f.id + '" title="이 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="지우기">' + ICO.x + '</button></div>';
   }).join('') +
-    '<input type="text" class="qline" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter (예: ETA: 1/18)" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기">' +
+    (SJ ? '<textarea rows="1" class="qline autoh" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기"></textarea>' :
+    '<input type="text" class="qline" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter (예: ETA: 1/18)" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기">') +
     '<div class="flabs">' + factLabels().map(function (l) { return '<button type="button" class="fl" data-keep="1" data-a="factLabel" data-t="' + fa + '" data-v="' + esc(l) + '">' + esc(l) + '</button>'; }).join('') + '</div></div>';
 }
 function factsSecHtml(c) {
@@ -3373,7 +3377,7 @@ function sjLanesHtml(c, ci, full) {
   if (roots.length) { h += '<div class="sjt">'; roots.forEach(function (x) { h += '<div class="lu' + (x.ended ? ' endd' : '') + '">' + tree(x, 0) + '</div>'; }); h += '</div>'; }
   h += '<div class="qrow' + (adding ? ' adding' : '') + '">';
   if (adding) h += addBoxHtml();
-  else if (live) h += '<input type="text" class="qline" data-a="noop" data-fk="ql-' + c.id + '-me" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" placeholder="여기에 입력하고 Enter" aria-label="할 일 바로 쓰기">';
+  else if (live) h += '<textarea rows="1" class="qline autoh" data-a="noop" data-fk="ql-' + c.id + '-me" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="할 일 바로 쓰기"></textarea>';
   if (nEnded) h += '<button type="button" class="dmore" data-a="doneMore" data-k="' + c.id + '">' + (showEnded ? '끝난 것 접기' : '끝난 것 ' + nEnded) + '</button>';
   return h + '</div></div></div>';
 }
