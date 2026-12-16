@@ -144,4 +144,5 @@
 .addref .lk{flex:none;width:8px;height:8px;border-radius:50%}
 .addref .lnk{flex:none;font-size:var(--f-xs);text-decoration:none}
 .ln.subadd{min-height:36px;padding:3px 10px;background:#fff;box-shadow:var(--e-focus);cursor:text}
-.ln.subadd .subin{flex:1;min-width:0;height:30px;padding:0;border:0;background:transparent;font:inherit;font-size:var(--f-base);color:var(--c-text);outline:0}
+.ln.subadd .subin{flex:1;min-width:0;height:30px;padding:0 6px;margin:0 -6px;border:0;background:transparent;font:inherit;font-size:var(--f-base);color:var(--c-text);outline:0}
+.ln.subadd .subin:focus{background:#fff;box-shadow:var(--e-focus);border-radius:var(--r1)}

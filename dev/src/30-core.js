@@ -130,6 +130,8 @@ function flipPlay(root, fl) {
 /* 고치는 칸은 글 전체가 줄바꿈돼 한 번에 보이게: 글 길이만큼 높이를 늘림 (옆으로 스크롤 X) */
 function autoH(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
 function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }
+/* 신규 수주: 줄 글은 Shift+Enter로 넣은 줄바꿈을 살림(원래 앱은 한 줄) */
+function lineText(v) { return SJ ? (v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n') : oneLine(v); }
 function appHtml() { return !mode ? loginHtml() : headerHtml() + barsHtml() + boardHtml() + (ui.menu ? menuHtml() : '') + (ui.pop ? popHtml() : '') + (ui.modal ? modalHtml() : ''); }
 var lastHtml = '';
 /* 시간이 흘러서 다시 그릴 때: 쓰는 중이면 미루고, 바뀐 게 없으면 화면을 건드리지 않음 */
@@ -312,7 +314,11 @@ document.addEventListener('keydown', function (e) {
   var isEnter = e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter';
   if (!isEnter) { imeEnter = null; return; }
   if (!el.getAttribute || !el.getAttribute('data-e')) return;
-  if (e.shiftKey && el.hasAttribute('data-nl')) { imeEnter = null; return; }   // data-nl 칸: Shift+Enter = 같은 칸 안 줄바꿈 (Enter는 저장)
+  if ((e.shiftKey || e.altKey) && el.hasAttribute('data-nl')) {   // data-nl 칸: Shift+Enter · Alt+Enter = 같은 칸 안 줄바꿈 (Enter는 저장)
+    imeEnter = null;
+    if (e.altKey && !e.isComposing) { e.preventDefault(); el.setRangeText('\n', el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input', { bubbles: true })); }   // 브라우저는 Alt+Enter로 줄을 안 넣어 줌
+    return;
+  }
   if (e.isComposing || e.keyCode === 229) {
     if (!e.isComposing && Date.now() - compEndAt < 120) { e.preventDefault(); compEndAt = 0; fireEnter(el, e); return; }   // 조합이 방금 끝난 뒤 온 Enter
     imeEnter = el; clearTimeout(imeTimer); imeTimer = setTimeout(function () { imeEnter = null; }, 700); return;   // 조합이 끝나면 compositionend 에서 저장
