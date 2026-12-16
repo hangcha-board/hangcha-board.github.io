@@ -65,7 +65,7 @@ function sjLanesHtml(c, ci, full) {
     return t;
   };
   var adding = ui.add && ui.add.caseId === c.id && !ui.add.parent;
-  var h = '<div class="lanes sjl" data-id="' + c.id + '"><div class="sjst"><textarea rows="1" class="fx sjstory autoh" data-c="cinfoSet" data-id="' + c.id + '" data-f="story" placeholder="지금 상황을 두세 줄로 (누가 · 왜 · 어디까지)" aria-label="지금 상황" spellcheck="false"' + (live ? '' : ' readonly') + '>' + esc(c.story || '') + '</textarea></div>';
+  var h = '<div class="lanes sjl" data-id="' + c.id + '"><div class="sjst"><textarea rows="1" class="fx sjstory autoh" data-c="cinfoSet" data-id="' + c.id + '" data-f="story" placeholder="지금 상황 (누가 · 왜 · 어디까지). Enter = 다음 줄, Ctrl+Enter · Esc = 닫기" aria-label="지금 상황" spellcheck="false"' + (live ? '' : ' readonly') + '>' + esc(c.story || '') + '</textarea></div>';
   h += '<div class="cell c-me sjc" data-a="addOpen" data-id="' + c.id + '" data-side="me" data-who="">';
   if (roots.length) { h += '<div class="sjt">'; roots.forEach(function (x) { h += '<div class="lu' + (x.ended ? ' endd' : '') + '">' + tree(x, 0) + '</div>'; }); h += '</div>'; }
   h += '<div class="qrow' + (adding ? ' adding' : '') + '">';

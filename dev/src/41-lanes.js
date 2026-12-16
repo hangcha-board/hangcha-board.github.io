@@ -249,6 +249,12 @@ document.addEventListener('focusout', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   var el = e.target; if (!el.classList || !el.classList.contains('fx')) return;
+  /* 신규 수주 '지금 상황'(사용자: "왜 무한으로 칸이 안 생기냐, 엑셀처럼 다음 줄로도 안 넘어가고"): Enter · Shift/Alt+Enter = 다음 줄(칸이 늘어남),
+   * Ctrl+Enter · Esc · 밖을 누르기 = 저장하고 닫기 (업체 메모와 같음). 쓴 것은 Esc로도 안 지워짐 */
+  if (el.classList.contains('sjstory')) {
+    if ((e.key === 'Enter' && (e.ctrlKey || e.metaKey)) || e.key === 'Escape') { e.preventDefault(); el.blur(); }
+    return;
+  }
   if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); el.blur(); }
   else if (e.key === 'Escape') { el.value = el.defaultValue; el.blur(); }
 });
@@ -460,6 +466,29 @@ document.addEventListener('keydown', function (e) {
   if (c) { var same = function (r) { var y = r && r.classList.contains('k') && IX.cs[r.getAttribute('data-id')]; return y && y.companyId === coId; };
     if (!same(nx)) nx = same(rs[i - 1]) ? rs[i - 1] : (back && document.querySelector('.rail .ri.k[data-id="' + back + '"]')) || document.querySelector('.rail .rco>.ri[data-a="goCo"][data-id="' + coId + '"]') || nx; }
   railKeys = true; railGo(nx);
+});
+/* 빌드 73 (사용자: "방향키로 목록 오가다가, 또는 내용 편집할 때 F2 누르면 엑셀처럼 편집 커서"):
+ * 목록 = 방향키 · Delete와 같은 조건에서 지금 고른 업체 · PO · 항차 이름을 고치기 시작(커서는 글 끝).
+ * 판 = 마우스를 올려 둔 줄이면 그 줄 글, PO 카드 위면 그 PO 이름, 아니면 지금 고른 PO 이름. 글 쓰는 중 · 창 · 메뉴 · 끌기 중이면 안 함 */
+var f2Hover = null;
+document.addEventListener('mouseover', function (e) { f2Hover = e.target; }, true);
+function f2CaretEnd(sel) { var el = document.querySelector(sel); if (el) { el.focus(); try { var n = el.value.length; el.setSelectionRange(n, n); } catch (x) {} } }
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'F2' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+  var a = document.activeElement;
+  if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  if (ui.modal || ui.menu || rdg || ui.railEdit || ui.editItem || ui.editCase) return;
+  e.preventDefault(); if (e.repeat) return;
+  if (railKeys || (a && a.closest && a.closest('.rail'))) {
+    var rows = railRows(), cur = rows.length ? railCur(rows) : null;
+    if (cur && railEditStart(cur)) f2CaretEnd('.rin');
+    return;
+  }
+  var h = f2Hover && f2Hover.closest ? f2Hover : null;
+  var ln = h && h.closest('.bd .ln[data-id]'), it = ln && IX.item[ln.getAttribute('data-id')];
+  if (it && !it.del) { closeFloat(); ui.editCase = ''; ui.editItem = it.id; ui.focus = 'tedit'; ui.focusEnd = 1; render(); return; }
+  var cr = h && h.closest('.bd .crow[data-id]'), c = (cr && IX.cs[cr.getAttribute('data-id')]) || IX.cs[ui.sel];
+  if (c && !c.del) { closeFloat(); ui.editItem = ''; ui.editCase = c.id; ui.focus = 'cedit'; selectCase(c.id); f2CaretEnd('[data-fk="cedit"]'); }
 });
 ACT.railFold = function (el, e) {
   if (e) e.stopPropagation();
