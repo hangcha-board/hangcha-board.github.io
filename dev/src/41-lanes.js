@@ -249,15 +249,6 @@ document.addEventListener('focusout', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   var el = e.target; if (!el.classList || !el.classList.contains('fx')) return;
-  /* 신규 수주 '지금 상황'(사용자: "왜 무한으로 칸이 안 생기냐, 엑셀처럼 다음 줄로도 안 넘어가고"): Enter · Shift/Alt+Enter = 다음 줄(칸이 늘어남),
-   * Ctrl+Enter · Esc · 밖을 누르기 = 저장하고 닫기 (업체 메모와 같음). 쓴 것은 Esc로도 안 지워짐 */
-  if (el.classList.contains('sjstory')) {
-    if ((e.key === 'Enter' && (e.ctrlKey || e.metaKey)) || e.key === 'Escape') { e.preventDefault(); el.blur(); }
-    else if (e.key === 'Enter' && e.altKey && !e.isComposing) {   // 엑셀 셀 안 줄바꿈(Alt+Enter)도 다음 줄. 브라우저는 Alt+Enter로 줄을 안 넣어 줘서 직접 넣음
-      e.preventDefault(); el.setRangeText('\n', el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    return;
-  }
   if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); el.blur(); }
   else if (e.key === 'Escape') { el.value = el.defaultValue; el.blur(); }
 });

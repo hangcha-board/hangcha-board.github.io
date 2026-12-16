@@ -65,7 +65,7 @@ function sjLanesHtml(c, ci, full) {
     return t;
   };
   var adding = ui.add && ui.add.caseId === c.id && !ui.add.parent;
-  var h = '<div class="lanes sjl" data-id="' + c.id + '"><div class="sjst"><textarea rows="1" class="fx sjstory autoh" data-c="cinfoSet" data-id="' + c.id + '" data-f="story" placeholder="지금 상황 (누가 · 왜 · 어디까지). Enter = 다음 줄, Ctrl+Enter · Esc = 닫기" aria-label="지금 상황" spellcheck="false"' + (live ? '' : ' readonly') + '>' + esc(c.story || '') + '</textarea></div>';
+  var h = '<div class="lanes sjl" data-id="' + c.id + '">' + sjStoryHtml(c, live);
   h += '<div class="cell c-me sjc" data-a="addOpen" data-id="' + c.id + '" data-side="me" data-who="">';
   if (roots.length) { h += '<div class="sjt">'; roots.forEach(function (x) { h += '<div class="lu' + (x.ended ? ' endd' : '') + '">' + tree(x, 0) + '</div>'; }); h += '</div>'; }
   h += '<div class="qrow' + (adding ? ' adding' : '') + '">';
@@ -74,3 +74,64 @@ function sjLanesHtml(c, ci, full) {
   if (nEnded) h += '<button type="button" class="dmore" data-a="doneMore" data-k="' + c.id + '">' + (showEnded ? '끝난 것 접기' : '끝난 것 ' + nEnded) + '</button>';
   return h + '</div></div></div>';
 }
+
+/* 지금 상황 = 한 줄씩 칸 (사용자 12/17: "엔터 한 번 치면 그냥 끝, 두 번 치면 다음 칸까지").
+ * 칸에서 Enter 한 번 = 그 줄 저장하고 끝(초점 빠짐). 곧바로 Enter 한 번 더 = 그 아래 새 빈 칸이 열림.
+ * 빈 새 칸에서 Enter · 밖 누르기 = 칸 닫힘. 있는 줄을 다 지우고 나가면 그 줄 없어짐. 줄이 하나도 없으면 빈 칸 하나가 늘 보임.
+ * 자료는 case.story에 줄바꿈으로 이어서(옛 자료 그대로 읽힘) */
+var sjLast = null;   // 방금 Enter로 끝낸 칸 {cid, i, at}
+function sjStoryLines(c) { return String(c.story || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+function sjStoryHtml(c, live) {
+  var L = sjStoryLines(c), ro = live ? '' : ' readonly', nw = ui.sjNew && ui.sjNew.cid === c.id ? ui.sjNew.at : -1;
+  var h = '<div class="sjst">';
+  L.forEach(function (t, i) {
+    if (live && nw === i) h += '<textarea rows="1" class="sjsl sjnew autoh" data-fk="sjs-' + c.id + '-m" data-id="' + c.id + '" data-i="n" data-at="' + i + '" data-e="sjsEnter" placeholder="여기에 입력하고 Enter" aria-label="지금 상황 새 줄" spellcheck="false"></textarea>';
+    h += '<textarea rows="1" class="sjsl autoh" data-fk="sjs-' + c.id + '-' + i + '" data-id="' + c.id + '" data-i="' + i + '" data-e="sjsEnter" data-c="sjsSet" aria-label="지금 상황 ' + (i + 1) + '번째 줄" spellcheck="false"' + ro + '>' + esc(t) + '</textarea>';
+  });
+  /* 맨 아래 입력줄은 할 일 칸과 똑같이 늘 있음. 그 아래 빈 곳 어디를 눌러도 이 입력줄로 */
+  if (live) h += '<input type="text" class="qline sjq" data-fk="sjs-' + c.id + '-n" data-id="' + c.id + '" data-i="n" data-at="' + L.length + '" data-e="sjsEnter" placeholder="여기에 입력하고 Enter" aria-label="지금 상황 새 줄" spellcheck="false">' +
+    '<div class="sjadd" data-a="sjsAdd" data-id="' + c.id + '" aria-hidden="true"></div>';
+  return h + '</div>';
+}
+function sjStorySave(c, L) { var v = L.join('\n'); if ((c.story || '') === v) return false; c.story = v; touch('cases', c); return true; }
+function sjEndAt(cid, i) { sjLast = { cid: cid, i: i, at: Date.now() }; ui.focus = ''; var a = document.activeElement; if (a && a.blur) a.blur(); }
+ENT.sjsEnter = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
+  var i = el.getAttribute('data-i'), v = (el.value || '').replace(/\s+/g, ' ').trim(), L = sjStoryLines(c);
+  if (i === 'n') {
+    var at = Math.min(+el.getAttribute('data-at') || 0, L.length); ui.sjNew = null;
+    if (!v) { sjEndAt(c.id, at - 1); sjLast = null; render(); return; }   // 빈 칸에서 Enter = 그 칸 닫힘(세 번째 Enter)
+    el.value = ''; sjEndAt(c.id, at);
+    change(function () { L.splice(at, 0, v); sjStorySave(c, L); });
+    return;
+  }
+  i = +i; sjEndAt(c.id, v ? i : i - 1);
+  if (v === L[i]) { render(); return; }
+  change(function () { if (v) L[i] = v; else L.splice(i, 1); sjStorySave(c, L); });
+};
+CHG.sjsSet = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
+  var i = +el.getAttribute('data-i'), v = (el.value || '').replace(/\s+/g, ' ').trim(), L = sjStoryLines(c);
+  if (v === L[i]) return;
+  change(function () { if (v) L[i] = v; else L.splice(i, 1); sjStorySave(c, L); });
+};
+/* 끝낸 바로 뒤 Enter 한 번 더 = 그 줄 아래 새 칸 */
+document.addEventListener('keydown', function (e) {
+  if (!SJ || e.key !== 'Enter' || e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+  var L = sjLast; if (!L || Date.now() - L.at < 40 || Date.now() - L.at > 4000 || ui.modal || ui.menu || ui.pop) return;
+  var c = IX.cs[L.cid]; if (!c || c.del) return;
+  e.preventDefault(); sjLast = null;
+  var at = L.i + 1;
+  if (at >= sjStoryLines(c).length) { ui.sjNew = null; ui.focus = 'sjs-' + c.id + '-n'; } else { ui.sjNew = { cid: c.id, at: at }; ui.focus = 'sjs-' + c.id + '-m'; }
+  render();
+});
+/* 빈 새 칸에서 밖을 누르면 칸 닫힘 (글이 있으면 공통 규칙대로 저장) */
+document.addEventListener('focusout', function (e) {
+  var el = e.target; if (!SJ || rendering || !el.classList || !el.classList.contains('sjnew') || (el.value || '').trim()) return;
+  setTimeout(function () { if (document.activeElement === el || !ui.sjNew) return; ui.sjNew = null; render(); }, 0);
+});
+ACT.sjsAdd = function (el, e) {
+  if (e) e.stopPropagation();
+  var q = document.querySelector('[data-fk="sjs-' + el.getAttribute('data-id') + '-n"]'); if (q) q.focus();
+};
