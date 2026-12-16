@@ -107,7 +107,7 @@ function lanesHtml(c, ci, full) {
     var R = L.rest;
     h += '<div class="qrow' + (adding && !ui.add.parent ? ' adding' : '') + '" style="grid-row:' + L.tops[{ 'in': 0, me: 1, cu: 2 }[col]] + '">';   // 새 줄 입력칸 = 그 칸 마지막 블록 바로 아래 (칸마다 따로)
     if (adding && !ui.add.parent) h += addBoxHtml();
-    else if (live && !ui.linkFrom) h += '<input type="text" class="qline" data-a="noop" data-fk="ql-' + c.id + '-' + col + '" data-case="' + c.id + '"' + WA + ' data-e="qlineSave" placeholder="여기에 입력하고 Enter" aria-label="' + name + ' 바로 쓰기">';
+    else if (live && !ui.linkFrom) h += '<textarea rows="1" class="qline autoh" data-a="noop" data-fk="ql-' + c.id + '-' + col + '" data-case="' + c.id + '"' + WA + ' data-e="qlineSave" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="' + name + ' 바로 쓰기"></textarea>';
     if (col === 'me' && R.all) h += '<button type="button" class="dmore" data-a="doneMore" data-k="' + c.id + '">' + (R.open ? '끝난 것 접기' : '끝난 것 ' + R.all) + '</button>';
     if (LF && LF.caseId === c.id && side !== colOf(LF)) h += '<button class="lnew" data-a="linkNew"' + WA + '>+ 다음 ' + name + ' 쓰고 바로 잇기</button>';
     h += '</div></div>';

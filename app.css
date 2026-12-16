@@ -938,7 +938,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ln>input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;border:1.5px solid var(--s8);border-radius:6px;background-color:#fff}
 .ln>input[type=checkbox]:hover{border-color:var(--ink)}
 .ln>input[type=checkbox]:checked{border-color:#a6a8b3;background-color:#a6a8b3}
-.ln .tx{flex:1 1 0;min-width:0;font-weight:500;letter-spacing:-.006em;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
+.ln .tx{flex:1 1 0;min-width:0;font-weight:500;letter-spacing:-.006em;white-space:pre-line;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
 .ln.done{--tile:#f8f8fb;--tile-edge:rgba(20,20,32,.06);box-shadow:0 0 0 1px var(--tile-edge)}
 .ln.done:hover{--tile-edge:rgba(20,20,32,.2)}
 .ln.done .tx{font-weight:400;color:var(--s10)}
@@ -1054,6 +1054,14 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ln.subadd{min-height:36px;padding:3px 10px;background:#fff;box-shadow:var(--e-focus);cursor:text}
 .ln.subadd .subin{flex:1;min-width:0;height:30px;padding:0 6px;margin:0 -6px;border:0;background:transparent;font:inherit;font-size:var(--f-base);color:var(--c-text);outline:0}
 .ln.subadd .subin:focus{background:#fff;box-shadow:var(--e-focus);border-radius:var(--r1)}
+
+/* 12/17 두 앱 공통 (사용자: 항차관리에서 정한 입력 규칙은 두 앱 모두): 줄 입력칸은 칸 폭에서 저절로 줄바꿈, Shift/Alt+Enter = 칸 안 줄바꿈 */
+textarea.qline,textarea.subin{display:block;height:auto;min-height:30px;padding:5px 10px;resize:none;overflow:hidden;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;font-family:inherit}
+.ln.subadd textarea.subin{height:auto;min-height:26px;padding:3px 6px;width:100%}
+/* 입력줄 안내 글은 마우스를 안 올려도 늘 희미하게 */
+.lanes .qline::placeholder{color:var(--c-faint)}
+/* 엑셀 칸처럼 '골라진' 칸: 고치는 중(흰 바탕 + 입체 테)과 구분되게 남색 테만 */
+.sjsr.csel,.ln.csel{box-shadow:0 0 0 2px var(--a9,#3730aa),0 2px 8px -3px rgba(22,17,94,.25)!important;border-radius:7px}
 
 /* ───────── 신규 수주 관리 (.main.sj 안에서만. 42-suju.js) : 판 오른쪽 = [지금 상황] [할 일] 두 칸 ───────── */
 .main.sj .colg.sjg{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
@@ -1220,6 +1228,29 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .linking .ln.lsrc{cursor:pointer}
 .linking .dmore{display:none}
 .linking .qrow .qline{visibility:hidden}
+/* 12/17 끌어서 하위로: 겹친 줄은 테 + 옅은 면, 잡은 줄은 오른쪽으로 살짝 들어가며 작아짐(그 밑으로 들어간다는 느낌) */
+.dghost2{transition:transform .14s ease}
+.dghost2.gnest{transform:translateX(26px) scale(.96)}
+.ln.dinto{transition:box-shadow .12s ease,background .12s ease}
+/* 안 되면 (플랜 B) 창 · 줄 딱지 */
+.pop.pbpop{width:460px;padding:8px 8px 6px}
+.pbpop .ph{display:flex;flex-direction:column;gap:2px;padding:4px 8px 8px}
+.pbpop .ph b{font-weight:600;color:var(--c-text);font-size:var(--f-sm,12px)}
+.pbpop .ph .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbpop .pbl{display:flex;flex-direction:column;gap:4px}
+.pbpop .pbr{position:relative;display:flex;align-items:flex-start;gap:6px;padding:2px 4px;border-radius:var(--r1)}
+.pbpop .pbr:hover{background:var(--s2,#f7f7f9)}
+.pbpop .pbn{flex:none;width:18px;padding-top:6px;text-align:center;font-size:11px;font-weight:600;color:var(--a9)}
+.pbpop .pbt{flex:1 1 auto;min-width:0;min-height:28px;padding:4px 6px;border:0;border-radius:var(--r1);background:transparent;font:inherit;line-height:1.55;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;outline:0}
+.pbpop .pbt:focus{background:#fff;box-shadow:var(--e-focus)}
+.pbpop .pbto{flex:none;height:28px;padding:0 6px;font-size:11px;visibility:hidden}
+.pbpop .pbx{flex:none;width:24px;height:28px;visibility:hidden;color:var(--red9,#e5484d)}
+.pbpop .pbr:hover .pbto,.pbpop .pbr:hover .pbx{visibility:visible}
+.pbpop .pbq{margin-top:4px}
+.pbpop .pbq::placeholder{color:var(--c-faint)}
+.pbpop .pbq:focus{background:#fff;box-shadow:var(--e-focus)}
+.ln .pbchip{flex:none;align-self:center;height:20px;margin-left:6px;padding:0 7px;border:0;border-radius:10px;background:var(--a3);color:var(--a11);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ln .pbchip:hover{background:var(--a4)}
 
 /* ═════════ 좁은 화면 · 손가락 화면 ═════════
  * 1101px ~      : 왼쪽 목록 | 정보 칸 | 세 칸  (PC)

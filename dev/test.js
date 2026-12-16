@@ -369,7 +369,7 @@ T['줄을 눌러 고칠 때 긴 글도 줄바꿈돼 전부 보이고, Enter로 �
   await ln.locator('.tx').click({ position: { x: 6, y: 6 } }); const ed = p.locator('textarea.tedit'); assert.equal(await ed.count(), 1);
   const m = await ed.evaluate(e => ({ sh: e.scrollHeight, ch: e.clientHeight, sw: e.scrollWidth, cw: e.clientWidth }));
   assert.ok(m.sh <= m.ch + 1 && m.sw <= m.cw + 1 && m.ch > 30, JSON.stringify(m));   // 여러 줄로 늘어나고, 숨은 글 없음
-  await p.keyboard.press('End'); await p.keyboard.type(' 끝'); await p.keyboard.press('Enter');
+  await p.keyboard.press('Control+End'); await p.keyboard.type(' 끝'); await p.keyboard.press('Enter');
   assert.equal(await p.locator('textarea.tedit').count(), 0);
   assert.equal(await ln.locator('.tx').innerText(), long + ' 끝');
   const nm = p.locator('.crow[data-id="t2"] .nm'); await nm.click(); const ce = p.locator('textarea.cedit'); assert.equal(await ce.count(), 1);
