@@ -266,9 +266,11 @@ function sjBgHtml(o, live) {
 }
 /* 판 위 오른쪽: 배경 3줄만 / 다 보기 · 만약 줄 보임 / 숨김 */
 function sjBarHtml() {
+  var tab = ui.sjf.tab === 'rep' ? 'rep' : 'board', tabs = '<span class="sjtabs" role="tablist">' + [['board', '판'], ['rep', '보고']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span>';
+  if (tab !== 'board') return '<div class="sjbar">' + tabs + '</div>';
   return '<div class="sjbar">' +
     '<button type="button" class="sjtg" data-a="sjBgAll" aria-pressed="' + !!ui.sjf.bgAll + '" title="배경 칸을 3줄만 보일지, 다 보일지">' + (ui.sjf.bgAll ? '배경 다 보기' : '배경 3줄만') + '<i class="cv" aria-hidden="true"></i></button>' +
-    '<button type="button" class="sjtg" data-a="sjIfAll" aria-pressed="' + !ui.sjf.ifHide + '" title="만약 줄을 보일지, 숨기고 줄 옆 숫자로만 둘지">' + (ui.sjf.ifHide ? '만약 줄 숨김' : '만약 줄 보임') + '<i class="cv" aria-hidden="true"></i></button></div>';
+    '<button type="button" class="sjtg" data-a="sjIfAll" aria-pressed="' + !ui.sjf.ifHide + '" title="만약 줄을 보일지, 숨기고 줄 옆 숫자로만 둘지">' + (ui.sjf.ifHide ? '만약 줄 숨김' : '만약 줄 보임') + '<i class="cv" aria-hidden="true"></i></button>' + tabs + '</div>';
 }
 ACT.sjBgAll = function (el, e) { if (e) e.stopPropagation(); ui.sjf.bgAll = !ui.sjf.bgAll; ui.sjf.bgOpen = {}; sjSaveUi(); render(); };
 ACT.sjIfAll = function (el, e) { if (e) e.stopPropagation(); ui.sjf.ifHide = !ui.sjf.ifHide; sjSaveUi(); render(); };
