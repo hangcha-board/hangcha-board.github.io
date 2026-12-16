@@ -192,7 +192,7 @@ function sjSpineHtml(rows, st, isIssue) {
     } else if (r.t === 'ev') s += '<b class="sev"></b>';
     else if (r.t === 'O') s += '<b class="so"></b>';
     else if (r.t === 'if') { var d = Math.min(r.d, 3), sx = sjIfState(r.it); s += '<i class="sh" style="--d:' + d + '"></i><b class="sdm ' + sx + (r.it.fail && !sjDone(r.it) ? ' fl' : '') + (sjDone(r.it) ? ' dn' : '') + '" style="--d:' + d + '"></b>'; }
-    h += '<div class="sjsp" style="grid-row:' + (i + 1) + '" aria-hidden="true">' + s + '</div>';
+    h += '<div class="sjsp" style="grid-row:' + (i + 1) + '"' + (isIssue && r.k >= 0 && r.t !== 'ev' ? ' data-k="' + r.k + '"' : '') + ' aria-hidden="true">' + s + '</div>';
   });
   return h;
 }

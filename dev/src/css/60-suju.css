@@ -206,3 +206,11 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj .lg.sjlot>.ifc[data-f="qty"]{grid-column:2;grid-row:2}
 .main.sj .lg.sjlot>.ifc[data-f="date"]{grid-column:3;grid-row:2}
 .main.sj .lg.sjlot>.ltools{grid-column:4;grid-row:1 / span 2}
+/* 끌어 놓을 자리 */
+.main.sj .sji.sjdrop,.main.sj .crow.sjr.sjdrop{box-shadow:inset 0 0 0 2px var(--a8)}
+.main.sj .sji.sjib::before,.main.sj .sji.sjia::after{content:'';position:absolute;left:8px;right:8px;height:3px;border-radius:2px;background:var(--a9)}
+.main.sj .sji.sjib::before{top:-7px}
+.main.sj .sji.sjia::after{bottom:-7px}
+.main.sj .ln[data-sdg]{cursor:grab}
+.main.sj .ln.sjhx[data-sdg],.main.sj .ln.sjev[data-sdg]{cursor:text}
+.main.sj .ln.dsrc,.main.sj .sji.dsrc{opacity:.35}
