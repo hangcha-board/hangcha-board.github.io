@@ -1964,6 +1964,75 @@ T['수주: 보고에 [자동 · 꼭 넣기 · 빼기] — 판 우클릭으로 �
   await p.click('.sjtab[data-v="board"]'); await p.waitForTimeout(150); assert.ok(await p.locator('.main .sjbody').count());
   assert.deepEqual(h.errors, []); await h.close();
 };
+/* 구상 탭: 상자 · 번호 · 딱지 · 선이 겹치는지 (선은 M x y H x · V y 조각) */
+async function sjFlowOverlaps(p) {
+  return p.evaluate(() => {
+    const bad = [], R = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, n: (el.className.baseVal || el.className) + ':' + (el.textContent || '').trim().slice(0, 12) }; };
+    const hit = (a, b, m) => a.l < b.r - m && b.l < a.r - m && a.t < b.b - m && b.t < a.b - m;
+    document.querySelectorAll('.sjfz').forEach(z => {
+      const boxes = [...z.querySelectorAll('.fbx')].map(R), small = [...z.querySelectorAll('.fnum,.fifl,.fnote,.ffl')].map(R), all = boxes.concat(small);
+      for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (hit(all[i], all[j], 0.5)) bad.push(all[i].n + ' ⨯ ' + all[j].n);
+      const zr = z.getBoundingClientRect(), segs = [];
+      z.querySelectorAll('.fsvg path').forEach(pth => { let x = 0, y = 0; (pth.getAttribute('d').match(/[MHV][^MHV]*/g) || []).forEach(c => { const v = c.slice(1).trim().split(/\s+/).map(Number); if (c[0] === 'M') { x = v[0]; y = v[1]; } else if (c[0] === 'H') { segs.push({ l: zr.left + Math.min(x, v[0]), r: zr.left + Math.max(x, v[0]), t: zr.top + y - 0.5, b: zr.top + y + 0.5, n: 'H@' + Math.round(y) }); x = v[0]; } else { segs.push({ l: zr.left + x - 0.5, r: zr.left + x + 0.5, t: zr.top + Math.min(y, v[0]), b: zr.top + Math.max(y, v[0]), n: 'V@' + Math.round(x) }); y = v[0]; } }); });
+      segs.forEach(s => all.forEach(a => { if (hit(s, a, 1.5)) bad.push(s.n + ' ⨯ ' + a.n); }));
+      const fr = [...z.querySelectorAll('.ffr')].map(R); fr.forEach(f => boxes.forEach(b => { const inside = b.l >= f.l && b.r <= f.r && b.t >= f.t && b.b <= f.b; if (hit(f, b, 0.5) && !inside) bad.push('동시에 테 ⨯ ' + b.n); }));
+    });
+    return bad;
+  });
+}
+T['수주: 구상 탭 — 키보드만으로 층 3개 + 만약 3단, Shift+Tab · F2 · Delete, 판으로 돌아가면 같은 자료, 상자 · 선 겹침 0'] = async () => {
+  const doc = sjDoc([{ id: 'H', kind: 'ev', text: '고객이 사양 변경 요청', at: '2026-12-11' }]);
+  const h = await sjOpen({ doc, viewport: { width: 1920, height: 1300 } }), p = h.page; await p.waitForTimeout(300);
+  await p.click('.sjtab[data-v="flow"]'); await p.waitForTimeout(200);
+  await p.click('.fbx.fhead .fbt'); await p.waitForTimeout(100);   // 고르기만
+  assert.equal(await p.evaluate(() => document.querySelector('.fbx.fsel') && document.querySelector('.fbx.fsel').getAttribute('data-id')), 'H');
+  const K = async (k, t) => { await p.keyboard.press(k); await p.waitForTimeout(110); if (t != null) { await p.keyboard.type(t); await p.keyboard.press('Enter'); await p.waitForTimeout(140); } };
+  await K('Enter', '층1'); await K('Enter', '층2'); await K('Enter', '층3');
+  await K('ArrowUp'); assert.equal(await p.evaluate(() => document.querySelector('.fbx.fsel .ftx').textContent), '층2', '↑ = 위 상자');
+  await K('Tab', '만약1'); await K('Tab', '만약2'); await K('Tab', '만약3');
+  let d = await h.doc(), by = (t) => d.items.find(x => x.text === t && !x.del);
+  const kids = d.items.filter(x => x.parent === 'H' && !x.del).sort((a, b) => a.sjo - b.sjo).map(x => x.text);
+  assert.deepEqual(kids, ['층1', '층2', '층3']); assert.ok(['층1', '층2', '층3'].every(t => !by(t).par && !by(t).kind), '각자 한 층');
+  assert.deepEqual(['만약1', '만약2', '만약3'].map(t => [d.items.find(x => x.id === by(t).parent).text, by(t).kind]), [['층2', 'if'], ['만약1', 'if'], ['만약2', 'if']]);
+  assert.equal((await sjSt(p, 'H')).n, 3);
+  // Enter = 같은 급으로 아래(다른 수), Shift+Tab = 윗급으로
+  await K('Enter', '다른 수'); d = await h.doc(); assert.equal(d.items.find(x => x.id === by('다른 수').parent).text, '만약2');
+  await K('Shift+Tab'); d = await h.doc(); assert.equal(d.items.find(x => x.id === d.items.find(y => y.text === '다른 수').parent).text, '만약1', 'Shift+Tab = 윗급');
+  // F2 = 고치기(글 끝), Delete = 지우기
+  await K('F2'); await p.keyboard.type('!'); await K('Enter'); d = await h.doc(); assert.ok(d.items.some(x => x.text === '다른 수!'));
+  await K('Delete'); d = await h.doc(); assert.ok(!d.items.some(x => x.text === '다른 수!' && !x.del), 'Delete');
+  // 글자 치기 = 고치기 시작
+  await p.click('.fbx[data-id="' + by('층1').id + '"] .fbt'); await K('a'); await K('Enter'); d = await h.doc(); assert.ok(d.items.some(x => x.text === '층1a'));
+  assert.deepEqual(await sjFlowOverlaps(p), []);
+  // 판으로 돌아가면 같은 자료
+  await p.click('.sjtab[data-v="board"]'); await p.waitForTimeout(200);
+  for (const t of ['층1a', '층2', '층3', '만약1', '만약2', '만약3']) assert.equal(await p.locator('.sjbody .ln[data-id] .tx').filter({ hasText: new RegExp('^' + t + '$') }).count(), 1, '판에 ' + t);
+  assert.equal(await p.locator('.sji[data-id="H"] .sjsp .sc').count() >= 3, true);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주: 구상 탭 — 예시 자료 모든 이슈 · 넓은 화면 · 좁은 화면에서 상자 · 선 겹침 0, 지금 상자 남보라 테, 끌어서 순서 · 만약으로 붙이기'] = async () => {
+  const h = await sjOpen({ seed: 'sj', viewport: { width: 3440, height: 1440 } }), p = h.page; await p.waitForTimeout(300);
+  await p.click('.sjtab[data-v="flow"]'); await p.waitForTimeout(200);
+  assert.deepEqual(await sjFlowOverlaps(p), []);
+  const d = await h.doc(), heads = d.items.filter(x => x.kind === 'ev' && !x.parent && !x.del && !x.ended);
+  assert.equal(await p.locator('.sjfc').count(), heads.length, '이슈마다 캔버스 하나');
+  const tops = await p.$$eval('.sjfc', a => a.map(x => Math.round(x.getBoundingClientRect().top))); assert.ok(new Set(tops).size < tops.length, '넓은 화면은 옆으로 나란히');
+  for (const hd of heads) { const now = (await sjSt(p, hd.id)).now; for (const id of now) assert.ok(await p.locator('.fbx.f-now[data-id="' + id + '"]').count(), '지금 상자: ' + id); }
+  await p.setViewportSize({ width: 1536, height: 740 }); await p.waitForTimeout(200); await p.evaluate(() => window.dispatchEvent(new Event('resize'))); await p.waitForTimeout(200);
+  assert.deepEqual(await sjFlowOverlaps(p), []);
+  // 끌기: 수정 견적서 발송을 첫 상자 위쪽에 = 맨 앞 층
+  const drag = async (from, to, fy) => { await p.locator('.fbx[data-id="' + to + '"]').scrollIntoViewIfNeeded(); await p.locator('.fbx[data-id="' + from + '"]').scrollIntoViewIfNeeded(); const a = await p.locator('.fbx[data-id="' + from + '"]').boundingBox(), b = await p.locator('.fbx[data-id="' + to + '"]').boundingBox(); await p.mouse.move(a.x + 40, a.y + 30); await p.mouse.down(); await p.mouse.move(a.x + 50, a.y + 40, { steps: 3 }); await p.mouse.move(b.x + 60, b.y + b.height * fy, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(200); };
+  const id = (t) => d.items.find(x => x.text === t).id;
+  await drag(id('수정 견적서 발송'), id('변경 사양 정리해서 기술팀에 전달'), 0.1);
+  let d2 = await h.doc(); const k1 = d2.items.filter(x => x.parent === id('고객이 사양 변경 요청') && !x.del).sort((a, b) => a.sjo - b.sjo).map(x => x.text);
+  assert.equal(k1[0], '수정 견적서 발송', '끌어서 맨 앞으로');
+  await drag(id('포장 사양 확정 메일'), id('기술팀에 대안 포장 문의'), 0.5);
+  d2 = await h.doc(); const m = d2.items.find(x => x.text === '포장 사양 확정 메일'); assert.deepEqual([m.parent, m.kind], [id('기술팀에 대안 포장 문의'), 'if'], '가운데에 놓으면 그 상자의 만약');
+  assert.deepEqual(await sjFlowOverlaps(p), []);
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(100); await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
+  d2 = await h.doc(); assert.deepEqual(d2.items.filter(x => !x.del).map(x => [x.id, x.parent || '', x.kind || '', x.sjo]), d.items.filter(x => !x.del).map(x => [x.id, x.parent || '', x.kind || '', x.sjo]).map((r, i) => r), 'Ctrl+Z로 처음 그대로');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 /* 빌드 67: 줄의 꼬리 단추는 줄 오른쪽 끝 "⋯"에 마우스가 가야 펼쳐짐 (사람처럼 줄 → ⋯ 순서로 감) */
 async function tailOn(l) { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(), pg = l.page(); await pg.mouse.move(b.x + b.width / 2, b.y + 14); await pg.mouse.move(b.x + b.width - 17, b.y + 17); await pg.waitForTimeout(30); }
 (async () => {
