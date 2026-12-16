@@ -73,7 +73,7 @@ function fakeGoogle() {
 }
 async function open(o) {
   o = o || {};
-  const srv = o.server || await serve(), port = srv.address().port, base = 'http://127.0.0.1:' + port + '/hangcha/';
+  const srv = o.server || await serve(), port = srv.address().port, base = 'http://127.0.0.1:' + port + '/hangcha/' + (o.suju ? 'suju/' : ''), P = o.suju ? 'sj_' : 'hc_';   // suju: 신규 수주 앱(../suju/, 저장 키 sj_)
   const browser = o.browser || await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: o.viewport || { width: 1920, height: 1080 }, deviceScaleFactor: o.dsf || 1, locale: 'ko-KR', timezoneId: 'Asia/Seoul', acceptDownloads: true });   // dsf: 사람에게 보여 줄 캡처는 2
   const G = o.google || fakeGoogle();
@@ -82,16 +82,16 @@ async function open(o) {
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   if (o.now) await page.clock.install({ time: new Date(o.now) });
-  if (o.seed || o.mode === 'local') {
+  if (o.seed || o.doc || o.mode === 'local') {
     await page.goto(base + 'terms.html');
-    await page.evaluate(([doc, mode]) => { if (doc) localStorage.setItem('hc_doc:local', JSON.stringify(doc)); if (mode) localStorage.setItem('hc_mode', JSON.stringify(mode)); }, [o.seed ? urgSeed(require('./seed')(o.seed, o.now ? new Date(o.now).getTime() : Date.now())) : null, o.login ? '' : 'local']);
+    await page.evaluate(([doc, mode, P]) => { if (doc) localStorage.setItem(P + 'doc:local', JSON.stringify(doc)); if (mode) localStorage.setItem(P + 'mode', JSON.stringify(mode)); }, [o.doc || (o.seed ? urgSeed(require('./seed')(o.seed, o.now ? new Date(o.now).getTime() : Date.now())) : null), o.login ? '' : 'local', P]);
   }
   await page.goto(base);
   if (o.login) { await page.click('[data-a="login"]'); await page.waitForSelector('.hd'); await page.waitForTimeout(300); }
   const h = { page, ctx, browser, G, base, errors, srv,
     shot: async (name, opt) => { fs.mkdirSync(OUT, { recursive: true }); const f = path.join(OUT, name + '.png'); await page.screenshot(Object.assign({ path: f }, opt || {})); return f; },
     close: async () => { await browser.close(); srv.close(); },
-    doc: () => page.evaluate(() => { const m = JSON.parse(localStorage.getItem('hc_mode') || '""'), a = JSON.parse(localStorage.getItem('hc_auth') || '{}'); return JSON.parse(localStorage.getItem('hc_doc:' + (m === 'google' && a.sub ? a.sub : 'local'))); }),
+    doc: () => page.evaluate((P) => { const m = JSON.parse(localStorage.getItem(P + 'mode') || '""'), a = JSON.parse(localStorage.getItem(P + 'auth') || '{}'); return JSON.parse(localStorage.getItem(P + 'doc:' + (m === 'google' && a.sub ? a.sub : 'local'))); }, P),
     remote: (sub) => { const f = G.accounts[sub || 'u1'].files[0]; return f ? JSON.parse(f.content) : null; } };
   return h;
 }
