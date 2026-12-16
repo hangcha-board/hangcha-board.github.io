@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":4,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":5,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1114,6 +1114,7 @@ document.addEventListener('keydown', function (e) {
   var isEnter = e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter';
   if (!isEnter) { imeEnter = null; return; }
   if (!el.getAttribute || !el.getAttribute('data-e')) return;
+  if (e.shiftKey && el.hasAttribute('data-nl')) { imeEnter = null; return; }   // data-nl 칸: Shift+Enter = 같은 칸 안 줄바꿈 (Enter는 저장)
   if (e.isComposing || e.keyCode === 229) {
     if (!e.isComposing && Date.now() - compEndAt < 120) { e.preventDefault(); compEndAt = 0; fireEnter(el, e); return; }   // 조합이 방금 끝난 뒤 온 Enter
     imeEnter = el; clearTimeout(imeTimer); imeTimer = setTimeout(function () { imeEnter = null; }, 700); return;   // 조합이 끝나면 compositionend 에서 저장
@@ -3383,26 +3384,29 @@ function sjLanesHtml(c, ci, full) {
  * 자료는 case.story에 줄바꿈으로 이어서(옛 자료 그대로 읽힘) */
 var sjLast = null;   // 방금 Enter로 끝낸 칸 {cid, i, at}
 function sjStoryLines(c) { return String(c.story || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+/* 한 칸 안 줄바꿈(Shift+Enter)은 자료에 \u2028로 둠 (칸 구분 \n과 안 섞이게). 칸에 보일 땐 줄바꿈 */
+function sjIn(t) { return String(t).replace(/\u2028/g, '\n'); }
+function sjOut(v) { return String(v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\u2028'); }
 function sjStoryHtml(c, live) {
   var L = sjStoryLines(c), ro = live ? '' : ' readonly', nw = ui.sjNew && ui.sjNew.cid === c.id ? ui.sjNew.at : -1;
   var h = '<div class="sjst">';
   L.forEach(function (t, i) {
-    if (live && nw === i) h += '<textarea rows="1" class="sjsl sjnew autoh" data-fk="sjs-' + c.id + '-m" data-id="' + c.id + '" data-i="n" data-at="' + i + '" data-e="sjsEnter" placeholder="여기에 입력하고 Enter" aria-label="지금 상황 새 줄" spellcheck="false"></textarea>';
-    h += '<textarea rows="1" class="sjsl autoh" data-fk="sjs-' + c.id + '-' + i + '" data-id="' + c.id + '" data-i="' + i + '" data-e="sjsEnter" data-c="sjsSet" aria-label="지금 상황 ' + (i + 1) + '번째 줄" spellcheck="false"' + ro + '>' + esc(t) + '</textarea>';
+    if (live && nw === i) h += '<textarea rows="1" class="sjsl sjnew autoh" data-fk="sjs-' + c.id + '-m" data-id="' + c.id + '" data-i="n" data-at="' + i + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="지금 상황 새 줄" spellcheck="false"></textarea>';
+    h += '<textarea rows="1" class="sjsl autoh" data-fk="sjs-' + c.id + '-' + i + '" data-id="' + c.id + '" data-i="' + i + '" data-e="sjsEnter" data-c="sjsSet" data-nl="1" aria-label="지금 상황 ' + (i + 1) + '번째 줄" spellcheck="false"' + ro + '>' + esc(sjIn(t)) + '</textarea>';
   });
   /* 맨 아래 입력줄은 할 일 칸과 똑같이 늘 있음. 그 아래 빈 곳 어디를 눌러도 이 입력줄로 */
-  if (live) h += '<input type="text" class="qline sjq" data-fk="sjs-' + c.id + '-n" data-id="' + c.id + '" data-i="n" data-at="' + L.length + '" data-e="sjsEnter" placeholder="여기에 입력하고 Enter" aria-label="지금 상황 새 줄" spellcheck="false">' +
+  if (live) h += '<textarea rows="1" class="qline sjq autoh" data-fk="sjs-' + c.id + '-n" data-id="' + c.id + '" data-i="n" data-at="' + L.length + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="지금 상황 새 줄" spellcheck="false"></textarea>' +
     '<div class="sjadd" data-a="sjsAdd" data-id="' + c.id + '" aria-hidden="true"></div>';
   return h + '</div>';
 }
 function sjStorySave(c, L) { var v = L.join('\n'); if ((c.story || '') === v) return false; c.story = v; touch('cases', c); return true; }
-function sjEndAt(cid, i) { sjLast = { cid: cid, i: i, at: Date.now() }; ui.focus = ''; var a = document.activeElement; if (a && a.blur) a.blur(); }
+function sjEndAt(cid, i) { if (!window.__noFocus) sjLast = { cid: cid, i: i, at: Date.now() }; ui.focus = ''; var a = document.activeElement; if (a && a.blur) a.blur(); }
 ENT.sjsEnter = function (el) {
   var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
-  var i = el.getAttribute('data-i'), v = (el.value || '').replace(/\s+/g, ' ').trim(), L = sjStoryLines(c);
+  var i = el.getAttribute('data-i'), v = sjOut(el.value), L = sjStoryLines(c);
   if (i === 'n') {
     var at = Math.min(+el.getAttribute('data-at') || 0, L.length); ui.sjNew = null;
-    if (!v) { sjEndAt(c.id, at - 1); sjLast = null; render(); return; }   // 빈 칸에서 Enter = 그 칸 닫힘(세 번째 Enter)
+    if (!v) { sjEndAt(c.id, at - 1); render(); return; }   // 빈 칸에서 Enter = 그 칸 끔. 또 Enter = 다시 켬 (반복)
     el.value = ''; sjEndAt(c.id, at);
     change(function () { L.splice(at, 0, v); sjStorySave(c, L); });
     return;
@@ -3413,15 +3417,16 @@ ENT.sjsEnter = function (el) {
 };
 CHG.sjsSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
-  var i = +el.getAttribute('data-i'), v = (el.value || '').replace(/\s+/g, ' ').trim(), L = sjStoryLines(c);
+  var i = +el.getAttribute('data-i'), v = sjOut(el.value), L = sjStoryLines(c);
   if (v === L[i]) return;
   change(function () { if (v) L[i] = v; else L.splice(i, 1); sjStorySave(c, L); });
 };
-/* 끝낸 바로 뒤 Enter 한 번 더 = 그 줄 아래 새 칸 */
+/* 끝낸(끈) 뒤 Enter 한 번 더 = 그 줄 바로 아래 입력칸 켜기. 빈 채 Enter = 끄기. 계속 반복 */
 document.addEventListener('keydown', function (e) {
   if (!SJ || e.key !== 'Enter' || e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
-  var L = sjLast; if (!L || Date.now() - L.at < 40 || Date.now() - L.at > 4000 || ui.modal || ui.menu || ui.pop) return;
+  var L = sjLast; if (!L || Date.now() - L.at < 40 || ui.modal || ui.menu || ui.pop) return;
+  if (L.fk) { e.preventDefault(); sjLast = null; ui.focus = L.fk; render(); return; }   // 할 일 입력줄 다시 켜기
   var c = IX.cs[L.cid]; if (!c || c.del) return;
   e.preventDefault(); sjLast = null;
   var at = L.i + 1;
@@ -3437,6 +3442,19 @@ ACT.sjsAdd = function (el, e) {
   if (e) e.stopPropagation();
   var q = document.querySelector('[data-fk="sjs-' + el.getAttribute('data-id') + '-n"]'); if (q) q.focus();
 };
+/* 12/17 사용자(강함): "하나 닫으면 밑에 입력줄이 마우스 안 올려도 희미하게 떠 있게. Enter 한 번 더 = 활성화, 다시 = 비활성화, 반복".
+ * 할 일 입력줄도 같은 규칙: 쓰고 Enter = 저장하고 끔, Enter = 다시 켬, 빈 채 Enter = 끔. 마우스로 다른 데를 누르면 이 흐름은 끝 */
+if (SJ) {
+  var sjQlSave = ENT.qlineSave;
+  ENT.qlineSave = function (el) {
+    var fk = el.getAttribute('data-fk'), had = !!(el.value || '').trim();
+    if (had) sjQlSave(el);
+    if (window.__noFocus) return;
+    sjLast = { fk: fk, at: Date.now() }; ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (had) render();
+  };
+  document.addEventListener('mousedown', function () { sjLast = null; }, true);
+}
 
 /* ───────── 사람 목록 · 회신 대기 줄의 '누구' · '방식' ─────────
  * 사람은 한 번만 적어 둠: people = { id, name, dept, side('in' 우리 회사 | 'cu' 고객), companyId(고객일 때), last(마지막으로 고른 시각) }
