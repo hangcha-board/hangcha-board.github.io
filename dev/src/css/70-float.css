@@ -92,3 +92,26 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .linking .ln.lsrc{cursor:pointer}
 .linking .dmore{display:none}
 .linking .qrow .qline{visibility:hidden}
+/* 12/17 끌어서 하위로: 겹친 줄은 테 + 옅은 면, 잡은 줄은 오른쪽으로 살짝 들어가며 작아짐(그 밑으로 들어간다는 느낌) */
+.dghost2{transition:transform .14s ease}
+.dghost2.gnest{transform:translateX(26px) scale(.96)}
+.ln.dinto{transition:box-shadow .12s ease,background .12s ease}
+/* 안 되면 (플랜 B) 창 · 줄 딱지 */
+.pop.pbpop{width:460px;padding:8px 8px 6px}
+.pbpop .ph{display:flex;flex-direction:column;gap:2px;padding:4px 8px 8px}
+.pbpop .ph b{font-weight:600;color:var(--c-text);font-size:var(--f-sm,12px)}
+.pbpop .ph .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbpop .pbl{display:flex;flex-direction:column;gap:4px}
+.pbpop .pbr{position:relative;display:flex;align-items:flex-start;gap:6px;padding:2px 4px;border-radius:var(--r1)}
+.pbpop .pbr:hover{background:var(--s2,#f7f7f9)}
+.pbpop .pbn{flex:none;width:18px;padding-top:6px;text-align:center;font-size:11px;font-weight:600;color:var(--a9)}
+.pbpop .pbt{flex:1 1 auto;min-width:0;min-height:28px;padding:4px 6px;border:0;border-radius:var(--r1);background:transparent;font:inherit;line-height:1.55;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;outline:0}
+.pbpop .pbt:focus{background:#fff;box-shadow:var(--e-focus)}
+.pbpop .pbto{flex:none;height:28px;padding:0 6px;font-size:11px;visibility:hidden}
+.pbpop .pbx{flex:none;width:24px;height:28px;visibility:hidden;color:var(--red9,#e5484d)}
+.pbpop .pbr:hover .pbto,.pbpop .pbr:hover .pbx{visibility:visible}
+.pbpop .pbq{margin-top:4px}
+.pbpop .pbq::placeholder{color:var(--c-faint)}
+.pbpop .pbq:focus{background:#fff;box-shadow:var(--e-focus)}
+.ln .pbchip{flex:none;align-self:center;height:20px;margin-left:6px;padding:0 7px;border:0;border-radius:10px;background:var(--a3);color:var(--a11);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ln .pbchip:hover{background:var(--a4)}

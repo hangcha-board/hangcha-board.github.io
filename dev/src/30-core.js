@@ -83,7 +83,8 @@ function render() {
       if (want === fk && val != null && !el.hasAttribute('data-m') && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = val;
       el.focus({ preventScroll: true });   // 초점 줄 때 화면을 끌어당기지 않음. 화면 밖이면 가장 가까운 만큼만
       var er = el.getBoundingClientRect(); if ((er.bottom > window.innerHeight || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
-      try { if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (el.value != null && el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+      try { if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (el.value != null && el.setSelectionRange) { var q = ui.focusAt != null ? Math.min(ui.focusAt, el.value.length) : el.value.length; el.setSelectionRange(q, q); } } catch (e) {}
+      ui.focusAt = null;
     }
   } else if (fsel && !window.__noFocus) {   // data-fk 없는 칸(PO 정보 칸 등)도 다시 그린 뒤 쓰던 글 · 커서 그대로
     var fe = root.querySelector(fsel);
@@ -134,7 +135,7 @@ function flipPlay(root, fl) {
 function autoH(el) { var sc = el.closest && el.closest('[data-sc]'), t = sc ? sc.scrollTop : 0; el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; if (sc && sc.scrollTop !== t) sc.scrollTop = t; }   // 높이를 잠깐 줄였다 늘릴 때 판 스크롤이 튀지 않게
 function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }
 /* 신규 수주: 줄 글은 Shift+Enter로 넣은 줄바꿈을 살림(원래 앱은 한 줄) */
-function lineText(v) { return SJ ? (v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n') : oneLine(v); }
+function lineText(v) { return (v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n'); }   // 두 앱 공통: Shift/Alt+Enter 줄바꿈 살림
 function appHtml() { return !mode ? loginHtml() : headerHtml() + barsHtml() + boardHtml() + (ui.menu ? menuHtml() : '') + (ui.pop ? popHtml() : '') + (ui.modal ? modalHtml() : ''); }
 var lastHtml = '';
 /* 시간이 흘러서 다시 그릴 때: 쓰는 중이면 미루고, 바뀐 게 없으면 화면을 건드리지 않음 */
@@ -216,7 +217,12 @@ document.addEventListener('click', function (e) {
   if (ui.editCase && !t.closest('.cedit')) { ui.editCase = ''; wasEdit = true; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.editItem && !t.closest('.tedit') && !t.closest('input[type=checkbox]') && dropBlankEdit()) return;   // 빌드 72 (사용자: 체크와 칸 만들기는 별개): 체크 칸을 눌렀을 땐 막 만든 빈 줄도 안 없앰
   if (ui.editItem && !t.closest('.tedit')) { ui.editItem = ''; wasEdit = true; if (!t.closest('[data-a]')) { render(); return; } }
+  /* 빈 새 줄 쓰는 칸(하위 항목 · 새 줄)이 열린 채 다른 데를 누르면 그 칸은 사라짐. 글이 있으면 위 공통 규칙대로 저장되고 닫힘 */
+  if (ui.add && !t.closest('.add,.subadd')) { var ab = document.querySelector('[data-fk="add"]'); if (!ab || !ab.value.trim()) { ui.add = null; if (!t.closest('[data-a]')) { render(); return; } } }
   if (ui.linkFrom && !t.closest('.ln.ltgt,.lnew,.linkbar')) { e.preventDefault(); e.stopPropagation(); ui.linkFrom = ''; render(); return; }   // 연결 모드: 점 말고 다른 데 누르면 바로 끝
+  /* 12/17 (사용자: "칠해졌다가도 클릭 한 번 하면 커서로 돌아와야"): 쓰고 있는 칸 안을 누르면 앱은 아무것도 안 함.
+   * 바깥 칸(data-a)의 동작이 화면을 다시 그리면 골라 둔 글이 그대로 다시 칠해져 커서가 안 찍혔음 */
+  if (!wasEdit && t === document.activeElement && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox'))) return;
   var el = t.closest('[data-a]');
   if (!el) { if (blankHit(t)) clearSel(); return; }   // 빈 자리(판 안·밖 어디든) → 고른 줄 풀기
   if (el.classList.contains('crow') && el.getAttribute('data-a') === 'select') { if (blankHit(t, true)) clearSel(); return; }   // 줄의 빈 자리는 고르지 않고 풀기만 (고르기는 이름을 눌러서)
