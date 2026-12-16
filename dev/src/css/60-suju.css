@@ -48,3 +48,11 @@
 .main.sj textarea.qline,.main.sj textarea.subin{display:block;height:auto;min-height:30px;padding:5px 10px;resize:none;overflow:hidden;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;font-family:inherit}
 .main.sj textarea.subin{padding:3px 6px;min-height:26px;width:100%}
 .main.sj .ln .tx{white-space:pre-line}
+/* 지금 상황 한 줄 = 할 일 줄처럼: 올리면 오른쪽 끝에 빨간 ✕(글 위에 겹침, 자리 안 차지). ✕에 올리면 그 줄에 빨간 테(.delmark) */
+.main.sj .sjsr{position:relative;border-radius:7px}
+.main.sj .sjsr .sjx{position:absolute;top:2px;right:-6px;width:24px;height:24px;visibility:hidden;color:var(--red9,#e5484d);font-size:13px;line-height:24px}
+.main.sj .sjsr:hover .sjx{visibility:visible}
+.main.sj .sjsr:has(textarea:focus) .sjx{visibility:hidden}
+.main.sj .sjsr.delmark{outline-offset:0}
+/* 쓰는 칸은 모두 같은 모양: 흰 바탕 + 공통 테두리(--e-focus) */
+.main.sj textarea.subin:focus{background:#fff;box-shadow:var(--e-focus);border-radius:7px}
