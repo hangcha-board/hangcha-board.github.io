@@ -68,7 +68,7 @@ function sjState(h) {
   return s;
 }
 /* 만약 줄 모양: live(윗줄이 안 됨 → 진한 호박색, 지금이 될 수 있음) · moot(윗줄이 됨 → 필요 없음, 흐리게) · wait(아직 → 점선) */
-function sjIfState(x) { var p = parentOf2(x); if (!p) return 'wait'; if (sjDone(p)) return 'moot'; return p.fail ? 'live' : 'wait'; }
+function sjIfState(x, d) { var p = parentOf2(x); if (!p) return 'wait'; if (sjDone(p)) return 'moot'; if (!p.fail) return 'wait'; return sjRole(p) === 'if' && (d || 0) < 30 && sjIfState(p, (d || 0) + 1) !== 'live' ? 'wait' : 'live'; }   // 시안 markLive: 윗줄이 안 됨이고, 윗줄도 만약이면 그것도 살아 있어야
 function sjIfDepth(x) { var d = 0; for (var p = x; p && sjRole(p) === 'if' && d < 30; p = parentOf2(p)) d++; return d; }
 /* 'N일째': 그 줄이 지금이 된 날부터 달력 날짜 차이 (만든 날 · 차례를 바꾼 날 · 앞 층이 끝난 날 · 윗줄이 안 됨이 된 날 중 늦은 것) */
 function sjSince(x) {

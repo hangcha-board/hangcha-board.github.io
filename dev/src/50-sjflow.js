@@ -41,8 +41,9 @@ function sjFlowBox(n, cls) {
   if (sjK(x) === 'ev') top = '<span class="flab">일어난 일</span><span class="fdate">' + esc(fmtMD((parseRdd(x.at || '') || {}).t || x.c)) + '</span>';
   else {
     top = (r === 'if' ? '<span class="sjifc">' + (sjIfDepth(x) > 1 ? '그것도 안 되면' : '만약') + '</span>' : '') + sjSideChip(x) + (p ? '<span class="fwho">' + esc(p.name) + '</span>' : '');
-    if (x.due && !sjDone(x)) top += '<span class="sjdue' + (dayDiff(x.due, now()) < 0 ? ' late' : '') + '">' + esc(fmtMD(x.due)) + '</span>';
+    if (x.due && !sjDone(x)) { var dd = dayDiff(x.due, now()); top += '<span class="sjdue' + (dd < 0 ? ' late' : dd === 0 ? ' td' : '') + '">' + (dd === 0 ? '오늘' : esc(fmtMD(x.due))) + '</span>'; }   // 판과 같은 기한 딱지
     if (sjDone(x)) top += '<span class="fst ok">✓ 됨</span>'; else if (sjFailed(x)) top += '<span class="fst no">안 됨</span>';
+    if (n.now) top += '<span class="fnowl">지금</span>';
   }
   var tx = ed ? '<textarea rows="1" class="ftx fed autoh" data-fk="fedit" data-id="' + x.id + '" data-c="fRename" data-e="fSave" data-nl="1" aria-label="상자 글 고치기">' + esc(x.text) + '</textarea>' : '<div class="ftx">' + esc(x.text) + '</div>';
   var subs = sjSubs(x).filter(function (s) { return !s.ended; }).map(function (s) { return '<div class="fsub' + (sjDone(s) ? ' f-dn' : '') + '">└ ' + esc(s.text) + '</div>'; }).join('');
@@ -58,7 +59,7 @@ function sjFlowCanvas(c, h) {
   var bg = sjBg(h), open = !(ui.sjf.fnote && ui.sjf.fnote[h.id]), z = '';
   if (bg.length) z += '<div class="fnote' + (open ? '' : ' fold') + '" data-h="' + h.id + '"><button type="button" class="fntg" data-a="fNote" data-id="' + h.id + '" aria-expanded="' + open + '">배경 ' + bg.length + '<i class="cv" aria-hidden="true"></i></button>' +
     (open ? bg.map(function (x) { return '<div class="fnl' + (urgOwn(x) ? ' f-' + urgOwn(x) : '') + '">' + esc(sjIn(x.t).replace(/\n/g, ' ')) + '</div>'; }).join('') : '') + '</div>';
-  z += '<div class="fbx fhead' + (ui.fsel === h.id ? ' fsel' : '') + (urgOwn(h) ? ' u-' + urgOwn(h) : '') + '" data-id="' + h.id + '" data-fx="0" style="width:' + (SJF.W + 2 * SJF.FP) + 'px"><div class="fbt"><span class="flab">일어난 일</span><span class="fdate">' + esc(fmtMD((parseRdd(h.at || '') || {}).t || h.c)) + '</span>' +
+  z += '<div class="fbx fhead' + (ui.fsel === h.id ? ' fsel' : '') + (urgOwn(h) ? ' u-' + urgOwn(h) : '') + '" data-id="' + h.id + '" data-fx="0" style="width:' + (SJF.W + 2 * SJF.FP) + 'px"><div class="fbt"><span class="fdia" aria-hidden="true"></span><span class="flab">일어난 일</span><span class="fdate">' + esc(fmtMD((parseRdd(h.at || '') || {}).t || h.c)) + '</span>' +
     (st.st === 'blk' ? '<span class="sjblk">막힘</span>' : st.st === 'done' ? '<span class="fok">다 됨</span>' : '') + '</div>' +
     (ui.fedit === h.id ? '<textarea rows="1" class="ftx fed autoh" data-fk="fedit" data-id="' + h.id + '" data-c="fRename" data-e="fSave" data-nl="1" aria-label="일어난 일 고치기">' + esc(h.text) + '</textarea>' : '<div class="ftx">' + esc(h.text) + '</div>') + '</div>';
   T.rows.forEach(function (r, i) {
@@ -68,7 +69,7 @@ function sjFlowCanvas(c, h) {
     if (r.items.length > 1) z += '<div class="ffr" data-r="' + i + '"><span class="ffl">동시에</span></div>';
     r.items.forEach(function (n) { z += sjFlowNodesHtml(n, st.ns); });
   });
-  return '<section class="sjfc" data-h="' + h.id + '"><div class="sjft">' + esc(nm) + '</div><div class="sjfz" data-h="' + h.id + '">' + z + '<svg class="fsvg" aria-hidden="true"></svg></div></section>';
+  return '<section class="sjfc" data-h="' + h.id + '"><div class="sjft">' + esc(nm) + '</div><div class="sjfp"><div class="sjfz" data-h="' + h.id + '">' + z + '<svg class="fsvg" aria-hidden="true"></svg></div></div></section>';
 }
 function sjFlowHtml() {
   var L = sjFlowIssues();

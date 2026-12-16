@@ -4,13 +4,13 @@
 > 이미 정한 것은 `notes/suju-progress.md`의 "내가 정한 것"에 있다. 다시 묻거나 다시 조사하지 않는다.
 
 ## 지금 상태
-- 저장소 `hangcha-board/hangcha-board.github.io`, main = 빌드 81 · 신규 수주 15. 1~5단계 모두 배포 끝(PR #13~#18 병합).
-- 주소: https://hangcha-board.github.io/suju/?v=15 · 원래 앱 https://hangcha-board.github.io/?v=81
+- 저장소 `hangcha-board/hangcha-board.github.io`, main = 빌드 82 · 신규 수주 16. 1~5단계 + 시안 대조 배포 끝.
+- 주소: https://hangcha-board.github.io/suju/?v=16 · 원래 앱 https://hangcha-board.github.io/?v=82
 - 검사: `node test.js` 93개 모두 통과(원래 74 + 수주 19). 원래 앱 화면은 단계마다 main과 픽셀이 같음.
 - 실제 주소 확인: 1536×740 · 약 712 · 약 360에서 판 · 구상 · 보고 가로 넘침 0, 오류 0.
 
 ## 남은 일 (순서대로)
-1. **시안 그림과 대조** — 이전 작업 환경에는 `/mnt/project-files`가 없어서 명세 글만 보고 만들었다.
+1. **시안 그림과 대조** — 끝(2026-12-17, 빌드 82 · 수주 16). 무엇을 고치고 무엇을 그대로 뒀는지는 `notes/suju-progress.md` '시안 대조'.
    - `/mnt/project-files/new-orders/plan/for-claude-code/`의 그림 7장(board-1920 · board-3440 · order-moves · flow-3440 · report-1920 · narrow-1536 · phone)과 지금 화면을 같은 크기 · 같은 예시 자료로 찍어 나란히 비교한다.
    - `mock-src/`의 mock.css = 모양 기준, mock.js의 settle · stateOf · markLive = "지금" 규칙. `dev/src/43-sjmodel.js`의 sjSettle · sjState와 같은 결과인지 확인한다.
    - order-moves 그림과 화면이 바뀌는 순서가 같은지 확인한다.
