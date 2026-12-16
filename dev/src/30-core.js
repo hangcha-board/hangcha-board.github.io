@@ -72,14 +72,17 @@ function render() {
   var fl = window.__flipPre || (window.__flip ? flipMeasure(root) : null); window.__flip = false; window.__flipPre = null;
   var html = appHtml(); rendering = true;
   try { root.innerHTML = lastHtml = html; } finally { rendering = false; }
-  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; });
+  /* 12/17 (사용자: "엔터 누를 때마다 화면이 이리 갔다 저리 갔다"): 늘어나는 칸 높이를 먼저 맞춘 뒤 스크롤 자리를 되돌림.
+   * 거꾸로 하면 다시 그린 직후 칸이 한 줄 높이라 판이 짧아져 스크롤이 잘리고, 칸이 늘어난 뒤 화면이 튐 */
   [].forEach.call(root.querySelectorAll('textarea.autoh'), autoH);
+  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; });
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
     var el = root.querySelector('[data-fk="' + want + '"]');
     if (el) {
       if (want === fk && val != null && !el.hasAttribute('data-m') && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = val;
-      el.focus();
+      el.focus({ preventScroll: true });   // 초점 줄 때 화면을 끌어당기지 않음. 화면 밖이면 가장 가까운 만큼만
+      var er = el.getBoundingClientRect(); if ((er.bottom > window.innerHeight || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
       try { if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (el.value != null && el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
     }
   } else if (fsel && !window.__noFocus) {   // data-fk 없는 칸(PO 정보 칸 등)도 다시 그린 뒤 쓰던 글 · 커서 그대로
@@ -128,7 +131,7 @@ function flipPlay(root, fl) {
   return true;
 }
 /* 고치는 칸은 글 전체가 줄바꿈돼 한 번에 보이게: 글 길이만큼 높이를 늘림 (옆으로 스크롤 X) */
-function autoH(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
+function autoH(el) { var sc = el.closest && el.closest('[data-sc]'), t = sc ? sc.scrollTop : 0; el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; if (sc && sc.scrollTop !== t) sc.scrollTop = t; }   // 높이를 잠깐 줄였다 늘릴 때 판 스크롤이 튀지 않게
 function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }
 /* 신규 수주: 줄 글은 Shift+Enter로 넣은 줄바꿈을 살림(원래 앱은 한 줄) */
 function lineText(v) { return SJ ? (v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n') : oneLine(v); }
