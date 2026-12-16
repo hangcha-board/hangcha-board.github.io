@@ -79,6 +79,7 @@ function laneLayout(c, ci, full) {
   return { units: units, shown: shown, row: row, inBand: inBand, bands: bands, last: next + nL, tops: top.slice(), rest: rest, up: up, nested: nested };   // tops: 칸마다 비어 있는 첫 가로 줄 = 새 줄 입력칸 자리
 }
 function lanesHtml(c, ci, full) {
+  if (SJ) return sjLanesHtml(c, ci, full);
   var L = laneLayout(c, ci, full), live = !c.closed, LF = ui.linkFrom && IX.item[ui.linkFrom];
   var h = '<div class="lanes" data-id="' + c.id + '">';
   /* 칸 홈: 줄이 있는 칸만, 그 칸의 첫 줄부터 마지막 줄까지만 옅은 면으로 감쌈. 빈 칸은 흰 종이 그대로(빈 회색 상자를 그리지 않음) */
@@ -143,7 +144,7 @@ function factsSpot(c, full) { return ui.pop && ui.pop.type === 'fact' && ui.pop.
 function railNum(n) { n = n || 0; return '<span class="n' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">' + n + '</span>'; }   // 0도 같은 자리에(숫자 열 고정), 흐리게
 function crowHtml(c, full) {
   var ci = caseItems(c.id), lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c), fs = folded ? sumOf([c].concat(kids)) : null;
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="이름을 여기에 입력하고 Enter (예: PO 2412)"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="' + (SJ ? '이름을 여기에 입력하고 Enter' : '이름을 여기에 입력하고 Enter (예: PO 2412)') + '"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +
@@ -172,7 +173,7 @@ function hasInfo(c) { var o = orderOf(c); return !!o && (o.kind === 'voy' || o.k
 /* 이름에 PO 번호가 있으면(예: "PO 2407") 그게 PO 번호: PO 번호 칸이 비어도 "PO 전"이 아님 */
 function namePo(n) { var m = String(n || '').match(/(?:^|[^A-Za-z])P\.?\s?O\.?\s*[-#:]?\s*(\d{3,})/i); return m ? 'PO' + m[1] : ''; }
 function poVal(c) { return (c && (c.po || namePo(c.name))) || ''; }
-function isPre(c) { return !!c && !isLot(c) && c.kind === 'voy' && c.po === '' && !namePo(c.name) && !c.closed; }
+function isPre(c) { return !SJ && !!c && !isLot(c) && c.kind === 'voy' && c.po === '' && !namePo(c.name) && !c.closed; }
 var DASH = '<span class="iph">—</span>';
 function fx(c, f, lab, cls, v, ph) {   // 글자처럼 보이는 입력칸(칸 크기 고정). 비면 "—"
   v = v != null ? v : c[f] || '';
@@ -210,6 +211,7 @@ function dateCells(c) { var pk = promiseKey(c); return fdate(c, 'ship', '출하'
 /* 항차 이름이 이름 칸(36px)보다 길면(예: "PO 2408 (…)") 이름을 한 줄 다 쓰고 칸들은 그 아래로. 이름 고치는 중에도 */
 function nameLong(n) { var w = 0; String(n || '').split('').forEach(function (ch) { w += /[ᄀ-ᇿ㄰-㆏가-힯一-鿿]/.test(ch) ? 15 : 8.5; }); return w > 38; }
 function lotInfoHtml(c, nm, tools, closedTools) {
+  if (SJ) return sjLotInfoHtml(c, nm, tools, closedTools);
   var lname = nameLong(c.name) || ui.editCase === c.id, qb = qtyBare(c.qty);
   var r1 = ftext(c, 'model', '모델', 'md', lotVal(c, 'model')) + fnum(c, 'qty', '대수', '대', qb) + ftext(c, 'pn', '코드', 'pn', lotVal(c, 'pn'));
   var tl = '<span class="ltools">' + tools + '</span>';
@@ -217,6 +219,7 @@ function lotInfoHtml(c, nm, tools, closedTools) {
     r1 + dateCells(c) + tl + (closedTools ? '<div class="lclosed">' + closedTools + '</div>' : '') + '</div>';   // 도구(메모 · ✕)는 늘 맨 오른쪽 열 (40-board.css .lg>.ltools)
 }
 function orderInfoHtml(c, kids) {
+  if (SJ) return sjOrderInfoHtml(c, kids);
   var pre = isPre(c), dap = termOf(c) === 'DAP', qt = kids.length ? orderQtyText(c) : '', qb = qtyBare(c.qty);
   var po = pre && ui.poEdit !== c.id ? fc('po', 'PO 번호', '<button type="button" class="pretag" data-a="poEdit" data-id="' + c.id + '" title="PO 번호를 넣으면 풀려">PO 전</button>', false, 'pre')
     : ftext(c, 'po', 'PO 번호', 'pon', poVal(c));
@@ -232,7 +235,7 @@ function orderInfoHtml(c, kids) {
 ACT.segNext = function (el, e) {
   if (e) e.stopPropagation();
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c) return;
-  var opts = f === 'equip' ? EQUIPS : f === 'term' ? TERMS : SHIPMODES, ks = opts.map(function (o) { return o[0]; }).concat(['']), i = ks.indexOf(c[f] || '');
+  var opts = f === 'stage' ? SJ_STAGES : f === 'equip' ? EQUIPS : f === 'term' ? TERMS : SHIPMODES, ks = opts.map(function (o) { return o[0]; }).concat(['']), i = ks.indexOf(c[f] || '');
   change(function () { c[f] = ks[(i + 1) % ks.length]; touch('cases', c); });
 };
 ACT.poEdit = function (el, e) { if (e) e.stopPropagation(); ui.poEdit = el.getAttribute('data-id'); ui.focus = 'po-' + ui.poEdit; render(); var i = document.querySelector('.ifc[data-f="po"] input[data-id="' + ui.poEdit + '"]'); if (i) i.focus(); };
@@ -256,6 +259,7 @@ ACT.cinfoPick = function (el) {
 };
 CHG.cinfoSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!c) return;
+  if (f === 'story') v = (el.value || '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();   // 지금 상황: 줄바꿈은 살림
   if (f === 'leadSea' || f === 'leadAir') v = v.replace(/[^\d]/g, '');
   if (f === 'ship' || f === 'date') { var dv = parseDateIn(v, now()); if (dv === null) return; v = dv; }   // 못 알아본 날짜는 그대로 둠
   if (f === 'qty') v = qtyBare(v);
@@ -510,11 +514,11 @@ function boardHtml() {
       '<span class="mwrap"><textarea class="bmemo autoh" rows="1" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="업체 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="업체 메모 지우기">' + ICO.x + '</button>' + '</span></div></div>');
   } else head = '<div class="bhead"><div class="btitle"><h2 class="big">전체</h2></div></div>';
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 PO가 없어.</strong><span class="mut">PO 추가로 업체와 첫 PO를 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + 'PO 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
-  var colh = cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
+  var colh = cos.length && SJ ? sjColh() : cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
   var LF = ui.linkFrom && IX.item[ui.linkFrom];
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> 다음으로 이어질 줄의 점을 눌러.</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   lastCols = 1;
-  return '<main class="main board' + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
+  return '<main class="main board' + (SJ ? ' sj' : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
     '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
     '<div class="bend" aria-hidden="true"></div></div></section>' +
     '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';
