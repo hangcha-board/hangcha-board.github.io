@@ -209,7 +209,7 @@ document.addEventListener('click', function (e) {
   if ((ui.pPick || ui.howPick) && !t.closest('.pbox,.pw')) { ui.pPick = ''; ui.howPick = ''; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.coAdd && !t.closest('.coadd2')) { var ci = document.querySelector('.coinp'); if (ci && ci.value.trim()) { ENT.coAddSave(ci); return; } ui.coAdd = false; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.editCase && !t.closest('.cedit')) { ui.editCase = ''; wasEdit = true; if (!t.closest('[data-a]')) { render(); return; } }
-  if (ui.editItem && !t.closest('.tedit') && dropBlankEdit()) return;
+  if (ui.editItem && !t.closest('.tedit') && !t.closest('input[type=checkbox]') && dropBlankEdit()) return;   // 빌드 72 (사용자: "체크하는 거랑 칸 만드는 건 별개"): 체크 칸을 눌렀을 땐 막 만든 빈 줄도 안 없앰
   if (ui.editItem && !t.closest('.tedit')) { ui.editItem = ''; wasEdit = true; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.linkFrom && !t.closest('.ln.ltgt,.lnew,.linkbar')) { e.preventDefault(); e.stopPropagation(); ui.linkFrom = ''; render(); return; }   // 연결 모드: 점 말고 다른 데 누르면 바로 끝
   var el = t.closest('[data-a]');

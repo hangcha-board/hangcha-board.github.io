@@ -985,6 +985,13 @@ ACT.urgSet = function (el, e) {
   if (!x || urgOwn(x) === v) { render(); return; }
   change(function () { x.urg = v; touch(k === 'item' ? 'items' : k === 'case' ? 'cases' : 'companies', x); }, '급한 정도: ' + urgName(v));
 };
+/* 빌드 72: 점을 누르면 빨강 → 노랑 → 초록 → 없음 (그 블록 자기 표시만 바꿈. 목록 이동 · PO 고르기 · 이름 바꾸기는 안 함). Ctrl+Z로 한 단계씩 */
+ACT.urgCycle = function (el, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var k = el.getAttribute('data-k'), id = el.getAttribute('data-id'), x = k === 'case' ? IX.cs[id] : IX.company[id]; if (!x) return;
+  var v = URG_NEXT[urgOwn(x)] || '';
+  change(function () { x.urg = v; touch(k === 'case' ? 'cases' : 'companies', x); }, '급한 정도: ' + urgName(v));
+};
 ACT.blkRename = function () {
   var p = ui.pop; ui.pop = null; if (!p) { render(); return; }
   var el = document.querySelector('.rail .ri[data-id="' + p.id + '"]'); if (!el || !railEditStart(el)) render();
@@ -1136,12 +1143,12 @@ document.addEventListener('focusout', function (e) {
   }
 });
 
-/* 답 기다림 → 회신 필요: 이 줄은 줄 긋고 끝, 내 차례 맨 아래에 "회신:" 안건을 새로 만들어 선으로 이음 */
+/* 빌드 72 (사용자: "다음 단계로 넘길 때 자동으로 체크 완료 되지 않게. 미리 전체 플로우 그리려고"): 다음 줄을 만들어도 앞 줄은 그대로. 체크는 사람이 직접.
+ * 답 기다림 → 회신 필요: 내 차례 맨 아래에 "회신:" 안건을 새로 만들어 선으로 이음 */
 ACT.itReply = function (el) {
   var it = IX.item[el.getAttribute('data-id')]; if (!it) return;
   var nw;
   change(function () {
-    setSide(it, 'done', '답 옴. 회신 필요');
     nw = newItem(it.caseId, 'me', '회신: ' + it.text.replace(/^(회신|확인 요청): /, '').replace(/\s*(회신|답변|답)$/, ''), { stepId: it.stepId, noParse: true });
     nw.ref = it.id; nw.c = now() + 1; touch('items', nw);
     if (ui.openItem === it.id) ui.openItem = '';
@@ -1160,7 +1167,7 @@ ACT.itAsk = function (el, e) {
   }, '답 기다림에 넣고 이었어. 이름 · 누구 답 · 기한을 바로 고쳐');
 };
 
-/* 내 차례 줄의 "→ 답 대기": 이 일은 끝(줄 그음) + 답 기다림 칸에 같은 내용을 화살표로 이어 만들고, 바로 이름을 고칠 수 있게 */
+/* 내 차례 줄의 "→ 답 대기": 답 기다림 칸에(앞 줄은 그대로, 빌드 72) 같은 내용을 화살표로 이어 만들고, 바로 이름을 고칠 수 있게 */
 ACT.waitPick = function (el, e) { if (e) { e.stopPropagation(); e.preventDefault(); } var id = el.getAttribute('data-id'); ui.waitPick = ui.waitPick === id ? '' : id; render(); };
 ACT.whoSet = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
@@ -1176,10 +1183,7 @@ ACT.itWait = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var it = IX.item[el.getAttribute('data-id')], nw; if (!it) return; ui.waitPick = ''; ui.pop = null;
   change(function () {
-    var was = showSide(it) !== 'done';
-    if (was) setSide(it, 'done', '답 기다림으로 넘김');
-    nw = newItem(it.caseId, 'wait', '', { stepId: it.stepId, noParse: true, ref: it.id, who: el.getAttribute('data-who') || '' });   // 빈 줄로 만들고 바로 입력
-    if (was) nw.reopen = it.id;
+    nw = newItem(it.caseId, 'wait', '', { stepId: it.stepId, noParse: true, ref: it.id, who: el.getAttribute('data-who') || '' });   // 빈 줄로 만들고 바로 입력. 앞 줄은 체크하지 않음(빌드 72)
     ui.editItem = nw.id; ui.focus = 'tedit';
   }, '회신 대기로 넘겼어: ' + it.text);
 };
@@ -1419,15 +1423,12 @@ ACT.coMemoClr = function (el, e) {
 };
 ACT.popClose = ACT.popClose || function (el, e) { if (e) e.stopPropagation(); closeFloat(); render(); };
 
-/* 회신 대기 줄 → 내 차례: 그 대기는 끝(회신 받음), 내 차례에 화살표로 이어진 줄이 생기고 바로 이름을 고침. 끝난 줄에서도 몇 번이든 */
+/* 회신 대기 줄 → 내 차례: 내 차례에 화살표로 이어진 줄이 생기고(앞 줄은 그대로, 빌드 72) 바로 이름을 고침. 끝난 줄에서도 몇 번이든 */
 ACT.itToMe = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var it = IX.item[el.getAttribute('data-id')], nw; if (!it) return; ui.pop = null;
   change(function () {
-    var was = showSide(it) !== 'done';
-    if (was) setSide(it, 'done', '회신 받음');
-    nw = newItem(it.caseId, 'me', '', { stepId: it.stepId, noParse: true, ref: it.id });   // 빈 줄로 만들고 바로 입력
-    if (was) nw.reopen = it.id;                                                                 // 이 줄을 지우면 앞 줄을 원래대로 (회신 대기로) 되돌림
+    nw = newItem(it.caseId, 'me', '', { stepId: it.stepId, noParse: true, ref: it.id });   // 빈 줄로 만들고 바로 입력. 앞 줄은 체크하지 않음(빌드 72)
     nw.c = now() + 1; touch('items', nw);
     ui.editItem = nw.id; ui.focus = 'tedit';
   }, '내 차례로 이었어: ' + it.text);

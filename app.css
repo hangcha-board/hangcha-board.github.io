@@ -654,6 +654,14 @@ body{letter-spacing:-.005em}
 .rfold>.ud.inh{box-shadow:inset 0 0 0 2.5px var(--uc)}
 .rail .ri.k .rdot.ud:is(.u-r,.u-y,.u-g){width:9px;height:9px;margin:0 -1.5px;border-radius:50%;background:var(--uc);box-shadow:none}
 .rail .ri.k .rdot.ud.inh:is(.u-r,.u-y,.u-g){background:transparent;box-shadow:inset 0 0 0 2.5px var(--uc)}
+/* 빌드 72: 목록의 점도 누르면 빨강 → 노랑 → 초록 → 없음. PO · 항차는 이름 앞 점(표시가 없으면 원래 점 그대로, 그 점에 올리면 빈 원), 업체는 폴더 오른쪽 위(줄에 올리면 빈 원) */
+.rail .ri.k .rdot.ud.u-0{visibility:visible}
+.rail .ri.k .rdot.ud.u-0:hover{width:9px;height:9px;margin:0 -1.5px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #80838D,0 0 0 2px #fff,0 0 0 4.5px rgba(128,131,141,.22)}
+.rail .ri.k .rdot.ud[data-a]:is(.u-r,.u-y,.u-g):hover{box-shadow:0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
+.rail .ri.k .rdot.ud.inh[data-a]:is(.u-r,.u-y,.u-g):hover{box-shadow:inset 0 0 0 2.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
+.rfold>.ud[data-a]{position:absolute}
+.rfold>.ud.u-0{background:#fff}
+.rail .ri:hover .rfold>.ud.u-0,.rail .ri:focus-visible .rfold>.ud.u-0{visibility:visible}
 
 /* ═════════ 판: 바탕 · 칸 머리 · 업체 · PO 카드 · 정보 칸 ═════════
  * 층: 바탕(회색 책상) → PO 카드(흰 종이 + 그림자) → 칸 홈(줄이 있는 칸만 감싸는 옅은 면, 50-lines.css .well) → 줄(홈 위의 흰 타일). 항차(1차 · 2차)은 같은 카드 안에서 가는 선으로만 나뉨
@@ -886,6 +894,16 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .btitle .ud.cod{width:12px;height:12px;margin-left:-2px}
 .cs.lcs>.ud.lnode{position:absolute;left:12px;top:10px;width:8px;height:8px;box-shadow:0 0 0 2px #fafafa}      /* 항차: └ 가지가 끝나는 자리(이름 바로 앞). 칸 자리를 차지하지 않아서 1차 · 2차 열이 그대로 맞음 */
 .cs.lcs>.ud.lnode.inh{background:#fafafa;box-shadow:inset 0 0 0 2px var(--uc),0 0 0 2px #fafafa}
+/* 빌드 72: 점을 누르면 빨강 → 노랑 → 초록 → 없음. 누를 자리는 점보다 조금 넓게(::after). 표시가 없으면 빈 회색 원 = 마우스를 올린 블록에서만 보임(자리는 늘 잡혀 있어 흔들리지 않음) */
+.ud[data-a]{position:relative;cursor:pointer}
+.cs.lcs>.ud.lnode[data-a]{position:absolute}
+.ud[data-a]::after{content:'';position:absolute;inset:-6px;border-radius:50%}
+.ud.u-0{--uc:#B9BBC6;background:transparent;box-shadow:inset 0 0 0 1.5px var(--uc);visibility:hidden}
+.ud[data-a]:hover{box-shadow:0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
+.ud.inh[data-a]:hover{box-shadow:inset 0 0 0 2.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
+.ud.u-0[data-a]:hover{--uc:#80838D;box-shadow:inset 0 0 0 1.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px rgba(128,131,141,.22)}
+.crow:hover>.cs .ud.u-0,.cs:focus-within .ud.u-0,.cohr:hover .ud.u-0,.cohr:focus-within .ud.u-0,.btitle:hover .ud.u-0,.btitle:focus-within .ud.u-0{visibility:visible}
+@media (hover:none){.bd .ud.u-0{visibility:visible}}      /* 손가락 화면: 올릴 수가 없으니 판의 빈 원은 늘 보임 */
 
 /* ═════════ 줄: 세 칸 · 칸 홈 · 흐름 묶음 · 줄 타일 · 꼬리 단추 · 딱지 · 새 줄 칸 ═════════
  * 칸 홈(.well) = 줄이 있는 칸에서만, 첫 줄부터 마지막 줄까지 감싸는 옅은 면. 빈 칸은 흰 종이 그대로 둠(빈 회색 상자 없음).

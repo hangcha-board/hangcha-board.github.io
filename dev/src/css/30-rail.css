@@ -199,3 +199,11 @@
 .rfold>.ud.inh{box-shadow:inset 0 0 0 2.5px var(--uc)}
 .rail .ri.k .rdot.ud:is(.u-r,.u-y,.u-g){width:9px;height:9px;margin:0 -1.5px;border-radius:50%;background:var(--uc);box-shadow:none}
 .rail .ri.k .rdot.ud.inh:is(.u-r,.u-y,.u-g){background:transparent;box-shadow:inset 0 0 0 2.5px var(--uc)}
+/* 빌드 72: 목록의 점도 누르면 빨강 → 노랑 → 초록 → 없음. PO · 항차는 이름 앞 점(표시가 없으면 원래 점 그대로, 그 점에 올리면 빈 원), 업체는 폴더 오른쪽 위(줄에 올리면 빈 원) */
+.rail .ri.k .rdot.ud.u-0{visibility:visible}
+.rail .ri.k .rdot.ud.u-0:hover{width:9px;height:9px;margin:0 -1.5px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #80838D,0 0 0 2px #fff,0 0 0 4.5px rgba(128,131,141,.22)}
+.rail .ri.k .rdot.ud[data-a]:is(.u-r,.u-y,.u-g):hover{box-shadow:0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
+.rail .ri.k .rdot.ud.inh[data-a]:is(.u-r,.u-y,.u-g):hover{box-shadow:inset 0 0 0 2.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
+.rfold>.ud[data-a]{position:absolute}
+.rfold>.ud.u-0{background:#fff}
+.rail .ri:hover .rfold>.ud.u-0,.rail .ri:focus-visible .rfold>.ud.u-0{visibility:visible}

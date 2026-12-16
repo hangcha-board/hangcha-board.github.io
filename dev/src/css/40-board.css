@@ -229,3 +229,13 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .btitle .ud.cod{width:12px;height:12px;margin-left:-2px}
 .cs.lcs>.ud.lnode{position:absolute;left:12px;top:10px;width:8px;height:8px;box-shadow:0 0 0 2px #fafafa}      /* 항차: └ 가지가 끝나는 자리(이름 바로 앞). 칸 자리를 차지하지 않아서 1차 · 2차 열이 그대로 맞음 */
 .cs.lcs>.ud.lnode.inh{background:#fafafa;box-shadow:inset 0 0 0 2px var(--uc),0 0 0 2px #fafafa}
+/* 빌드 72: 점을 누르면 빨강 → 노랑 → 초록 → 없음. 누를 자리는 점보다 조금 넓게(::after). 표시가 없으면 빈 회색 원 = 마우스를 올린 블록에서만 보임(자리는 늘 잡혀 있어 흔들리지 않음) */
+.ud[data-a]{position:relative;cursor:pointer}
+.cs.lcs>.ud.lnode[data-a]{position:absolute}
+.ud[data-a]::after{content:'';position:absolute;inset:-6px;border-radius:50%}
+.ud.u-0{--uc:#B9BBC6;background:transparent;box-shadow:inset 0 0 0 1.5px var(--uc);visibility:hidden}
+.ud[data-a]:hover{box-shadow:0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
+.ud.inh[data-a]:hover{box-shadow:inset 0 0 0 2.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
+.ud.u-0[data-a]:hover{--uc:#80838D;box-shadow:inset 0 0 0 1.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px rgba(128,131,141,.22)}
+.crow:hover>.cs .ud.u-0,.cs:focus-within .ud.u-0,.cohr:hover .ud.u-0,.cohr:focus-within .ud.u-0,.btitle:hover .ud.u-0,.btitle:focus-within .ud.u-0{visibility:visible}
+@media (hover:none){.bd .ud.u-0{visibility:visible}}      /* 손가락 화면: 올릴 수가 없으니 판의 빈 원은 늘 보임 */

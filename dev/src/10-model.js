@@ -120,10 +120,17 @@ function urgOfCase(c) {
 }
 function urgOfCo(co) { var own = urgOwn(co), eff = own; casesOf(co.id, false).forEach(function (c) { if (!isLot(c)) eff = urgMax(eff, urgOfCase(c).eff); }); return { own: own, eff: eff }; }
 /* 점 하나. u = { own, eff } */
-function urgDot(u, cls) {
-  if (!u || !u.eff) return '';
-  var inh = u.own !== u.eff, t = inh ? '안에 ' + urgName(u.eff) + ' 표시가 있어' : urgName(u.eff) + ' 표시';
-  return '<i class="ud u-' + u.eff + (inh ? ' inh' : '') + (cls ? ' ' + cls : '') + '" role="img" title="' + t + '" aria-label="' + t + '"></i>';
+/* 급한 정도 점. k · id를 주면 누를 수 있는 점(빌드 72, 사용자: "옆에 원 눌러서도 빨강 노랑 초록 없음 로테이트")
+ * 표시가 없으면 빈 원(.u-0) 자리만 잡아 두고 마우스를 올렸을 때 보임 (자리는 늘 같아서 흔들리지 않음). 끝난 PO는 빈 원 없음 */
+var URG_NEXT = { '': 'r', r: 'y', y: 'g', g: '' };
+function urgDot(u, cls, k, id, noEmpty) {
+  var eff = u && u.eff;
+  if (!eff && (!k || noEmpty)) return '';
+  var inh = !!eff && u.own !== eff, t = !eff ? '급한 정도 없음' : inh ? '안에 ' + urgName(eff) + ' 표시가 있어' : urgName(eff) + ' 표시';
+  var c = 'ud u-' + (eff || '0') + (inh ? ' inh' : '') + (cls ? ' ' + cls : '');
+  if (!k) return '<i class="' + c + '" role="img" title="' + t + '" aria-label="' + t + '"></i>';
+  t += ' · 누르면 ' + urgName(URG_NEXT[u.own || ''] || '');
+  return '<span class="' + c + '" role="button" data-a="urgCycle" data-k="' + k + '" data-id="' + id + '" title="' + t + ' (빨강 → 노랑 → 초록 → 없음)" aria-label="' + t + '"></span>';
 }
 /* 메뉴 안의 고르는 줄: 빨강 · 노랑 · 초록 · 없음 (줄 · 항차 · PO · 업체 메뉴가 모두 같은 줄을 씀) */
 function urgRowHtml(k, id, cur) {
