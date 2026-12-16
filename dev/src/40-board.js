@@ -128,7 +128,7 @@ function lineHtml(it, where, o) {
   var past = where === 'board' && (IX.kids[it.id] || []).some(function (k) { var x = IX.item[k]; return x && !x.del; });
   var lcc = SJ ? '' : linkColor(it), ht = lcc ? chainHeight(it) : 0;
   var sty = (lcc ? '--lc:' + lcc + ';' : '') + (nestD > 1 ? '--sd:' + Math.min(nestD, 3) + ';' : '');
-  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (TOUCH ? '' : SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
+  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
   if (tie) h += suprHtml(tie);   // 다른 칸에 있는 윗줄 이름 (하위 항목이라는 표시)
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
@@ -576,8 +576,9 @@ function dgStop() {
   ['dghost', 'dlabel'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
   dg = null; dropAt = null;
 }
-document.addEventListener('mousedown', function (e) {
-  if (e.button !== 0 || ui.linkFrom || ui.editItem || ui.editCase || TOUCH) return;
+/* 마우스와 폰(길게 누른 뒤 움직이기, 아래 터치 처리)이 같은 함수를 씀 */
+function dgDown(e) {
+  if (e.button !== 0 || ui.linkFrom || ui.editItem || ui.editCase || (TOUCH && !e.fromTouch)) return;
   if (!e.target.closest) return;
   /* PO 정보 칸(모델 · 날짜 · 해운처럼 글자로 보이는 칸)도 카드의 일부: 잡고 끌면 카드째, 그냥 누르면 그 칸 고치기 */
   var fxIn = e.target.closest('.ifo .fx'), inInfo = e.target.closest('.ifo button,.ln .tail button') || (fxIn && fxIn !== document.activeElement);   // 꼬리 단추를 잡고 끌어도 줄째
@@ -588,7 +589,8 @@ document.addEventListener('mousedown', function (e) {
   if (ln) { dg = { id: ln.getAttribute('data-id'), el: ln, x: e.clientX, y: e.clientY, on: false }; return; }
   var tr0 = e.target.closest('.bd .crow[data-id]');   // 건 카드의 빈 자리 어디든 잡으면 카드째 순서 바꾸기 (줄 · 입력칸은 제외)
   if (tr0 && !e.target.closest('.qrow,.ln,.band,.sji')) { var tr = tr0; dg = { id: tr.getAttribute('data-id'), el: tr, x: e.clientX, y: e.clientY, on: false, cs: 1 }; if (fxIn && inInfo) { e.preventDefault(); dg.focus = fxIn; } }
-});
+}
+document.addEventListener('mousedown', dgDown);
 /* PO · 항차끼리 순서: 같은 업체 · 같은 단계(PO끼리, 같은 PO의 아래 줄끼리)만 */
 function caseSibs(c) { var p = parentOf(c); return casesOf(c.companyId, !!c.closed).filter(function (x) { var q = parentOf(x); return (q ? q.id : '') === (p ? p.id : ''); }); }
 function caseDrop(at) {
@@ -654,7 +656,7 @@ function dgShift(cy) {   // cy = 잡은 블록의 가운데(화면 좌표). null
   (dg.cs || dg.band ? dg.rows : [dg.el]).forEach(function (x) { x.style.transform = srcDy ? 'translateY(' + srcDy / z + 'px)' : ''; });
   return down ? { id: down.id, pos: 'before', sort: 1 } : up ? { id: up.id, pos: 'after', sort: 1 } : null;
 }
-document.addEventListener('mousemove', function (e) {
+function dgMove(e) {
   if (!dg) return;
   if (!(e.buttons & 1)) { dgStop(); return; }
   if (!dg.on) {
@@ -711,8 +713,9 @@ document.addEventListener('mousemove', function (e) {
     lab.style.top = (e.clientY - 11) / z + 'px'; lab.style.left = (r.right - 8) / z + 'px';
   }
   lab.textContent = txt; lab.style.display = '';
-});
-document.addEventListener('mouseup', function (e) {
+}
+document.addEventListener('mousemove', dgMove);
+function dgUp(e) {
   if (!dg) return;
   var on = dg.on, at = dropAt, cs = dg.cs, id = dg.id, srcTd = dg.td, band = dg.band, bandIds = dg.ids, bandCid = dg.cid;
   if (!on) { var f = dg.focus; dgStop(); if (f && f.isConnected) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (x) {} } return; }
@@ -725,7 +728,8 @@ document.addEventListener('mouseup', function (e) {
   if (band) { if (at) bandDrop(bandIds, bandCid, at); else render(); return; }
   var it = IX.item[id];
   if (td && it) dropItem(td, it, at); else render();
-});
+}
+document.addEventListener('mouseup', dgUp);
 /* 끌기를 놓은 자리에 따라오는 클릭은 무시 (줄이 열리거나 글 고치기가 켜지지 않게) */
 document.addEventListener('click', function (e) { if (Date.now() - dragJustEnded < 300) { e.preventDefault(); e.stopPropagation(); } }, true);
 window.addEventListener('blur', function () { if (dg) dgStop(); });
@@ -1229,20 +1233,72 @@ CHG.itemRef = function (el) {
   change(function () { it.ref = p ? p.id : ''; touch('items', it); }, p ? '이었어' : '이음을 풀었어');
 };
 
-/* 폰·폴드: 길게 누르면 연결하기 메뉴 (끌기와 겹치지 않게 터치에선 끌기를 끔) */
-var lpT = 0, lpX = 0, lpY = 0;
+/* 폰·폴드: 길게 누르면 연결하기 메뉴. 손을 떼지 않고 그대로 움직이면 메뉴가 닫히고 끌기(PC 마우스 끌기와 같은 함수:
+ * 다른 칸 · 순서 · 하위로 넣기 · 다른 카드). 끄는 동안 화면은 안 움직이고, 손가락이 위 · 아래 끝에 가면 저절로 넘어감 */
+var lpT = 0, lpX = 0, lpY = 0, lpId = '', tdg = null;
+function tdEv(x, y, el) { return { button: 0, buttons: 1, clientX: x, clientY: y, target: el || document.elementFromPoint(x, y) || document.body, fromTouch: 1, preventDefault: function () {} }; }
+function tdMove(x, y) { tdg.x = x; tdg.y = y; var ev = tdEv(x, y); if (tdg.sj) sgMove(ev); else dgMove(ev); }
+function tdScroller(el) {
+  for (var p = el && el.parentElement; p && p !== document.body; p = p.parentElement) { var o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p; }
+  return document.scrollingElement || document.documentElement;
+}
+function tdTick() {
+  if (!tdg) return;
+  var y = tdg.y, H = window.innerHeight, sc = tdg.sc, d = y < 70 ? -Math.ceil((70 - y) / 5) : y > H - 70 ? Math.ceil((y - (H - 70)) / 5) : 0;
+  if (d) {
+    var b0 = sc.scrollTop; sc.scrollTop = b0 + d; var dy = sc.scrollTop - b0;
+    if (dy) { if (dg && dg.sibs) dg.sibs.forEach(function (sb) { sb.top -= dy; sb.mid -= dy; }); tdMove(tdg.x, y); }
+  }
+  tdg.raf = requestAnimationFrame(tdTick);
+}
+function tdStart(x, y) {
+  var el = document.querySelector('.ln[data-id="' + lpId + '"][data-dg],.ln[data-id="' + lpId + '"][data-sdg]'); if (!el) return false;
+  var r = el.getBoundingClientRect(), px = Math.max(r.left + 2, Math.min(lpX, r.right - 2)), py = Math.max(r.top + 2, Math.min(lpY, r.bottom - 2));
+  var sj = SJ && el.hasAttribute('data-sdg'), ev = tdEv(px, py, el);
+  if (sj) sgDown(ev); else dgDown(ev);
+  if (!(sj ? sg : dg)) return false;
+  tdg = { sj: sj, x: x, y: y, sc: tdScroller(el) };
+  tdMove(x, y); tdg.raf = requestAnimationFrame(tdTick);
+  return true;
+}
+function tdEnd(cancel) {
+  if (!tdg) return; var t = tdg; tdg = null; cancelAnimationFrame(t.raf);
+  if (cancel) { if (t.sj) sgStop(); else dgStop(); dragJustEnded = Date.now(); render(); return; }
+  var ev = tdEv(t.x, t.y); if (t.sj) sgUp(ev); else dgUp(ev);
+}
+/* 메뉴를 그리면 누른 줄이 새로 그려져서, 그 뒤 손가락 이벤트는 문서까지 안 올라옴 → 누른 자리(옛 줄)에 직접 붙여 받음 */
+function lpMove(e) {
+  var t = e.touches[0]; if (!t) return;
+  if (tdg) { if (e.cancelable) e.preventDefault(); tdMove(t.clientX, t.clientY); return; }
+  var far = Math.abs(t.clientX - lpX) > 8 || Math.abs(t.clientY - lpY) > 8;
+  if (lpT > 0 && far) { clearTimeout(lpT); lpT = 0; return; }
+  if (lpT === -1 && far && e.touches.length === 1 && !ui.editItem && !ui.editCase) {   // 길게 누른 뒤 움직임 = 끌기
+    if (e.cancelable) e.preventDefault();
+    ui.pop = null; render(); lpT = 0; tdStart(t.clientX, t.clientY);
+  }
+}
+function lpEnd(e) {
+  lpOff();
+  if (tdg) { if (e.cancelable) e.preventDefault(); window.__lpAt = Date.now(); tdEnd(e.type === 'touchcancel'); return; }
+  if (lpT === -1 && e.type === 'touchend') { window.__lpAt = Date.now(); if (e.cancelable) e.preventDefault(); lpT = 0; return; }
+  clearTimeout(lpT); lpT = 0;
+}
+var lpEl = null;
+function lpOff() { if (!lpEl) return; lpEl.removeEventListener('touchmove', lpMove); lpEl.removeEventListener('touchend', lpEnd); lpEl.removeEventListener('touchcancel', lpEnd); lpEl = null; }
 document.addEventListener('touchstart', function (e) {
-  var ln = e.target.closest && e.target.closest('.ln[data-id]'); clearTimeout(lpT); lpT = 0;
-  if (!ln || ui.linkFrom || e.touches.length > 1 || e.target.closest('input,textarea,button')) return;
-  var t = e.touches[0]; lpX = t.clientX; lpY = t.clientY;
+  if (tdg) return;
+  lpOff(); clearTimeout(lpT); lpT = 0;
+  var ln = e.target.closest && e.target.closest('.ln[data-id]');
+  if (!ln || ui.linkFrom || e.touches.length > 1 || e.target.closest('input,textarea,select,a,.pop')) return;   // 줄 안 딱지 · 단추 위를 길게 눌러도 그 줄
+  var t = e.touches[0]; lpX = t.clientX; lpY = t.clientY; lpId = ln.getAttribute('data-id');
+  lpEl = e.target; lpEl.addEventListener('touchmove', lpMove, { passive: false }); lpEl.addEventListener('touchend', lpEnd); lpEl.addEventListener('touchcancel', lpEnd);
   lpT = setTimeout(function () {
     var lr = ln.getBoundingClientRect();
-    ui.pop = { type: 'item', id: ln.getAttribute('data-id'), x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top };
+    ui.pop = { type: 'item', id: lpId, x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top };
     lpT = -1; window.__lpAt = Date.now(); render();
   }, 550);
 }, { passive: true });
-document.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (lpT > 0 && (Math.abs(t.clientX - lpX) > 8 || Math.abs(t.clientY - lpY) > 8)) { clearTimeout(lpT); lpT = 0; } }, { passive: true });
-document.addEventListener('touchend', function (e) { if (lpT === -1) { window.__lpAt = Date.now(); if (e.cancelable) e.preventDefault(); lpT = 0; return; } clearTimeout(lpT); lpT = 0; });
+document.addEventListener('touchmove', function () {}, { passive: false });   // 줄 위에서 시작한 손가락 움직임을 막을 수 있게(빈 처리. 실제 처리는 lpMove)
 
 /* 연결 모드에서 반대쪽 칸이 비었거나 맞는 줄이 없을 때: 그 자리에서 새로 쓰고 바로 이음 */
 ACT.linkNew = function (el, e) {

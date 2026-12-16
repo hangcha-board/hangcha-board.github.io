@@ -2165,6 +2165,51 @@ T['수주: 보고용 글 — 보고 표에서 글을 눌러 그 자리 고침(�
   assert.equal((await h.doc()).items.find(x => x.id === 'H').repText, '고객 사양 변경 요청(냉각 용량)', 'Ctrl+Z로 되돌림');
   assert.deepEqual(h.errors, []); await h.close();
 };
+/* 12/17 사용자: "핸드폰에서 길게 누르고 모듈 바꾸고 순서 바꾸고 위치 바꾸고" → 길게 눌러 메뉴가 뜬 뒤 손을 떼지 않고 움직이면 끌기(두 앱 공통). 그냥 쓸면 화면만 넘어감 */
+async function touchDrag(h, src, tgt, frac) {
+  const p = h.page, cdp = await h.ctx.newCDPSession(p), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const box = id => p.evaluate(s => { const r = document.querySelector('.ln[data-id="' + s + '"] .tx').getBoundingClientRect(), l = document.querySelector('.ln[data-id="' + s + '"]').getBoundingClientRect(); return { x: r.left + 4, y: l.top, h: l.height, w: l.width, lx: l.left }; }, id);
+  await p.evaluate(s => { const l = document.querySelector('.ln[data-id="' + s + '"]'); window.scrollBy(0, l.getBoundingClientRect().top - 250); }, src); await p.waitForTimeout(150);
+  const a = await box(src), x0 = a.x, y0 = a.y + a.h / 2;
+  await T('touchStart', x0, y0); await p.waitForTimeout(700);
+  const menu = await p.locator('.pop').count();
+  let b = await box(tgt), tx = b.lx + b.w / 2, ty = Math.min(775, b.y + b.h * frac);
+  for (let i = 1; i <= 10; i++) { await T('touchMove', x0 + (tx - x0) * i / 10, y0 + (ty - y0) * i / 10); await p.waitForTimeout(25); }
+  for (let k = 0; k < 60; k++) { b = await box(tgt); const ny = b.y + b.h * frac; if (Math.abs(ny - ty) < 2) break; ty = Math.max(5, Math.min(775, ny)); await T('touchMove', tx, ty); await p.waitForTimeout(40); }   // 아래 끝에 가면 저절로 넘어감
+  const label = await p.evaluate(() => { const l = document.getElementById('dlabel'); return l && l.style.display !== 'none' ? l.textContent : ''; });
+  await T('touchEnd'); await p.waitForTimeout(300);
+  return { menu, label, cdp, T };
+}
+T['폰: 길게 누른 뒤 움직이면 끌기 — 원래 앱 순서 · 칸 이동 · 하위로, 수주 층 앞으로 · 하위로, 그냥 쓸면 화면만 넘어감'] = async () => {
+  const now = '2026-12-17T10:00:00+09:00';
+  let h = await H.open({ seed: 7, now, viewport: { width: 360, height: 780 }, touch: true }), p = h.page; await p.waitForTimeout(400);
+  let r = await touchDrag(h, 'i3', 'i10', 0.9), d = await h.doc(), ids = d.items.filter(x => x.caseId === 't1' && x.side === 'me' && !x.parent).sort((a, b) => (a.ord || 0) - (b.ord || 0)).map(x => x.id);
+  assert.equal(r.menu, 1, '길게 누르면 메뉴'); assert.equal(await p.locator('.pop').count(), 0, '움직이면 메뉴 닫힘');
+  assert.ok(ids.indexOf('i3') > ids.indexOf('i10'), '순서 바뀜: ' + ids.join(','));
+  r = await touchDrag(h, 'i2', 'i5', 0.2); d = await h.doc();
+  assert.equal(r.label, '회신 대기로 이동'); assert.equal(d.items.find(x => x.id === 'i2').side, 'wait', '다른 칸으로');
+  r = await touchDrag(h, 'i4', 'i3', 0.5); d = await h.doc();
+  assert.equal(r.label, '하위로 넣기'); assert.equal(d.items.find(x => x.id === 'i4').parent, 'i3', '하위로');
+  // 길게 누르고 그냥 떼면 메뉴가 남음 · 그냥 쓸면 화면만 넘어감
+  await p.locator('.ln[data-id="i5"]').scrollIntoViewIfNeeded(); const a = await p.locator('.ln[data-id="i5"] .tx').boundingBox();
+  await r.T('touchStart', a.x + 4, a.y + 8); await p.waitForTimeout(700); await r.T('touchEnd'); await p.waitForTimeout(300);
+  assert.equal(await p.locator('.pop').count(), 1, '떼도 메뉴 남음');
+  await p.waitForTimeout(300); await r.T('touchStart', 5, 5); await r.T('touchEnd'); await p.waitForTimeout(300); assert.equal(await p.locator('.pop').count(), 0, '밖을 누르면 메뉴 닫힘');
+  await p.evaluate(() => window.scrollTo(0, 300)); await p.waitForTimeout(100);
+  const c = await p.locator('.ln[data-id="i5"] .tx').boundingBox(), y0 = await p.evaluate(() => scrollY), before = JSON.stringify((await h.doc()).items);
+  await r.T('touchStart', c.x + 4, c.y + 8); for (let i = 1; i <= 8; i++) { await r.T('touchMove', c.x + 4, c.y + 8 - i * 25); await p.waitForTimeout(16); } await r.T('touchEnd'); await p.waitForTimeout(400);
+  assert.ok(await p.evaluate(() => scrollY) - y0 > 100, '쓸면 화면이 넘어감'); assert.equal(JSON.stringify((await h.doc()).items), before, '쓸기는 자료 안 바꿈');
+  assert.deepEqual(h.errors, []); await h.close();
+  const doc = sjDoc([{ id: 'H', kind: 'ev', text: '고객이 사양 변경 요청', at: '2026-12-11' }, { id: 'L1', parent: 'H', text: '변경 사양 정리' },
+    { id: 'L2', parent: 'H', side: 'wait', who: 'in', text: '기술팀 검토 회신' }, { id: 'L3', parent: 'H', text: '수정 견적서 발송' }]);
+  h = await sjOpen({ doc, viewport: { width: 360, height: 780 }, touch: true }); p = h.page; await p.waitForTimeout(300);
+  r = await touchDrag(h, 'L3', 'L1', 0.1); d = await h.doc();
+  assert.equal(r.label, '앞에 새 층으로'); const kids = d.items.filter(x => x.parent === 'H').sort((a, b) => a.sjo - b.sjo).map(x => x.id);
+  assert.deepEqual(kids, ['L3', 'L1', 'L2'], '층 순서'); assert.equal(d.items.find(x => x.id === 'L3').side || 'me', 'me', '폰에선 누구 차례 그대로');
+  r = await touchDrag(h, 'L2', 'L1', 0.5); d = await h.doc();
+  assert.equal(r.label, '하위로 넣기'); assert.equal(d.items.find(x => x.id === 'L2').parent, 'L1');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 /* 빌드 67: 줄의 꼬리 단추는 줄 오른쪽 끝 "⋯"에 마우스가 가야 펼쳐짐 (사람처럼 줄 → ⋯ 순서로 감) */
 async function tailOn(l) { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(), pg = l.page(); await pg.mouse.move(b.x + b.width / 2, b.y + 14); await pg.mouse.move(b.x + b.width - 17, b.y + 17); await pg.waitForTimeout(30); }
 (async () => {

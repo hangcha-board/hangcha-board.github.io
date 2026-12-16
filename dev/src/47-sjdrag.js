@@ -13,45 +13,49 @@ function sgStop() {
   ['dghost', 'dlabel'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
   sg = null; sgAt = null;
 }
+/* 마우스와 폰(길게 누른 뒤 움직이기, 40-board.js 터치 처리)이 같은 함수를 씀 */
+function sgDown(e) {
+  if (e.button !== 0 || ui.editItem || ui.editCase || !e.target.closest) return;
+  var ln = e.target.closest('.main.sj .ln[data-sdg]'); if (!ln) return;
+  if (e.target.closest('input,textarea,select,a') || (e.target.closest('button') && !e.target.closest('.ln .tail button'))) return;
+  sg = { id: ln.getAttribute('data-id'), el: ln, x: e.clientX, y: e.clientY, on: false };
+}
+function sgMove(e) {
+  if (!sg) return;
+  if (!(e.buttons & 1)) { sgStop(); return; }
+  var it = IX.item[sg.id]; if (!it) { sgStop(); return; }
+  if (!sg.on) {
+    if (Math.abs(e.clientX - sg.x) + Math.abs(e.clientY - sg.y) < 5) return;
+    sg.on = true; document.documentElement.classList.add('dragging');
+    try { window.getSelection().removeAllRanges(); } catch (x) {}
+    var z = window.ZM || 1, r0 = sg.el.getBoundingClientRect(), g = dgEl('dghost', 'dghost2', ''), cl = (sjIsHead(it) ? sg.el.closest('.sjih') : sg.el).cloneNode(true);
+    cl.classList.remove('csel'); g.appendChild(cl); g.style.width = Math.min(r0.width, 520) / z + 'px'; sg.gx = sg.x - r0.left; sg.gy = sg.y - r0.top;
+    (sjIsHead(it) ? sg.el.closest('.sji') : sg.el).classList.add('dsrc');
+  }
+  e.preventDefault();
+  var z2 = window.ZM || 1, gh = document.getElementById('dghost'); if (gh) { gh.style.left = (e.clientX - sg.gx) / z2 + 'px'; gh.style.top = (e.clientY - sg.gy) / z2 + 'px'; }
+  clearDropMarks(); [].forEach.call(document.querySelectorAll('.sjdrop,.sjib,.sjia'), function (x) { x.classList.remove('sjdrop', 'sjib', 'sjia'); });
+  var lab = dgEl('dlabel', 'dlabel'); lab.style.display = 'none';
+  sgAt = sjDropAt(it, e.clientX, e.clientY);
+  if (!sgAt) return;
+  var a = sgAt, r;
+  if (a.ln) { a.ln.classList.add(a.mode === 'into' ? 'dinto' : a.mode === 'before' ? 'dbefore' : 'dafter'); r = a.ln.getBoundingClientRect(); }
+  else if (a.sec) { a.sec.classList.add(a.mode === 'ibefore' ? 'sjib' : a.mode === 'iafter' ? 'sjia' : 'sjdrop'); r = a.sec.getBoundingClientRect(); }
+  if (a.label && r) { lab.textContent = a.label; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(r.right, window.innerWidth - 160) - 8) / z2 + 'px'; }
+  var gg = document.getElementById('dghost'); if (gg) gg.classList.toggle('gnest', a.mode === 'into');
+}
+function sgUp(e) {
+  if (!sg) return;
+  var on = sg.on, at = sgAt, id = sg.id; sgStop();
+  if (!on) return;
+  dragJustEnded = Date.now();
+  var it = IX.item[id]; if (!it || !at) { render(); return; }
+  sjDrop(it, at);
+}
 if (SJ && !TOUCH) {
-  document.addEventListener('mousedown', function (e) {
-    if (e.button !== 0 || ui.editItem || ui.editCase || !e.target.closest) return;
-    var ln = e.target.closest('.main.sj .ln[data-sdg]'); if (!ln) return;
-    if (e.target.closest('input,textarea,select,a') || (e.target.closest('button') && !e.target.closest('.ln .tail button'))) return;
-    sg = { id: ln.getAttribute('data-id'), el: ln, x: e.clientX, y: e.clientY, on: false };
-  });
-  document.addEventListener('mousemove', function (e) {
-    if (!sg) return;
-    if (!(e.buttons & 1)) { sgStop(); return; }
-    var it = IX.item[sg.id]; if (!it) { sgStop(); return; }
-    if (!sg.on) {
-      if (Math.abs(e.clientX - sg.x) + Math.abs(e.clientY - sg.y) < 5) return;
-      sg.on = true; document.documentElement.classList.add('dragging');
-      try { window.getSelection().removeAllRanges(); } catch (x) {}
-      var z = window.ZM || 1, r0 = sg.el.getBoundingClientRect(), g = dgEl('dghost', 'dghost2', ''), cl = (sjIsHead(it) ? sg.el.closest('.sjih') : sg.el).cloneNode(true);
-      cl.classList.remove('csel'); g.appendChild(cl); g.style.width = Math.min(r0.width, 520) / z + 'px'; sg.gx = sg.x - r0.left; sg.gy = sg.y - r0.top;
-      (sjIsHead(it) ? sg.el.closest('.sji') : sg.el).classList.add('dsrc');
-    }
-    e.preventDefault();
-    var z2 = window.ZM || 1, gh = document.getElementById('dghost'); if (gh) { gh.style.left = (e.clientX - sg.gx) / z2 + 'px'; gh.style.top = (e.clientY - sg.gy) / z2 + 'px'; }
-    clearDropMarks(); [].forEach.call(document.querySelectorAll('.sjdrop,.sjib,.sjia'), function (x) { x.classList.remove('sjdrop', 'sjib', 'sjia'); });
-    var lab = dgEl('dlabel', 'dlabel'); lab.style.display = 'none';
-    sgAt = sjDropAt(it, e.clientX, e.clientY);
-    if (!sgAt) return;
-    var a = sgAt, r;
-    if (a.ln) { a.ln.classList.add(a.mode === 'into' ? 'dinto' : a.mode === 'before' ? 'dbefore' : 'dafter'); r = a.ln.getBoundingClientRect(); }
-    else if (a.sec) { a.sec.classList.add(a.mode === 'ibefore' ? 'sjib' : a.mode === 'iafter' ? 'sjia' : 'sjdrop'); r = a.sec.getBoundingClientRect(); }
-    if (a.label && r) { lab.textContent = a.label; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(r.right, window.innerWidth - 160) - 8) / z2 + 'px'; }
-    var gg = document.getElementById('dghost'); if (gg) gg.classList.toggle('gnest', a.mode === 'into');
-  });
-  document.addEventListener('mouseup', function (e) {
-    if (!sg) return;
-    var on = sg.on, at = sgAt, id = sg.id; sgStop();
-    if (!on) return;
-    dragJustEnded = Date.now();
-    var it = IX.item[id]; if (!it || !at) { render(); return; }
-    sjDrop(it, at);
-  });
+  document.addEventListener('mousedown', sgDown);
+  document.addEventListener('mousemove', sgMove);
+  document.addEventListener('mouseup', sgUp);
   window.addEventListener('blur', function () { if (sg) sgStop(); });
   document.addEventListener('keydown', function (e) { if (sg && e.key === 'Escape') { sgStop(); dragJustEnded = Date.now(); } }, true);
 }
@@ -60,6 +64,7 @@ function sjColAt(g, x) {
   var r = g.getBoundingClientRect(), z = window.ZM || 1, w = getComputedStyle(g).gridTemplateColumns.split(' ').map(function (v) { return parseFloat(v) * z; }), acc = r.left, edges = [];
   w.forEach(function (v) { edges.push([acc, acc + v]); acc += v; });
   if (edges.length < 9) return 'me';
+  if (edges[6][1] - edges[6][0] < 1) return x < edges[4][0] && x < edges[2][1] ? 's' : '';   // 폰: 칸이 하나 = 누구 차례는 그대로 둠
   if (x < edges[4][0]) return x < edges[2][0] ? 's' : 'in';
   if (x < (edges[5][0] + edges[5][1]) / 2) return 'in';
   if (x < (edges[7][0] + edges[7][1]) / 2) return 'me';
@@ -68,7 +73,7 @@ function sjColAt(g, x) {
 /* 마우스 자리 → 놓을 자리 */
 function sjDropAt(it, x, y) {
   var under = document.elementFromPoint(x, y); if (!under || !under.closest) return null;
-  var head = sjIsHead(it), SIDE = function (k) { return SJ_SIDE[k] || ''; };
+  var head = sjIsHead(it), SIDE = function (k) { return SJ_SIDE[k] ? ' · ' + SJ_SIDE[k] : ''; };
   var sec = under.closest('.main.sj .sji'), crow = under.closest('.main.sj .crow.sjr[data-id]');
   if (head) {   // 이슈째: 다른 이슈 앞 · 뒤 · 다른 카드
     if (sec && sec.getAttribute('data-id') && sec.getAttribute('data-id') !== it.id) { var sr = sec.getBoundingClientRect(), bf = y < sr.top + sr.height / 2; return { mode: bf ? 'ibefore' : 'iafter', t: IX.item[sec.getAttribute('data-id')], sec: sec, label: bf ? '이 이슈 앞으로' : '이 이슈 뒤로' }; }
@@ -87,11 +92,11 @@ function sjDropAt(it, x, y) {
   if (sec) {
     var g = sec.querySelector('.sjg'), col = g ? sjColAt(g, x) : 'me'; if (col === 's') return null;
     var hid = sec.getAttribute('data-id'), h = hid && IX.item[hid];
-    if (!h) { var cid0 = sec.getAttribute('data-case'); return { mode: 'loose', cid: cid0, col: col, sec: sec, label: (cid0 === it.caseId ? '이슈 없는 줄로' : '이 카드 이슈 없는 줄로') + ' · ' + SIDE(col) }; }
+    if (!h) { var cid0 = sec.getAttribute('data-case'); return { mode: 'loose', cid: cid0, col: col, sec: sec, label: (cid0 === it.caseId ? '이슈 없는 줄로' : '이 카드 이슈 없는 줄로') + SIDE(col) }; }
     var sp = [].filter.call(sec.querySelectorAll('.sjsp[data-k]'), function (s) { var r = s.getBoundingClientRect(); return y >= r.top && y < r.bottom; })[0];
     var k = sp ? +sp.getAttribute('data-k') : -1;
-    if (sp && k >= 0) return { mode: 'join', h: h, k: k, col: col, sec: sec, label: (sjState(h).T[k] && sjState(h).T[k].items.indexOf(it) >= 0 ? '누구 차례: ' : (k + 1) + '층에 동시에 · ') + SIDE(col) };
-    return { mode: 'end', h: h, col: col, sec: sec, label: '맨 아래 새 층 · ' + SIDE(col) };
+    if (sp && k >= 0) { var mine = sjState(h).T[k] && sjState(h).T[k].items.indexOf(it) >= 0; if (mine && !col) return null; return { mode: 'join', h: h, k: k, col: col, sec: sec, label: mine ? '누구 차례: ' + SJ_SIDE[col] : (k + 1) + '층에 동시에' + SIDE(col) }; }
+    return { mode: 'end', h: h, col: col, sec: sec, label: '맨 아래 새 층' + SIDE(col) };
   }
   if (crow && crow.getAttribute('data-id') !== it.caseId) return { mode: 'case', cid: crow.getAttribute('data-id'), sec: crow, label: '이 카드로 옮기기' };
   return null;
