@@ -1560,6 +1560,42 @@ T['급한 정도: 이름 옆 점을 누르면 빨강 → 노랑 → 초록 → �
   assert.equal((await docOf(p)).companies.filter(c => c.id === 'cb')[0].urg, 'r');
   assert.deepEqual(h.errors, []); await h.close();
 };
+T['F2: 목록에서 고른 업체 · PO · 항차 이름, 판에서 마우스 올린 줄 글 · PO 이름을 엑셀처럼 고치기 시작(커서 글 끝), 글 쓰는 중에는 안 함'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'board', now: NOW }), p = h.page;
+  const act = () => p.evaluate(() => { const a = document.activeElement; return a ? [a.tagName, a.className, a.value, a.selectionStart, a.selectionEnd] : null; });
+  // 목록: 업체 고르고 ↓ 로 첫 PO → F2 → 이름 칸, 커서 끝 → 덧붙여 Enter
+  await p.locator('.rail .ri[data-a="goCo"][data-id="cc"] .tx').click(); await p.waitForTimeout(200);
+  await p.keyboard.press('F2'); await p.waitForTimeout(150);
+  let a = await act(); assert.ok(/rin/.test(a[1]), '업체 이름 칸'); assert.equal(a[3], a[2].length); assert.equal(a[4], a[2].length, '커서는 끝(전체 선택 아님)');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+  assert.equal((await docOf(p)).companies.filter(c => c.id === 'cc')[0].name, a[2], 'Esc는 그대로');
+  await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150);
+  await p.keyboard.press('F2'); await p.waitForTimeout(150);
+  a = await act(); assert.ok(/rin/.test(a[1])); assert.equal(a[2], 'PO 2406'); assert.equal(a[3], 7);
+  await p.keyboard.type(' 수정'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+  assert.equal((await docOf(p)).cases.filter(c => c.id === 'c0')[0].name, 'PO 2406 수정');
+  // 판: 줄 위에 마우스 → F2 → 그 줄 글 고치기
+  await p.locator('.rail .rall .tx').click(); await p.waitForTimeout(200);
+  await p.locator('.bd').first().click({ position: { x: 6, y: 6 } }); await p.waitForTimeout(150);   // 판을 누르면 목록 키 꺼짐
+  const ln = p.locator('.bd .ln[data-id]').first(), id = await ln.getAttribute('data-id');
+  await ln.scrollIntoViewIfNeeded(); const bb = await ln.boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + 10);
+  await p.keyboard.press('F2'); await p.waitForTimeout(150);
+  a = await act(); assert.ok(/tedit/.test(a[1]), '줄 글 고치기 칸: ' + JSON.stringify(a)); assert.equal(a[3], a[2].length);
+  await p.keyboard.type('!'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+  assert.ok(/!$/.test((await docOf(p)).items.filter(x => x.id === id)[0].text));
+  // 글 쓰는 중 F2 → 아무 일 없음
+  await p.evaluate(() => { const q = document.querySelector('.bd .qline'); q.focus(); });
+  await p.keyboard.press('F2'); await p.waitForTimeout(150);
+  a = await act(); assert.ok(/qline/.test(a[1]), '그대로 같은 칸');
+  // 줄이 아닌 PO 카드 위 → 그 PO 이름
+  await p.evaluate(() => document.activeElement.blur());
+  const cr = p.locator('.bd .crow[data-id] > .cs').first(), cid = await p.locator('.bd .crow[data-id]').first().getAttribute('data-id');
+  const cb = await cr.boundingBox(); await p.mouse.move(cb.x + 6, cb.y + cb.height - 6);
+  await p.keyboard.press('F2'); await p.waitForTimeout(150);
+  a = await act(); assert.ok(/cedit/.test(a[1]), 'PO 이름 칸: ' + a[1]); assert.equal(a[2], (await docOf(p)).cases.filter(c => c.id === cid)[0].name);
+  await p.keyboard.press('Escape');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 /* 빌드 67: 줄의 꼬리 단추는 줄 오른쪽 끝 "⋯"에 마우스가 가야 펼쳐짐 (사람처럼 줄 → ⋯ 순서로 감) */
 async function tailOn(l) { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(), pg = l.page(); await pg.mouse.move(b.x + b.width / 2, b.y + 14); await pg.mouse.move(b.x + b.width - 17, b.y + 17); await pg.waitForTimeout(30); }
 (async () => {
