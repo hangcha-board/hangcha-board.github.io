@@ -312,6 +312,7 @@ document.addEventListener('keydown', function (e) {
   var isEnter = e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter';
   if (!isEnter) { imeEnter = null; return; }
   if (!el.getAttribute || !el.getAttribute('data-e')) return;
+  if (e.shiftKey && el.hasAttribute('data-nl')) { imeEnter = null; return; }   // data-nl 칸: Shift+Enter = 같은 칸 안 줄바꿈 (Enter는 저장)
   if (e.isComposing || e.keyCode === 229) {
     if (!e.isComposing && Date.now() - compEndAt < 120) { e.preventDefault(); compEndAt = 0; fireEnter(el, e); return; }   // 조합이 방금 끝난 뒤 온 Enter
     imeEnter = el; clearTimeout(imeTimer); imeTimer = setTimeout(function () { imeEnter = null; }, 700); return;   // 조합이 끝나면 compositionend 에서 저장
