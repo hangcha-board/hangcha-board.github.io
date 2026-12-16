@@ -340,24 +340,26 @@ tr.delrow:has(td > .x:hover){outline:2px solid var(--r);outline-offset:-2px}
 .rsum b{color:var(--ink);font-size:16px;font-weight:600;margin:0 1px}.rsum b.g{color:var(--g)}.rsum b.r{color:var(--r)}
 .rtw{background:#fff;border-radius:16px;box-shadow:var(--sh);overflow:hidden}
 .rt{width:100%;border-collapse:collapse;table-layout:fixed}
-.rt col.c1{width:230px}.rt col.c2{width:130px}.rt col.c3{width:150px}.rt col.c4{width:15%}.rt col.c5{width:21%}
+.rt col.c1{width:220px}.rt col.c2{width:150px}.rt col.c4{width:27%}.rt col.c5{width:17%}
 .rt th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:11px 14px;background:#f7f7f9;border-bottom:1px solid var(--line)}
 .rt td{vertical-align:top;padding:14px;border-top:1px solid var(--line);font-size:14px}
 .rt tbody tr:first-child td{border-top:0}
 .rt tbody tr{cursor:pointer}.rt tbody tr:hover td{background:#fafafc}
 .rt .h{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}.rt .h .sub{white-space:nowrap}.rt .h b{font-size:16px;color:var(--ink)}
 .rt .t{color:var(--mute);font-size:13px;margin-top:2px}
-.rt .rst>div{margin-top:6px}
+.rt .rst>div{margin-top:6px}.rt .rst .rb{margin-top:10px}
 .rt .iss{background:#fff8e6;color:#7a5600;border-radius:8px;padding:6px 9px;font-size:13px}
-.rt .iss.in{display:none;margin-top:8px}
+.rt .iss.in,.rt .story.in{display:none;margin-top:8px}
+.rt .story{white-space:pre-line;line-height:1.55;color:var(--ink);font-size:14px}.rt .story+.iss{margin-top:8px}
+textarea.story{width:100%;min-height:76px;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;line-height:1.55;resize:vertical;outline:none;font:inherit}
 .rt .rl{padding:2px 0}
 .rt .none{font-size:13px;color:var(--faint)}
-@media (max-width:1300px){.rt col.c4,.rt .riss{display:none}.rt .iss.in{display:block}.rt col.c5{width:27%}}
-@media (max-width:900px){.rt col.c2{width:110px}.rt col.c3{width:120px}.rt col.c1{width:180px}}
+@media (max-width:1300px){.rt col.c4,.rt .riss{display:none}.rt .iss.in,.rt .story.in{display:block}.rt col.c5{width:27%}.rt col.c1{width:300px}}
+@media (max-width:900px){.rt col.c2{width:120px}.rt col.c1{width:180px}}
 @media (max-width:760px){
   .rt,.rt tbody,.rt tr,.rt td{display:block;width:auto}.rt thead,.rt colgroup{display:none}
   .rt tr{border-top:1px solid var(--line);padding:6px 0}.rt tbody tr:first-child{border-top:0}
-  .rt td{border:0;padding:6px 14px}.rt .rst,.rt .rball{display:inline-block;padding-right:0}
+  .rt td{border:0;padding:6px 14px}.rt .rst .rb{display:inline-block;margin:0 0 0 8px}.rt .rst>div:not(.rb){display:inline-block;margin-left:6px}
   .rt .rdone:before{content:'끝낸 일';display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:2px}
   .rt .ropen:before{content:'남은 일';display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:2px}
 }
@@ -386,7 +388,7 @@ tr.delrow:has(td > .x:hover){outline:2px solid var(--r);outline-offset:-2px}
   .app{height:auto}.main{overflow:visible;padding:0}
   .rc{box-shadow:none;border:1px solid #ddd}
   .rgrid{grid-template-columns:1fr 1fr}
-  .rtw{box-shadow:none;border:1px solid #ddd;border-radius:0}.rt tr{break-inside:avoid}.rt col.c1{width:200px}.rt col.c2{width:96px}.rt col.c3{width:110px}
+  .rtw{box-shadow:none;border:1px solid #ddd;border-radius:0}.rt tr{break-inside:avoid}.rt col.c1{width:180px}.rt col.c2{width:120px}
 }
 @page{size:A4 landscape;margin:12mm}
 .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(1200px 600px at 20% 0%,#e4e2fb 0,transparent 60%),radial-gradient(900px 500px at 100% 100%,#ffe8df 0,transparent 55%),var(--bg)}
@@ -867,17 +869,16 @@ function reportView(){
     <button class="btn sm noprint" data-act="copyreport">보고 글 복사</button><button class="btn sm noprint" data-act="print">인쇄·PDF</button></div>
   ${ds.length?(()=>{let nd=0,no=0,nl=0;const rows=ds.map(d=>{const I=info(d);const dn=I.done.filter(t=>t.doneAt&&t.doneAt>=from);nd+=dn.length;no+=I.open.length;nl+=I.late.length;return `
     <tr data-act="open" data-id="${d.id}">
-      <td class="rdeal"><div class="h">${urgDot(d)}<b>${esc(dname(d))}</b><span class="sub">${esc(d.code)}</span></div><div class="t">${esc(d.title)}${eqText(d)?' · '+esc(eqText(d)):''}</div>${d.issue?`<div class="iss in">${esc(d.issue)}</div>`:''}</td>
-      <td class="rst"><span class="pill ind">${esc(d.stage)}</span><div>${ticks(d.stage)}</div>${I.latest?`<div>${specHtml(I)}</div>`:''}</td>
-      <td class="rball">${ballHtml(d,I)}</td>
-      <td class="riss">${d.issue?`<div class="iss">${esc(d.issue)}</div>`:'<span class="none">—</span>'}</td>
+      <td class="rdeal"><div class="h">${urgDot(d)}<b>${esc(dname(d))}</b><span class="sub">${esc(d.code)}</span></div><div class="t">${esc(d.title)}${eqText(d)?' · '+esc(eqText(d)):''}</div>${d.story?`<div class="story in">${esc(d.story)}</div>`:''}${d.issue?`<div class="iss in">${esc(d.issue)}</div>`:''}</td>
+      <td class="rst"><span class="pill ind">${esc(d.stage)}</span><div>${ticks(d.stage)}</div>${I.latest?`<div>${specHtml(I)}</div>`:''}<div class="rb">${ballHtml(d,I)}</div></td>
+      <td class="riss">${d.story?`<div class="story">${esc(d.story)}</div>`:''}${d.issue?`<div class="iss">${esc(d.issue)}</div>`:''}${!d.story&&!d.issue?'<span class="none">—</span>':''}</td>
       <td class="rdone">${dn.length?dn.map(t=>`<div class="rl ok"><span class="m">✓</span><span class="x2">${esc(t.text)}</span><span class="w">${md(t.doneAt)}</span></div>`).join(''):'<span class="none">—</span>'}</td>
       <td class="ropen">${I.open.length?I.open.map(t=>{const L=dueLabel(t);return `<div class="rl open"><span class="m">○</span><span class="x2">${esc(t.text)}</span><span class="w ${L.cls==='late'?'late':''}">${[esc(t.who),t.due?md(t.due)+(L.cls==='late'?' 지남':''):''].filter(Boolean).join(' · ')}</span></div>`}).join(''):'<span class="none">남은 일 없음</span>'}</td>
     </tr>`}).join('');
     const rn=ui.rRange==='today'?'오늘':ui.rRange==='week'?'7일':'14일';
     return `<div class="rsum"><span><b>${ds.length}</b>건 진행 중</span><span>${rn} 동안 끝낸 일 <b class="g">${nd}</b></span><span>남은 일 <b>${no}</b></span>${nl?`<span>늦은 일 <b class="r">${nl}</b></span>`:''}</div>
-    <div class="rtw"><table class="rt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col></colgroup>
-    <thead><tr><th>건</th><th>단계</th><th>공 (누가 움직일 차례)</th><th class="riss">막힌 것</th><th>끝낸 일 (${rn})</th><th>남은 일 · 누구에게 · 기한</th></tr></thead><tbody>${rows}</tbody></table></div>`})():'<div class="card empty">진행 중인 건이 없어.</div>'}`;
+    <div class="rtw"><table class="rt"><colgroup><col class="c1"><col class="c2"><col class="c4"><col class="c5"><col></colgroup>
+    <thead><tr><th>건</th><th>단계 · 공(누구 차례)</th><th class="riss">지금 상황</th><th>끝낸 일 (${rn})</th><th>남은 일 · 누구에게 · 기한</th></tr></thead><tbody>${rows}</tbody></table></div>`})():'<div class="card empty">진행 중인 건이 없어.</div>'}`;
 }
 function reportText(){
   const days=ui.rRange==='today'?0:ui.rRange==='week'?6:13,from=addDays(-days);
@@ -885,6 +886,7 @@ function reportText(){
   for(const d of sortDeals(db.deals.filter(d=>!closedDeal(d)))){
     const I=info(d),dn=I.done.filter(t=>t.doneAt&&t.doneAt>=from);
     out.push('',`■ ${dname(d)}${d.title?' '+d.title:''} (${d.stage}, 공: ${d.ball||'-'})`);
+    if(d.story)out.push(`  상황: ${d.story.replace(/\n/g,' ')}`);
     if(d.issue)out.push(`  이슈: ${d.issue}`);
     dn.forEach(t=>out.push(`  ✓ ${t.text} (${md(t.doneAt)})`));
     I.open.forEach(t=>out.push(`  ○ ${t.text}${t.who?' - '+t.who:''}${t.due?' ~'+md(t.due):''}${t.due&&dueIn(t)<0?' (지남)':''}`));
@@ -906,6 +908,8 @@ function panel(d){
     </div>
     <div class="pb">
       <div class="answer"><div class="h">누가 물어보면 이렇게 답하면 돼<button class="btn sm" data-act="copy" data-id="${d.id}">글 복사</button></div><p>${esc(answer(d,I))}</p></div>
+      <div class="sec"><h3>지금 상황 <span class="c">보고 표에 그대로 나가</span></h3>
+        <textarea class="story" data-f="deal.story" data-id="${d.id}" placeholder="처음 보는 사람도 알게 2~3줄로. 예: 고객이 OO 지원 가능한지 물었는데 우리가 답을 안 줘서 법인 담당자가 재촉 중.">${esc(d.story||'')}</textarea></div>
       <div class="sec"><h3>할 일 <span class="c">남은 ${I.open.length}${I.late.length?` · <span style="color:var(--r)">늦음 ${I.late.length}</span>`:''}</span></h3>
         ${addRow(d.id)}
         <div class="tasks">${I.open.map(t=>taskRow(t,false)).join('')||'<div class="sub" style="padding:6px 0">남은 일 없음.</div>'}</div>
