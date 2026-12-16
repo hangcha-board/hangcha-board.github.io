@@ -1113,6 +1113,18 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .main.sj .sjsr.delmark{outline-offset:0}
 /* 쓰는 칸은 모두 같은 모양: 흰 바탕 + 공통 테두리(--e-focus) */
 .main.sj textarea.subin:focus{background:#fff;box-shadow:var(--e-focus);border-radius:7px}
+/* 엑셀 칸처럼 '골라진' 칸: 고치는 중(흰 바탕 + 입체 테)과 구분되게 남색 테만 */
+.main.sj .sjsr.csel,.main.sj .ln.csel{box-shadow:0 0 0 2px var(--a9,#3730aa),0 2px 8px -3px rgba(22,17,94,.25)!important;border-radius:7px}
+.main.sj .sjsr.csel .sjsl{background:rgba(55,48,170,.05)}
+/* 12/17 사용자 "테두리가 어디 있냐": 지금 상황 한 줄 = 할 일 줄과 같은 흰 타일(얇은 테 + 살짝 입체 그림자)이 늘 보임. 회색 홈 안에 쌓임 */
+.main.sj .sjstk{margin:0 0 2px}
+.main.sj .sjstk .sjsr{background:var(--tile);border-radius:var(--r2);box-shadow:0 0 0 1px var(--tile-edge),0 1px 2px rgba(20,20,32,.1),0 3px 8px -4px rgba(20,20,32,.1);transition:box-shadow .12s}
+.main.sj .sjstk .sjsr:hover{box-shadow:0 0 0 1px rgba(20,20,32,.18),0 1px 2px rgba(20,20,32,.12),0 4px 10px -4px rgba(20,20,32,.16)}
+.main.sj .sjstk .sjsl{margin:0;width:100%;min-height:34px;padding:6px 30px 6px 10px;line-height:22px;border-radius:var(--r2);background:transparent!important;box-shadow:none!important}
+.main.sj .sjstk .sjsr:has(textarea:focus),.main.sj .sjstk .sjsl.sjnew:focus{background:#fff;box-shadow:var(--e-focus)!important}
+.main.sj .sjstk .sjsl.sjnew{background:#fff!important;box-shadow:0 0 0 1px var(--tile-edge)!important}
+.main.sj .sjstk .sjsr .sjx{top:5px;right:4px}
+.main.sj .sjstk .sjsr.csel{box-shadow:0 0 0 2px var(--a9,#3730aa),0 2px 8px -3px rgba(22,17,94,.25)!important}
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */
