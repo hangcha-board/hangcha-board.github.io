@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":81};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":82};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -3400,7 +3400,7 @@ document.addEventListener('dblclick', function (e) { if (e.target.closest && e.t
 var SJ_STAGES = [['ask', '문의'], ['spec', '스펙 협의'], ['quote', '견적'], ['won', '수주'], ['make', '제작'], ['ship', '납품'], ['setup', '설치']];
 function sjStageName(v) { for (var i = 0; i < SJ_STAGES.length; i++) if (SJ_STAGES[i][0] === v) return SJ_STAGES[i][1]; return ''; }
 function sjColh() {   // 판 칸 머리: 배경 | (순서 기둥) | ← 내부 회신 대기 | 내 차례 | 고객 회신 대기 →  (44-sjboard.js 격자와 같은 열)
-  return '<div class="colh sjch" aria-hidden="true"><span class="sjc-bg">배경</span><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div>';
+  return '<div class="colh sjch" aria-hidden="true"><span class="sjc-bg">배경<em>왜 이렇게 됐나 · 누가 뭐라 했나</em></span><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div>';
 }
 /* 건 정보: 단계 · 대수 · 납기 (+ 장비 줄이 없으면 모델). 선적 칸(PO 번호 · 조건 · 도착지 · 해운 · 항공 · 코드 · 출하 · 운송)은 없음 */
 function sjOrderInfoHtml(c, kids) {
@@ -3848,7 +3848,7 @@ function sjState(h) {
   return s;
 }
 /* 만약 줄 모양: live(윗줄이 안 됨 → 진한 호박색, 지금이 될 수 있음) · moot(윗줄이 됨 → 필요 없음, 흐리게) · wait(아직 → 점선) */
-function sjIfState(x) { var p = parentOf2(x); if (!p) return 'wait'; if (sjDone(p)) return 'moot'; return p.fail ? 'live' : 'wait'; }
+function sjIfState(x, d) { var p = parentOf2(x); if (!p) return 'wait'; if (sjDone(p)) return 'moot'; if (!p.fail) return 'wait'; return sjRole(p) === 'if' && (d || 0) < 30 && sjIfState(p, (d || 0) + 1) !== 'live' ? 'wait' : 'live'; }   // 시안 markLive: 윗줄이 안 됨이고, 윗줄도 만약이면 그것도 살아 있어야
 function sjIfDepth(x) { var d = 0; for (var p = x; p && sjRole(p) === 'if' && d < 30; p = parentOf2(p)) d++; return d; }
 /* 'N일째': 그 줄이 지금이 된 날부터 달력 날짜 차이 (만든 날 · 차례를 바꾼 날 · 앞 층이 끝난 날 · 윗줄이 안 됨이 된 날 중 늦은 것) */
 function sjSince(x) {
@@ -3973,8 +3973,10 @@ function sjCrowHtml(c, full) {
   var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 줄 지우기">' + ICO.x + '</button>';
   var ud = urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed);
   var qt = kids.length ? orderQtyText(c) : '';
-  var inf = lot ? ftext(c, 'model', '모델', 'md', lotVal(c, 'model')) + fseg(c, 'stage', '단계', SJ_STAGES) + fnum(c, 'qty', '대수', '대', qtyBare(c.qty)) + fdate(c, 'date', '납기', true)
-    : fseg(c, 'stage', '단계', SJ_STAGES) + (kids.length ? fc('qty', '총 대수', '<span class="ifs" title="항차 줄 대수 합계">' + (qt ? esc(qt) : DASH) + '</span>', false, 'ro') : fnum(c, 'qty', '대수', '대', qtyBare(c.qty))) + fdate(c, 'date', '납기', true) + (kids.length ? '' : ftext(c, 'model', '모델', 'md'));
+  /* 이름 · 단계 · 대수 · 납기 (명세 5-4). 모델은 예전 자료에 값이 있을 때만 */
+  var md = String((lot ? lotVal(c, 'model') : c.model) || '').trim() ? (lot ? ftext(c, 'model', '모델', 'md', lotVal(c, 'model')) : ftext(c, 'model', '모델', 'md')) : '';
+  var inf = lot ? fseg(c, 'stage', '단계', SJ_STAGES) + fnum(c, 'qty', '대수', '대', qtyBare(c.qty)) + fdate(c, 'date', '납기', true) + md
+    : fseg(c, 'stage', '단계', SJ_STAGES) + (kids.length ? fc('qty', '총 대수', '<span class="ifs" title="항차 줄 대수 합계">' + (qt ? esc(qt) : DASH) + '</span>', false, 'ro') : fnum(c, 'qty', '대수', '대', qtyBare(c.qty))) + fdate(c, 'date', '납기', true) + (kids.length ? '' : md);
   var hd = '<div class="sjhd">' + (!lot && (kids.length || folded) ? pmBtn(!folded, 'fold', c.id, '이 PO와 항차') : '') + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
     '<span class="sjinf">' + inf + '</span>' + tools + del + '</div>';
   var body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c);
@@ -4007,10 +4009,11 @@ function sjBodyHtml(c) {
   return h + '</div>';
 }
 /* 맨 위 묶음: 왼쪽 PO · 항차 배경, 오른쪽 이슈 없는 줄(옛 자료) + ◇ 새 이슈 입력 */
+/* 이슈 없는 줄이 없으면 홈 없이 카드 바탕에 바로(시안). ◇ 새 이슈 입력은 항차 · 항차 없는 PO에만 (항차가 있는 PO는 항차마다) */
 function sjBaseHtml(c, live) {
-  var R = sjLooseRows(c), rows = R.rows;
-  var g = sjGridHtml({ owner: c, live: live, rows: rows, st: null, inputs: live && (rows.length > 0 || R.endedN > 0), key: c.id, dia: live ? c.id : '', endedN: R.endedN, endKey: c.id + ':l' });
-  return '<div class="sji sjbase" data-case="' + c.id + '">' + g + '</div>';
+  var R = sjLooseRows(c), rows = R.rows, has = rows.length > 0 || R.endedN > 0, dia = live && (isLot(c) || !lotsOfOrder(c).length || sjHeads(c.id, false).length > 0);
+  var g = sjGridHtml({ owner: c, live: live, rows: rows, st: null, inputs: live && has, key: c.id, dia: dia ? c.id : '', endedN: R.endedN, endKey: c.id + ':l' });
+  return '<div class="sji sjbase' + (has ? '' : ' sjb0') + (sjBg(c).length ? '' : ' sjbe') + '" data-case="' + c.id + '">' + g + '</div>';
 }
 function sjLooseRows(c) {
   var rows = [], endedN = 0, show = !!ui.sjf.endOpen[c.id + ':l'];
@@ -4175,13 +4178,14 @@ function sjEvHtml(it, live) {
 function sjLnCls(it) {
   var r = sjRole(it), c = '';
   if (r === 'if') c += ' sjif if-' + sjIfState(it) + (sjIfDepth(it) > 1 ? ' if2' : '');
-  if (sjFailed(it)) c += ' fl';
+  if (sjFailed(it)) c += ' sjfail';   // 전역 .fl(단추 모양)과 겹치지 않게
   if (r === 'sub') c += ' sjsub';
   return c;
 }
 function sjLnPre(it) {
   var r = sjRole(it), s = '';
   if (r === 'if') s += '<span class="sjifc">' + (sjIfDepth(it) > 1 ? '그것도 안 되면' : '만약') + '</span>';
+  if (r === 'sub') { var p = parentOf2(it); if (p && colKey(p) === colKey(it)) return s; }   // 하위 줄: 윗줄과 차례가 같으면 딱지 없음(시안). 다를 때만
   return s + sjSideChip(it);
 }
 function sjLnPost(it) {
@@ -4221,11 +4225,11 @@ function sjBgHtml(o, live, strip) {
 }
 /* 판 위 오른쪽: 배경 3줄만 / 다 보기 · 만약 줄 보임 / 숨김 */
 function sjBarHtml() {
-  var tab = ui.sjf.tab === 'rep' || ui.sjf.tab === 'flow' ? ui.sjf.tab : 'board', tabs = '<span class="sjtabs" role="tablist">' + [['board', '판'], ['flow', '구상'], ['rep', '보고']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span>';
+  var tab = ui.sjf.tab === 'rep' || ui.sjf.tab === 'flow' ? ui.sjf.tab : 'board', tabs = '<span class="sjtabs" role="tablist">' + [['board', '판', '내 작업'], ['flow', '구상', '순서도'], ['rep', '보고', '자동']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '<small>' + t[2] + '</small></button>'; }).join('') + '</span>';
   if (tab !== 'board') return '<div class="sjbar">' + tabs + '</div>';
   return '<div class="sjbar">' +
-    '<button type="button" class="sjtg" data-a="sjBgAll" aria-pressed="' + !!ui.sjf.bgAll + '" title="배경 칸을 ' + sjBgN() + '줄만 보일지, 다 보일지">' + (ui.sjf.bgAll ? '배경 다 보기' : '배경 ' + sjBgN() + '줄만') + '<i class="cv" aria-hidden="true"></i></button>' +
-    '<button type="button" class="sjtg" data-a="sjIfAll" aria-pressed="' + !ui.sjf.ifHide + '" title="만약 줄을 보일지, 숨기고 줄 옆 숫자로만 둘지">' + (ui.sjf.ifHide ? '만약 줄 숨김' : '만약 줄 보임') + '<i class="cv" aria-hidden="true"></i></button>' + tabs + '</div>';
+    '<button type="button" class="sjtg" data-a="sjBgAll" aria-pressed="' + !!ui.sjf.bgAll + '" title="배경 칸을 ' + sjBgN() + '줄만 보일지, 다 보일지">' + '배경 <b>' + (ui.sjf.bgAll ? '다 보기' : sjBgN() + '줄만') + '</b>' + '<i class="cv" aria-hidden="true"></i></button>' +
+    '<button type="button" class="sjtg" data-a="sjIfAll" aria-pressed="' + !ui.sjf.ifHide + '" title="만약 줄을 보일지, 숨기고 줄 옆 숫자로만 둘지">' + '만약 줄 <b>' + (ui.sjf.ifHide ? '숨김' : '보임') + '</b>' + '<i class="cv" aria-hidden="true"></i></button>' + tabs + '</div>';
 }
 ACT.sjBgAll = function (el, e) { if (e) e.stopPropagation(); ui.sjf.bgAll = !ui.sjf.bgAll; ui.sjf.bgOpen = {}; sjSaveUi(); render(); };
 ACT.sjIfAll = function (el, e) { if (e) e.stopPropagation(); ui.sjf.ifHide = !ui.sjf.ifHide; sjSaveUi(); render(); };
@@ -4824,14 +4828,14 @@ function sjRepFlags(F) { return F.length ? F.map(function (f) { return '<div cla
 function sjRepFlagT(f) { return sjIn(sjRT(f.x || { o: f.o, i: f.i })).replace(/\n/g, ' ') + (f.suf || ''); }
 function sjRepHtml() {
   var D = sjRepData(), N = D.n, h = '<section class="sjrp">';
-  h += '<div class="sjrh"><h3>신규 수주 진행 보고 <span>· ' + esc(sjToday().replace(/-/g, '.')) + ' 기준</span></h3><div class="sjrb">' +
-    '<button type="button" class="btn md" data-a="sjRepCopy">글로 복사</button><button type="button" class="btn md" data-a="sjRepPrint">인쇄 · PDF</button></div></div>';
+  h += '<div class="sjrh"><h3>신규 수주 진행 보고 <span>' + esc(fmtMDW(now())) + ' 기준</span></h3><div class="sjrb">' +
+    '<button type="button" class="btn md" data-a="sjRepCopy">글로 복사</button><button type="button" class="btn md pri" data-a="sjRepPrint">인쇄 · PDF</button></div></div>';
   h += '<div class="sjrn">' + [['open', '열린 이슈'], ['me', '내 차례'], ['in', '내부 회신 대기'], ['cu', '고객 · 법인 회신 대기'], ['blk', '막힘'], ['late3', '3일 넘게 답 없음']].map(function (k) {
-    return '<div class="sjk k-' + k[0] + (N[k[0]] && (k[0] === 'blk' || k[0] === 'late3') ? ' hot' : '') + '"><b>' + N[k[0]] + '</b><span>' + k[1] + '</span></div>';
+    return '<div class="sjk k-' + k[0] + (N[k[0]] && (k[0] === 'blk' || k[0] === 'late3') ? ' hot' : '') + '"><span>' + (k[0] === 'me' || k[0] === 'in' || k[0] === 'cu' ? '<i class="kd"></i>' : '') + k[1] + '</span><div class="kv"><b>' + N[k[0]] + '</b><small>PO</small></div></div>';
   }).join('') + '</div>';
   if (!D.groups.length) h += '<p class="sjr0 mut">보고할 이슈가 없어.</p>';
   D.groups.forEach(function (g) {
-    h += '<div class="sjrg" data-co="' + g.co.id + '"><h4>' + esc(g.co.name) + '</h4><table class="sjrt"><colgroup><col class="q1"><col class="q2"><col class="q3"><col class="q4"><col class="q5"><col class="q6"></colgroup>' +
+    h += '<div class="sjrg" data-co="' + g.co.id + '"><h4>' + esc(g.co.name) + '<span>열린 이슈 ' + g.rows.filter(function (R) { return R.h; }).length + '</span></h4><table class="sjrt"><colgroup><col class="q1"><col class="q2"><col class="q3"><col class="q4"><col class="q5"><col class="q6"></colgroup>' +
       '<thead><tr><th>PO · 항차</th><th>무슨 일</th><th>진행</th><th>지금 누구 차례</th><th>다음</th><th>걸리는 점</th></tr></thead><tbody>' + g.rows.map(sjRepRowHtml).join('') +
       (g.other ? '<tr class="roth"><td colspan="6">그 밖의 할 일 ' + g.other + '</td></tr>' : '') + '</tbody></table></div>';
   });
@@ -4913,8 +4917,9 @@ function sjFlowBox(n, cls) {
   if (sjK(x) === 'ev') top = '<span class="flab">일어난 일</span><span class="fdate">' + esc(fmtMD((parseRdd(x.at || '') || {}).t || x.c)) + '</span>';
   else {
     top = (r === 'if' ? '<span class="sjifc">' + (sjIfDepth(x) > 1 ? '그것도 안 되면' : '만약') + '</span>' : '') + sjSideChip(x) + (p ? '<span class="fwho">' + esc(p.name) + '</span>' : '');
-    if (x.due && !sjDone(x)) top += '<span class="sjdue' + (dayDiff(x.due, now()) < 0 ? ' late' : '') + '">' + esc(fmtMD(x.due)) + '</span>';
+    if (x.due && !sjDone(x)) { var dd = dayDiff(x.due, now()); top += '<span class="sjdue' + (dd < 0 ? ' late' : dd === 0 ? ' td' : '') + '">' + (dd === 0 ? '오늘' : esc(fmtMD(x.due))) + '</span>'; }   // 판과 같은 기한 딱지
     if (sjDone(x)) top += '<span class="fst ok">✓ 됨</span>'; else if (sjFailed(x)) top += '<span class="fst no">안 됨</span>';
+    if (n.now) top += '<span class="fnowl">지금</span>';
   }
   var tx = ed ? '<textarea rows="1" class="ftx fed autoh" data-fk="fedit" data-id="' + x.id + '" data-c="fRename" data-e="fSave" data-nl="1" aria-label="상자 글 고치기">' + esc(x.text) + '</textarea>' : '<div class="ftx">' + esc(x.text) + '</div>';
   var subs = sjSubs(x).filter(function (s) { return !s.ended; }).map(function (s) { return '<div class="fsub' + (sjDone(s) ? ' f-dn' : '') + '">└ ' + esc(s.text) + '</div>'; }).join('');
@@ -4930,7 +4935,7 @@ function sjFlowCanvas(c, h) {
   var bg = sjBg(h), open = !(ui.sjf.fnote && ui.sjf.fnote[h.id]), z = '';
   if (bg.length) z += '<div class="fnote' + (open ? '' : ' fold') + '" data-h="' + h.id + '"><button type="button" class="fntg" data-a="fNote" data-id="' + h.id + '" aria-expanded="' + open + '">배경 ' + bg.length + '<i class="cv" aria-hidden="true"></i></button>' +
     (open ? bg.map(function (x) { return '<div class="fnl' + (urgOwn(x) ? ' f-' + urgOwn(x) : '') + '">' + esc(sjIn(x.t).replace(/\n/g, ' ')) + '</div>'; }).join('') : '') + '</div>';
-  z += '<div class="fbx fhead' + (ui.fsel === h.id ? ' fsel' : '') + (urgOwn(h) ? ' u-' + urgOwn(h) : '') + '" data-id="' + h.id + '" data-fx="0" style="width:' + (SJF.W + 2 * SJF.FP) + 'px"><div class="fbt"><span class="flab">일어난 일</span><span class="fdate">' + esc(fmtMD((parseRdd(h.at || '') || {}).t || h.c)) + '</span>' +
+  z += '<div class="fbx fhead' + (ui.fsel === h.id ? ' fsel' : '') + (urgOwn(h) ? ' u-' + urgOwn(h) : '') + '" data-id="' + h.id + '" data-fx="0" style="width:' + (SJF.W + 2 * SJF.FP) + 'px"><div class="fbt"><span class="fdia" aria-hidden="true"></span><span class="flab">일어난 일</span><span class="fdate">' + esc(fmtMD((parseRdd(h.at || '') || {}).t || h.c)) + '</span>' +
     (st.st === 'blk' ? '<span class="sjblk">막힘</span>' : st.st === 'done' ? '<span class="fok">다 됨</span>' : '') + '</div>' +
     (ui.fedit === h.id ? '<textarea rows="1" class="ftx fed autoh" data-fk="fedit" data-id="' + h.id + '" data-c="fRename" data-e="fSave" data-nl="1" aria-label="일어난 일 고치기">' + esc(h.text) + '</textarea>' : '<div class="ftx">' + esc(h.text) + '</div>') + '</div>';
   T.rows.forEach(function (r, i) {
@@ -4940,7 +4945,7 @@ function sjFlowCanvas(c, h) {
     if (r.items.length > 1) z += '<div class="ffr" data-r="' + i + '"><span class="ffl">동시에</span></div>';
     r.items.forEach(function (n) { z += sjFlowNodesHtml(n, st.ns); });
   });
-  return '<section class="sjfc" data-h="' + h.id + '"><div class="sjft">' + esc(nm) + '</div><div class="sjfz" data-h="' + h.id + '">' + z + '<svg class="fsvg" aria-hidden="true"></svg></div></section>';
+  return '<section class="sjfc" data-h="' + h.id + '"><div class="sjft">' + esc(nm) + '</div><div class="sjfp"><div class="sjfz" data-h="' + h.id + '">' + z + '<svg class="fsvg" aria-hidden="true"></svg></div></div></section>';
 }
 function sjFlowHtml() {
   var L = sjFlowIssues();

@@ -124,14 +124,14 @@ function sjRepFlags(F) { return F.length ? F.map(function (f) { return '<div cla
 function sjRepFlagT(f) { return sjIn(sjRT(f.x || { o: f.o, i: f.i })).replace(/\n/g, ' ') + (f.suf || ''); }
 function sjRepHtml() {
   var D = sjRepData(), N = D.n, h = '<section class="sjrp">';
-  h += '<div class="sjrh"><h3>신규 수주 진행 보고 <span>· ' + esc(sjToday().replace(/-/g, '.')) + ' 기준</span></h3><div class="sjrb">' +
-    '<button type="button" class="btn md" data-a="sjRepCopy">글로 복사</button><button type="button" class="btn md" data-a="sjRepPrint">인쇄 · PDF</button></div></div>';
+  h += '<div class="sjrh"><h3>신규 수주 진행 보고 <span>' + esc(fmtMDW(now())) + ' 기준</span></h3><div class="sjrb">' +
+    '<button type="button" class="btn md" data-a="sjRepCopy">글로 복사</button><button type="button" class="btn md pri" data-a="sjRepPrint">인쇄 · PDF</button></div></div>';
   h += '<div class="sjrn">' + [['open', '열린 이슈'], ['me', '내 차례'], ['in', '내부 회신 대기'], ['cu', '고객 · 법인 회신 대기'], ['blk', '막힘'], ['late3', '3일 넘게 답 없음']].map(function (k) {
-    return '<div class="sjk k-' + k[0] + (N[k[0]] && (k[0] === 'blk' || k[0] === 'late3') ? ' hot' : '') + '"><b>' + N[k[0]] + '</b><span>' + k[1] + '</span></div>';
+    return '<div class="sjk k-' + k[0] + (N[k[0]] && (k[0] === 'blk' || k[0] === 'late3') ? ' hot' : '') + '"><span>' + (k[0] === 'me' || k[0] === 'in' || k[0] === 'cu' ? '<i class="kd"></i>' : '') + k[1] + '</span><div class="kv"><b>' + N[k[0]] + '</b><small>PO</small></div></div>';
   }).join('') + '</div>';
   if (!D.groups.length) h += '<p class="sjr0 mut">보고할 이슈가 없어.</p>';
   D.groups.forEach(function (g) {
-    h += '<div class="sjrg" data-co="' + g.co.id + '"><h4>' + esc(g.co.name) + '</h4><table class="sjrt"><colgroup><col class="q1"><col class="q2"><col class="q3"><col class="q4"><col class="q5"><col class="q6"></colgroup>' +
+    h += '<div class="sjrg" data-co="' + g.co.id + '"><h4>' + esc(g.co.name) + '<span>열린 이슈 ' + g.rows.filter(function (R) { return R.h; }).length + '</span></h4><table class="sjrt"><colgroup><col class="q1"><col class="q2"><col class="q3"><col class="q4"><col class="q5"><col class="q6"></colgroup>' +
       '<thead><tr><th>PO · 항차</th><th>무슨 일</th><th>진행</th><th>지금 누구 차례</th><th>다음</th><th>걸리는 점</th></tr></thead><tbody>' + g.rows.map(sjRepRowHtml).join('') +
       (g.other ? '<tr class="roth"><td colspan="6">그 밖의 할 일 ' + g.other + '</td></tr>' : '') + '</tbody></table></div>';
   });

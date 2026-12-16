@@ -1737,7 +1737,7 @@ T['수주: 지금 계산 ④~⑨ — 안 됨 · 만약 · 그것도 안 되면 �
   assert.ok(await p.locator('.ln[data-id="A"].if-wait').count(), '윗줄이 안 됨이 아니면 만약은 점선(기다림)');
   // ④ 안 됨 + 만약 → 만약이 지금
   await sjMenu(p, 'L1', 'sjRes', 'fail'); assert.deepEqual(await st(), [0, 'now', 'A']);
-  assert.ok(await p.locator('.ln[data-id="L1"].fl .sjfl').count(), '안 됨 = 빨간 ✕ · 취소선 · "안 됨"'); assert.ok(await p.locator('.ln[data-id="A"].if-live').count(), '살아난 만약 = 실선');
+  assert.ok(await p.locator('.ln[data-id="L1"].sjfail .sjfl').count(), '안 됨 = 빨간 ✕ · 취소선 · "안 됨"'); assert.ok(await p.locator('.ln[data-id="A"].if-live').count(), '살아난 만약 = 실선');
   assert.equal(await sjRail(p), 1);
   // ⑤ 만약도 안 됨 + 그 밑 만약 → 그게 지금
   await sjMenu(p, 'A', 'sjRes', 'fail'); assert.deepEqual(await st(), [0, 'now', 'A2']); assert.ok(await p.locator('.ln[data-id="A2"].if-live .sjifc').filter({ hasText: '그것도 안 되면' }).count());
@@ -1927,7 +1927,7 @@ T['수주: 보고 표 = 판 자료에서 뽑은 기대 행 (진행 · 지금 · 
   assert.equal(await p.locator('.sjrt th').first().innerText(), '건 · 장비');
   // 범위 = 왼쪽 목록에서 고른 것
   await p.click('.rail .ri[data-a="goCo"][data-id="cb"]'); await p.waitForTimeout(200);
-  assert.deepEqual(await p.$$eval('.sjrg h4', a => a.map(x => x.textContent)), ['Beta Foundries']); assert.ok(await p.locator('.main.sj.rep').count(), '탭은 그대로');
+  assert.deepEqual(await p.$$eval('.sjrg h4', a => a.map(x => x.firstChild.textContent)), ['Beta Foundries']); assert.ok(await p.locator('.main.sj.rep').count(), '탭은 그대로');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주: 보고에 [자동 · 꼭 넣기 · 빼기] — 판 우클릭으로 바꾸면 보고 표에 바로, 글로 복사 · 인쇄(A4 가로, 목록 · 단추 안 찍힘)'] = async () => {
@@ -2059,7 +2059,7 @@ T['수주: 좁은 창 · 폰 — 1536×740 · 약 712 · 약 360에서 판 · �
     for (const tab of ['board', 'flow', 'rep']) {
       if (tab !== 'board') { await p.click('.sjtab[data-v="' + tab + '"]'); await p.waitForTimeout(250); }
       const bad = await p.evaluate(sjAudit);
-      assert.deepEqual(bad, [], nm + ' · ' + tab);
+      assert.deepEqual(bad, [], nm + ' · ' + tab + ' ' + JSON.stringify(bad).slice(0, 400));
     }
     assert.deepEqual(h.errors, [], nm); await h.close();
   }
@@ -2111,7 +2111,7 @@ T['수주: 폰 — 층 번호 + 타일 한 줄(차례 딱지), 만약은 들여�
   const f1 = await bx('F1'), f2 = await bx('F2');
   assert.ok(f2.x > f1.x + 8, '그것도 안 되면 = 더 들여씀'); assert.equal(await p.locator('.sji[data-id="H"] .sjsp .sdm').count(), 2, '마름모 둘');
   const t = await p.locator('.sji[data-id="H"] .sjhx').boundingBox(), r = await p.locator('.sji[data-id="H"] .sjhr').boundingBox();
-  assert.ok(r.y >= t.y + t.height - 2, '머리 둘째 줄 = 진행 · 지금');
+  assert.ok(t.y >= r.y + r.height - 2, '머리 두 줄: 첫 줄 = 진행 · 지금, 둘째 줄 = 글 (명세 5-7 상태 / 글)');
   assert.equal(await p.locator('.sji[data-id="H"] .sjqc').count(), 1, '입력줄 하나');
   await p.click('.sjtab[data-v="rep"]'); await p.waitForTimeout(200);
   assert.equal(await p.locator('.sjrt thead').isVisible(), false, '표 머리 없음');
