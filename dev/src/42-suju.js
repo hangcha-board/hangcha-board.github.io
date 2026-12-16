@@ -44,7 +44,7 @@ function sjItemPop(it) {
       sjSeg('누구 차례', 'sideSet', id, [['me', '내 차례'], ['in', '내부'], ['cu', '고객']], ck);
   } else h += '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>';
   h += sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it));
-  if (k !== 'ev') h += planbBtn(it) + '<button data-a="addSub" data-id="' + id + '">하위 항목 추가</button>';
+  if (k !== 'ev') h += (r !== 'sub' ? planbBtn(it) : '') + '<button data-a="addSub" data-id="' + id + '">하위 항목 추가</button>';
   if (r === 'seq' && k !== 'ev' && sjParOk(it)) h += '<button data-a="sjPar" data-id="' + id + '" aria-pressed="' + !!it.par + '">' + (it.par ? '✓ ' : '') + '윗줄과 동시에</button>';
   return h + '<button data-a="itEnd" data-id="' + id + '">끝 (끝난 것으로 치우기)</button>' + del;
 }

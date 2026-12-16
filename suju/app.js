@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":11,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":12,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -164,6 +164,7 @@ function trashRestore(k, id) {
 }
 var IX = {};
 function reindex() {
+  if (SJ) sjMigrate();   // 신규 수주: 옛 플랜 B 글 → 만약 줄 (43-sjmodel.js, 원래 자료는 먼저 따로 보관)
   IX = { company: {}, tpl: {}, cs: {}, item: {}, itemsBy: {}, logsBy: {}, note: {}, person: {} };
   (doc.people || []).forEach(function (r) { if (!r.del) IX.person[r.id] = r; });
   doc.companies.forEach(function (r) { if (!r.del) IX.company[r.id] = r; });
@@ -1366,7 +1367,7 @@ function lineHtml(it, where, o) {
   if (qa) grp.push('<span class="tg tinfo">' + qa + '</span>');
   if (SJ) toMeB = toW = '';
   if (toMeB + toW) grp.push('<span class="tg tflow">' + toMeB + toW + '</span>');
-  if (!TOUCH) grp.push('<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button>');
+  if (!TOUCH) grp.push('<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="' + (SJ ? '이 줄과 딸린 하위 · 만약 지우기' : '이 줄만 지우기') + ' (Ctrl+Z로 되돌리기)" aria-label="' + (SJ ? '이 줄 지우기' : '이 줄만 지우기') + '">' + ICO.x + '</button>');
   var tail = grp.join(SEP);
   return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + '</div>' + pwBoxHtml(it);
 }
@@ -2681,7 +2682,7 @@ function planbChip(it) { var n = planbList(it).length; return n ? '<button type=
 ACT.planbOpen = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var id = el.getAttribute('data-id'), it = IX.item[id]; if (!it) return;
-  var ln = document.querySelector('.lanes .ln[data-id="' + id + '"]'), r = ln ? ln.getBoundingClientRect() : { left: (ui.pop && ui.pop.x) || 200, bottom: (ui.pop && ui.pop.y) || 200, top: 0 };
+  var ln = document.querySelector((SJ ? '.main.sj .sjbody' : '.lanes') + ' .ln[data-id="' + id + '"]'), r = ln ? ln.getBoundingClientRect() : { left: (ui.pop && ui.pop.x) || 200, bottom: (ui.pop && ui.pop.y) || 200, top: 0 };
   closeFloat(); ui.editItem = '';
   ui.pop = { type: 'planb', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - 470)), y: Math.max(8, r.bottom + 4), ay: r.top };
   ui.focus = 'pb-n'; render();
@@ -3436,7 +3437,7 @@ function sjItemPop(it) {
       sjSeg('누구 차례', 'sideSet', id, [['me', '내 차례'], ['in', '내부'], ['cu', '고객']], ck);
   } else h += '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>';
   h += sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it));
-  if (k !== 'ev') h += planbBtn(it) + '<button data-a="addSub" data-id="' + id + '">하위 항목 추가</button>';
+  if (k !== 'ev') h += (r !== 'sub' ? planbBtn(it) : '') + '<button data-a="addSub" data-id="' + id + '">하위 항목 추가</button>';
   if (r === 'seq' && k !== 'ev' && sjParOk(it)) h += '<button data-a="sjPar" data-id="' + id + '" aria-pressed="' + !!it.par + '">' + (it.par ? '✓ ' : '') + '윗줄과 동시에</button>';
   return h + '<button data-a="itEnd" data-id="' + id + '">끝 (끝난 것으로 치우기)</button>' + del;
 }
@@ -3914,6 +3915,32 @@ function sjLoose(cid) { return sjTops(cid).filter(function (t) { return !sjIsHea
 /* 이슈 통째로(머리 + 그 아래 전부) */
 function sjIssueAll(h) { return [h].concat(subTree(h)); }
 function sjToday() { return ymd(now()); }
+/* 플랜 B → 만약 줄 (수주 앱만): 옛 it.planb 글을 그 줄의 만약 줄로 옮김(한 자료로). 자료가 바뀌므로 옮기기 전 원래 자료 전체를
+ * 'sj_doc_backup_YYYYMMDD'(구글 계정이면 뒤에 :계정)에 그대로 보관 — 그날 첫 것만 남김. 보관을 못 하면 옮기지 않음(옛 모양대로 보임).
+ * 새 줄 id는 원래 줄 id + 글로 정해짐 → 두 기기가 따로 옮겨도 같은 줄 하나로 합쳐짐 */
+function sjHash(s) { var a = 2166136261, b = 5381; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = (Math.imul(b, 33) + c) >>> 0; } return a.toString(36) + b.toString(36); }
+function sjPlanbRaw(it) { return (it && it.planb || []).filter(function (x) { return x && String(x).trim(); }); }
+function sjMigrate() {
+  if (!doc || !doc.items) return false;
+  var todo = doc.items.filter(function (it) { return !it.del && sjPlanbRaw(it).length; });
+  if (!todo.length) return false;
+  var w = who(), bk = 'sj_doc_backup_' + ymd(now()).replace(/-/g, '') + (w === 'local' ? '' : ':' + w);
+  if (lsGet(bk, null) == null && !lsSet(bk, doc)) return false;
+  var ids = {}; doc.items.forEach(function (r) { ids[r.id] = r; });
+  todo.forEach(function (it) {
+    var seen = {};
+    sjPlanbRaw(it).forEach(function (t, k) {
+      t = String(t).trim(); seen[t] = (seen[t] || 0) + 1;
+      var id = 'pb-' + sjHash(it.id + '\n' + t + '\n' + seen[t]);
+      if (ids[id] && !ids[id].del) return;   // 다른 기기에서 이미 옮김
+      var x = { id: id, caseId: it.caseId, stepId: '', text: t, side: 'me', who: '', due: 0, day: 0, wk: '', after: '', parent: it.id, kind: 'if', c: (it.c || 0) + k + 1, m: (it.c || 0) + k + 1 };
+      if (ids[id]) { var old = ids[id]; Object.keys(old).forEach(function (q) { delete old[q]; }); Object.assign(old, x); put('items', old); } else { put('items', x); ids[id] = x; }
+    });
+    it.planb = []; put('items', it);
+  });
+  lsSet(docKey(), doc);
+  return true;
+}
 
 /* ───────── 신규 수주 판: 이슈 묶음 (SJ에서만) ─────────
  * 칸 머리: 배경 | (순서 기둥) | ← 내부 회신 대기 | 내 차례 | 고객 회신 대기 →
@@ -4577,6 +4604,86 @@ function sjDrop(it, at) {
     }
   }, msg);
 }
+
+/* ───────── 신규 수주 판: "안 되면 (플랜 B)" 창 = 만약 줄을 빨리 적고 고치는 창 · Alt+방향키 (명세 5-2 · 5-4) ─────────
+ * 수주 앱에서 플랜 B 항목 = 그 줄의 만약 줄(kind 'if', parent = 그 줄). 창에서 적은 것이 판의 점선 줄과 같은 자료.
+ * 원래 앱(장비관리)의 플랜 B는 그대로(40-board.js). */
+if (SJ) {
+  planbList = function (it) { return it ? sjIfs(it).map(function (x) { return x.text; }) : []; };
+  planbBtn = function (it) { var n = it ? sjIfs(it).length : 0; return '<button data-a="planbOpen" data-id="' + it.id + '">안 되면 (플랜 B)' + (n ? ' <span class="mut">' + n + '</span>' : '') + '</button>'; };
+  planbChip = function () { return ''; };   // 판에 만약 줄이 바로 보임(숨기면 '만약 N' 딱지)
+  var sjPbAt = function (el) { var it = IX.item[el.getAttribute('data-id')], i = +el.getAttribute('data-i'), L = it ? sjIfs(it) : []; return { it: it, x: L[i] || null }; };
+  var sjPbKeep = function (fn) { var P = ui.pop; fn(); if (P && P.type === 'planb' && IX.item[P.id] && !IX.item[P.id].del) ui.pop = P; };
+  ENT.planbAdd = function (el) {
+    var it = IX.item[el.getAttribute('data-id')], v = lineText(el.value); if (!it || !v) return;
+    el.value = ''; ui.focus = window.__noFocus ? '' : 'pb-n';
+    change(function () { var n = sjNew(it.caseId, 'me', v, { parent: it.id, kind: 'if', noParse: true }); reindex(); sjAppendO(n, sjKids(it)); }, '만약 줄을 적었어');
+  };
+  CHG.planbSet = function (el) {
+    var a = sjPbAt(el), v = lineText(el.value); if (!a.x || a.x.text === v) return;
+    change(function () { sjPbKeep(function () { if (v) { a.x.text = v; touch('items', a.x); } else sjRemove(a.x); }); });
+  };
+  ACT.planbDel = function (el, e) {
+    if (e) e.stopPropagation();
+    var a = sjPbAt(el); if (!a.x) return;
+    change(function () { sjPbKeep(function () { sjRemove(a.x); }); }, '만약 줄을 지웠어 (Ctrl+Z로 되돌리기)');
+  };
+  ACT.planbToItem = function (el, e) {   // 할 일로 = 종류를 할 일로 (윗줄 바로 다음 순서로)
+    if (e) e.stopPropagation();
+    var a = sjPbAt(el); if (!a.x) return;
+    change(function () { sjPbKeep(function () { sjSetKind(a.x, ''); }); }, '할 일로 바꿨어: ' + a.x.text);
+  };
+}
+
+/* Alt+←→ = 누구 차례(내부 ← 내 차례 → 고객), Alt+↑↓ = 순서(끌기와 같은 결과). 골라진 칸이나 고치는 중인 줄에서 */
+var SJ_COLS3 = ['in', 'me', 'cu'];
+function sjUnits(list) {   // 순서 줄 목록 → 층 묶음(동시에로 이어진 줄들) · 중간에 일어난 일은 따로
+  var U = [];
+  list.forEach(function (x) { if (x.par && sjK(x) !== 'ev' && U.length && sjK(U[U.length - 1][0]) !== 'ev') U[U.length - 1].push(x); else U.push([x]); });
+  return U;
+}
+function sjMoveStep(it, dir) {   // dir -1 위 · +1 아래. 바뀌었으면 true
+  var r = sjRole(it), p = parentOf2(it), all, pool;
+  if (r === 'head' || r === 'loose') { all = sjTops(it.caseId); pool = all.filter(function (x) { return !x.ended && sjIsHead(x) === (r === 'head'); }); }
+  else if (r === 'if') { all = sjKids(p); pool = sjIfs(p).filter(function (x) { return !x.ended; }); }
+  else if (r === 'sub') { all = sjKids(p); pool = sjSubs(p).filter(function (x) { return !x.ended; }); }
+  else {   // 순서 줄 · 중간에 일어난 일: 층 단위로
+    all = sjKids(p);
+    var live = all.filter(function (x) { return !x.ended && (sjK(x) === 'ev' || (sjRole(x) === 'seq')); });
+    var U = sjUnits(live), ui0 = -1;
+    U.forEach(function (u, k) { if (u.indexOf(it) >= 0) ui0 = k; });
+    if (ui0 < 0) return false;
+    var u = U[ui0], seq = all.filter(function (x) { return x.id !== it.id; }), anchor;
+    if (u.length > 1) anchor = dir < 0 ? u[0] === it ? null : u[0] : u[u.length - 1] === it ? null : u[u.length - 1];   // 동시에 묶음에서 빼서 바로 위 · 아래 따로 한 층
+    else { var nb = U[ui0 + dir]; if (!nb) return false; anchor = dir < 0 ? nb[0] : nb[nb.length - 1]; }
+    if (u.length > 1 && !anchor) {   // 묶음 맨 위 줄을 위로(또는 맨 아래 줄을 아래로) = 묶음에서 빠져 따로 한 층
+      if (dir < 0) { var nx = u[1]; delete nx.par; touch('items', nx); }
+      delete it.par; touch('items', it); return true;
+    }
+    sjDetach(it); delete it.par;
+    var j = seq.indexOf(anchor); seq.splice(dir < 0 ? j : j + 1, 0, it); sjRenum(seq); touch('items', it); return true;
+  }
+  var i = pool.indexOf(it), nb2 = pool[i + dir]; if (i < 0 || !nb2) return false;
+  var rest = all.filter(function (x) { return x.id !== it.id; }), k2 = rest.indexOf(nb2);
+  rest.splice(dir < 0 ? k2 : k2 + 1, 0, it); sjRenum(rest); return true;
+}
+if (SJ) document.addEventListener('keydown', function (e) {
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || ui.modal || ui.tab !== 'board') return;
+  var ae = document.activeElement, ed = ae && ae.classList && ae.classList.contains('tedit') ? ae : null;
+  var id = ed ? ed.getAttribute('data-id') : ui.cur && ui.cur.t === 'i' ? ui.cur.id : ''; var it = id && IX.item[id]; if (!it) return;
+  e.preventDefault(); e.stopPropagation();
+  var vert = e.key === 'ArrowUp' || e.key === 'ArrowDown', dir = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1;
+  if (!vert) {
+    if (sjK(it) === 'ev') return;
+    var k = SJ_COLS3.indexOf(colKey(it)), n = SJ_COLS3[k + dir]; if (!n) return;
+  }
+  var pos = ed ? ed.selectionStart : 0, txt = ed ? ed.value : null, moved = false;
+  change(function () {
+    if (ed && lineText(txt) && lineText(txt) !== it.text) { it.text = lineText(txt); touch('items', it); }
+    moved = vert ? sjMoveStep(it, dir) : (sjSetCol(it, n), true);
+  }, vert ? '순서를 바꿨어' : '누구 차례: ' + (n ? SJ_SIDE[n] : ''));
+  if (ed) { ui.editItem = it.id; ui.focus = 'tedit'; ui.focusAt = pos; render(); }
+}, true);
 
 /* ───────── 창 ───────── */
 function dlg(title, body, foot, cls) {
