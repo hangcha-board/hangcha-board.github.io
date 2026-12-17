@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":19,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":20,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -793,6 +793,7 @@ function readImport(file, cb) {
 }
 function importMerge(d) { change(function () { doc = mergeDocs(doc, d); }, '가져온 자료를 합쳤어'); }
 function importReplace(d) {
+  if (SJ) lsSet('sj_doc_backup_' + ymd(now()), doc);   // 신규 수주: 통째로 바꾸기 전 자료를 이 PC에 한 벌 남김
   change(function () {
     var t = now();
     COLLS.forEach(function (c) {
@@ -3457,7 +3458,7 @@ document.addEventListener('dblclick', function (e) { if (e.target.closest && e.t
  * 같은 것: 왼쪽 목록 · 업체 > 건 > 장비 묶음 · 줄(체크 · 그 자리 고치기 · 하위 항목 · 담당자 · 방식 · 급한 색 · ✕ · 끝) · 삭제한 것 · 저장
  * 다른 것: 판 오른쪽이 세 칸 + 화살표가 아니라 두 칸 = [지금 상황(문장)] [할 일(한 줄씩, 누구 차례인지는 줄 딱지)] */
 /* 12/17 (사용자 엑셀 구조): 진행 단계 = 견적 / P\u004f / 출하 / 셋업 / 평가 / 양산 / 반품 · 보류. 옛 값은 고치지 않고 보일 때만 맞춤(문의 · 스펙 협의 → 견적, 수주 · 제작 → P\u004f, 납품 → 출하, 설치 → 셋업) */
-var SJ_STAGES = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', '셋업'], ['eval', '평가'], ['mass', '양산'], ['hold', '반품 · 보류']];
+var SJ_STAGES = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', '셋업'], ['eval', '평가'], ['run', '운영 중'], ['mass', '양산'], ['hold', '반품 · 보류']];
 var SJ_STAGE_OLD = { ask: 'quote', spec: 'quote', make: 'won' };
 function sjStageKey(v) { return SJ_STAGE_OLD[v] || v || ''; }
 function sjStageName(v) { v = sjStageKey(v); for (var i = 0; i < SJ_STAGES.length; i++) if (SJ_STAGES[i][0] === v) return SJ_STAGES[i][1]; return ''; }
@@ -4121,7 +4122,7 @@ function sjIssueHtml(h, live) {
 }
 function sjDateChip(it, cls) {
   var d = parseRdd(it.at || '') || null, t = d && !d.month ? d.t : it.c;
-  return '<button type="button" class="sjdate' + (cls ? ' ' + cls : '') + '" data-a="sjDateOpen" data-id="' + it.id + '" title="일어난 날 · 눌러서 고치기">' + (ui.sjDate === it.id ? '' : esc(fmtMD(t))) + '</button>';
+  return '<button type="button" class="sjdate' + (cls ? ' ' + cls : '') + '" data-a="sjDateOpen" data-id="' + it.id + '" title="일어난 날 · 눌러서 고치기">' + (ui.sjDate === it.id ? '' : SJ && d && d.month ? d.m + '월' : esc(fmtMD(t))) + '</button>';
 }
 function sjDateIn(it) {
   return '<input type="text" class="sjdatein" data-fk="sjd-' + it.id + '" data-id="' + it.id + '" data-c="sjDateSet" data-e="blur" value="' + esc(it.at ? dateInText(it.at, now()) : fmtMD(it.c)) + '" placeholder="예: 3/21" aria-label="일어난 날 (예: 3/21)" spellcheck="false" autocomplete="off">';
@@ -5307,21 +5308,25 @@ function pjGuess(t, def) { for (var i = 0; i < PJ_GUESS.length; i++) if (PJ_GUES
 /* ── 소식 → 단계 · 후속 할 일 (엑셀에서 글 속에 묻혀 놓치던 것). 위에서부터 처음 맞는 것 하나. 할 일 = [글, 칸(me · cu · in), 며칠 뒤 기한] ── */
 var PJ_RULES = [
   [/반품/, 'hold', [['반품 절차 · 회수 일정 확인', 'me', 2]]],
-  [/보류|중단|취소/, 'hold', [['재개 시점 확인', 'cu', 30]]],
+  [/보류|중단|취소|pending/i, 'hold', [['재개 시점 확인', 'cu', 30]]],
   [/회신 ?없|답 ?없|무응답|응답 ?없|연락 ?없/, '', [['회신 재촉 (메일 · 전화)', 'me', 0]]],
   [/담당자.{0,6}(변경|바뀜|바뀌|교체|퇴사)/, '', [['새 담당자 확인하고 담당자 칸 고치기', 'me', 0], ['새 담당자에게 현황 공유', 'me', 3]]],
   [/양산.{0,8}(수주|확정|P[O]|발주)/, 'mass', [['양산 납기 · 수량 확정', 'me', 7]]],
+  [/정상 ?(운영|가동)|운영 ?중/, 'run', []],
   [/(평가|데모|demo|evaluation).{0,8}(시작|착수|들어감|중)/i, 'eval', [['평가 중간 점검', 'cu', 90], ['평가 결과 · 양산 판정 확인', 'cu', 180]]],
-  [/(셋업|설치|set ?up|turn-?on).{0,8}(끝|완료|마침|됨)|가동 ?(시작|완료)/i, 'eval', [['데모 평가 시작 확인', 'cu', 7]]],
-  [/셋업|설치|set ?up|turn-?on/i, 'setup', [['셋업 일정 · 출장 확정', 'me', 3]]],
-  [/도착|입항|통관/, 'ship', [['셋업 일정 잡기', 'me', 3]]],
-  [/출하|선적|발송|ship/i, 'ship', [['도착 확인', 'cu', 14]]],
-  [/\bP[O]\b|발주|수주/, 'won', [['출하 일정 확정', 'me', 3]]],
+  [/(셋업|설치|set ?-?up|turn ?-?on).{0,8}(끝|완료|마침|됨)|가동 ?(시작|완료)/i, 'eval', [['데모 평가 시작 확인', 'cu', 7]]],
+  [/(셋업|설치|set ?-?up).{0,6}(시작|착수|들어감|진행)/i, 'setup', [['셋업 끝나는 날 확인', 'me', 7]]],
+  [/(도착|입항|통관|수령)(?!\s*(후|하면|되면))/, 'ship', [['셋업 일정 잡기', 'me', 3]]],
+  [/(출하|선적|발송|ship).{0,6}(완료|했|함|됨|끝)|shipped/i, 'ship', [['도착 확인', 'cu', 14]]],
+  [/P[O]\s*(접수|발행|받|수령|들어)|발주\s*(접수|받)/, 'won', [['출하 일정 확정', 'me', 3]]],
+  [/수주\s*(확정|통보|결정)|낙찰|award/i, '', [['P\u004f 발행 일정 확인', 'me', 7]]],
   [/(견적|사양서|스펙|spec).{0,8}(제출|송부|보냄|발송|전달)/i, 'quote', [['견적 회신 받기', 'cu', 7]]],
-  [/RFQ|견적.{0,4}(요청|문의)/i, 'quote', [['견적 · 사양서 내기', 'me', 5]]]
+  [/RFQ|견적.{0,4}(요청|문의).{0,4}(받|접수|옴|들어)/i, 'quote', [['견적 · 사양서 내기', 'me', 5]]]
 ];
-function pjRule(t) { for (var i = 0; i < PJ_RULES.length; i++) if (PJ_RULES[i][0].test(t || '')) return PJ_RULES[i]; return null; }
-var PJ_ORD = { quote: 1, won: 2, ship: 3, setup: 4, eval: 5, mass: 6, hold: 9 };
+/* "…하기로 함 · 예정 · 계획" = 아직 안 일어난 일 → 단계 · 제안 규칙을 적용 안 함 */
+var PJ_NOTYET = /예정|계획|하기로|할 것|전 서류|전에/;
+function pjRule(t) { if (PJ_NOTYET.test(t || '')) return null; for (var i = 0; i < PJ_RULES.length; i++) if (PJ_RULES[i][0].test(t || '')) return PJ_RULES[i]; return null; }
+var PJ_ORD = { quote: 1, won: 2, ship: 3, setup: 4, eval: 5, run: 5.5, mass: 6, hold: 9 };
 
 /* ── 상황: 문제 · 멈춤 · 진행 중. 사람이 고르면 그 값(꽉 찬 점), 아니면 판 자료로 자동(빈 점) ── */
 function pjOverdue(c) { return itemsOf(c.id).filter(function (it) { return it.due && !sjDone(it) && !it.ended && dayDiff(it.due, now()) < 0; }); }
@@ -5332,13 +5337,20 @@ function pjNoReply(c) {
 }
 function pjBlocked(c) { return sjTops(c.id).some(function (x) { return !x.ended && sjIsHead(x) && sjState(x).st === 'blk'; }); }
 function pjLastT(c) { var t = c.c || 0; pjLog(c).slice(0, 1).forEach(function (x) { var r = parseRdd(x.at); t = Math.max(t, r ? r.t : 0, x.t || 0); }); itemsOf(c.id).forEach(function (it) { t = Math.max(t, it.c || 0); }); return t; }
-function pjQuietD(c) { var k = sjStageKey(c.stage); return k === 'setup' || k === 'eval' || k === 'ship' ? 14 : 30; }
+function pjQuietD(c) { var k = sjStageKey(c.stage); return k === 'setup' || k === 'eval' || k === 'ship' ? 14 : k === 'run' || k === 'mass' ? 90 : 30; }
 function pjQuiet(c) { return pjLeaf(c) && !c.closed && sjStageKey(c.stage) !== 'hold' && now() - pjLastT(c) > pjQuietD(c) * DAY; }
 /* ◆ 일어난 일(판 줄)도 소식과 같은 규칙: 단계 제안 · 후속 할 일 제안. 고른 · 지운 것은 it.pjSgd, 단계 제안 지움은 it.pjFxNo */
+/* 제안이 이미 판에 있는 줄과 같으면(낱말 60% 넘게 겹치면) 안 보임 */
+function pjWords(t) { return String(t || '').toLowerCase().replace(/[()·,.\-:/]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }); }
+function pjMatch(cid, t, skip) {
+  var W = pjWords(t); if (!W.length) return null;
+  return itemsOf(cid).filter(function (it) { if ((skip || []).indexOf(it.id) >= 0 || it.ended || sjK(it) === 'ev' || sjDone(it)) return false; var X = pjWords(it.text).join(' '); return W.filter(function (w) { return X.indexOf(w) >= 0; }).length / W.length >= 0.6; })[0] || null;
+}
+function pjHave(cid, s) { return !s[3] && !s[4] && !!pjMatch(cid, s[0]); }
 function pjEvSug(c, it) {
   var r = pjRule(it.text), at = it.at || ymd(it.c || now()); if (!r || (sjIsHead(it) && sjState(it).st === 'done') || pjAtKey(at) < ymd(now() - 30 * DAY)) return { fx: '', sg: [] };
   var st = r[1], cur = sjStageKey(c.stage), fx = st && !it.pjFxNo && st !== cur && (st === 'hold' || !cur || cur === 'hold' || (PJ_ORD[st] || 0) > (PJ_ORD[cur] || 0)) ? st : '';
-  return { fx: fx, sg: (r[2] || []).map(function (s, i) { return (it.pjSgd || []).indexOf(i) < 0 ? { s: s, i: i } : null; }).filter(Boolean) };
+  return { fx: fx, sg: (r[2] || []).map(function (s, i) { return (it.pjSgd || []).indexOf(i) < 0 && !pjHave(c.id, s) ? { s: s, i: i } : null; }).filter(Boolean) };
 }
 function pjLeaf(c) { return isLot(c) || !lotsOfOrder(c).some(function (l) { return !l.closed; }); }
 function pjHealth(c) {
@@ -5349,7 +5361,7 @@ function pjHealth(c) {
   if (urgOwn(c) === 'r') return { v: 'bad', auto: true, why: '빨강 표시' };
   var nr = pjNoReply(c).filter(function (y) { return sjDayN(sjSince(y)) >= 7; }); if (nr.length) return { v: 'bad', auto: true, why: '7일 넘게 답 없는 줄 ' + nr.length };
   if (pjQuiet(c)) return { v: 'stop', auto: true, why: pjQuietD(c) + '일 넘게 새 소식 · 줄 없음' };
-  return { v: 'ok', auto: true, why: '기한 지난 줄 · 막힌 이슈 없음' };
+  return { v: 'ok', auto: true, why: '기한 지난 줄 · 막힌 이슈 · 오래 답 없는 줄 없음' };
 }
 function pjHlChip(c) {
   var h = pjHealth(c), P = ui.pj.pick && ui.pj.pick.r === c.id && ui.pj.pick.k === 'hl';
@@ -5394,9 +5406,9 @@ function pjHistHtml(c) {
     '<textarea rows="1" class="pjnin autoh" data-fk="pjn-' + c.id + '" data-id="' + c.id + '" data-e="pjNews" data-nl="1" placeholder="' + (sjLay() === 'ph' ? '새 소식 + Enter' : '소식 한 줄 + Enter (예: 견적 제출 (12/10) · 고객 회신 없음 · 담당자 변경)') + '" aria-label="새 소식" spellcheck="false"></textarea></div>';
   var old = [];
   G.forEach(function (g) {
-    var open = g.m >= prev || ui.pj.mo[c.id + g.m];
+    var open = g.m >= prev || ui.pj.mo[c.id + g.m] || g === G[0];   // 가장 최근 달은 늘 펼침(오래 조용한 카드도 마지막 소식이 보이게)
     if (!open) { old.push(g); return; }
-    h += '<div class="pjmo"><button type="button" class="pjmn" data-a="pjMo" data-k="' + c.id + g.m + '"' + (g.m >= prev ? ' disabled' : '') + '>' + pjMonthName(g.m) + '</button><div class="pjml">' + g.L.map(function (x) { return pjRecHtml(c, x); }).join('') + '</div></div>';
+    h += '<div class="pjmo"><button type="button" class="pjmn" data-a="pjMo" data-k="' + c.id + g.m + '"' + (g.m >= prev || g === G[0] ? ' disabled' : '') + '>' + pjMonthName(g.m) + '</button><div class="pjml">' + g.L.map(function (x) { return pjRecHtml(c, x); }).join('') + '</div></div>';
   });
   if (old.length) h += '<div class="pjold">' + old.map(function (g) { return '<button type="button" class="pjmc" data-a="pjMo" data-k="' + c.id + g.m + '">' + pjMonthName(g.m) + ' <b>' + g.L.length + '</b></button>'; }).join('') + '</div>';
   return h + '</div>';
@@ -5413,17 +5425,18 @@ function pjRecHtml(c, x) {
       g.sg.map(function (o) { return pjSugBtn('pjEvSug', 'pjEvNo', id, o.i, o.s); }).join('') + '</div>';
   }
   if (ui.pj.ed === r.id) return '<div class="pjr pjedr"><textarea rows="1" class="pjnin pjre autoh" data-fk="pjre" data-id="' + r.id + '" data-e="pjNewsEdit" data-nl="1" aria-label="소식 고치기">' + esc((d ? d + ' ' : '') + r.tx) + '</textarea></div>';
-  var sg = (r.sg || []).filter(function (s, i) { return (r.sgd || []).indexOf(i) < 0; }), pk = ui.pj.pick && ui.pj.pick.h === r.id;
+  var sgOk = function (s, i) { return (r.sgd || []).indexOf(i) < 0 && !pjHave(r.caseId, s); }, sg = (r.sg || []).filter(sgOk), pk = ui.pj.pick && ui.pj.pick.h === r.id;
   return '<div class="pjr" data-id="' + r.id + '"><span class="pjd">' + esc(d) + '</span><button type="button" class="pjty t-' + (r.ty || 'etc') + '" data-a="pjTyOpen" data-id="' + r.id + '" title="종류 바꾸기">' + pjTyName(r.ty) + '</button>' +
     '<span class="pjtx" data-a="pjNewsEd" data-id="' + r.id + '">' + pjMark(r.tx) + (r.fx ? ' <span class="pjfx">단계 → ' + esc(sjStageName(r.fx[1])) + '</span>' : '') + '</span>' +
     (TOUCH ? '' : '<button type="button" class="pjx" data-a="pjNewsDel" data-id="' + r.id + '" title="이 소식 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 소식 지우기">' + ICO.x + '</button>') + (pk ? pjPickHtml(c, 'ty', r.id) : '') + '</div>' +
-    (sg.length ? '<div class="pjsg">' + (r.sg || []).map(function (s, i) { return (r.sgd || []).indexOf(i) >= 0 ? '' : pjSugBtn('pjSugAdd', 'pjSugNo', r.id, i, s); }).join('') + '</div>' : '');
+    (sg.length || pjDnList(r).length ? '<div class="pjsg">' + pjDnList(r).map(function (id) { return '<span class="pjs pjsd"><button type="button" class="pjsa" data-a="pjDn" data-id="' + r.id + '" data-it="' + id + '" title="이 소식으로 판의 그 줄을 끝내기">✓ ' + esc(IX.item[id].text) + ' <small>끝내기</small></button><button type="button" class="pjsx" data-a="pjDnNo" data-id="' + r.id + '" data-it="' + id + '" title="필요 없음" aria-label="필요 없음">' + ICO.x + '</button></span>'; }).join('') + (r.sg || []).map(function (s, i) { return !sgOk(s, i) ? '' : pjSugBtn('pjSugAdd', 'pjSugNo', r.id, i, s); }).join('') + '</div>' : '');
 }
 var PJ_COLN = { me: '내 차례', 'in': '내부', cu: '고객' };
 function pjSugBtn(a, no, id, i, s) {
+  if (s[3]) return '<span class="pjs"><button type="button" class="pjsa" data-a="' + a + '" data-id="' + id + '" data-i="' + i + '" title="판의 그 줄에 기한 넣기">기한 ' + esc(fmtMD(now() + s[2] * DAY)) + ' → ' + esc(s[0]) + '</button><button type="button" class="pjsx" data-a="' + no + '" data-id="' + id + '" data-i="' + i + '" title="필요 없음" aria-label="필요 없음">' + ICO.x + '</button></span>';
   return '<span class="pjs"><button type="button" class="pjsa" data-a="' + a + '" data-id="' + id + '" data-i="' + i + '" title="판에 할 일로 넣기 (' + PJ_COLN[s[1]] + ' 칸)">+ ' + esc(s[0]) + ' <small>' + PJ_COLN[s[1]] + ' · ' + (s[2] ? esc(fmtMD(now() + s[2] * DAY)) : '오늘') + '</small></button><button type="button" class="pjsx" data-a="' + no + '" data-id="' + id + '" data-i="' + i + '" title="필요 없음" aria-label="필요 없음">' + ICO.x + '</button></span>';
 }
-function pjAddTask(cid, s) { var it = sjNew(cid, s[1], s[0], { noParse: true }); it.due = endOfDay(now() + s[2] * DAY); it.day = 1; sjAppendO(it, sjTops(cid).concat([it])); touch('items', it); return it; }
+function pjAddTask(cid, s) { var ex = s[3] && IX.item[s[3]]; if (ex) { ex.due = endOfDay(now() + s[2] * DAY); ex.day = 1; touch('items', ex); return ex; } var it = sjNew(cid, s[1], s[0], { noParse: true }); it.due = endOfDay(now() + s[2] * DAY); it.day = 1; sjAppendO(it, sjTops(cid).concat([it])); touch('items', it); return it; }
 ACT.pjEvSug = function (el, e) {
   if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], i = +el.getAttribute('data-i'), c = it && IX.cs[it.caseId], r = it && pjRule(it.text), s = r && r[2] && r[2][i]; if (!s || !c) return;
   change(function () { pjAddTask(c.id, s); it.pjSgd = (it.pjSgd || []).concat([i]); touch('items', it); });
@@ -5435,13 +5448,39 @@ ACT.pjMo = function (el, e) { if (e) e.stopPropagation(); var k = el.getAttribut
 /* 소식 저장: 날짜 · 종류 읽기 → 단계 옮기기(그 소식이 가장 최근이고 앞 단계로 갈 때만, 반품 · 보류는 언제든) → 후속 할 일 제안 */
 ENT.pjNews = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], v = lineText(el.value); if (!c || !v) return;
-  var sp = pjSplit(v), at = sp.at || sjToday(), tx = sp.tx || v, rule = pjRule(tx), rec = { id: uid(), caseId: c.id, at: at, tx: tx, ty: pjGuess(tx), c: now() };
+  var sp = pjSplit(v), at = sp.at || sjToday(), tx = sp.tx || v, rule = pjRule(tx), plan = pjPlan(v, sp.at || pjAnyDate(tx)), rec = { id: uid(), caseId: c.id, at: plan ? sjToday() : at, tx: tx, ty: pjGuess(tx), c: now() };
   var latest = !pjNews(c).some(function (r) { return pjAtKey(r.at) > pjAtKey(at); }), st = rule && rule[1], cur = sjStageKey(c.stage);
   if (st && latest && st !== cur && (st === 'hold' || !cur || cur === 'hold' || (PJ_ORD[st] || 0) > (PJ_ORD[cur] || 0))) rec.fx = [cur, st];
-  if (rule && rule[2] && pjAtKey(at) >= ymd(now() - 30 * DAY)) rec.sg = rule[2].map(function (s) { return s.slice(); });   // 30일 넘은 옛 소식은 제안 없이 기록만
+  var dn = pjCloses(c, tx); if (dn.length) rec.dn = dn;
+  if (plan) { rule = null; rec.fx = null; var pt = (tx.replace(/^[^:：]{0,24}[:：]\s*/, '').replace(new RegExp('\\s*\\(?(' + PJ_DT + ')\\)?', 'g'), '').replace(/\s*(예정|계획)(이야|임|됨)?\s*$/, '').trim() || tx) + ' 확인', pm = pjMatch(c.id, pt, dn), pd = Math.max(0, Math.round((parseRdd(plan).t - new Date(new Date(now()).toDateString()).getTime()) / DAY));
+    rec.sg = [pm ? [pm.text, 'me', pd, pm.id] : [pt, 'me', pd, '', 'plan']]; }   // 같은 일이 이미 판에 있으면 새 줄 대신 그 줄에 기한만   // "…예정 (2/17)" = 앞으로 할 일: 이력엔 오늘 소식으로, 그 날짜 기한의 할 일 제안
+  else if (rule && rule[2] && pjAtKey(at) >= ymd(now() - 30 * DAY)) rec.sg = rule[2].map(function (s) { return s.slice(); });   // 30일 넘은 옛 소식은 제안 없이 기록만
   el.value = ''; ui.focus = window.__noFocus ? '' : el.getAttribute('data-fk');
   change(function () { put('hist', rec); if (rec.fx) { c.stage = rec.fx[1]; touch('cases', c); } });
 };
+/* 소식이 "회신 · 답 · 받음 · 확인 · 완료"이고 기다리는 줄 · 내 차례 줄과 낱말이 겹치면 → 그 줄 끝내기 제안 */
+function pjCloses(c, tx) {
+  if (!/회신|답|받음|받았|확인|완료|끝|됨|해결/.test(tx) || /없|안 ?(옴|왔|됨)|미회신|못|(회신|답|확인) ?예정|아직/.test(tx)) return [];
+  var W = pjWords(tx);
+  return itemsOf(c.id).filter(function (it) {
+    if (it.ended || sjDone(it) || it.fail || sjK(it) === 'ev') return false;
+    var X = pjWords(it.text); return X.some(function (w) { return w.length > 1 && !/^(확인|회신|답|받기|진행|일정|고객|고객사|내부)$/.test(w) && W.some(function (v) { return v.indexOf(w) >= 0 || w.indexOf(v) >= 0 && v.length > 2; }); });
+  }).map(function (it) { return it.id; }).slice(0, 3);
+}
+ACT.pjDn = function (el, e) {
+  if (e) e.stopPropagation(); var x = IX.hm[el.getAttribute('data-id')], iid = el.getAttribute('data-it'), it = IX.item[iid]; if (!x || !it) return;
+  change(function () { setSide(it, 'done', '끝'); x.dnd = (x.dnd || []).concat([iid]); touch('hist', x); }, '끝으로 옮겼어: ' + it.text);
+};
+ACT.pjDnNo = function (el, e) { if (e) e.stopPropagation(); var x = IX.hm[el.getAttribute('data-id')]; if (!x) return; change(function () { x.dnd = (x.dnd || []).concat([el.getAttribute('data-it')]); touch('hist', x); }); };
+function pjDnList(r) { return (r.dn || []).filter(function (id) { var it = IX.item[id]; return it && !it.del && !sjDone(it) && (r.dnd || []).indexOf(id) < 0; }); }
+/* 앞으로 있을 일: "예정 · 계획"이 들어 있고 날짜가 있으면, 연도 없는 날짜는 오늘 뒤 가장 가까운 날로 */
+function pjAnyDate(t) { var m = new RegExp('(?:^|[\\s(])(' + PJ_DT + ')(?=$|[\\s),])').exec(t || ''); return m ? pjParse(m[1]) || '' : ''; }
+function pjPlan(tx, at) {
+  if (!at || at.length !== 10 || !/예정|계획/.test(tx)) return '';
+  var t = parseRdd(at).t, T = new Date(now()); T.setHours(0, 0, 0, 0);
+  if (t < T.getTime() && !/\d{2,4}\s*[년\-./]\s*\d{1,2}\s*[-./월]/.test(tx)) { var d = new Date(t); d.setFullYear(d.getFullYear() + 1); if (d.getTime() >= T.getTime() && d.getTime() - T.getTime() < 300 * DAY) t = d.getTime(); }
+  return t >= T.getTime() ? ymd(t) : '';
+}
 ACT.pjNewsEd = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); if (!IX.hm[id]) return; ui.pj.ed = id; ui.focus = 'pjre'; render(); };
 ENT.pjNewsEdit = function (el) {
   var x = IX.hm[el.getAttribute('data-id')], v = lineText(el.value); if (ui.pj.ed === el.getAttribute('data-id')) ui.pj.ed = '';
@@ -5483,8 +5522,8 @@ function pjWatch() {
     var leaf = pjLeaf(c); if (leaf) N[pjHealth(c).v]++;
     pjOverdue(c).forEach(function (it) { W.late.push({ c: c, it: it, t: it.text, s: (-dayDiff(it.due, now())) + '일 지남' }); });
     pjNoReply(c).forEach(function (it) { W.wait.push({ c: c, it: it, t: it.text, s: sjDayN(sjSince(it)) + '일째 ' + (colKey(it) === 'in' ? '내부' : '고객') + ' 답 없음' }); });
-    if (pjQuiet(c)) W.quiet.push({ c: c, t: (sjStageName(c.stage) || '') + ' 확인 필요 · ' + pjQuietD(c) + '일 넘게 조용함', s: '마지막 ' + fmtMD(pjLastT(c)) });
-    pjNews(c).forEach(function (r) { (r.sg || []).forEach(function (s, i) { if ((r.sgd || []).indexOf(i) < 0) W.sug.push({ c: c, t: s[0], s: '소식: ' + r.tx }); }); });
+    if (pjQuiet(c) && !pjNoReply(c).length) W.quiet.push({ c: c, t: (sjStageName(c.stage) || '') + ' 확인 필요 · ' + pjQuietD(c) + '일 넘게 조용함', s: '마지막 ' + fmtMD(pjLastT(c)) });
+    pjNews(c).forEach(function (r) { (r.sg || []).forEach(function (s, i) { if ((r.sgd || []).indexOf(i) < 0 && !pjHave(c.id, s)) W.sug.push({ c: c, t: s[0], s: '소식: ' + r.tx }); }); });
     itemsOf(c.id).forEach(function (it) { if (sjK(it) !== 'ev' || it.ended) return; var g = pjEvSug(c, it); g.sg.forEach(function (o) { W.sug.push({ c: c, it: it, t: o.s[0], s: '◆ ' + it.text }); }); if (g.fx) W.sug.push({ c: c, it: it, t: '단계 → ' + sjStageName(g.fx), s: '◆ ' + it.text }); });
   });
   return { W: W, N: N };
@@ -5528,7 +5567,7 @@ function modalHtml() {
   if (m.type === 'coNew') return coDlgHtml(m);
   if (m.type === 'coNew_old') return '<div class="ov" data-a="ovClick"><div class="dlg" role="dialog" aria-modal="true" aria-label="업체 추가"><div class="dlg-h"><h2>업체 추가</h2><button class="btn txt sp" data-a="closeModal">닫기</button></div><div class="dlg-b">' + fld('업체 이름', '<input type="text" class="inp lg" data-fk="coNewName" data-m="modal.name" data-e="coNewSave" value="' + esc(m.name || '') + '" placeholder="예: 업체 C">') + (m.err ? '<span class="chip red">' + esc(m.err) + '</span>' : '') + '<span class="mut s14">만들면 전체 판 맨 아래에 생겨. 그 옆 + 건 추가로 건을 넣으면 돼.</span></div><div class="dlg-f"><button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="coNewSave">만들기</button></div></div></div>';
   if (m.type === 'settings') return dlg('설정', '<div class="cdl2">' + fld('항공은 며칠 걸려?', '<input type="number" min="0" inputmode="numeric" class="inp lg" data-m="modal.air" value="' + esc(m.air) + '" placeholder="예: 5">') + fld('해운은 며칠 걸려?', '<input type="number" min="0" inputmode="numeric" class="inp lg" data-m="modal.sea" value="' + esc(m.sea) + '" placeholder="예: 35">') + '</div><small class="mut">출하해서 고객사 반입까지 걸리는 날. 넣어 두면 반입일과 운송 방식만 골라도 출하일이 자동으로 채워져. 출하일을 직접 고치면 그 값을 지켜.</small>' + fld('우리 회사 메일 주소의 @ 뒷부분', '<input type="text" class="inp lg" data-fk="own" data-m="modal.own" data-e="settingsSave" value="' + esc(m.own) + '" placeholder="예: mycompany.com">', '메일 붙이기에서 내부 메일과 고객 메일을 가를 때 써. 여러 개면 쉼표로 나눠.'), '<button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="settingsSave">저장</button>');
-  if (m.type === 'import') return dlg('파일에서 가져오기', '<p>파일 안에 업체 ' + m.n.co + '곳, 건 ' + m.n.cs + '개, 안건 ' + m.n.it + '개, 기록 ' + m.n.lg + '줄이 있어.</p><p class="mut">합치기는 지금 자료를 그대로 두고 파일 내용을 더해. 같은 줄은 더 나중에 고친 쪽이 남아.</p><p class="mut">통째로 바꾸기는 지금 자료를 지우고 파일 내용만 남겨. 바로 되돌리기로 취소할 수 있어.</p>', '<button class="btn danger" data-a="importDo" data-v="replace">통째로 바꾸기</button><button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="importDo" data-v="merge">합치기</button>');
+  if (m.type === 'import') return dlg('파일에서 가져오기', '<p>파일 안에 업체 ' + m.n.co + '곳, 건 ' + m.n.cs + '개, ' + (SJ ? '줄 ' + m.n.it + '개, 소식 · 이력 ' + m.n.hs + '줄' : '안건 ' + m.n.it + '개, 기록 ' + m.n.lg + '줄') + '이 있어.</p><p class="mut">합치기는 지금 자료를 그대로 두고 파일 내용을 더해. 같은 줄은 더 나중에 고친 쪽이 남아.</p><p class="mut">통째로 바꾸기는 지금 자료를 지우고 파일 내용만 남겨. 바로 되돌리기로 취소할 수 있어.' + (SJ ? ' 바꾸기 전 자료는 이 PC에 한 벌 따로 남겨 둬.' : '') + '</p>', '<button class="btn danger" data-a="importDo" data-v="replace">통째로 바꾸기</button><button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="importDo" data-v="merge">합치기</button>');
   if (m.type === 'log') return logDlgHtml(m);
   if (m.type === 'tpl') return tplDlgHtml(m);
   if (m.type === 'mail') return mailDlgHtml(m);
@@ -5730,7 +5769,7 @@ ACT.import = function () {
       if (err) { toast(err); return; }
       importDoc = d;
       var L = function (a) { return a.filter(function (r) { return !r.del; }).length; };
-      ui.modal = { type: 'import', n: { co: L(d.companies), cs: L(d.cases), it: L(d.items), lg: L(d.logs) } }; render();
+      ui.modal = { type: 'import', n: { co: L(d.companies), cs: L(d.cases), it: L(d.items), lg: L(d.logs), hs: L(d.hist || []) } }; render();
     });
   };
   inp.click();

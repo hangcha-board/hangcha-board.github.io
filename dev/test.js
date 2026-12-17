@@ -2241,6 +2241,12 @@ T['수주: 판에 엑셀 장점 — 표 탭 없음 · 소식 한 줄 날짜 해�
   assert.ok(await p.locator('.crow.sjr .pjhl.hl-bad:not(.auto)').count() >= 1, '상황 직접');
   const icid = await p.locator('.pjib').first().evaluate(e => e.closest('.crow').dataset.id);
   await p.hover('.crow.sjr[data-id="' + icid + '"] .sjhd'); await p.click('.crow.sjr[data-id="' + icid + '"] .pjib'); assert.ok(await p.locator('.pjinfo .ifc').count() >= 6);
+  /* 회신 소식 → 기다리던 줄 끝내기 제안, "예정 (날짜)" → 같은 줄에 기한 */
+  await p.click('.pjnin[data-id="a1l0"]'); await p.keyboard.type('통관 코드 회신 받음'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  await p.click('.pjhb[data-id="a1l0"] [data-a="pjDn"]'); d = await D(); assert.equal(d.items.find(x => x.text === '통관 코드 확인').side, 'done', '소식으로 줄 끝내기');
+  await p.click('.pjnin[data-id="a1l0"]'); await p.keyboard.type('샘플 발송 1/20 예정'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  await p.click('.pjhb[data-id="a1l0"] [data-a="pjSugAdd"]'); d = await D();
+  const sm = d.items.find(x => x.text === '샘플 발송 일정 확인'); assert.equal(new Date(sm.due).getDate(), 20, '예정 날짜가 그 줄 기한');
   await p.click('.sjtab[data-v="rep"]'); assert.equal(await p.locator('.pjtop').count(), 0);
   assert.deepEqual(h.errors, []); await h.close();
 };

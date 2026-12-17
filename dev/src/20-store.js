@@ -260,6 +260,7 @@ function readImport(file, cb) {
 }
 function importMerge(d) { change(function () { doc = mergeDocs(doc, d); }, '가져온 자료를 합쳤어'); }
 function importReplace(d) {
+  if (SJ) lsSet('hc_doc_backup_' + ymd(now()), doc);   // 신규 수주: 통째로 바꾸기 전 자료를 이 PC에 한 벌 남김
   change(function () {
     var t = now();
     COLLS.forEach(function (c) {
