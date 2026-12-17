@@ -1,0 +1,168 @@
+/* ───────── 간단히 보기 (사용자 12/18 손그림: "항차가 얼추 끝나고 간단한 일만 남은 건 자세한 정보 없이, 모니터 한 행에 4개씩 모듈, 밑으로 쭉쭉") ─────────
+ * PO마다 c.mini = 1 이면 판의 큰 카드 대신 작은 카드(.mcard)로: 머리 = PO 이름 + 업체 딱지, 몸 = 남은 할 일 번호 목록(1 · 2 · 3), 끝에 쓰는 줄.
+ * 사람이 직접 정함(우클릭 "간단히 보기" / "자세히 보기로"). 자동으로 옮기지 않음. 원래 앱만(SJ 아님).
+ * 줄은 판과 같은 함수(lineHtml) · 같은 칸 묶음(.cell data-side) = 체크 · Enter 다음 칸 · 방향키 · F2 · Delete · 끌기(반투명 + 밀려남) · 우클릭 하위 항목 · 꼬리 단추가 그대로.
+ * 칸: 내 차례 줄이 먼저(이름표 없음), 내부 · 고객 회신 대기 줄은 작은 이름표 밑에. 그 PO의 항차(1차 · 2차) 줄은 항차 이름 밑에 이어서. 번호는 카드 안에서 이어짐(하위 항목은 번호 없이 └).
+ * 화면: 전체 = 업체별 큰 카드들 아래에 "간단히 보기" 격자(모든 업체), 업체 안 = 그 업체 것만, 왼쪽 목록 "간단히 보기" = 격자만(한 화면 가득).
+ * 카드 머리 이름을 누르면 그 PO를 원래 자세한 판으로(왼쪽 목록에서 PO를 누른 것과 같음). 카드 빈 자리 · 머리를 잡고 끌면 같은 업체 안에서 순서 바꾸기 */
+function isMini(c) { return !SJ && !!c && !c.del && !isLot(c) && !!c.mini && !c.closed; }
+function inMini(c) { if (SJ || !c) return false; var o = isLot(c) ? parentOf(c) : c; return isMini(o); }
+function minisOf(coId) { return casesOf(coId, false).filter(isMini); }
+function miniAll() { var out = []; companies().forEach(function (co) { out = out.concat(minisOf(co.id)); }); return out; }
+function miniOpenN(list) { var n = 0; list.forEach(function (c) { n += openTree([c].concat(lotsOfOrder(c).filter(function (l) { return !l.closed; }))).all; }); return n; }
+var ICO_MINI = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.8" width="11" height="2.3" rx="1.1"/><rect x="2.5" y="6.85" width="11" height="2.3" rx="1.1"/><rect x="2.5" y="10.9" width="6.5" height="2.3" rx="1.1"/></svg>';
+var MINI_COLS = [['me', 'me', '', ''], ['in', 'wait', 'in', '내부 회신 대기'], ['cu', 'wait', 'cu', '고객 회신 대기']];
+
+/* 한 PO(또는 항차)의 줄: 칸마다 하나의 .cell. 체크한 줄은 그 자리, '끝'으로 치운 줄(ended)은 안 보임 */
+function miniLinesHtml(g, no) {
+  var ci = caseItems(g.id), open = { 'in': ci.inn, me: ci.me, cu: ci.cu }, doneBy = { 'in': ci.inDone, me: ci.meDone, cu: ci.cuDone };
+  var shown = [], S = {};
+  MINI_COLS.forEach(function (d) { var k = d[0]; shown = shown.concat(sortItems(open[k].concat(doneBy[k].filter(function (x) { return !x.ended; })))); });
+  shown.forEach(function (x) { S[x.id] = x; });
+  var up = {}, nested = {};
+  shown.forEach(function (x) { var p = parentOf2(x); if (p && S[p.id]) { up[x.id] = p; if (colKey(p) === colKey(x)) nested[x.id] = 1; } });
+  var h = '', live = !g.closed;
+  var num = function (html) { no.n++; return html.replace('<input type="checkbox"', '<span class="mno" aria-hidden="true">' + no.n + '</span><input type="checkbox"'); };
+  var tree = function (x, d) {
+    var tie = !d && up[x.id] && !nested[x.id] ? up[x.id] : null, t = lineHtml(x, 'board', { d: d, tie: tie });
+    if (!d && !tie) t = num(t);
+    shown.forEach(function (y) { if (nested[y.id] && up[y.id].id === x.id) t += tree(y, d + 1); });
+    if (ui.add && ui.add.parent === x.id && ui.add.caseId === g.id) t += subAddHtml(d + 1);
+    return t;
+  };
+  MINI_COLS.forEach(function (d) {
+    var col = d[0], side = d[1], units = shown.filter(function (x) { return colKey(x) === col && !nested[x.id]; });
+    var adding = live && ui.add && !ui.add.parent && ui.add.caseId === g.id && ui.add.side === side && (side === 'me' || (ui.add.who === 'in' ? 'in' : 'cu') === col);
+    if (!units.length && !adding) return;
+    h += '<div class="cell mcell c-' + col + '" data-side="' + side + '" data-who="' + d[2] + '" data-id="' + g.id + '"' + (d[3] ? ' data-cap="' + d[3] + '"' : '') + '>';
+    units.forEach(function (u) { h += '<div class="lu">' + tree(u, 0) + '</div>'; });
+    if (adding) h += '<div class="qrow adding">' + addBoxHtml() + '</div>';
+    h += '</div>';
+  });
+  return h;
+}
+function miniLotName(l) { return esc(l.name || '항차') + (l.model ? ' · ' + esc(l.model) : ''); }
+function miniCardHtml(c) {
+  var co = IX.company[c.companyId], lots = lotsOfOrder(c).filter(function (l) { return !l.closed; }), no = { n: 0 }, body = '';
+  [c].concat(lots).forEach(function (g) { var x = miniLinesHtml(g, no); if (g !== c && x) body += '<div class="mlot" data-id="' + g.id + '">' + miniLotName(g) + '</div>'; body += x; });
+  if (!body) body = '<div class="mnone">남은 할 일 없음</div>';
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '" placeholder="PO 번호를 쓰고 Enter (예: PO 2412)" aria-label="PO 이름">' + esc(c.name) + '</textarea>'
+    : '<button type="button" class="mnm" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' · 누르면 자세히 보기">' + esc(c.name || '이름 없음') + '</button>';
+  return '<div class="mcard" data-id="' + c.id + '" data-co="' + c.companyId + '">' +
+    '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<span class="mco" title="업체">' + esc(co.name) + '</span>' : '') +
+    (TOUCH ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 PO 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 PO 지우기">' + ICO.x + '</button>') + '</div>' +
+    '<div class="mkbody">' + body + '</div>' +
+    (ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea></div>') +
+    '</div>';
+}
+/* 격자 + 끝에 "+ 새 항목 추가하기". coId = 그 업체에 바로 만듦, 없으면 업체를 그 자리에서 고름(펼친 단추 줄) */
+function miniGridHtml(list, coId, title) {
+  var h = '<section class="mgw" data-mco="' + (coId || '') + '">' + (title ? '<div class="mgh"><h3>' + title + '</h3><span class="mgn">' + list.length + '</span></div>' : '');
+  h += '<div class="mgrid">' + list.map(miniCardHtml).join('') + '</div>';
+  var cos = companies(), picking = ui.miniPick && !coId;
+  if (cos.length) {
+    h += '<div class="mnew">';
+    if (picking) h += '<span class="mnewq">어느 업체에?</span>' + cos.map(function (co) { return '<button type="button" class="mnewco" data-a="miniNew" data-co="' + co.id + '">' + esc(co.name) + '</button>'; }).join('') + '<button type="button" class="mnewx" data-a="miniPickOff">취소</button>';
+    else h += '<button type="button" class="mnewb" data-a="miniNew" data-co="' + (coId || (cos.length === 1 ? cos[0].id : '')) + '"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 항목 추가하기</button>';
+    h += '</div>';
+  }
+  return h + '</section>';
+}
+ACT.miniNew = function (el, e) {
+  if (e) e.stopPropagation();
+  var coId = el.getAttribute('data-co') || '';
+  if (!IX.company[coId]) { closeFloat(); ui.miniPick = 1; render(); return; }
+  closeFloat(); ui.miniPick = 0; ui.editItem = ''; var x;
+  change(function () { x = addTopCase(coId, 'voy', ''); x.mini = 1; touch('cases', x); ui.newCase = x.id; ui.editCase = x.id; ui.focus = 'cedit'; }, 'PO 카드를 하나 만들었어');
+  var inp = document.querySelector('[data-fk="cedit"]'); if (inp && inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest' });
+};
+ACT.miniPickOff = function () { ui.miniPick = 0; render(); };
+/* 우클릭 메뉴: 간단히 보기 ↔ 자세히 보기 */
+ACT.miniSet = function (el, e) {
+  if (e) e.stopPropagation();
+  var c = IX.cs[el.getAttribute('data-id')], v = el.getAttribute('data-v') === '1' ? 1 : 0; ui.pop = null;
+  if (!c || isLot(c) || !!c.mini === !!v) { render(); return; }
+  change(function () { if (v) c.mini = 1; else delete c.mini; touch('cases', c); if (!v && ui.miniView) { ui.miniView = 0; ui.co = c.companyId; ui.only = c.id; ui.sel = c.id; } }, v ? '간단히 보기로 옮겼어: ' + c.name : '자세히 보기로 되돌렸어: ' + c.name);
+};
+function miniMenuBtn(c) {
+  if (SJ || !c || isLot(c) || c.closed) return '';
+  return c.mini ? '<button data-a="miniSet" data-id="' + c.id + '" data-v="0">자세히 보기로 되돌리기</button>' : '<button data-a="miniSet" data-id="' + c.id + '" data-v="1">간단히 보기 (작은 카드로)</button>';
+}
+/* 왼쪽 목록 "간단히 보기" = 격자만 보는 화면 */
+ACT.goMini = function (el, e) {
+  if (e) e.stopPropagation();
+  closeFloat(); ui.miniView = 1; ui.co = ''; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  try { history.pushState({ hcCo: '', hcMini: 1 }, ''); } catch (x) {}
+  render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
+};
+function miniRailHtml() {
+  if (SJ) return '';
+  var L = miniAll();
+  return '<button type="button" class="ri rall rmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" data-id="" title="거의 끝나 남은 일만 보는 PO 카드 모아 보기"><span class="rbadge rb0">' + ICO_MINI + '</span><span class="tx">간단히 보기</span>' + (L.length ? railNum(miniOpenN(L)) : '') + '</button>';
+}
+
+/* ───────── 카드 끌기: 같은 업체 카드 사이에서만. 잡은 카드는 반투명하게 손을 따라오고, 다른 카드가 밀려나며 자리가 열림 ───────── */
+var mdg = null;
+function mdgStop() {
+  if (!mdg) return;
+  if (mdg.el) mdg.el.classList.remove('dsrc');
+  var g = document.getElementById('dghost'); if (g) g.remove();
+  document.documentElement.classList.remove('dragging'); mdg = null;
+}
+document.addEventListener('mousedown', function (e) {
+  if (SJ || TOUCH || e.button !== 0 || ui.linkFrom || ui.editItem || ui.editCase || !e.target.closest) return;
+  var card = e.target.closest('.bd .mcard[data-id]'); if (!card) return;
+  if (e.target.closest('.ln,.mq,.qrow,textarea,input,select,a,.xdel,.ud')) return;   // 줄은 줄 끌기, 입력줄 · 지우기 · 급한 점은 그대로
+  mdg = { el: card, id: card.getAttribute('data-id'), co: card.getAttribute('data-co'), grid: card.parentNode, x: e.clientX, y: e.clientY, on: false };
+});
+function mdgFlip(grid, fn) {   // 자리 바꿀 때 다른 카드가 스르륵 밀려남
+  var cs = [].slice.call(grid.children), r0 = new Map(); cs.forEach(function (x) { r0.set(x, x.getBoundingClientRect()); });
+  fn();
+  var z = window.ZM || 1;
+  cs.forEach(function (x) {
+    if (x === mdg.el) return;
+    var a = r0.get(x), b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    x.style.transition = 'none'; x.style.transform = 'translate(' + dx / z + 'px,' + dy / z + 'px)'; void x.offsetWidth;
+    x.style.transition = 'transform .18s cubic-bezier(.2,.7,.2,1)'; x.style.transform = '';
+    setTimeout(function () { x.style.transition = ''; }, 220);
+  });
+}
+document.addEventListener('mousemove', function (e) {
+  if (!mdg) return;
+  if (!(e.buttons & 1)) { mdgStop(); render(); return; }
+  var z = window.ZM || 1;
+  if (!mdg.on) {
+    if (Math.abs(e.clientX - mdg.x) + Math.abs(e.clientY - mdg.y) < 5) return;
+    mdg.on = true; document.documentElement.classList.add('dragging');
+    try { window.getSelection().removeAllRanges(); } catch (x) {}
+    var r = mdg.el.getBoundingClientRect(), gh = dgEl('dghost', 'dghost2 mghost', ''), cl = mdg.el.cloneNode(true);
+    cl.removeAttribute('data-id'); gh.appendChild(cl); gh.style.width = r.width / z + 'px';
+    mdg.gx = mdg.x - r.left; mdg.gy = mdg.y - r.top; mdg.start = [].indexOf.call(mdg.grid.children, mdg.el);
+    mdg.el.classList.add('dsrc');
+  }
+  e.preventDefault();
+  var g = document.getElementById('dghost'); if (g) { g.style.left = (e.clientX - mdg.gx) / z + 'px'; g.style.top = (e.clientY - mdg.gy) / z + 'px'; }
+  /* 손 밑(가장 가까운) 같은 업체 카드: 그 카드의 가운데를 넘으면 그 뒤로, 못 넘으면 그 앞으로 */
+  var best = null, bd = 1e9;
+  [].forEach.call(mdg.grid.children, function (x) {
+    if (x === mdg.el || x.getAttribute('data-co') !== mdg.co) return;
+    var r = x.getBoundingClientRect(); if (e.clientY < r.top - 12 || e.clientY > r.bottom + 12) return;
+    var d = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0; if (d < bd) { bd = d; best = x; }
+  });
+  if (!best || bd > 40) return;
+  var rb = best.getBoundingClientRect(), after = e.clientX > rb.left + rb.width / 2;
+  var ref = after ? best.nextSibling : best; if (ref === mdg.el || (after && best.nextSibling === mdg.el) || (!after && best.previousSibling === mdg.el)) return;
+  mdgFlip(mdg.grid, function () { mdg.grid.insertBefore(mdg.el, ref); });
+});
+document.addEventListener('mouseup', function (e) {
+  if (!mdg) return;
+  var on = mdg.on, el = mdg.el, id = mdg.id, co = mdg.co, start = mdg.start, grid = mdg.grid;
+  if (!on) { mdg = null; return; }
+  dragJustEnded = Date.now();
+  var sib = [].filter.call(grid.children, function (x) { return x.getAttribute('data-co') === co; }), i = sib.indexOf(el), moved = [].indexOf.call(grid.children, el) !== start;
+  var at = !moved ? null : sib[i - 1] ? { id: sib[i - 1].getAttribute('data-id'), pos: 'after' } : sib[i + 1] ? { id: sib[i + 1].getAttribute('data-id'), pos: 'before' } : null;
+  mdgStop();
+  if (at) { at.dr = id; caseDrop(at); } else render();
+});
+document.addEventListener('keydown', function (e) { if (mdg && e.key === 'Escape') { mdgStop(); dragJustEnded = Date.now(); render(); } }, true);
+window.addEventListener('blur', function () { if (mdg) { mdgStop(); render(); } });

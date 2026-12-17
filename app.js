@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":92};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":93};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -930,8 +930,8 @@ function popFit() {
   });
 }
 /* 접기 · 펴기 · 옮기기 때 줄들이 순간 이동하지 않고 스르륵 (FLIP: 그리기 전 자리 → 새 자리로 0.2초) */
-var FLIP_SEL = '.bd .crow[data-id], .bd .cohr[data-id], .bd .ln[data-id]';
-function flipKey(el) { return (el.classList.contains('cohr') ? 'c' : el.classList.contains('crow') ? 'r' : 'l') + el.getAttribute('data-id'); }
+var FLIP_SEL = '.bd .crow[data-id], .bd .cohr[data-id], .bd .mcard[data-id], .bd .ln[data-id]';
+function flipKey(el) { return (el.classList.contains('cohr') ? 'c' : el.classList.contains('crow') ? 'r' : el.classList.contains('mcard') ? 'm' : 'l') + el.getAttribute('data-id'); }
 function flipMeasure(root) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   var m = {}; [].forEach.call(root.querySelectorAll(FLIP_SEL), function (el) { m[flipKey(el)] = el.getBoundingClientRect().top; }); return m;
@@ -941,7 +941,7 @@ function flipPlay(root, fl) {
   [].forEach.call(root.querySelectorAll(FLIP_SEL), function (el) {
     var top = el.getBoundingClientRect().top, k = flipKey(el), old = fl[k];
     if (old == null) { if (top < vh + 40 && top > -400) el.classList.add('flin'); return; }
-    var dy = old - top, tr = el.classList.contains('ln') ? el.closest('.crow') : null;
+    var dy = old - top, tr = el.classList.contains('ln') ? el.closest('.crow') || el.closest('.mcard') : null;
     if (tr) dy -= trDy.get(tr) || 0; else trDy.set(el, dy);
     if (Math.abs(dy) < 1 || (top > vh + 40 && old > vh + 40)) return;
     el.style.transition = 'none'; el.style.transform = 'translateY(' + dy / z + 'px)'; moved.push(el);
@@ -958,7 +958,7 @@ function flipPlay(root, fl) {
 function autoH(el) { var sc = el.closest && el.closest('[data-sc]'), t = sc ? sc.scrollTop : 0; el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; if (sc && sc.scrollTop !== t) sc.scrollTop = t; }   // 높이를 잠깐 줄였다 늘릴 때 판 스크롤이 튀지 않게
 function autoHAll(root, kept) {
   var L = [].slice.call(root.querySelectorAll('textarea.autoh')); if (!L.length) return;
-  if (kept && kept.length) L = L.filter(function (el) { var g = el.closest('.cgrp[data-hh]'); return !g || kept.indexOf(g) < 0; });   // 그대로 둔 카드는 높이도 그대로
+  if (kept && kept.length) L = L.filter(function (el) { for (var g = el.closest('[data-hh]'); g; g = g.parentNode && g.parentNode.closest ? g.parentNode.closest('[data-hh]') : null) if (kept.indexOf(g) >= 0) return false; return true; });   // 그대로 둔 카드(관리표 줄 포함)는 높이도 그대로
   L.forEach(function (el) { el.style.height = 'auto'; });
   var H = L.map(function (el) { return el.scrollHeight; });   // 화면 배치는 여기서 한 번만
   L.forEach(function (el, i) { el.style.height = H[i] + 2 + 'px'; });
@@ -970,7 +970,7 @@ function strHash(s) { var h = 5381, i = s.length; while (i) h = (h * 33) ^ s.cha
 var pkSize = '';
 function patchKeep(root, html) {
   var size = window.innerWidth + 'x' + (window.ZM || 1);
-  if (size !== pkSize || !root.querySelector('.cgrp[data-hh]')) { pkSize = size; root.innerHTML = html; return null; }
+  if (size !== pkSize || !root.querySelector('[data-hh]')) { pkSize = size; root.innerHTML = html; return null; }
   var t = document.createElement('div'); t.innerHTML = html;
   var kept = [];
   try { sync(root, t); } catch (x) { root.innerHTML = html; return null; }   // 지우는 칸의 blur 처리 등으로 꼬이면 통째로
@@ -1010,7 +1010,7 @@ function paintSync() { var el = document.getElementById('sync'); if (el) el.inne
 var LOGO = '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16115E"/><circle cx="150" cy="176" r="54" fill="#fff"/><circle cx="362" cy="336" r="54" fill="#FF653F"/><path d="M204 176 C270 176 270 336 276 336" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M244 300 L284 336 L244 372" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function headerHtml() {
   var n = new Date(now());
-  return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="승훈스 진행사항, 처음 화면으로">' + LOGO + '<h1>승훈스 진행사항</h1></button>' +
+  return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="승훈스 진행사항, 처음 화면으로">' + LOGO + '<h1>승훈스 진행사항</h1></button>' + (SJ ? railTogHtml() : '') +
     '<div class="hr"><span id="sync">' + syncHtml() + '</span>' +
     zoomCtl() + '<button class="btn" data-a="menu" aria-label="더보기" title="더보기">더보기</button></div></header>';
 }
@@ -1392,7 +1392,7 @@ function lineHtml(it, where, o) {
   var past = where === 'board' && (IX.kids[it.id] || []).some(function (k) { var x = IX.item[k]; return x && !x.del; });
   var lcc = SJ ? '' : linkColor(it), ht = lcc ? chainHeight(it) : 0;
   var sty = (lcc ? '--lc:' + lcc + ';' : '') + (nestD > 1 ? '--sd:' + Math.min(nestD, 3) + ';' : '');
-  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
+  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (!(SJ && o && o.ap) && pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
   if (tie) h += suprHtml(tie);   // 다른 칸에 있는 윗줄 이름 (하위 항목이라는 표시)
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
@@ -1401,7 +1401,7 @@ function lineHtml(it, where, o) {
   if (s === 'wait' || (s === 'done' && it.prev === 'wait')) txt = txt.replace(/^\[답변대기\]\s*/, '');
   /* 누구 답인지 안 정한 옛 줄: 어림한 칸에 두고, 고객 / 내부 단추로 확정 */
   var wtag = '';   // 칸(왼쪽 내부 / 오른쪽 고객)이 곧 구분이라 따로 묻지 않음
-  h += (SJ ? sjLnPre(it) : '') + '<span class="tx" title="' + txt + '">' + txt + '</span>' + wtag + (SJ ? sjLnPost(it) : '') + planbChip(it) + pwHtml(it);   // SJ: 체크 칸 바로 옆에 누구 차례 딱지
+  h += (SJ ? sjLnPre(it, o) : '') + '<span class="tx" title="' + txt + '">' + txt + '</span>' + wtag + (SJ ? sjLnPost(it, o) : '') + planbChip(it) + (SJ && o && o.ap ? '' : pwHtml(it));   // 관리표 줄: 담당자는 앞 PIC 딱지로. SJ: 체크 칸 바로 옆에 누구 차례 딱지
   var hasWait = liveKids(it).some(function (k) { return showSide(IX.item[k]) === 'wait'; });
   /* 내 차례 → 답 기다림으로 넘기기: 방향이 곧 칸 (왼쪽 = 고객 칸, 오른쪽 = 내부 칸). 이 일은 끝으로, 그 칸에 화살표로 이어진 줄이 생김 */
   var toMeB = colKey(it) === 'me' || TOUCH ? '' : colKey(it) === 'in' ? '<button type="button" class="lwait me hov" data-a="itToMe" data-id="' + it.id + '" title="이 회신을 받고 할 일을 가운데 내 차례에 화살표로 이어 만들어" aria-label="내 차례로">' + tlab('r', '내 차례 →') + '</button>' : '<button type="button" class="lwait me hov" data-a="itToMe" data-id="' + it.id + '" title="이 회신을 받고 할 일을 가운데 내 차례에 화살표로 이어 만들어" aria-label="내 차례로">' + tlab('l', '← 내 차례') + '</button>';   // 회신 대기 줄 → 내 차례 (끝난 줄도, 몇 번이든)
@@ -1501,7 +1501,7 @@ ACT.goCase = function (el, e) {
   if (e && e.detail > 1 && el.closest('.rail')) return;
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || !IX.company[c.companyId]) return;
   // 왼쪽 목록에서 건을 누르면 그 건(과 그 아래 항차 · 항차)만 크게
-  closeFloat(); ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  closeFloat(); ui.miniView = 0; ui.miniPick = 0; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
   var top = c; while (parentOf(top) && parentOf(top).companyId === c.companyId) top = parentOf(top);
   var moved = ui.co !== c.companyId || ui.only !== top.id;
   ui.co = c.companyId; ui.only = top.id; ui.railOpen = ui.railOpen || {}; ui.railOpen[c.companyId] = 1;
@@ -1817,7 +1817,7 @@ CHG.itemRename = function (el) {
   var it = IX.item[el.getAttribute('data-id')], v = lineText(el.value);
   if (it && !v && !it.text) { change(function () { removeLine(it, true); }); return; }   // 빈 채로 두고 나가면 그 빈 줄만 없앰
   if (!it || !v || v === it.text) { render(); return; }
-  change(function () { it.text = v; touch('items', it); });
+  change(function () { var blank = !it.text; it.text = v; if (SJ && blank && apOn()) { apFillNew(it); el.value = it.text; } touch('items', it); });   // 수주 관리표: 새로 넣은 행도 "부서 할 일 (언제)"를 알아들음
 };
 CHG.itemAfter = function (el) { var it = IX.item[el.getAttribute('data-id')]; if (it) change(function () { it.after = el.value.trim() || 'custom'; touch('items', it); }); };
 ACT.toggleDone = function () { ui.showDone = !ui.showDone; render(); };
@@ -1852,8 +1852,8 @@ function dgDown(e) {
   if (bg) { var bd = bg.parentNode, lz = bd.closest('.lanes'); dg = { band: 1, id: bd.getAttribute('data-ids'), ids: bd.getAttribute('data-ids').split(','), cid: lz.getAttribute('data-id'), el: bd, x: e.clientX, y: e.clientY, on: false }; e.preventDefault(); return; }
   var ln = e.target.closest('.ln[data-dg]');
   if (ln) { dg = { id: ln.getAttribute('data-id'), el: ln, x: e.clientX, y: e.clientY, on: false }; return; }
-  var tr0 = e.target.closest('.bd .crow[data-id]');   // 건 카드의 빈 자리 어디든 잡으면 카드째 순서 바꾸기 (줄 · 입력칸은 제외)
-  if (tr0 && !e.target.closest('.qrow,.ln,.band,.sji')) { var tr = tr0; dg = { id: tr.getAttribute('data-id'), el: tr, x: e.clientX, y: e.clientY, on: false, cs: 1 }; if (fxIn && inInfo) { e.preventDefault(); dg.focus = fxIn; } }
+  var tr0 = e.target.closest('.bd .crow[data-id]') || (SJ && e.target.closest('.apr[data-id]'));   // 건 카드의 빈 자리 어디든 잡으면 카드째 순서 바꾸기 (줄 · 입력칸은 제외). 수주 관리표: P\u004f 한 줄의 빈 자리
+  if (tr0 && !e.target.closest('.qrow,.ln,.band,.sji,.apl,.sjsr,.apdet,.appl,.apcobg')) { var tr = tr0; dg = { id: tr.getAttribute('data-id'), el: tr, x: e.clientX, y: e.clientY, on: false, cs: 1 }; if (fxIn && inInfo) { e.preventDefault(); dg.focus = fxIn; } }
 }
 document.addEventListener('mousedown', dgDown);
 /* PO · 항차끼리 순서: 같은 업체 · 같은 단계(PO끼리, 같은 PO의 아래 줄끼리)만 */
@@ -1887,11 +1887,12 @@ function dgSetup(e) {
   } else if (dg.cs) {
     dg.rows = caseBlockRows(dg.el, dg.id);
     var tb = document.createElement('div'); tb.className = 'bd dgt';
-    dg.rows.forEach(function (tr) { var cl = tr.cloneNode(true); cl.removeAttribute('data-id'); [].forEach.call(cl.querySelectorAll('.crow[data-id]'), function (x) { x.removeAttribute('data-id'); }); tb.appendChild(cl); });
-    g.appendChild(tb); g.style.width = r0.width / z + 'px';
+    if (dg.el.classList.contains('apr')) { var c1 = dg.el.querySelector('.apt'), t1 = document.createElement('div'); t1.className = 'apdgt'; t1.textContent = c1 ? c1.textContent.replace(/\s+/g, ' ').trim() : ''; tb.appendChild(t1); g.appendChild(tb); g.style.width = 'auto'; }   // 관리표 한 줄: 모델 이름표가 따라옴
+    else { dg.rows.forEach(function (tr) { var cl = tr.cloneNode(true); cl.removeAttribute('data-id'); [].forEach.call(cl.querySelectorAll('.crow[data-id]'), function (x) { x.removeAttribute('data-id'); }); tb.appendChild(cl); });
+    g.appendChild(tb); g.style.width = r0.width / z + 'px'; }
     var first = dg.rows[0].getBoundingClientRect(), last = dg.rows[dg.rows.length - 1].getBoundingClientRect(), gap = dg.rows[0].classList.contains('cgrp') ? 8 * z : 0; dg.h = last.bottom - first.top + gap;
     var dr = IX.cs[dg.id], sib = caseSibs(dr).filter(function (x) { return x.id !== dr.id; });
-    dg.sibs = sib.map(function (x) { var tr = document.querySelector('.bd .crow[data-id="' + x.id + '"]'); if (!tr) return null; var rows = caseBlockRows(tr, x.id), a = rows[0].getBoundingClientRect(), b = rows[rows.length - 1].getBoundingClientRect(); return { id: x.id, els: rows, top: a.top, h: b.bottom - a.top + gap, mid: (a.top + b.bottom) / 2 }; }).filter(Boolean);
+    dg.sibs = sib.map(function (x) { var tr = document.querySelector('.bd .crow[data-id="' + x.id + '"]') || (SJ && document.querySelector('.apr[data-id="' + x.id + '"]')); if (!tr) return null; var rows = caseBlockRows(tr, x.id), a = rows[0].getBoundingClientRect(), b = rows[rows.length - 1].getBoundingClientRect(); return { id: x.id, els: rows, top: a.top, h: b.bottom - a.top + gap, mid: (a.top + b.bottom) / 2 }; }).filter(Boolean);
     dg.rows.forEach(function (x) { x.classList.add('dsrc', 'dsib'); });
   } else {
     var cl = dg.el.cloneNode(true); cl.classList.remove('sel'); g.appendChild(cl); g.style.width = r0.width / z + 'px';
@@ -1948,7 +1949,7 @@ function dgMove(e) {
     return;
   }
   if (dg.cs) {   // 건: 같은 업체 · 같은 층 안에서만
-    var tr = under && under.closest && under.closest('.bd .crow[data-id]'), t = tr && IX.cs[tr.getAttribute('data-id')];
+    var tr = under && under.closest && (under.closest('.bd .crow[data-id]') || (SJ && under.closest('.apr[data-id]'))), t = tr && IX.cs[tr.getAttribute('data-id')];
     var inGroup = t ? (t.id === dg.id || dg.rows.some(function (x) { return x.contains(tr); }) || dg.sibs.some(function (sb) { return sb.els.some(function (x) { return x.contains(tr); }); })) : !!(under && under.closest && under.closest('.cog') && under.closest('.cog') === dg.el.closest('.cog'));
     dropAt = dgShift(inGroup ? cy : null); return;
   }
@@ -2227,7 +2228,7 @@ document.addEventListener('contextmenu', function (e) {
   if (e.target.closest('input,textarea')) return;
   e.preventDefault(); e.stopImmediatePropagation();
   var lr = ln.getBoundingClientRect();   // 메뉴는 누른 점이 아니라 늘 그 줄 바로 밑 왼쪽에
-  ui.pop = { type: 'item', id: ln.getAttribute('data-id'), x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top };   // 아래에 자리가 없으면 그린 뒤 줄 위로 옮김(30-core.js popFit)
+  ui.pop = { type: 'item', id: ln.getAttribute('data-id'), x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top, ap: SJ && ln.closest('.apl') ? 1 : 0 };   // ap = 관리표 줄(부서 · 시점 · 출처 · 누구 차례 고르기). 아래에 자리가 없으면 그린 뒤 줄 위로 옮김(30-core.js popFit)
   render();
 });
 /* 빌드 66 (사용자 요청): 블록 우클릭 → 삭제. 업체 · PO · 항차(왼쪽 목록 · 판 둘 다) · 흐름 띠.
@@ -2250,6 +2251,7 @@ function blkTarget(t) {
   if ((b = t.closest('.band[data-ids]'))) return { k: 'band', id: b.getAttribute('data-ids'), el: b };
   if ((b = t.closest('.rail .ri[data-id]:not(.rall)'))) return { k: b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id: b.getAttribute('data-id'), el: b, rail: 1 };
   if ((b = t.closest('.crow[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b.querySelector('.cs') || b };
+  if ((b = t.closest('.bd .mcard[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b };   // 간단히 보기 카드(줄 밖 자리)
   if ((b = t.closest('.cohr[data-id]'))) return { k: 'co', id: b.getAttribute('data-id'), el: b };
   return null;
 }
@@ -2268,7 +2270,7 @@ function blkPopHtml(p) {
   else if (p.k === 'case') { var c = IX.cs[p.id]; if (!c) return ''; name = c.name; what = isLot(c) ? '항차' : 'PO'; urg = urgRowHtml('case', c.id, urgOwn(c)); }
   else { var n = bandLines(p.id).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' + urg +
-    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') +
+    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') + (p.k === 'case' ? miniMenuBtn(IX.cs[p.id]) : '') +
     (SJ && !p.rail && p.k !== 'band' ? '' : '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button>') + '</div>';   // 수주 앱(사용자 12/17): 판의 머리(업체 · PO · 항차 헤딩)는 못 지움. 지우기는 왼쪽 목록에서
 }
 /* 빌드 71: 급한 정도 고르기 (줄 · 항차 · PO · 업체 공통). 같은 값을 다시 고르면 그대로 닫힘 */
@@ -2317,6 +2319,7 @@ function markEls(kind, id) {
     var c = IX.cs[id]; if (!c) return [];
     var ids = [c.id].concat(isLot(c) ? [] : lotsOfOrder(c).map(function (x) { return x.id; })), rows = [];
     ids.forEach(function (x) { rows = rows.concat(q('.bd .crow[data-id="' + x + '"]')); out = out.concat(q('.rail .ri[data-id="' + x + '"]')); });
+    out = out.concat(q('.bd .mcard[data-id="' + c.id + '"]'));   // 간단히 보기 카드째
     var g = rows[0] && rows[0].parentNode;   // 카드 안의 줄이 전부 지워지면 카드째로 표시
     if (g && g.classList.contains('cgrp') && g.querySelectorAll('.crow').length === rows.length && rows.every(function (r) { return r.parentNode === g; })) out.push(g); else out = out.concat(rows);
   }
@@ -2374,11 +2377,11 @@ function drawLinks() {
   var lo = '', hi = '';
   Object.keys(IX.kids).forEach(function (rid) {
     var root = IX.item[rid]; if (!root || root.del) return;
-    var pEl = box.querySelector('.ln[data-id="' + rid + '"]'); if (!pEl) return;
+    var pEl = box.querySelector('.ln[data-id="' + rid + '"]'); if (!pEl || pEl.closest('.mcard')) return;   // 간단히 보기 카드 안은 화살표 없이(번호 목록)
     var on = topOf(root).id === gid, pcol = linkColor(root), P = zr(pEl), html = '';
     if (on) pEl.classList.add('hl');
     IX.kids[rid].forEach(function (k) {
-      var cEl = box.querySelector('.ln[data-id="' + k + '"]'); if (!cEl) return; if (on) cEl.classList.add('hl');
+      var cEl = box.querySelector('.ln[data-id="' + k + '"]'); if (!cEl || cEl.closest('.mcard')) return; if (on) cEl.classList.add('hl');
       var C = zr(cEl), sameCol = Math.abs(C.left - P.left) < 4, col = linkColor(IX.item[k]) || pcol;   // 화살표는 뒤 줄(갈래) 색
       var x1, y1 = P.top + P.height / 2 + oy, x2, y2 = C.top + C.height / 2 + oy, d, dir = 1;
       if (sameCol) { x1 = P.left + ox + 2; x2 = C.left + ox + 2; var bx = x1 - 16; d = 'M' + x1 + ' ' + y1 + ' C' + bx + ' ' + y1 + ' ' + bx + ' ' + y2 + ' ' + (x2 - 6) + ' ' + y2; }
@@ -2397,7 +2400,7 @@ function drawLinks() {
   Object.keys(famIds).forEach(function (id) { var el = box.querySelector('.ln[data-id="' + id + '"]'); if (el) el.classList.add('fam'); });
   var tlo = '', thi = '';
   [].forEach.call(box.querySelectorAll('.ln.subx[data-up]'), function (cEl) {
-    var pEl = box.querySelector('.ln[data-id="' + cEl.getAttribute('data-up') + '"]'); if (!pEl) return;
+    var pEl = box.querySelector('.ln[data-id="' + cEl.getAttribute('data-up') + '"]'); if (!pEl || cEl.closest('.mcard')) return;
     var P = zr(pEl), C = zr(cEl), cid = cEl.getAttribute('data-id'), on = !!(HV && (HV.id === cid || HV.id === cEl.getAttribute('data-up')));
     if (Math.abs(C.left - P.left) < 4) return;
     var lr = C.left > P.left, x1 = (lr ? P.right : P.left) + ox, x2 = (lr ? C.left : C.right) + ox, y1 = P.top + Math.min(P.height - 7, P.height / 2 + 8) + oy, y2 = C.top + 13 + oy, m = (x1 + x2) / 2;
@@ -2793,7 +2796,7 @@ function planbChip(it) { var n = planbList(it).length; return n ? '<button type=
 ACT.planbOpen = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var id = el.getAttribute('data-id'), it = IX.item[id]; if (!it) return;
-  var ln = document.querySelector((SJ ? '.main.sj .sjbody' : '.lanes') + ' .ln[data-id="' + id + '"]'), r = ln ? ln.getBoundingClientRect() : { left: (ui.pop && ui.pop.x) || 200, bottom: (ui.pop && ui.pop.y) || 200, top: 0 };
+  var ln = document.querySelector(SJ ? '.main.sj .sjbody .ln[data-id="' + id + '"]' : '.lanes .ln[data-id="' + id + '"], .mcard .ln[data-id="' + id + '"]'), r = ln ? ln.getBoundingClientRect() : { left: (ui.pop && ui.pop.x) || 200, bottom: (ui.pop && ui.pop.y) || 200, top: 0 };
   closeFloat(); ui.editItem = '';
   ui.pop = { type: 'planb', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - 470)), y: Math.max(8, r.bottom + 4), ay: r.top };
   ui.focus = 'pb-n'; render();
@@ -2982,7 +2985,8 @@ function crowHtml(c, full) {
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +
     (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>') +
-    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 코드 · 담당자 · END USER처럼 이 PO에서 계속 볼 것">메모</button></span>';
+    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 코드 · 담당자 · END USER처럼 이 PO에서 계속 볼 것">메모</button>' +
+    (isMini(c) ? '<button type="button" class="ctool" data-a="goMini" title="이 PO는 간단히 보기(작은 카드)에 있어. 누르면 그 화면으로">간단히 보기로</button>' : '') + '</span>';
   var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 줄 지우기">' + ICO.x + '</button>';
   var info = !folded && hasInfo(c), cs;
   var ltools = c.closed ? '' : '<button type="button" class="ctool ic" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 담당자처럼 이 줄에서 계속 볼 것" aria-label="메모">' + ICO.memo + '</button>' + del;
@@ -3083,9 +3087,22 @@ document.addEventListener('focusout', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   var el = e.target; if (!el.classList || !el.classList.contains('fx')) return;
+  if (SJ && e.key === 'Tab' && !e.isComposing && e.keyCode !== 229) { sjFxTab(el, e.shiftKey ? -1 : 1); e.preventDefault(); return; }
   if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); el.blur(); }
   else if (e.key === 'Escape') { el.value = el.defaultValue; el.blur(); }
 });
+/* 수주: 정보 칸에서 Tab = 저장하고 같은 카드의 다음 칸(사용자 12/17: Ch2 온도가 "미확인"으로 남음 = Tab 뒤 다시 그리기로 커서가 사라져 친 글이 버려졌음) */
+function sjFxKey(x) { var k = x.getAttribute('data-k'); return (x.tagName === 'INPUT' ? 'input.fx' : 'button.fdv') + '[data-id="' + x.getAttribute('data-id') + '"][data-f="' + x.getAttribute('data-f') + '"]' + (k != null ? '[data-k="' + k + '"]' : ''); }
+function sjFxTab(el, dir) {   // 저장(다시 그리기)한 뒤의 화면에서 다음 칸을 찾음: Ch 수를 넣으면 생기는 온도 칸으로 바로 감
+  var me = sjFxKey(el), cid = (el.closest('.crow') || {}).getAttribute ? el.closest('.crow').getAttribute('data-id') : '';
+  el.blur();
+  setTimeout(function () {
+    var cur = document.querySelector(me), card = cur && cur.closest('.crow') || document.querySelector('.crow[data-id="' + cid + '"]'); if (!card) return;
+    var L = [].filter.call(card.querySelectorAll('input.fx, button.fdv'), function (x) { return x.closest('.crow') === card && x.offsetParent !== null; });
+    var n = L[L.indexOf(cur) + dir]; if (!n) return;
+    n.focus({ preventScroll: true }); if (n.tagName === 'INPUT') { try { n.select(); } catch (er) {} }
+  }, 0);
+}
 ACT.cinfoDate = function (el, e) { if (e) e.stopPropagation(); ui.dateEdit = el.getAttribute('data-id') + '|' + el.getAttribute('data-f'); render(); var i = document.querySelector('.fx.dt'); if (i) { i.focus(); i.select(); } };
 ACT.cinfoPick = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c) return;
@@ -3131,6 +3148,28 @@ function coConHtml(co) {
 }
 function railOpen(id) { return !!(ui.railOpen && ui.railOpen[id]); }
 /* 업체 이름 → 작은 색 딱지(첫 글자). 같은 이름은 늘 같은 색 */
+/* 신규 수주: 왼쪽 목록 접기 · 펴기 (사용자 12/17 "좌측 리스트 접었다 폈다"). 머리 띠 "목록" 단추 · Ctrl+\, 이 기기에 기억. 원래 앱은 그대로 */
+function railOff() { return SJ && !!lsGet('hc_railoff', 0); }
+function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
+applyRailOff();
+var ICO_RAIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2.2"/><path d="M6 3v10"/><path class="rp" d="M2.5 4.2c0-.5.4-.9.9-.9H5.4v9.4H3.4c-.5 0-.9-.4-.9-.9z"/></svg>';
+function railTogHtml() {
+  var off = railOff(), t = off ? '목록 펴기' : '목록 접기';
+  return '<button type="button" class="rtog' + (off ? ' off' : '') + '" data-a="railTog" aria-pressed="' + off + '" title="왼쪽 목록 ' + (off ? '펴기' : '접기') + ' (Ctrl+\\)" aria-label="왼쪽 ' + t + '">' + ICO_RAIL + '<span class="tt">' + t + '</span></button>';
+}
+ACT.railTog = function (el, e) {
+  if (e) e.stopPropagation(); if (!SJ) return;
+  var de = document.documentElement; if (railOff()) lsDel('hc_railoff'); else lsSet('hc_railoff', 1);
+  de.classList.add('railanim'); applyRailOff();
+  var b = document.querySelector('.hd .rtog'); if (b) b.outerHTML = railTogHtml();   // 다시 그리지 않음(쓰던 칸 그대로)
+  clearTimeout(ACT.railTog.t); ACT.railTog.t = setTimeout(function () {   // 폭이 바뀐 뒤 칸 높이 · 화살표 다시 잼
+    de.classList.remove('railanim'); var m = document.querySelector('.main'); if (m) autoHAll(m); if (typeof sjArrows === 'function') sjArrows(); window.dispatchEvent(new Event('resize'));
+  }, 240);
+};
+document.addEventListener('keydown', function (e) {
+  if (!SJ || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.code === 'Backslash' || e.key === '\\' || e.key === '\u20a9') || ui.modal) return;
+  e.preventDefault(); e.stopPropagation(); ACT.railTog();
+}, true);
 var RAIL_HUES = [221, 262, 172, 200, 334, 28, 145, 286];
 function coHue(name) { var h = 0; String(name || '').split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return RAIL_HUES[h % RAIL_HUES.length]; }
 var ICO_FOLD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d="M3 7.2C3 6 4 5 5.2 5h4.1c.6 0 1.1.2 1.5.6l1.3 1.3c.4.4.9.6 1.5.6h5.2C20 7.5 21 8.5 21 9.7v7.1c0 1.2-1 2.2-2.2 2.2H5.2C4 19 3 18 3 16.8z"/><path class="ff" d="M3 10.2C3 9.5 3.5 9 4.2 9h15.6c.7 0 1.2.5 1.2 1.2v6.6c0 1.2-1 2.2-2.2 2.2H5.2C4 19 3 18 3 16.8z"/></svg>';
@@ -3138,7 +3177,7 @@ var ICO_FOPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d=
 function coInit(name) { var m = String(name || '').trim().match(/[0-9A-Za-z가-힣]/); return m ? m[0].toUpperCase() : '·'; }
 var ICO_ALL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.3"/></svg>';
 function railHtml(cos) {
-  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span></button><div class="rsep" aria-hidden="true"></div>';
+  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span></button>' + (cos.length ? miniRailHtml() : '') + '<div class="rsep" aria-hidden="true"></div>';
   cos.forEach(function (co) {
     var OT = openTree(casesOf(co.id, false)), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
     var kids = op ? casesOf(co.id, false) : [];
@@ -3249,6 +3288,7 @@ function railGo(r) {
   if (!r) return;
   var id = r.getAttribute('data-id') || '';
   if (r.classList.contains('k')) ACT.goCase(r);
+  else if (r.getAttribute('data-a') === 'goMini') { if (!ui.miniView) ACT.goMini(r); }
   else if ((ui.co || '') !== id || ui.only) ACT.goCo(r);   // 지금 업체를 또 누르는 것(접기)과 다르게, 방향키는 고르기만
   var n = railCur(railRows()); if (n) { n.focus({ preventScroll: true }); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); }
 }
@@ -3318,7 +3358,7 @@ document.addEventListener('keydown', function (e) {
   var h = f2Hover && f2Hover.closest ? f2Hover : null;
   var ln = h && h.closest('.bd .ln[data-id]'), it = ln && IX.item[ln.getAttribute('data-id')];
   if (it && !it.del) { closeFloat(); ui.editCase = ''; ui.editItem = it.id; ui.focus = 'tedit'; ui.focusEnd = 1; render(); return; }
-  var cr = h && h.closest('.bd .crow[data-id]'), c = (cr && IX.cs[cr.getAttribute('data-id')]) || IX.cs[ui.sel];
+  var cr = h && (h.closest('.bd .crow[data-id]') || h.closest('.bd .mcard[data-id]')), c = (cr && IX.cs[cr.getAttribute('data-id')]) || IX.cs[ui.sel];
   if (c && !c.del) { closeFloat(); ui.editItem = ''; ui.editCase = c.id; ui.focus = 'cedit'; selectCase(c.id); f2CaretEnd('[data-fk="cedit"]'); }
 });
 ACT.railFold = function (el, e) {
@@ -3345,8 +3385,9 @@ function cardsHtml(arr, full) {
 function boardHtml() {
   BAND_I = 0;
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
-  var full = !!ui.co, list = full ? [IX.company[ui.co]] : cos, body = '', head;
-  list.forEach(function (co) {
+  if (SJ || !cos.length) ui.miniView = 0;
+  var full = !!ui.co, list = full ? [IX.company[ui.co]] : ui.miniView ? [] : cos, body = '', head, AP = SJ && cos.length && apOn();   // 신규 수주: 판 = 관리표 메인(52-sjap.js)
+  (AP ? [] : list).forEach(function (co) {
     var cs = casesOf(co.id, false), coOpen = full || !(ui.coFold && ui.coFold[co.id]);
     body += '<section class="cog" data-co="' + co.id + '">';
     if (!full) {
@@ -3362,8 +3403,12 @@ function boardHtml() {
     if (coOpen) {
       if (full && ui.only) cs = cs.filter(function (c) { for (var x = c; x; x = parentOf(x)) if (x.id === ui.only) return true; return false; });
       var shown = cs.filter(function (c) { var p = parentOf(c); return !(p && !p.closed === !c.closed && p.companyId === co.id && isFolded(p) && ui.sel !== c.id); });
+      var MI = SJ || (full && ui.only) ? [] : minisOf(co.id);   // 간단히 보기 PO(와 그 항차)는 큰 카드에서 빼고 아래 작은 카드로 (46-mini.js). 왼쪽 목록에서 그 PO를 누르면 자세히
+      if (MI.length) shown = shown.filter(function (c) { return !inMini(c); });
       if (SJ) shown = shown.filter(pjShow);   // 신규 수주: 상황 합계 · 찾기로 거르기
       body += cs.length ? cardsHtml(shown, full) : '<div class="cgrp none"><button type="button" class="addcase" data-a="newCaseOpen" data-co="' + co.id + '">' + ICO.plus + 'PO 추가</button></div>';
+      if (MI.length && full) body += miniGridHtml(MI, co.id, '간단히 보기');
+      else if (MI.length && !shown.length) body += '<div class="cgrp none mnote"><button type="button" class="addcase" data-a="goMini">PO ' + MI.length + '개가 모두 간단히 보기에 있어</button></div>';
       if (full && !ui.only) {
         var closed = casesOf(co.id, true);
         if (closed.length) body += '<button type="button" class="closedb" data-a="toggleClosed" aria-expanded="' + !!ui.showClosed + '">끝난 PO ' + closed.length + '</button>' + (ui.showClosed ? cardsHtml(closed, full) : '');
@@ -3371,6 +3416,7 @@ function boardHtml() {
     }
     body += '</section>';
   });
+  if (!SJ && cos.length && !full) { var ML = miniAll(); if (ui.miniView) body = miniGridHtml(ML, '', ''); else if (ML.length) body += miniGridHtml(ML, '', '간단히 보기'); }
   if (full) {
     var co = IX.company[ui.co], ONLY = ui.only && IX.cs[ui.only];
     head = '<div class="bhead"><div class="bcrumb"><button type="button" class="lnk" data-a="goCo" data-id="">전체</button><span aria-hidden="true">›</span>' + (ONLY ? '<button type="button" class="lnk" data-a="goCo" data-id="' + co.id + '">' + esc(co.name) + '</button><span aria-hidden="true">›</span><span>' + esc(ONLY.name) + '</span>' : '<span>' + esc(co.name) + '</span>') + '</div>' +
@@ -3379,10 +3425,11 @@ function boardHtml() {
       '<div class="bsub"><input class="bin bfull" data-c="coFieldSet" data-f="full" data-id="' + co.id + '" value="' + esc(co.full || '') + '" placeholder="정식 이름" aria-label="정식 이름" size="' + Math.max(6, (co.full || '').length + 2) + '"><span class="bdot" aria-hidden="true">·</span>' +
       '<input class="bin bcon" data-c="coFieldSet" data-f="contact" data-id="' + co.id + '" value="' + esc((co.contact || '').split('\n').filter(Boolean).join('  ·  ')) + '" placeholder="담당자" aria-label="담당자"></div></div>' +
       '<span class="mwrap"><textarea class="bmemo autoh" rows="1" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="업체 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="업체 메모 지우기">' + ICO.x + '</button>' + '</span></div></div>');
-  } else head = '<div class="bhead"><div class="btitle"><h2 class="big">전체</h2></div></div>';
+  } else head = '<div class="bhead"><div class="btitle"><h2 class="big">' + (ui.miniView ? '간단히 보기' : '전체') + '</h2></div></div>';
   if (SJ && cos.length) head = head.slice(0, -6) + sjBarHtml() + '</div>';   // 신규 수주: 판 위 오른쪽 보기 단추 (.bhead 안 맨 끝)
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 PO가 없어.</strong><span class="mut">PO 추가로 업체와 첫 PO를 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + 'PO 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
-  var colh = cos.length && SJ ? sjColh() : cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
+  var colh = cos.length && SJ ? sjColh() : cos.length && !ui.miniView ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
+  if (AP) { body = apBodyHtml(list, full); colh = apHeadHtml(); }   // 관리표: 업체 띠 > P\u004f 한 줄(펼치면 아래에 원래 판)
   if (SJ && cos.length && ui.sjf.tab === 'rep') { body = sjRepHtml(); colh = ''; }   // 신규 수주: 보고 탭 (49-sjreport.js)
   if (SJ && cos.length && ui.sjf.tab === 'flow') { body = sjFlowHtml(); colh = ''; }
   var LF = ui.linkFrom && IX.item[ui.linkFrom];
@@ -3400,20 +3447,20 @@ ACT.goCo = function (el, e) {
   if (e) e.stopPropagation();
   if (e && e.detail > 1 && el.closest('.rail')) return;   // 두 번 누르기 = 이름 바꾸기, 열고 닫기는 한 번만
   var id = el.getAttribute('data-id') || ''; if (id && !IX.company[id]) id = '';
-  if ((ui.co || '') === id) {
+  if ((ui.co || '') === id && !ui.miniView) {
     if (id && ui.only) { ui.only = ''; ui.sel = ''; ui.railOpen = ui.railOpen || {}; ui.railOpen[id] = 1; saveUi(); render(); }
     else if (id) ACT.railFold(el);
     return;
   }
   if (id) { ui.railOpen = ui.railOpen || {}; ui.railOpen[id] = 1; saveUi(); }
-  closeFloat(); ui.co = id; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  closeFloat(); ui.miniView = 0; ui.miniPick = 0; ui.co = id; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
   try { if (id) history.pushState({ hcCo: id }, ''); else history.replaceState({ hcCo: '' }, ''); } catch (x) {}
   render();
   var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
 };
 window.addEventListener('popstate', function (e) {
   if (!mode) return;
-  var id = (e.state && e.state.hcCo) || ''; ui.co = IX.company[id] ? id : ''; ui.only = (e.state && e.state.hcOnly && IX.cs[e.state.hcOnly]) ? e.state.hcOnly : '';
+  var id = (e.state && e.state.hcCo) || ''; ui.co = IX.company[id] ? id : ''; ui.miniView = !SJ && !ui.co && e.state && e.state.hcMini ? 1 : 0; ui.only = (e.state && e.state.hcOnly && IX.cs[e.state.hcOnly]) ? e.state.hcOnly : '';
   closeFloat(); ui.sel = ''; ui.add = null; if (typing()) pendingRender = true; else render();
 });
 ACT.toggleClosed = function () { ui.showClosed = !ui.showClosed; render(); };
@@ -3531,13 +3578,13 @@ function sjColh() {   // 판 칸 머리: 배경 | (순서 기둥) | ← 내부 �
 /* 건 정보: 단계 · 대수 · 납기 (+ 장비 줄이 없으면 모델). 선적 칸(PO 번호 · 조건 · 도착지 · 해운 · 항공 · 코드 · 출하 · 운송)은 없음 */
 function sjOrderInfoHtml(c, kids) {
   var qt = kids.length ? orderQtyText(c) : '', qb = qtyBare(c.qty);
-  var qty = kids.length ? fc('qty', '총 Qty', '<span class="ifs" title="장비 줄 Qty 합계">' + (qt ? esc(qt) : DASH) + '</span>', false, 'ro') : fnum(c, 'qty', 'Qty', '', qb);
+  var qty = kids.length ? fc('qty', '총 Qty.', '<span class="ifs" title="장비 줄 Qty. 합계">' + (qt ? esc(qt) : DASH) + '</span>', false, 'ro') : fnum(c, 'qty', 'Qty.', '', qb);
   var h = '<div class="ifo og sjo"><div class="m1">' + fseg(c, 'stage', '단계', SJ_STAGES) + qty + fdate(c, 'date', '납기', true) + '</div>';
   if (!kids.length) h += '<div class="isolo">' + ftext(c, 'model', '모델', 'md') + '</div>';
   return h + '</div>';
 }
 function sjLotInfoHtml(c, nm, tools, closedTools) {
-  return '<div class="ifo lg lname sjlot"><div class="lno">' + nm + '</div>' + ftext(c, 'model', '모델', 'md', lotVal(c, 'model')) + fnum(c, 'qty', 'Qty', '', qtyBare(c.qty)) + fdate(c, 'date', '납기', true) +
+  return '<div class="ifo lg lname sjlot"><div class="lno">' + nm + '</div>' + ftext(c, 'model', '모델', 'md', lotVal(c, 'model')) + fnum(c, 'qty', 'Qty.', '', qtyBare(c.qty)) + fdate(c, 'date', '납기', true) +
     '<span class="ltools">' + tools + '</span>' + (closedTools ? '<div class="lclosed">' + closedTools + '</div>' : '') + '</div>';
 }
 /* 줄 우클릭 메뉴 (수주 앱). 가로 단추 줄: 종류 · 결과 · 누구 차례 · 보고에. 머리줄(이슈)은 급한 정도 · 날짜 · 보고에 · 끝 · 삭제 */
@@ -3557,10 +3604,12 @@ function sjItemPop(it) {
   var lk = '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>' + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
     ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
   del = lk + del;
-  if (r === 'head') return h + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' + sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it)) +
+  if (r === 'head') return h + sjRowBtns('sjRowAdd', id) + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' + sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it)) +
     sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
     '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>' + del;
   var k = sjK(it), kc = r === 'if' ? 'if' : k === 'ev' ? 'ev' : '', dis = {};
+  h += sjRowBtns('sjRowAdd', id);   // 위 · 아래에 행 추가: 모든 줄 종류 맨 위(사용자 12/17 "엑셀처럼")
+  if (P.ap && k !== 'ev') h += apPopHtml(it);   // 관리표 줄: 누구 차례 · 부서 · 시점 · 출처
   if (kc !== 'if' && !sjIfTarget(it)) dis['if'] = '바로 위에 붙일 할 일이 없어';
   h += sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], kc, dis);
   if (k !== 'ev') {
@@ -3653,7 +3702,7 @@ function sjSetCol(it, n) {
 ACT.sideCycle = function (el, e) {   // 사용자 12/17 "누르면 바뀌게 하지 말고 펼쳐 놓고 고르게": 딱지를 누르면 줄 메뉴(다음 칸 잇기 단추 줄)
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var it = IX.item[el.getAttribute('data-id')]; if (!it) return;
-  if (SJ) { var lr = el.getBoundingClientRect(); ui.pop = { type: 'item', id: it.id, x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top }; render(); return; }
+  if (SJ) { var lr = el.getBoundingClientRect(); ui.pop = { type: 'item', id: it.id, x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top, ap: el.closest('.apl') ? 1 : 0 }; render(); return; }
   var k = colKey(it), n = k === 'me' ? 'in' : k === 'in' ? 'cu' : 'me';
   change(function () { sjSetCol(it, n); }, '누구 차례: ' + SJ_SIDE[n]);
 };
@@ -3684,6 +3733,7 @@ ENT.sjsEnter = function (el) {
     if (mid) { ui.sjNew = null; if (!nf) sjAfterEnter('s', o.id, at + 1, L.length + 1); }
     else ui.focus = nf ? '' : 'sjs-' + o.id + '-n';
     var lv = +el.getAttribute('data-lv') || 0;
+    v = apStamp(o, v, lv);   // 관리표(12/17 사용자 "중요한 곳에 항상 날짜"): P\u004f · 항차 경과 새 줄 맨 앞에 오늘 날짜
     change(function () { var r = { t: v }; if (lv > 0) r.lv = Math.min(3, lv); L.splice(at, 0, r); sjBgSave(o, L); });
     return;
   }
@@ -3705,12 +3755,42 @@ ACT.sjsDel = function (el, e) {
   var L = sjBg(o); if (i < 0 || i >= L.length) { render(); return; }
   change(function () { sjBgRemove(L, i); sjBgSave(o, L); }, '배경 한 줄을 지웠어 (Ctrl+Z로 되돌리기)');
 };
-ACT.sjsBelow = function (el, e) {
+ACT.sjsBelow = function (el, e) { el.setAttribute('data-v', '1'); ACT.sjsRow(el, e); };   // 옛 이름
+ACT.sjsRow = function (el, e) {   // 배경 · 경과 줄 위 · 아래에 행 추가(같은 단계). 아래 = 그 줄과 딸린 하위 다음
   if (e) e.stopPropagation();
-  var o = sjOwner(el.getAttribute('data-id')), i = +el.getAttribute('data-i'); ui.pop = null; if (!o) return;
-  var L = sjBg(o), lv = (L[i] && L[i].lv) || 0;   // 하위 줄 아래 = 같은 단계
-  if (i >= L.length - 1 && !lv) { ui.sjNew = null; ui.focus = 'sjs-' + o.id + '-n'; } else { ui.sjNew = { cid: o.id, at: i + 1, lv: lv }; ui.focus = 'sjs-' + o.id + '-m'; if (i + 1 >= 3) ui.sjf.bgOpen[o.id] = 1; }
-  render();
+  var o = sjOwner(el.getAttribute('data-id')), i = +el.getAttribute('data-i'), dir = +el.getAttribute('data-v') || 1; ui.pop = null; if (!o) return;
+  sjBgRowAt(o, i, dir); render();
+};
+function sjBgRowAt(o, i, dir) {
+  var L = sjBg(o), lv = (L[i] && L[i].lv) || 0, at = dir < 0 ? i : i + (L[i] ? sjBgSpan(L, i) : 1);
+  if (at >= L.length && !lv) { ui.sjNew = null; ui.focus = 'sjs-' + o.id + '-n'; } else { ui.sjNew = { cid: o.id, at: at, lv: lv }; ui.focus = 'sjs-' + o.id + '-m'; if (at >= 3) ui.sjf.bgOpen[o.id] = 1; }
+  ui.cur = null;
+}
+/* 위 · 아래에 행 추가 단추 둘(줄 · 배경 줄 같은 모양, 단축키 함께 보임) */
+function sjRowBtns(a, id, i) {
+  var at = ' data-id="' + id + '"' + (i != null ? ' data-i="' + i + '"' : '');
+  return '<button data-a="' + a + '"' + at + ' data-v="-1">위에 행 추가 <span class="mut">Ctrl+Shift+Enter</span></button><button data-a="' + a + '"' + at + ' data-v="1">아래에 행 추가 <span class="mut">Ctrl+Enter</span></button>';
+}
+/* 줄 위 · 아래에 행 추가(사용자 12/17 "위아래 행추가 개념, 하위도 마찬가지, 숫자는 자동"): 같은 자리(같은 윗줄 · 같은 단계 · 같은 칸)에 빈 줄 + 바로 쓰기.
+ * 순서 줄은 층째로 봄(동시에 묶음 사이를 가르지 않음). ◆ 머리줄 아래 = 그 모듈 첫 줄. 비운 채 나가면 사라짐. 번호는 순서로 다시 매겨짐 */
+function sjRowAdd(it, dir) {
+  var r = sjRole(it), p = parentOf2(it), pid = p ? p.id : '', L, at, nw;
+  if (r === 'head' && dir > 0) { pid = it.id; L = sjKids(it).slice(); at = 0; }
+  else {
+    L = (p ? sjKids(p) : sjTops(it.caseId)).slice(); var i = L.indexOf(it); if (i < 0) return null;
+    if (r === 'seq') { if (dir < 0) { while (i > 0 && L[i].par) i--; } else { while (i + 1 < L.length && L[i + 1].par) i++; } }
+    at = dir < 0 ? i : i + 1;
+  }
+  var col = colKey(it); if (col !== 'in' && col !== 'cu') col = 'me';
+  nw = sjNew(it.caseId, col, '', { noParse: true, parent: pid });
+  if (sjK(it) === 'if' && r === 'if') nw.kind = 'if';
+  L.splice(at, 0, nw); sjRenum(L); touch('items', nw);
+  return nw;
+}
+ACT.sjRowAdd = function (el, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var it = IX.item[el.getAttribute('data-id')], dir = +el.getAttribute('data-v') || 1, nw; ui.pop = null; if (!it) { render(); return; }
+  change(function () { nw = sjRowAdd(it, dir); if (nw) { ui.editItem = nw.id; ui.focus = 'tedit'; ui.cur = null; } });
 };
 ACT.sjsSub = function (el, e) {   // 하위 항목 추가: 그 줄(과 하위) 바로 밑에 한 단계 들여 새 칸
   if (e) e.stopPropagation();
@@ -3737,7 +3817,7 @@ function sjsPop() {
   var P = ui.pop, o = sjOwner(P.cid), x = o ? sjBg(o)[P.i] : null, t = x ? sjIn(x.t) : '', k = P.cid + '~' + P.i;
   return '<div class="pop ipop sjpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(t) + '</div>' +
     urgRowHtml('bg', k, x ? urgOwn(x) : '') + sjSeg('보고에', 'sjBgRep', k, SJ_REP, sjRepV(x)) +
-    '<button data-a="sjsBelow" data-id="' + P.cid + '" data-i="' + P.i + '">아래 줄 추가</button>' +
+    sjRowBtns('sjsRow', P.cid, P.i) +
     '<button data-a="sjsSub" data-id="' + P.cid + '" data-i="' + P.i + '">하위 항목 추가</button>' +
     (o && !sjIsCo(o) ? '<button data-a="sjBgUp" data-id="' + P.cid + '" data-i="' + P.i + '">일어난 일로 올리기</button>' : '') +
     '<button class="pdel" data-a="sjsDel" data-id="' + P.cid + '" data-i="' + P.i + '">배경 삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
@@ -3788,7 +3868,7 @@ function sjCmp(a, b) {
  * Delete = 그 줄 지우기(Ctrl+Z), Esc = 고르기 풀기. 입력줄에 닿으면 거기서 바로 쓰기. 빈 입력줄에서 방향키 = 옆 칸으로. 마우스로 누르면 고르기 풀림 */
 ui.cur = null;   // {t:'s', cid, i} | {t:'i', id}
 /* 수주 앱 열: s(배경) · in · me · cu. 이슈 머리 · 중간에 일어난 일 · ◇ 입력줄은 'h' = 모든 열이 위아래로 지나가며 멈추는 칸(가로로 긴 칸) */
-var XC_COLS = SJ ? ['s', 'in', 'me', 'cu'] : ['in', 'me', 'cu'];
+var XC_COLS = SJ ? ['s', 'in', 'me', 'cu', 'a1', 'a2'] : ['in', 'me', 'cu'];   // a1 · a2 = 관리표 할 일 두 단(한 단으로 쌓이면 a1 하나)
 ui.xcLast = 'me';
 function sjAfterEnter(t, cid, nx, n) {
   if (SJ && nx >= sjBgN() && nx < n) ui.sjf.bgOpen[cid] = 1;   // 접혀 안 보이는 줄로 가면 배경을 펼침
@@ -3796,15 +3876,17 @@ function sjAfterEnter(t, cid, nx, n) {
   else { ui.cur = null; ui.focus = 'sjs-' + cid + '-n'; }
 }
 function xcCol(el) {
-  if (SJ) { var w = el.closest('[data-xcol]'); return w ? w.getAttribute('data-xcol') : ''; }
+  if (SJ) { var w = el.closest('[data-xcol]'), k = w ? w.getAttribute('data-xcol') : ''; if (k === 'a2' && !apTwo(w.parentNode)) k = 'a1'; return k; }
   if (el.closest('.sjst')) return 's';
+  var mc = el.closest('.mcard'); if (mc) return 'm' + mc.getAttribute('data-id');   // 간단히 보기 카드: 카드 안 줄 전부가 한 열(위아래 = 번호 순서, 맨 아래 = 쓰는 줄)
   var c = el.closest('.cell'); if (!c) return '';
   return c.classList.contains('c-in') ? 'in' : c.classList.contains('c-cu') ? 'cu' : 'me';
 }
-function xcBox(el) { return SJ ? el.closest('.sji') : el.closest('.lanes'); }   // 옆 열로 갈 때 같은 묶음 안에서만
+function xcBox(el) { return SJ ? el.closest('.sji') || el.closest('.apr') : el.closest('.lanes') || el.closest('.mcard'); }   // 옆 열로 갈 때 같은 묶음 안에서만 (관리표는 같은 P\u004f 줄 안)
+function apTwo(l) { if (!l || !l.classList || !l.classList.contains('two') || l.children.length < 2) return false; return Math.abs(l.children[0].getBoundingClientRect().top - l.children[1].getBoundingClientRect().top) < 2; }   // 할 일 두 단이 옆으로 나란한지(좁으면 위아래로 쌓임)
 /* 화면에 보이는 칸 전부, 위에서 아래 순서 (판 칸은 grid-row로 놓여서 글 순서와 화면 순서가 다를 수 있음) */
 function sjCells() {
-  var q = SJ ? '.main.sj .sjbody .sjsr, .main.sj .sjbody .ln[data-id], .main.sj .sjbody textarea.qline' : '.main .sjsr, .main .sjq, .main .lanes .ln[data-id], .main .lanes textarea.qline';
+  var q = SJ ? '.main.sj .sjbody .sjsr, .main.sj .sjbody .ln[data-id], .main.sj .sjbody textarea.qline, .main.sj .apw .sjsr, .main.sj .apl .ln[data-id], .main.sj .apl textarea.qline' : '.main .sjsr, .main .sjq, .main .lanes .ln[data-id], .main .lanes textarea.qline, .main .mcard .ln[data-id], .main .mcard textarea.qline';
   var L = [].slice.call(document.querySelectorAll(q)).filter(function (x) { return x.offsetParent !== null; });
   var T = L.map(function (x) { var r = x.getBoundingClientRect(); return { el: x, t: r.top, l: r.left }; });
   T.sort(function (a, b) { return a.t - b.t || a.l - b.l; });
@@ -3812,12 +3894,14 @@ function sjCells() {
 }
 function xcVert(el, dir) {   // 같은 열의 위 · 아래 칸
   var col = xcCol(el);
-  if (SJ) { if (col === 'h') col = ui.xcLast || 'me'; else if (col) ui.xcLast = col; }
-  var L = sjCells().filter(function (x) { var k = xcCol(x); return k === col || (SJ && k === 'h'); }), j = L.indexOf(el);
+  if (SJ) { if (col === 'h') col = ui.xcLast || 'me'; else if (col === 'ah') col = /^a[12]$/.test(ui.xcLast) ? ui.xcLast : 'a1'; else if (col) ui.xcLast = col; }
+  var A = /^a[12]$/.test(col);   // 관리표 할 일 단: 맨 아래 쓰는 줄(ah)에서 멈춤, 모듈 머리(h)는 판에서만
+  var L = sjCells().filter(function (x) { var k = xcCol(x); return k === col || (SJ && k === 'h' && !A) || (A && k === 'ah'); }), j = L.indexOf(el);
   return j < 0 ? null : L[j + dir] || null;
 }
 function xcSide(el, dir) {   // 옆 열에서 높이가 가장 가까운 칸 (같은 카드 · 같은 묶음 안). 수주 앱은 빈 열을 건너 다음 열로
-  var lz = xcBox(el), c0 = xcCol(el); if (!lz || c0 === 'h') return null;
+  var mc = !SJ && el.closest('.mcard'); if (mc) return xcMiniSide(el, mc, dir);
+  var lz = xcBox(el), c0 = xcCol(el); if (!lz || c0 === 'h' || c0 === 'ah') return null;
   var y = el.getBoundingClientRect().top, cells = sjCells();
   for (var k = XC_COLS.indexOf(c0) + dir; k >= 0 && k < XC_COLS.length; k += dir) {
     var col = XC_COLS[k], best = null, bd = 1e9;
@@ -3826,11 +3910,18 @@ function xcSide(el, dir) {   // 옆 열에서 높이가 가장 가까운 칸 (�
   }
   return null;
 }
+function xcMiniSide(el, mc, dir) {   // 간단히 보기: ← → = 옆 카드에서 높이가 가장 가까운 칸
+  var cards = [].slice.call(mc.parentNode.querySelectorAll(':scope > .mcard')), nb = cards[cards.indexOf(mc) + dir]; if (!nb) return null;
+  var y = el.getBoundingClientRect().top, best = null, bd = 1e9;
+  [].forEach.call(nb.querySelectorAll('.ln[data-id], textarea.qline'), function (x) { if (x.offsetParent === null) return; var d = Math.abs(x.getBoundingClientRect().top - y); if (d < bd) { bd = d; best = x; } });
+  return best;
+}
 function sjCellOf(cur) {
   if (!cur) return null;
   if (cur.t === 's') { var ta = document.querySelector('.main.sj [data-fk="sjs-' + cur.cid + '-' + cur.i + '"]'); return ta && ta.closest('.sjsr'); }
-  return document.querySelector(SJ ? '.main.sj .sjbody .ln[data-id="' + cur.id + '"]' : '.main .lanes .ln[data-id="' + cur.id + '"]');
+  return SJ ? sjLnEl(cur.id) : document.querySelector('.main .lanes .ln[data-id="' + cur.id + '"], .main .mcard .ln[data-id="' + cur.id + '"]');
 }
+function sjLnEl(id) { return document.querySelector('.main.sj .sjbody .ln[data-id="' + id + '"]') || document.querySelector('.main.sj .apl .ln[data-id="' + id + '"]'); }   // 판 줄 · 관리표 줄
 function sjCurFrom(el) {
   if (!el) return null;
   if (el.classList.contains('sjsr')) { var ta = el.querySelector('textarea'); return { t: 's', cid: ta.getAttribute('data-id'), i: +ta.getAttribute('data-i') }; }
@@ -3860,8 +3951,8 @@ if (!TOUCH) {
   var sjTeditDone0 = ENT.teditDone;
   ENT.teditDone = function (el) {   // 줄 고치다 Enter = 저장하고 같은 열 바로 아래 줄 고르기 (없으면 원래대로 입력줄)
     if (SJ) return sjTeditDone(el);
-    var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && document.querySelector('.main .lanes .ln[data-id="' + it.id + '"]');
-    var nx = ln ? xcVert(ln, 1) : null; if (nx && (nx.closest('.lanes') !== ln.closest('.lanes') || !nx.classList.contains('ln'))) nx = null;
+    var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && document.querySelector('.main .lanes .ln[data-id="' + it.id + '"], .main .mcard .ln[data-id="' + it.id + '"]');
+    var nx = ln ? xcVert(ln, 1) : null; if (nx && (xcBox(nx) !== xcBox(ln) || !nx.classList.contains('ln'))) nx = null;
     var nid = nx && nx.getAttribute('data-id');
     sjTeditDone0(el);
     if (nf || !it) return;
@@ -3869,7 +3960,16 @@ if (!TOUCH) {
   };
   /* 수주 앱: 아래 칸이 줄이면 고르고, 입력줄이면 거기서 바로 쓰기 (같은 묶음 안) */
   var sjTeditDone = function (el) {
-    var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && document.querySelector('.main.sj .sjbody .ln[data-id="' + it.id + '"]');
+    var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && sjLnEl(it.id);
+    if (ln && ln.closest('.apl')) {   // 관리표: 다음 번호 할 일(두 단이면 왼쪽 단 끝 → 오른쪽 단 처음), 마지막이면 맨 아래 쓰는 줄
+      var AL = [].slice.call(ln.closest('.apl').querySelectorAll('.ln[data-id]')), an = AL[AL.indexOf(ln) + 1], aid = an ? an.getAttribute('data-id') : '';
+      var aq = ln.closest('.apl').querySelector('textarea.apq'), afk = aq ? aq.getAttribute('data-fk') : '';
+      sjTeditDone0(el);
+      if (nf || !it) return;
+      if (aid && IX.item[aid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: aid }; sjMarkCur(); }
+      else if (afk) { var aq2 = document.querySelector('[data-fk="' + afk + '"]'); if (aq2) focusQuiet(aq2); }
+      return;
+    }
     var nx = ln ? xcVert(ln, 1) : null; if (nx && xcBox(nx) !== xcBox(ln)) nx = null;
     var nid = nx && nx.classList.contains('ln') ? nx.getAttribute('data-id') : '', nfk = nx && nx.tagName === 'TEXTAREA' ? nx.getAttribute('data-fk') : '';
     sjTeditDone0(el);
@@ -3880,10 +3980,12 @@ if (!TOUCH) {
   document.addEventListener('mousedown', function (e) { if (ui.cur) { ui.cur = null; sjMarkCur(); } }, true);
   document.addEventListener('focusin', function (e) { var t = e.target; if (ui.cur && t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { ui.cur = null; sjMarkCur(); } }, true);   // 글 칸에 들어가면 고르기 풀림
   document.addEventListener('keydown', function (e) {
+    /* 엑셀처럼 행 넣기: Ctrl+Enter = 아래에 행, Ctrl+Shift+Enter = 위에 행 (고른 칸 · 쓰는 줄 · 경과 줄) */
+    if (SJ && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.isComposing && e.keyCode !== 229 && !ui.modal && !ui.menu && !ui.pop && sjRowKey(document.activeElement, e.shiftKey ? -1 : 1)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !/^(F2)$/.test(e.key) && e.key.length > 1) return;
     var a = document.activeElement, k = e.key, AR = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     /* 빈 입력줄에서 방향키 = 옆 칸으로 */
-    if (AR[k] && a && a.tagName === 'TEXTAREA' && (a.classList.contains('sjq') || (a.classList.contains('qline') && (a.closest('.lanes') || (SJ && a.closest('.sjbody'))))) && !a.value) {
+    if (AR[k] && a && a.tagName === 'TEXTAREA' && (a.classList.contains('sjq') || (a.classList.contains('qline') && (a.closest('.lanes') || a.closest('.mcard') || (SJ && (a.closest('.sjbody') || a.closest('.apl')))))) && !a.value) {
       var t = k === 'ArrowUp' ? xcVert(a, -1) : k === 'ArrowDown' ? xcVert(a, 1) : xcSide(a, k === 'ArrowLeft' ? -1 : 1);
       if (t) { e.preventDefault(); e.stopImmediatePropagation(); sjGo(t); }
       return;
@@ -3915,7 +4017,7 @@ if (!TOUCH) {
     if (k === 'Delete' || k === 'Backspace') {
       e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
       if (SJ) { sjDelCur(cur); return; }
-      var c0 = ui.cur, lz = cur.closest('.lanes'), pick = function (x) { return x && x.tagName !== 'TEXTAREA' && x.closest('.lanes') === lz ? x : null; };
+      var c0 = ui.cur, lz = xcBox(cur), pick = function (x) { return x && x.tagName !== 'TEXTAREA' && xcBox(x) === lz ? x : null; };
       var nb = pick(xcVert(cur, 1)), ab = nb ? null : pick(xcVert(cur, -1));   // 지운 뒤 고를 칸: 아래 줄, 없으면 위 줄
       var bid = (nb || ab) && (nb || ab).classList.contains('ln') ? (nb || ab).getAttribute('data-id') : '';
       var sameS = (nb || ab) && (nb || ab).classList.contains('sjsr') && c0.t === 's', si = nb ? c0.i : c0.i - 1;
@@ -3927,6 +4029,25 @@ if (!TOUCH) {
     }
     if (k.length === 1 && !e.repeat) { e.stopImmediatePropagation(); sjEditCur(); return; }   // 글자를 치면 그 칸 고치기 시작
   }, true);
+}
+/* 위 · 아래에 행 추가 단축키: 고른 칸(줄 · 배경 줄)이나 지금 고치는 칸 기준. 고치던 글은 저장하고 새 행으로 */
+function sjRowKey(a, dir) {
+  if (a && a.tagName === 'TEXTAREA' && a.classList.contains('tedit')) {
+    var it = IX.item[a.getAttribute('data-id')]; if (!it) return false;
+    window.__noFocus = true; try { CHG.itemRename(a); } finally { window.__noFocus = false; }
+    it = IX.item[it.id]; if (!it || it.del) return true;
+    var nw; change(function () { nw = sjRowAdd(it, dir); if (nw) { ui.editItem = nw.id; ui.focus = 'tedit'; ui.cur = null; } }); return true;
+  }
+  if (a && a.tagName === 'TEXTAREA' && a.classList.contains('sjsl') && !a.classList.contains('sjnew') && a.getAttribute('data-i') !== 'n') {
+    var o = sjOwner(a.getAttribute('data-id')), i = +a.getAttribute('data-i'); if (!o) return false;
+    if (CHG.sjsSet) { window.__noFocus = true; try { CHG.sjsSet(a); } finally { window.__noFocus = false; } }
+    sjBgRowAt(o, i, dir); render(); return true;
+  }
+  if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
+  var c = ui.cur; if (!c) return false;
+  if (c.t === 's') { var o2 = sjOwner(c.cid); if (!o2) return false; sjBgRowAt(o2, c.i, dir); render(); return true; }
+  var it2 = IX.item[c.id]; if (!it2) return false;
+  var nw2; change(function () { nw2 = sjRowAdd(it2, dir); if (nw2) { ui.editItem = nw2.id; ui.focus = 'tedit'; ui.cur = null; } }); return true;
 }
 /* 수주 앱 Delete: 배경 줄은 그 한 줄, 줄은 그 줄 + 딸린 하위 · 만약(머리줄이면 이슈째). 지운 뒤 같은 묶음의 아래(없으면 위) 칸을 고름 */
 function sjDelCur(cur) {
@@ -3945,14 +4066,14 @@ function sjDelCur(cur) {
 function sjArrows() {
   [].forEach.call(document.querySelectorAll('.main.sj svg.sjar'), function (x) { x.remove(); });
   var z = window.ZM || 1, by = {}, E = [], use = {};
-  [].forEach.call(document.querySelectorAll('.main.sj .sjbody .ln[data-id]'), function (el) { by[el.getAttribute('data-id')] = el; });
+  [].forEach.call(document.querySelectorAll('.main.sj .sjbody .ln[data-id], .main.sj .apl:not(.apmir) .ln[data-id]'), function (el) { by[el.getAttribute('data-id')] = el; });   // 관리표 할 일 목록도(연결하기 = 모든 줄)
   [].forEach.call(document.querySelectorAll('.main.sj .sjbody .sjsr[data-bid]'), function (el) { by['bg:' + el.getAttribute('data-bid')] = el; });
   var gr = function (e) { var t = e.classList.contains('sjhx') && e.querySelector('.tx'); if (!t) return e.getBoundingClientRect(); var rg = document.createRange(); rg.selectNodeContents(t); return rg.getBoundingClientRect(); };   // ◆ 머리줄은 줄이 넓어서 글자 자리로
   Object.keys(by).forEach(function (id) {
     var it = IX.item[id], b = by[id]; if (!it) return;
     predIds(it).forEach(function (pid) {   // 앞 줄이 여럿이어도(it.also) 다 그림 (연결하기 · 다음 칸 잇기 같은 자료)
       var a = by[pid]; if (!a || a === b) return;
-      var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) box = b.closest('.crow.sjr'); if (!box || !box.contains(a)) return;   // 다른 모듈끼리면 카드 위에
+      var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) box = b.closest('.crow.sjr') || b.closest('.apl'); if (!box || !box.contains(a)) return;   // 다른 모듈끼리면 카드 위에(관리표는 그 P\u004f 할 일 목록 위에)
       var A = gr(a), B = gr(b), same = Math.abs(A.left - B.left) < 20, right = same || B.left > A.left;
       var e = { pid: pid, id: id, A: A, B: B, box: box, same: same, right: right, ka: pid + (right ? '>R' : '>L'), kb: id + (same ? '<R' : right ? '<L' : '<R') };
       use[e.ka] = 1; use[e.kb] = 1; E.push(e);
@@ -4163,14 +4284,14 @@ function sjMigrate() {
  * 이슈 묶음 = 옅은 홈 하나: 머리(◆ 일어난 일 · 날짜 · 글 · 진행 막대 · 지금 누구 차례) + 왼쪽 이슈 배경 + 가운데 순서 기둥 + 오른쪽 세 칸.
  * 한 층 = 격자 한 줄, 줄은 자기 칸(누구 차례)에. 만약 = 기둥에서 점선 가지 + 마름모, 그 아래 줄 */
 ui.sjf = { fold: {}, bgAll: false, ifHide: false, tab: 'pan', endOpen: {}, bgOpen: {} };
-if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'object') { ui.sjf.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.sjf.bgAll = !!s.bgAll; ui.sjf.ifHide = !!s.ifHide; ui.sjf.more = s.more && typeof s.more === 'object' ? s.more : {}; ui.sjf.tab = s.tab === 'flow' || s.tab === 'rep' ? s.tab : 'pan'; } })();
+if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'object') { ui.sjf.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.sjf.bgAll = !!s.bgAll; ui.sjf.ifHide = !!s.ifHide; ui.sjf.more = s.more && typeof s.more === 'object' ? s.more : {}; ui.sjf.tab = s.tab === 'flow' || s.tab === 'rep' ? s.tab : 'pan'; ui.sjf.apAll = !!s.apAll; ui.sjf.apOpen = s.apOpen && typeof s.apOpen === 'object' ? s.apOpen : {}; ui.sjf.apOff = !!s.apOff; } })();
 function sjTabNow() { var t = ui.sjf.tab; return t === 'rep' || t === 'flow' ? t : 'board'; }
-function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, tab: ui.sjf.tab, more: ui.sjf.more || {}, pv: 1 }); }
+function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, tab: ui.sjf.tab, more: ui.sjf.more || {}, apAll: !!ui.sjf.apAll, apOpen: ui.sjf.apOpen || {}, apOff: !!ui.sjf.apOff, pv: 1 }); }
 var SJC = { 'in': 5, me: 7, cu: 9 }, SJ_COLS = ['in', 'me', 'cu'];
 /* 창 폭에 따른 판 모양 (명세 5-7): w = 넓음(배경 = 왼쪽 칸) · nb = 1560 이하(배경 = 이슈 머리 밑 가로 띠) · ph = 폰 700 이하(한 줄로 세우기) */
 function sjLay() { var w = window.innerWidth; return w <= 700 ? 'ph' : w / curZoom() <= 1560 ? 'nb' : 'w'; }
 ui.sjLay = '';
-function sjMainCls() { var l = ui.sjLay = sjLay(); return ' sj' + (ui.sjf.tab === 'rep' ? ' rep' : ui.sjf.tab === 'flow' ? ' flow' : '') + (l !== 'w' ? ' nb' : '') + (l === 'ph' ? ' ph' : ''); }
+function sjMainCls() { var l = ui.sjLay = sjLay(); return ' sj' + (ui.sjf.tab === 'rep' ? ' rep' : ui.sjf.tab === 'flow' ? ' flow' : '') + (l !== 'w' ? ' nb' : '') + (l === 'ph' ? ' ph' : '') + (apOn() ? ' ap' : ''); }
 function sjBgN() { return sjLay() === 'w' ? 3 : 1; }   // 접힌 배경에서 늘 보이는 줄 수 (색 · 보고 표시한 줄은 따로 늘 보임)
 if (SJ) window.addEventListener('resize', function () { if (!mode || ui.tab !== 'board' || !ui.sjLay || sjLay() === ui.sjLay) return; if (typing()) pendingRender = true; else render(); });
 var SJ_X0 = 13, SJ_XS = 11;   // 순서 기둥: 원 가운데 x, 만약 한 단계마다 오른쪽으로
@@ -4195,7 +4316,7 @@ function sjCrowHtml(c, full) {
     body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   } else {
     hd = '<div class="sjhd">' + (folded ? pmBtn(false, 'fold', c.id, '이 카드') : '') + pjKindSeg(c) + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
-      '<span class="sjinf">' + pjKindCnt(c) + pjNeed(fnum(c, 'qty', 'Qty', '대', qtyBare(c.qty))) + (lot ? '' : pjPoKindSeg(c) + ftext(c, 'pjGoal', '목표', 'pjf')) + '</span>' + tools + del + '</div>' + (folded ? '' : pjTilesHtml(c));
+      '<span class="sjinf">' + pjNeed(fnum(c, 'qty', 'Qty.', '대', qtyBare(c.qty))) + pjSplitSeg(c) + (lot ? '' : pjPoKindSeg(c) + ftext(c, 'pjGoal', '목표', 'pjf')) + '</span>' + tools + del + '</div>' + (folded ? '' : pjTilesHtml(c));
     body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c]) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   }
   return '<div class="crow sjr' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + (grp ? ' pjgrp' : '') + '" data-a="select" data-id="' + c.id + '">' + hd + body + '</div>';
@@ -4232,7 +4353,7 @@ function sjBodyHtml(c) {
 /* 이슈 없는 줄이 없으면 홈 없이 카드 바탕에 바로(시안). ◇ 새 이슈 입력은 항차 · 항차 없는 PO에만 (항차가 있는 PO는 항차마다) */
 function sjBaseHtml(c, live) {
   var R = sjLooseRows(c), rows = R.rows, has = rows.length > 0 || R.endedN > 0;
-  var bgOn = sjCaseBgOn(); if (!has && !bgOn) return '';
+  var bgOn = sjCaseBgOn(c); if (!has && !bgOn) return '';
   var g = sjGridHtml({ owner: c, live: live, rows: rows, st: null, inputs: live && has, key: c.id, dia: '', endedN: R.endedN, endKey: c.id + ':l', noBg: !bgOn });
   /* 머리 없는 묶음(옛 줄)도 모듈 하나: 맨 위 머리 칸에 무슨 일이 벌어졌는지 쓰고 Enter → 그 줄들이 그 머리 아래 흐름(1층 · 2층…)이 됨 */
   var hd = has && live ? '<div class="sjih sjih0" data-xcol="h"><span class="sjfb" aria-hidden="true"></span><span class="sjdm o" aria-hidden="true"></span><span class="sjlab">일어난 일</span><textarea rows="1" class="qline autoh sjwq" data-a="noop" data-fk="sw-' + c.id + '" data-case="' + c.id + '" data-e="sjWrap" data-nl="1" placeholder="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰고 Enter" aria-label="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰기"></textarea></div>' : '';
@@ -4240,7 +4361,7 @@ function sjBaseHtml(c, live) {
 }
 /* 층별 보임 규칙(사용자 12/17): 업체 제목 · 업체 배경은 무엇을 고르든 판 맨 위에 늘 같은 모양.
  * PO(견적 포함) · 항차의 배경은 왼쪽 목록에서 그 PO(나 그 아래 항차)를 골랐을 때만. 업체 · 전체 화면에는 안 섞임 */
-function sjCaseBgOn() { return !!ui.only; }
+function sjCaseBgOn(c) { if (AP_DET) return !(c && c.id === AP_DET); return !!ui.only; }   // 관리표 메인(12/17 밤): 펼친 아래 판은 항차 배경을 늘 보이고, 그 P\u004f 경과는 위 줄에만
 function sjCoBgHtml(co) {
   var g = sjGridHtml({ owner: co, live: true, rows: [], st: null, inputs: false, key: co.id, dia: '', endedN: 0, endKey: co.id + ':l', bgLab: '업체 배경' });
   return '<div class="sjcob" data-co="' + co.id + '"><div class="sjbody"><div class="sji sjbase sjb0 sjcoi' + (sjBg(co).length ? '' : ' sjbe') + '" data-co="' + co.id + '">' + g + '</div></div></div>';
@@ -4412,31 +4533,36 @@ function sjLnCls(it) {
   if (r === 'if') c += ' sjif if-' + sjIfState(it) + (sjIfDepth(it) > 1 ? ' if2' : '');
   if (sjFailed(it)) c += ' sjfail';   // 전역 .fl(단추 모양)과 겹치지 않게
   if (r === 'sub') c += ' sjsub';
+  if (it.src === 'c') c += ' apck';   // 관리표: 확인할 것 = 옅은 노랑
   return c;
 }
-function sjLnPre(it) {
-  var r = sjRole(it), s = '';
+function sjLnPre(it, o) {
+  var r = sjRole(it), s = '', ap = o && o.ap;
+  if (ap) s += apPre(it, ap);   // 관리표: 번호 원
   if (r === 'if') s += '<span class="sjifc">' + (sjIfDepth(it) > 1 ? '그것도 안 되면' : '만약') + '</span>';
+  /* 관리표(사용자 12/17 "저 무채색으로 PIC 지정"): 회색 '내 차례' 딱지 자리 = 무채색 PIC(담당자). 누구 차례는 내부 · 고객 대기일 때만 색 딱지, 바꾸기는 메뉴 */
+  if (ap) { var p0 = r === 'sub' ? parentOf2(it) : null, k0 = colKey(it); return s + (k0 !== 'me' && !(p0 && colKey(p0) === k0) ? sjSideChip(it) : '') + apPicHtml(it) + apDeptHtml(it); }
   if (r === 'sub') { var p = parentOf2(it); if (p && colKey(p) === colKey(it)) return s; }   // 하위 줄: 윗줄과 차례가 같으면 딱지 없음(시안). 다를 때만
   return s + sjSideChip(it);
 }
-function sjLnPost(it) {
-  var s = '', r = sjRole(it);
+function sjLnPost(it, o) {
+  var s = '', r = sjRole(it), ap = o && o.ap;
   if (sjFailed(it)) s += '<span class="sjfl">안 됨</span>';
   var h = r === 'seq' || r === 'if' ? sjHeadOf(it) : null, isNow = h && !h.ended && sjState(h).ns[it.id];
   if ((isNow || (r === 'loose' && !sjDone(it) && !it.fail)) && colKey(it) !== 'me' && !it.ended) {
     var n = sjDayN(sjSince(it)); if (n >= 1) s += '<span class="sjdn' + (n >= 3 ? ' am' : '') + '" title="이 줄이 지금이 된 지 ' + n + '일">' + n + '일째</span>';
   }
-  if (it.due && !sjDone(it)) { var dd = dayDiff(it.due, now()); s += '<span class="sjdue' + (dd < 0 ? ' late' : dd === 0 ? ' td' : '') + '" title="기한">' + (dd === 0 ? '오늘' : esc(fmtMD(it.due))) + '</span>'; }
+  if (ap) s += apPost(it, ap);   // 관리표: 시점(빈 할 일은 빨간 '언제?') · 끝낸 날 · 출처
+  else if (it.due && !sjDone(it)) { var dd = dayDiff(it.due, now()); s += '<span class="sjdue' + (dd < 0 ? ' late' : dd === 0 ? ' td' : '') + '" title="기한">' + (dd === 0 ? '오늘' : esc(fmtMD(it.due))) + '</span>'; }
   var nif = ui.sjf.ifHide ? sjIfs(it).length : 0;
   if (nif) s += '<button type="button" class="sjifn" data-a="sjIfShow" title="만약 줄 보이기">만약 ' + nif + '</button>';
   return s;
 }
 
 /* ── 배경 칸 (PO · 항차 · 이슈 같은 모양): 한 줄씩 테두리 칸. 3줄 + '+ N줄 더'. 색 · 보고 표시한 줄은 늘 보임 ── */
-function sjBgHtml(o, live, strip, lab) {
+function sjBgHtml(o, live, strip, lab, full) {
   var L = sjBg(o), id = o.id, nw = ui.sjNew && ui.sjNew.cid === id ? ui.sjNew.at : -1, nlv = nw >= 0 ? ui.sjNew.lv || 0 : 0, N = strip ? 1 : 3;
-  var all = ui.sjf.bgAll || !!ui.sjf.bgOpen[id], hid = 0;
+  var all = full || ui.sjf.bgAll || !!ui.sjf.bgOpen[id], hid = 0;   // full = 관리표 경과(다 보임)
   var vis = L.map(function (x, i) { var v = all || i < N || !!x.urg || x.rep === 1; if (!v) hid++; return v; });
   var ro = live ? '' : ' readonly', h = '<div class="sjst' + (strip ? ' sjsts' : '') + '"><span class="sjbl">' + (lab || '배경') + '</span>' + (strip ? '<div class="sjsb">' : '') + (L.length || nw >= 0 ? '<div class="sjstk">' : '');
   L.forEach(function (x, i) {
@@ -4460,7 +4586,9 @@ function sjNewBg(id, at, lv) { return '<textarea rows="1" class="sjsl sjnew auto
 function sjBarHtml() {
   var tab = sjTabNow(), tabs = '<span class="sjtabs" role="tablist">' + [['board', '판', '할 일'], ['flow', '구상', '순서도'], ['rep', '보고', '자동']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '<small>' + t[2] + '</small></button>'; }).join('') + '</span>';
   if (tab !== 'board') return '<div class="sjbar">' + tabs + '</div>';
-  return '<div class="sjbar">' +
+  var apb = apOn() ? '<button type="button" class="sjtg" data-a="apAll" aria-pressed="' + !!ui.sjf.apAll + '" title="모든 P\u004f 아래에 항차 카드 · 모듈 흐름 · 채널 트리를 펼칠지">' + '깊은 내용 <b>' + (ui.sjf.apAll ? '모두 펼침' : '접음') + '</b><i class="cv" aria-hidden="true"></i></button>' +
+    '<button type="button" class="sjtg" data-a="apPrint" title="관리표를 그대로 인쇄 · PDF로 (A3 가로)">인쇄</button>' : '';
+  return '<div class="sjbar">' + apb +
     '<button type="button" class="sjtg" data-a="sjBgAll" aria-pressed="' + !!ui.sjf.bgAll + '" title="배경 칸을 ' + sjBgN() + '줄만 보일지, 다 보일지">' + '배경 <b>' + (ui.sjf.bgAll ? '다 보기' : sjBgN() + '줄만') + '</b>' + '<i class="cv" aria-hidden="true"></i></button>' +
     '<button type="button" class="sjtg" data-a="sjIfAll" aria-pressed="' + !ui.sjf.ifHide + '" title="만약 줄을 보일지, 숨기고 줄 옆 숫자로만 둘지">' + '만약 줄 <b>' + (ui.sjf.ifHide ? '숨김' : '보임') + '</b>' + '<i class="cv" aria-hidden="true"></i></button>' + tabs + '</div>';
 }
@@ -4710,6 +4838,175 @@ function pwQa(it) {
     (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="방식: 메일 · 품의 · 전화 · 회의" aria-label="방식">' + tlab('how', '+ 방식') + '</button>');
 }
 
+/* ───────── 간단히 보기 (사용자 12/18 손그림: "항차가 얼추 끝나고 간단한 일만 남은 건 자세한 정보 없이, 모니터 한 행에 4개씩 모듈, 밑으로 쭉쭉") ─────────
+ * PO마다 c.mini = 1 이면 판의 큰 카드 대신 작은 카드(.mcard)로: 머리 = PO 이름 + 업체 딱지, 몸 = 남은 할 일 번호 목록(1 · 2 · 3), 끝에 쓰는 줄.
+ * 사람이 직접 정함(우클릭 "간단히 보기" / "자세히 보기로"). 자동으로 옮기지 않음. 원래 앱만(SJ 아님).
+ * 줄은 판과 같은 함수(lineHtml) · 같은 칸 묶음(.cell data-side) = 체크 · Enter 다음 칸 · 방향키 · F2 · Delete · 끌기(반투명 + 밀려남) · 우클릭 하위 항목 · 꼬리 단추가 그대로.
+ * 칸: 내 차례 줄이 먼저(이름표 없음), 내부 · 고객 회신 대기 줄은 작은 이름표 밑에. 그 PO의 항차(1차 · 2차) 줄은 항차 이름 밑에 이어서. 번호는 카드 안에서 이어짐(하위 항목은 번호 없이 └).
+ * 화면: 전체 = 업체별 큰 카드들 아래에 "간단히 보기" 격자(모든 업체), 업체 안 = 그 업체 것만, 왼쪽 목록 "간단히 보기" = 격자만(한 화면 가득).
+ * 카드 머리 이름을 누르면 그 PO를 원래 자세한 판으로(왼쪽 목록에서 PO를 누른 것과 같음). 카드 빈 자리 · 머리를 잡고 끌면 같은 업체 안에서 순서 바꾸기 */
+function isMini(c) { return !SJ && !!c && !c.del && !isLot(c) && !!c.mini && !c.closed; }
+function inMini(c) { if (SJ || !c) return false; var o = isLot(c) ? parentOf(c) : c; return isMini(o); }
+function minisOf(coId) { return casesOf(coId, false).filter(isMini); }
+function miniAll() { var out = []; companies().forEach(function (co) { out = out.concat(minisOf(co.id)); }); return out; }
+function miniOpenN(list) { var n = 0; list.forEach(function (c) { n += openTree([c].concat(lotsOfOrder(c).filter(function (l) { return !l.closed; }))).all; }); return n; }
+var ICO_MINI = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.8" width="11" height="2.3" rx="1.1"/><rect x="2.5" y="6.85" width="11" height="2.3" rx="1.1"/><rect x="2.5" y="10.9" width="6.5" height="2.3" rx="1.1"/></svg>';
+var MINI_COLS = [['me', 'me', '', ''], ['in', 'wait', 'in', '내부 회신 대기'], ['cu', 'wait', 'cu', '고객 회신 대기']];
+
+/* 한 PO(또는 항차)의 줄: 칸마다 하나의 .cell. 체크한 줄은 그 자리, '끝'으로 치운 줄(ended)은 안 보임 */
+function miniLinesHtml(g, no) {
+  var ci = caseItems(g.id), open = { 'in': ci.inn, me: ci.me, cu: ci.cu }, doneBy = { 'in': ci.inDone, me: ci.meDone, cu: ci.cuDone };
+  var shown = [], S = {};
+  MINI_COLS.forEach(function (d) { var k = d[0]; shown = shown.concat(sortItems(open[k].concat(doneBy[k].filter(function (x) { return !x.ended; })))); });
+  shown.forEach(function (x) { S[x.id] = x; });
+  var up = {}, nested = {};
+  shown.forEach(function (x) { var p = parentOf2(x); if (p && S[p.id]) { up[x.id] = p; if (colKey(p) === colKey(x)) nested[x.id] = 1; } });
+  var h = '', live = !g.closed;
+  var num = function (html) { no.n++; return html.replace('<input type="checkbox"', '<span class="mno" aria-hidden="true">' + no.n + '</span><input type="checkbox"'); };
+  var tree = function (x, d) {
+    var tie = !d && up[x.id] && !nested[x.id] ? up[x.id] : null, t = lineHtml(x, 'board', { d: d, tie: tie });
+    if (!d && !tie) t = num(t);
+    shown.forEach(function (y) { if (nested[y.id] && up[y.id].id === x.id) t += tree(y, d + 1); });
+    if (ui.add && ui.add.parent === x.id && ui.add.caseId === g.id) t += subAddHtml(d + 1);
+    return t;
+  };
+  MINI_COLS.forEach(function (d) {
+    var col = d[0], side = d[1], units = shown.filter(function (x) { return colKey(x) === col && !nested[x.id]; });
+    var adding = live && ui.add && !ui.add.parent && ui.add.caseId === g.id && ui.add.side === side && (side === 'me' || (ui.add.who === 'in' ? 'in' : 'cu') === col);
+    if (!units.length && !adding) return;
+    h += '<div class="cell mcell c-' + col + '" data-side="' + side + '" data-who="' + d[2] + '" data-id="' + g.id + '"' + (d[3] ? ' data-cap="' + d[3] + '"' : '') + '>';
+    units.forEach(function (u) { h += '<div class="lu">' + tree(u, 0) + '</div>'; });
+    if (adding) h += '<div class="qrow adding">' + addBoxHtml() + '</div>';
+    h += '</div>';
+  });
+  return h;
+}
+function miniLotName(l) { return esc(l.name || '항차') + (l.model ? ' · ' + esc(l.model) : ''); }
+function miniCardHtml(c) {
+  var co = IX.company[c.companyId], lots = lotsOfOrder(c).filter(function (l) { return !l.closed; }), no = { n: 0 }, body = '';
+  [c].concat(lots).forEach(function (g) { var x = miniLinesHtml(g, no); if (g !== c && x) body += '<div class="mlot" data-id="' + g.id + '">' + miniLotName(g) + '</div>'; body += x; });
+  if (!body) body = '<div class="mnone">남은 할 일 없음</div>';
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '" placeholder="PO 번호를 쓰고 Enter (예: PO 2412)" aria-label="PO 이름">' + esc(c.name) + '</textarea>'
+    : '<button type="button" class="mnm" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' · 누르면 자세히 보기">' + esc(c.name || '이름 없음') + '</button>';
+  return '<div class="mcard" data-id="' + c.id + '" data-co="' + c.companyId + '">' +
+    '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<span class="mco" title="업체">' + esc(co.name) + '</span>' : '') +
+    (TOUCH ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 PO 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 PO 지우기">' + ICO.x + '</button>') + '</div>' +
+    '<div class="mkbody">' + body + '</div>' +
+    (ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea></div>') +
+    '</div>';
+}
+/* 격자 + 끝에 "+ 새 항목 추가하기". coId = 그 업체에 바로 만듦, 없으면 업체를 그 자리에서 고름(펼친 단추 줄) */
+function miniGridHtml(list, coId, title) {
+  var h = '<section class="mgw" data-mco="' + (coId || '') + '">' + (title ? '<div class="mgh"><h3>' + title + '</h3><span class="mgn">' + list.length + '</span></div>' : '');
+  h += '<div class="mgrid">' + list.map(miniCardHtml).join('') + '</div>';
+  var cos = companies(), picking = ui.miniPick && !coId;
+  if (cos.length) {
+    h += '<div class="mnew">';
+    if (picking) h += '<span class="mnewq">어느 업체에?</span>' + cos.map(function (co) { return '<button type="button" class="mnewco" data-a="miniNew" data-co="' + co.id + '">' + esc(co.name) + '</button>'; }).join('') + '<button type="button" class="mnewx" data-a="miniPickOff">취소</button>';
+    else h += '<button type="button" class="mnewb" data-a="miniNew" data-co="' + (coId || (cos.length === 1 ? cos[0].id : '')) + '"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 항목 추가하기</button>';
+    h += '</div>';
+  }
+  return h + '</section>';
+}
+ACT.miniNew = function (el, e) {
+  if (e) e.stopPropagation();
+  var coId = el.getAttribute('data-co') || '';
+  if (!IX.company[coId]) { closeFloat(); ui.miniPick = 1; render(); return; }
+  closeFloat(); ui.miniPick = 0; ui.editItem = ''; var x;
+  change(function () { x = addTopCase(coId, 'voy', ''); x.mini = 1; touch('cases', x); ui.newCase = x.id; ui.editCase = x.id; ui.focus = 'cedit'; }, 'PO 카드를 하나 만들었어');
+  var inp = document.querySelector('[data-fk="cedit"]'); if (inp && inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest' });
+};
+ACT.miniPickOff = function () { ui.miniPick = 0; render(); };
+/* 우클릭 메뉴: 간단히 보기 ↔ 자세히 보기 */
+ACT.miniSet = function (el, e) {
+  if (e) e.stopPropagation();
+  var c = IX.cs[el.getAttribute('data-id')], v = el.getAttribute('data-v') === '1' ? 1 : 0; ui.pop = null;
+  if (!c || isLot(c) || !!c.mini === !!v) { render(); return; }
+  change(function () { if (v) c.mini = 1; else delete c.mini; touch('cases', c); if (!v && ui.miniView) { ui.miniView = 0; ui.co = c.companyId; ui.only = c.id; ui.sel = c.id; } }, v ? '간단히 보기로 옮겼어: ' + c.name : '자세히 보기로 되돌렸어: ' + c.name);
+};
+function miniMenuBtn(c) {
+  if (SJ || !c || isLot(c) || c.closed) return '';
+  return c.mini ? '<button data-a="miniSet" data-id="' + c.id + '" data-v="0">자세히 보기로 되돌리기</button>' : '<button data-a="miniSet" data-id="' + c.id + '" data-v="1">간단히 보기 (작은 카드로)</button>';
+}
+/* 왼쪽 목록 "간단히 보기" = 격자만 보는 화면 */
+ACT.goMini = function (el, e) {
+  if (e) e.stopPropagation();
+  closeFloat(); ui.miniView = 1; ui.co = ''; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  try { history.pushState({ hcCo: '', hcMini: 1 }, ''); } catch (x) {}
+  render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
+};
+function miniRailHtml() {
+  if (SJ) return '';
+  var L = miniAll();
+  return '<button type="button" class="ri rall rmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" data-id="" title="거의 끝나 남은 일만 보는 PO 카드 모아 보기"><span class="rbadge rb0">' + ICO_MINI + '</span><span class="tx">간단히 보기</span>' + (L.length ? railNum(miniOpenN(L)) : '') + '</button>';
+}
+
+/* ───────── 카드 끌기: 같은 업체 카드 사이에서만. 잡은 카드는 반투명하게 손을 따라오고, 다른 카드가 밀려나며 자리가 열림 ───────── */
+var mdg = null;
+function mdgStop() {
+  if (!mdg) return;
+  if (mdg.el) mdg.el.classList.remove('dsrc');
+  var g = document.getElementById('dghost'); if (g) g.remove();
+  document.documentElement.classList.remove('dragging'); mdg = null;
+}
+document.addEventListener('mousedown', function (e) {
+  if (SJ || TOUCH || e.button !== 0 || ui.linkFrom || ui.editItem || ui.editCase || !e.target.closest) return;
+  var card = e.target.closest('.bd .mcard[data-id]'); if (!card) return;
+  if (e.target.closest('.ln,.mq,.qrow,textarea,input,select,a,.xdel,.ud')) return;   // 줄은 줄 끌기, 입력줄 · 지우기 · 급한 점은 그대로
+  mdg = { el: card, id: card.getAttribute('data-id'), co: card.getAttribute('data-co'), grid: card.parentNode, x: e.clientX, y: e.clientY, on: false };
+});
+function mdgFlip(grid, fn) {   // 자리 바꿀 때 다른 카드가 스르륵 밀려남
+  var cs = [].slice.call(grid.children), r0 = new Map(); cs.forEach(function (x) { r0.set(x, x.getBoundingClientRect()); });
+  fn();
+  var z = window.ZM || 1;
+  cs.forEach(function (x) {
+    if (x === mdg.el) return;
+    var a = r0.get(x), b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    x.style.transition = 'none'; x.style.transform = 'translate(' + dx / z + 'px,' + dy / z + 'px)'; void x.offsetWidth;
+    x.style.transition = 'transform .18s cubic-bezier(.2,.7,.2,1)'; x.style.transform = '';
+    setTimeout(function () { x.style.transition = ''; }, 220);
+  });
+}
+document.addEventListener('mousemove', function (e) {
+  if (!mdg) return;
+  if (!(e.buttons & 1)) { mdgStop(); render(); return; }
+  var z = window.ZM || 1;
+  if (!mdg.on) {
+    if (Math.abs(e.clientX - mdg.x) + Math.abs(e.clientY - mdg.y) < 5) return;
+    mdg.on = true; document.documentElement.classList.add('dragging');
+    try { window.getSelection().removeAllRanges(); } catch (x) {}
+    var r = mdg.el.getBoundingClientRect(), gh = dgEl('dghost', 'dghost2 mghost', ''), cl = mdg.el.cloneNode(true);
+    cl.removeAttribute('data-id'); gh.appendChild(cl); gh.style.width = r.width / z + 'px';
+    mdg.gx = mdg.x - r.left; mdg.gy = mdg.y - r.top; mdg.start = [].indexOf.call(mdg.grid.children, mdg.el);
+    mdg.el.classList.add('dsrc');
+  }
+  e.preventDefault();
+  var g = document.getElementById('dghost'); if (g) { g.style.left = (e.clientX - mdg.gx) / z + 'px'; g.style.top = (e.clientY - mdg.gy) / z + 'px'; }
+  /* 손 밑(가장 가까운) 같은 업체 카드: 그 카드의 가운데를 넘으면 그 뒤로, 못 넘으면 그 앞으로 */
+  var best = null, bd = 1e9;
+  [].forEach.call(mdg.grid.children, function (x) {
+    if (x === mdg.el || x.getAttribute('data-co') !== mdg.co) return;
+    var r = x.getBoundingClientRect(); if (e.clientY < r.top - 12 || e.clientY > r.bottom + 12) return;
+    var d = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0; if (d < bd) { bd = d; best = x; }
+  });
+  if (!best || bd > 40) return;
+  var rb = best.getBoundingClientRect(), after = e.clientX > rb.left + rb.width / 2;
+  var ref = after ? best.nextSibling : best; if (ref === mdg.el || (after && best.nextSibling === mdg.el) || (!after && best.previousSibling === mdg.el)) return;
+  mdgFlip(mdg.grid, function () { mdg.grid.insertBefore(mdg.el, ref); });
+});
+document.addEventListener('mouseup', function (e) {
+  if (!mdg) return;
+  var on = mdg.on, el = mdg.el, id = mdg.id, co = mdg.co, start = mdg.start, grid = mdg.grid;
+  if (!on) { mdg = null; return; }
+  dragJustEnded = Date.now();
+  var sib = [].filter.call(grid.children, function (x) { return x.getAttribute('data-co') === co; }), i = sib.indexOf(el), moved = [].indexOf.call(grid.children, el) !== start;
+  var at = !moved ? null : sib[i - 1] ? { id: sib[i - 1].getAttribute('data-id'), pos: 'after' } : sib[i + 1] ? { id: sib[i + 1].getAttribute('data-id'), pos: 'before' } : null;
+  mdgStop();
+  if (at) { at.dr = id; caseDrop(at); } else render();
+});
+document.addEventListener('keydown', function (e) { if (mdg && e.key === 'Escape') { mdgStop(); dragJustEnded = Date.now(); render(); } }, true);
+window.addEventListener('blur', function () { if (mdg) { mdgStop(); render(); } });
+
 /* ───────── 신규 수주: 줄 끌기 (SJ에서만. 원래 앱 끌기는 40-board.js 그대로) ─────────
  * 잡은 줄이 반투명하게 손을 따라오고(원래 앱과 같은 규칙), 같은 이슈 · 같은 묶음 안 순서는 다른 줄 · 층이 밀려나며 자리가 열림.
  * 다른 이슈 · 다른 카드 · 하위로 넣기 · 동시에는 놓을 자리에 파란 테 · 이름표.
@@ -4733,6 +5030,17 @@ function sjPush(a) {
     if (si < 0) all.slice(ins).forEach(function (x) { L.push(x); });   // 다른 카드에서 옴: 뒤가 밀려 자리만 열림
     else if (ins < si) { all.slice(ins, si).forEach(function (x) { L.push(x); }); src = me; sdy = all[ins].getBoundingClientRect().top - me.getBoundingClientRect().top; }
     else if (ins > si + 1) { all.slice(si + 1, ins).forEach(function (x) { L.push(x); }); d = -d; src = me; sdy = all[ins - 1].getBoundingClientRect().bottom - me.getBoundingClientRect().bottom; }
+  } else if ((a.mode === 'before' || a.mode === 'after') && a.ln && a.ln.closest('.apl')) {   // 관리표: 같은 단 안 할 일들이 밀려남
+    var acol = a.ln.closest('.apcol'), tu = a.ln.closest('.apu'); if (!acol || !tu || tu.querySelector('.ln[data-id]') !== a.ln) return false;
+    var U = [].filter.call(acol.children, function (x) { return x.classList.contains('apu'); }), ti2 = U.indexOf(tu), su = sg.el.closest('.apu');
+    if (su && su.querySelector('.ln[data-id]') !== sg.el) su = null;   // 하위 줄을 잡음: 그 줄만
+    var si2 = su ? U.indexOf(su) : -1, ins2 = a.mode === 'before' ? ti2 : ti2 + 1, SE = su || sg.el, sr2 = SE.getBoundingClientRect();
+    d = sr2.height + 6 * z;
+    if (si2 < 0) U.slice(ins2).forEach(function (x) { L.push(x); });
+    else if (ins2 < si2) { U.slice(ins2, si2).forEach(function (x) { L.push(x); }); sdy = U[ins2].getBoundingClientRect().top - sr2.top; }
+    else if (ins2 > si2 + 1) { U.slice(si2 + 1, ins2).forEach(function (x) { L.push(x); }); d = -d; sdy = U[ins2 - 1].getBoundingClientRect().bottom - sr2.bottom; }
+    else { sg.pushed = []; return true; }   // 제자리
+    src = [SE];
   } else if ((a.mode === 'before' || a.mode === 'after') && a.ln) {
     var sec = a.ln.closest('.sji'), sme = sg.el.closest('.sji'); if (!sec || sec !== sme) return false;   // 다른 이슈로 갈 땐 파란 선
     var cell = a.ln.closest('.sjcl'), g = cell && cell.parentNode; if (!cell || !g) return false;
@@ -4775,9 +5083,9 @@ function sgMove(e) {
     if (Math.abs(e.clientX - sg.x) + Math.abs(e.clientY - sg.y) < 5) return;
     sg.on = true; document.documentElement.classList.add('dragging');
     try { window.getSelection().removeAllRanges(); } catch (x) {}
-    var z = window.ZM || 1, r0 = sg.el.getBoundingClientRect(), g = dgEl('dghost', 'dghost2', ''), cl = (sjIsHead(it) ? sg.el.closest('.sjih') : sg.el).cloneNode(true);
+    var z = window.ZM || 1, r0 = sg.el.getBoundingClientRect(), g = dgEl('dghost', 'dghost2', ''), cl = (sjIsHead(it) ? sg.el.closest('.sjih') || sg.el.closest('.apu') || sg.el : sg.el).cloneNode(true);
     cl.classList.remove('csel'); g.appendChild(cl); g.style.width = Math.min(r0.width, 520) / z + 'px'; sg.gx = sg.x - r0.left; sg.gy = sg.y - r0.top;
-    (sjIsHead(it) ? sg.el.closest('.sji') : sg.el).classList.add('dsrc');
+    (sjIsHead(it) ? sg.el.closest('.sji') || sg.el.closest('.apu') || sg.el : sg.el).classList.add('dsrc');
   }
   e.preventDefault();
   var z2 = window.ZM || 1, gh = document.getElementById('dghost'); if (gh) { gh.style.left = (e.clientX - sg.gx) / z2 + 'px'; gh.style.top = (e.clientY - sg.gy) / z2 + 'px'; }
@@ -4788,7 +5096,7 @@ function sgMove(e) {
   if (!sgAt) return;
   var a = sgAt, r;
   if (sjPush(a)) { var gp = document.getElementById('dghost'); if (gp) gp.classList.remove('gnest'); return; }   // 밀려나며 자리가 열림: 선 · 이름표 없음
-  if (a.ln) { a.ln.classList.add(a.mode === 'into' ? 'dinto' : a.mode === 'before' ? 'dbefore' : 'dafter'); r = a.ln.getBoundingClientRect(); }
+  if (a.ln) { a.ln.classList.add(a.mk || (a.mode === 'into' ? 'dinto' : a.mode === 'before' ? 'dbefore' : 'dafter')); r = a.ln.getBoundingClientRect(); }
   else if (a.sec) { a.sec.classList.add(a.mode === 'ibefore' ? 'sjib' : a.mode === 'iafter' ? 'sjia' : 'sjdrop'); r = a.sec.getBoundingClientRect(); }
   if (a.label && r) { lab.textContent = a.label; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(r.right, window.innerWidth - 160) - 8) / z2 + 'px'; }
   var gg = document.getElementById('dghost'); if (gg) gg.classList.toggle('gnest', a.mode === 'into');
@@ -4822,6 +5130,7 @@ function sjColAt(g, x) {
 /* 마우스 자리 → 놓을 자리 */
 function sjDropAt(it, x, y) {
   var under = document.elementFromPoint(x, y); if (!under || !under.closest) return null;
+  if (under.closest('.main.sj .apr') && !under.closest('.apdet')) return apDropAt(it, under, x, y);   // 관리표 할 일 목록
   var head = sjIsHead(it), SIDE = function (k) { return SJ_SIDE[k] ? ' · ' + SJ_SIDE[k] : ''; };
   var sec = under.closest('.main.sj .sji'), crow = under.closest('.main.sj .crow.sjr[data-id]');
   if (head) {   // 이슈째: 다른 이슈 앞 · 뒤 · 다른 카드
@@ -4850,6 +5159,28 @@ function sjDropAt(it, x, y) {
   }
   if (crow && crow.getAttribute('data-id') !== it.caseId) return { mode: 'case', cid: crow.getAttribute('data-id'), sec: crow, label: '이 카드로 옮기기' };
   return null;
+}
+/* 관리표 할 일 목록 위: 줄 위 · 아래 가장자리 = 그 앞 · 뒤, 한가운데 = 하위로, 목록 빈 곳 · 쓰는 줄 = 맨 아래. ◆ 머리(모듈째)는 다른 할 일 단위 앞 · 뒤로 */
+function apDropAt(it, under, x, y) {
+  var row = under.closest('.apr[data-id]'), cid = row && row.getAttribute('data-id'), c = cid && IX.cs[cid]; if (!c || c.closed) return null;
+  var ln = under.closest('.apl .ln[data-id]'), t = ln && IX.item[ln.getAttribute('data-id')];
+  if (t && (t.id === it.id || isUnder(t, it))) return null;
+  if (sjIsHead(it)) {   // 모듈째: 놓은 줄이 속한 맨 윗줄 앞 · 뒤
+    if (!t) return under.closest('.apl:not(.apmir)') ? { mode: 'apend', cid: cid, sec: under.closest('.apl'), label: '이 P\u004f 맨 아래로' } : null;
+    var top = t; while (parentOf2(top)) top = parentOf2(top);
+    if (top.id === it.id) return null;
+    var tl = row.querySelector('.apl .ln[data-id="' + top.id + '"]') || ln, rr0 = tl.getBoundingClientRect(), bf0 = y < rr0.top + rr0.height / 2;
+    return { mode: bf0 ? 'ibefore' : 'iafter', t: top, ln: tl, mk: bf0 ? 'dbefore' : 'dafter', label: bf0 ? '이 앞으로 (모듈째)' : '이 뒤로 (모듈째)' };
+  }
+  if (t) {
+    var rr = ln.getBoundingClientRect(), f = (y - rr.top) / Math.max(1, rr.height), tr = sjRole(t);
+    if (tr === 'head') return { mode: 'head', h: t, ln: ln, mk: 'dinto', label: '이 모듈 맨 아래 새 층으로' };
+    if (tr !== 'mid' && sjK(it) !== 'ev' && f >= 0.3 && f <= 0.7 && !(it.parent === t.id && sjRole(it) === 'sub')) return { mode: 'into', t: t, ln: ln, label: '하위로 넣기' };
+    var bf = f < 0.5;
+    return { mode: bf ? 'before' : 'after', t: t, ln: ln, label: tr === 'seq' ? (bf ? '앞에 새 층으로' : '뒤에 새 층으로') : bf ? '이 줄 앞으로' : '이 줄 뒤로' };
+  }
+  var L = under.closest('.apl:not(.apmir)'); if (!L) return null;
+  return { mode: 'apend', cid: cid, sec: L, label: '이 P\u004f 맨 아래로' };
 }
 /* 줄을 지금 자리에서 뗄 때: 바로 다음 줄이 이 줄과 '동시에'였으면 그 줄이 층 첫 줄이 됨 */
 function sjDetach(it) {
@@ -4880,6 +5211,12 @@ function sjDrop(it, at) {
       sjMoveCase(it, at.t.caseId); it.parent = '';
       var tops = sjTops(at.t.caseId).filter(function (x) { return x.id !== it.id; }), i = tops.indexOf(at.t);
       tops.splice(m === 'ibefore' ? i : i + 1, 0, it); sjRenum(tops); msg = '이슈 순서를 바꿨어'; return;
+    }
+    if (m === 'apend') {   // 관리표 맨 아래: 마지막이 모듈이면 그 모듈 맨 아래 층, 아니면 머리 없는 줄 맨 끝 (쓰는 줄과 같은 규칙)
+      sjMoveCase(it, at.cid); delete it.par; if (sjK(it) === 'if') delete it.kind; it.parent = ''; reindex();
+      var tq = sjTops(at.cid).filter(function (x) { return x.id !== it.id && !x.ended; }), lq = tq[tq.length - 1], hq = lq && sjIsHead(lq) && !sjIsHead(it) ? lq : null;
+      if (hq) { it.parent = hq.id; reindex(); }
+      var sq = (hq ? sjKids(hq) : sjTops(at.cid)).filter(function (x) { return x.id !== it.id; }); sq.push(it); sjRenum(sq); msg = '맨 아래로 옮겼어'; return;
     }
     if (m === 'case') { sjMoveCase(it, at.cid); it.parent = ''; delete it.par; if (sjRole(it) === 'if' || sjK(it) === 'if') delete it.kind; reindex(); sjAppendO(it, sjTops(at.cid).concat([it])); msg = '다른 카드로 옮겼어'; return; }
     if (m === 'into') {
@@ -5760,7 +6097,7 @@ function pjSeg(c, f, lab, opts, cur) {
   }).join('') + '</span></span>';
 }
 ACT.pjSegSet = function (el, e) {
-  if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c || !/^(stage|pjHl|pjPay1|pjPay2|pjKind|pjPoKind)$/.test(f)) return;
+  if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c || !/^(stage|pjHl|pjPay1|pjPay2|pjKind|pjPoKind|pjSplit)$/.test(f)) return;
   var cur = f === 'stage' ? sjStageKey(c.stage) : c[f] || '', inPop = !!el.getAttribute('data-x'); if (inPop) ui.pop = null;
   if (cur === v) { if (!/^pj(Po)?Kind$/.test(f) || inPop || !v) { if (inPop) render(); return; } v = ''; }   // 종류(P\u004f 종류 · 제품 종류): 판에서 같은 값을 또 누르면 비움
   change(function () { c[f] = v; touch('cases', c); });
@@ -5793,9 +6130,11 @@ function pjRailQty(c, top) {
 }
 /* 항차 카드의 P\u004f 번호 칸(사용자 12/17): 여기선 못 씀. 위 P\u004f 이름 칸에 쓰면 저절로 뜸. 누르면 위 칸으로 */
 function pjPoShow(o) { var po = String(o.pjPo || '').trim(), nm = String(o.name || '').trim(); if (/^새 PO( \(\d+\))?$/.test(nm)) nm = ''; return po && nm.indexOf(po) >= 0 ? po : nm || po; }
+/* PO 번호 칸 = "PO No." · 비면 빨간 "미입력"(사용자 12/17 현황표 요청: "신규" 말고 "PO No. 미입력") */
+function pjPoNo(o) { return ftext(o, 'pjPo', 'P\u004f No.', 'pjf').replace('placeholder="미확인"', 'placeholder="미입력"'); }
 function pjPoRo(o) {
   var v = pjPoShow(o);
-  return fc('pjPo', 'P\u004f 번호', '<button type="button" class="pjporo' + (v ? '' : ' none') + '" data-a="pjPoUp" data-id="' + o.id + '" title="여기선 못 써. 위 P\u004f 이름 칸에 쓰면 저절로 떠 (누르면 그 칸으로)">' + (v ? esc(v) : '위 P\u004f에서 입력') + '</button>', !v, v ? 'ro' : 'ro need');
+  return fc('pjPo', 'P\u004f No.', '<button type="button" class="pjporo' + (v ? '' : ' none') + '" data-a="pjPoUp" data-id="' + o.id + '" title="여기선 못 써. 위 P\u004f 이름 칸에 쓰면 저절로 떠 (누르면 그 칸으로)">' + (v ? esc(v) : '미입력') + '</button>', !v, v ? 'ro' : 'ro need');
 }
 ACT.pjPoUp = function (el, e) {
   if (e) e.stopPropagation();
@@ -5825,18 +6164,53 @@ function pjKindSeg(c) {
     return '<button type="button" class="pjsb k-' + o[0] + (o[0] === cur ? ' on' : '') + '" data-a="pjSegSet" data-id="' + c.id + '" data-f="pjKind" data-v="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '" title="제품 종류: ' + o[1] + (o[0] === cur ? ' (다시 누르면 비움)' : '') + '">' + o[1] + '</button>';
   }).join('') + '</span>';
 }
-function pjKindCnt(c) { return c.pjKind === 'chi' ? fnum(c, 'pjCh', 'Ch', '', c.pjCh || '') + pjChTemps(c) : c.pjKind === 'scr' ? fnum(c, 'pjInlet', 'Inlet', '', c.pjInlet || '') : ''; }
-/* 칠러 채널마다 온도 범위(사용자 12/17): Ch 수만큼 "Ch1 20~70℃" 칸. 숫자만 쓰면 됨("20 70" → 20~70). 자료 c.pjChT = ['20~70', …] */
+/* 사양 트리 박스(사용자 12/17 현황표 수정 요청): 장비 카드 정보 줄에 테두리 박스 하나.
+ *  칠러:    No. of Channel [n]  → ├ Ch1 [20~70] °C … └ ChN   (채널마다 온도 범위)
+ *  스크러버: No. of Inlet [n] / No. of Channel [m] → ├ Ch1 ← Inlet 1 … (장비 챔버 → 배관 → Inlet → Channel, 보통 같은 수)
+ *  비면 빨간 "미확인". 자료 c.pjCh(채널 수, 두 종류 같은 칸) · c.pjInlet · c.pjChT ['20~70', …] */
 var PJ_CH_MAX = 12;
-function pjChN(c) { var n = parseInt(c.pjCh, 10) || 0; return Math.min(Math.max(n, 0), PJ_CH_MAX); }
-function pjChTemps(c) {
-  var n = pjChN(c), t = c.pjChT || [], h = '';
-  for (var i = 0; i < n; i++) {
-    var v = t[i] || '';
-    h += fc('pjChT', 'Ch' + (i + 1), '<span class="ifv"><input class="fx n unk" data-c="pjChTSet" data-id="' + c.id + '" data-f="pjChT" data-k="' + i + '" value="' + esc(v) + '" placeholder="미확인" aria-label="Ch' + (i + 1) + ' 온도 범위 (예: 20 70)" title="온도 범위: 숫자 둘 (예: 20 70 → 20~70℃)" spellcheck="false" autocomplete="off"><span class="u">℃</span></span>', !v, 'pjcht');
+function pjN(v) { var n = parseInt(v, 10) || 0; return Math.min(Math.max(n, 0), PJ_CH_MAX); }
+function pjChN(c) { return pjN(c.pjCh); }
+var PJ_UNK = '<span class="iph unk">미확인</span>';
+function pjTrRow(lab, body) { return '<div class="pjtr"><span class="pjtl">' + lab + '</span>' + body + '</div>'; }
+function pjSpecBox(c) {
+  if (c.pjKind !== 'chi' && c.pjKind !== 'scr') return '';
+  var head, rows = '', n, i;
+  if (c.pjKind === 'chi') {
+    head = fnum(c, 'pjCh', 'No. of Channel', '', c.pjCh || '');
+    n = pjChN(c); var t = c.pjChT || [];
+    for (i = 0; i < n; i++) { var v = t[i] || '';
+      rows += pjTrRow('Ch' + (i + 1), '<span class="ifv' + (v ? '' : ' empty') + '"><input class="fx n unk" data-c="pjChTSet" data-id="' + c.id + '" data-f="pjChT" data-k="' + i + '" value="' + esc(v) + '" placeholder="미확인" aria-label="Ch' + (i + 1) + ' 온도 범위 (예: 20 70)" title="온도 범위: 숫자 둘 (예: 20 70 → 20~70°C)" spellcheck="false" autocomplete="off"><span class="u">°C</span></span>'); }
+  } else {
+    head = fnum(c, 'pjInlet', 'No. of Inlet', '', c.pjInlet || '') + '<span class="pjsl" aria-hidden="true">/</span>' + fnum(c, 'pjCh', 'No. of Channel', '', c.pjCh || '');
+    var ni = pjN(c.pjInlet), nc = pjChN(c); n = Math.max(ni, nc);
+    for (i = 0; i < n; i++) rows += pjTrRow(i < nc ? 'Ch' + (i + 1) : PJ_UNK, '<span class="pjarr" aria-hidden="true">←</span><span class="pjtv">' + (i < ni ? 'Inlet ' + (i + 1) : PJ_UNK) + '</span>');
   }
-  return h;
+  return '<div class="pjgb pjtree k-' + c.pjKind + '"><div class="pjth">' + head + '</div>' + (rows ? '<div class="pjtrs">' + rows + '</div>' : '') + '</div>';
 }
+/* Qty. 2 이상 + 도착지가 다르면 한 대(set)씩 트리: ├ #1 → [도착지] [따로 적을 것(출하일 · 상태)]. 같으면 한 줄(나누지 않음). 자료 c.pjSplit ('1'|'') · c.pjSets [{to, nt}] */
+function pjQtyBox(c) {
+  var q = pjN(qtyBare(c.qty)); if (q < 2 || c.pjSplit !== '1') return '';   // 도착지 같으면 박스 없음(머리 Qty. 옆 고르기만)
+  return pjQtyTree(c, q, c.pjSets || [], '');
+}
+function pjSplitSeg(c) {
+  if (pjN(qtyBare(c.qty)) < 2) return '';
+  return '<span class="pjseg pjsplit" role="group" aria-label="도착지">' + [['', '도착지 같음'], ['1', '대별로 다름']].map(function (o) {
+    return '<button type="button" class="pjsb' + ((c.pjSplit || '') === o[0] ? ' on' : '') + '" data-a="pjSegSet" data-id="' + c.id + '" data-f="pjSplit" data-v="' + o[0] + '" aria-pressed="' + ((c.pjSplit || '') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>';
+}
+function pjQtyTree(c, q, S, seg) {
+  var rows = '';
+  for (var i = 0; i < q; i++) { var x = S[i] || {};
+    rows += pjTrRow('#' + (i + 1), '<span class="pjarr" aria-hidden="true">→</span>' +
+      '<input class="fx pjto unk" data-c="pjSetSet" data-id="' + c.id + '" data-f="pjSets" data-k="' + i + '" data-g="to" value="' + esc(x.to || '') + '" placeholder="미확인" aria-label="#' + (i + 1) + ' 도착지" spellcheck="false" autocomplete="off">' +
+      '<input class="fx pjnt" data-c="pjSetSet" data-id="' + c.id + '" data-f="pjSets" data-k="' + i + 'n" data-g="nt" value="' + esc(x.nt || '') + '" placeholder="출하일 · 상태가 다르면" aria-label="#' + (i + 1) + ' 따로 적을 것 (출하일 · 상태)" spellcheck="false" autocomplete="off">'); }
+  return '<div class="pjgb pjtree pjqty"><div class="pjth"><span class="ifc ro" data-f="qty"><span class="ifl">Qty.</span><span class="ifs">' + q + '</span></span>' + seg + '</div>' + (rows ? '<div class="pjtrs">' + rows + '</div>' : '') + '</div>';
+}
+CHG.pjSetSet = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), g = el.getAttribute('data-g') === 'nt' ? 'nt' : 'to'; if (!c || !(i >= 0 && i < PJ_CH_MAX)) return;
+  var v = (el.value || '').replace(/\s+/g, ' ').trim(), S = (c.pjSets || []).map(function (x) { return Object.assign({}, x); }); if (((S[i] || {})[g] || '') === v) return;
+  change(function () { while (S.length <= i) S.push({ to: '', nt: '' }); S[i][g] = v; c.pjSets = S; touch('cases', c); });
+};
 function pjTempIn(v) {
   var m = String(v || '').replace(/[〜∼～]/g, '~').match(/-?\d+(?:\.\d+)?/g) || [];
   if (/^\s*\d/.test(v) && /\d\s*-\s*\d/.test(v) && m.length === 2 && m[1] < 0) m[1] = String(-m[1]);   // "20-70" = 20~70 (뒤 숫자 앞 - 는 이음표)
@@ -5853,13 +6227,14 @@ function pjHlSeg(c) { var h = pjHealth(c); return pjSeg(c, 'pjHl', '상황', [['
 /* 장비(항차) 카드 머리 (사용자 12/17): 제목 + Qty / 바로 밑 크게 출하일(Shipping Date) · 도착 희망일 / 묶음 칸 [P\u004f] [장비] [현장] / 자세히(진행 · 조건 · 대금 · 장비 상세) */
 function pjDatesHtml(c) {
   var po = pjLotOfPo(c) || pjIsPo(c), df = po ? pjDateDiff(c) : 0, sd = pjDayOf(pjAnyDate(c.pjShip || '')), dl = pjDelivered(c);
-  return '<div class="pjdates">' + pjAdd(pjNeed(ftext(c, 'pjShip', '출하일 <small>Shipping Date</small>', 'pjf')), pjDd(sd && !dl ? sd : 0)) +
+  var qn = pjN(qtyBare(c.qty)), same = c.pjSplit === '1' && qn >= 2 && !(c.pjSets || []).some(function (x) { return x && x.nt; }) ? '<span class="pjdd pjsame" title="대별로 나눈 장비의 출하일이 모두 같음 (다르면 Qty. 트리의 그 줄에 적기)">' + qn + '대 동일</span>' : '';
+  return '<div class="pjdates">' + pjAdd(pjNeed(ftext(c, 'pjShip', '출하일 <small>Shipping Date</small>', 'pjf')), pjDd(sd && !dl ? sd : 0) + same) +
     pjAdd(pjNeed(fdate(c, 'date', '도착 희망일', true)), (dl ? '' : pjDd(pjDayOf(c.date))) + (df ? '<span class="pjdiff" title="P\u004f 약속일과 메일 일정이 다름: 어느 쪽이 맞는지 고객에 확인">메일 ' + Math.abs(df) + '일 다름</span>' : '')) + '</div>';
 }
 function pjTilesHtml(c) {
   var o = pjOwner(c), po = pjLotOfPo(c) || pjIsPo(c), more = pjMoreOn(c);
   var empty = po && isLot(c) && !c.closed && !itemsOf(c.id).some(function (it) { return !it.del && !it.ended; });
-  var h = pjDatesHtml(c) + '<div class="pjtiles">' + pjGrp('P\u004f', isLot(c) && o !== c ? pjPoRo(o) : pjIsPo(c) ? pjNeed(ftext(o, 'pjPo', 'P\u004f 번호', 'pjf')) : ftext(o, 'pjPo', 'P\u004f 번호', 'pjf')) + pjGrp('장비', ftext(c, 'model', '장비명', 'md', pjOwn(c, 'model'))) +
+  var h = pjDatesHtml(c) + '<div class="pjtiles">' + pjGrp('P\u004f', isLot(c) && o !== c ? pjPoRo(o) : pjIsPo(c) ? pjNeed(pjPoNo(o)) : pjPoNo(o)) + pjGrp('장비', ftext(c, 'model', '장비명', 'md', pjOwn(c, 'model'))) + pjSpecBox(c) + pjQtyBox(c) +
     pjGrp('현장', pjNeed(ftext(c, 'pjPlace', '장소', 'pjf', pjOwn(c, 'pjPlace'))) + pjNeed(ftext(c, 'pjPpl', '담당자', 'pjf', pjOwn(c, 'pjPpl')))) +
     '<span class="pjtend">' + (empty ? '<button type="button" class="pjflow" data-a="pjFlow" data-id="' + c.id + '" title="' + PJ_FLOW.map(function (x) { return x[0]; }).join(' → ') + '">+ 기본 흐름</button>' : '') +
     '<button type="button" class="pjmore" data-a="pjMore" data-id="' + c.id + '" aria-expanded="' + (more ? 'true' : 'false') + '" title="단계 · 상황 · 인코텀즈 · 결제 조건 · 배송지 · 메일 일정 · 승인 기한 · 대금 · 메인 장비 · 공정 · 모델 · 수량">' + (more ? '접기' : '자세히') + '</button></span></div>';
@@ -6066,6 +6441,467 @@ if (SJ) document.addEventListener('click', function (e) {
     if (i && !i.readOnly) { focusQuiet(i); try { var n = i.value.length; i.setSelectionRange(n, n); } catch (x) {} } else if (b) b.click();
   }, 0);
 });
+
+/* ───────── 신규 수주 메인 화면 = 프로젝트 관리표 · Action Plan (12/17 사용자: 올린 관리표 양식 그대로 메인으로, 그 안에서 바로 고치기. SJ에서만) ─────────
+ * 업체 색 띠 > P\u004f 한 줄 = [고객 · 사양] [P\u004f · 진행 알약] [배경 · 경과] [해결할 문제 + 번호 붙은 할 일 두 단] [궁극 목표]
+ * 할 일 = 그 P\u004f에 바로 달린 줄(머리 없는 줄 + 모듈 ◆ 머리 아래 층). 줄은 판과 같은 함수(lineHtml) = 체크 · 우클릭 · 끌기 · 엑셀 칸 · Enter 다음 칸이 그대로.
+ * 펼치면(▾) 그 아래에 원래 판(항차 카드 · 모듈 세 칸 흐름 · 채널 트리)이 열림. 펼친 동안 위 할 일 목록은 그림으로만(같은 줄이 아래 판에 있으니 고치기는 아래에서).
+ * 날짜(사용자 12/17 "중요한 곳에 항상 날짜"): 경과 새 줄 = 맨 앞에 오늘 날짜, 할 일 체크 = 끝낸 날, 시점이 빈 할 일 = 빨간 "언제?", 진행 알약을 누르면 그날 날짜.
+ * 자료(더하기만): P\u004f에 pjWhy(배경 Goal) · pjProb(해결할 문제) · pjEval · pjRmk · pjPoD(P\u004f 날짜) · pjPoNt(P\u004f 메모) · pjStN(알약 메모 {단계: 글}),
+ *   줄에 dept('영업·기술') · when(시점 글) · src('o' 원문 · 'p' 제안 · 'c' 확인) */
+var AP_DET = '';   // 펼친 칸 아래 판을 그리는 중인 P\u004f (그 P\u004f 경과는 위 줄에 있으니 아래 판에선 숨김)
+var AP_DEPTS = ['영업', '기술', '물류', '생산', '품질'];
+var AP_SRC = [['o', '원문'], ['p', '제안'], ['c', '확인']];
+var AP_WHEN = ['즉시', 'P\u004f 전', '출하 전', '셋업 전', '회신 직후', '매주'];
+var AP_PILLS = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', 'Set-up'], ['eval', '평가']];
+var AP_MORE = [['run', '운영 중'], ['mass', '양산'], ['hold', '반품 · 보류']];
+var AP_CC = ['#2f62c9', '#d0433f', '#23915a', '#7b52c9', '#cf7a1f', '#1f8f9e'];
+var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: '궁극 목표' };
+var AP_LONG = { pjWhy: 1, pjProb: 1, pjGoal: 1, pjRmk: 1, pjPoNt: 1 };
+function apOn() { return SJ && !ui.sjf.apOff && sjTabNow() === 'board'; }
+/* 날짜: 올해면 12.17, 다른 해면 '27.01.30 (관리표 모양) */
+function apMD(t) { return fmtYMD(t); }   // 날짜는 어디서나 연도까지 2026.12.17 (사용자 규칙 12/17: 같은 종류는 같은 규칙)
+function apToday() { return apMD(now()); }
+function apDateTxt(v) { var r = parseRdd(v || ''); return r && !r.month ? apMD(r.t) : String(v || '').replace(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g, function (m, y, mo, dd) { return y + '.' + (+mo) + '.' + (+dd); }); }   // 글 속 2026-07-09도 2026.7.9로
+var AP_DATE_RE = /^(?:'?\d{2,4}[./-])?\d{1,2}[./]\d{1,2}(?![\d])|^\d{4}-\d{1,2}-\d{1,2}|^\d{1,2}\s*월/;
+function apColor(co) { var L = companies(), i = L.indexOf(co); return AP_CC[(i < 0 ? 0 : i) % AP_CC.length]; }
+function apTops(co, closed) { return casesOf(co.id, closed).filter(function (c) { var p = parentOf(c); return !(isLot(c) && p && p.companyId === co.id); }); }
+function apLots(c) { return isLot(c) ? [] : lotsOfOrder(c).filter(function (l) { return !l.closed === !c.closed; }); }
+function apOpen(c) {
+  if (ui.sjf.apAll || (ui.sjf.apOpen && ui.sjf.apOpen[c.id])) return true;
+  var s = ui.sel && IX.cs[ui.sel]; return !!(ui.only === c.id && s && isLot(s) && s.parent === c.id);   // 왼쪽 목록에서 항차를 누르면 그 P\u004f를 펼쳐 보여 줌
+}
+function apLotName(l) { var m = /^\s*(\d+\s*차)/.exec(l.name || ''); return (m ? m[1] + ' ' : '') + (l.model || (m ? '' : l.name) || ''); }
+
+/* ── 본문: 업체 띠 + 줄들 + 새 줄 ── */
+function apBodyHtml(list, full) {
+  var h = '<div class="apw">' + apLegendHtml();
+  list.forEach(function (co) {
+    var open = full || !(ui.coFold && ui.coFold[co.id]), tops = apTops(co, false);
+    if (ui.only) tops = tops.filter(function (c) { return c.id === ui.only; });
+    var shown = tops.filter(pjShow);
+    h += '<section class="apcog cog" data-co="' + co.id + '" style="--cc:' + apColor(co) + '">' + apCoBand(co, tops.length, open, full);
+    if (open) {
+      h += apCoBg(co);
+      shown.forEach(function (c) { h += apRowWrap(c); });
+      if (!tops.length) h += '<div class="apnone">아직 P\u004f가 없어. 아래 빈 줄에 모델을 쓰고 Enter</div>';
+      if (!ui.only) h += apNewRow(co);
+      var closed = full && !ui.only ? apTops(co, true) : [];
+      if (closed.length) { h += '<button type="button" class="closedb apclosed" data-a="toggleClosed" aria-expanded="' + !!ui.showClosed + '">끝난 PO ' + closed.length + '</button>'; if (ui.showClosed) closed.forEach(function (c) { h += apRowWrap(c); }); }
+    }
+    h += '</section>';
+  });
+  return h + '</div>';
+}
+function apRowWrap(c) { var inner = apRowHtml(c); return inner.replace('<div class="apr', '<div data-hh="' + strHash(inner) + '" class="apr'); }   // 글 지문: 바뀐 줄만 다시 그림(30-core patchKeep)
+function apLegendHtml() {
+  return '<div class="apleg" aria-hidden="true"><span class="aplt">할 일 출처</span><span class="apsrc s-o">원문</span><span class="apll">엑셀에 있던 할 일</span><span class="apsrc s-p">제안</span><span class="apll">새로 넣은 할 일</span><span class="apsrc s-c">확인</span><span class="apll">맞는지 확인할 것</span>' +
+    '<span class="aplt">진행</span><span class="app s-done"><b class="appb">끝남</b></span><span class="app s-now"><b class="appb">진행 중</b></span><span class="app s-wait"><b class="appb">대기</b></span><span class="app s-todo"><b class="appb">아직</b></span></div>';
+}
+function apHeadHtml() {
+  return '<div class="colh aph0" aria-hidden="true"><span>고객 · PO</span><span>P\u004f · 진행</span><span>배경 · 경과</span><span>Action Plan<em>1번부터 순서대로 하기</em></span><span>궁극 목표</span></div>';
+}
+function apCoBand(co, n, open, full) {
+  return '<div class="apco" data-id="' + co.id + '">' + (full ? '' : pmBtn(open, 'coFold', co.id, '업체')) +
+    '<button type="button" class="apcon" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><strong>' + esc(co.name) + '</strong>' + (co.full ? '<span class="apcof">(' + esc(co.full) + ')</span>' : '') + '<span class="apcoc">· ' + n + 'PO</span></button>' +
+    urgDot(urgOfCo(co), 'cod', 'co', co.id) + coToolsHtml(co) + '</div>';
+}
+/* 업체 배경(사용자 12/17: 무엇을 고르든 업체 맨 위에 같은 모양) = 띠 밑 한 줄 칸 */
+function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '업체 배경') + '</div>'; }
+
+/* ── P\u004f 한 줄 ── */
+function apRowHtml(c) {
+  var open = apOpen(c), live = !c.closed, lots = apLots(c);
+  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '"><div class="apg">' +
+    apC1(c, lots, open) + apC2(c) + apC3(c, lots, open, live) + apC4(c, lots, open, live) + apC5(c) + '</div>' + (open ? apDetHtml(c) : '') + '</div>';
+}
+function apKV(lab, v, cls) { return '<div class="apkv' + (cls ? ' ' + cls : '') + '"><span class="apk">' + lab + '</span><span class="apv">' + v + '</span></div>'; }
+function apRo(v) { return v ? '<span class="apro">' + esc(v) + '</span>' : DASH; }
+/* 칸 = 글처럼 보이는 쓰는 칸. Enter = 저장하고 다음 칸, Shift/Alt+Enter = 칸 안 줄바꿈, Esc = 취소. 비면 빨간 "미확인" */
+function apF(c, f, ph, cls) {
+  var v = c[f] || '';
+  return '<textarea rows="1" class="apf autoh' + (cls ? ' ' + cls : '') + (ph === '—' ? ' soft' : '') + '" data-fk="apf-' + c.id + '-' + f + '" data-id="' + c.id + '" data-f="' + f + '" data-c="apSet" data-e="apFEnter" data-nl="1" placeholder="' + esc(ph || '미확인') + '" aria-label="' + esc(AP_FL[f] || f) + '" spellcheck="false"' + (c.closed ? ' readonly' : '') + '>' + esc(v) + '</textarea>';
+}
+function apC1(c, lots, open) {
+  var src = lots.length ? lots : [c], kinds = [], models = [];
+  src.forEach(function (x) { if (x.pjKind && kinds.indexOf(x.pjKind) < 0) kinds.push(x.pjKind); var m = String(x.model || '').trim(); if (m && models.indexOf(m) < 0) models.push(m); });
+  var title = models.length ? models.join(' / ') : c.name || '';
+  var nMod = sjHeads(c.id, false).length, more = (lots.length ? '항차 ' + lots.length : '') + (lots.length && nMod ? ' · ' : '') + (nMod ? '모듈 ' + nMod : '');
+  var h = '<div class="apc1"><div class="apt">' + kinds.map(function (k) { return pjKindTag({ pjKind: k }); }).join('') + '<strong class="aptn">' + (title ? esc(title) : '<span class="iph unk">모델 미확인</span>') + '</strong>' + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) +
+    '<button type="button" class="apxb" data-a="apOpen" data-id="' + c.id + '" aria-expanded="' + open + '" title="' + (open ? '접기' : '펼치기: 이 아래에 항차 카드 · 모듈 흐름 · 채널 트리') + '">' + (open ? ICO.pmM : ICO.pmP) + '<span>' + (open ? '접기' : '펼치기') + '</span>' + (more ? '<small>' + more + '</small>' : '') + '</button></div>' +
+    '<div class="apsub">' + pjPoKindTag(c) + '<span class="apnm" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</span></div><div class="apkvs">';
+  var kn = function (k) { for (var i = 0; i < PJ_KIND.length; i++) if (PJ_KIND[i][0] === k) return PJ_KIND[i][1]; return ''; };
+  h += apKV('Product', lots.length ? apRo(kinds.map(kn).join(' · ')) : pjKindSeg(c));
+  h += apKV('Main Tool', apF(c, 'pjTool')) + apKV('Process', apF(c, 'pjProc'));
+  if (lots.length) {
+    h += apKV('Qty.', apRo(orderQtyText(c) + ' (' + lots.map(function (l) { return apLotName(l) + ' ' + (qtyBare(l.qty) || '?'); }).join(' · ') + ')'));
+    h += apKV('Ship Date', apRo(lots.map(function (l) { var v = l.pjShip || l.date || ''; return apLotName(l) + ' ' + (v ? apDateTxt(v) : '미확인'); }).join(' · ')));
+  } else {
+    var q = qtyBare(c.qty);
+    h += apKV('Qty.', apF(c, 'qty') + (/^\d+$/.test(q) ? '<span class="apun">대</span>' : ''), 'apq1');
+    h += apKV('Ship Date', apF(c, 'pjShip'));
+  }
+  h += apKV('Eval. Period', apF(c, 'pjEval', '—')) + apKV('Remarks', apF(c, 'pjRmk', '—'));
+  var spec = lots.length ? lots.map(function (l) { var t = apSpecTxt(l); return t ? '<div class="aplsp"><b>' + esc(apLotName(l)) + '</b> ' + esc(t) + '</div>' : ''; }).join('') : (pjSpecBox(c) + pjQtyBox(c) + (pjN(qtyBare(c.qty)) >= 2 ? pjSplitSeg(c) : ''));
+  h += apKV('스펙', spec || DASH, 'apspec');
+  h += apKV('Place', apF(c, 'pjPlace')) + apKV('담당자', apF(c, 'pjPpl'));
+  return h + '</div></div>';
+}
+/* 항차 사양 한 줄 글(펼치지 않아도 보이게): 칠러 = 채널 수 + 채널별 온도, 스크러버 = Inlet · Channel */
+function apSpecTxt(l) {
+  if (l.pjKind === 'chi' && l.pjCh) { var t = (l.pjChT || []).slice(0, pjChN(l)).map(function (v, i) { return v ? 'Ch' + (i + 1) + ' ' + v + '°C' : ''; }).filter(Boolean); return 'No. of Channel ' + l.pjCh + (t.length ? ' (' + t.join(' · ') + ')' : ''); }
+  if (l.pjKind === 'scr' && (l.pjInlet || l.pjCh)) return 'No. of Inlet ' + (l.pjInlet || '?') + ' · No. of Channel ' + (l.pjCh || '?');
+  return '';
+}
+/* P\u004f · 진행: P\u004f No. 크게 · 날짜 · 메모 + 진행 알약(끝남 · 진행 중 · 대기 · 아직) */
+function apC2(c) {
+  var k = sjStageKey(c.stage), quote = !k || k === 'quote';
+  return '<div class="apc2"><div class="appo"><span class="apk">P\u004f No.</span>' + apF(c, 'pjPo', quote ? 'P\u004f 미발행' : '미입력', 'appon') + '</div>' +
+    apKV('날짜', apF(c, 'pjPoD', '미입력')) + apKV('메모', apF(c, 'pjPoNt', '—')) + apPills(c) + '</div>';
+}
+function apAutoNote(c, k) {
+  if (k === 'won') return c.pjPoD ? apDateTxt(parseDateIn(c.pjPoD, now()) || c.pjPoD) : '';
+  if (k === 'ship') { var v = c.pjShip, L = apLots(c); if (!v && L.length) { var ds = L.map(function (l) { return l.pjShip || l.date || ''; }).filter(Boolean); v = ds.length ? ds[0] + (ds.length > 1 ? ' ~' : '') : ''; } return v ? apDateTxt(String(v).replace(/ ~$/, '')) + (/ ~$/.test(v) ? ' ~' : '') : ''; }
+  if (k === 'eval') return c.pjEval || '';
+  return '';
+}
+function apWaitNow(c) { var k = sjStageKey(c.stage); return (k === 'won' && !c.pjPo && !c.pjPoD) || pjHealth(c).v === 'stop'; }
+function apPills(c) {
+  var k = sjStageKey(c.stage), ord = PJ_ORD[k] || 0, N = c.pjStN || {}, wait = apWaitNow(c), live = !c.closed, h = '';
+  var pill = function (p, sm) {
+    var o = PJ_ORD[p[0]], st = !ord ? 'todo' : k === 'hold' ? (p[0] === 'hold' ? 'hold' : 'todo') : o < ord ? 'done' : o === ord ? (wait ? 'wait' : 'now') : 'todo';
+    if (p[0] === 'won' && st === 'done' && !c.pjPo && !c.pjPoD) st = 'unk';
+    var note = N[p[0]] || apAutoNote(c, p[0]), ed = ui.apPn === c.id + '|' + p[0];
+    var nm = { done: '끝남', now: '진행 중', wait: '대기', todo: '아직', unk: '기록 없음', hold: '보류' }[st];
+    return '<span class="app s-' + st + (sm ? ' sm' : '') + '">' + '<button type="button" class="appb" data-a="apStage" data-id="' + c.id + '" data-v="' + p[0] + '" aria-pressed="' + (p[0] === k) + '" title="' + p[1] + ': ' + nm + (live ? ' · 누르면 지금 단계로 (그날 날짜가 찍힘)' : '') + '"' + (live ? '' : ' disabled') + '>' + p[1] + (st === 'unk' ? ' ?' : '') + '</button>' +
+      (ed ? '<input class="appin" data-fk="appn" data-id="' + c.id + '" data-v="' + p[0] + '" data-c="apPnSet" data-e="blur" value="' + esc(note) + '" placeholder="날짜 · 메모" aria-label="' + p[1] + ' 날짜 · 메모" spellcheck="false" autocomplete="off">'
+        : (sm && !note ? '' : '<button type="button" class="appd' + (note ? '' : ' z') + (N[p[0]] ? '' : ' auto') + '" data-a="apPnOpen" data-id="' + c.id + '" data-v="' + p[0] + '" title="' + p[1] + ' 날짜 · 메모 고치기"' + (live ? '' : ' disabled') + '>' + (note ? esc(note) : '+') + '</button>')) + '</span>';
+  };
+  AP_PILLS.forEach(function (p) { h += pill(p); });
+  var more = AP_MORE.map(function (p) { return pill(p, true); }).join('');
+  return '<div class="appl" role="group" aria-label="진행">' + h + '</div><div class="appl apm" role="group" aria-label="그 뒤 단계">' + more + '</div>';
+}
+/* 배경 · 경과: 배경(Goal) 글 + 경과 = 배경 줄 칸(판과 같은 함수: Enter · 방향키 · 끌기 · 우클릭 하위 · ✕). 다 보임 */
+function apC3(c, lots, open, live) {
+  var h = '<div class="apc3"><div class="apsec"><span class="apl0">배경 (Goal)</span>' + apF(c, 'pjWhy') + '</div><div class="apsec aps" data-xcol="s"><span class="apl0">경과 (Status)<em>새 줄은 맨 앞에 오늘 날짜</em></span>' + sjBgHtml(c, live, false, '경과', true) + '</div>';
+  if (!open) lots.forEach(function (l) {
+    var L = sjBg(l); if (!L.length) return;
+    h += '<div class="aplbg"><button type="button" class="aplbl" data-a="apOpen" data-id="' + c.id + '" title="펼쳐서 고치기">' + esc(apLotName(l)) + '</button>' + L.map(function (x) { return '<div class="aplbx' + (x.urg ? ' u-' + x.urg : '') + (x.lv ? ' lv' : '') + '">' + esc(sjIn(x.t)) + '</div>'; }).join('') + '</div>';
+  });
+  return h + '</div>';
+}
+/* Action Plan: 해결할 문제 + 번호 붙은 할 일(두 단) + 맨 아래 쓰는 줄 */
+function apC4(c, lots, open, live) {
+  var show = !!ui.sjf.endOpen[c.id + ':ap'], R = apUnits(c, show);
+  var h = '<div class="apc4"><div class="approb"><span class="apl0">해결할 문제</span>' + apF(c, 'pjProb') + '</div>' + (open ? apMirror(R) : apList(c, R, live));
+  if (R.endedN || show) h += '<button type="button" class="dmore apend" data-a="sjEndMore" data-k="' + c.id + ':ap">' + (show ? '끝난 것 접기' : '끝난 것 ' + R.endedN) + '</button>';
+  if (!open) h += apLotNow(c, lots);
+  return h + '</div>';
+}
+function apC5(c) { return '<div class="apc5"><span class="apl0 apgl"><i aria-hidden="true">🎯</i>목표</span>' + apF(c, 'pjGoal', '미확인', 'apgoal') + '</div>'; }
+
+/* 할 일 단위: 머리 없는 줄(번호) · 모듈 머리(◆) · 모듈 층(번호, 동시에는 같은 번호) · 중간에 일어난 일 · 만약 */
+function apUnits(c, show) {
+  var U = [], n = 0, endedN = 0;
+  var ifs = function (x, d) { sjIfs(x).forEach(function (y) { if (y.ended && !show) { endedN++; return; } U.push({ t: 'if', it: y, d: d }); ifs(y, d + 1); }); };
+  sjTops(c.id).forEach(function (t) {
+    if (t.ended && !show) { endedN++; return; }
+    if (!sjIsHead(t)) { n++; U.push({ t: 'it', it: t, n: n }); ifs(t, 1); return; }
+    U.push({ t: 'hd', it: t });
+    sjLayers(t).forEach(function (ly) {
+      if (ly.ev) { if (ly.ev.ended && !show) { endedN++; return; } U.push({ t: 'mid', it: ly.ev }); return; }
+      var vis = ly.items.filter(function (x) { if (x.ended && !show) { endedN++; return false; } return true; });
+      if (!vis.length) return; n++;
+      vis.forEach(function (x, i) { U.push({ t: 'it', it: x, n: n, par: i > 0 }); ifs(x, 1); });
+    });
+  });
+  /* 지금 = 모듈마다 지금 층 + 머리 없는 줄 중 처음으로 안 끝난 줄 (관리표: 1번부터 순서대로) */
+  var ns = {}, first = true;
+  sjTops(c.id).forEach(function (t) {
+    if (t.ended) return;
+    if (sjIsHead(t)) { var s = sjState(t); Object.keys(s.ns).forEach(function (k) { ns[k] = 1; }); return; }
+    if (first && !sjDone(t) && !t.fail) { ns[t.id] = 1; first = false; }
+  });
+  return { U: U, endedN: endedN, ns: ns, n: n };
+}
+/* 두 단으로 나눌 자리: 글 길이로 반쯤. 만약 · 동시에 줄로 오른쪽 단을 시작하지 않고, 왼쪽 단을 ◆ 머리로 끝내지 않음 */
+function apCut(U) {
+  if (U.length < 4) return U.length;
+  var w = U.map(function (u) { return 1 + String(u.it.text || '').length / 42 + sjSubs(u.it).length * 0.8; }), tot = w.reduce(function (a, b) { return a + b; }, 0), acc = 0, k = 0;
+  while (k < U.length && acc + w[k] / 2 < tot / 2) { acc += w[k]; k++; }
+  while (k < U.length && (U[k].t === 'if' || U[k].par)) k++;
+  while (k > 0 && k < U.length && U[k - 1].t === 'hd') k--;
+  return k <= 0 ? U.length : k;
+}
+function apList(c, R, live) {
+  var U = R.U, n = U.length, cut = apCut(U);
+  var col = function (a, b, k) { var s = ''; for (var i = a; i < b; i++) s += apUnitHtml(U[i], live, R); return '<div class="apcol" data-xcol="a' + k + '">' + s + '</div>'; };
+  var h = '<div class="apl' + (cut < n ? ' two' : '') + '" data-case="' + c.id + '">' + (n ? col(0, cut, 1) + (cut < n ? col(cut, n, 2) : '') : '');
+  if (live) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="누가 무엇을 하기 (언제) 쓰고 Enter   예: 영업 고객에게 일정 확인 연락하기 (즉시)" aria-label="할 일 쓰기: 부서 · 할 일 · (언제)"></textarea></div>';
+  return h + '</div>';
+}
+function apUnitHtml(u, live, R) {
+  var it = u.it, id = it.id;
+  if (u.t === 'hd') {
+    var edit = ui.editItem === id;
+    return '<div class="apu aphd" data-id="' + id + '"><span class="sjdm" aria-hidden="true"></span>' + (ui.sjDate === id ? sjDateIn(it) : sjDateChip(it)) +
+      '<div class="ln sjhx aphx' + (edit ? ' editing' : '') + sjLkCls(it) + '" draggable="false" data-sdg="1" data-a="itemOpen" data-id="' + id + '">' +
+      (edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + id + '" placeholder="무슨 일이 벌어졌는지 쓰고 Enter" aria-label="모듈 머리 고치기">' + esc(it.text) + '</textarea>' : '<span class="tx">' + esc(it.text) + '</span>') +
+      (TOUCH || !live || edit ? '' : '<span class="tail"><button type="button" class="xdel" data-a="sjIssueDel" data-id="' + id + '" title="이 모듈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 모듈 지우기">' + ICO.x + '</button></span>') + '</div></div>';
+  }
+  if (u.t === 'mid') return '<div class="apu apmid" data-id="' + id + '">' + sjEvHtml(it, live) + '</div>';
+  var ap = { n: u.t === 'if' ? '' : u.n, now: !!R.ns[id] };
+  return '<div class="apu' + (u.t === 'if' ? ' apif' : '') + (u.par ? ' appar' : '') + '" data-id="' + id + '"' + (u.t === 'if' && u.d > 1 ? ' style="--ifd:' + Math.min(u.d, 3) + '"' : '') + '>' + apTile(it, ap, !!ui.sjf.endOpen[it.caseId + ':ap']) + '</div>';
+}
+function apTile(x, ap, show) {
+  var t = lineHtml(x, 'board', { d: 0, ap: ap });
+  var sub = function (y, d) {
+    var s = lineHtml(y, 'board', { d: d, ap: {} });
+    sjSubs(y).forEach(function (z) { if (!z.ended || show) s += sub(z, d + 1); });
+    if (ui.add && ui.add.parent === y.id && ui.add.caseId === y.caseId) s += subAddHtml(d + 1);
+    return s;
+  };
+  sjSubs(x).forEach(function (y) { if (!y.ended || show) t += sub(y, 1); });
+  if (ui.add && ui.add.parent === x.id && ui.add.caseId === x.caseId) t += subAddHtml(1);
+  return '<div class="lu' + (x.ended ? ' endd' : '') + '">' + t + '</div>';
+}
+/* 펼친 동안: 같은 목록을 그림으로(누르면 아래 판의 그 줄로) */
+function apMirror(R) {
+  var row = function (u) {
+    var it = u.it, dn = sjDone(it);
+    if (u.t === 'hd' || u.t === 'mid') return '<div class="apxr hd" data-a="apGo" data-id="' + it.id + '"><span class="sjdm" aria-hidden="true"></span><span class="apxt">' + esc(it.text) + '</span></div>';
+    return '<div class="apxr' + (dn ? ' dn' : '') + (u.t === 'if' ? ' if' : '') + (it.src === 'c' ? ' ck' : '') + '" data-a="apGo" data-id="' + it.id + '">' + (u.t === 'if' ? '<span class="sjifc">만약</span>' : '<b class="apnum' + (dn ? ' d' : R.ns[it.id] ? ' n' : '') + '">' + u.n + '</b>') +
+      apPicHtml(it, true) + apDeptHtml(it, true) + '<span class="apxt">' + esc(itemText(it)) + '</span>' + apWhenHtml(it, { n: u.n }, true) + apDoneHtml(it) + apSrcHtml(it) + '</div>';
+  };
+  return '<div class="apl apmir"><div class="apmirn">펼친 동안은 아래 판에서 고쳐 (접으면 여기서 바로)</div><div class="apmc">' + R.U.map(row).join('') + '</div></div>';
+}
+ACT.apGo = function (el, e) { if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')]; if (!it) return; var ln = document.querySelector('.apdet .ln[data-id="' + it.id + '"]'); if (!ln) return; if (ln.scrollIntoView) ln.scrollIntoView({ block: 'center' }); ln.classList.add('flash'); setTimeout(function () { ln.classList.remove('flash'); }, 1400); };
+/* 펼치지 않았을 때: 항차마다 지금 할 일 한 줄(누르면 펼침) */
+function apLotNow(c, lots) {
+  if (!lots.length) return '';
+  var rows = lots.map(function (l) {
+    var nw = [];
+    sjTops(l.id).forEach(function (t) { if (t.ended) return; if (sjIsHead(t)) nw = nw.concat(sjState(t).now); else if (!sjDone(t) && !t.fail) nw.push(t); });
+    var q = qtyBare(l.qty), d = l.pjShip || l.date || '';
+    return '<button type="button" class="aplr" data-a="apOpen" data-id="' + c.id + '"><b>' + esc(apLotName(l)) + (q ? ' ' + esc(q) + '대' : '') + '</b>' + (d ? '<span class="apld">' + esc(apDateTxt(d)) + '</span>' : '') +
+      '<span class="aplt2">' + (nw.length ? '지금: ' + esc(itemText(nw[0])) + (nw.length > 1 ? ' 외 ' + (nw.length - 1) : '') : '지금 할 일 없음') + '</span></button>';
+  }).join('');
+  return '<div class="aplots"><span class="apl0">항차별 지금</span>' + rows + '</div>';
+}
+/* 펼친 아래 = 원래 판 (그 P\u004f + 항차 카드). 그 P\u004f 경과는 위 줄에 있으니 숨김 */
+function apDetHtml(c) {
+  var arr = casesOf(c.companyId, !!c.closed).filter(function (x) { return x.id === c.id || x.parent === c.id; });
+  arr = arr.filter(function (x) { var p = parentOf(x); return !(p && !p.closed === !x.closed && isFolded(p) && ui.sel !== x.id); }).filter(pjShow);
+  AP_DET = c.id; var h;
+  try { h = cardsHtml(arr, !!ui.co); } finally { AP_DET = ''; }
+  return '<div class="apdet">' + sjColh() + h + '</div>';
+}
+/* 업체마다 맨 아래 빈 줄(관리표 "새 PO 입력용"): 모델 쓰고 Enter = 새 P\u004f 한 줄, 커서는 Main Tool로 */
+function apNewRow(co) {
+  return '<div class="apr apnew" data-co="' + co.id + '"><div class="apg"><div class="apc1"><span class="apnl">새 PO 입력용</span><textarea rows="1" class="qline autoh apnq" data-a="noop" data-fk="apn-' + co.id + '" data-co="' + co.id + '" data-e="apNew" data-nl="1" placeholder="모델 쓰고 Enter (예: Chiller ABC-10)" aria-label="새 PO: 모델 쓰기"></textarea>' +
+    '<div class="apghost">Product · Main Tool · Process · Qty. · Ship Date · Eval. Period · Remarks · 스펙 · Place · 담당자</div></div>' +
+    '<div class="apc2 apghost">P\u004f No. · 날짜 · 진행</div><div class="apc3 apghost">배경 (Goal)<br>경과 (Status)</div><div class="apc4 apghost">해결할 문제<br>1 누가 무엇을 하기 (언제)</div><div class="apc5 apghost">🎯 목표</div></div></div>';
+}
+
+/* ── 줄에 붙는 것 (lineHtml → sjLnPre · sjLnPost가 o.ap일 때 부름) ── */
+/* PIC(담당자) = 원래 앱 담당자(it.pids, 사람 목록) 그대로. 정했으면 이름, 안 정했으면 옅은 "PIC" — 눌러서 줄 밑 칸에서 고르기 · 새 이름은 쓰고 Enter */
+function apPicHtml(it, ro) {
+  if (sjK(it) === 'ev') return '';
+  var ps = pidsOf(it), nm = ps.map(function (id) { return IX.person[id].name; });
+  if (!ps.length && (ro || sjDone(it) || it.ended)) return '';
+  var lab = ps.length ? esc(nm[0]) + (ps.length > 1 ? ' +' + (ps.length - 1) : '') : 'PIC';
+  var tt = ps.length ? 'PIC(담당자): ' + ps.map(function (id) { return personLabel(IX.person[id]); }).join(', ') + ' · 눌러서 바꾸기 · 더하기' : 'PIC(담당자) 정하기';
+  return ro ? '<span class="appic on">' + lab + '</span>' : '<button type="button" class="appic' + (ps.length ? ' on' : '') + (ui.pPick === it.id ? ' open' : '') + '" data-a="apPic" data-id="' + it.id + '" title="' + esc(tt) + '">' + lab + '</button>';
+}
+ACT.apPic = function (el, e) { ui.pop = null; ACT.pPick(el, e); };
+function apDeptHtml(it, ro) {
+  return String(it.dept || '').split('·').filter(Boolean).map(function (d) { var k = AP_DEPTS.indexOf(d); return ro ? '<span class="apdp dp' + (k + 1) + '">' + esc(d) + '</span>' : '<button type="button" class="apdp dp' + (k + 1) + '" data-a="apMenu" data-id="' + it.id + '" title="부서 · 시점 · 출처 고르기">' + esc(d) + '</button>'; }).join('');
+}
+function apWhenHtml(it, ap, ro) {
+  if (sjK(it) === 'ev') return '';
+  var tag = ro ? 'span' : 'button', at = ro ? '' : ' type="button" data-a="apMenu" data-id="' + it.id + '"';
+  if (it.when) return '<' + tag + at + ' class="apwh" title="시점">' + esc(it.when) + '</' + tag + '>';
+  if (it.due) { var dd = dayDiff(it.due, now()), dn = sjDone(it); return '<' + tag + at + ' class="apwh dt' + (!dn && dd < 0 ? ' late' : !dn && dd === 0 ? ' td' : '') + '" title="기한">' + (dd === 0 && !dn ? '오늘' : apMD(it.due)) + '</' + tag + '>'; }
+  if (ap && ap.n && !sjDone(it) && !it.ended && !ro) return '<button type="button" class="apwh need" data-a="apMenu" data-id="' + it.id + '" title="언제 할지 정하기 (즉시 · 이번 주 · 날짜)">언제?</button>';
+  return '';
+}
+function apDoneHtml(it) { return sjDone(it) && it.doneAt ? '<span class="apdd" title="끝낸 날">✓ ' + apMD(it.doneAt) + '</span>' : ''; }
+function apSrcHtml(it) { for (var i = 0; i < AP_SRC.length; i++) if (AP_SRC[i][0] === it.src) return '<span class="apsrc s-' + it.src + '">' + AP_SRC[i][1] + '</span>'; return ''; }
+function apPre(it, ap) {
+  if (!ap || ap.n == null || ap.n === '') return '';
+  var dn = sjDone(it), cls = dn ? ' d' : sjFailed(it) ? ' f' : ap.now ? ' n' : '';
+  return '<b class="apnum' + cls + '" aria-label="' + ap.n + '번">' + ap.n + '</b>';
+}
+function apPost(it, ap) { return apWhenHtml(it, ap) + apDoneHtml(it) + apSrcHtml(it); }
+
+/* ── 쓰기 ── */
+/* 맨 아래 쓰는 줄: "영업 · 기술 고객에게 일정 확인하기 (즉시)" → 부서 딱지 · 할 일 · 시점. 마지막이 모듈이면 그 모듈 맨 아래 층, 아니면 머리 없는 줄 맨 끝 */
+var AP_DEPT_RE = /^((?:영업|기술|물류|생산|품질)(?:\s*[·,/]\s*(?:영업|기술|물류|생산|품질))*)\s*[:：]?\s+/;
+function apWhenOk(s) { return /^(즉시|ASAP|매주|매일|매달|오늘|내일|이번\s?주|다음\s?주|\S+\s?(전|후|직후|중|내|까지|즉시)|\d{1,2}[/.]\d{1,2}(\s?(까지|전|중))?|\d{1,2}월(\s?(초|중|말|내|중순))?|'?\d{2,4}[./-]\d{1,2}[./-]\d{1,2})$/i.test(String(s).trim()); }
+function apParse(t) {
+  var o = { text: t, dept: '', when: '', due: 0 }, m = AP_DEPT_RE.exec(o.text);
+  if (m) { o.dept = m[1].split(/\s*[·,/]\s*/).join('·'); o.text = o.text.slice(m[0].length); }
+  var w = /\s*\(([^()]{1,24})\)\s*$/.exec(o.text);
+  if (w && apWhenOk(w[1])) { o.text = o.text.slice(0, w.index); apWhenTo(o, w[1].trim()); }
+  o.text = o.text.trim() || t; return o;
+}
+function apWhenTo(o, v) {   // 날짜면 기한(늦으면 빨강), 아니면 시점 글
+  o.when = ''; o.due = 0;
+  if (/^('?\d{2,4}[./-])?\d{1,2}[./-]\d{1,2}$/.test(v)) { var s = parseDateIn(v.replace(/^'/, ''), now()), r = s && parseRdd(s); if (r && !r.month) { o.due = r.t; return; } }
+  o.when = v;
+}
+ENT.apAdd = function (el) {
+  var cid = el.getAttribute('data-case'), c = IX.cs[cid], raw = lineText(el.value); if (!raw || !c || c.closed) return;
+  var P = apParse(raw); el.value = ''; ui.focus = window.__noFocus ? '' : el.getAttribute('data-fk');
+  change(function () {
+    var tops = sjTops(cid).filter(function (x) { return !x.ended; }), last = tops[tops.length - 1], h = last && sjIsHead(last) ? last : null;
+    var sibs = h ? sjKids(h).slice() : sjTops(cid).slice(), it = sjNew(cid, 'me', P.text, { parent: h ? h.id : '', noParse: true });
+    if (P.dept) it.dept = P.dept; if (P.when) it.when = P.when; if (P.due) it.due = P.due;
+    sjAppendO(it, sibs.concat([it])); touch('items', it);
+  });
+};
+/* 위 · 아래에 새로 넣은 행에 처음 쓴 글: 쓰는 줄과 같이 부서 · (언제)를 알아들음 */
+function apFillNew(it) { var P = apParse(it.text); if (!P.text) return; it.text = P.text; if (P.dept && !it.dept) it.dept = P.dept; if (P.when && !it.when) it.when = P.when; if (P.due && !it.due) it.due = P.due; }
+/* 새 P\u004f: 모델 글에 칠러 · 스크러버가 있으면 제품 종류로 */
+ENT.apNew = function (el) {
+  var coId = el.getAttribute('data-co'), raw = (el.value || '').replace(/\s+/g, ' ').trim(); if (!raw || !IX.company[coId]) return;
+  el.value = ''; var x;
+  var kind = /chiller|칠러/i.test(raw) ? 'chi' : /scrubber|스크러버/i.test(raw) ? 'scr' : '', model = raw.replace(/\b(chiller|scrubber)\b|칠러|스크러버/ig, '').replace(/\s+/g, ' ').trim();
+  var k0 = 'voy', tops = casesOf(coId, false).filter(function (c) { return !isLot(c); }).sort(function (a, b) { return (b.c || 0) - (a.c || 0); }); if (tops[0]) k0 = tops[0].kind;
+  change(function () { x = addTopCase(coId, k0, raw); x.model = model || raw; x.stage = 'quote'; if (kind) x.pjKind = kind; touch('cases', x); if (ui.coFold) delete ui.coFold[coId]; }, '새 PO 한 줄을 만들었어 (Ctrl+Z로 되돌리기)');
+  if (x && !window.__noFocus) { ui.focus = 'apf-' + x.id + '-pjTool'; render(); }
+};
+CHG.apSet = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || !AP_FL[f] || c.closed) return;
+  var v = AP_LONG[f] ? lineText(el.value) : (el.value || '').replace(/\s+/g, ' ').trim();
+  if (f === 'qty') v = qtyBare(v);
+  if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now()), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17)
+  if ((c[f] || '') === v) return;
+  change(function () {
+    c[f] = v;
+    if (f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { var pd = c.pjPoD && parseDateIn(c.pjPoD, now()); if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v + ' · ' + (pd || ymd(now())); }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 · 날짜
+    touch('cases', c);
+  });
+};
+/* Enter = 저장하고 같은 줄의 다음 칸 (마지막 칸이면 끝) */
+ENT.apFEnter = function (el) {
+  var nf = window.__noFocus, row = el.closest('.apr'), L = row ? [].slice.call(row.querySelectorAll('textarea.apf')) : [], nx = L[L.indexOf(el) + 1], nfk = nx ? nx.getAttribute('data-fk') : '';
+  CHG.apSet(el);
+  if (nf) return;
+  var q = nfk && document.querySelector('[data-fk="' + nfk + '"]');
+  if (q) { focusQuiet(q); var n = q.value.length; try { q.setSelectionRange(n, n); } catch (x) {} }
+  else { var a = document.activeElement; if (a && a.blur) a.blur(); }
+};
+/* Tab = 저장하고 같은 줄 다음 칸(사양 트리 칸 포함), Shift+Tab = 앞 칸. Esc = 쓰던 것 버리고 원래 값 */
+function apTab(el, dir) {
+  var row = el.closest('.apr'), rid = row && row.getAttribute('data-id'); if (!rid) return;
+  var keyOf = function (x) { return x.getAttribute('data-fk') ? '[data-fk="' + x.getAttribute('data-fk') + '"]' : sjFxKey(x); }, me = keyOf(el);
+  window.__noFocus = true; try { if (el.tagName === 'TEXTAREA') CHG.apSet(el); } finally { window.__noFocus = false; }
+  var a = document.activeElement; if (a && a.blur) a.blur();
+  setTimeout(function () {
+    var r2 = document.querySelector('.apr[data-id="' + rid + '"]'); if (!r2) return;
+    var L = [].filter.call(r2.querySelectorAll('textarea.apf, input.fx'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly; });
+    var cur = r2.querySelector(me), n = L[L.indexOf(cur) + dir]; if (!n) return;
+    focusQuiet(n); if (n.tagName === 'INPUT') { try { n.select(); } catch (er) {} } else { var q = n.value.length; try { n.setSelectionRange(q, q); } catch (er) {} }
+  }, 0);
+}
+if (SJ) document.addEventListener('keydown', function (e) {
+  var el = e.target; if (!el.classList || !el.closest || !el.closest('.apr')) return;
+  if (!el.classList.contains('apf') && !el.classList.contains('fx')) return;
+  if (e.key === 'Escape' && el.classList.contains('apf')) { el.value = el.defaultValue; return; }   // 그다음 앱 Esc 처리가 칸을 빠져나감
+  if (e.key === 'Tab' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.stopImmediatePropagation(); apTab(el, e.shiftKey ? -1 : 1); return; }
+  /* 방향키 = 모든 칸(사용자 규칙): 쓰는 중에도 글 맨 앞에서 ↑ = 위 칸, 맨 끝에서 ↓ = 아래 칸 (같은 P\u004f 줄 안 칸 순서) */
+  if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing && e.keyCode !== 229 && el.tagName === 'TEXTAREA') {
+    var a0 = el.selectionStart, a1 = el.selectionEnd, n = el.value.length;
+    if (a0 !== a1) return;
+    if (e.key === 'ArrowUp' ? a0 === 0 || el.value.lastIndexOf('\n', a0 - 1) < 0 && !apWrapped(el, a0, -1) : a0 === n || el.value.indexOf('\n', a0) < 0 && !apWrapped(el, a0, 1)) { e.preventDefault(); e.stopImmediatePropagation(); apTab(el, e.key === 'ArrowUp' ? -1 : 1); }
+  }
+}, true);
+/* 칸 안에서 접힌 줄이 위 · 아래에 더 있는지(맨 윗줄 · 맨 아랫줄에서만 옆 칸으로): 커서 자리 높이로 봄 */
+function apWrapped(el, at, dir) {
+  if (!el.value) return false;
+  var lh = parseFloat(getComputedStyle(el).lineHeight) || 20, pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
+  var m = document.createElement('div'), cs = getComputedStyle(el);
+  m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;box-sizing:border-box;width:' + el.clientWidth + 'px;font:' + cs.font + ';letter-spacing:' + cs.letterSpacing + ';padding:' + cs.padding;
+  m.textContent = el.value.slice(0, at); var sp = document.createElement('span'); sp.textContent = '\u200b'; m.appendChild(sp); document.body.appendChild(m);
+  var y = sp.offsetTop - pad, total = el.scrollHeight - pad * 2; document.body.removeChild(m);
+  return dir < 0 ? y >= lh - 2 : y + lh < total - 2;
+}
+/* 펼치기 · 접기 (하나 · 모두) */
+ACT.apOpen = function (el, e) {
+  if (e) e.stopPropagation();
+  var id = el.getAttribute('data-id'); if (!IX.cs[id]) return;
+  window.__flip = true; ui.sjf.apOpen = ui.sjf.apOpen || {};
+  if (ui.sjf.apAll) { ui.sjf.apAll = false; ui.sjf.apOpen = {}; companies().forEach(function (co) { apTops(co, false).concat(apTops(co, true)).forEach(function (c) { if (c.id !== id) ui.sjf.apOpen[c.id] = 1; }); }); }
+  else if (apOpen(IX.cs[id])) { delete ui.sjf.apOpen[id]; if (ui.sel && IX.cs[ui.sel] && IX.cs[ui.sel].parent === id) ui.sel = id; }
+  else ui.sjf.apOpen[id] = 1;
+  sjSaveUi(); render();
+};
+ACT.apAll = function (el, e) { if (e) e.stopPropagation(); window.__flip = true; ui.sjf.apAll = !ui.sjf.apAll; ui.sjf.apOpen = {}; sjSaveUi(); render(); };
+ACT.apPrint = function (el, e) { if (e) e.stopPropagation(); closeFloat(); render(); setTimeout(function () { window.print(); }, 60); };
+/* 진행 알약: 누르면 지금 단계로. 그 단계 메모가 비어 있으면 오늘 날짜를 찍음(출하 · 평가 · P\u004f는 칸 값이 먼저) */
+ACT.apStage = function (el, e) {
+  if (e) e.stopPropagation();
+  var c = IX.cs[el.getAttribute('data-id')], v = el.getAttribute('data-v'); if (!c || c.closed || sjStageKey(c.stage) === v) return;
+  change(function () { c.stage = v; var N = Object.assign({}, c.pjStN || {}); if (!N[v] && !apAutoNote(c, v)) { N[v] = apToday(); c.pjStN = N; } touch('cases', c); }, '단계: ' + sjStageName(v) + ' (' + apToday() + ', Ctrl+Z로 되돌리기)');
+};
+ACT.apPnOpen = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed) return; ui.apPn = c.id + '|' + el.getAttribute('data-v'); ui.focus = 'appn'; render(); var q = document.querySelector('[data-fk="appn"]'); if (q) q.select(); };
+CHG.apPnSet = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-v'), v = (el.value || '').replace(/\s+/g, ' ').trim(); ui.apPn = '';
+  if (!c) { render(); return; }
+  var N = Object.assign({}, c.pjStN || {}), cur = N[k] || apAutoNote(c, k);
+  if (v === cur) { render(); return; }
+  change(function () { if (!v || v === apAutoNote(c, k)) delete N[k]; else N[k] = v; c.pjStN = N; touch('cases', c); });
+};
+document.addEventListener('focusout', function (e) { var el = e.target; if (!SJ || rendering || !el.classList || !el.classList.contains('appin')) return; setTimeout(function () { if (document.activeElement === el || !ui.apPn) return; ui.apPn = ''; if (!typing()) render(); }, 0); });
+
+/* ── 줄 메뉴(우클릭 · 딱지 누르기)에 더하는 것: 누구 차례 · 부서 · 출처 · 시점 ── */
+ACT.apMenu = function (el, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var id = el.getAttribute('data-id'); if (!IX.item[id]) return;
+  var lr = el.getBoundingClientRect(); ui.pop = { type: 'item', id: id, ap: 1, x: Math.max(8, Math.min(lr.left, window.innerWidth - 300)), y: Math.max(8, lr.bottom + 4), ay: lr.top }; render();
+};
+function apPopHtml(it) {
+  var id = it.id, D = String(it.dept || '').split('·').filter(Boolean);
+  var dept = '<div class="psub"><span class="psl">부서</span><span class="pseg">' + AP_DEPTS.map(function (d) { var on = D.indexOf(d) >= 0; return '<button type="button" data-a="apDept" data-id="' + id + '" data-v="' + d + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + d + '</button>'; }).join('') + '</span></div>';
+  var w = it.when || '', wv = w || (it.due ? (new Date(it.due).getMonth() + 1) + '/' + new Date(it.due).getDate() : '');
+  var when = '<div class="psub"><span class="psl">시점</span><span class="pseg">' + AP_WHEN.map(function (x) { return '<button type="button" data-a="apWhen" data-id="' + id + '" data-v="' + x + '"' + (w === x ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + x + '</button>'; }).join('') + '</span></div>' +
+    '<div class="psub apwi"><span class="psl"></span><input class="apwin" data-fk="apwin" data-id="' + id + '" data-c="apWhenSet" data-e="blur" value="' + esc(wv) + '" placeholder="직접: 12/20 · 1월 중 · 회신 오면 (비우면 없음)" aria-label="시점 직접 쓰기" spellcheck="false" autocomplete="off"></div>';
+  var ps = pidsOf(it), pic = '<div class="psub"><span class="psl">PIC</span><span class="pseg"><button type="button" data-a="apPic" data-id="' + id + '"' + (ps.length ? ' class="on"' : '') + '>' + (ps.length ? esc(ps.map(function (x) { return IX.person[x].name; }).join(', ')) + ' · 바꾸기' : '담당자 정하기') + '</button></span></div>';
+  return sjSeg('누구 차례', 'sideSet', id, [['in', '← 내부'], ['me', '내 차례'], ['cu', '고객 →']], colKey(it)) + pic + dept + when + sjSeg('출처', 'apSrc', id, [['', '없음']].concat(AP_SRC), it.src || '');
+}
+ACT.apDept = function (el, e) {
+  if (e) e.stopPropagation();
+  var it = IX.item[el.getAttribute('data-id')], v = el.getAttribute('data-v'); if (!it || AP_DEPTS.indexOf(v) < 0) return;
+  var D = String(it.dept || '').split('·').filter(Boolean), i = D.indexOf(v); if (i >= 0) D.splice(i, 1); else D.push(v);
+  D.sort(function (a, b) { return AP_DEPTS.indexOf(a) - AP_DEPTS.indexOf(b); });
+  change(function () { if (D.length) it.dept = D.join('·'); else delete it.dept; touch('items', it); });   // 메뉴는 열어 둠(여러 부서)
+};
+ACT.apSrc = function (el, e) { if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], v = el.getAttribute('data-v'); ui.pop = null; if (!it || (it.src || '') === v) { render(); return; } change(function () { if (v) it.src = v; else delete it.src; touch('items', it); }); };
+ACT.apWhen = function (el, e) {
+  if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], v = el.getAttribute('data-v'); ui.pop = null; if (!it) { render(); return; }
+  change(function () { if (it.when === v) delete it.when; else { it.when = v; it.due = 0; } touch('items', it); });
+};
+CHG.apWhenSet = function (el) {
+  var it = IX.item[el.getAttribute('data-id')], v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!it) return;
+  var o = { when: '', due: 0 }; if (v) apWhenTo(o, v);
+  if ((it.when || '') === o.when && (it.due || 0) === o.due) return;
+  ui.pop = null;
+  change(function () { if (o.when) it.when = o.when; else delete it.when; it.due = o.due; touch('items', it); });
+};
+
+/* ── 경과 새 줄: 맨 앞에 오늘 날짜 (이미 날짜로 시작하면 그대로) ── */
+function apStamp(o, v, lv) { return SJ && !lv && o && IX.cs[o.id] === o && v && !AP_DATE_RE.test(v) ? apToday() + ' ' + v : v; }
+
+/* ── 검사용 (읽기만) ── */
+if (SJ) window.__apUnits = function (cid) { var c = IX.cs[cid]; if (!c) return null; var R = apUnits(c, false); return R.U.map(function (u) { return { t: u.t, id: u.it.id, n: u.n || 0 }; }); };
+/* 글꼴(Pretendard)이 늦게 오면 먼저 잰 칸 높이가 틀려 글이 잘리거나 빈 줄이 생김 → 글꼴이 다 오면 칸 높이를 다시 잼(값 자르지 말기, 사용자 12/17) */
+(function () {
+  if (!SJ || typeof document === 'undefined' || !document.fonts) return;
+  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시
+  if (document.fonts.ready) document.fonts.ready.then(again);
+  if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again);
+})();
 
 /* ───────── 창 ───────── */
 function dlg(title, body, foot, cls) {

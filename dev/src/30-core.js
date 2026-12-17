@@ -112,8 +112,8 @@ function popFit() {
   });
 }
 /* 접기 · 펴기 · 옮기기 때 줄들이 순간 이동하지 않고 스르륵 (FLIP: 그리기 전 자리 → 새 자리로 0.2초) */
-var FLIP_SEL = '.bd .crow[data-id], .bd .cohr[data-id], .bd .ln[data-id]';
-function flipKey(el) { return (el.classList.contains('cohr') ? 'c' : el.classList.contains('crow') ? 'r' : 'l') + el.getAttribute('data-id'); }
+var FLIP_SEL = '.bd .crow[data-id], .bd .cohr[data-id], .bd .mcard[data-id], .bd .ln[data-id]';
+function flipKey(el) { return (el.classList.contains('cohr') ? 'c' : el.classList.contains('crow') ? 'r' : el.classList.contains('mcard') ? 'm' : 'l') + el.getAttribute('data-id'); }
 function flipMeasure(root) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   var m = {}; [].forEach.call(root.querySelectorAll(FLIP_SEL), function (el) { m[flipKey(el)] = el.getBoundingClientRect().top; }); return m;
@@ -123,7 +123,7 @@ function flipPlay(root, fl) {
   [].forEach.call(root.querySelectorAll(FLIP_SEL), function (el) {
     var top = el.getBoundingClientRect().top, k = flipKey(el), old = fl[k];
     if (old == null) { if (top < vh + 40 && top > -400) el.classList.add('flin'); return; }
-    var dy = old - top, tr = el.classList.contains('ln') ? el.closest('.crow') : null;
+    var dy = old - top, tr = el.classList.contains('ln') ? el.closest('.crow') || el.closest('.mcard') : null;
     if (tr) dy -= trDy.get(tr) || 0; else trDy.set(el, dy);
     if (Math.abs(dy) < 1 || (top > vh + 40 && old > vh + 40)) return;
     el.style.transition = 'none'; el.style.transform = 'translateY(' + dy / z + 'px)'; moved.push(el);
