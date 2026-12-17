@@ -134,3 +134,9 @@
 - 화면 튐: 칸 이동 초점은 focusQuiet(30-core.js, preventScroll + 화면 밖일 때만 가장 가까운 만큼). 42-suju.js의 맨 focus()가 판이 길 때 화면을 1300px 끌어당겼음.
 - 왼쪽 목록 폭: SJ 기본 320px(≤1280 248px). + 단추는 줄 맨 끝(order).
 - 남은 것(배포 2): 조작 대조표(dev/checks/parity.js)로 빠진 조작 전부(꼬리 다음 칸 단추 · 하위 칸 고르기 · 머리/중간/배경 줄 다음 칸 · 배경 줄 F2/꼬리 · 하위 줄 끌기 sjPush 버그 · 폰 배경 줄 길게 누르기), 원래 앱 fseg 칩 펼치기.
+## 수주 30 (12/17 밤, 사용자 "현황표 화면 수정 요청". 29 위에 합침, 원래 앱 92 그대로)
+- 원인: 칠러 Ch2 온도가 "미확인"으로 남던 것 = 정보 칸에서 Tab → change → render가 DOM을 바꿔 초점이 사라지고 다음 칸에 친 글이 버려짐. 고침 = 41-lanes.js sjFxTab(SJ만): blur 뒤 다시 그려진 같은 카드에서 다음 input.fx / button.fdv로.
+- 사양 트리 박스 pjSpecBox(51-sjproj.js): 칠러 = No. of Channel(pjCh) 밑 Ch1~ChN 온도(pjChT[i], 숫자만, °C), 스크러버 = No. of Inlet(pjInlet) / No. of Channel(pjCh) 밑 "Ch k ← Inlet k"(max 수만큼, 없는 쪽 미확인). N만큼 자동, 최대 PJ_CH_MAX 12. 테 박스 .pjgb.pjtree k-chi/k-scr.
+- Qty. 대별: Qty ≥ 2면 머리에 pjSplitSeg("도착지 같음 / 대별로 다름", c.pjSplit). 다름이면 pjQtyBox = "#k → 도착지(pjSets[k].to) · 그 대만 다른 출하일 · 상태(pjSets[k].nt)", 메모 없으면 날짜 칸에 "n대 동일" 칩.
+- PO 번호 칸 이름 "PO No.", 비면 빨간 "미입력"(pjPoNo · pjPoRo). 라벨 Qty → "Qty.".
+- 검사: test.js '수주: 사양 트리 박스…'. 29의 끌기 검사는 끈 직후 300ms 클릭 막음 때문에 기다림 추가.

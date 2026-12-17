@@ -251,9 +251,22 @@ document.addEventListener('focusout', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   var el = e.target; if (!el.classList || !el.classList.contains('fx')) return;
+  if (SJ && e.key === 'Tab' && !e.isComposing && e.keyCode !== 229) { sjFxTab(el, e.shiftKey ? -1 : 1); e.preventDefault(); return; }
   if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); el.blur(); }
   else if (e.key === 'Escape') { el.value = el.defaultValue; el.blur(); }
 });
+/* 수주: 정보 칸에서 Tab = 저장하고 같은 카드의 다음 칸(사용자 12/17: Ch2 온도가 "미확인"으로 남음 = Tab 뒤 다시 그리기로 커서가 사라져 친 글이 버려졌음) */
+function sjFxKey(x) { var k = x.getAttribute('data-k'); return (x.tagName === 'INPUT' ? 'input.fx' : 'button.fdv') + '[data-id="' + x.getAttribute('data-id') + '"][data-f="' + x.getAttribute('data-f') + '"]' + (k != null ? '[data-k="' + k + '"]' : ''); }
+function sjFxTab(el, dir) {   // 저장(다시 그리기)한 뒤의 화면에서 다음 칸을 찾음: Ch 수를 넣으면 생기는 온도 칸으로 바로 감
+  var me = sjFxKey(el), cid = (el.closest('.crow') || {}).getAttribute ? el.closest('.crow').getAttribute('data-id') : '';
+  el.blur();
+  setTimeout(function () {
+    var cur = document.querySelector(me), card = cur && cur.closest('.crow') || document.querySelector('.crow[data-id="' + cid + '"]'); if (!card) return;
+    var L = [].filter.call(card.querySelectorAll('input.fx, button.fdv'), function (x) { return x.closest('.crow') === card && x.offsetParent !== null; });
+    var n = L[L.indexOf(cur) + dir]; if (!n) return;
+    n.focus({ preventScroll: true }); if (n.tagName === 'INPUT') { try { n.select(); } catch (er) {} }
+  }, 0);
+}
 ACT.cinfoDate = function (el, e) { if (e) e.stopPropagation(); ui.dateEdit = el.getAttribute('data-id') + '|' + el.getAttribute('data-f'); render(); var i = document.querySelector('.fx.dt'); if (i) { i.focus(); i.select(); } };
 ACT.cinfoPick = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c) return;
