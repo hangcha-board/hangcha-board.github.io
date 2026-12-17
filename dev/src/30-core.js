@@ -192,7 +192,7 @@ function paintSync() { var el = document.getElementById('sync'); if (el) el.inne
 var LOGO = '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16115E"/><circle cx="150" cy="176" r="54" fill="#fff"/><circle cx="362" cy="336" r="54" fill="#FF653F"/><path d="M204 176 C270 176 270 336 276 336" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M244 300 L284 336 L244 372" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function headerHtml() {
   var n = new Date(now());
-  return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="승훈스 진행사항, 처음 화면으로">' + LOGO + '<h1>승훈스 진행사항</h1></button>' +
+  return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="승훈스 진행사항, 처음 화면으로">' + LOGO + '<h1>승훈스 진행사항</h1></button>' + (SJ ? railTogHtml() : '') +
     '<div class="hr"><span id="sync">' + syncHtml() + '</span>' +
     zoomCtl() + '<button class="btn" data-a="menu" aria-label="더보기" title="더보기">더보기</button></div></header>';
 }

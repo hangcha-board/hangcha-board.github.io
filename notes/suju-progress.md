@@ -160,3 +160,7 @@
 - PIC: apPicHtml(52-sjap.js) = 원래 앱 담당자(it.pids · people, 45-people.js pPick 칸) 그대로. 관리표 줄 앞 딱지 = [내부 · 고객일 때만 누구 차례] + PIC + 부서(44-sjboard.js sjLnPre), 뒤 담당자 딱지(pwHtml)는 관리표 줄에서만 뺌. 메뉴 apPopHtml에 PIC 줄(ACT.apPic = 메뉴 닫고 pPick). 펼친 그림(apMirror)에도 이름. 인쇄는 빈 PIC 숨김.
 - 검사: '수주 관리표: 위 · 아래에 행 추가…', '수주 관리표: PIC(담당자)…'. 첫 관리표 검사의 '누구 차례 딱지'는 'PIC' 칸으로 바꿈.
 
+## 수주 33 (12/18): 왼쪽 목록 접기 · 펴기 — 원래 앱 92 그대로
+- 41-lanes.js railOff/applyRailOff/railTogHtml/ACT.railTog + Ctrl+\(캡처, e.code Backslash · ₩). 상태 lsGet('hc_railoff')(SJ 묶음에선 sj_railoff), html.railoff → --rail-w 0 !important + 목록 visibility hidden(60-suju.css). 단추는 30-core.js headerHtml(SJ만). 누를 때 다시 그리지 않고 단추만 바꿈 → 0.24초 뒤 autoHAll · sjArrows · resize.
+- 검사: '수주: 왼쪽 목록 접기 · 펴기…'(원래 앱엔 단추 없음도 확인).
+

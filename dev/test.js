@@ -2876,6 +2876,30 @@ T['수주 관리표: PIC(담당자) = 무채색 딱지 — 눌러서 이름 쓰�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주: 왼쪽 목록 접기 · 펴기 — 머리 띠 단추 · Ctrl+\\ · 이 기기에 기억 · 표가 넓어짐 · 원래 앱엔 없음'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1200 } }), p = h.page, Z = () => p.waitForTimeout(400); await p.waitForTimeout(300);
+  const st = () => p.evaluate(() => ({ w: Math.round(document.querySelector('.rail').getBoundingClientRect().width), vis: getComputedStyle(document.querySelector('.rail')).visibility, t: document.querySelector('.hd .rtog').innerText.trim(), bp: Math.round(document.querySelector('.bpane').getBoundingClientRect().width) }));
+  let a = await st(); assert.equal(a.t, '목록 접기'); assert.ok(a.w >= 240, '처음엔 펴짐');
+  await apLn(p, 'n1').locator('.tx').click(); await p.waitForTimeout(150); await p.keyboard.type('ㄱ');   // 쓰는 중에 Ctrl+\ = 쓰던 칸 · 글 그대로
+  await p.keyboard.press('Control+Backslash'); await Z();
+  let b = await st(); assert.deepEqual([b.w, b.vis, b.t], [0, 'hidden', '목록 펴기'], '접힘'); assert.ok(b.bp >= a.bp + a.w - 2, '표가 그만큼 넓어짐');
+  assert.ok(await p.evaluate(() => document.activeElement.classList.contains('tedit') && /ㄱ$/.test(document.activeElement.value)), '고치던 칸 · 글 그대로'); await p.keyboard.press('Escape');
+  await p.click('.hd .rtog'); await Z(); assert.equal((await st()).t, '목록 접기', '단추로 펴기');
+  await p.click('.hd .rtog'); await Z(); assert.equal((await st()).w, 0, '단추로 접기');
+  assert.equal(await p.evaluate(() => localStorage.getItem('sj_railoff')), '1', '이 기기에 기억');
+  await p.reload(); await p.waitForSelector('.bd'); await p.waitForTimeout(500);
+  assert.equal((await st()).w, 0, '다시 열어도 접힌 채');
+  await p.evaluate(() => document.activeElement && document.activeElement.blur());
+  await p.keyboard.press('Control+Backslash'); await Z();
+  b = await st(); assert.deepEqual([b.vis, b.t], ['visible', '목록 접기'], 'Ctrl+\\ = 펴기'); assert.ok(b.w >= 240);
+  assert.equal(await p.evaluate(() => localStorage.getItem('sj_railoff')), null);
+  assert.deepEqual(h.errors, []); await h.close();
+  const r = await H.open({ viewport: { width: 1600, height: 900 } }); await r.page.waitForTimeout(300);
+  assert.equal(await r.page.locator('.hd .rtog').count(), 0, '원래 앱은 그대로');
+  await r.page.keyboard.press('Control+Backslash'); await r.page.waitForTimeout(300); assert.ok(await r.page.evaluate(() => !document.documentElement.classList.contains('railoff')));
+  await r.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
