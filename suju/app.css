@@ -1137,7 +1137,7 @@ textarea.qline,textarea.subin{display:block;height:auto;min-height:30px;padding:
 .sjemore{grid-column:5 / 10;padding:2px 0}
 .sjdia{position:relative;z-index:1;grid-column:3 / 10;display:flex;align-items:flex-start;gap:0;min-width:0;padding:3px 0}
 .sjdia>.sjdm{margin:10px calc(var(--sj-sp) - var(--sj-x0) - 6px + var(--sj-g2)) 0 calc(var(--sj-x0) - 6px)}
-.sjdia>textarea{flex:1 1 auto}
+.sjdia>textarea{flex:0 1 560px;min-width:0}   /* 다른 입력줄과 같은 크기(12/17 사용자: 판 전체 폭 상자로 튀어나와 뭔지 모름) */
 
 /* 지금 층 띠 */
 .sjband{position:relative;z-index:0;grid-column:3 / 10;align-self:stretch;margin:0 -6px;border-radius:10px;background:rgba(55,48,170,.055);box-shadow:inset 0 0 0 1px rgba(55,48,170,.1)}
@@ -1481,6 +1481,12 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj.ph .sjrt .r2{font-size:var(--f-md);font-weight:600}
 .main.sj.ph .sjrt .roth td{padding:4px 2px;background:none;border-radius:0}
 .main.sj.flow .sjfc{max-width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden}   /* 캔버스가 창보다 넓으면 그 캔버스만 가로 스크롤 */
+/* 배경 줄 하위 항목(lv 1~3): 들여 쓰고 왼쪽에 └ (줄 하위와 같은 표시) */
+.main.sj .sjsr.sjsub::before{content:'';position:absolute;left:-14px;top:-3px;width:9px;height:17px;border-left:1px solid var(--s8);border-bottom:1px solid var(--s8);border-radius:0 0 0 5px}
+.main.sj .sjsr.bgdinto{box-shadow:inset 0 0 0 2px var(--c-accent);background:var(--a3)}
+.main.sj .sjsr.sjpush{transition:transform .12s ease}
+.main.sj .sji{position:relative}
+.main.sj svg.sjar{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
 
 /* ═════════ 신규 수주: 판에 엑셀 장점 (51-sjproj.js) — 원래 앱 app.css에도 묶이므로 모두 .main.sj 안으로 ═════════
  * 판 위 = 상황 합계 · 챙길 것 · 찾기 한 줄. 카드 = 머리에 상황 · 출하, 머리 밑 한 줄 고정 정보, 맨 아래 소식 · 이력 띠 */
@@ -1586,8 +1592,7 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj .pjgi .ifc{flex:none}
 .main.sj .pjgn{font-size:13px;color:var(--c-text3);white-space:nowrap}
 .main.sj .pjtiles{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:8px 0 2px}
-.main.sj .pjgb{flex:0 1 auto;min-width:0;max-width:100%;padding:6px 4px 4px;background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px var(--s5),0 1px 2px rgba(20,20,32,.04)}
-.main.sj .pjgt{padding:0 12px 2px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--c-text3)}
+.main.sj .pjgb{flex:0 1 auto;min-width:0;max-width:100%;padding:4px 4px 2px;background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px var(--s5),0 1px 2px rgba(20,20,32,.04)}
 .main.sj .pjgc{display:flex;flex-wrap:wrap;align-items:stretch}
 .main.sj .pjgc>.ifc{flex:0 1 auto;flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0 6px;height:auto;min-width:84px;max-width:100%;padding:2px 12px 5px;box-shadow:-1px 0 0 var(--s4)}
 .main.sj .pjgc>.ifc:first-child{box-shadow:none}
@@ -1622,6 +1627,33 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj .crow.lotr .sjnm::before{display:none}
 .main.sj .crow.lotr .sjnm .nm{font-size:var(--f-lg)}
 .main.sj.ph .cgrp .crow.lotr{margin:0 8px 10px 12px}
+/* 제목 옆 Qty · 바로 밑 크게 출하일 · 도착 희망일 (사용자 12/17) */
+.main.sj .sjhd .ifc[data-f="qty"] .ifl{font-weight:600;color:var(--c-text2)}
+.main.sj .sjhd .ifc[data-f="qty"] .ifv .fx{font-size:var(--f-lg);font-weight:600}
+.main.sj .pjdates{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.main.sj .pjdates>.ifc{flex:0 1 auto;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 8px;height:auto;min-width:200px;padding:8px 16px 10px;border-radius:12px;background:linear-gradient(#fff,#fbfbfd);box-shadow:inset 0 0 0 1px var(--s5),0 1px 3px rgba(20,20,32,.05)}
+.main.sj .pjdates .ifl{flex:1 0 100%;font-size:12px;font-weight:600;line-height:18px;color:var(--c-text2)}
+.main.sj .pjdates .ifl small{font-size:11px;font-weight:500;color:var(--c-text3);margin-left:3px}
+.main.sj .pjdates .fx,.main.sj .pjdates .fdv{flex:none;width:auto;max-width:none;height:32px;line-height:32px;font-size:22px;font-weight:600;letter-spacing:-.02em;text-overflow:clip;color:var(--ink)}
+.main.sj .pjdates .fx{field-sizing:content;min-width:2ch;max-width:min(700px,70vw)}
+.main.sj .pjdates .fdv .wd{font-size:14px;font-weight:500;color:var(--c-text3)}
+.main.sj .pjdates .pjdd{font-size:13px;font-weight:600;padding:1px 7px;border-radius:10px;background:var(--s3);line-height:18px}
+.main.sj .pjdates .pjdd.near{background:var(--u-y-soft)}
+.main.sj .pjdates .pjdd.past{background:var(--u-r-soft)}
+/* 펼친 고르기 단추 줄 */
+.main.sj .pjsegw{gap:6px}
+.main.sj .pjseg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border-radius:8px;background:var(--s3)}
+.main.sj .pjsb{height:24px;padding:0 9px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:13px;color:var(--c-text2);cursor:pointer;white-space:nowrap}
+.main.sj .pjsb:hover{background:rgba(255,255,255,.7);color:var(--c-text)}
+.main.sj .pjsb.on{background:#fff;color:var(--c-text);font-weight:600;box-shadow:0 1px 2px rgba(20,20,32,.12),0 0 0 1px var(--s5)}
+.main.sj .pjsb.on.hl-bad{background:var(--u-r-face);box-shadow:0 0 0 1px var(--u-r)}
+.main.sj .pjsb.on.hl-stop{background:var(--u-y-face);box-shadow:0 0 0 1px var(--u-y)}
+.main.sj .pjsb.on.hl-ok,.main.sj .pjsb.on.pay-paid{background:#effaf1;box-shadow:0 0 0 1px #46a758}
+.main.sj .pjsb.on.pay-bill{background:var(--u-y-face);box-shadow:0 0 0 1px var(--u-y)}
+.main.sj .pjgc>.ifc.pjsegw{flex:none;max-width:none;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:3px;padding-bottom:7px}
+.main.sj .pjgc>.ifc.pjsegw .ifl{flex:none}
+.main.sj .pjgi .pjsegw .ifl{display:none}
+.main.sj .pjtys{flex:none;margin-right:2px}
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */
@@ -1740,6 +1772,9 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .pbpop .pbq:focus{background:#fff;box-shadow:var(--e-focus)}
 .ln .pbchip{flex:none;align-self:center;height:20px;margin-left:6px;padding:0 7px;border:0;border-radius:10px;background:var(--a3);color:var(--a11);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
 .ln .pbchip:hover{background:var(--a4)}
+.dghost2>.sjsr{position:relative;margin:0 0 4px;padding:0;border-radius:7px;background:#fbfbfc;box-shadow:0 0 0 1px var(--s5)}
+.dghost2>.sjsr textarea{display:block;width:100%;border:0;background:transparent;font:inherit;font-size:var(--f-md);line-height:20px;padding:6px 10px;resize:none;color:var(--c-text);overflow:hidden}
+.dghost2>.sjsr .sjx,.dghost2>.sjsr .sjrpm{display:none}
 
 /* ═════════ 좁은 화면 · 손가락 화면 ═════════
  * 1101px ~      : 왼쪽 목록 | 정보 칸 | 세 칸  (PC)

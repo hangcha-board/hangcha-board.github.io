@@ -71,10 +71,11 @@ function render() {
   applyZoom();
   var fl = window.__flipPre || (window.__flip ? flipMeasure(root) : null); window.__flip = false; window.__flipPre = null;
   var html = appHtml(); rendering = true;
-  try { root.innerHTML = lastHtml = html; } finally { rendering = false; }
+  var kept = null;
+  try { if (SJ && !TOUCH) kept = patchKeep(root, html); else root.innerHTML = html; lastHtml = html; } finally { rendering = false; }
   /* 12/17 (사용자: "엔터 누를 때마다 화면이 이리 갔다 저리 갔다"): 늘어나는 칸 높이를 먼저 맞춘 뒤 스크롤 자리를 되돌림.
    * 거꾸로 하면 다시 그린 직후 칸이 한 줄 높이라 판이 짧아져 스크롤이 잘리고, 칸이 늘어난 뒤 화면이 튐 */
-  [].forEach.call(root.querySelectorAll('textarea.autoh'), autoH);
+  autoHAll(root, kept);   // 12/17 버벅임: 칸마다 재고 쓰기를 번갈아 하면 칸 수만큼 화면 배치를 다시 계산함 → 한 번에 재고 한 번에 씀
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; });
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
@@ -133,6 +134,41 @@ function flipPlay(root, fl) {
 }
 /* 고치는 칸은 글 전체가 줄바꿈돼 한 번에 보이게: 글 길이만큼 높이를 늘림 (옆으로 스크롤 X) */
 function autoH(el) { var sc = el.closest && el.closest('[data-sc]'), t = sc ? sc.scrollTop : 0; el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; if (sc && sc.scrollTop !== t) sc.scrollTop = t; }   // 높이를 잠깐 줄였다 늘릴 때 판 스크롤이 튀지 않게
+function autoHAll(root, kept) {
+  var L = [].slice.call(root.querySelectorAll('textarea.autoh')); if (!L.length) return;
+  if (kept && kept.length) L = L.filter(function (el) { var g = el.closest('.cgrp[data-hh]'); return !g || kept.indexOf(g) < 0; });   // 그대로 둔 카드는 높이도 그대로
+  L.forEach(function (el) { el.style.height = 'auto'; });
+  var H = L.map(function (el) { return el.scrollHeight; });   // 화면 배치는 여기서 한 번만
+  L.forEach(function (el, i) { el.style.height = H[i] + 2 + 'px'; });
+}
+/* ───────── 바뀐 카드만 다시 그리기 (신규 수주, 12/17 사용자 "추가하고 지우는데 왜 이리 버벅임") ─────────
+ * 새 화면 글을 한 번 읽어 두고, 글 지문(data-hh)이 같은 카드는 원래 요소를 그 자리에 그대로 둠(화면 배치 다시 안 함). 나머지만 바꿔 끼움.
+ * 창 폭 · 배율이 바뀌면 통째로 새로 그림(칸 높이를 다시 재야 해서) */
+function strHash(s) { var h = 5381, i = s.length; while (i) h = (h * 33) ^ s.charCodeAt(--i); return (h >>> 0).toString(36) + s.length.toString(36); }
+var pkSize = '';
+function patchKeep(root, html) {
+  var size = window.innerWidth + 'x' + (window.ZM || 1);
+  if (size !== pkSize || !root.querySelector('.cgrp[data-hh]')) { pkSize = size; root.innerHTML = html; return null; }
+  var t = document.createElement('div'); t.innerHTML = html;
+  var kept = [];
+  try { sync(root, t); } catch (x) { root.innerHTML = html; return null; }   // 지우는 칸의 blur 처리 등으로 꼬이면 통째로
+  return kept;
+  function sync(o, n) {
+    var oc = [].slice.call(o.childNodes), nc = [].slice.call(n.childNodes);
+    if (oc.length !== nc.length) { o.replaceChildren.apply(o, nc); return; }
+    for (var i = 0; i < nc.length; i++) {
+      var a = oc[i], b = nc[i];
+      if (a.nodeType !== 1 || b.nodeType !== 1) { if (a.nodeType === b.nodeType && a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; } else o.replaceChild(b, a); continue; }
+      var hh = b.getAttribute('data-hh');
+      if (hh && a.getAttribute('data-hh') === hh) { kept.push(a); continue; }
+      if (!hh && a.tagName === b.tagName && b.querySelector('[data-hh]') && a.querySelector('[data-hh]')) {
+        [].slice.call(a.attributes).forEach(function (x) { if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); });
+        [].slice.call(b.attributes).forEach(function (x) { if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+        sync(a, b);
+      } else o.replaceChild(b, a);
+    }
+  }
+}
 function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }
 /* 신규 수주: 줄 글은 Shift+Enter로 넣은 줄바꿈을 살림(원래 앱은 한 줄) */
 function lineText(v) { return (v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n'); }   // 두 앱 공통: Shift/Alt+Enter 줄바꿈 살림

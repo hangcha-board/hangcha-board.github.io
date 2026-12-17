@@ -206,3 +206,124 @@ function sjDrop(it, at) {
     }
   }, msg);
 }
+
+/* ───────── 배경 줄 끌기 (사용자 12/17 "모든 블록 잡고 끌기 · 반투명 · 밀어내기") ─────────
+ * 배경 줄(PO · 장비 · 이슈 배경 어디든)을 잡고 줄 밖으로 끌면 반투명하게 따라오고, 놓을 자리 뒤 줄들이 밀려나 자리가 열림.
+ * 다른 배경 칸(다른 장비 · 이슈)으로도 옮김. 다른 줄 한가운데(30~70%) = 그 줄의 하위로(파란 테). 딸린 하위도 같이 움직임.
+ * 줄 안에서 끄는 건 글 고르기(텍스트 칸)라, 끌기는 마우스가 그 줄 밖으로 나가면 시작 */
+var bgd = null;
+function bgRows(stk) { return stk ? [].filter.call(stk.children, function (x) { return x.classList.contains('sjsr'); }) : []; }
+function bgInfo(r) { var ta = r && r.querySelector('textarea'); return ta ? { cid: ta.getAttribute('data-id'), i: +ta.getAttribute('data-i') } : null; }
+function bgBlock(r) {   // 잡은 줄 + 화면에 이어진 하위 줄
+  var rows = bgRows(r.parentNode), k = rows.indexOf(r), o = sjOwner(bgInfo(r).cid), L = o ? sjBg(o) : [], i = bgInfo(r).i, lv = (L[i] && L[i].lv) || 0, B = [r];
+  for (var j = k + 1; j < rows.length; j++) { var q = bgInfo(rows[j]); if (q && L[q.i] && (L[q.i].lv || 0) > lv) B.push(rows[j]); else break; }
+  return B;
+}
+function bgUnpush() { if (bgd && bgd.pushed) { bgd.pushed.forEach(function (x) { x.style.transform = ''; x.classList.remove('sjpush'); }); bgd.pushed = null; } [].forEach.call(document.querySelectorAll('.bgdinto'), function (x) { x.classList.remove('bgdinto'); }); }
+function bgStop() {
+  bgUnpush(); document.documentElement.classList.remove('dragging');
+  [].forEach.call(document.querySelectorAll('.sjsr.dsrc,.sjst.sjdrop'), function (x) { x.classList.remove('dsrc', 'sjdrop'); });
+  ['dghost', 'dlabel'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+  bgd = null;
+}
+function bgDown(e) {
+  if (e.button !== 0 || !e.target.closest || sg) return;
+  var r = e.target.closest('.main.sj .sjsr'); if (!r || e.target.closest('button')) return;
+  var ta = r.querySelector('textarea'); if (!ta || ta.readOnly) return;
+  bgd = { r: r, src: bgInfo(r), x: e.clientX, y: e.clientY, on: false };
+}
+function bgAt(x, y) {   // 놓을 자리: {cid, row, mode: before|after|into|end, stk}
+  var el = document.elementFromPoint(x, y); if (!el || !el.closest) return null;
+  var r = el.closest('.main.sj .sjsr');
+  if (r && bgd.block.indexOf(r) < 0) {
+    var q = r.getBoundingClientRect(), f = (y - q.top) / Math.max(1, q.height);
+    return { row: r, stk: r.parentNode, cid: bgInfo(r).cid, mode: f < 0.3 ? 'before' : f > 0.7 ? 'after' : 'into' };
+  }
+  if (r) return null;   // 자기 자리 위
+  var st = el.closest('.main.sj .sjst'); if (!st) return null;
+  var qa = st.querySelector('textarea[data-fk^="sjs-"]'); if (!qa || qa.readOnly) return null;
+  return { row: null, stk: st.querySelector('.sjstk'), st: st, cid: qa.getAttribute('data-id'), mode: 'end' };
+}
+function bgPush(a) {   // 들어갈 자리 뒤 줄들이 잡은 높이만큼 밀려남, 같은 칸이면 잡은 줄(반투명)이 열린 자리로
+  var z = window.ZM || 1, B = bgd.block, top = B[0].getBoundingClientRect().top, bot = B[B.length - 1].getBoundingClientRect().bottom, d = bot - top + 6 * z, L = [];
+  var rows = bgRows(a.stk), si = rows.indexOf(B[0]), sameStk = si >= 0, ti = a.row ? rows.indexOf(a.row) : rows.length;
+  if (a.mode === 'after' && a.row) { ti++; while (ti < rows.length && B.indexOf(rows[ti]) < 0 && rows[ti].classList.contains('sjsub') && (parseInt((rows[ti].className.match(/lv(\d)/) || [0, 0])[1], 10) > parseInt((a.row.className.match(/lv(\d)/) || [0, 0])[1], 10))) ti++; }
+  var sdy = 0;
+  if (!sameStk) rows.slice(ti).forEach(function (x) { L.push(x); });
+  else if (ti < si) { rows.slice(ti, si).forEach(function (x) { L.push(x); }); sdy = rows[ti].getBoundingClientRect().top - top; }
+  else if (ti > si + B.length) { rows.slice(si + B.length, ti).forEach(function (x) { L.push(x); }); d = -d; sdy = rows[ti - 1].getBoundingClientRect().bottom - bot; }
+  L.forEach(function (x) { x.classList.add('sjpush'); x.style.transform = 'translateY(' + d / z + 'px)'; });
+  if (sdy) B.forEach(function (x) { x.classList.add('sjpush'); x.style.transform = 'translateY(' + sdy / z + 'px)'; L.push(x); });
+  bgd.pushed = L;
+}
+function bgMove(e) {
+  if (!bgd) return;
+  if (!(e.buttons & 1)) { bgStop(); return; }
+  if (!bgd.on) {
+    var rr = bgd.r.getBoundingClientRect();
+    if (e.clientY >= rr.top - 3 && e.clientY <= rr.bottom + 3) return;   // 줄 안: 글 고르기
+    bgd.on = true; document.documentElement.classList.add('dragging');
+    try { window.getSelection().removeAllRanges(); } catch (x) {}
+    /* 쓰던 글은 끌기 시작 때 바로 저장(놓은 뒤에 저장되면 옛 줄 번호로 다른 줄을 덮어씀) */
+    var ae0 = document.activeElement;
+    if (ae0 && ae0.tagName === 'TEXTAREA') {
+      ae0.blur();
+      if (pendingCommit === ae0) { var o0 = ae0.classList.contains('sjsl') && sjOwner(ae0.getAttribute('data-id')), L0 = o0 ? sjBg(o0) : [], i0 = +ae0.getAttribute('data-i');
+        if (o0 && L0[i0] && sjOut(ae0.value) === L0[i0].t) pendingCommit = null; else commitPending(); }
+      if (!bgd.r.isConnected) { var nr = document.querySelector('.main.sj [data-fk="sjs-' + bgd.src.cid + '-' + bgd.src.i + '"]'); bgd.r = nr && nr.closest('.sjsr'); if (!bgd.r) { bgStop(); return; } }
+    }
+    bgd.block = bgBlock(bgd.r);
+    var z = window.ZM || 1, g = dgEl('dghost', 'dghost2', ''); bgd.block.forEach(function (x) { var c = x.cloneNode(true); c.classList.remove('csel'); c.style.transform = ''; g.appendChild(c); });
+    g.style.width = Math.min(rr.width, 520) / z + 'px'; g.style.padding = '4px'; bgd.gx = Math.min(bgd.x - rr.left, 40); bgd.gy = 14;
+    bgd.block.forEach(function (x) { x.classList.add('dsrc'); });
+  }
+  e.preventDefault();
+  var z2 = window.ZM || 1, gh = document.getElementById('dghost'); if (gh) { gh.style.left = (e.clientX - bgd.gx) / z2 + 'px'; gh.style.top = (e.clientY - bgd.gy) / z2 + 'px'; }
+  bgUnpush(); [].forEach.call(document.querySelectorAll('.sjst.sjdrop'), function (x) { x.classList.remove('sjdrop'); });
+  var lab = dgEl('dlabel', 'dlabel'); lab.style.display = 'none';
+  var a = bgd.at = bgAt(e.clientX, e.clientY); if (!a) return;
+  if (a.mode === 'into') {
+    a.row.classList.add('bgdinto'); var q = a.row.getBoundingClientRect();
+    lab.textContent = '하위로'; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(q.right, window.innerWidth - 160) - 8) / z2 + 'px';
+    return;
+  }
+  if (a.stk) bgPush(a); else if (a.st) a.st.classList.add('sjdrop');
+}
+function bgUp(e) {
+  if (!bgd) return;
+  var on = bgd.on, a = bgd.at, src = bgd.src; bgStop();
+  if (!on) return;
+  dragJustEnded = Date.now();
+  var ae = document.activeElement; if (ae && ae.tagName === 'TEXTAREA' && ae.classList.contains('sjsl')) { window.__noFocus = true; try { ae.blur(); } finally { window.__noFocus = false; } }   // 쓰던 글 먼저 저장
+  if (!a) { render(); return; }
+  var t = a.row ? bgInfo(a.row) : null;
+  sjBgMove(src.cid, src.i, a.cid, t ? t.i : -1, a.mode);
+}
+/* 배경 줄(+하위) 옮기기: from 주인 · 줄 → to 주인, 기준 줄 ti(없으면 맨 끝), mode before|after|into|end */
+function sjBgMove(fc, fi, tc, ti, mode) {
+  var fo = sjOwner(fc), to = sjOwner(tc); if (!fo || !to) { render(); return; }
+  var FL = sjBg(fo); if (!FL[fi]) { render(); return; }
+  var n = sjBgSpan(FL, fi), blk = FL.slice(fi, fi + n), lv0 = blk[0].lv || 0;
+  var same = fo === to, TL = same ? FL : sjBg(to);
+  if (same && ti >= fi && ti < fi + n) { render(); return; }   // 자기 하위 안으로는 못 감
+  var at, nlv;
+  if (ti < 0 || !TL[ti]) { at = TL.length; nlv = 0; }
+  else if (mode === 'before') { at = ti; nlv = TL[ti].lv || 0; }
+  else if (mode === 'into') { at = ti + sjBgSpan(TL, ti); nlv = Math.min(3, (TL[ti].lv || 0) + 1); }
+  else { at = ti + sjBgSpan(TL, ti); nlv = TL[ti].lv || 0; }
+  change(function () {
+    FL.splice(fi, n);
+    if (same && at > fi) at -= n;
+    blk.forEach(function (x) { var v = (x.lv || 0) - lv0 + nlv; if (v > 0) x.lv = Math.min(3, v); else delete x.lv; });
+    if (same) { FL.splice.apply(FL, [at, 0].concat(blk)); sjBgSave(fo, FL); }
+    else { sjBgSave(fo, FL); TL.splice.apply(TL, [at, 0].concat(blk)); sjBgSave(to, TL); }
+    if (at >= 3) ui.sjf.bgOpen[to.id] = 1;
+  }, '배경 줄을 옮겼어');
+}
+if (SJ && !TOUCH) {
+  document.addEventListener('mousedown', bgDown);
+  document.addEventListener('mousemove', bgMove);
+  document.addEventListener('mouseup', bgUp);
+  window.addEventListener('blur', function () { if (bgd) bgStop(); });
+  document.addEventListener('keydown', function (e) { if (bgd && e.key === 'Escape') { bgStop(); dragJustEnded = Date.now(); } }, true);
+}
