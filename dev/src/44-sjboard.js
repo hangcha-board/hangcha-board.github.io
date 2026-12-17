@@ -20,7 +20,7 @@ var SJ_X0 = 13, SJ_XS = 11;   // 순서 기둥: 원 가운데 x, 만약 한 단�
 function sjCrowHtml(c, full) {
   var lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c);
   var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="이름을 여기에 입력하고 Enter"') + ' aria-label="이름">' + esc(c.name) + '</textarea>'
-    : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + (c.name ? esc(c.name) : DASH) + '</strong>';
+    : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + (c.name ? esc(c.name) : '<span class="iph">—</span>') + '</strong>';
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' + (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>') +
@@ -32,11 +32,11 @@ function sjCrowHtml(c, full) {
   var hd, body;
   if (grp) {
     hd = '<div class="sjhd pjgh">' + pmBtn(!folded, 'fold', c.id, '이 PO와 항차') + '<span class="sjnm">' + nm + '</span>' + pjTotHtml(c) + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +   // 사용자 12/17: 이름 바로 옆 '총 n대'(아래 Qty 자동 합계), 그 옆 종류
-      '<span class="pjgi">' + pjKindSeg(c) + pjStageSeg(c) + ftext(c, 'pjGoal', '목표', 'pjf') + '</span>' + tools + del + '</div>';
+      '<span class="pjgi">' + pjPoKindSeg(c) + pjStageSeg(c) + ftext(c, 'pjGoal', '목표', 'pjf') + '</span>' + tools + del + '</div>';
     body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   } else {
-    hd = '<div class="sjhd">' + (folded ? pmBtn(false, 'fold', c.id, '이 카드') : '') + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
-      '<span class="sjinf">' + pjNeed(fnum(c, 'qty', 'Qty', '대', qtyBare(c.qty))) + (lot ? '' : pjKindSeg(c) + ftext(c, 'pjGoal', '목표', 'pjf')) + '</span>' + tools + del + '</div>' + (folded ? '' : pjTilesHtml(c));
+    hd = '<div class="sjhd">' + (folded ? pmBtn(false, 'fold', c.id, '이 카드') : '') + pjKindSeg(c) + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
+      '<span class="sjinf">' + pjKindCnt(c) + pjNeed(fnum(c, 'qty', 'Qty', '대', qtyBare(c.qty))) + (lot ? '' : pjPoKindSeg(c) + ftext(c, 'pjGoal', '목표', 'pjf')) + '</span>' + tools + del + '</div>' + (folded ? '' : pjTilesHtml(c));
     body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c]) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   }
   return '<div class="crow sjr' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + (grp ? ' pjgrp' : '') + '" data-a="select" data-id="' + c.id + '">' + hd + body + '</div>';
@@ -156,9 +156,9 @@ function sjHeadHtml(h, st, live, fold) {
   return '<div class="sjih" data-xcol="h">' +
     (h.ended ? '<span class="sjfb" aria-hidden="true"></span>' : '<button type="button" class="sjfb" data-a="sjFold" data-id="' + h.id + '" aria-expanded="' + !fold + '" title="' + (fold ? '펼치기' : '머리만 남기고 접기') + '" aria-label="' + (fold ? '펼치기' : '접기') + '">' + (fold ? ICO.pmP : ICO.pmM) + '</button>') +
     '<span class="sjdm" aria-hidden="true"></span><span class="sjlab">일어난 일</span>' + (ui.sjDate === h.id ? sjDateIn(h) : sjDateChip(h)) +
-    '<div class="ln sjhx' + (edit ? ' editing' : '') + '" draggable="false"' + (h.ended ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + h.id + '">' + tx + '</div>' +
+    '<div class="ln sjhx' + (edit ? ' editing' : '') + sjLkCls(h) + '" draggable="false"' + (h.ended ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + h.id + '">' + tx + '</div>' +
     '<span class="sjhr">' + prog + nowH + '</span>' +
-    (TOUCH || !live ? '' : '<button type="button" class="xdel" data-a="sjIssueDel" data-id="' + h.id + '" title="이 이슈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 이슈 지우기">' + ICO.x + '</button>') + '</div>';
+    (TOUCH || !live || h.ended ? '' : sjLinkBtn(h)) + (TOUCH || !live ? '' : '<button type="button" class="xdel" data-a="sjIssueDel" data-id="' + h.id + '" title="이 이슈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 이슈 지우기">' + ICO.x + '</button>') + '</div>';
 }
 
 /* ── 격자: 배경 칸 + 순서 기둥 + 세 칸 (맨 위 묶음 · 이슈 같은 함수) ── */
@@ -241,10 +241,12 @@ function sjTileHtml(x, r) {
 function sjEvHtml(it, live) {
   var edit = ui.editItem === it.id;
   return '<span class="sjlab">일어난 일</span>' + (ui.sjDate === it.id ? sjDateIn(it) : sjDateChip(it)) +
-    '<div class="ln sjev' + (urgOwn(it) ? ' u-' + it.urg : '') + (edit ? ' editing' : '') + '" draggable="false"' + ' data-sdg="1"' + ' data-a="itemOpen" data-id="' + it.id + '">' +
+    '<div class="ln sjev' + (urgOwn(it) ? ' u-' + it.urg : '') + (edit ? ' editing' : '') + sjLkCls(it) + '" draggable="false"' + ' data-sdg="1"' + ' data-a="itemOpen" data-id="' + it.id + '">' +
     (edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="일어난 일 고치기">' + esc(it.text) + '</textarea>' : '<span class="tx">' + esc(it.text) + '</span>') +
-    (TOUCH || !live ? '' : '<span class="tail"><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button></span>') + '</div>';
+    (TOUCH || !live ? '' : '<span class="tail"><span class="tg tflow">' + sjLinkBtn(it) + '</span><span class="tsep" aria-hidden="true"></span><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button></span><span class="sjlkw">' + sjLinkBtn(it) + '</span>') + '</div>';
 }
+/* 연결 중: 이을 수 있는 줄 표시(lineHtml의 lkCls와 같은 규칙) = ◆ 머리줄 · 일어난 일 줄에도 */
+function sjLkCls(it) { var LF = ui.linkFrom && IX.item[ui.linkFrom]; return LF ? (LF.id === it.id ? ' lsrc' : LF.caseId === it.caseId ? ' ltgt' + (linked(LF, it) ? ' lon' : '') : '') : ''; }
 /* lineHtml(40-board.js)이 수주 앱에서 더 붙이는 것: 줄 모양 · 앞 딱지 · 뒤 딱지 */
 function sjLnCls(it) {
   var r = sjRole(it), c = '';

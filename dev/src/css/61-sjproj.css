@@ -164,6 +164,34 @@
 .main.sj .pjgc>.ifc.pjsegw .ifl{flex:none}
 .main.sj .pjgi .pjsegw .ifl{display:none}
 .main.sj .pjtys{flex:none;margin-right:2px}
+/* 제품 종류(사용자 12/17): 칠러 = 파랑, 스크러버 = 황토. 카드 제목 왼쪽 펼친 단추 · 목록 이름 앞 딱지 같은 색 */
+.main.sj .sjhd .pjkind{flex:none;margin-right:4px}
+.main.sj .pjkind .pjsb{height:22px;padding:0 8px;font-size:12.5px}
+.main.sj .pjkind .pjsb.on.k-chi{background:#e6f4fe;color:#0d74ce;box-shadow:0 0 0 1px #5eb1ef}
+.main.sj .pjkind .pjsb.on.k-scr{background:#fff7c2;color:#9e6c00;box-shadow:0 0 0 1px #e2a336}
+.pjktag{flex:none;display:inline-flex;align-items:center;height:16px;margin-right:5px;padding:0 4px;border-radius:4px;font-size:10.5px;font-weight:600;letter-spacing:.02em;line-height:1}
+.pjktag.k-chi{background:#e6f4fe;color:#0d74ce}
+.pjktag.k-scr{background:#fff7c2;color:#9e6c00}
+.main.sj .sjinf .ifc.pjcht .ifv{flex:none;width:auto}
+.main.sj .sjinf .ifc.pjcht .fx{flex:none;width:auto;min-width:2.6em;field-sizing:content}
+.main.sj .sjinf .ifc.pjcht .u{color:var(--c-text2)}
+/* 연결하기(사용자 12/17 "연결 버튼 어딨냐"): ⋯까지 안 가도 줄에 올리면 ⋯ 바로 왼쪽에 보임. 글 위에 겹쳐 뜸(자리 안 먹음). ⋯를 펼치면 펼친 줄 안에 같은 단추 */
+.main.sj .ln>.sjlkw{position:absolute;top:4px;right:32px;z-index:3;visibility:hidden}
+.main.sj .ln:hover>.sjlkw{visibility:visible}
+.main.sj .ln:has(>.tail:hover)>.sjlkw,.main.sj .ln.editing>.sjlkw,.main.sj .linking .ln>.sjlkw{visibility:hidden}
+.main.sj .sjlkw .sjlk{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 6px;border:0;border-radius:var(--r1);background:var(--lnbg,#fff);box-shadow:-8px 0 8px var(--lnbg,#fff);color:var(--c-accent-t);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.main.sj .sjlkw .sjlk:hover{background:var(--a3)}
+.main.sj .sjlkw .ti svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* 연결 중 안내 띠: 판을 밀어 내리지 않게 화면 아래 가운데에 떠 있음(누른 줄이 제자리에 있어야 바로 다음 줄을 누름) */
+.main.sj .linkbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;margin:0;max-width:min(760px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(20,20,32,.18),0 0 0 1px var(--a6)}
+/* ◆ 이슈 머리줄도 같은 연결하기(올리면 ✕ 옆에 보임) */
+.main.sj .sjih>.sjlk{flex:none;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 6px;border:0;border-radius:var(--r1);background:transparent;color:var(--c-accent-t);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;visibility:hidden}
+.main.sj .sjih:hover>.sjlk,.main.sj .sjih:focus-within>.sjlk{visibility:visible}
+.main.sj .sjih>.sjlk:hover{background:var(--a3)}
+.main.sj .sjih>.sjlk .ti svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* 좁은 줄(하위 줄 등)에선 연결 단추를 고리 그림만(글 누를 자리를 덜 가림). 이름은 마우스 올리면 */
+.main.sj .sjlkw .sjlk .tt{display:none}
+@container lu (min-width:320px){.main.sj .sjlkw .sjlk .tt{display:inline}}
 
 /* ── 12/17 밤(사용자): 총 n대 · P\004f 종류 · 확인 필요 · 모듈 구분 · 업체 배경 ── */
 .main.sj .pjtot{flex:none;display:inline-flex;align-items:baseline;gap:3px;height:24px;padding:0 9px;border-radius:12px;background:var(--s3);font-size:13px;font-weight:500;line-height:24px;color:var(--c-text2);white-space:nowrap}
@@ -195,13 +223,8 @@ html:has(.main.sj){--rail-w:320px}
 /* 항차 카드의 P\004f 번호 칸: 읽기만(위 P\004f 이름에서 고침) */
 .main.sj .pjporo{flex:none;height:26px;padding:0;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;line-height:26px;letter-spacing:-.01em;color:var(--c-text);white-space:nowrap;cursor:pointer}
 .main.sj .pjporo:hover{color:#3730aa}
-/* 중요 칸이 비면 노란 '확인 필요' */
-.main.sj .ifc.empty.need>.fx,.main.sj .ifc.empty.need>.fdv,.main.sj .ifc.empty.need>.ifv,.main.sj .ifc.need>.pjporo.none{margin:0;padding:0 9px;border-radius:7px;background:var(--u-y-face);box-shadow:inset 0 0 0 1px var(--u-y);font-size:13px;font-weight:600;color:#7a5200}
-.main.sj .ifc.empty.need .fx::placeholder{color:#7a5200;opacity:1}
-.main.sj .ifc.empty.need .iph{color:#7a5200}
-.main.sj .ifc.empty.need>.ifv .fx{font-size:13px;font-weight:600;min-width:7ch}
-.main.sj .ifc.empty.need>.fx:focus,.main.sj .ifc.empty.need>.ifv:focus-within{background:#fff;box-shadow:var(--e-focus);color:var(--c-text)}
-.main.sj .ifc.empty.need>.fx:focus::placeholder,.main.sj .ifc.empty.need>.ifv:focus-within .fx::placeholder{color:transparent}
+/* 중요 칸이 비면: 글은 빨간 "미확인"(60-suju.css .unk) 그대로 */
+.main.sj .pjporo.none{font-size:13px;font-weight:500;color:var(--u-r)}   /* 빈 칸 = 다른 빈 정보 칸과 같은 빨간 글("미확인" 규칙), 여기선 "위 P/O에서 입력" */
 /* 모듈(무슨 일이 벌어졌나 + 그 아래 흐름) 하나하나가 따로 보이게: 테 + 색 머리 띠 + 간격 */
 .main.sj .sjbody{gap:16px}
 .main.sj .sji:not(.sjb0){border:1px solid #d6d5e3;box-shadow:0 1px 2px rgba(22,17,94,.05)}

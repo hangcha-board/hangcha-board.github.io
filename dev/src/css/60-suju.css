@@ -423,3 +423,7 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj .sjsr.sjpush{transition:transform .12s ease}
 .main.sj .sji{position:relative}
 .main.sj svg.sjar{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+/* 빈 정보 칸 = 빨간 "미확인"(사용자 12/17: 담당자 등 비어 있으면 전부). 쓰는 중엔 옅게 */
+.fx.unk::placeholder{color:var(--u-r);font-weight:500}
+.fx.unk:focus::placeholder{color:var(--c-faint);font-weight:400}
+.iph.unk{color:var(--u-r);font-weight:500}

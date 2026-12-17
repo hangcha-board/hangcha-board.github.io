@@ -35,6 +35,10 @@ function sjItemPop(it) {
   var r = sjRole(it), id = it.id, P = ui.pop;
   var h = '<div class="pop ipop sjpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(itemText(it)) + '</div>' + urgRowHtml('item', id, urgOwn(it));
   var del = '<button class="pdel" data-a="' + (r === 'head' ? 'sjIssueDel' : 'itDelete') + '" data-id="' + id + '">' + (r === 'head' ? '모듈 삭제' : sjK(it) === 'ev' ? '일어난 일 삭제' : r === 'if' ? '만약 삭제' : '할 일 삭제') + ' <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';   // 사용자 12/17: "할 일 삭제"
+  /* 연결하기 · 끊기 = 모든 줄 종류 같은 메뉴(사용자 12/17). 폰은 길게 누르면 이 메뉴 */
+  var lk = '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>' + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
+    ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
+  del = lk + del;
   if (r === 'head') return h + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' + sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it)) +
     sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
     '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>' + del;
@@ -425,29 +429,37 @@ function sjArrows() {
   var z = window.ZM || 1, by = {}, E = [], use = {};
   [].forEach.call(document.querySelectorAll('.main.sj .sjbody .ln[data-id]'), function (el) { by[el.getAttribute('data-id')] = el; });
   [].forEach.call(document.querySelectorAll('.main.sj .sjbody .sjsr[data-bid]'), function (el) { by['bg:' + el.getAttribute('data-bid')] = el; });
+  var gr = function (e) { var t = e.classList.contains('sjhx') && e.querySelector('.tx'); if (!t) return e.getBoundingClientRect(); var rg = document.createRange(); rg.selectNodeContents(t); return rg.getBoundingClientRect(); };   // ◆ 머리줄은 줄이 넓어서 글자 자리로
   Object.keys(by).forEach(function (id) {
-    var it = IX.item[id], b = by[id], a = it && it.ref && by[it.ref]; if (!a) return;
-    var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) return;
-    var ar = it.ref.indexOf('bg:') !== 0 && IX.item[it.ref] ? sjRole(IX.item[it.ref]) : ''; if (ar === 'head' || ar === 'mid') return;   // 가로로 긴 머리 · 일어난 일에서는 선 없이(바로 아래 줄)
-    var A = a.getBoundingClientRect(), B = b.getBoundingClientRect();
-    if (Math.abs(A.left - B.left) < 20) return;   // 같은 칸: 순서 기둥이 이미 보여 줌
-    var right = B.left > A.left, e = { a: a, b: b, A: A, B: B, box: box, right: right, ka: it.ref + (right ? '>R' : '>L'), kb: id + (right ? '<L' : '<R') };
-    use[e.ka] = 1; use[e.kb] = 1; E.push(e);
+    var it = IX.item[id], b = by[id]; if (!it) return;
+    predIds(it).forEach(function (pid) {   // 앞 줄이 여럿이어도(it.also) 다 그림 (연결하기 · 다음 칸 잇기 같은 자료)
+      var a = by[pid]; if (!a || a === b) return;
+      var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) box = b.closest('.crow.sjr'); if (!box || !box.contains(a)) return;   // 다른 모듈끼리면 카드 위에
+      var A = gr(a), B = gr(b), same = Math.abs(A.left - B.left) < 20, right = same || B.left > A.left;
+      var e = { pid: pid, id: id, A: A, B: B, box: box, same: same, right: right, ka: pid + (right ? '>R' : '>L'), kb: id + (same ? '<R' : right ? '<L' : '<R') };
+      use[e.ka] = 1; use[e.kb] = 1; E.push(e);
+    });
   });
-  var out = [], boxes = [];
+  /* 모양(사용자 12/17 "화살표 모양"): 틈 가운데에서 꺾이는 선(직선 + 둥근 모서리), 화살촉은 받는 쪽 하나. 같은 가장자리로 들고 나는 선은 위아래로 5px 띄움. 같은 칸끼리는 오른쪽으로 돌아 들어감 */
   E.forEach(function (e) {
-    var R = e.box.getBoundingClientRect(), d = e.right ? 1 : -1, A = e.A, B = e.B;
-    var x1 = (e.right ? A.right : A.left) - R.left, x2 = (e.right ? B.left : B.right) - R.left;
+    var R = e.box.getBoundingClientRect(), d = e.right ? 1 : -1, A = e.A, B = e.B, P = function (v) { return Math.round(v / z * 10) / 10; }, p, hd;
+    var x1 = (e.right ? A.right : A.left) - R.left, x2 = (e.same ? B.right : e.right ? B.left : B.right) - R.left;
     var y1 = A.top + Math.min(A.height / 2, 16 * z) - R.top, y2 = B.top + Math.min(B.height / 2, 16 * z) - R.top;
     if (use[e.ka.replace('>', '<')]) y1 += 5 * z;   // 그 가장자리로 들어오는 선도 있음: 나가는 선은 조금 아래
     if (use[e.kb.replace('<', '>')]) y2 -= 5 * z;   // 그 가장자리에서 나가는 선도 있음: 들어오는 선은 조금 위
-    var m = (x1 + x2) / 2 + d * 1.5 * z, xe = x2 - 6 * z * d, dy = y2 - y1, s = dy > 0 ? 1 : -1, r = Math.max(0, Math.min(5 * z, Math.abs(m - x1) - 1, Math.abs(xe - m), Math.abs(dy) / 2));
-    var P = function (v) { return Math.round(v / z * 10) / 10; }, p;
-    if (Math.abs(dy) < 2 || Math.abs(xe - x1) < 4) p = 'M' + P(x1) + ' ' + P(y1) + ' L' + P(xe) + ' ' + P(y2);
-    else p = 'M' + P(x1) + ' ' + P(y1) + ' H' + P(m - r * d) + ' Q' + P(m) + ' ' + P(y1) + ' ' + P(m) + ' ' + P(y1 + r * s) + ' V' + P(y2 - r * s) + ' Q' + P(m) + ' ' + P(y2) + ' ' + P(m + r * d) + ' ' + P(y2) + ' H' + P(xe);
-    var a6 = 6.5 * z, h = '<path d="' + p + '" fill="none" stroke="#3730aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="' + P(x1) + '" cy="' + P(y1) + '" r="2.2" fill="#3730aa" opacity=".85"/>' +
-      '<path d="M' + P(x2) + ' ' + P(y2) + ' L' + P(x2 - a6 * d) + ' ' + P(y2 - a6 * .6) + ' L' + P(x2 - a6 * d) + ' ' + P(y2 + a6 * .6) + ' Z" fill="#3730aa" opacity=".85"/>';
-    var k = boxes.indexOf(e.box); if (k < 0) { k = boxes.length; boxes.push(e.box); out.push(''); } out[k] += h;
+    var dy = y2 - y1, s = dy > 0 ? 1 : -1, a6 = 6.5 * z;
+    if (e.same) {
+      var out = Math.max(x1, x2) + 11 * z, xs = x2 + 6 * z, r0 = Math.max(0, Math.min(5 * z, Math.abs(dy) / 2, out - Math.max(x1, xs) - 1));
+      p = 'M' + P(x1) + ' ' + P(y1) + ' H' + P(out - r0) + ' Q' + P(out) + ' ' + P(y1) + ' ' + P(out) + ' ' + P(y1 + r0 * s) + ' V' + P(y2 - r0 * s) + ' Q' + P(out) + ' ' + P(y2) + ' ' + P(out - r0) + ' ' + P(y2) + ' H' + P(xs);
+      hd = 'M' + P(x2) + ' ' + P(y2) + ' L' + P(x2 + a6) + ' ' + P(y2 - a6 * .6) + ' L' + P(x2 + a6) + ' ' + P(y2 + a6 * .6) + ' Z';
+    } else {
+      var m = (x1 + x2) / 2 + d * 1.5 * z, xe = x2 - 6 * z * d, r = Math.max(0, Math.min(5 * z, Math.abs(m - x1) - 1, Math.abs(xe - m), Math.abs(dy) / 2));
+      if (Math.abs(dy) < 2 || Math.abs(xe - x1) < 4) p = 'M' + P(x1) + ' ' + P(y1) + ' L' + P(xe) + ' ' + P(y2);
+      else p = 'M' + P(x1) + ' ' + P(y1) + ' H' + P(m - r * d) + ' Q' + P(m) + ' ' + P(y1) + ' ' + P(m) + ' ' + P(y1 + r * s) + ' V' + P(y2 - r * s) + ' Q' + P(m) + ' ' + P(y2) + ' ' + P(m + r * d) + ' ' + P(y2) + ' H' + P(xe);
+      hd = 'M' + P(x2) + ' ' + P(y2) + ' L' + P(x2 - a6 * d) + ' ' + P(y2 - a6 * .6) + ' L' + P(x2 - a6 * d) + ' ' + P(y2 + a6 * .6) + ' Z';
+    }
+    var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'sjar'); sv.setAttribute('aria-hidden', 'true'); sv.setAttribute('data-from', e.pid); sv.setAttribute('data-to', e.id);
+    sv.innerHTML = '<path d="' + p + '" fill="none" stroke="#3730aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="' + P(x1) + '" cy="' + P(y1) + '" r="2.2" fill="#3730aa" opacity=".85"/><path d="' + hd + '" fill="#3730aa" opacity=".85"/>';
+    e.box.appendChild(sv);
   });
-  boxes.forEach(function (box, k) { var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'sjar'); sv.setAttribute('aria-hidden', 'true'); sv.innerHTML = out[k]; box.appendChild(sv); });
 }

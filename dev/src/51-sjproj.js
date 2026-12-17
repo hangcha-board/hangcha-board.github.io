@@ -172,30 +172,30 @@ function pjSeg(c, f, lab, opts, cur) {
   }).join('') + '</span></span>';
 }
 ACT.pjSegSet = function (el, e) {
-  if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c || !/^(stage|pjHl|pjPay1|pjPay2|pjKind)$/.test(f)) return;
+  if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c || !/^(stage|pjHl|pjPay1|pjPay2|pjKind|pjPoKind)$/.test(f)) return;
   var cur = f === 'stage' ? sjStageKey(c.stage) : c[f] || '', inPop = !!el.getAttribute('data-x'); if (inPop) ui.pop = null;
-  if (cur === v) { if (f !== 'pjKind' || inPop || !v) { if (inPop) render(); return; } v = ''; }   // 종류: 판에서 같은 값을 또 누르면 비움
+  if (cur === v) { if (!/^pj(Po)?Kind$/.test(f) || inPop || !v) { if (inPop) render(); return; } v = ''; }   // 종류(P\u004f 종류 · 제품 종류): 판에서 같은 값을 또 누르면 비움
   change(function () { c[f] = v; touch('cases', c); });
 };
 /* P\u004f 종류(사용자 12/17): 왼쪽 목록 P\u004f 줄 딱지(누르면 전부 펼친 고르기) + 판 P\u004f 머리의 펼친 단추 줄. 종류마다 색. 같은 값을 또 누르면 비움 */
-var PJ_KIND = [['demo', 'Demo'], ['mass', '양산'], ['add', '추가 발주'], ['spare', 'Spare'], ['free', '무상 교체']];
-function pjKindName(v) { for (var i = 0; i < PJ_KIND.length; i++) if (PJ_KIND[i][0] === v) return PJ_KIND[i][1]; return ''; }
-function pjKindSeg(c) { return pjSeg(c, 'pjKind', '종류', PJ_KIND.map(function (o) { return [o[0], o[1], 'kd-' + o[0]]; }), pjKindName(c.pjKind) ? c.pjKind : ''); }
-function pjKindTag(c) {   // 왼쪽 목록 딱지
-  var v = pjKindName(c.pjKind) ? c.pjKind : '';
-  return '<span class="rkd' + (v ? ' kd-' + v : ' none') + '" data-a="pjKindPick" data-id="' + c.id + '" role="button" title="P\u004f 종류 고르기">' + (v ? pjKindName(v) : '종류') + '</span>';
+var PJ_POKIND = [['demo', 'Demo'], ['mass', '양산'], ['add', '추가 발주'], ['spare', 'Spare'], ['free', '무상 교체']];
+function pjPoKindName(v) { for (var i = 0; i < PJ_POKIND.length; i++) if (PJ_POKIND[i][0] === v) return PJ_POKIND[i][1]; return ''; }
+function pjPoKindSeg(c) { return pjSeg(c, 'pjPoKind', '종류', PJ_POKIND.map(function (o) { return [o[0], o[1], 'kd-' + o[0]]; }), pjPoKindName(c.pjPoKind) ? c.pjPoKind : ''); }
+function pjPoKindTag(c) {   // 왼쪽 목록 딱지
+  var v = pjPoKindName(c.pjPoKind) ? c.pjPoKind : '';
+  return '<span class="rkd' + (v ? ' kd-' + v : ' none') + '" data-a="pjPoKindPick" data-id="' + c.id + '" role="button" title="P\u004f 종류 고르기">' + (v ? pjPoKindName(v) : '종류') + '</span>';
 }
-ACT.pjKindPick = function (el, e) {
+ACT.pjPoKindPick = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var id = el.getAttribute('data-id'); if (!IX.cs[id]) return;
-  if (ui.pop && ui.pop.type === 'pjkind' && ui.pop.id === id) { ui.pop = null; render(); return; }
-  var r = el.getBoundingClientRect(); closeFloat(); ui.pop = { type: 'pjkind', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - 300)), y: r.bottom + 4, ay: r.top }; render();
+  if (ui.pop && ui.pop.type === 'pjpokind' && ui.pop.id === id) { ui.pop = null; render(); return; }
+  var r = el.getBoundingClientRect(); closeFloat(); ui.pop = { type: 'pjpokind', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - 300)), y: r.bottom + 4, ay: r.top }; render();
 };
-function pjKindPop() {
+function pjPoKindPop() {
   var P = ui.pop, c = IX.cs[P.id]; if (!c) return '';
-  var cur = pjKindName(c.pjKind) ? c.pjKind : '';
+  var cur = pjPoKindName(c.pjPoKind) ? c.pjPoKind : '';
   return '<div class="pop ipop sjpop pjkpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(c.name || '') + '</div><div class="psub"><span class="psl">종류</span><span class="pseg pjkseg">' +
-    PJ_KIND.concat([['', '없음']]).map(function (o) { return '<button type="button" class="' + (o[0] ? 'kd-' + o[0] : 'kd-0') + (cur === o[0] ? ' on' : '') + '" data-a="pjSegSet" data-id="' + c.id + '" data-f="pjKind" data-v="' + o[0] + '" data-x="1" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></div></div>';
+    PJ_POKIND.concat([['', '없음']]).map(function (o) { return '<button type="button" class="' + (o[0] ? 'kd-' + o[0] : 'kd-0') + (cur === o[0] ? ' on' : '') + '" data-a="pjSegSet" data-id="' + c.id + '" data-f="pjPoKind" data-v="' + o[0] + '" data-x="1" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></div></div>';
 }
 /* 총 Qty: 아래 항차 Qty를 저절로 더함(항차가 없으면 자기 Qty). 판 P\u004f 이름 바로 옆 · 왼쪽 목록 */
 function pjTotHtml(c) { var t = orderQtyText(c); return '<span class="pjtot' + (t ? '' : ' z') + '" title="아래 항차 Qty 합계 (자동)">총 <b>' + (t ? esc(t.replace(/대$/, '')) : '—') + '</b>' + (t ? '대' : '') + '</span>'; }
@@ -215,11 +215,8 @@ ACT.pjPoUp = function (el, e) {
   closeFloat(); ui.editItem = ''; if (ui.fold) delete ui.fold[c.id]; ui.editCase = c.id; ui.focus = 'cedit'; ui.focusEnd = 1; render();
   var q = document.querySelector('.bd .crow[data-id="' + c.id + '"] .cedit'); if (q && q.scrollIntoView) q.scrollIntoView({ block: 'center' });
 };
-/* 중요 칸(P\u004f 번호 · 출하일 · 도착 희망일 · Qty · 장소 · 담당자)이 비면 노란 '확인 필요'(사용자 12/17 "빈칸으로 놔두면 고치기 어렵지"). 누르면 바로 쓰기. 판 위 챙길 것 '빈 칸'에도 모임 */
-function pjNeed(h) {
-  if (h.indexOf('class="ifc empty') < 0) return h;
-  return h.replace('class="ifc empty', 'class="ifc empty need').replace('placeholder="—"', 'placeholder="확인 필요"').replace('<span class="iph">—</span>', '<span class="iph">확인 필요</span>');
-}
+/* 중요 칸(P\u004f 번호 · 출하일 · 도착 희망일 · Qty · 장소 · 담당자)이 비면 class need(빈 칸 글은 다른 빈 칸과 같은 빨간 '미확인'). 판 위 챙길 것 '빈 칸'에도 모임. 칸 어디를 눌러도 바로 씀(이 파일 끝) */
+function pjNeed(h) { return h.indexOf('class="ifc empty') < 0 ? h : h.replace('class="ifc empty', 'class="ifc empty need'); }
 function pjBlanks(c) {
   if (c.closed || !pjLeaf(c)) return [];
   var o = pjOwner(c), B = [];
@@ -231,6 +228,38 @@ function pjBlanks(c) {
   if (!pjOwn(c, 'pjPpl')) B.push(['pjPpl', '담당자']);
   return B;
 }
+/* 제품 종류(사용자 12/17): 장비 카드 제목 바로 왼쪽에 칠러 / 스크러버 펼친 단추, 제목 오른쪽(Qty 앞)에 칠러 = Ch(채널 수) · 스크러버 = Inlet 수.
+ * 왼쪽 목록은 이름 앞에 같은 색 작은 딱지 CHI · SCR. 자료: c.pjKind ('chi'|'scr'|''), c.pjCh, c.pjInlet (숫자 글) */
+var PJ_KIND = [['chi', '칠러', 'CHI'], ['scr', '스크러버', 'SCR']];
+function pjKindSeg(c) {
+  var cur = c.pjKind || '';
+  return '<span class="pjseg pjkind" role="group" aria-label="제품 종류">' + PJ_KIND.map(function (o) {
+    return '<button type="button" class="pjsb k-' + o[0] + (o[0] === cur ? ' on' : '') + '" data-a="pjSegSet" data-id="' + c.id + '" data-f="pjKind" data-v="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '" title="제품 종류: ' + o[1] + (o[0] === cur ? ' (다시 누르면 비움)' : '') + '">' + o[1] + '</button>';
+  }).join('') + '</span>';
+}
+function pjKindCnt(c) { return c.pjKind === 'chi' ? fnum(c, 'pjCh', 'Ch', '', c.pjCh || '') + pjChTemps(c) : c.pjKind === 'scr' ? fnum(c, 'pjInlet', 'Inlet', '', c.pjInlet || '') : ''; }
+/* 칠러 채널마다 온도 범위(사용자 12/17): Ch 수만큼 "Ch1 20~70℃" 칸. 숫자만 쓰면 됨("20 70" → 20~70). 자료 c.pjChT = ['20~70', …] */
+var PJ_CH_MAX = 12;
+function pjChN(c) { var n = parseInt(c.pjCh, 10) || 0; return Math.min(Math.max(n, 0), PJ_CH_MAX); }
+function pjChTemps(c) {
+  var n = pjChN(c), t = c.pjChT || [], h = '';
+  for (var i = 0; i < n; i++) {
+    var v = t[i] || '';
+    h += fc('pjChT', 'Ch' + (i + 1), '<span class="ifv"><input class="fx n unk" data-c="pjChTSet" data-id="' + c.id + '" data-f="pjChT" data-k="' + i + '" value="' + esc(v) + '" placeholder="미확인" aria-label="Ch' + (i + 1) + ' 온도 범위 (예: 20 70)" title="온도 범위: 숫자 둘 (예: 20 70 → 20~70℃)" spellcheck="false" autocomplete="off"><span class="u">℃</span></span>', !v, 'pjcht');
+  }
+  return h;
+}
+function pjTempIn(v) {
+  var m = String(v || '').replace(/[〜∼～]/g, '~').match(/-?\d+(?:\.\d+)?/g) || [];
+  if (/^\s*\d/.test(v) && /\d\s*-\s*\d/.test(v) && m.length === 2 && m[1] < 0) m[1] = String(-m[1]);   // "20-70" = 20~70 (뒤 숫자 앞 - 는 이음표)
+  return m.length >= 2 ? m[0] + '~' + m[1] : m[0] || '';
+}
+CHG.pjChTSet = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], i = +el.getAttribute('data-k'); if (!c || !(i >= 0 && i < PJ_CH_MAX)) return;
+  var v = pjTempIn(el.value), t = (c.pjChT || []).slice(); if ((t[i] || '') === v) { el.value = v; return; }
+  change(function () { while (t.length <= i) t.push(''); t[i] = v; c.pjChT = t; touch('cases', c); });
+};
+function pjKindTag(c) { var k = PJ_KIND.filter(function (o) { return o[0] === c.pjKind; })[0]; return k ? '<span class="pjktag k-' + k[0] + '" title="' + k[1] + '">' + k[2] + '</span>' : ''; }
 function pjStageSeg(c) { return pjSeg(c, 'stage', '단계', SJ_STAGES, sjStageKey(c.stage)); }
 function pjHlSeg(c) { var h = pjHealth(c); return pjSeg(c, 'pjHl', '상황', [['', '자동 · ' + pjHlName(h.auto ? h.v : pjHealthAuto(c)), 'hl-a'], ['bad', '문제', 'hl-bad'], ['stop', '멈춤', 'hl-stop'], ['ok', '진행 중', 'hl-ok']], c.pjHl || ''); }
 /* 장비(항차) 카드 머리 (사용자 12/17): 제목 + Qty / 바로 밑 크게 출하일(Shipping Date) · 도착 희망일 / 묶음 칸 [P\u004f] [장비] [현장] / 자세히(진행 · 조건 · 대금 · 장비 상세) */
@@ -411,7 +440,7 @@ function pjWatch() {
   return { W: W, N: N };
 }
 var PJ_SOON = 45;   // 항차 약속일 45일 안(배로 가면 출하가 이미 급함)
-var PJ_W = [['lot', '납품 약속일'], ['diff', '일정 다름 · 확인'], ['pay', '대금'], ['late', '기한 지남'], ['wait', '답 기다림 3일+'], ['quiet', '조용함 · 확인 필요'], ['blank', '빈 칸 · 확인 필요']].concat(PJ_HIST_ON ? [['sug', '안 고른 후속 할 일']] : []);   // 제안 단추는 이력 띠에 있었음 → 띠를 없애며 같이 뺌
+var PJ_W = [['lot', '납품 약속일'], ['diff', '일정 다름 · 확인'], ['pay', '대금'], ['late', '기한 지남'], ['wait', '답 기다림 3일+'], ['quiet', '조용함 · 확인 필요'], ['blank', '빈 칸 · 미확인']].concat(PJ_HIST_ON ? [['sug', '안 고른 후속 할 일']] : []);   // 제안 단추는 이력 띠에 있었음 → 띠를 없애며 같이 뺌
 function pjTopHtml() {
   var X = pjWatch(), W = X.W, N = X.N, tot = PJ_W.reduce(function (a, k) { return a + W[k[0]].length; }, 0);
   var h = '<div class="pjtop"><div class="pjbar">' + PJ_HL.map(function (x) { return '<button type="button" class="pjsum s-' + x[0] + '" data-a="pjHl" data-v="' + x[0] + '" aria-pressed="' + (ui.pj.hl === x[0]) + '" title="이 상황인 프로젝트만 보기"><i></i>' + x[1] + '<b>' + N[x[0]] + '</b></button>'; }).join('') +
@@ -437,7 +466,7 @@ ACT.pjGo = function (el, e) {
   var f = el.getAttribute('data-f'), q = f && document.querySelector('.bd .crow[data-id="' + c.id + '"] > .sjhd .ifc[data-f="' + f + '"], .bd .crow[data-id="' + c.id + '"] > .pjdates .ifc[data-f="' + f + '"], .bd .crow[data-id="' + c.id + '"] > .pjtiles .ifc[data-f="' + f + '"]');   // 빈 칸: 그 칸에서 바로 쓰기
   if (q) { var b = q.querySelector('input.fx, button'); if (b && b.tagName === 'INPUT') b.focus(); else if (b) b.click(); }
 };
-/* 칸(이름표 + 값) 어디를 눌러도 그 칸을 바로 씀: 값이 작게 보이는 빈 칸("확인 필요")도 칸 전체가 누르는 자리 (사용자 12/17: 빈 칸으로 두면 고치기 어려움) */
+/* 칸(이름표 + 값) 어디를 눌러도 그 칸을 바로 씀: 값이 작게 보이는 빈 칸("미확인")도 칸 전체가 누르는 자리 (사용자 12/17: 빈 칸으로 두면 고치기 어려움) */
 if (SJ) document.addEventListener('click', function (e) {
   var t = e.target; if (!t.closest || t.closest('input,textarea,button,select')) return;
   var c = t.closest('.ifc[data-f]'); if (!c) return;   // 앞선 클릭 처리에서 판을 다시 그렸으면 t는 이미 떨어진 노드 → 아래에서 id로 다시 찾음

@@ -2349,7 +2349,86 @@ T['수주: 배경 줄 끌기(반투명 · 밀려남 · 다른 배경 · 하위�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
-T['수주: 12/17 밤 규칙 — 업체 제목 · 업체 배경은 무엇을 골라도 맨 위 · P\u004f 배경은 고른 것만 · 총 n대 자동 · 종류 딱지 · 헤딩은 못 지움 · 모듈 추가 · 날짜에 연도 · 확인 필요 · 화살표'] = async () => {
+T['수주: 빈 정보 칸은 어디든 빨간 "미확인", 원래 앱은 "—"'] = async () => {
+  const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page;
+  await p.waitForTimeout(400);
+  await p.$$eval('.pjmore', bs => bs.forEach(b => b.click())); await p.waitForTimeout(200);   // 자세히 다 펼침
+  const r = await p.$$eval('.ifc.empty', es => es.map(e => { const i = e.querySelector('input.fx'), s = e.querySelector('.iph'), f = e.getAttribute('data-f');
+    if (i) return [f, i.placeholder, i.classList.contains('unk') && getComputedStyle(i, '::placeholder').color];
+    return [f, s ? s.textContent : '?', s && s.classList.contains('unk') && getComputedStyle(s).color]; }));
+  assert.ok(r.length >= 10, '빈 칸 ' + r.length);
+  r.forEach(x => { assert.equal(x[1], '미확인', x[0]); assert.equal(x[2], 'rgb(229, 72, 77)', x[0] + ' 빨강'); });
+  assert.deepEqual(h.errors, []); await h.close();
+  const o = await H.open({ seed: 'demo', now: '2026-12-17T14:00:00+09:00' });
+  assert.equal(await o.page.locator('.iph.unk, input.fx.unk').count(), 0, '원래 앱엔 없음');
+  assert.ok(await o.page.locator('.iph').count() > 0); assert.equal(await o.page.locator('.iph').first().textContent(), '—');
+  await o.close();
+};
+
+T['수주: 제품 종류 칠러 · 스크러버(카드 제목 왼쪽 펼친 단추 · 목록 CHI · SCR 딱지) · 칠러 Ch 수 → 채널별 온도 · 스크러버 Inlet 수'] = async () => {
+  const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page;
+  await p.waitForTimeout(400);
+  const cards = await p.$$eval('.crow.sjr:not(.pjgrp)', es => es.length);
+  assert.equal(await p.locator('.crow.sjr:not(.pjgrp) > .sjhd > .pjkind').count(), cards, '모든 장비 카드에 종류 단추');
+  assert.equal(await p.locator('.crow.pjgrp > .sjhd .pjkind').count(), 0, 'P/O 띠엔 없음');
+  const k0 = p.locator('.pjkind').nth(0), id0 = await k0.locator('.k-chi').getAttribute('data-id');
+  await k0.locator('.k-chi').click(); await p.waitForTimeout(150);
+  await p.locator('.pjkind').nth(1).locator('.k-scr').click(); await p.waitForTimeout(150);
+  const fill = async (sel, txt) => { await p.locator(sel).first().click(); await p.keyboard.type(txt); await p.keyboard.press('Enter'); await p.waitForTimeout(150); };
+  assert.equal(await p.locator('.sjhd .ifc[data-f="pjInlet"] .fx.unk').count(), 1, '빈 Inlet = 미확인');
+  await fill('.sjhd .ifc[data-f="pjInlet"] input', '4개');
+  await fill('.sjhd .ifc[data-f="pjCh"] input', '3');
+  assert.equal(await p.locator('.sjhd .pjcht').count(), 3, 'Ch 3 → 온도 칸 셋');
+  await fill('.sjhd .pjcht input[data-k="0"]', '20 70'); await fill('.sjhd .pjcht input[data-k="1"]', '40-90');
+  let d = await h.doc(), c0 = d.cases.find(c => c.id === id0);
+  assert.equal(c0.pjKind, 'chi'); assert.equal(c0.pjCh, '3'); assert.deepEqual(c0.pjChT, ['20~70', '40~90']);
+  assert.equal(d.cases.find(c => c.pjKind === 'scr').pjInlet, '4', '숫자만');
+  assert.equal(await p.locator('.sjhd .pjcht.empty .fx.unk').count(), 1, '빈 온도 = 미확인');
+  await p.locator('.rail .rtw').first().click(); await p.waitForTimeout(150);
+  assert.equal(await p.locator('.rail .ri.k[data-id="' + id0 + '"] .pjktag.k-chi').textContent(), 'CHI', '목록 이름 앞 딱지');
+  assert.equal(await p.locator('.rail .pjktag.k-scr').count(), 1);
+  await p.locator('.pjkind').nth(0).locator('.k-chi').click(); await p.waitForTimeout(150);   // 다시 누르면 비움
+  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, '');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, 'chi', 'Ctrl+Z');
+  assert.deepEqual(h.errors, []); await h.close();
+  const o = await H.open({ seed: 'demo', now: '2026-12-17T14:00:00+09:00' });
+  assert.equal(await o.page.locator('.pjkind, .pjktag').count(), 0, '원래 앱엔 없음'); await o.close();
+};
+
+T['수주: 연결하기 — 줄에 올리면 바로 보이는 단추 · 우클릭 메뉴 · 이을 줄 누르면 화살표(같은 칸 · 다른 이슈도) · 다시 누르면 끊김 · Esc · Ctrl+Z · 판 안 밀림'] = async () => {
+  const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page;
+  await p.waitForTimeout(400);
+  const all = await p.$$eval('.crow.sjr .sjbody .ln[data-id]', es => es.map(e => [e.getAttribute('data-id'), !!(e.querySelector('.sjlk') || (e.classList.contains('sjhx') && e.parentElement.querySelector(':scope>.sjlk')))]));
+  assert.ok(all.length > 5 && all.every(x => x[1]), '모든 줄(◆ 포함)에 연결하기');
+  const lns = p.locator('.sji:not(.sjbase) .sjcl .ln[data-id]'), a = lns.nth(0), ida = await a.getAttribute('data-id');
+  await a.scrollIntoViewIfNeeded(); await a.hover(); await p.waitForTimeout(80);
+  assert.ok(await a.locator('.sjlkw .sjlk').isVisible(), '⋯까지 안 가도 보임');
+  const y0 = (await a.boundingBox()).y;
+  await a.locator('.sjlkw .sjlk').click(); await p.waitForTimeout(150);
+  assert.equal(await p.locator('main.linking').count(), 1); assert.ok(Math.abs((await a.boundingBox()).y - y0) < 1, '판 안 밀림');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100); assert.equal(await p.locator('main.linking').count(), 0, 'Esc 취소');
+  // 같은 칸 줄로 잇기
+  const col = await a.evaluate(e => e.closest('.sjcl').getBoundingClientRect().left);
+  const same = await p.$$eval('.crow.sjr .sjbody .ln[data-id]', (es, [ida, col]) => { const A = es.find(e => e.getAttribute('data-id') === ida), box = A.closest('.crow.sjr'); const o = es.find(e => e !== A && box.contains(e) && Math.abs(e.getBoundingClientRect().left - A.getBoundingClientRect().left) < 30 && !e.classList.contains('sjev')); return o && o.getAttribute('data-id'); }, [ida, col]);
+  assert.ok(same, '같은 칸 줄');
+  await a.hover(); await a.locator('.sjlkw .sjlk').click(); await p.waitForTimeout(100);
+  await p.locator('.ln[data-id="' + same + '"]').click(); await p.waitForTimeout(200);
+  let d = await h.doc(), t = d.items.find(x => x.id === same);
+  assert.ok(t.ref === ida || (t.also || []).includes(ida), '이어짐'); assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"][data-to="' + same + '"]').count(), 1, '같은 칸 화살표');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
+  assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"]').count(), 0, 'Ctrl+Z');
+  // 우클릭 메뉴 → 연결하기 → ◆ 다른 이슈 머리줄
+  await a.click({ button: 'right' }); await p.waitForTimeout(100);
+  await p.click('.sjpop [data-a="linkStart"]'); await p.waitForTimeout(100);
+  const hd = await p.$$eval('.crow.sjr .sjbody .ln.sjev[data-id]', (es, ida) => { const A = document.querySelector('.ln[data-id="' + ida + '"]'), box = A.closest('.crow.sjr'), si = A.closest('.sji'); const o = es.find(e => box.contains(e) && e.closest('.sji') !== si); return o && o.getAttribute('data-id'); }, ida);
+  if (hd) { await p.locator('.ln[data-id="' + hd + '"]').click(); await p.waitForTimeout(200); assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"][data-to="' + hd + '"]').count(), 1, '다른 이슈 화살표');
+    await a.hover(); await a.locator('.sjlkw .sjlk').click(); await p.locator('.ln[data-id="' + hd + '"]').click(); await p.waitForTimeout(200);
+    assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"]').count(), 0, '다시 누르면 끊김'); }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주: 12/17 밤 규칙 — 업체 제목 · 업체 배경은 무엇을 골라도 맨 위 · P\u004f 배경은 고른 것만 · 총 n대 자동 · 종류 딱지 · 헤딩은 못 지움 · 모듈 추가 · 날짜에 연도 · 빈 칸 챙길 것 · 화살표'] = async () => {
   const h = await sjOpen({ seed: 'sj', viewport: { width: 1920, height: 1400 } }), p = h.page; await p.waitForTimeout(300);
   const Z = () => p.waitForTimeout(160);
   /* ① 업체 제목 + 업체 배경 = 대가리: 업체 · P\u004f · 항차 무엇을 골라도 맨 위에 같은 것 */
@@ -2387,11 +2466,11 @@ T['수주: 12/17 밤 규칙 — 업체 제목 · 업체 배경은 무엇을 골�
   await p.click('.rail .rkd[data-id="a1"]'); await Z();
   assert.deepEqual(await p.$$eval('.pjkpop [data-a="pjSegSet"]', a => a.map(e => e.textContent.trim())), ['Demo', '양산', '추가 발주', 'Spare', '무상 교체', '없음']);
   await p.click('.pjkpop [data-v="demo"]'); await Z();
-  assert.equal((await h.doc()).cases.find(c => c.id === 'a1').pjKind, 'demo'); assert.equal(await p.locator('.pjkpop').count(), 0);
+  assert.equal((await h.doc()).cases.find(c => c.id === 'a1').pjPoKind, 'demo'); assert.equal(await p.locator('.pjkpop').count(), 0);
   assert.equal(await p.locator('.rail .rkd.kd-demo[data-id="a1"]').innerText(), 'Demo');
-  assert.equal(await p.locator('.crow[data-id="a1"] > .sjhd .pjsb[data-f="pjKind"][data-v="demo"]').getAttribute('aria-pressed'), 'true');
-  await p.click('.crow[data-id="a1"] > .sjhd .pjsb[data-f="pjKind"][data-v="mass"]'); await Z(); assert.equal(await p.locator('.rail .rkd.kd-mass[data-id="a1"]').innerText(), '양산');
-  await p.click('.bcrumb'); await p.keyboard.press('Control+z'); await Z(); assert.equal((await h.doc()).cases.find(c => c.id === 'a1').pjKind, 'demo', 'Ctrl+Z');
+  assert.equal(await p.locator('.crow[data-id="a1"] > .sjhd .pjsb[data-f="pjPoKind"][data-v="demo"]').getAttribute('aria-pressed'), 'true');
+  await p.click('.crow[data-id="a1"] > .sjhd .pjsb[data-f="pjPoKind"][data-v="mass"]'); await Z(); assert.equal(await p.locator('.rail .rkd.kd-mass[data-id="a1"]').innerText(), '양산');
+  await p.click('.bcrumb'); await p.keyboard.press('Control+z'); await Z(); assert.equal((await h.doc()).cases.find(c => c.id === 'a1').pjPoKind, 'demo', 'Ctrl+Z');
   /* ④ 헤딩(카드 머리)은 판에서 못 지움: ✕ 없음 · 우클릭에 삭제 없음. 왼쪽 목록에서는 됨. 줄은 "할 일 삭제" */
   assert.equal(await p.locator('.crow.sjr > .sjhd .cx, .crow.sjr > .sjhd [data-a="blkDelCase"], .crow.sjr > .sjhd [data-a="caseDelete"]').count(), 0, '카드 머리에 ✕ 없음');
   await p.locator('.crow[data-id="a1l0"] > .sjhd .nm').click({ button: 'right' }); await Z();
@@ -2424,8 +2503,8 @@ T['수주: 12/17 밤 규칙 — 업체 제목 · 업체 배경은 무엇을 골�
   assert.equal(await p.locator('.crow[data-id="a1l1"] .pjdates .ifc[data-f="pjShip"] input').inputValue(), '2027.1.30');
   assert.ok(/20\d\d\.\d+\.\d+/.test(await p.locator('.crow[data-id="a1l0"] .pjdates .ifc[data-f="date"]').innerText()), '도착 희망일에 연도');
   assert.ok(/^2026\.12\.11$/.test((await p.locator('.sji[data-id="i1"] .sjih .sjdate').first().innerText()).trim()), '일어난 일 날짜에 연도');
-  /* ⑦ 빈 중요한 칸 = 노란 "확인 필요", 누르면 그 자리에서 씀. 챙길 것에 "빈 칸" */
-  const need = p.locator('.crow[data-id="a1l1"] .ifc.need[data-f="pjPlace"]'); assert.ok(/확인 필요/.test(await need.evaluate(e => (e.querySelector('input') ? e.querySelector('input').placeholder : '') + e.innerText)));
+  /* ⑦ 빈 중요한 칸: 칸 어디를 눌러도 그 자리에서 씀. 챙길 것에 "빈 칸" */
+  const need = p.locator('.crow[data-id="a1l1"] .ifc.need[data-f="pjPlace"]'); assert.ok(/미확인/.test(await need.evaluate(e => (e.querySelector('input') ? e.querySelector('input').placeholder : '') + e.innerText)), '빈 칸 = 빨간 미확인');
   assert.equal(await p.locator('.crow[data-id="a1l1"] .ifc.need[data-f="pjShip"]').count(), 0, '채운 칸은 표시 없음');
   const wb = p.locator('.pjw[data-v="blank"]'); assert.equal(await wb.count(), 1);
   await need.click(); await Z(); assert.equal(await p.evaluate(() => document.activeElement.tagName), 'INPUT', '누르면 바로 씀');
@@ -2465,7 +2544,7 @@ T['수주: 12/17 밤 규칙 — 업체 제목 · 업체 배경은 무엇을 골�
     await p.click('.sjpop [data-a="sjNext"][data-v="' + to + '"]'); await Z(); await p.keyboard.type('이어진 칸 ' + to); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
   }
   d = await h.doc(); const links = d.items.filter(x => /^이어진 칸/.test(x.text)); assert.equal(links.length, 2);
-  const ar = await p.evaluate((links) => { const out = []; links.forEach(l => { const b = document.querySelector('.sjbody .ln[data-id="' + l.id + '"]'), a = document.querySelector('.sjbody .ln[data-id="' + l.ref + '"]'), sv = b.closest('.sji').querySelector('svg.sjar'), R = b.closest('.sji').getBoundingClientRect(), B = b.getBoundingClientRect(), A = a.getBoundingClientRect();
+  const ar = await p.evaluate((links) => { const out = []; links.forEach(l => { const b = document.querySelector('.sjbody .ln[data-id="' + l.id + '"]'), a = document.querySelector('.sjbody .ln[data-id="' + l.ref + '"]'), sv = document.querySelector('svg.sjar[data-from="' + l.ref + '"][data-to="' + l.id + '"]'), R = sv.parentNode.getBoundingClientRect(), B = b.getBoundingClientRect(), A = a.getBoundingClientRect();
     const right = B.left > A.left, tipX = (right ? B.left : B.right) - R.left, tailX = (right ? A.right : A.left) - R.left;
     const ps = [...sv.querySelectorAll('path')].map(e => e.getAttribute('d')), heads = ps.filter(d => /Z$/.test(d)), lines = ps.filter(d => !/Z$/.test(d));
     const at = (d, x, r) => { const m = d.slice(1).split(/[ L]+/).map(Number); return Math.abs(m[0] - x) < 1.5 && m[1] >= r.top - R.top - 1 && m[1] <= r.bottom - R.top + 1; };

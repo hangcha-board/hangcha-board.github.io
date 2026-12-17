@@ -106,16 +106,31 @@
 - 펼친 단추 줄 pjSeg(단계 · 상황 · 대금), 이력 종류는 눌러서 펼침(pjTyOpen).
 - 빠르게: 30-core autoHAll(한 번에 재고 한 번에 씀), SJ는 patchKeep(카드 data-hh 지문이 같으면 원래 요소 그대로). 창 폭 · 배율 바뀌면 통째로.
 
-## 수주 26 · 원래 앱 92 (12/17 밤. 사용자 지적 묶음, 규칙은 user-rules.md '12/17 밤')
+## 수주 26 (12/17): 빈 정보 칸 = 빨간 "미확인"
+- 사용자: "담당자 저런 칸들 비어있으면 전부 빨간 글씨로 미확인". SJ에서 DASH(날짜 · 고르는 칸 · 합계) = `.iph.unk` "미확인", 글 칸 fx = placeholder "미확인" + `.unk`(기본 자리표시를 쓰는 칸만, ph 준 칸은 그대로). 쓰는 중엔 옅은 회색.
+- 원래 앱은 "—" 그대로(같은 소스, SJ 갈림). 검사 test.js '미확인'.
+
+## 수주 27 (12/17): 제품 종류 · Ch · Inlet · 채널 온도
+- 사용자: 카드 제목 왼쪽에서 칠러 · 스크러버 고르기, 목록 이름 앞에 종류. 스크러버면 Inlet 수, 칠러면 채널 수, 채널마다 온도 범위 숫자.
+- 51-sjproj.js PJ_KIND · pjKindSeg(펼친 단추, pjSegSet에 pjKind, 같은 값 다시 누르면 비움) · pjKindCnt(fnum pjCh / pjInlet) · pjChTemps(Ch 수만큼 칸, 최대 12, CHG.pjChTSet, pjTempIn = 숫자 둘 → a~b) · pjKindTag(목록 41-lanes.js railHtml, SJ만).
+- 자료(더하기만): c.pjKind 'chi'|'scr', c.pjCh, c.pjInlet(숫자 글), c.pjChT ['20~70', …]. P/O 띠(항차 있는 묶음)엔 종류 단추 없음.
+- 색: 칠러 파랑(#e6f4fe/#0d74ce), 스크러버 황토(#fff7c2/#9e6c00). 검사 test.js '제품 종류'.
+
+## 수주 28 (12/17): 연결하기(있는 줄끼리 직접 잇기)
+- 사용자: "연결 버튼 어딨냐 · 그냥 연결하기 버튼 만들어 · 직접 잇게". 원래 앱 linkStart · linkClick · addPred(ref + also) 그대로 씀.
+- 단추: 줄(lineHtml SJ) · 일어난 일(sjEvHtml)은 `.sjlkw`(⋯ 왼쪽, 줄에 올리면 보임, 줄 폭 320 미만이면 고리 그림만), ⋯ 펼친 꼬리 tflow에도. ◆ 머리줄은 sjih 안 ✕ 옆. 우클릭(sjItemPop) 모든 종류에 연결하기 · 들어오는 연결 끊기 · 나가는 연결 모두 끊기.
+- 연결 중: ◆ 머리줄 · 일어난 일도 이을 수 있게 sjLkCls. 안내 띠 .linkbar는 SJ에서 화면 아래 가운데 떠 있음(판 안 밀림).
+- 화살표 sjArrows: predIds 전부, 다른 이슈 묶음끼리는 카드(.crow.sjr) 위, 같은 칸은 오른쪽으로 둥글게. ◆ 머리줄은 글자 자리(Range)로. 검사 test.js '수주: 연결하기'.
+## 수주 29 · 원래 앱 92 (12/17 밤. 사용자 지적 묶음, 규칙은 user-rules.md '12/17 밤'. 다른 스레드의 26~28 위에 합침)
 - 대가리: 41-lanes.js boardHtml이 SJ에선 늘 업체 제목(ONLY여도) + 업체 구역 맨 위 sjCoBgHtml(co)(.sjcob, 44-sjboard.js). 업체 배경 = co.bgl(43-sjmodel.js sjOwner가 업체도 돌려줌, sjIsCo). 건 · 장비 배경은 sjCaseBgOn() = !!ui.only 일 때만(sjBaseHtml noBg). 업체 배경은 아직 보고 "걸리는 점" · 찾기에 안 들어감.
-- Qty 합계 pjTotHtml(판) · pjRailQty(왼쪽 목록, .n.rq). 왼쪽 목록 건 · 장비 줄 숫자는 이제 Qty(업체 줄은 지금인 줄 수 그대로). 종류 PJ_KIND · pjKindTag(.rkd, 누르면 pjKindPop) · pjKindSeg(판 띠). 자료 c.pjKind.
+- Qty 합계 pjTotHtml(판) · pjRailQty(왼쪽 목록, .n.rq). 왼쪽 목록 건 · 장비 줄 숫자는 이제 Qty(업체 줄은 지금인 줄 수 그대로). P/O 종류 PJ_POKIND · pjPoKindTag(.rkd, 누르면 pjPoKindPop) · pjPoKindSeg(판 띠). 자료 c.pjPoKind(제품 종류 pjKind와 다름).
 - 장비 카드 P/O 번호 = pjPoRo(읽기 전용, 위 건 이름 · pjPo를 보여 줌, 누르면 ACT.pjPoUp = 위 이름 칸). 건 이름이 기본 이름("새 PO")이면 빈 것으로 봄.
 - 헤딩 삭제 막음: sjCrowHtml del = '', blkPopHtml에서 SJ 판이면 삭제 단추 없음(왼쪽 목록 p.rail은 그대로).
 - 모듈: 머리 띠 CSS(61-sjproj.css 끝), "+ 모듈 추가" ACT.sjModAdd(빈 ◆ 머리 + 바로 쓰기, 비우면 dropBlankEdit), 머리 없는 묶음 머리 칸 ENT.sjWrap(.sjih0 .sjwq, 줄들을 새 머리 밑으로). 옛 ◇ 입력줄(dia)은 없앰.
 - 날짜: fmtYMD(10-model.js), fdate · sjDateChip · CHG.cinfoSet(pjShip에 날짜만 쓰면 Y.M.D로 저장).
-- 확인 필요: pjNeed(.ifc.need) · pjBlanks · 챙길 것 W.blank(카드 수). 칸 어디를 눌러도 쓰기 = 51-sjproj.js 끝 click 리스너(앞선 처리에서 판을 다시 그리면 e.target이 떨어진 노드라 id로 다시 찾음).
+- 빈 중요한 칸: 글은 26의 빨간 '미확인' 그대로(pjNeed는 class need만), pjBlanks · 챙길 것 W.blank(카드 수). 칸 어디를 눌러도 쓰기 = 51-sjproj.js 끝 click 리스너(앞선 처리에서 판을 다시 그리면 e.target이 떨어진 노드라 id로 다시 찾음).
 - 소식 · 이력 띠: PJ_HIST_ON = false(코드는 남김, doc.hist 보관). ◆ → 단계 제안(pjEvFx) · 소식으로 줄 끝내기도 같이 안 보임.
-- 화살표 sjArrows(42-suju.js): 묶음마다 svg 하나, 틈 가운데 꺾은선, 같은 가장자리로 들고 나는 선은 위아래 5px 띄움. 칸 틈 --sj-lg 22px(≤1899 18px, ≤900 12px).
+- 화살표 sjArrows(42-suju.js): 28의 연결하기 규칙(predIds 전부 · 같은 칸 · 다른 모듈 · ◆ 머리, 이음마다 svg[data-from][data-to]) + 모양만 꺾은선으로(같은 칸은 오른쪽으로 돌아 들어감), 같은 가장자리로 들고 나는 선은 위아래 5px 띄움. 칸 틈 --sj-lg 22px(≤1899 18px, ≤900 12px).
 - 화면 튐: 칸 이동 초점은 focusQuiet(30-core.js, preventScroll + 화면 밖일 때만 가장 가까운 만큼). 42-suju.js의 맨 focus()가 판이 길 때 화면을 1300px 끌어당겼음.
 - 왼쪽 목록 폭: SJ 기본 320px(≤1280 248px). + 단추는 줄 맨 끝(order).
 - 남은 것(배포 2): 조작 대조표(dev/checks/parity.js)로 빠진 조작 전부(꼬리 다음 칸 단추 · 하위 칸 고르기 · 머리/중간/배경 줄 다음 칸 · 배경 줄 F2/꼬리 · 하위 줄 끌기 sjPush 버그 · 폰 배경 줄 길게 누르기), 원래 앱 fseg 칩 펼치기.
