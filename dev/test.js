@@ -2351,6 +2351,22 @@ T['수주: 배경 줄 끌기(반투명 · 밀려남 · 다른 배경 · 하위�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주: 빈 정보 칸은 어디든 빨간 "미확인", 원래 앱은 "—"'] = async () => {
+  const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page;
+  await p.waitForTimeout(400);
+  await p.$$eval('.pjmore', bs => bs.forEach(b => b.click())); await p.waitForTimeout(200);   // 자세히 다 펼침
+  const r = await p.$$eval('.ifc.empty', es => es.map(e => { const i = e.querySelector('input.fx'), s = e.querySelector('.iph'), f = e.getAttribute('data-f');
+    if (i) return [f, i.placeholder, i.classList.contains('unk') && getComputedStyle(i, '::placeholder').color];
+    return [f, s ? s.textContent : '?', s && s.classList.contains('unk') && getComputedStyle(s).color]; }));
+  assert.ok(r.length >= 10, '빈 칸 ' + r.length);
+  r.forEach(x => { assert.equal(x[1], '미확인', x[0]); assert.equal(x[2], 'rgb(229, 72, 77)', x[0] + ' 빨강'); });
+  assert.deepEqual(h.errors, []); await h.close();
+  const o = await H.open({ seed: 'demo', now: '2026-12-17T14:00:00+09:00' });
+  assert.equal(await o.page.locator('.iph.unk, input.fx.unk').count(), 0, '원래 앱엔 없음');
+  assert.ok(await o.page.locator('.iph').count() > 0); assert.equal(await o.page.locator('.iph').first().textContent(), '—');
+  await o.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
