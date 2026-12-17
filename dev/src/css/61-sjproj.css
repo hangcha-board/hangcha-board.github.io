@@ -172,9 +172,6 @@
 .pjktag{flex:none;display:inline-flex;align-items:center;height:16px;margin-right:5px;padding:0 4px;border-radius:4px;font-size:10.5px;font-weight:600;letter-spacing:.02em;line-height:1}
 .pjktag.k-chi{background:#e6f4fe;color:#0d74ce}
 .pjktag.k-scr{background:#fff7c2;color:#9e6c00}
-.main.sj .sjinf .ifc.pjcht .ifv{flex:none;width:auto}
-.main.sj .sjinf .ifc.pjcht .fx{flex:none;width:auto;min-width:2.6em;field-sizing:content}
-.main.sj .sjinf .ifc.pjcht .u{color:var(--c-text2)}
 /* 연결하기(사용자 12/17 "연결 버튼 어딨냐"): ⋯까지 안 가도 줄에 올리면 ⋯ 바로 왼쪽에 보임. 글 위에 겹쳐 뜸(자리 안 먹음). ⋯를 펼치면 펼친 줄 안에 같은 단추 */
 .main.sj .ln>.sjlkw{position:absolute;top:4px;right:32px;z-index:3;visibility:hidden}
 .main.sj .ln:hover>.sjlkw{visibility:visible}
@@ -192,3 +189,33 @@
 /* 좁은 줄(하위 줄 등)에선 연결 단추를 고리 그림만(글 누를 자리를 덜 가림). 이름은 마우스 올리면 */
 .main.sj .sjlkw .sjlk .tt{display:none}
 @container lu (min-width:320px){.main.sj .sjlkw .sjlk .tt{display:inline}}
+/* 사양 트리 박스(칠러 채널 · 스크러버 Inlet/Channel) · Qty. 대별 도착지: 테두리 박스 하나 = 머리(개수) + 가지 친 줄 */
+.main.sj .pjtree{display:flex;flex-direction:column;padding:6px 14px 8px 12px}
+.main.sj .pjtree .pjth{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 10px}
+.main.sj .pjtree .pjth>.ifc{flex:none;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 6px;height:auto;min-width:0;padding:0;box-shadow:none}
+.main.sj .pjtree .pjth .ifl{font-weight:600;color:var(--c-text2)}
+.main.sj .pjtree .pjsl{align-self:flex-end;padding-bottom:3px;color:var(--c-text3);font-size:15px}
+.main.sj .pjtree .pjsplit{align-self:flex-end;margin-bottom:1px}
+.main.sj .pjtree .pjsplit .pjsb{height:22px;padding:0 8px;font-size:12px}
+.main.sj .pjtrs{display:flex;flex-direction:column;margin:4px 0 0 6px}
+.main.sj .pjtr{position:relative;display:flex;align-items:center;gap:6px;min-height:28px;padding-left:22px;font-size:14px}
+.main.sj .pjtr::before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--s7)}
+.main.sj .pjtr:last-child::before{bottom:50%}
+.main.sj .pjtr::after{content:'';position:absolute;left:0;top:50%;width:14px;border-top:1.5px solid var(--s7)}
+.main.sj .pjtr:first-child::before{top:-4px}
+.main.sj .pjtl{flex:none;min-width:30px;font-size:13px;font-weight:600;color:var(--c-text2);font-variant-numeric:tabular-nums}
+.main.sj .pjtr .pjarr{flex:none;color:var(--c-text3)}
+.main.sj .pjtr .pjtv{font-weight:600;color:var(--c-text)}
+.main.sj .pjtr .ifv{display:inline-flex;align-items:baseline;flex:none;width:auto}
+.main.sj .pjtr .fx{flex:none;width:auto;height:26px;line-height:26px;font-size:15px;font-weight:600;field-sizing:content;min-width:3ch;max-width:min(520px,60vw)}
+.main.sj .pjtr .fx.pjnt{font-size:13px;font-weight:500;color:var(--c-text2);min-width:9em}
+.main.sj .pjtr .fx.pjnt::placeholder{color:var(--c-faint);font-weight:400}
+.main.sj .pjtr .u{font-size:13px;color:var(--c-text2);margin-left:1px}
+.main.sj .pjtr .ifv.empty .u{display:none}
+.main.sj .pjtree.k-chi{box-shadow:inset 0 0 0 1px #9ccbf3,0 1px 2px rgba(20,20,32,.04)}
+.main.sj .pjtree.k-scr{box-shadow:inset 0 0 0 1px #ecc87f,0 1px 2px rgba(20,20,32,.04)}
+.main.sj .pjtree .pjth .ifv{flex:none;width:auto}
+.main.sj .pjtree .pjth .fx{flex:none;width:auto;field-sizing:content;min-width:2ch}
+.main.sj .pjtiles{align-items:flex-start}
+.main.sj .sjinf .pjsplit{margin-left:-6px}
+.main.sj .sjinf .pjsplit .pjsb{height:22px;padding:0 8px;font-size:12px}

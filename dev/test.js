@@ -2343,7 +2343,7 @@ T['수주: 배경 줄 끌기(반투명 · 밀려남 · 다른 배경 · 하위�
   assert.ok(nw && nw.ref === lid, '앞 줄에 이어짐'); assert.equal(await p.locator('.sjbody .ln[data-id="' + lid + '"] .sjw').textContent(), col0, '앞 줄은 안 옮김');
   assert.ok(await p.locator('svg.sjar').count() >= 1, '화살표');
   // 장비 카드 머리: 제목 옆 Qty · 크게 출하일 · 도착 희망일 · 단계는 자세히 안 펼친 단추
-  assert.equal(await p.locator('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="qty"] .ifl').textContent(), 'Qty');
+  assert.equal(await p.locator('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="qty"] .ifl').textContent(), 'Qty.');
   assert.equal(await p.locator('.crow[data-id="a1l0"] .pjdates .ifc').count(), 2, '출하일 · 도착 희망일');
   assert.equal(await p.locator('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="stage"]').count(), 0, '단계는 머리에 없음');
   await p.click('.crow[data-id="a1l0"] .pjmore'); assert.equal(await p.locator('.crow[data-id="a1l0"] .pjsub .pjsb[data-f="stage"]').count(), 8, '단계 여덟 펼침');
@@ -2359,7 +2359,7 @@ T['수주: 빈 정보 칸은 어디든 빨간 "미확인", 원래 앱은 "—"']
     if (i) return [f, i.placeholder, i.classList.contains('unk') && getComputedStyle(i, '::placeholder').color];
     return [f, s ? s.textContent : '?', s && s.classList.contains('unk') && getComputedStyle(s).color]; }));
   assert.ok(r.length >= 10, '빈 칸 ' + r.length);
-  r.forEach(x => { assert.equal(x[1], '미확인', x[0]); assert.equal(x[2], 'rgb(229, 72, 77)', x[0] + ' 빨강'); });
+  r.forEach(x => { assert.equal(x[1], x[0] === 'pjPo' ? '미입력' : '미확인', x[0]); assert.equal(x[2], 'rgb(229, 72, 77)', x[0] + ' 빨강'); });
   assert.deepEqual(h.errors, []); await h.close();
   const o = await H.open({ seed: 'demo', now: '2026-12-17T14:00:00+09:00' });
   assert.equal(await o.page.locator('.iph.unk, input.fx.unk').count(), 0, '원래 앱엔 없음');
@@ -2377,15 +2377,15 @@ T['수주: 제품 종류 칠러 · 스크러버(카드 제목 왼쪽 펼친 단�
   await k0.locator('.k-chi').click(); await p.waitForTimeout(150);
   await p.locator('.pjkind').nth(1).locator('.k-scr').click(); await p.waitForTimeout(150);
   const fill = async (sel, txt) => { await p.locator(sel).first().click(); await p.keyboard.type(txt); await p.keyboard.press('Enter'); await p.waitForTimeout(150); };
-  assert.equal(await p.locator('.sjhd .ifc[data-f="pjInlet"] .fx.unk').count(), 1, '빈 Inlet = 미확인');
-  await fill('.sjhd .ifc[data-f="pjInlet"] input', '4개');
-  await fill('.sjhd .ifc[data-f="pjCh"] input', '3');
-  assert.equal(await p.locator('.sjhd .pjcht').count(), 3, 'Ch 3 → 온도 칸 셋');
-  await fill('.sjhd .pjcht input[data-k="0"]', '20 70'); await fill('.sjhd .pjcht input[data-k="1"]', '40-90');
+  assert.equal(await p.locator('.pjtree .ifc[data-f="pjInlet"] .fx.unk').count(), 1, '빈 Inlet = 미확인');
+  await fill('.pjtree .ifc[data-f="pjInlet"] input', '4개');
+  await fill('.pjtree.k-chi .ifc[data-f="pjCh"] input', '3');
+  assert.equal(await p.locator('.pjtree.k-chi .pjtr input[data-f="pjChT"]').count(), 3, 'Ch 3 → 온도 칸 셋');
+  await fill('.pjtree .pjtr input[data-f="pjChT"][data-k="0"]', '20 70'); await fill('.pjtree .pjtr input[data-f="pjChT"][data-k="1"]', '40-90');
   let d = await h.doc(), c0 = d.cases.find(c => c.id === id0);
   assert.equal(c0.pjKind, 'chi'); assert.equal(c0.pjCh, '3'); assert.deepEqual(c0.pjChT, ['20~70', '40~90']);
   assert.equal(d.cases.find(c => c.pjKind === 'scr').pjInlet, '4', '숫자만');
-  assert.equal(await p.locator('.sjhd .pjcht.empty .fx.unk').count(), 1, '빈 온도 = 미확인');
+  assert.equal(await p.locator('.pjtree .pjtr .ifv.empty .fx.unk').count(), 1, '빈 온도 = 미확인');
   await p.locator('.rail .rtw').first().click(); await p.waitForTimeout(150);
   assert.equal(await p.locator('.rail .ri.k[data-id="' + id0 + '"] .pjktag.k-chi').textContent(), 'CHI', '목록 이름 앞 딱지');
   assert.equal(await p.locator('.rail .pjktag.k-scr').count(), 1);
@@ -2427,6 +2427,36 @@ T['수주: 연결하기 — 줄에 올리면 바로 보이는 단추 · 우클�
   if (hd) { await p.locator('.ln[data-id="' + hd + '"]').click(); await p.waitForTimeout(200); assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"][data-to="' + hd + '"]').count(), 1, '다른 이슈 화살표');
     await a.hover(); await a.locator('.sjlkw .sjlk').click(); await p.locator('.ln[data-id="' + hd + '"]').click(); await p.waitForTimeout(200);
     assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"]').count(), 0, '다시 누르면 끊김'); }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주: 사양 트리 박스(칠러 No. of Channel → Ch별 온도 · 스크러버 No. of Inlet / No. of Channel → Ch ← Inlet) · Tab으로 다음 칸 · Qty. 대별 도착지 트리 · PO No. 미입력'] = async () => {
+  const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page; await p.waitForTimeout(400);
+  const card = p.locator('.crow.sjr:not(.pjgrp)').nth(0), id = await card.getAttribute('data-id');
+  assert.equal(await card.locator('.sjhd .ifc[data-f="qty"] .ifl').textContent(), 'Qty.');
+  assert.equal(await card.locator('.pjtiles .ifc[data-f="pjPo"] .ifl').textContent(), 'PO No.'); assert.equal(await card.locator('.pjtiles .ifc[data-f="pjPo"] input').getAttribute('placeholder'), '미입력');
+  await card.locator('.pjkind .k-chi').click(); await p.waitForTimeout(150);
+  const C = () => p.locator('.crow.sjr[data-id="' + id + '"]');
+  assert.equal(await C().locator('.pjtree.k-chi .ifc[data-f="pjCh"] .ifl').textContent(), 'No. of Channel');
+  await C().locator('.pjtree .ifc[data-f="pjCh"] input').click(); await p.keyboard.type('2'); await p.keyboard.press('Tab'); await p.waitForTimeout(150);
+  await p.keyboard.type('20 70'); await p.keyboard.press('Tab'); await p.waitForTimeout(150);
+  await p.keyboard.type('40~90°C'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  let c = (await h.doc()).cases.find(x => x.id === id);
+  assert.deepEqual(c.pjChT, ['20~70', '40~90'], 'Tab으로 Ch1 → Ch2 (예전: Tab 뒤 커서가 사라져 Ch2가 미확인으로 남음)');
+  assert.equal(await C().locator('.pjtree .pjtr').count(), 2, '가지 둘');
+  await C().locator('.pjkind .k-scr').click(); await p.waitForTimeout(150);
+  assert.deepEqual(await C().locator('.pjtree.k-scr .pjth .ifl').allTextContents(), ['No. of Inlet', 'No. of Channel']);
+  await C().locator('.pjtree .ifc[data-f="pjInlet"] input').click(); await p.keyboard.type('3'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  assert.deepEqual(await C().locator('.pjtree .pjtr').evaluateAll(es => es.map(e => e.textContent)), ['Ch1←Inlet 1', 'Ch2←Inlet 2', '미확인←Inlet 3'], 'Ch ← Inlet, 모자란 쪽은 미확인');
+  // Qty. 대별 도착지
+  await C().locator('.sjhd .ifc[data-f="qty"] input').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('2'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  assert.equal(await C().locator('.pjqty').count(), 0, '같은 곳이면 박스 없음');
+  await C().locator('.sjhd .pjsplit [data-v="1"]').click(); await p.waitForTimeout(150);
+  assert.equal(await C().locator('.pjqty .pjtr').count(), 2, '#1 · #2');
+  await C().locator('.pjqty .pjtr input.pjto').first().click(); await p.keyboard.type('공장 A'); await p.keyboard.press('Tab'); await p.waitForTimeout(150); await p.keyboard.press('Tab'); await p.waitForTimeout(150);
+  await p.keyboard.type('공장 B'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  c = (await h.doc()).cases.find(x => x.id === id);
+  assert.deepEqual(c.pjSets.map(x => x.to), ['공장 A', '공장 B']); assert.equal(await C().locator('.pjsame').textContent(), '2대 동일');
   assert.deepEqual(h.errors, []); await h.close();
 };
 
