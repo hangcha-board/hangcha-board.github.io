@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":88};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":89};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -587,23 +587,34 @@ function change(fn, label) {
   render();
 }
 
-/* ───────── 구글 로그인 (주소 이동 방식, 고정비 달력과 같음) ───────── */
+/* ───────── 구글 로그인: 팝업(Google Identity Services 토큰 창) ─────────
+ * 예전 '주소 이동 + 돌아올 때 주소에 #access_token' 방식은 크롬이 '위험한 사이트'로 막는 일이 생겨 바꿈(12/17).
+ * 창이 열리려면 누름(클릭) 안에서 바로 불러야 해서, 구글 스크립트는 앱을 열 때 미리 받아 둠 */
 var APP_URL = location.origin + location.pathname.replace(/index\.html$/, '');
 var SCOPES = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
 var NEED_SCOPE = 'auth/drive.appdata';
 function tokenOk() { return !!auth.token && now() < (auth.exp || 0) - 60000; }
 function saveAuth() { lsSet('hc_auth', auth); }
-function authGo(prompt, hint, mark) {
-  var st = uid() + Math.random().toString(36).slice(2);
-  try { sessionStorage.setItem('hc_state', st); } catch (e) {}
-  lsSet('hc_ost', { s: st, m: mark || prompt, t: Date.now() });
-  var q = { client_id: CFG.clientId, redirect_uri: APP_URL, response_type: 'token', scope: SCOPES, include_granted_scopes: 'true', state: st };
-  if (prompt) q.prompt = prompt;
-  if (hint) q.login_hint = hint;
-  location.replace('https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&'));
+function gisReady() { return !!(window.google && google.accounts && google.accounts.oauth2); }
+function gisLoad(cb) {
+  if (gisReady()) { if (cb) cb(true); return; }
+  var s = document.querySelector('script[data-gis]');
+  if (!s) { s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.setAttribute('data-gis', '1'); document.head.appendChild(s); }
+  if (cb) { s.addEventListener('load', function () { cb(gisReady()); }); s.addEventListener('error', function () { cb(false); }); }
 }
-function login() { lsSet('hc_mode_from', mode); authGo('select_account', '', 'login'); }
-function relogin() { authGo(auth.fail === 'scope' ? 'consent' : '', auth.email || '', 'login'); }
+function authGo(prompt, hint, mark) {
+  var go = function (ok) {
+    if (!ok) { authBack({ error: 'network', mark: mark }); return; }
+    var o = { client_id: CFG.clientId, scope: SCOPES, include_granted_scopes: true, prompt: prompt || '',
+      callback: function (r) { authBack(r && r.access_token ? { access_token: r.access_token, expires_in: r.expires_in, scope: r.scope || '', mark: mark } : { error: (r && r.error) || 'fail', mark: mark }); },
+      error_callback: function (e) { var t = e && e.type; authBack({ error: t === 'popup_closed' ? 'access_denied' : t === 'popup_failed_to_open' ? 'popup' : t || 'fail', mark: mark }); } };
+    if (hint) o.login_hint = hint;
+    try { google.accounts.oauth2.initTokenClient(o).requestAccessToken(); } catch (x) { authBack({ error: 'fail', mark: mark }); }
+  };
+  if (gisReady()) go(true); else gisLoad(go);
+}
+function login() { closeFloat(); lsSet('hc_mode_from', mode); authGo('select_account', '', 'login'); }
+function relogin() { closeFloat(); authGo(auth.fail === 'scope' ? 'consent' : '', auth.email || '', 'login'); }
 function trySilent() {
   if (document.hidden || ui.modal || typing()) return false;
   var last = lsGet('hc_silent_at', 0);
@@ -620,7 +631,7 @@ function logout() {
   if (t) { try { fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).catch(function () {}); } catch (e) {} }
   undoStack = []; redoStack = []; loadLocal(); ui.sel = ''; SY.state = 'off'; render();
 }
-/* 구글에서 돌아왔을 때 (#access_token=… 또는 #error=…) */
+/* 예전 주소 이동 방식으로 돌아온 주소(#access_token=…)가 남아 있으면 읽고 바로 지움 */
 function authReturn() {
   if (!/(^|[#&])(access_token|error)=/.test(location.hash)) return null;
   var h = {};
@@ -991,7 +1002,7 @@ function loginHtml() {
   return '<div class="login"><div class="bx"><h1>' + LOGO + '승훈스 진행사항</h1>' +
     '<p class="mut">업체별 PO마다 내 차례와 회신 대기를 한 화면에서 챙기는 판이야.</p>' + err +
     '<button class="btn pri" data-a="login">구글로 로그인</button>' +
-    '<p class="tip">자료는 네 구글 드라이브의 숨은 앱 폴더와 이 브라우저에만 저장돼. 다른 서버로는 안 보내.</p>' +
+    '<p class="tip">구글 로그인은 자료 백업용이야. 자료는 네 구글 드라이브의 숨은 앱 폴더와 이 브라우저에만 저장되고, 비밀번호는 받지 않아.</p>' +
     '<p class="tip">처음 로그인할 때 \'확인되지 않은 앱\' 화면이 나오면 고급 → 이동을 누르면 돼. 구글 심사를 안 받은 개인 앱이라 나오는 화면이야.</p>' +
     '<button class="btn" data-a="localMode">로그인 없이 이 PC에만 저장</button>' +
     '<p class="tip"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a> · 문의 ' + esc(CFG.contact || '') + '</p></div></div>';
@@ -2680,9 +2691,9 @@ ENT.coAddSave = function (el) {
   var ex = companies().filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0];
   if (ex) { toast('이미 있는 업체야: ' + ex.name); return; }
   ui.coAdd = false;
-  var top = companies().reduce(function (a, x) { return Math.min(a, x.order || 0); }, 1);
-  change(function () { put('companies', { id: uid(), name: name, full: '', contact: '', order: top - 1, domains: '' }); }, '업체를 만들었어: ' + name);
-  setTimeout(function () { var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0; }, 50);
+  var last = companies().reduce(function (a, x) { return Math.max(a, x.order || 0); }, 0);   // 사용자 12/17: 새 업체는 맨 아래(건 · 항차 추가와 같은 규칙)
+  change(function () { put('companies', { id: uid(), name: name, full: '', contact: '', order: last + 1, domains: '' }); }, '업체를 만들었어: ' + name);
+  setTimeout(function () { var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = b.scrollHeight; }, 50);
 };
 
 /* 업체 머리줄 ✕: 묻지 않고 업체째 지움(건 · 안건도 같이 안 보임). Ctrl+Z로 그대로 살아남 */
@@ -6131,25 +6142,38 @@ function takeMoved() {
     setTimeout(function () { toast('옛 주소에서 쓰던 자료를 옮겨 왔어'); }, 600);
   } catch (e) {}
 }
+/* 구글 로그인 결과 (팝업 창에서 · 예전 주소 이동에서 같은 처리) */
+function authOk(back) {
+  var silent = back.mark === 'none';
+  auth.token = back.access_token; auth.exp = Date.now() + (Number(back.expires_in) || 3600) * 1000; auth.scope = back.scope || '';
+  auth.fail = (' ' + auth.scope + ' ').indexOf(NEED_SCOPE + ' ') < 0 ? 'scope' : '';
+  saveAuth();
+  if (silent && auth.sub && mode === 'google') { loadLocal(); render(); finishLogin(false).catch(function () { syncNow(); }); }
+  else {
+    document.getElementById('app').innerHTML = '<div class="login"><div class="bx"><h1>' + esc(document.title) + '</h1><p class="mut">로그인 확인 중…</p></div></div>';
+    finishLogin(true).catch(function () { auth.token = ''; saveAuth(); ui.loginErr = '구글 계정을 확인하지 못했어. 인터넷을 확인하고 다시 눌러줘.'; if (mode !== 'google') mode = lsGet('hc_mode', ''); loadLocal(); render(); });
+  }
+}
+function authErr(back) {
+  if (back.mark === 'none') { auth.fail = back.error || 'fail'; auth.token = ''; saveAuth(); return; }
+  ui.loginErr = back.error === 'state' ? '로그인 확인 값이 안 맞았어. 다시 눌러줘.' : back.error === 'access_denied' ? '로그인을 취소했어.' : back.error === 'popup' ? '로그인 창이 막혔어. 다시 눌러줘.' : back.error === 'network' ? '구글에 연결하지 못했어. 인터넷을 확인하고 다시 눌러줘.' : '로그인이 안 됐어 (' + back.error + ')';
+  if (mode === 'google' && !auth.sub) { mode = ''; lsSet('hc_mode', ''); }
+  if (ui.loginErr && mode) toast(ui.loginErr);
+}
+function authBack(back) {   // 앱이 열린 채 팝업에서 돌아옴
+  if (back.access_token) { authOk(back); return; }
+  authErr(back);
+  if (back.mark === 'none') { if (mode === 'google') setSY('auth'); }
+  render();
+}
 function init() {
   if (window.top !== window.self) { document.getElementById('app').textContent = '이 화면은 다른 사이트 안에서는 열리지 않아.'; return; }
   takeMoved();
   var back = authReturn();
-  if (back && back.access_token) {
-    var silent = back.mark === 'none';
-    auth.token = back.access_token; auth.exp = Date.now() + (Number(back.expires_in) || 3600) * 1000; auth.scope = back.scope || '';
-    auth.fail = (' ' + auth.scope + ' ').indexOf(NEED_SCOPE + ' ') < 0 ? 'scope' : '';
-    saveAuth();
-    if (silent && auth.sub && mode === 'google') { loadLocal(); render(); finishLogin(false).catch(function () { syncNow(); }); }
-    else {
-      document.getElementById('app').innerHTML = '<div class="login"><div class="bx"><h1>승훈스 진행사항</h1><p class="mut">로그인 확인 중…</p></div></div>';
-      finishLogin(true).catch(function () { auth.token = ''; saveAuth(); ui.loginErr = '구글 계정을 확인하지 못했어. 인터넷을 확인하고 다시 눌러줘.'; if (mode !== 'google') mode = lsGet('hc_mode', ''); loadLocal(); render(); });
-    }
-  } else {
-    if (back) {
-      if (back.mark === 'none') { auth.fail = back.error || 'fail'; auth.token = ''; saveAuth(); }
-      else { ui.loginErr = back.error === 'state' ? '로그인 확인 값이 안 맞았어. 다시 눌러줘.' : back.error === 'access_denied' ? '로그인을 취소했어.' : '로그인이 안 됐어 (' + back.error + ')'; if (mode === 'google' && !auth.sub) { mode = ''; lsSet('hc_mode', ''); } if (ui.loginErr && mode) { toast(ui.loginErr); } }
-    }
+  if (CFG.clientId) gisLoad();   // 로그인 창을 누르자마자 열 수 있게 미리 받음
+  if (back && back.access_token) authOk(back);
+  else {
+    if (back) authErr(back);
     if (mode === 'google' && !auth.sub) { mode = ''; lsSet('hc_mode', ''); }
     loadLocal(); render();
     if (mode === 'google') syncNow();
