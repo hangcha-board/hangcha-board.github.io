@@ -107,11 +107,12 @@ function sjStorySave(c, L) { var v = L.join('\n'); if ((c.story || '') === v) re
 function sjIn(t) { return String(t).replace(/\u2028/g, '\n'); }
 function sjOut(v) { return String(v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\u2028'); }
 function sjIsItem(o) { return !!o && o.caseId != null; }
-function sjOwner(id) { return IX.cs[id] || IX.item[id] || null; }
+function sjIsCo(o) { return !!o && IX.company[o.id] === o; }   // 업체 배경(사용자 12/17): 업체 줄의 bgl. story는 PO · 항차에만
+function sjOwner(id) { return IX.cs[id] || IX.item[id] || IX.company[id] || null; }
 function sjBg(o) {
   var cp = function (x) { var r = { t: String(x.t) }; if (x.urg) r.urg = x.urg; if (x.rep) r.rep = x.rep; if (x.rt) { r.rt = String(x.rt); r.rb = String(x.rb || ''); } if (x.lv > 0) r.lv = Math.min(3, x.lv | 0); return r; };   // rt · rb = 보고용 글 · 고칠 때의 판 글
   var B = Array.isArray(o.bgl) ? o.bgl.filter(function (x) { return x && String(x.t || '').trim(); }) : [];
-  if (sjIsItem(o)) return B.map(cp);
+  if (sjIsItem(o) || sjIsCo(o)) return B.map(cp);
   var S = sjStoryLines(o);
   if (B.map(function (x) { return String(x.t).trim(); }).join('\n') === S.join('\n')) return B.map(cp);
   var used = {};
@@ -127,9 +128,10 @@ function sjBgRemove(L, i) {   // 한 줄만 지움: 딸린 하위는 한 단계 
 function sjBgSave(o, L) {
   var nb = L.filter(function (x) { return x && x.t; }).map(function (x) { var r = { t: x.t }; if (x.urg) r.urg = x.urg; if (x.rep) r.rep = x.rep; if (x.rt) { r.rt = x.rt; r.rb = x.rb || ''; } if (x.lv > 0) r.lv = Math.min(3, x.lv | 0); return r; });
   var st = nb.map(function (x) { return x.t; }).join('\n');
-  if (JSON.stringify(nb) === JSON.stringify(o.bgl || []) && (sjIsItem(o) || (o.story || '') === st)) return false;
-  o.bgl = nb; if (!sjIsItem(o)) o.story = st;
-  touch(sjIsItem(o) ? 'items' : 'cases', o); return true;
+  var noSt = sjIsItem(o) || sjIsCo(o);
+  if (JSON.stringify(nb) === JSON.stringify(o.bgl || []) && (noSt || (o.story || '') === st)) return false;
+  o.bgl = nb; if (!noSt) o.story = st;
+  touch(sjIsItem(o) ? 'items' : sjIsCo(o) ? 'companies' : 'cases', o); return true;
 }
 /* 급한 정도: 배경 줄의 색도 건 · 장비 점에 올라감 (끝난 이슈는 빼고) */
 function sjUrgExtra(c) {

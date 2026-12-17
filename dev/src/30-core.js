@@ -54,6 +54,11 @@ function focusSel(a) {
   ['data-c', 'data-e', 'data-i', 'data-id', 'data-f', 'data-case', 'data-k', 'data-p'].forEach(function (k) { var v = a.getAttribute(k); if (v != null && !/["\\\]]/.test(v)) { s += '[' + k + '="' + v + '"]'; if (k !== 'data-c' && k !== 'data-e' && k !== 'data-i') n++; } });
   return n ? s : '';
 }
+/* 초점 줄 때 화면을 끌어당기지 않음. 화면 밖이면 가장 가까운 만큼만 */
+function focusQuiet(el) {
+  el.focus({ preventScroll: true });
+  var er = el.getBoundingClientRect(); if ((er.bottom > window.innerHeight || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+}
 function render() {
   /* 누르는 중(mousedown ~ mouseup)에는 화면을 새로 그리지 않음: 그리면 누른 단추가 새 요소로 바뀌어 그 누름(click)이 통째로 사라짐.
    * (칸에 쓰고 바로 다른 ✕ · 체크 · 목록을 누르면 아무 일도 안 일어나던 원인) 미룬 그리기는 누름이 끝난 직후에 */
@@ -82,8 +87,7 @@ function render() {
     var el = root.querySelector('[data-fk="' + want + '"]');
     if (el) {
       if (want === fk && val != null && !el.hasAttribute('data-m') && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = val;
-      el.focus({ preventScroll: true });   // 초점 줄 때 화면을 끌어당기지 않음. 화면 밖이면 가장 가까운 만큼만
-      var er = el.getBoundingClientRect(); if ((er.bottom > window.innerHeight || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+      focusQuiet(el);
       try { if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (el.value != null && el.setSelectionRange) { var q = ui.focusAt != null ? Math.min(ui.focusAt, el.value.length) : el.value.length; el.setSelectionRange(q, q); } } catch (e) {}
       ui.focusAt = null;
     }

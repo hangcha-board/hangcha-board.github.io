@@ -1609,6 +1609,7 @@ function sjDoc(items, o) {
 const sjOpen = (o) => H.open(Object.assign({ suju: true, now: SJNOW }, o));
 const sjSt = (p, id) => p.evaluate((i) => window.__sjState(i), id);
 const sjRail = (p) => p.evaluate(() => +document.querySelector('.rail .ri[data-a="goCo"] .n').textContent);
+const sjPick = async (p, co, id) => { await p.click('.rail .ri[data-a="goCo"][data-id="' + co + '"]'); await p.waitForTimeout(120); if (id) { await p.click('.rail .ri.k[data-id="' + id + '"] .tx'); await p.waitForTimeout(200); } };
 const sjCheck = async (p, id) => { await p.locator('.sjbody .ln[data-id="' + id + '"] > input[type=checkbox]').click(); await p.waitForTimeout(150); };
 
 T['수주: 지금 계산 ①②③⑩ — 층 · 동시에 · 다 됨, 판 표시 · 왼쪽 숫자'] = async () => {
@@ -1646,11 +1647,16 @@ T['수주: 옛 자료가 그대로 보임 — 줄 수 · 배경 문장 수, 플�
   assert.equal(await p.locator('.sjbody .ln[data-id]').count(), seed.items.length + pb, '줄이 하나도 빠지지 않음(플랜 B 글은 만약 줄로)');
   for (const it of seed.items) assert.equal(await p.locator('.sjbody .ln[data-id="' + it.id + '"] .tx').innerText(), it.text);
   for (const it of seed.items) for (const t of (it.planb || [])) assert.equal(await p.locator('.sjbody .ln.sjif').filter({ hasText: t }).count(), 1, '만약 줄: ' + t);
-  const lines = seed.cases.reduce((n, c) => n + String(c.story || '').split('\n').filter(x => x.trim()).length, 0);
-  assert.equal(await p.locator('.sjbody .sjsr').count(), lines - 1, '배경은 3줄만 + "+ 1줄 더"');
+  // 배경: 전체 · 업체만 골랐을 때는 P\u004f 배경이 안 보이고(업체 배경만), 그 P\u004f를 골라야 보임
+  const nl = (ids) => seed.cases.filter(c => ids.includes(c.id)).reduce((n, c) => n + String(c.story || '').split('\n').filter(x => x.trim()).length, 0);
+  assert.equal(await p.locator('.sjbody .sjsr').count(), 0, '전체: P\u004f 배경 안 보임');
+  await sjPick(p, 'cb', 'b1'); assert.equal(await p.locator('.sjbody .sjsr').count(), nl(['b1']), '고른 P\u004f 배경 문장 수 그대로');
+  await sjPick(p, 'ca', 'a1');
+  assert.equal(await p.locator('.sjbody .sjsr').count(), nl(['a1', 'a1l0', 'a1l1']) - 1, '배경은 3줄만 + "+ 1줄 더"');
   assert.equal(await p.locator('.sjmore').first().innerText(), '+ 1줄 더');
   await p.click('[data-a="sjBgAll"]'); await p.waitForTimeout(200);
-  assert.equal(await p.locator('.sjbody .sjsr').count(), lines, '다 보기 = 문장 수 그대로');
+  assert.equal(await p.locator('.sjbody .sjsr').count(), nl(['a1', 'a1l0', 'a1l1']), '다 보기 = 문장 수 그대로');
+  await p.click('.rail .rall'); await p.waitForTimeout(200);
   const sub = seed.items.find(x => x.parent);
   assert.ok(await p.locator('.sjbody .ln.subl[data-id="' + sub.id + '"]').count(), '하위 줄은 └');
   const d2 = await h.doc(), strip = (x) => { const y = Object.assign({}, x); delete y.planb; delete y.u; return y; };
@@ -1666,14 +1672,14 @@ T['수주: 엑셀 칸 규칙이 모든 묶음 · 모든 줄에서 같음 (Enter 
   const h = await sjOpen({ seed: 'sj', viewport: { width: 1920, height: 2600 } }), p = h.page; await p.waitForTimeout(400);
   const ids = await p.$$eval('.sjbody .ln[data-id]:not(.done)', a => a.map(x => x.getAttribute('data-id')));
   assert.ok(ids.length >= 12);
-  const info = (sel) => p.evaluate((sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(), w = el.closest('[data-xcol]'); return { y: r.top, col: w && w.getAttribute('data-xcol'), sec: el.closest('.sji') && [].indexOf.call(document.querySelectorAll('.sji'), el.closest('.sji')) }; }, sel);
+  const info = (sel) => p.evaluate((sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(), w = el.closest('[data-xcol]'); return { y: r.top + document.querySelector('.bscroll').scrollTop, col: w && w.getAttribute('data-xcol'), sec: el.closest('.sji') && [].indexOf.call(document.querySelectorAll('.sji'), el.closest('.sji')) }; }, sel);
   for (const id of ids) {
     const sel = '.sjbody .ln[data-id="' + id + '"]'; await p.locator(sel).scrollIntoViewIfNeeded(); const a = await info(sel), before = (await h.doc()).items.find(x => x.id === id).text;
     await p.locator(sel + ' .tx').first().click(); await p.waitForTimeout(120);
     assert.ok(await p.evaluate(() => document.activeElement && document.activeElement.classList.contains('tedit')), '누르면 그 자리 고치기: ' + before);
     await p.keyboard.press('Enter'); await p.waitForTimeout(160);
     assert.equal((await h.doc()).items.find(x => x.id === id).text, before);
-    const nx = await p.evaluate(() => { const c = document.querySelector('.main .csel'), ae = document.activeElement; const el = c || (ae && ae.tagName === 'TEXTAREA' ? ae : null); if (!el) return null; const r = el.getBoundingClientRect(), w = el.closest('[data-xcol]'); return { y: r.top, col: w && w.getAttribute('data-xcol'), sel: !!c, sec: el.closest('.sji') && [].indexOf.call(document.querySelectorAll('.sji'), el.closest('.sji')), id: c && c.getAttribute('data-id') }; });
+    const nx = await p.evaluate(() => { const c = document.querySelector('.main .csel'), ae = document.activeElement; const el = c || (ae && ae.tagName === 'TEXTAREA' ? ae : null); if (!el) return null; const r = el.getBoundingClientRect(), w = el.closest('[data-xcol]'); return { y: r.top + document.querySelector('.bscroll').scrollTop, col: w && w.getAttribute('data-xcol'), sel: !!c, sec: el.closest('.sji') && [].indexOf.call(document.querySelectorAll('.sji'), el.closest('.sji')), id: c && c.getAttribute('data-id') }; });
     assert.ok(nx, 'Enter 뒤 아래 칸이 골라지거나 입력줄에 커서: ' + before);
     assert.ok(nx.y > a.y, '아래로: ' + before); assert.equal(nx.sec, a.sec, '같은 묶음: ' + before);
     assert.ok(nx.col === a.col || nx.col === 'h' || a.col === 'h', '같은 열: ' + before + ' ' + a.col + '→' + nx.col);
@@ -1688,12 +1694,16 @@ T['수주: 엑셀 칸 규칙이 모든 묶음 · 모든 줄에서 같음 (Enter 
     assert.equal(await p.locator('.main .csel').count(), 0);
   }
   // 배경 줄도 같은 규칙: 있는 줄에서 Enter → 바로 밑 줄 골라짐, 마지막 줄이면 입력줄
+  for (const pick of [null, ['ca', 'a1'], ['ca', null]]) {
+  if (pick) await sjPick(p, pick[0], pick[1]);
   const bgs = await p.$$eval('.sjbody .sjsr textarea', a => a.map(x => x.getAttribute('data-fk')));
+  assert.ok(bgs.length >= (pick && pick[1] ? 3 : 1), '배경 줄이 있음');
   for (const fk of bgs) {
     const ta = p.locator('[data-fk="' + fk + '"]'); await ta.click(); await p.waitForTimeout(80); await p.keyboard.press('End'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
     const r = await p.evaluate((fk) => { const c = document.querySelector('.main .csel'), ae = document.activeElement; const own = fk.split('-')[1]; return c ? { s: c.classList.contains('sjsr'), own: c.querySelector('textarea').getAttribute('data-id') === own } : { input: ae && ae.getAttribute('data-fk') === 'sjs-' + own + '-n' }; }, fk);
     assert.ok(r.input || (r.s && r.own), '배경 Enter → 같은 배경 아래 줄 또는 입력줄: ' + fk + ' ' + JSON.stringify(r));
     await p.keyboard.press('Escape'); await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await p.waitForTimeout(80);
+  }
   }
   assert.deepEqual(h.errors, []); await h.close();
 };
@@ -2212,27 +2222,17 @@ T['폰: 길게 누른 뒤 움직이면 끌기 — 원래 앱 순서 · 칸 이�
 };
 /* 빌드 67: 줄의 꼬리 단추는 줄 오른쪽 끝 "⋯"에 마우스가 가야 펼쳐짐 (사람처럼 줄 → ⋯ 순서로 감) */
 async function tailOn(l) { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(), pg = l.page(); await pg.mouse.move(b.x + b.width / 2, b.y + 14); await pg.mouse.move(b.x + b.width - 17, b.y + 17); await pg.waitForTimeout(30); }
-T['수주: 판에 엑셀 장점 — 표 탭 없음 · 소식 한 줄 날짜 해석 · 후속 할 일 제안 → 판 줄 · 단계 자동 + Ctrl+Z · ◆ 제안 · 챙길 것 · 찾기 · 상황 거르기 · 정보 칸 · 회신으로 끝내기 · 예정 기한'] = async () => {
+T['수주: 판 위 띠 — 표 탭 없음 · 소식 · 이력 띠 없음(자료는 그대로) · 챙길 것 · 찾기 · 상황 거르기 · 정보 칸'] = async () => {
+  const seed = require('./seed')('sjp', new Date('2026-12-17T13:40:00+09:00').getTime());
   const h = await sjOpen({ seed: 'sjp', now: '2026-12-17T13:40:00+09:00' }), p = h.page; await p.waitForTimeout(300);
   const D = async () => { await p.waitForTimeout(400); return p.evaluate(() => JSON.parse(localStorage.getItem('sj_doc:local'))); };
   assert.equal(await p.locator('.sjtab[data-v="pj"]').count(), 0, '표 탭 없음');
   assert.equal(await p.locator('.sjtab[aria-selected="true"]').getAttribute('data-v'), 'board');
-  assert.ok(await p.locator('.pjtop .pjsum').count() === 3 && await p.locator('.pjhb').count() > 0);
-  const cid = await p.locator('.pjnin[data-e="pjNews"]').first().getAttribute('data-id');
-  let d = await D(); const st0 = d.cases.find(c => c.id === cid).stage, n0 = d.items.filter(i => i.caseId === cid && !i.del).length;
-  await p.click('.pjnin[data-id="' + cid + '"]'); await p.keyboard.type('고객 회신 없음 (12/15)'); await p.keyboard.press('Enter');
-  d = await D(); const r = d.hist.filter(x => x.caseId === cid).sort((a, b) => b.c - a.c)[0];
-  assert.equal(r.at, '2026-12-15'); assert.equal(r.tx, '고객 회신 없음'); assert.equal(r.sg.length, 1);
-  assert.ok(await p.evaluate(() => document.activeElement.classList.contains('pjnin')), 'Enter 뒤 그 칸 그대로');
-  await p.click('.pjhb[data-id="' + cid + '"] [data-a="pjSugAdd"]');
-  d = await D(); const L = d.items.filter(i => i.caseId === cid && !i.del), nw = L.sort((a, b) => b.c - a.c)[0];
-  assert.equal(L.length, n0 + 1); assert.ok(/재촉/.test(nw.text) && nw.due > 0); assert.equal(await p.locator('.bd .ln[data-id="' + nw.id + '"]').count(), 1, '판에 줄');
-  await p.click('.pjnin[data-id="' + cid + '"]'); await p.keyboard.type('셋업 완료'); await p.keyboard.press('Enter');
-  d = await D(); assert.equal(d.cases.find(c => c.id === cid).stage, 'eval', '셋업 완료 → 평가');
-  await p.click('body', { position: { x: 5, y: 5 } }); await p.keyboard.press('Control+z');
-  d = await D(); assert.equal(d.cases.find(c => c.id === cid).stage, st0, 'Ctrl+Z');
-  assert.ok(await p.locator('[data-a="pjEvFx"]').count() >= 1, '◆ 일어난 일 → 단계 제안');
-  await p.click('.pjw'); assert.ok(await p.locator('.pjwi').count() > 0, '챙길 것 목록');
+  assert.equal(await p.locator('.pjtop .pjsum').count(), 3);
+  assert.equal(await p.locator('.pjhb, .pjnin, [data-a="pjSugAdd"], [data-a="pjEvFx"]').count(), 0, '소식 · 이력 띠 없음');
+  let d = await D(); assert.ok((seed.hist || []).length > 0); assert.equal((d.hist || []).length, (seed.hist || []).length, '이력 자료는 그대로 둠');
+  assert.equal(await p.locator('.pjw[data-v="sug"]').count(), 0, '챙길 것에 "안 고른 후속 할 일" 없음');
+  await p.locator('.pjw').first().click(); assert.ok(await p.locator('.pjwi').count() > 0, '챙길 것 목록');
   await p.fill('.pjq', 'zzzz없는말'); await p.waitForTimeout(150); assert.equal(await p.locator('.crow.sjr').count(), 0);
   await p.fill('.pjq', ''); await p.waitForTimeout(150); assert.ok(await p.locator('.crow.sjr').count() > 0);
   await p.click('.pjsum.s-ok'); await p.waitForTimeout(150);
@@ -2242,14 +2242,8 @@ T['수주: 판에 엑셀 장점 — 표 탭 없음 · 소식 한 줄 날짜 해�
   await p.locator('.pjsub .pjsb[data-f="pjHl"][data-v="bad"]').click(); await p.waitForTimeout(100);
   assert.equal(await p.locator('.pjsub .pjsb[data-f="pjHl"][data-v="bad"]').getAttribute('aria-pressed'), 'true', '상황 바로 고름');
   assert.equal(await p.locator('.pjpick').count(), 0, '떠 있는 목록 없음');
-  assert.ok((await p.locator('.pjtiles:not(.pjsub)').evaluateAll(a => a.map(e => e.querySelectorAll('.ifc').length))).every(n => n === 4), '장비 카드 칸 넷(P\u004f 번호 · 장비명 · 장소 · 담당자) 늘 보임(빈 칸 —)');
+  assert.ok((await p.locator('.pjtiles:not(.pjsub)').evaluateAll(a => a.map(e => e.querySelectorAll('.ifc').length))).every(n => n === 4), '장비 카드 칸 넷(P\u004f 번호 · 장비명 · 장소 · 담당자) 늘 보임');
   assert.ok((await p.locator('.pjdates').evaluateAll(a => a.map(e => e.querySelectorAll('.ifc').length))).every(n => n === 2), '출하일 · 도착 희망일 늘 보임');
-  /* 회신 소식 → 기다리던 줄 끝내기 제안, "예정 (날짜)" → 같은 줄에 기한 */
-  await p.click('.pjnin[data-id="a1l0"]'); await p.keyboard.type('통관 코드 회신 받음'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
-  await p.click('.pjhb[data-id="a1l0"] [data-a="pjDn"]'); d = await D(); assert.equal(d.items.find(x => x.text === '통관 코드 확인').side, 'done', '소식으로 줄 끝내기');
-  await p.click('.pjnin[data-id="a1l0"]'); await p.keyboard.type('샘플 발송 1/20 예정'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
-  await p.click('.pjhb[data-id="a1l0"] [data-a="pjSugAdd"]'); d = await D();
-  const sm = d.items.find(x => x.text === '샘플 발송 일정 확인'); assert.equal(new Date(sm.due).getDate(), 20, '예정 날짜가 그 줄 기한');
   await p.click('.sjtab[data-v="rep"]'); assert.equal(await p.locator('.pjtop').count(), 0);
   assert.deepEqual(h.errors, []); await h.close();
 };
@@ -2280,9 +2274,12 @@ T['수주: 끌기 = 반투명 따라옴 + 밀려남(줄 · 이슈 · 카드) · 
   assert.equal(await p.locator('.crow[data-id="a1"] > .pjtiles').count(), 0, '항차가 있는 P\u004f = 가는 띠(큰 제목 · 칸 없음)');
   assert.equal(await p.locator('.crow[data-id="a1"] > .sjhd .ifc[data-f="pjGoal"]').count(), 1, 'P\u004f 목표는 띠에');
   assert.equal(await p.locator('.crow.lotr .pjtiles:not(.pjsub)').count(), 2, '항차마다 머리 칸');
-  await p.click('.crow[data-id="a1l0"] .fx[data-f="pjPo"]'); await p.keyboard.type('77001'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
-  assert.ok(/^PO 77001 · \d{4}-\d\d-\d\d$/.test((await h.doc()).cases.find(c => c.id === 'a1').name), 'P\u004f 번호 넣으면 이름 = P\u004f 번호 · 날짜');
-  assert.equal(await p.locator('.crow[data-id="a1l1"] .fx[data-f="pjPo"]').inputValue(), '77001', '같은 P\u004f 항차끼리 같이');
+  assert.equal(await p.locator('.crow.lotr .fx[data-f="pjPo"], .crow.lotr .ifc[data-f="pjPo"] input').count(), 0, '항차의 P\u004f 번호 칸은 못 씀');
+  await p.click('.crow[data-id="a1l0"] .pjporo'); await p.waitForTimeout(150);
+  assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-fk')), 'cedit', '누르면 위 P\u004f 이름 칸으로');
+  await p.keyboard.press('Control+a'); await p.keyboard.type('PO 77001'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).cases.find(c => c.id === 'a1').name, 'PO 77001');
+  assert.deepEqual(await p.$$eval('.crow.lotr .pjporo', a => a.map(e => e.textContent.trim())), ['PO 77001', 'PO 77001'], '위에서 쓰면 항차마다 저절로');
   await p.click('.crow[data-id="a1l0"] .pjmore'); await p.waitForTimeout(100);
   assert.equal(await p.locator('.crow[data-id="a1l0"] .pjsub').count(), 1, '자세히 = 아랫줄');
   assert.equal(await p.locator('.crow[data-id="a1l1"] .pjsub').count(), 0, '접기는 카드마다');
@@ -2304,6 +2301,7 @@ T['수주: 끌기 = 반투명 따라옴 + 밀려남(줄 · 이슈 · 카드) · 
 
 T['수주: 배경 줄 끌기(반투명 · 밀려남 · 다른 배경 · 하위로) · 하위 항목 추가 · 쓰다가 ↑↓ · 다음 칸 잇기(화살표 + 새 칸) · 펼친 단추 · Qty · 출하일 · 도착 희망일'] = async () => {
   const h = await sjOpen({ seed: 'sj', viewport: { width: 1920, height: 2600 } }), p = h.page; await p.waitForTimeout(300);
+  await sjPick(p, 'ca', 'a1');   // P\u004f 배경은 그 P\u004f를 골랐을 때만 보임
   const bg = async id => { const c = (await h.doc()).cases.find(x => x.id === id); return (c.bgl && c.bgl.length ? c.bgl : (c.story || '').split('\n').filter(Boolean).map(t => ({ t }))); };
   const rows = p.locator('.crow[data-id="a1"] .sjbase .sjsr');
   const t0 = (await bg('a1')).map(x => x.t);
@@ -2348,6 +2346,131 @@ T['수주: 배경 줄 끌기(반투명 · 밀려남 · 다른 배경 · 하위�
   assert.equal(await p.locator('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="stage"]').count(), 0, '단계는 머리에 없음');
   await p.click('.crow[data-id="a1l0"] .pjmore'); assert.equal(await p.locator('.crow[data-id="a1l0"] .pjsub .pjsb[data-f="stage"]').count(), 8, '단계 여덟 펼침');
   await p.click('.crow[data-id="a1l0"] .pjsub .pjsb[data-f="stage"][data-v="setup"]'); assert.equal((await h.doc()).cases.find(c => c.id === 'a1l0').stage, 'setup');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주: 12/17 밤 규칙 — 업체 제목 · 업체 배경은 무엇을 골라도 맨 위 · P\u004f 배경은 고른 것만 · 총 n대 자동 · 종류 딱지 · 헤딩은 못 지움 · 모듈 추가 · 날짜에 연도 · 확인 필요 · 화살표'] = async () => {
+  const h = await sjOpen({ seed: 'sj', viewport: { width: 1920, height: 1400 } }), p = h.page; await p.waitForTimeout(300);
+  const Z = () => p.waitForTimeout(160);
+  /* ① 업체 제목 + 업체 배경 = 대가리: 업체 · P\u004f · 항차 무엇을 골라도 맨 위에 같은 것 */
+  await sjPick(p, 'ca');
+  await p.click('[data-fk="sjs-ca-n"]'); await p.keyboard.type('업체 공통 배경 한 줄'); await p.keyboard.press('Enter'); await Z();
+  await p.keyboard.press('Escape'); await p.evaluate(() => document.activeElement && document.activeElement.blur());
+  assert.equal((await h.doc()).companies.find(c => c.id === 'ca').bgl[0].t, '업체 공통 배경 한 줄');
+  const top = () => p.evaluate(() => { const sec = document.querySelector('.bd section.cog'), t = document.querySelector('.bhead .bttl'); return { title: t && t.value, k: t && t.getAttribute('data-k'), first: sec && sec.firstElementChild.className, cob: [...document.querySelectorAll('.sjcob .sjsr textarea')].map(x => x.value), ncob: document.querySelectorAll('.sjcob').length }; });
+  const T0 = await top(); assert.deepEqual(T0, { title: 'ALPHA (AUSTIN)', k: 'co', first: 'sjcob', cob: ['업체 공통 배경 한 줄'], ncob: 1 });
+  const poBg = (id) => p.locator('.crow[data-id="' + id + '"] .sjbase .sjsr').count();
+  assert.equal(await poBg('a1'), 0, '업체만 고름: P\u004f 배경 안 보임');
+  await p.click('.rail .ri.k[data-id="a1"] .tx'); await Z(); assert.deepEqual(await top(), T0, 'P\u004f를 골라도 업체 대가리 그대로');
+  assert.ok(await poBg('a1') >= 3, 'P\u004f를 고르면 그 P\u004f 배경이 보임');
+  await p.click('.rail .ri.k[data-id="a1l0"] .tx'); await Z(); assert.deepEqual(await top(), T0, '항차를 골라도 업체 대가리 그대로');
+  assert.ok(await poBg('a1') >= 3, '항차를 골라도 위층(P\u004f) 배경은 보임');
+  // 거기서 고친 업체 배경이 그대로 저장
+  await p.click('.sjcob .sjsr textarea'); await p.keyboard.press('End'); await p.keyboard.type(' 고침'); await p.keyboard.press('Escape'); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await Z();
+  assert.equal((await h.doc()).companies.find(c => c.id === 'ca').bgl[0].t, '업체 공통 배경 한 줄 고침', '어디서 고쳐도 같은 자료');
+  await sjPick(p, 'cb', 'b1'); let t = await top(); assert.deepEqual([t.title, t.first, t.cob, t.ncob], ['Beta Foundries', 'sjcob', [], 1], '다른 업체는 그 업체 대가리');
+  assert.equal(await p.locator('.crow[data-id="a1"]').count(), 0);
+  await p.click('.rail .rall'); await Z(); assert.equal(await p.locator('.sjcob').count(), 2, '전체: 업체마다 자기 배경이 맨 위');
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll('.bd section.cog')].every(s => s.querySelector('.sjcob') && !s.querySelector('.sjcob').previousElementSibling.matches('.cgrp, .crow'))), true);
+  assert.equal(await poBg('a1'), 0, '전체: P\u004f 배경 안 보임');
+  /* ② Qty: 숫자만 → "n대", P\u004f 이름 옆 "총 n대" = 아래 항차 합계(왼쪽 목록 · 판) */
+  await sjPick(p, 'ca', 'a1');
+  const rq = (id) => p.locator('.rail .ri.k[data-id="' + id + '"] .n.rq').innerText();
+  assert.equal(await rq('a1'), '총 6대'); assert.equal(await rq('a1l0'), '4대'); assert.equal((await p.locator('.crow[data-id="a1"] > .sjhd .pjtot').innerText()).replace(/\s+/g, ''), '총6대');
+  assert.equal(await p.locator('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="qty"] .ifl').textContent(), 'Qty');
+  await p.click('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="qty"] input'); await Z();
+  await p.keyboard.press('Control+a'); await p.keyboard.type('7'); await p.keyboard.press('Enter'); await Z();
+  assert.equal(await p.locator('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="qty"] input').inputValue() + await p.locator('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="qty"] .u').innerText(), '7대', '숫자만 쓰면 n대');
+  assert.equal(await rq('a1'), '총 9대', '합계 자동'); assert.equal((await p.locator('.crow[data-id="a1"] > .sjhd .pjtot').innerText()).replace(/\s+/g, ''), '총9대');
+  assert.equal(await p.locator('.rail .ri.k[data-id="a1"] .tx + .radd + .n.rq + .rkd').count(), 1, '이름 · 총 n대 · 종류 순서');
+  /* ③ 종류 딱지: 왼쪽 목록에서 눌러 고름(값 전부 펼쳐 보임) · 판 띠와 같은 자료 · Ctrl+Z */
+  await p.click('.rail .rkd[data-id="a1"]'); await Z();
+  assert.deepEqual(await p.$$eval('.pjkpop [data-a="pjSegSet"]', a => a.map(e => e.textContent.trim())), ['Demo', '양산', '추가 발주', 'Spare', '무상 교체', '없음']);
+  await p.click('.pjkpop [data-v="demo"]'); await Z();
+  assert.equal((await h.doc()).cases.find(c => c.id === 'a1').pjKind, 'demo'); assert.equal(await p.locator('.pjkpop').count(), 0);
+  assert.equal(await p.locator('.rail .rkd.kd-demo[data-id="a1"]').innerText(), 'Demo');
+  assert.equal(await p.locator('.crow[data-id="a1"] > .sjhd .pjsb[data-f="pjKind"][data-v="demo"]').getAttribute('aria-pressed'), 'true');
+  await p.click('.crow[data-id="a1"] > .sjhd .pjsb[data-f="pjKind"][data-v="mass"]'); await Z(); assert.equal(await p.locator('.rail .rkd.kd-mass[data-id="a1"]').innerText(), '양산');
+  await p.click('.bcrumb'); await p.keyboard.press('Control+z'); await Z(); assert.equal((await h.doc()).cases.find(c => c.id === 'a1').pjKind, 'demo', 'Ctrl+Z');
+  /* ④ 헤딩(카드 머리)은 판에서 못 지움: ✕ 없음 · 우클릭에 삭제 없음. 왼쪽 목록에서는 됨. 줄은 "할 일 삭제" */
+  assert.equal(await p.locator('.crow.sjr > .sjhd .cx, .crow.sjr > .sjhd [data-a="blkDelCase"], .crow.sjr > .sjhd [data-a="caseDelete"]').count(), 0, '카드 머리에 ✕ 없음');
+  await p.locator('.crow[data-id="a1l0"] > .sjhd .nm').click({ button: 'right' }); await Z();
+  assert.equal(await p.locator('.pop.blkpop').count(), 1); assert.equal(await p.locator('.pop.blkpop [data-a="blkDel"]').count(), 0, '헤딩 우클릭에 삭제 없음');
+  await p.keyboard.press('Escape'); await Z();
+  await p.locator('.rail .ri.k[data-id="a1l1"] .tx').click({ button: 'right' }); await Z();
+  assert.equal(await p.locator('.pop.blkpop [data-a="blkDel"]').count(), 1, '왼쪽 목록에서는 지울 수 있음'); await p.keyboard.press('Escape'); await Z();
+  await p.locator('.sjbody .ln[data-id="i2"]').click({ button: 'right' }); await Z();
+  assert.ok(/^할 일 삭제/.test(await p.locator('.sjpop .pdel').innerText()), '줄 = 할 일 삭제'); await p.keyboard.press('Escape'); await Z();
+  /* ⑤ 모듈: "+ 모듈 추가" → 머리(무슨 일이 벌어졌는지)부터 씀. 머리 없는 줄 묶음은 머리 칸에 쓰면 그 줄들이 그 일 밑으로 */
+  await p.click('.rail .ri.k[data-id="a1l0"] .tx'); await Z();
+  const n0 = (await h.doc()).items.filter(x => x.caseId === 'a1l0' && x.kind === 'ev' && !x.parent && !x.del).length;
+  await p.click('.crow[data-id="a1l0"] .sjmadd'); await Z(); await p.keyboard.type('고객이 납기 단축 요청'); await p.keyboard.press('Enter'); await Z();
+  let d = await h.doc(); const hd = d.items.filter(x => x.caseId === 'a1l0' && x.kind === 'ev' && !x.parent && !x.del);
+  assert.equal(hd.length, n0 + 1); const nh = hd.find(x => x.text === '고객이 납기 단축 요청'); assert.ok(nh, '새 모듈 머리');
+  assert.equal(await p.locator('.sji[data-id="' + nh.id + '"] .sjih').count(), 1); await p.keyboard.press('Escape');
+  await p.click('.crow[data-id="a1l0"] .sjmadd'); await Z(); await p.keyboard.press('Escape'); await p.click('.bcrumb'); await Z();
+  assert.equal((await h.doc()).items.filter(x => x.caseId === 'a1l0' && x.kind === 'ev' && !x.parent && !x.del).length, n0 + 1, '빈 채로 두면 안 생김');
+  await sjPick(p, 'cb', 'b1'); d = await h.doc(); const loose = d.items.filter(x => x.caseId === 'b1' && !x.parent && x.kind !== 'ev' && !x.del).map(x => x.id); assert.ok(loose.length >= 2);
+  await p.click('.sjih0 .sjwq[data-fk="sw-b1"]'); await p.keyboard.type('고객이 현장 방문 요청'); await p.keyboard.press('Enter'); await Z();
+  d = await h.doc(); const wh = d.items.find(x => x.caseId === 'b1' && x.kind === 'ev' && x.text === '고객이 현장 방문 요청'); assert.ok(wh, '머리가 생김');
+  assert.deepEqual(d.items.filter(x => loose.includes(x.id)).map(x => x.parent), loose.map(() => wh.id), '줄들이 그 일 밑으로');
+  assert.equal(await p.locator('.sji[data-id="' + wh.id + '"] .ln[data-id]').count(), loose.length + 1);
+  await p.keyboard.press('Escape'); await p.click('.bcrumb'); await p.keyboard.press('Control+z'); await Z();
+  assert.equal((await h.doc()).items.filter(x => loose.includes(x.id) && !x.parent).length, loose.length, 'Ctrl+Z로 되돌아감');
+  /* ⑥ 날짜는 연도까지 */
+  await sjPick(p, 'ca', 'a1');
+  await p.click('.crow[data-id="a1l1"] .pjdates .ifc[data-f="pjShip"]'); await Z(); await p.keyboard.type('1/30'); await p.keyboard.press('Enter'); await Z();
+  assert.ok(/^2027\.1\.30/.test((await h.doc()).cases.find(c => c.id === 'a1l1').pjShip), '출하일 1/30 → 2027.1.30');
+  assert.equal(await p.locator('.crow[data-id="a1l1"] .pjdates .ifc[data-f="pjShip"] input').inputValue(), '2027.1.30');
+  assert.ok(/20\d\d\.\d+\.\d+/.test(await p.locator('.crow[data-id="a1l0"] .pjdates .ifc[data-f="date"]').innerText()), '도착 희망일에 연도');
+  assert.ok(/^2026\.12\.11$/.test((await p.locator('.sji[data-id="i1"] .sjih .sjdate').first().innerText()).trim()), '일어난 일 날짜에 연도');
+  /* ⑦ 빈 중요한 칸 = 노란 "확인 필요", 누르면 그 자리에서 씀. 챙길 것에 "빈 칸" */
+  const need = p.locator('.crow[data-id="a1l1"] .ifc.need[data-f="pjPlace"]'); assert.ok(/확인 필요/.test(await need.evaluate(e => (e.querySelector('input') ? e.querySelector('input').placeholder : '') + e.innerText)));
+  assert.equal(await p.locator('.crow[data-id="a1l1"] .ifc.need[data-f="pjShip"]').count(), 0, '채운 칸은 표시 없음');
+  const wb = p.locator('.pjw[data-v="blank"]'); assert.equal(await wb.count(), 1);
+  await need.click(); await Z(); assert.equal(await p.evaluate(() => document.activeElement.tagName), 'INPUT', '누르면 바로 씀');
+  await p.keyboard.type('오스틴 2공장'); await p.keyboard.press('Enter'); await Z();
+  assert.equal((await h.doc()).cases.find(c => c.id === 'a1l1').pjPlace, '오스틴 2공장');
+  await wb.click(); await Z(); const wi = p.locator('.pjwi[data-id="a1l1"]'), wt = await wi.innerText();
+  assert.ok(/빈 칸/.test(wt) && /담당자/.test(wt) && !/장소/.test(wt), '채운 칸은 목록에서 빠지고 남은 빈 칸만: ' + wt);
+  await wi.click(); await Z();
+  assert.ok(await p.evaluate(() => /INPUT|TEXTAREA/.test(document.activeElement.tagName)), '챙길 것에서 누르면 그 칸으로'); await p.keyboard.press('Escape');
+  /* ⑨ 업체 배경 줄도 다른 배경 줄과 같은 규칙: Enter 연달아 · 끌기(반투명 + 밀려남) · 가운데 = 하위로 · 우클릭 하위 항목 추가 · ↑↓ · ✕ · Ctrl+Z */
+  await sjPick(p, 'cb'); const cbg = async () => ((await h.doc()).companies.find(c => c.id === 'cb').bgl || []).map(x => [x.t, x.lv || 0]);
+  await p.click('[data-fk="sjs-cb-n"]'); for (const t of ['가', '나', '다']) { await p.keyboard.type(t); await p.keyboard.press('Enter'); await Z(); }
+  assert.deepEqual(await cbg(), [['가', 0], ['나', 0], ['다', 0]], 'Enter = 저장하고 그 자리 연달아'); await p.keyboard.press('Escape'); await p.evaluate(() => document.activeElement && document.activeElement.blur());
+  const cr = p.locator('.sjcob[data-co="cb"] .sjsr');
+  let A = await cr.nth(2).boundingBox(), B = await cr.nth(0).boundingBox();
+  await p.mouse.move(A.x + 120, A.y + A.height / 2); await p.mouse.down(); await p.mouse.move(A.x + 120, A.y - 12, { steps: 3 }); await p.mouse.move(B.x + 120, B.y + 3, { steps: 8 });
+  const mid = await p.evaluate(() => ({ push: document.querySelectorAll('.sjsr.sjpush').length, ghost: !!document.getElementById('dghost'), src: document.querySelectorAll('.sjsr.dsrc').length }));
+  assert.ok(mid.push > 0 && mid.ghost && mid.src === 1, '업체 배경 줄: 반투명 + 밀려남 ' + JSON.stringify(mid));
+  await p.mouse.up(); await Z(); assert.deepEqual(await cbg(), [['다', 0], ['가', 0], ['나', 0]], '놓은 자리');
+  A = await cr.nth(2).boundingBox(); B = await cr.nth(1).boundingBox();
+  await p.mouse.move(A.x + 120, A.y + A.height / 2); await p.mouse.down(); await p.mouse.move(A.x + 120, A.y + A.height + 14, { steps: 3 }); await p.mouse.move(B.x + 120, B.y + B.height / 2, { steps: 8 });
+  assert.equal(await p.locator('.sjsr.bgdinto').count(), 1, '하위로: 파란 테'); await p.mouse.up(); await Z();
+  assert.deepEqual(await cbg(), [['다', 0], ['가', 0], ['나', 1]], '가운데에 놓으면 하위로');
+  await cr.nth(0).click({ button: 'right' }); await Z(); assert.equal(await p.locator('.sjpop [data-a="sjBgUp"]').count(), 0, '업체 배경엔 "일어난 일로 올리기" 없음');
+  await p.click('.sjpop [data-a="sjsSub"]'); await p.keyboard.type('라'); await p.keyboard.press('Enter'); await Z();
+  assert.deepEqual(await cbg(), [['다', 0], ['라', 1], ['가', 0], ['나', 1]], '우클릭 하위 항목 추가'); await p.keyboard.press('Escape'); await p.evaluate(() => document.activeElement && document.activeElement.blur());
+  await cr.nth(1).locator('textarea').click(); await p.keyboard.press('Control+Home'); await p.keyboard.press('ArrowUp'); await Z();
+  assert.equal(await cr.nth(0).evaluate(e => e.classList.contains('csel')), true, '↑ = 위 칸'); await p.keyboard.press('ArrowDown'); assert.equal(await cr.nth(1).evaluate(e => e.classList.contains('csel')), true, '↓ = 아래 칸');
+  await p.keyboard.press('Delete'); await Z(); assert.deepEqual(await cbg(), [['다', 0], ['가', 0], ['나', 1]], 'Delete = 그 줄 지움');
+  await p.keyboard.press('Escape'); await p.click('.bcrumb'); await p.keyboard.press('Control+z'); await Z(); assert.equal((await cbg()).length, 4, 'Ctrl+Z');
+  await cr.nth(0).hover(); await cr.nth(0).locator('.xdel').click(); await Z(); assert.equal((await cbg())[0][0] !== '다' && (await cbg()).length < 4, true, '✕ = 그 줄(+ 딸린 하위)만');
+  await sjPick(p, 'ca', 'a1');
+  /* ⑧ 다음 칸 잇기 화살표: 꺾은선(직선 · 둥근 모서리만), 화살촉은 받는 쪽 하나, 양쪽 방향 같은 규칙 */
+  assert.equal(await p.locator('.pjhb').count(), 0, '소식 · 이력 띠 없음');
+  for (const [from, to] of [['i2', 'cu'], ['i4', 'me']]) {
+    const ln = p.locator('.sjbody .ln[data-id="' + from + '"]'); await ln.scrollIntoViewIfNeeded(); await ln.click({ button: 'right' }); await Z();
+    await p.click('.sjpop [data-a="sjNext"][data-v="' + to + '"]'); await Z(); await p.keyboard.type('이어진 칸 ' + to); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  }
+  d = await h.doc(); const links = d.items.filter(x => /^이어진 칸/.test(x.text)); assert.equal(links.length, 2);
+  const ar = await p.evaluate((links) => { const out = []; links.forEach(l => { const b = document.querySelector('.sjbody .ln[data-id="' + l.id + '"]'), a = document.querySelector('.sjbody .ln[data-id="' + l.ref + '"]'), sv = b.closest('.sji').querySelector('svg.sjar'), R = b.closest('.sji').getBoundingClientRect(), B = b.getBoundingClientRect(), A = a.getBoundingClientRect();
+    const right = B.left > A.left, tipX = (right ? B.left : B.right) - R.left, tailX = (right ? A.right : A.left) - R.left;
+    const ps = [...sv.querySelectorAll('path')].map(e => e.getAttribute('d')), heads = ps.filter(d => /Z$/.test(d)), lines = ps.filter(d => !/Z$/.test(d));
+    const at = (d, x, r) => { const m = d.slice(1).split(/[ L]+/).map(Number); return Math.abs(m[0] - x) < 1.5 && m[1] >= r.top - R.top - 1 && m[1] <= r.bottom - R.top + 1; };
+    out.push({ heads: heads.filter(d => at(d, tipX, B)).length, tailHeads: heads.filter(d => at(d, tailX, A)).length, curvy: lines.filter(d => /[CSAT]/i.test(d)).length, nl: lines.length, nh: heads.length }); }); return out; }, links.map(x => ({ id: x.id, ref: x.ref })));
+  ar.forEach(a => { assert.equal(a.heads, 1, '화살촉은 받는 쪽에 하나 ' + JSON.stringify(a)); assert.equal(a.tailHeads, 0, '보내는 쪽에는 화살촉 없음'); assert.equal(a.curvy, 0, '구불구불한 곡선 없음'); assert.equal(a.nl, a.nh, '선 하나에 화살촉 하나'); });
   assert.deepEqual(h.errors, []); await h.close();
 };
 

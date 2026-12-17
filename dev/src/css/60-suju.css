@@ -1,11 +1,12 @@
 /* ───────── 신규 수주 관리 (.main.sj 안에서만. 42-suju.js · 43-sjmodel.js · 44-sjboard.js) ─────────
  * 판 = PO · 항차 카드(흰 종이) → 묶음 홈(옅은 회색: 맨 위 묶음 · 이슈마다 하나) → 줄 타일(흰).
  * 격자 열(칸 머리와 같음): 배경 | 틈 | 순서 기둥 | 틈 | 내부 | 틈 | 내 차례 | 틈 | 고객 */
-.main.sj{--sj-bgw:430px;--sj-g1:36px;--sj-sp:54px;--sj-g2:4px;--sj-lg:14px;--sj-x0:13px;--sj-xs:11px;--sj-my:20px;
+.main.sj{--sj-bgw:430px;--sj-g1:36px;--sj-sp:54px;--sj-g2:4px;--sj-lg:22px;--sj-x0:13px;--sj-xs:11px;--sj-my:20px;
   --sj-am:#c58a1c;--sj-am-line:#ddb15c;--sj-am-face:#fffaf0;
   --sj-cols:var(--sj-bgw) var(--sj-g1) var(--sj-sp) var(--sj-g2) minmax(0,1fr) var(--sj-lg) minmax(0,1fr) var(--sj-lg) minmax(0,1fr)}
-@media (min-width:2400px){.main.sj{--sj-bgw:600px;--sj-lg:18px}}
-@media (max-width:1899px){.main.sj{--sj-bgw:340px;--sj-g1:34px;--sj-lg:12px}}
+@media (min-width:2400px){.main.sj{--sj-bgw:600px;--sj-lg:24px}}
+@media (max-width:1899px){.main.sj{--sj-bgw:340px;--sj-g1:34px;--sj-lg:18px}}
+@media (max-width:900px){.main.sj{--sj-lg:12px}}
 
 /* 칸 머리 */
 .main.sj .colh.sjch{grid-template-columns:var(--sj-cols);column-gap:0;align-items:end}

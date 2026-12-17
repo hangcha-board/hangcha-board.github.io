@@ -105,3 +105,17 @@
 - 다음 칸 잇기(ACT.sjNext): 새 줄 ref = 앞 줄, sjInsertAfter로 다음 층, sjArrows()가 칸이 다르면 화살표(svg.sjar).
 - 펼친 단추 줄 pjSeg(단계 · 상황 · 대금), 이력 종류는 눌러서 펼침(pjTyOpen).
 - 빠르게: 30-core autoHAll(한 번에 재고 한 번에 씀), SJ는 patchKeep(카드 data-hh 지문이 같으면 원래 요소 그대로). 창 폭 · 배율 바뀌면 통째로.
+
+## 수주 26 · 원래 앱 92 (12/17 밤. 사용자 지적 묶음, 규칙은 user-rules.md '12/17 밤')
+- 대가리: 41-lanes.js boardHtml이 SJ에선 늘 업체 제목(ONLY여도) + 업체 구역 맨 위 sjCoBgHtml(co)(.sjcob, 44-sjboard.js). 업체 배경 = co.bgl(43-sjmodel.js sjOwner가 업체도 돌려줌, sjIsCo). 건 · 장비 배경은 sjCaseBgOn() = !!ui.only 일 때만(sjBaseHtml noBg). 업체 배경은 아직 보고 "걸리는 점" · 찾기에 안 들어감.
+- Qty 합계 pjTotHtml(판) · pjRailQty(왼쪽 목록, .n.rq). 왼쪽 목록 건 · 장비 줄 숫자는 이제 Qty(업체 줄은 지금인 줄 수 그대로). 종류 PJ_KIND · pjKindTag(.rkd, 누르면 pjKindPop) · pjKindSeg(판 띠). 자료 c.pjKind.
+- 장비 카드 P/O 번호 = pjPoRo(읽기 전용, 위 건 이름 · pjPo를 보여 줌, 누르면 ACT.pjPoUp = 위 이름 칸). 건 이름이 기본 이름("새 PO")이면 빈 것으로 봄.
+- 헤딩 삭제 막음: sjCrowHtml del = '', blkPopHtml에서 SJ 판이면 삭제 단추 없음(왼쪽 목록 p.rail은 그대로).
+- 모듈: 머리 띠 CSS(61-sjproj.css 끝), "+ 모듈 추가" ACT.sjModAdd(빈 ◆ 머리 + 바로 쓰기, 비우면 dropBlankEdit), 머리 없는 묶음 머리 칸 ENT.sjWrap(.sjih0 .sjwq, 줄들을 새 머리 밑으로). 옛 ◇ 입력줄(dia)은 없앰.
+- 날짜: fmtYMD(10-model.js), fdate · sjDateChip · CHG.cinfoSet(pjShip에 날짜만 쓰면 Y.M.D로 저장).
+- 확인 필요: pjNeed(.ifc.need) · pjBlanks · 챙길 것 W.blank(카드 수). 칸 어디를 눌러도 쓰기 = 51-sjproj.js 끝 click 리스너(앞선 처리에서 판을 다시 그리면 e.target이 떨어진 노드라 id로 다시 찾음).
+- 소식 · 이력 띠: PJ_HIST_ON = false(코드는 남김, doc.hist 보관). ◆ → 단계 제안(pjEvFx) · 소식으로 줄 끝내기도 같이 안 보임.
+- 화살표 sjArrows(42-suju.js): 묶음마다 svg 하나, 틈 가운데 꺾은선, 같은 가장자리로 들고 나는 선은 위아래 5px 띄움. 칸 틈 --sj-lg 22px(≤1899 18px, ≤900 12px).
+- 화면 튐: 칸 이동 초점은 focusQuiet(30-core.js, preventScroll + 화면 밖일 때만 가장 가까운 만큼). 42-suju.js의 맨 focus()가 판이 길 때 화면을 1300px 끌어당겼음.
+- 왼쪽 목록 폭: SJ 기본 320px(≤1280 248px). + 단추는 줄 맨 끝(order).
+- 남은 것(배포 2): 조작 대조표(dev/checks/parity.js)로 빠진 조작 전부(꼬리 다음 칸 단추 · 하위 칸 고르기 · 머리/중간/배경 줄 다음 칸 · 배경 줄 F2/꼬리 · 하위 줄 끌기 sjPush 버그 · 폰 배경 줄 길게 누르기), 원래 앱 fseg 칩 펼치기.
