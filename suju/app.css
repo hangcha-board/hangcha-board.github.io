@@ -1493,6 +1493,24 @@ button.sjw:hover{filter:brightness(.95)}
 .fx.unk:focus::placeholder{color:var(--c-faint);font-weight:400}
 .iph.unk{color:var(--u-r);font-weight:500}
 
+/* 왼쪽 목록 접기 · 펴기 (신규 수주만: 단추 · railoff 클래스는 SJ에서만 생김) */
+.hd .rtog{display:inline-flex;align-items:center;gap:6px;flex:none;height:30px;margin-left:-2px;padding:0 10px 0 8px;border:0;border-radius:8px;background:transparent;color:var(--t2);font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.hd .rtog:hover{background:rgba(20,23,28,.06);color:var(--t1)}
+.hd .rtog svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4}
+.hd .rtog svg .rp{fill:currentColor;stroke:none;opacity:.32}
+.hd .rtog.off{background:var(--accent-bg);color:var(--accent)}
+.hd .rtog.off svg .rp{opacity:0}
+html.railoff{--rail-w:0px !important}
+html.railoff .main.board>.rail{visibility:hidden;padding-left:0;padding-right:0;border-right:0;overflow:hidden}
+html.railanim .main.board{transition:grid-template-columns .2s cubic-bezier(.2,.7,.3,1)}
+html.railanim .main.board>.rail{overflow:hidden}
+@media (max-width:900px){
+  html.railoff .main.board>.rail{display:none}
+  .hd .rtog{padding:0 7px}
+  .hd .rtog .tt{display:none}}
+@media print{.hd .rtog{display:none}}
+
+
 /* ═════════ 신규 수주: 판에 엑셀 장점 (51-sjproj.js) — 원래 앱 app.css에도 묶이므로 모두 .main.sj 안으로 ═════════
  * 판 위 = 상황 합계 · 챙길 것 · 찾기 한 줄. 카드 = 머리에 상황 · 출하, 머리 밑 한 줄 고정 정보, 맨 아래 소식 · 이력 띠 */
 .main.sj .s-bad,.main.sj .hl-bad{--hc:var(--u-r);--hf:var(--u-r-face)}

@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":32,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":33,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1010,7 +1010,7 @@ function paintSync() { var el = document.getElementById('sync'); if (el) el.inne
 var LOGO = '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16115E"/><circle cx="150" cy="176" r="54" fill="#fff"/><circle cx="362" cy="336" r="54" fill="#FF653F"/><path d="M204 176 C270 176 270 336 276 336" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M244 300 L284 336 L244 372" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function headerHtml() {
   var n = new Date(now());
-  return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="신규 수주 관리, 처음 화면으로">' + LOGO + '<h1>신규 수주 관리</h1></button>' +
+  return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="신규 수주 관리, 처음 화면으로">' + LOGO + '<h1>신규 수주 관리</h1></button>' + (SJ ? railTogHtml() : '') +
     '<div class="hr"><span id="sync">' + syncHtml() + '</span>' +
     zoomCtl() + '<button class="btn" data-a="menu" aria-label="더보기" title="더보기">더보기</button></div></header>';
 }
@@ -3145,6 +3145,28 @@ function coConHtml(co) {
 }
 function railOpen(id) { return !!(ui.railOpen && ui.railOpen[id]); }
 /* 업체 이름 → 작은 색 딱지(첫 글자). 같은 이름은 늘 같은 색 */
+/* 신규 수주: 왼쪽 목록 접기 · 펴기 (사용자 12/17 "좌측 리스트 접었다 폈다"). 머리 띠 "목록" 단추 · Ctrl+\, 이 기기에 기억. 원래 앱은 그대로 */
+function railOff() { return SJ && !!lsGet('sj_railoff', 0); }
+function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
+applyRailOff();
+var ICO_RAIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2.2"/><path d="M6 3v10"/><path class="rp" d="M2.5 4.2c0-.5.4-.9.9-.9H5.4v9.4H3.4c-.5 0-.9-.4-.9-.9z"/></svg>';
+function railTogHtml() {
+  var off = railOff(), t = off ? '목록 펴기' : '목록 접기';
+  return '<button type="button" class="rtog' + (off ? ' off' : '') + '" data-a="railTog" aria-pressed="' + off + '" title="왼쪽 목록 ' + (off ? '펴기' : '접기') + ' (Ctrl+\\)" aria-label="왼쪽 ' + t + '">' + ICO_RAIL + '<span class="tt">' + t + '</span></button>';
+}
+ACT.railTog = function (el, e) {
+  if (e) e.stopPropagation(); if (!SJ) return;
+  var de = document.documentElement; if (railOff()) lsDel('sj_railoff'); else lsSet('sj_railoff', 1);
+  de.classList.add('railanim'); applyRailOff();
+  var b = document.querySelector('.hd .rtog'); if (b) b.outerHTML = railTogHtml();   // 다시 그리지 않음(쓰던 칸 그대로)
+  clearTimeout(ACT.railTog.t); ACT.railTog.t = setTimeout(function () {   // 폭이 바뀐 뒤 칸 높이 · 화살표 다시 잼
+    de.classList.remove('railanim'); var m = document.querySelector('.main'); if (m) autoHAll(m); if (typeof sjArrows === 'function') sjArrows(); window.dispatchEvent(new Event('resize'));
+  }, 240);
+};
+document.addEventListener('keydown', function (e) {
+  if (!SJ || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.code === 'Backslash' || e.key === '\\' || e.key === '\u20a9') || ui.modal) return;
+  e.preventDefault(); e.stopPropagation(); ACT.railTog();
+}, true);
 var RAIL_HUES = [221, 262, 172, 200, 334, 28, 145, 286];
 function coHue(name) { var h = 0; String(name || '').split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return RAIL_HUES[h % RAIL_HUES.length]; }
 var ICO_FOLD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d="M3 7.2C3 6 4 5 5.2 5h4.1c.6 0 1.1.2 1.5.6l1.3 1.3c.4.4.9.6 1.5.6h5.2C20 7.5 21 8.5 21 9.7v7.1c0 1.2-1 2.2-2.2 2.2H5.2C4 19 3 18 3 16.8z"/><path class="ff" d="M3 10.2C3 9.5 3.5 9 4.2 9h15.6c.7 0 1.2.5 1.2 1.2v6.6c0 1.2-1 2.2-2.2 2.2H5.2C4 19 3 18 3 16.8z"/></svg>';
