@@ -1,5 +1,6 @@
 /* ───────── 신규 수주: 줄 끌기 (SJ에서만. 원래 앱 끌기는 40-board.js 그대로) ─────────
- * 잡은 줄이 반투명하게 손을 따라오고, 놓을 자리에 파란 선 · 이름표.
+ * 잡은 줄이 반투명하게 손을 따라오고(원래 앱과 같은 규칙), 같은 이슈 · 같은 묶음 안 순서는 다른 줄 · 층이 밀려나며 자리가 열림.
+ * 다른 이슈 · 다른 카드 · 하위로 넣기 · 동시에는 놓을 자리에 파란 테 · 이름표.
  *  · 다른 줄 위 가장자리(위 30% · 아래 30%) = 그 앞 · 뒤 새 층(순서 줄) / 그 앞 · 뒤 줄(이슈 없는 줄 · 하위 · 만약)
  *  · 다른 줄 한가운데 = 그 줄의 하위로
  *  · 이슈 안 빈 칸, 다른 층과 같은 높이 = 그 층에 '동시에'(옆으로 끌면 누구 차례만 바뀜)
@@ -7,8 +8,42 @@
  *  · 맨 위 묶음 = 이슈 없는 줄 · 다른 PO · 항차 카드 = 그리로 옮김(딸린 하위 · 만약도 같이)
  *  · 이슈 머리(◆ 글)를 잡으면 이슈째: 다른 이슈 앞 · 뒤, 다른 카드로 */
 var sg = null, sgAt = null;
+/* 밀어내기: 같은 이슈(또는 맨 위 묶음) 안에서 앞 · 뒤로 옮길 때, 들어갈 자리 뒤의 줄 · 층을 잡은 높이만큼 아래로 */
+function sjUnpush() { if (sg && sg.pushed) { sg.pushed.forEach(function (x) { x.style.transform = ''; x.classList.remove('sjpush'); if (x !== sg.el && !x.contains(sg.el)) x.classList.remove('dsrc'); }); sg.pushed = null; } }
+function sjPush(a) {
+  sjUnpush(); if (!sg || !a) return false;
+  var z = window.ZM || 1, L = [], d, src = null, sdy = 0;
+  if ((a.mode === 'ibefore' || a.mode === 'iafter') && a.sec) {   // 이슈째: 사이 이슈들이 밀려나고, 잡은 이슈 자리(반투명)가 들어갈 자리로
+    var body = a.sec.parentNode, all = [].filter.call(body.children, function (x) { return x.classList.contains('sji') && !x.classList.contains('sjbase'); }), ti = all.indexOf(a.sec);
+    if (ti < 0) return false;
+    var me = sg.el.closest('.sji'), si = all.indexOf(me), ins = a.mode === 'ibefore' ? ti : ti + 1, gap = 10 * z;
+    d = (me ? me.getBoundingClientRect().height : 60) + gap;
+    if (si < 0) all.slice(ins).forEach(function (x) { L.push(x); });   // 다른 카드에서 옴: 뒤가 밀려 자리만 열림
+    else if (ins < si) { all.slice(ins, si).forEach(function (x) { L.push(x); }); src = me; sdy = all[ins].getBoundingClientRect().top - me.getBoundingClientRect().top; }
+    else if (ins > si + 1) { all.slice(si + 1, ins).forEach(function (x) { L.push(x); }); d = -d; src = me; sdy = all[ins - 1].getBoundingClientRect().bottom - me.getBoundingClientRect().bottom; }
+  } else if ((a.mode === 'before' || a.mode === 'after') && a.ln) {
+    var sec = a.ln.closest('.sji'), sme = sg.el.closest('.sji'); if (!sec || sec !== sme) return false;   // 다른 이슈로 갈 땐 파란 선
+    var cell = a.ln.closest('.sjcl'), g = cell && cell.parentNode; if (!cell || !g) return false;
+    var row = parseInt(getComputedStyle(cell).gridRowStart, 10) || 0, lns = [].slice.call(cell.querySelectorAll('.ln[data-id]')), k = lns.indexOf(a.ln);
+    var from = a.mode === 'before' ? k : k + 1, whole = from <= 0;
+    var sub = {}; subTree(IX.item[sg.id] || {}).forEach(function (x) { sub[x.id] = 1; });   // 잡은 줄 + 딸린 하위 = 한 덩어리
+    var S = [].filter.call(sme.querySelectorAll('.ln[data-id]'), function (x) { return x === sg.el || sub[x.getAttribute('data-id')]; }).map(function (x) { return x.closest('.lu') || x; });
+    lns.slice(Math.max(0, from)).forEach(function (x) { if (x !== sg.el && !sub[x.getAttribute('data-id')]) L.push(x.closest('.lu') || x); });
+    [].forEach.call(g.children, function (x) { if (x === cell || x.classList.contains('sjbg') || x.classList.contains('sjband')) return; var r = parseInt(getComputedStyle(x).gridRowStart, 10) || 0; if (r > row || (whole && r === row)) L.push(x); });
+    [].forEach.call(sec.querySelectorAll('.sjg ~ *'), function (x) { L.push(x); });
+    var top = Infinity, bot = -Infinity; S.forEach(function (x) { var q = x.getBoundingClientRect(); top = Math.min(top, q.top); bot = Math.max(bot, q.bottom); });
+    d = bot - top + 8 * z;
+    var tr = a.ln.getBoundingClientRect(); sdy = (a.mode === 'before' ? tr.top : tr.bottom + 8 * z) - top;
+    src = S;   // 잡은 줄(반투명) + 하위는 열린 자리로
+  } else return false;
+  var SS = src ? [].concat(src) : [];
+  L = L.filter(function (x, i2) { return L.indexOf(x) === i2 && SS.indexOf(x) < 0 && !x.contains(sg.el); });
+  L.forEach(function (x) { x.classList.add('sjpush'); x.style.transform = 'translateY(' + d / z + 'px)'; });
+  if (sdy) SS.forEach(function (x) { var dd = sdy - (L.some(function (y) { return y !== x && y.contains(x); }) ? d : 0); x.classList.add('sjpush', 'dsrc'); x.style.transform = 'translateY(' + dd / z + 'px)'; L.push(x); });
+  sg.pushed = L; return true;
+}
 function sgStop() {
-  clearDropMarks(); document.documentElement.classList.remove('dragging');
+  sjUnpush(); clearDropMarks(); document.documentElement.classList.remove('dragging');
   [].forEach.call(document.querySelectorAll('.dsrc,.sjdrop,.sjib,.sjia'), function (x) { x.classList.remove('dsrc', 'sjdrop', 'sjib', 'sjia'); });
   ['dghost', 'dlabel'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
   sg = null; sgAt = null;
@@ -36,9 +71,11 @@ function sgMove(e) {
   var z2 = window.ZM || 1, gh = document.getElementById('dghost'); if (gh) { gh.style.left = (e.clientX - sg.gx) / z2 + 'px'; gh.style.top = (e.clientY - sg.gy) / z2 + 'px'; }
   clearDropMarks(); [].forEach.call(document.querySelectorAll('.sjdrop,.sjib,.sjia'), function (x) { x.classList.remove('sjdrop', 'sjib', 'sjia'); });
   var lab = dgEl('dlabel', 'dlabel'); lab.style.display = 'none';
+  sjUnpush();   // 밀린 자리 말고 원래 자리로 판단(같은 일 안에서 다시 밀기 때문에 화면은 안 깜빡임)
   sgAt = sjDropAt(it, e.clientX, e.clientY);
   if (!sgAt) return;
   var a = sgAt, r;
+  if (sjPush(a)) { var gp = document.getElementById('dghost'); if (gp) gp.classList.remove('gnest'); return; }   // 밀려나며 자리가 열림: 선 · 이름표 없음
   if (a.ln) { a.ln.classList.add(a.mode === 'into' ? 'dinto' : a.mode === 'before' ? 'dbefore' : 'dafter'); r = a.ln.getBoundingClientRect(); }
   else if (a.sec) { a.sec.classList.add(a.mode === 'ibefore' ? 'sjib' : a.mode === 'iafter' ? 'sjia' : 'sjdrop'); r = a.sec.getBoundingClientRect(); }
   if (a.label && r) { lab.textContent = a.label; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(r.right, window.innerWidth - 160) - 8) / z2 + 'px'; }

@@ -31,11 +31,11 @@ function sjCrowHtml(c, full) {
   /* 이름 · 단계 · 대수 · 납기 (명세 5-4). 모델은 예전 자료에 값이 있을 때만 */
   var md = String((lot ? lotVal(c, 'model') : c.model) || '').trim() ? (lot ? ftext(c, 'model', '모델', 'md', lotVal(c, 'model')) : ftext(c, 'model', '모델', 'md')) : '';
   var pjx = pjHlChip(c) + ftext(c, 'pjShip', '출하', 'pjf');
-  var inf = lot ? fseg(c, 'stage', '단계', SJ_STAGES) + pjx + fnum(c, 'qty', '대수', '대', qtyBare(c.qty)) + fdate(c, 'date', '납기', true) + md
+  var inf = lot ? fseg(c, 'stage', '단계', SJ_STAGES) + pjx + fnum(c, 'qty', '대수', '대', qtyBare(c.qty)) + fdate(c, 'date', pjLotOfPo(c) ? '약속일' : '납기', true) + md
     : fseg(c, 'stage', '단계', SJ_STAGES) + (kids.length ? '' : pjx) + (kids.length ? fc('qty', '총 대수', '<span class="ifs" title="항차 줄 대수 합계">' + (qt ? esc(qt) : DASH) + '</span>', false, 'ro') : fnum(c, 'qty', '대수', '대', qtyBare(c.qty))) + fdate(c, 'date', '납기', true) + (kids.length ? '' : md);
   var hd = '<div class="sjhd">' + (!lot && (kids.length || folded) ? pmBtn(!folded, 'fold', c.id, '이 PO와 항차') : '') + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
     '<span class="sjinf">' + inf + '</span>' + tools + del + '</div>';
-  var body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : pjInfoHtml(c) + euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + (kids.length ? '' : pjHistHtml(c));
+  var body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : pjInfoHtml(c) + pjPoHtml(c) + pjLotHtml(c) + euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   return '<div class="crow sjr' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + '" data-a="select" data-id="' + c.id + '">' + hd + body + '</div>';
 }
 /* 접힌 카드 요약: 지금인 줄을 누구 차례별로 */
