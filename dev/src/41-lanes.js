@@ -189,7 +189,8 @@ function fnum(c, f, lab, unit, v, ph) {   // 숫자 + 단위(대 · 일): 단위
 }
 /* 고르는 칸(장비 · 조건 · 운송): 그 자리에서 누를 때마다 다음 값으로 (칠러 → 스크러버 → — → 칠러). 목록 상자 안 띄움 */
 function fseg(c, f, lab, opts) {
-  var v = c[f] || '', on = opts.filter(function (o) { return o[0] === v; })[0];
+  var v = c[f] || ''; if (SJ && f === 'stage') v = sjStageKey(v);
+  var on = opts.filter(function (o) { return o[0] === v; })[0];
   var tip = lab + ': 누를 때마다 ' + opts.map(function (o) { return o[1]; }).join(' → ') + ' → 비움';
   return fc(f, lab, '<button type="button" class="fsv" data-a="segNext" data-id="' + c.id + '" data-f="' + f + '" title="' + tip + '" aria-label="' + lab + '">' + (on ? esc(on[1]) : DASH) + '</button>', !on, 'fsw');
 }
@@ -236,7 +237,7 @@ function orderInfoHtml(c, kids) {
 ACT.segNext = function (el, e) {
   if (e) e.stopPropagation();
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c) return;
-  var opts = f === 'stage' ? SJ_STAGES : f === 'equip' ? EQUIPS : f === 'term' ? TERMS : SHIPMODES, ks = opts.map(function (o) { return o[0]; }).concat(['']), i = ks.indexOf(c[f] || '');
+  var opts = f === 'stage' ? SJ_STAGES : f === 'equip' ? EQUIPS : f === 'term' ? TERMS : SHIPMODES, ks = opts.map(function (o) { return o[0]; }).concat(['']), i = ks.indexOf(SJ && f === 'stage' ? sjStageKey(c[f]) : c[f] || '');
   change(function () { c[f] = ks[(i + 1) % ks.length]; touch('cases', c); });
 };
 ACT.poEdit = function (el, e) { if (e) e.stopPropagation(); ui.poEdit = el.getAttribute('data-id'); ui.focus = 'po-' + ui.poEdit; render(); var i = document.querySelector('.ifc[data-f="po"] input[data-id="' + ui.poEdit + '"]'); if (i) i.focus(); };
@@ -541,7 +542,8 @@ function boardHtml() {
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 PO가 없어.</strong><span class="mut">PO 추가로 업체와 첫 PO를 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + 'PO 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
   var colh = cos.length && SJ ? sjColh() : cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
   if (SJ && cos.length && ui.sjf.tab === 'rep') { body = sjRepHtml(); colh = ''; }   // 신규 수주: 보고 탭 (49-sjreport.js)
-  if (SJ && cos.length && ui.sjf.tab === 'flow') { body = sjFlowHtml(); colh = ''; }   // 신규 수주: 구상 탭 (50-sjflow.js)
+  if (SJ && cos.length && ui.sjf.tab === 'flow') { body = sjFlowHtml(); colh = ''; }
+  if (SJ && cos.length && ui.sjf.tab === 'pj') { body = pjHtml(); colh = ''; }   // 신규 수주: 프로젝트 표 (51-sjproj.js)   // 신규 수주: 구상 탭 (50-sjflow.js)
   var LF = ui.linkFrom && IX.item[ui.linkFrom];
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> 다음으로 이어질 줄의 점을 눌러.</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   lastCols = 1;
