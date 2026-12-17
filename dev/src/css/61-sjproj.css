@@ -164,3 +164,14 @@
 .main.sj .pjgc>.ifc.pjsegw .ifl{flex:none}
 .main.sj .pjgi .pjsegw .ifl{display:none}
 .main.sj .pjtys{flex:none;margin-right:2px}
+/* 제품 종류(사용자 12/17): 칠러 = 파랑, 스크러버 = 황토. 카드 제목 왼쪽 펼친 단추 · 목록 이름 앞 딱지 같은 색 */
+.main.sj .sjhd .pjkind{flex:none;margin-right:4px}
+.main.sj .pjkind .pjsb{height:22px;padding:0 8px;font-size:12.5px}
+.main.sj .pjkind .pjsb.on.k-chi{background:#e6f4fe;color:#0d74ce;box-shadow:0 0 0 1px #5eb1ef}
+.main.sj .pjkind .pjsb.on.k-scr{background:#fff7c2;color:#9e6c00;box-shadow:0 0 0 1px #e2a336}
+.pjktag{flex:none;display:inline-flex;align-items:center;height:16px;margin-right:5px;padding:0 4px;border-radius:4px;font-size:10.5px;font-weight:600;letter-spacing:.02em;line-height:1}
+.pjktag.k-chi{background:#e6f4fe;color:#0d74ce}
+.pjktag.k-scr{background:#fff7c2;color:#9e6c00}
+.main.sj .sjinf .ifc.pjcht .ifv{flex:none;width:auto}
+.main.sj .sjinf .ifc.pjcht .fx{flex:none;width:auto;min-width:2.6em;field-sizing:content}
+.main.sj .sjinf .ifc.pjcht .u{color:var(--c-text2)}

@@ -2367,6 +2367,37 @@ T['수주: 빈 정보 칸은 어디든 빨간 "미확인", 원래 앱은 "—"']
   await o.close();
 };
 
+T['수주: 제품 종류 칠러 · 스크러버(카드 제목 왼쪽 펼친 단추 · 목록 CHI · SCR 딱지) · 칠러 Ch 수 → 채널별 온도 · 스크러버 Inlet 수'] = async () => {
+  const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page;
+  await p.waitForTimeout(400);
+  const cards = await p.$$eval('.crow.sjr:not(.pjgrp)', es => es.length);
+  assert.equal(await p.locator('.crow.sjr:not(.pjgrp) > .sjhd > .pjkind').count(), cards, '모든 장비 카드에 종류 단추');
+  assert.equal(await p.locator('.crow.pjgrp > .sjhd .pjkind').count(), 0, 'P/O 띠엔 없음');
+  const k0 = p.locator('.pjkind').nth(0), id0 = await k0.locator('.k-chi').getAttribute('data-id');
+  await k0.locator('.k-chi').click(); await p.waitForTimeout(150);
+  await p.locator('.pjkind').nth(1).locator('.k-scr').click(); await p.waitForTimeout(150);
+  const fill = async (sel, txt) => { await p.locator(sel).first().click(); await p.keyboard.type(txt); await p.keyboard.press('Enter'); await p.waitForTimeout(150); };
+  assert.equal(await p.locator('.sjhd .ifc[data-f="pjInlet"] .fx.unk').count(), 1, '빈 Inlet = 미확인');
+  await fill('.sjhd .ifc[data-f="pjInlet"] input', '4개');
+  await fill('.sjhd .ifc[data-f="pjCh"] input', '3');
+  assert.equal(await p.locator('.sjhd .pjcht').count(), 3, 'Ch 3 → 온도 칸 셋');
+  await fill('.sjhd .pjcht input[data-k="0"]', '20 70'); await fill('.sjhd .pjcht input[data-k="1"]', '40-90');
+  let d = await h.doc(), c0 = d.cases.find(c => c.id === id0);
+  assert.equal(c0.pjKind, 'chi'); assert.equal(c0.pjCh, '3'); assert.deepEqual(c0.pjChT, ['20~70', '40~90']);
+  assert.equal(d.cases.find(c => c.pjKind === 'scr').pjInlet, '4', '숫자만');
+  assert.equal(await p.locator('.sjhd .pjcht.empty .fx.unk').count(), 1, '빈 온도 = 미확인');
+  await p.locator('.rail .rtw').first().click(); await p.waitForTimeout(150);
+  assert.equal(await p.locator('.rail .ri.k[data-id="' + id0 + '"] .pjktag.k-chi').textContent(), 'CHI', '목록 이름 앞 딱지');
+  assert.equal(await p.locator('.rail .pjktag.k-scr').count(), 1);
+  await p.locator('.pjkind').nth(0).locator('.k-chi').click(); await p.waitForTimeout(150);   // 다시 누르면 비움
+  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, '');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, 'chi', 'Ctrl+Z');
+  assert.deepEqual(h.errors, []); await h.close();
+  const o = await H.open({ seed: 'demo', now: '2026-12-17T14:00:00+09:00' });
+  assert.equal(await o.page.locator('.pjkind, .pjktag').count(), 0, '원래 앱엔 없음'); await o.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

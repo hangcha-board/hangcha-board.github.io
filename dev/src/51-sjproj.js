@@ -172,10 +172,42 @@ function pjSeg(c, f, lab, opts, cur) {
   }).join('') + '</span></span>';
 }
 ACT.pjSegSet = function (el, e) {
-  if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c || !/^(stage|pjHl|pjPay1|pjPay2)$/.test(f)) return;
-  var cur = f === 'stage' ? sjStageKey(c.stage) : c[f] || ''; if (cur === v) return;
+  if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.getAttribute('data-v'); if (!c || !/^(stage|pjHl|pjPay1|pjPay2|pjKind)$/.test(f)) return;
+  var cur = f === 'stage' ? sjStageKey(c.stage) : c[f] || ''; if (cur === v) { if (f !== 'pjKind') return; v = ''; }   // 종류는 다시 누르면 비움(잘못 누른 것 되돌리기)
   change(function () { c[f] = v; touch('cases', c); });
 };
+/* 제품 종류(사용자 12/17): 장비 카드 제목 바로 왼쪽에 칠러 / 스크러버 펼친 단추, 제목 오른쪽(Qty 앞)에 칠러 = Ch(채널 수) · 스크러버 = Inlet 수.
+ * 왼쪽 목록은 이름 앞에 같은 색 작은 딱지 CHI · SCR. 자료: c.pjKind ('chi'|'scr'|''), c.pjCh, c.pjInlet (숫자 글) */
+var PJ_KIND = [['chi', '칠러', 'CHI'], ['scr', '스크러버', 'SCR']];
+function pjKindSeg(c) {
+  var cur = c.pjKind || '';
+  return '<span class="pjseg pjkind" role="group" aria-label="제품 종류">' + PJ_KIND.map(function (o) {
+    return '<button type="button" class="pjsb k-' + o[0] + (o[0] === cur ? ' on' : '') + '" data-a="pjSegSet" data-id="' + c.id + '" data-f="pjKind" data-v="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '" title="제품 종류: ' + o[1] + (o[0] === cur ? ' (다시 누르면 비움)' : '') + '">' + o[1] + '</button>';
+  }).join('') + '</span>';
+}
+function pjKindCnt(c) { return c.pjKind === 'chi' ? fnum(c, 'pjCh', 'Ch', '', c.pjCh || '') + pjChTemps(c) : c.pjKind === 'scr' ? fnum(c, 'pjInlet', 'Inlet', '', c.pjInlet || '') : ''; }
+/* 칠러 채널마다 온도 범위(사용자 12/17): Ch 수만큼 "Ch1 20~70℃" 칸. 숫자만 쓰면 됨("20 70" → 20~70). 자료 c.pjChT = ['20~70', …] */
+var PJ_CH_MAX = 12;
+function pjChN(c) { var n = parseInt(c.pjCh, 10) || 0; return Math.min(Math.max(n, 0), PJ_CH_MAX); }
+function pjChTemps(c) {
+  var n = pjChN(c), t = c.pjChT || [], h = '';
+  for (var i = 0; i < n; i++) {
+    var v = t[i] || '';
+    h += fc('pjChT', 'Ch' + (i + 1), '<span class="ifv"><input class="fx n unk" data-c="pjChTSet" data-id="' + c.id + '" data-f="pjChT" data-k="' + i + '" value="' + esc(v) + '" placeholder="미확인" aria-label="Ch' + (i + 1) + ' 온도 범위 (예: 20 70)" title="온도 범위: 숫자 둘 (예: 20 70 → 20~70℃)" spellcheck="false" autocomplete="off"><span class="u">℃</span></span>', !v, 'pjcht');
+  }
+  return h;
+}
+function pjTempIn(v) {
+  var m = String(v || '').replace(/[〜∼～]/g, '~').match(/-?\d+(?:\.\d+)?/g) || [];
+  if (/^\s*\d/.test(v) && /\d\s*-\s*\d/.test(v) && m.length === 2 && m[1] < 0) m[1] = String(-m[1]);   // "20-70" = 20~70 (뒤 숫자 앞 - 는 이음표)
+  return m.length >= 2 ? m[0] + '~' + m[1] : m[0] || '';
+}
+CHG.pjChTSet = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], i = +el.getAttribute('data-k'); if (!c || !(i >= 0 && i < PJ_CH_MAX)) return;
+  var v = pjTempIn(el.value), t = (c.pjChT || []).slice(); if ((t[i] || '') === v) { el.value = v; return; }
+  change(function () { while (t.length <= i) t.push(''); t[i] = v; c.pjChT = t; touch('cases', c); });
+};
+function pjKindTag(c) { var k = PJ_KIND.filter(function (o) { return o[0] === c.pjKind; })[0]; return k ? '<span class="pjktag k-' + k[0] + '" title="' + k[1] + '">' + k[2] + '</span>' : ''; }
 function pjStageSeg(c) { return pjSeg(c, 'stage', '단계', SJ_STAGES, sjStageKey(c.stage)); }
 function pjHlSeg(c) { var h = pjHealth(c); return pjSeg(c, 'pjHl', '상황', [['', '자동 · ' + pjHlName(h.auto ? h.v : pjHealthAuto(c)), 'hl-a'], ['bad', '문제', 'hl-bad'], ['stop', '멈춤', 'hl-stop'], ['ok', '진행 중', 'hl-ok']], c.pjHl || ''); }
 /* 장비(항차) 카드 머리 (사용자 12/17): 제목 + Qty / 바로 밑 크게 출하일(Shipping Date) · 도착 희망일 / 묶음 칸 [P\u004f] [장비] [현장] / 자세히(진행 · 조건 · 대금 · 장비 상세) */
