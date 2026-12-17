@@ -111,6 +111,7 @@ function pjHave(cid, s) { return !s[3] && !s[4] && !!pjMatch(cid, s[0]); }
 function pjEvSug(c, it) {
   var r = pjRule(it.text), at = it.at || ymd(it.c || now()); if (!r || (sjIsHead(it) && sjState(it).st === 'done') || pjAtKey(at) < ymd(now() - 30 * DAY)) return { fx: '', sg: [] };
   var st = r[1], cur = sjStageKey(c.stage), fx = st && !it.pjFxNo && st !== cur && (st === 'hold' || !cur || cur === 'hold' || (PJ_ORD[st] || 0) > (PJ_ORD[cur] || 0)) ? st : '';
+  if (pjLotOfPo(c) && sjKids(it).length) return { fx: fx, sg: [] };   // 항차에 이미 흐름(층)이 있으면 후속 할 일 제안은 겹침
   return { fx: fx, sg: (r[2] || []).map(function (s, i) { return (it.pjSgd || []).indexOf(i) < 0 && !pjHave(c.id, s) ? { s: s, i: i } : null; }).filter(Boolean) };
 }
 function pjLeaf(c) { return isLot(c) || !lotsOfOrder(c).some(function (l) { return !l.closed; }); }
@@ -118,6 +119,7 @@ function pjHealth(c) {
   if (c.pjHl && pjHlName(c.pjHl)) return { v: c.pjHl, auto: false, why: '직접 고름' };
   if (sjStageKey(c.stage) === 'hold') return { v: 'stop', auto: true, why: '단계가 반품 · 보류' };
   var od = pjOverdue(c).length; if (od) return { v: 'bad', auto: true, why: '기한 지난 줄 ' + od };
+  if (pjLotOfPo(c) && !pjDelivered(c) && pjDayOf(c.date) && dayDiff(pjDayOf(c.date), now()) < 0) return { v: 'bad', auto: true, why: '약속일 지났는데 아직 도착 전' };
   if (pjBlocked(c)) return { v: 'bad', auto: true, why: '막힌 이슈가 있음(다음 수를 정해야 함)' };
   if (urgOwn(c) === 'r') return { v: 'bad', auto: true, why: '빨강 표시' };
   var nr = pjNoReply(c).filter(function (y) { return sjDayN(sjSince(y)) >= 7; }); if (nr.length) return { v: 'bad', auto: true, why: '7일 넘게 답 없는 줄 ' + nr.length };
@@ -125,37 +127,49 @@ function pjHealth(c) {
   return { v: 'ok', auto: true, why: '기한 지난 줄 · 막힌 이슈 · 오래 답 없는 줄 없음' };
 }
 function pjHlChip(c) {
-  var h = pjHealth(c), P = ui.pj.pick && ui.pj.pick.r === c.id && ui.pj.pick.k === 'hl';
-  return '<span class="ifc pjhlw"><span class="ifl">상황</span><button type="button" class="pjhl hl-' + h.v + (h.auto ? ' auto' : '') + '" data-a="pjHlOpen" data-id="' + c.id + '" title="' + esc((h.auto ? '자동: ' : '') + h.why + ' · 누르면 직접 고르기') + '"><i></i>' + pjHlName(h.v) + '</button>' + (P ? pjPickHtml(c, 'hl') : '') + '</span>';
+  var h = pjHealth(c);
+  return '<span class="ifc pjhlw"><span class="ifl">상황</span><button type="button" class="pjhl hl-' + h.v + (h.auto ? ' auto' : '') + '" data-a="pjHlNext" data-id="' + c.id + '" title="' + esc((h.auto ? '자동: ' : '직접 고름 · ') + h.why + ' · 누를 때마다 문제 → 멈춤 → 진행 중 → 자동') + '"><i></i>' + pjHlName(h.v) + '</button></span>';
 }
-function pjPickOpts(k) { return k === 'ty' ? PJ_TY : [['', '자동']].concat(PJ_HL); }
-function pjPickHtml(c, k, hid) {
-  var O = pjPickOpts(k), cur = k === 'hl' ? c.pjHl || '' : (IX.hm[hid] || {}).ty;
-  return '<div class="pjpick" role="listbox">' + O.map(function (o) {
-    return '<button type="button" role="option" class="pjo' + (o[0] === cur ? ' cur' : '') + '" data-a="pjPickSet" data-v="' + o[0] + '">' +
-      (k === 'hl' && o[0] ? '<span class="pjhl hl-' + o[0] + '"><i></i>' + o[1] + '</span>' : k === 'ty' ? '<span class="pjty t-' + o[0] + '">' + o[1] + '</span>' : '<span>자동 <small>' + esc(pjHealthAuto(c)) + '</small></span>') + '</button>';
-  }).join('') + '</div>';
-}
-function pjHealthAuto(c) { var v = c.pjHl; c.pjHl = ''; var h = pjHealth(c); c.pjHl = v; return pjHlName(h.v) + ' · ' + h.why; }
-ACT.pjHlOpen = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'), was = ui.pj.pick && ui.pj.pick.r === id && ui.pj.pick.k === 'hl'; ui.pj.pick = was ? null : { r: id, k: 'hl' }; render(); };
-ACT.pjTyOpen = function (el, e) { if (e) e.stopPropagation(); var x = IX.hm[el.getAttribute('data-id')]; if (!x) return; var was = ui.pj.pick && ui.pj.pick.h === x.id; ui.pj.pick = was ? null : { r: x.caseId, k: 'ty', h: x.id }; render(); };
-ACT.pjPickSet = function (el, e) {
-  if (e) e.stopPropagation();
-  var P = ui.pj.pick, v = el.getAttribute('data-v'); ui.pj.pick = null; var c = P && IX.cs[P.r]; if (!c) { render(); return; }
-  if (P.k === 'ty') { var x = IX.hm[P.h]; if (!x || x.ty === v) { render(); return; } change(function () { x.ty = v; touch('hist', x); }); return; }
-  if ((c.pjHl || '') === v) { render(); return; }
-  change(function () { c.pjHl = v; touch('cases', c); });
-};
-if (SJ) document.addEventListener('mousedown', function (e) { if (ui.pj.pick && !(e.target.closest && e.target.closest('.pjpick,.pjhl,.pjty'))) { ui.pj.pick = null; render(); } }, true);
+var PJ_HL_NEXT = { '': 'bad', bad: 'stop', stop: 'ok', ok: '' };
+ACT.pjHlNext = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')]; if (!c) return; var v = PJ_HL_NEXT[c.pjHl || ''] ; change(function () { c.pjHl = v; touch('cases', c); }); };
+ACT.pjTyNext = function (el, e) { if (e) e.stopPropagation(); var x = IX.hm[el.getAttribute('data-id')]; if (!x) return; var i = 0; PJ_TY.forEach(function (t, k) { if (t[0] === x.ty) i = k; }); change(function () { x.ty = PJ_TY[(i + 1) % PJ_TY.length][0]; touch('hist', x); }); };
 
-/* ── 카드 머리 밑 한 줄: 목표 · 고정 정보 (빈 칸은 '+ 정보'를 누르면 보임) ── */
+/* ── 카드 머리 밑 한 줄: 목표 · 고정 정보 (빈 칸도 늘 "—"로 보임) ── */
 var PJ_INFO = [['pjGoal', '목표', 'pjf'], ['pjTool', '메인 장비', 'pjf'], ['pjProc', '공정', 'pjf'], ['pjItem', '모델 · 수량', 'pjf'], ['pjPlace', '장소', 'pjf'], ['pjPpl', '담당자', 'pjf']];
-function pjInfoHtml(c) {
-  var all = !!ui.pj.info[c.id], f = PJ_INFO.filter(function (x) { return all || (c[x[0]] || '').trim(); });
-  return '<div class="pjinfo">' + f.map(function (x) { return ftext(c, x[0], x[1], x[2]); }).join('') +
-    (all ? '<button type="button" class="pjib" data-a="pjInfo" data-id="' + c.id + '">빈 칸 접기</button>' : f.length < PJ_INFO.length ? '<button type="button" class="pjib" data-a="pjInfo" data-id="' + c.id + '">+ ' + (f.length ? '정보' : '목표 · 장비 · 공정 · 모델 · 장소 · 담당자') + '</button>' : '') + '</div>';
+function pjInfoHtml(c) { return '<div class="pjinfo">' + PJ_INFO.map(function (x) { return ftext(c, x[0], x[1], x[2]); }).join('') + '</div>'; }   // 빈 칸도 숨기지 않고 같은 자리에 "—" (사용자 규칙)
+
+/* ── P\u004f 받은 건 = P\u004f 카드(번호 · 인코텀즈 · 결제 · 배송지). 그 아래 항차(배송 차수)는 시기가 달라 항차마다 따로 챙김 ── */
+function pjIsPo(c) { if (!c || isLot(c)) return false; var k = sjStageKey(c.stage); return !!c.pjPo || (PJ_ORD[k] >= 2 && k !== 'hold'); }
+function pjLotOfPo(c) { var p = isLot(c) && parentOf(c); return !!(p && pjIsPo(p)); }
+function pjPoHtml(c) {
+  if (!pjIsPo(c)) return '';
+  return '<div class="pjinfo pjpo"><span class="pjpot">P\u004f</span>' + ftext(c, 'pjPo', 'P\u004f 번호', 'pjf') + ftext(c, 'pjInco', '인코텀즈', 'pjf') + ftext(c, 'pjPay', '결제 조건', 'pjf') + ftext(c, 'pjShipTo', '배송지', 'pjf') + '</div>';
 }
-ACT.pjInfo = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); if (ui.pj.info[id]) delete ui.pj.info[id]; else ui.pj.info[id] = 1; render(); };
+var PJ_PAY = { '': '아직', bill: '청구함', paid: '받음' }, PJ_PAY_NEXT = { '': 'bill', bill: 'paid', paid: '' };
+function pjPayChip(c, f, lab) { var v = c[f] || ''; return '<span class="ifc pjpayw"><span class="ifl">' + lab + '</span><button type="button" class="pjpay pay-' + (v || 'no') + '" data-a="pjPayNext" data-id="' + c.id + '" data-f="' + f + '" title="누를 때마다 아직 → 청구함 → 받음">' + PJ_PAY[v] + '</button></span>'; }
+ACT.pjPayNext = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || !/^pjPay[12]$/.test(f)) return; change(function () { c[f] = PJ_PAY_NEXT[c[f] || '']; touch('cases', c); }); };
+function pjDayOf(v) { var r = parseRdd(v || ''); return r && !r.month ? r.t : 0; }
+/* 약속일(P\u004f)과 메일로 받은 일정이 다르면 며칠 차이인지 */
+function pjDateDiff(c) { var a = pjDayOf(c.date), b = pjDayOf(c.pjMail); return a && b ? dayDiff(b, a) : 0; }
+function pjDelivered(c) { return (PJ_ORD[sjStageKey(c.stage)] || 0) >= PJ_ORD.setup && sjStageKey(c.stage) !== 'hold'; }
+var PJ_FLOW = [['생산 완료 확인', 'me'], ['출하 (선적)', 'me'], ['현지 도착 확인', 'me', 'date'], ['셋업 · 시운전', 'me'], ['고객 승인 받기', 'cu', 'pjAcc']];
+function pjLotHtml(c) {
+  if (!pjLotOfPo(c)) return '';
+  var df = pjDateDiff(c), empty = !itemsOf(c.id).some(function (it) { return !it.del && !it.ended; });
+  return '<div class="pjinfo pjlot">' + fdate(c, 'pjMail', '메일 일정') + fdate(c, 'pjAcc', '승인 기한') + pjPayChip(c, 'pjPay1', '납품 대금') + pjPayChip(c, 'pjPay2', '승인 대금') +
+    (df ? '<span class="pjdiff" title="P\u004f 약속일과 메일 일정이 다름: 어느 쪽이 맞는지 고객에 확인">약속일과 ' + Math.abs(df) + '일 다름 · 확인</span>' : '') +
+    (empty && !c.closed ? '<button type="button" class="pjflow" data-a="pjFlow" data-id="' + c.id + '" title="' + PJ_FLOW.map(function (x) { return x[0]; }).join(' → ') + '">+ 기본 흐름</button>' : '') + '</div>';
+}
+/* 항차 기본 흐름: ◆ P\u004f 받음 아래 층 다섯(위 → 아래 순서). 도착은 약속일, 승인은 승인 기한을 기한으로 */
+ACT.pjFlow = function (el, e) {
+  if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], p = c && parentOf(c); if (!c) return;
+  change(function () {
+    var h = sjNew(c.id, 'me', 'P\u004f 받음' + (p && p.pjPo ? ' ' + p.pjPo : ''), { kind: 'ev', at: sjToday(), noParse: true }); sjAppendO(h, sjTops(c.id).concat([h]));
+    var kids = [];
+    PJ_FLOW.forEach(function (x) { var it = sjNew(c.id, x[1], x[0], { parent: h.id, noParse: true }), t = x[2] && pjDayOf(c[x[2]]); if (t) { it.due = endOfDay(t); it.day = 1; } kids.push(it); });
+    sjRenum(kids);
+  });
+};
 
 /* ── 이력 띠: 소식 입력 + 월별 (이번 달 · 지난달 펼침, 그 전은 접힘) ── */
 function pjMonthName(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7); return m + '월' + (y !== new Date(now()).getFullYear() ? ' \u2019' + String(y).slice(2) : ''); }
@@ -186,10 +200,10 @@ function pjRecHtml(c, x) {
       g.sg.map(function (o) { return pjSugBtn('pjEvSug', 'pjEvNo', id, o.i, o.s); }).join('') + '</div>';
   }
   if (ui.pj.ed === r.id) return '<div class="pjr pjedr"><textarea rows="1" class="pjnin pjre autoh" data-fk="pjre" data-id="' + r.id + '" data-e="pjNewsEdit" data-nl="1" aria-label="소식 고치기">' + esc((d ? d + ' ' : '') + r.tx) + '</textarea></div>';
-  var sgOk = function (s, i) { return (r.sgd || []).indexOf(i) < 0 && !pjHave(r.caseId, s); }, sg = (r.sg || []).filter(sgOk), pk = ui.pj.pick && ui.pj.pick.h === r.id;
-  return '<div class="pjr" data-id="' + r.id + '"><span class="pjd">' + esc(d) + '</span><button type="button" class="pjty t-' + (r.ty || 'etc') + '" data-a="pjTyOpen" data-id="' + r.id + '" title="종류 바꾸기">' + pjTyName(r.ty) + '</button>' +
+  var sgOk = function (s, i) { return (r.sgd || []).indexOf(i) < 0 && !pjHave(r.caseId, s); }, sg = (r.sg || []).filter(sgOk);
+  return '<div class="pjr" data-id="' + r.id + '"><span class="pjd">' + esc(d) + '</span><button type="button" class="pjty t-' + (r.ty || 'etc') + '" data-a="pjTyNext" data-id="' + r.id + '" title="누를 때마다 다음 종류">' + pjTyName(r.ty) + '</button>' +
     '<span class="pjtx" data-a="pjNewsEd" data-id="' + r.id + '">' + pjMark(r.tx) + (r.fx ? ' <span class="pjfx">단계 → ' + esc(sjStageName(r.fx[1])) + '</span>' : '') + '</span>' +
-    (TOUCH ? '' : '<button type="button" class="pjx" data-a="pjNewsDel" data-id="' + r.id + '" title="이 소식 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 소식 지우기">' + ICO.x + '</button>') + (pk ? pjPickHtml(c, 'ty', r.id) : '') + '</div>' +
+    (TOUCH ? '' : '<button type="button" class="pjx" data-a="pjNewsDel" data-id="' + r.id + '" title="이 소식 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 소식 지우기">' + ICO.x + '</button>') + '</div>' +
     (sg.length || pjDnList(r).length ? '<div class="pjsg">' + pjDnList(r).map(function (id) { return '<span class="pjs pjsd"><button type="button" class="pjsa" data-a="pjDn" data-id="' + r.id + '" data-it="' + id + '" title="이 소식으로 판의 그 줄을 끝내기">✓ ' + esc(IX.item[id].text) + ' <small>끝내기</small></button><button type="button" class="pjsx" data-a="pjDnNo" data-id="' + r.id + '" data-it="' + id + '" title="필요 없음" aria-label="필요 없음">' + ICO.x + '</button></span>'; }).join('') + (r.sg || []).map(function (s, i) { return !sgOk(s, i) ? '' : pjSugBtn('pjSugAdd', 'pjSugNo', r.id, i, s); }).join('') + '</div>' : '');
 }
 var PJ_COLN = { me: '내 차례', 'in': '내부', cu: '고객' };
@@ -278,9 +292,17 @@ function pjScopeCases() {
   return out;
 }
 function pjWatch() {
-  var W = { late: [], wait: [], quiet: [], sug: [] }, N = { bad: 0, stop: 0, ok: 0 };
+  var W = { lot: [], pay: [], diff: [], late: [], wait: [], quiet: [], sug: [] }, N = { bad: 0, stop: 0, ok: 0 };
   pjScopeCases().forEach(function (c) {
     var leaf = pjLeaf(c); if (leaf) N[pjHealth(c).v]++;
+    if (pjLotOfPo(c) && !c.closed) {   // 항차마다: 약속일 · 승인 기한 · 대금 · 일정 다름
+      var pd = pjDayOf(c.date), ad = pjDayOf(c.pjAcc), dd = pd ? dayDiff(pd, now()) : null, df = pjDateDiff(c);
+      if (dd != null && !pjDelivered(c) && dd <= PJ_SOON) W.lot.push({ c: c, t: '약속일 ' + fmtMD(pd) + (dd < 0 ? ' · ' + (-dd) + '일 지남' : ' · ' + dd + '일 남음'), s: (sjStageName(c.stage) || '단계 —') + ' · 아직 도착 전' });
+      if (ad && dayDiff(ad, now()) < 0 && !/^(run|mass)$/.test(sjStageKey(c.stage))) W.lot.push({ c: c, t: '승인 기한 ' + fmtMD(ad) + ' 지남', s: '고객 승인 아직' });
+      if (pjDelivered(c) && c.pjPay1 !== 'paid') W.pay.push({ c: c, t: '납품 대금 ' + PJ_PAY[c.pjPay1 || ''], s: '도착 · 셋업 단계인데 아직 못 받음' });
+      if ((/^(run|mass)$/.test(sjStageKey(c.stage)) || (ad && dayDiff(ad, now()) < 0)) && c.pjPay2 !== 'paid') W.pay.push({ c: c, t: '승인 대금 ' + PJ_PAY[c.pjPay2 || ''], s: '승인 뒤 대금 아직' });
+      if (df) W.diff.push({ c: c, t: 'P\u004f 약속일 ' + fmtMD(pjDayOf(c.date)) + ' ≠ 메일 일정 ' + fmtMD(pjDayOf(c.pjMail)), s: Math.abs(df) + '일 차이 · 어느 쪽인지 확인' });
+    }
     pjOverdue(c).forEach(function (it) { W.late.push({ c: c, it: it, t: it.text, s: (-dayDiff(it.due, now())) + '일 지남' }); });
     pjNoReply(c).forEach(function (it) { W.wait.push({ c: c, it: it, t: it.text, s: sjDayN(sjSince(it)) + '일째 ' + (colKey(it) === 'in' ? '내부' : '고객') + ' 답 없음' }); });
     if (pjQuiet(c) && !pjNoReply(c).length) W.quiet.push({ c: c, t: (sjStageName(c.stage) || '') + ' 확인 필요 · ' + pjQuietD(c) + '일 넘게 조용함', s: '마지막 ' + fmtMD(pjLastT(c)) });
@@ -289,7 +311,8 @@ function pjWatch() {
   });
   return { W: W, N: N };
 }
-var PJ_W = [['late', '기한 지남'], ['wait', '답 기다림 3일+'], ['quiet', '조용함 · 확인 필요'], ['sug', '안 고른 후속 할 일']];
+var PJ_SOON = 45;   // 항차 약속일 45일 안(배로 가면 출하가 이미 급함)
+var PJ_W = [['lot', '납품 약속일'], ['diff', '일정 다름 · 확인'], ['pay', '대금'], ['late', '기한 지남'], ['wait', '답 기다림 3일+'], ['quiet', '조용함 · 확인 필요'], ['sug', '안 고른 후속 할 일']];
 function pjTopHtml() {
   var X = pjWatch(), W = X.W, N = X.N, tot = PJ_W.reduce(function (a, k) { return a + W[k[0]].length; }, 0);
   var h = '<div class="pjtop"><div class="pjbar">' + PJ_HL.map(function (x) { return '<button type="button" class="pjsum s-' + x[0] + '" data-a="pjHl" data-v="' + x[0] + '" aria-pressed="' + (ui.pj.hl === x[0]) + '" title="이 상황인 프로젝트만 보기"><i></i>' + x[1] + '<b>' + N[x[0]] + '</b></button>'; }).join('') +
