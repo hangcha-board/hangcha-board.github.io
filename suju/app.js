@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":21,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":22,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -3052,6 +3052,7 @@ CHG.cinfoSet = function (el) {
     if (f === 'model' && v && !lotVal(c, 'pn')) { var pn = pnOfModel(v, c); if (pn) c.pn = pn; }   // 모델마다 품번이 하나: 전에 넣은 품번을 채움
     if (f === 'po' && v) ui.poEdit = '';
     if (f === 'ship' || f === 'date' || f === 'pjMail' || f === 'pjAcc') ui.dateEdit = '';
+    if (SJ && f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v + ' · ' + ymd(now()); }   // 신규 수주: P\u004f가 공식 기준 = 이름이 P\u004f 번호 · 받은 날
     touch('cases', c);
   });
 };
@@ -4044,7 +4045,7 @@ function sjCrowHtml(c, full) {
     : fseg(c, 'stage', '단계', SJ_STAGES) + (kids.length ? '' : pjx) + (kids.length ? fc('qty', '총 대수', '<span class="ifs" title="장비 줄 대수 합계">' + (qt ? esc(qt) : DASH) + '</span>', false, 'ro') : fnum(c, 'qty', '대수', '대', qtyBare(c.qty))) + fdate(c, 'date', '납기', true) + (kids.length ? '' : md);
   var hd = '<div class="sjhd">' + (!lot && (kids.length || folded) ? pmBtn(!folded, 'fold', c.id, '이 건과 장비') : '') + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
     '<span class="sjinf">' + inf + '</span>' + tools + del + '</div>';
-  var body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : pjInfoHtml(c) + pjPoHtml(c) + pjLotHtml(c) + euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
+  var body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : (pjIsPo(c) ? pjPoHtml(c) : pjInfoHtml(c)) + pjLotHtml(c) + euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   return '<div class="crow sjr' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + '" data-a="select" data-id="' + c.id + '">' + hd + body + '</div>';
 }
 /* 접힌 카드 요약: 지금인 줄을 누구 차례별로 */
@@ -5412,14 +5413,14 @@ ACT.pjTyNext = function (el, e) { if (e) e.stopPropagation(); var x = IX.hm[el.g
 
 /* ── 카드 머리 밑 한 줄: 목표 · 고정 정보 (빈 칸도 늘 "—"로 보임) ── */
 var PJ_INFO = [['pjGoal', '목표', 'pjf'], ['pjTool', '메인 장비', 'pjf'], ['pjProc', '공정', 'pjf'], ['pjItem', '모델 · 수량', 'pjf'], ['pjPlace', '장소', 'pjf'], ['pjPpl', '담당자', 'pjf']];
-function pjInfoHtml(c) { return '<div class="pjinfo">' + PJ_INFO.map(function (x) { return ftext(c, x[0], x[1], x[2]); }).join('') + '</div>'; }   // 빈 칸도 숨기지 않고 같은 자리에 "—" (사용자 규칙)
+function pjInfoHtml(c) { return '<div class="pjinfo">' + PJ_INFO.filter(function (x) { return !pjLotOfPo(c) || x[0] === 'pjTool' || x[0] === 'pjItem'; }).map(function (x) { return ftext(c, x[0], x[1], x[2]); }).join('') + '</div>'; }   // 빈 칸도 숨기지 않고 같은 자리에 "—" (사용자 규칙)
 
 /* ── P\u004f 받은 건 = P\u004f 카드(번호 · 인코텀즈 · 결제 · 배송지). 그 아래 장비(배송 차수)는 시기가 달라 장비마다 따로 챙김 ── */
 function pjIsPo(c) { if (!c || isLot(c)) return false; var k = sjStageKey(c.stage); return !!c.pjPo || (PJ_ORD[k] >= 2 && k !== 'hold'); }
 function pjLotOfPo(c) { var p = isLot(c) && parentOf(c); return !!(p && pjIsPo(p)); }
 function pjPoHtml(c) {
   if (!pjIsPo(c)) return '';
-  return '<div class="pjinfo pjpo"><span class="pjpot">P\u004f</span>' + ftext(c, 'pjPo', 'P\u004f 번호', 'pjf') + ftext(c, 'pjInco', '인코텀즈', 'pjf') + ftext(c, 'pjPay', '결제 조건', 'pjf') + ftext(c, 'pjShipTo', '배송지', 'pjf') + '</div>';
+  return '<div class="pjpob"><div class="pjinfo pjpo"><span class="pjpot">P\u004f</span>' + ftext(c, 'pjPo', 'P\u004f 번호', 'pjf') + ftext(c, 'pjInco', '인코텀즈', 'pjf') + ftext(c, 'pjPay', '결제 조건', 'pjf') + ftext(c, 'pjShipTo', '배송지', 'pjf') + '</div>' + pjInfoHtml(c) + '</div>';   // 목표 · 장비 · 공정도 이 P\u004f 것: 같은 상자 안
 }
 var PJ_PAY = { '': '아직', bill: '청구함', paid: '받음' }, PJ_PAY_NEXT = { '': 'bill', bill: 'paid', paid: '' };
 function pjPayChip(c, f, lab) { var v = c[f] || ''; return '<span class="ifc pjpayw"><span class="ifl">' + lab + '</span><button type="button" class="pjpay pay-' + (v || 'no') + '" data-a="pjPayNext" data-id="' + c.id + '" data-f="' + f + '" title="누를 때마다 아직 → 청구함 → 받음">' + PJ_PAY[v] + '</button></span>'; }

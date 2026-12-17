@@ -136,14 +136,14 @@ ACT.pjTyNext = function (el, e) { if (e) e.stopPropagation(); var x = IX.hm[el.g
 
 /* ── 카드 머리 밑 한 줄: 목표 · 고정 정보 (빈 칸도 늘 "—"로 보임) ── */
 var PJ_INFO = [['pjGoal', '목표', 'pjf'], ['pjTool', '메인 장비', 'pjf'], ['pjProc', '공정', 'pjf'], ['pjItem', '모델 · 수량', 'pjf'], ['pjPlace', '장소', 'pjf'], ['pjPpl', '담당자', 'pjf']];
-function pjInfoHtml(c) { return '<div class="pjinfo">' + PJ_INFO.map(function (x) { return ftext(c, x[0], x[1], x[2]); }).join('') + '</div>'; }   // 빈 칸도 숨기지 않고 같은 자리에 "—" (사용자 규칙)
+function pjInfoHtml(c) { return '<div class="pjinfo">' + PJ_INFO.filter(function (x) { return !pjLotOfPo(c) || x[0] === 'pjTool' || x[0] === 'pjItem'; }).map(function (x) { return ftext(c, x[0], x[1], x[2]); }).join('') + '</div>'; }   // 빈 칸도 숨기지 않고 같은 자리에 "—" (사용자 규칙)
 
 /* ── P\u004f 받은 건 = P\u004f 카드(번호 · 인코텀즈 · 결제 · 배송지). 그 아래 항차(배송 차수)는 시기가 달라 항차마다 따로 챙김 ── */
 function pjIsPo(c) { if (!c || isLot(c)) return false; var k = sjStageKey(c.stage); return !!c.pjPo || (PJ_ORD[k] >= 2 && k !== 'hold'); }
 function pjLotOfPo(c) { var p = isLot(c) && parentOf(c); return !!(p && pjIsPo(p)); }
 function pjPoHtml(c) {
   if (!pjIsPo(c)) return '';
-  return '<div class="pjinfo pjpo"><span class="pjpot">P\u004f</span>' + ftext(c, 'pjPo', 'P\u004f 번호', 'pjf') + ftext(c, 'pjInco', '인코텀즈', 'pjf') + ftext(c, 'pjPay', '결제 조건', 'pjf') + ftext(c, 'pjShipTo', '배송지', 'pjf') + '</div>';
+  return '<div class="pjpob"><div class="pjinfo pjpo"><span class="pjpot">P\u004f</span>' + ftext(c, 'pjPo', 'P\u004f 번호', 'pjf') + ftext(c, 'pjInco', '인코텀즈', 'pjf') + ftext(c, 'pjPay', '결제 조건', 'pjf') + ftext(c, 'pjShipTo', '배송지', 'pjf') + '</div>' + pjInfoHtml(c) + '</div>';   // 목표 · 장비 · 공정도 이 P\u004f 것: 같은 상자 안
 }
 var PJ_PAY = { '': '아직', bill: '청구함', paid: '받음' }, PJ_PAY_NEXT = { '': 'bill', bill: 'paid', paid: '' };
 function pjPayChip(c, f, lab) { var v = c[f] || ''; return '<span class="ifc pjpayw"><span class="ifl">' + lab + '</span><button type="button" class="pjpay pay-' + (v || 'no') + '" data-a="pjPayNext" data-id="' + c.id + '" data-f="' + f + '" title="누를 때마다 아직 → 청구함 → 받음">' + PJ_PAY[v] + '</button></span>'; }
