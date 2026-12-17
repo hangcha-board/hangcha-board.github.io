@@ -115,3 +115,6 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .pbpop .pbq:focus{background:#fff;box-shadow:var(--e-focus)}
 .ln .pbchip{flex:none;align-self:center;height:20px;margin-left:6px;padding:0 7px;border:0;border-radius:10px;background:var(--a3);color:var(--a11);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
 .ln .pbchip:hover{background:var(--a4)}
+.dghost2>.sjsr{position:relative;margin:0 0 4px;padding:0;border-radius:7px;background:#fbfbfc;box-shadow:0 0 0 1px var(--s5)}
+.dghost2>.sjsr textarea{display:block;width:100%;border:0;background:transparent;font:inherit;font-size:var(--f-md);line-height:20px;padding:6px 10px;resize:none;color:var(--c-text);overflow:hidden}
+.dghost2>.sjsr .sjx,.dghost2>.sjsr .sjrpm{display:none}

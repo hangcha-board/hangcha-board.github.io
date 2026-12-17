@@ -102,8 +102,7 @@
 .main.sj .pjgi .ifc{flex:none}
 .main.sj .pjgn{font-size:13px;color:var(--c-text3);white-space:nowrap}
 .main.sj .pjtiles{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:8px 0 2px}
-.main.sj .pjgb{flex:0 1 auto;min-width:0;max-width:100%;padding:6px 4px 4px;background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px var(--s5),0 1px 2px rgba(20,20,32,.04)}
-.main.sj .pjgt{padding:0 12px 2px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--c-text3)}
+.main.sj .pjgb{flex:0 1 auto;min-width:0;max-width:100%;padding:4px 4px 2px;background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px var(--s5),0 1px 2px rgba(20,20,32,.04)}
 .main.sj .pjgc{display:flex;flex-wrap:wrap;align-items:stretch}
 .main.sj .pjgc>.ifc{flex:0 1 auto;flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0 6px;height:auto;min-width:84px;max-width:100%;padding:2px 12px 5px;box-shadow:-1px 0 0 var(--s4)}
 .main.sj .pjgc>.ifc:first-child{box-shadow:none}
@@ -138,3 +137,30 @@
 .main.sj .crow.lotr .sjnm::before{display:none}
 .main.sj .crow.lotr .sjnm .nm{font-size:var(--f-lg)}
 .main.sj.ph .cgrp .crow.lotr{margin:0 8px 10px 12px}
+/* 제목 옆 Qty · 바로 밑 크게 출하일 · 도착 희망일 (사용자 12/17) */
+.main.sj .sjhd .ifc[data-f="qty"] .ifl{font-weight:600;color:var(--c-text2)}
+.main.sj .sjhd .ifc[data-f="qty"] .ifv .fx{font-size:var(--f-lg);font-weight:600}
+.main.sj .pjdates{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.main.sj .pjdates>.ifc{flex:0 1 auto;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 8px;height:auto;min-width:200px;padding:8px 16px 10px;border-radius:12px;background:linear-gradient(#fff,#fbfbfd);box-shadow:inset 0 0 0 1px var(--s5),0 1px 3px rgba(20,20,32,.05)}
+.main.sj .pjdates .ifl{flex:1 0 100%;font-size:12px;font-weight:600;line-height:18px;color:var(--c-text2)}
+.main.sj .pjdates .ifl small{font-size:11px;font-weight:500;color:var(--c-text3);margin-left:3px}
+.main.sj .pjdates .fx,.main.sj .pjdates .fdv{flex:none;width:auto;max-width:none;height:32px;line-height:32px;font-size:22px;font-weight:600;letter-spacing:-.02em;text-overflow:clip;color:var(--ink)}
+.main.sj .pjdates .fx{field-sizing:content;min-width:2ch;max-width:min(700px,70vw)}
+.main.sj .pjdates .fdv .wd{font-size:14px;font-weight:500;color:var(--c-text3)}
+.main.sj .pjdates .pjdd{font-size:13px;font-weight:600;padding:1px 7px;border-radius:10px;background:var(--s3);line-height:18px}
+.main.sj .pjdates .pjdd.near{background:var(--u-y-soft)}
+.main.sj .pjdates .pjdd.past{background:var(--u-r-soft)}
+/* 펼친 고르기 단추 줄 */
+.main.sj .pjsegw{gap:6px}
+.main.sj .pjseg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border-radius:8px;background:var(--s3)}
+.main.sj .pjsb{height:24px;padding:0 9px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:13px;color:var(--c-text2);cursor:pointer;white-space:nowrap}
+.main.sj .pjsb:hover{background:rgba(255,255,255,.7);color:var(--c-text)}
+.main.sj .pjsb.on{background:#fff;color:var(--c-text);font-weight:600;box-shadow:0 1px 2px rgba(20,20,32,.12),0 0 0 1px var(--s5)}
+.main.sj .pjsb.on.hl-bad{background:var(--u-r-face);box-shadow:0 0 0 1px var(--u-r)}
+.main.sj .pjsb.on.hl-stop{background:var(--u-y-face);box-shadow:0 0 0 1px var(--u-y)}
+.main.sj .pjsb.on.hl-ok,.main.sj .pjsb.on.pay-paid{background:#effaf1;box-shadow:0 0 0 1px #46a758}
+.main.sj .pjsb.on.pay-bill{background:var(--u-y-face);box-shadow:0 0 0 1px var(--u-y)}
+.main.sj .pjgc>.ifc.pjsegw{flex:none;max-width:none;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:3px;padding-bottom:7px}
+.main.sj .pjgc>.ifc.pjsegw .ifl{flex:none}
+.main.sj .pjgi .pjsegw .ifl{display:none}
+.main.sj .pjtys{flex:none;margin-right:2px}

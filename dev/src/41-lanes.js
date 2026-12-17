@@ -496,6 +496,11 @@ ACT.railFold = function (el, e) {
 /* 건 하나(와 그 아래 항차 · 항차) = 흰 카드 하나 */
 function cardsHtml(arr, full) {
   var ids = {}, h = '', open = false; arr.forEach(function (c) { ids[c.id] = 1; });
+  if (SJ) {   // 신규 수주: 카드마다 글 지문(data-hh) = 바뀐 카드만 다시 그림(render 쪽 patchKeep, 12/17 버벅임)
+    var G = [];
+    arr.forEach(function (c) { var p = parentOf(c); if (!(p && ids[p.id] && G.length)) G.push({ pre: isPre(c), h: '' }); G[G.length - 1].h += crowHtml(c, full); });
+    return G.map(function (g) { var inner = g.h; return '<div class="cgrp' + (g.pre ? ' pre' : '') + '" data-hh="' + strHash(inner) + '">' + inner + '</div>'; }).join('');
+  }
   arr.forEach(function (c) {
     var p = parentOf(c);
     if (!(p && ids[p.id] && open)) { h += (open ? '</div>' : '') + '<div class="cgrp' + (isPre(c) ? ' pre' : '') + '">'; open = true; }

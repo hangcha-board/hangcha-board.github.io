@@ -72,7 +72,7 @@
 .sjemore{grid-column:5 / 10;padding:2px 0}
 .sjdia{position:relative;z-index:1;grid-column:3 / 10;display:flex;align-items:flex-start;gap:0;min-width:0;padding:3px 0}
 .sjdia>.sjdm{margin:10px calc(var(--sj-sp) - var(--sj-x0) - 6px + var(--sj-g2)) 0 calc(var(--sj-x0) - 6px)}
-.sjdia>textarea{flex:1 1 auto}
+.sjdia>textarea{flex:0 1 560px;min-width:0}   /* 다른 입력줄과 같은 크기(12/17 사용자: 판 전체 폭 상자로 튀어나와 뭔지 모름) */
 
 /* 지금 층 띠 */
 .sjband{position:relative;z-index:0;grid-column:3 / 10;align-self:stretch;margin:0 -6px;border-radius:10px;background:rgba(55,48,170,.055);box-shadow:inset 0 0 0 1px rgba(55,48,170,.1)}
@@ -416,3 +416,9 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj.ph .sjrt .r2{font-size:var(--f-md);font-weight:600}
 .main.sj.ph .sjrt .roth td{padding:4px 2px;background:none;border-radius:0}
 .main.sj.flow .sjfc{max-width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden}   /* 캔버스가 창보다 넓으면 그 캔버스만 가로 스크롤 */
+/* 배경 줄 하위 항목(lv 1~3): 들여 쓰고 왼쪽에 └ (줄 하위와 같은 표시) */
+.main.sj .sjsr.sjsub::before{content:'';position:absolute;left:-14px;top:-3px;width:9px;height:17px;border-left:1px solid var(--s8);border-bottom:1px solid var(--s8);border-radius:0 0 0 5px}
+.main.sj .sjsr.bgdinto{box-shadow:inset 0 0 0 2px var(--c-accent);background:var(--a3)}
+.main.sj .sjsr.sjpush{transition:transform .12s ease}
+.main.sj .sji{position:relative}
+.main.sj svg.sjar{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
