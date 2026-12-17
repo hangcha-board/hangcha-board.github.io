@@ -36,8 +36,8 @@ function sjCrowHtml(c, full) {
       '<span class="pjgi">' + pjStageSeg(c) + '<span class="pjgn">항차 ' + kids.length + (qt ? ' · ' + esc(qt) : '') + '</span>' + ftext(c, 'pjGoal', '목표', 'pjf') + '</span>' + tools + del + '</div>';
     body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   } else {
-    hd = '<div class="sjhd">' + (folded ? pmBtn(false, 'fold', c.id, '이 카드') : '') + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
-      '<span class="sjinf">' + fnum(c, 'qty', 'Qty', '', qtyBare(c.qty)) + (lot ? '' : ftext(c, 'pjGoal', '목표', 'pjf')) + '</span>' + tools + del + '</div>' + (folded ? '' : pjTilesHtml(c));
+    hd = '<div class="sjhd">' + (folded ? pmBtn(false, 'fold', c.id, '이 카드') : '') + pjKindSeg(c) + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
+      '<span class="sjinf">' + pjKindCnt(c) + fnum(c, 'qty', 'Qty', '', qtyBare(c.qty)) + (lot ? '' : ftext(c, 'pjGoal', '목표', 'pjf')) + '</span>' + tools + del + '</div>' + (folded ? '' : pjTilesHtml(c));
     body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c]) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   }
   return '<div class="crow sjr' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + (grp ? ' pjgrp' : '') + '" data-a="select" data-id="' + c.id + '">' + hd + body + '</div>';

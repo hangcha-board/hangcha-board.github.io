@@ -109,3 +109,9 @@
 ## 수주 26 (12/17): 빈 정보 칸 = 빨간 "미확인"
 - 사용자: "담당자 저런 칸들 비어있으면 전부 빨간 글씨로 미확인". SJ에서 DASH(날짜 · 고르는 칸 · 합계) = `.iph.unk` "미확인", 글 칸 fx = placeholder "미확인" + `.unk`(기본 자리표시를 쓰는 칸만, ph 준 칸은 그대로). 쓰는 중엔 옅은 회색.
 - 원래 앱은 "—" 그대로(같은 소스, SJ 갈림). 검사 test.js '미확인'.
+
+## 수주 27 (12/17): 제품 종류 · Ch · Inlet · 채널 온도
+- 사용자: 카드 제목 왼쪽에서 칠러 · 스크러버 고르기, 목록 이름 앞에 종류. 스크러버면 Inlet 수, 칠러면 채널 수, 채널마다 온도 범위 숫자.
+- 51-sjproj.js PJ_KIND · pjKindSeg(펼친 단추, pjSegSet에 pjKind, 같은 값 다시 누르면 비움) · pjKindCnt(fnum pjCh / pjInlet) · pjChTemps(Ch 수만큼 칸, 최대 12, CHG.pjChTSet, pjTempIn = 숫자 둘 → a~b) · pjKindTag(목록 41-lanes.js railHtml, SJ만).
+- 자료(더하기만): c.pjKind 'chi'|'scr', c.pjCh, c.pjInlet(숫자 글), c.pjChT ['20~70', …]. P/O 띠(항차 있는 묶음)엔 종류 단추 없음.
+- 색: 칠러 파랑(#e6f4fe/#0d74ce), 스크러버 황토(#fff7c2/#9e6c00). 검사 test.js '제품 종류'.
