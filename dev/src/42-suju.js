@@ -34,7 +34,7 @@ function sjRepV(x) { return x && x.rep === 1 ? '1' : x && x.rep === -1 ? '-1' : 
 function sjItemPop(it) {
   var r = sjRole(it), id = it.id, P = ui.pop;
   var h = '<div class="pop ipop sjpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(itemText(it)) + '</div>' + urgRowHtml('item', id, urgOwn(it));
-  var del = '<button class="pdel" data-a="' + (r === 'head' ? 'sjIssueDel' : 'itDelete') + '" data-id="' + id + '">삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
+  var del = '<button class="pdel" data-a="' + (r === 'head' ? 'sjIssueDel' : 'itDelete') + '" data-id="' + id + '">' + (r === 'head' ? '모듈 삭제' : sjK(it) === 'ev' ? '일어난 일 삭제' : r === 'if' ? '만약 삭제' : '할 일 삭제') + ' <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';   // 사용자 12/17: "할 일 삭제"
   /* 연결하기 · 끊기 = 모든 줄 종류 같은 메뉴(사용자 12/17). 폰은 길게 누르면 이 메뉴 */
   var lk = '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>' + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
     ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
@@ -210,7 +210,7 @@ ACT.sjBgRep = function (el, e) {
 /* 배경 한 줄 → 새 이슈(일어난 일)로 올리기 */
 ACT.sjBgUp = function (el, e) {
   if (e) e.stopPropagation(); ui.pop = null;
-  var o = sjOwner(el.getAttribute('data-id')), i = +el.getAttribute('data-i'); if (!o) { render(); return; }
+  var o = sjOwner(el.getAttribute('data-id')), i = +el.getAttribute('data-i'); if (!o || sjIsCo(o)) { render(); return; }
   var L = sjBg(o), x = L[i]; if (!x) { render(); return; }
   var cid = sjIsItem(o) ? o.caseId : o.id, it;
   change(function () { L.splice(i, 1); sjBgSave(o, L); it = sjNew(cid, 'me', sjIn(x.t).replace(/\n/g, ' '), { kind: 'ev', at: sjToday(), noParse: true }); if (x.urg) it.urg = x.urg; sjAppendO(it, sjTops(cid).concat([it])); touch('items', it); }, '일어난 일로 올렸어');
@@ -221,8 +221,8 @@ function sjsPop() {
     urgRowHtml('bg', k, x ? urgOwn(x) : '') + sjSeg('보고에', 'sjBgRep', k, SJ_REP, sjRepV(x)) +
     '<button data-a="sjsBelow" data-id="' + P.cid + '" data-i="' + P.i + '">아래 줄 추가</button>' +
     '<button data-a="sjsSub" data-id="' + P.cid + '" data-i="' + P.i + '">하위 항목 추가</button>' +
-    '<button data-a="sjBgUp" data-id="' + P.cid + '" data-i="' + P.i + '">일어난 일로 올리기</button>' +
-    '<button class="pdel" data-a="sjsDel" data-id="' + P.cid + '" data-i="' + P.i + '">삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
+    (o && !sjIsCo(o) ? '<button data-a="sjBgUp" data-id="' + P.cid + '" data-i="' + P.i + '">일어난 일로 올리기</button>' : '') +
+    '<button class="pdel" data-a="sjsDel" data-id="' + P.cid + '" data-i="' + P.i + '">배경 삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
 }
 if (SJ) {
   var sjUrgSet0 = ACT.urgSet;
@@ -252,7 +252,7 @@ document.addEventListener('focusout', function (e) {
 });
 ACT.sjsAdd = function (el, e) {
   if (e) e.stopPropagation();
-  var q = document.querySelector('[data-fk="sjs-' + el.getAttribute('data-id') + '-n"]'); if (q) q.focus();
+  var q = document.querySelector('[data-fk="sjs-' + el.getAttribute('data-id') + '-n"]'); if (q) focusQuiet(q);
 };
 
 /* 줄 끌기 (항차관리와 같음: 같은 건 안 순서 바꾸기 · 다른 건 위에 놓으면 그 건으로 · 오른쪽으로 끌면 하위로).
@@ -327,12 +327,12 @@ function sjMarkCur() {
 }
 function sjGo(el) {   // 칸으로 옮겨 가기: 입력줄이면 거기서 쓰기, 줄이면 고르기
   if (!el) return;
-  if (el.tagName === 'TEXTAREA') { ui.cur = null; sjMarkCur(); el.focus(); return; }
+  if (el.tagName === 'TEXTAREA') { ui.cur = null; sjMarkCur(); focusQuiet(el); return; }
   ui.cur = sjCurFrom(el); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); sjMarkCur();
 }
 function sjEditCur() {
   var cur = ui.cur; if (!cur) return;
-  if (cur.t === 's') { var el = sjCellOf(cur), ta = el && el.querySelector('textarea'); ui.cur = null; sjMarkCur(); if (ta && !ta.readOnly) { ta.focus(); var n = ta.value.length; try { ta.setSelectionRange(n, n); } catch (x) {} } return; }
+  if (cur.t === 's') { var el = sjCellOf(cur), ta = el && el.querySelector('textarea'); ui.cur = null; sjMarkCur(); if (ta && !ta.readOnly) { focusQuiet(ta); var n = ta.value.length; try { ta.setSelectionRange(n, n); } catch (x) {} } return; }
   var it = IX.item[cur.id]; ui.cur = null; if (!it) { render(); return; }
   closeFloat(); ui.editItem = it.id; ui.focus = 'tedit'; ui.focusEnd = 1; render();
 }
@@ -357,7 +357,7 @@ if (!TOUCH) {
     sjTeditDone0(el);
     if (nf || !it) return;
     if (nid && IX.item[nid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: nid }; sjMarkCur(); }
-    else if (nfk) { var q = document.querySelector('[data-fk="' + nfk + '"]'); if (q) q.focus(); }
+    else if (nfk) { var q = document.querySelector('[data-fk="' + nfk + '"]'); if (q) focusQuiet(q); }
   };
   document.addEventListener('mousedown', function (e) { if (ui.cur) { ui.cur = null; sjMarkCur(); } }, true);
   document.addEventListener('focusin', function (e) { var t = e.target; if (ui.cur && t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { ui.cur = null; sjMarkCur(); } }, true);   // 글 칸에 들어가면 고르기 풀림
@@ -380,7 +380,7 @@ if (!TOUCH) {
       var dest = tg.tagName === 'TEXTAREA' ? { fk: tg.getAttribute('data-fk') } : sjCurFrom(tg);
       window.__noFocus = true; try { if (a.classList.contains('tedit') && ENT.teditDone) ENT.teditDone(a); else a.blur(); } finally { window.__noFocus = false; }
       if (document.activeElement === a) a.blur();
-      if (dest && dest.fk) { var q = document.querySelector('[data-fk="' + dest.fk + '"]'); if (q) q.focus(); }
+      if (dest && dest.fk) { var q = document.querySelector('[data-fk="' + dest.fk + '"]'); if (q) focusQuiet(q); }
       else if (dest) { ui.cur = dest; sjMarkCur(); }
       return;
     }
@@ -421,29 +421,45 @@ function sjDelCur(cur) {
   ui.cur = sameS ? { t: 's', cid: c0.cid, i: si } : bid && IX.item[bid] && !IX.item[bid].del ? { t: 'i', id: bid } : null; sjMarkCur();
 }
 
-/* 다음 칸 잇기 화살표 (원래 앱의 흐름 화살표와 같은 뜻): 줄 ref → 이 줄, 칸이 다르면 옆 칸으로 뻗는 화살표. 이슈 묶음(.sji) 위에 그림만 얹음 */
+/* 다음 칸 잇기 화살표 (원래 앱 흐름 화살표와 같은 모양: 출발 쪽 점 · 실선 · 도착 쪽에만 화살촉). 줄 ref → 이 줄.
+ * 사용자 12/17 "화살표 모양": 칸 사이가 좁아 곡선이 꼬였음 → 칸 사이 한가운데서 한 번 꺾는 선(모서리만 둥글게).
+ * 한 줄의 같은 가장자리에서 들어오는 선과 나가는 선이 만나면 위(들어옴) · 아래(나감)로 띄워 한 점에서 안 겹치게. 묶음(.sji)마다 svg 하나 */
 function sjArrows() {
   [].forEach.call(document.querySelectorAll('.main.sj svg.sjar'), function (x) { x.remove(); });
-  var z = window.ZM || 1, by = {};
+  var z = window.ZM || 1, by = {}, E = [], use = {};
   [].forEach.call(document.querySelectorAll('.main.sj .sjbody .ln[data-id]'), function (el) { by[el.getAttribute('data-id')] = el; });
+  [].forEach.call(document.querySelectorAll('.main.sj .sjbody .sjsr[data-bid]'), function (el) { by['bg:' + el.getAttribute('data-bid')] = el; });
+  var gr = function (e) { var t = e.classList.contains('sjhx') && e.querySelector('.tx'); if (!t) return e.getBoundingClientRect(); var rg = document.createRange(); rg.selectNodeContents(t); return rg.getBoundingClientRect(); };   // ◆ 머리줄은 줄이 넓어서 글자 자리로
   Object.keys(by).forEach(function (id) {
     var it = IX.item[id], b = by[id]; if (!it) return;
-    predIds(it).forEach(function (pid) {   // 사용자 12/17 "연결하기": 앞 줄이 여럿이어도(it.also) 다 그림
+    predIds(it).forEach(function (pid) {   // 앞 줄이 여럿이어도(it.also) 다 그림 (연결하기 · 다음 칸 잇기 같은 자료)
       var a = by[pid]; if (!a || a === b) return;
-      var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) box = b.closest('.crow.sjr'); if (!box || !box.contains(a)) return;   // 다른 이슈 묶음끼리면 카드 위에
-      var gr = function (e) { var t = e.classList.contains('sjhx') && e.querySelector('.tx'); if (!t) return e.getBoundingClientRect(); var rg = document.createRange(); rg.selectNodeContents(t); return rg.getBoundingClientRect(); };   // ◆ 머리줄은 줄이 넓어서 글자 자리로
-      var A = gr(a), B = gr(b), R = box.getBoundingClientRect(), d;
-      var ya = A.top + Math.min(A.height / 2, 16) - R.top, yb = B.top + Math.min(B.height / 2, 16) - R.top;
-      if (Math.abs(A.left - B.left) < 20) {   // 같은 칸: 오른쪽으로 둥글게 돌아 내려가는 화살표
-        var xr = Math.max(A.right, B.right) - R.left, bow = Math.min(46, 18 + Math.abs(yb - ya) / 6);
-        d = 'M' + (A.right - R.left) / z + ' ' + ya / z + ' C' + (xr + bow) / z + ' ' + ya / z + ' ' + (xr + bow) / z + ' ' + yb / z + ' ' + (B.right - R.left + 3) / z + ' ' + yb / z;
-      } else {
-        var right = B.left > A.left, x1 = (right ? A.right : A.left) - R.left, x2 = (right ? B.left : B.right) - R.left, mx = (x1 + x2) / 2;
-        d = 'M' + x1 / z + ' ' + ya / z + ' C' + mx / z + ' ' + ya / z + ' ' + mx / z + ' ' + yb / z + ' ' + (x2 + (right ? -3 : 3)) / z + ' ' + yb / z;
-      }
-      var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'sjar'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('data-from', pid); s.setAttribute('data-to', id);
-      s.innerHTML = '<defs><marker id="sjah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#3730aa"/></marker></defs><path d="' + d + '" fill="none" stroke="#3730aa" stroke-width="1.6" marker-end="url(#sjah)"/>';
-      box.appendChild(s);
+      var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) box = b.closest('.crow.sjr'); if (!box || !box.contains(a)) return;   // 다른 모듈끼리면 카드 위에
+      var A = gr(a), B = gr(b), same = Math.abs(A.left - B.left) < 20, right = same || B.left > A.left;
+      var e = { pid: pid, id: id, A: A, B: B, box: box, same: same, right: right, ka: pid + (right ? '>R' : '>L'), kb: id + (same ? '<R' : right ? '<L' : '<R') };
+      use[e.ka] = 1; use[e.kb] = 1; E.push(e);
     });
+  });
+  /* 모양(사용자 12/17 "화살표 모양"): 틈 가운데에서 꺾이는 선(직선 + 둥근 모서리), 화살촉은 받는 쪽 하나. 같은 가장자리로 들고 나는 선은 위아래로 5px 띄움. 같은 칸끼리는 오른쪽으로 돌아 들어감 */
+  E.forEach(function (e) {
+    var R = e.box.getBoundingClientRect(), d = e.right ? 1 : -1, A = e.A, B = e.B, P = function (v) { return Math.round(v / z * 10) / 10; }, p, hd;
+    var x1 = (e.right ? A.right : A.left) - R.left, x2 = (e.same ? B.right : e.right ? B.left : B.right) - R.left;
+    var y1 = A.top + Math.min(A.height / 2, 16 * z) - R.top, y2 = B.top + Math.min(B.height / 2, 16 * z) - R.top;
+    if (use[e.ka.replace('>', '<')]) y1 += 5 * z;   // 그 가장자리로 들어오는 선도 있음: 나가는 선은 조금 아래
+    if (use[e.kb.replace('<', '>')]) y2 -= 5 * z;   // 그 가장자리에서 나가는 선도 있음: 들어오는 선은 조금 위
+    var dy = y2 - y1, s = dy > 0 ? 1 : -1, a6 = 6.5 * z;
+    if (e.same) {
+      var out = Math.max(x1, x2) + 11 * z, xs = x2 + 6 * z, r0 = Math.max(0, Math.min(5 * z, Math.abs(dy) / 2, out - Math.max(x1, xs) - 1));
+      p = 'M' + P(x1) + ' ' + P(y1) + ' H' + P(out - r0) + ' Q' + P(out) + ' ' + P(y1) + ' ' + P(out) + ' ' + P(y1 + r0 * s) + ' V' + P(y2 - r0 * s) + ' Q' + P(out) + ' ' + P(y2) + ' ' + P(out - r0) + ' ' + P(y2) + ' H' + P(xs);
+      hd = 'M' + P(x2) + ' ' + P(y2) + ' L' + P(x2 + a6) + ' ' + P(y2 - a6 * .6) + ' L' + P(x2 + a6) + ' ' + P(y2 + a6 * .6) + ' Z';
+    } else {
+      var m = (x1 + x2) / 2 + d * 1.5 * z, xe = x2 - 6 * z * d, r = Math.max(0, Math.min(5 * z, Math.abs(m - x1) - 1, Math.abs(xe - m), Math.abs(dy) / 2));
+      if (Math.abs(dy) < 2 || Math.abs(xe - x1) < 4) p = 'M' + P(x1) + ' ' + P(y1) + ' L' + P(xe) + ' ' + P(y2);
+      else p = 'M' + P(x1) + ' ' + P(y1) + ' H' + P(m - r * d) + ' Q' + P(m) + ' ' + P(y1) + ' ' + P(m) + ' ' + P(y1 + r * s) + ' V' + P(y2 - r * s) + ' Q' + P(m) + ' ' + P(y2) + ' ' + P(m + r * d) + ' ' + P(y2) + ' H' + P(xe);
+      hd = 'M' + P(x2) + ' ' + P(y2) + ' L' + P(x2 - a6 * d) + ' ' + P(y2 - a6 * .6) + ' L' + P(x2 - a6 * d) + ' ' + P(y2 + a6 * .6) + ' Z';
+    }
+    var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'sjar'); sv.setAttribute('aria-hidden', 'true'); sv.setAttribute('data-from', e.pid); sv.setAttribute('data-to', e.id);
+    sv.innerHTML = '<path d="' + p + '" fill="none" stroke="#3730aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="' + P(x1) + '" cy="' + P(y1) + '" r="2.2" fill="#3730aa" opacity=".85"/><path d="' + hd + '" fill="#3730aa" opacity=".85"/>';
+    e.box.appendChild(sv);
   });
 }
