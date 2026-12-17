@@ -1518,12 +1518,7 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj .pjhl.auto i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--hc)}
 /* 고정 정보 한 줄 */
 .main.sj .pjinfo{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;margin:2px 0 0 0}
-.main.sj .pjinfo .ifc{flex:none;max-width:320px}
-/* P\u004f 카드 머리 띠 · 항차 띠 (항차마다 따로 챙김) */
-.main.sj .pjpob{margin-top:6px;padding:4px 10px 5px;border-radius:8px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--s5)}
-.main.sj .pjpob .pjinfo{margin:0}
-.main.sj .pjpot{flex:none;font-size:12px;font-weight:600;color:#fff;background:var(--ink);border-radius:4px;padding:1px 6px;margin-right:-4px}
-.main.sj .pjlot{margin-top:4px}
+.main.sj .pjinfo .ifc{flex:none;max-width:100%}
 .main.sj .pjpay{height:22px;padding:0 9px;border:0;border-radius:11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;background:#fff;box-shadow:inset 0 0 0 1px var(--s7);color:var(--c-text2)}
 .main.sj .pjpay.pay-bill{box-shadow:inset 0 0 0 1px var(--u-y-edge);background:var(--u-y-face);color:var(--c-text)}
 .main.sj .pjpay.pay-paid{box-shadow:inset 0 0 0 1px #46a758;background:#effaf1;color:#1e6b33}
@@ -1582,9 +1577,51 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj.ph .pjhl0{line-height:18px}
 .main.sj.ph .pjmo{flex-direction:column;gap:2px}
 .main.sj.ph .pjsg,.main.sj.ph .pjold{margin-left:0;padding-left:0}
-.main.sj .fx.pjf{field-sizing:content;width:auto;min-width:2ch;max-width:300px}
+.main.sj .fx.pjf{field-sizing:content;width:auto;min-width:2ch;max-width:min(900px,70vw);text-overflow:clip}
 .main.sj .pjinfo .ifc{gap:5px}
 .main.sj .pjsd{box-shadow:inset 0 0 0 1px var(--u-g-edge)}.main.sj .pjsd .pjsa{color:#2a7a3b}
+/* 사용자 12/17: 항차가 있는 P\u004f = 판에선 가는 띠(제목 아님), 항차 카드 머리 = 이름표 위 · 값 아래 타일 + 접는 아랫줄 */
+.main.sj .pjgh .nm{font-size:var(--f-md);font-weight:600;color:var(--c-text2)}
+.main.sj .pjgi{display:flex;align-items:center;flex-wrap:wrap;gap:2px 16px;margin-left:10px;min-width:0}
+.main.sj .pjgi .ifc{flex:none}
+.main.sj .pjgn{font-size:13px;color:var(--c-text3);white-space:nowrap}
+.main.sj .pjtiles{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:8px 0 2px}
+.main.sj .pjgb{flex:0 1 auto;min-width:0;max-width:100%;padding:6px 4px 4px;background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px var(--s5),0 1px 2px rgba(20,20,32,.04)}
+.main.sj .pjgt{padding:0 12px 2px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--c-text3)}
+.main.sj .pjgc{display:flex;flex-wrap:wrap;align-items:stretch}
+.main.sj .pjgc>.ifc{flex:0 1 auto;flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0 6px;height:auto;min-width:84px;max-width:100%;padding:2px 12px 5px;box-shadow:-1px 0 0 var(--s4)}
+.main.sj .pjgc>.ifc:first-child{box-shadow:none}
+.main.sj .pjtiles .ifl{flex:1 0 100%;font-size:12px;line-height:18px;color:var(--c-text3)}
+.main.sj .pjtiles .fx,.main.sj .pjtiles .fdv,.main.sj .pjtiles .ifv{flex:none;width:auto;max-width:none;height:26px;line-height:26px;font-size:16px;font-weight:600;letter-spacing:-.01em;text-overflow:clip}
+.main.sj .pjtiles .fx{field-sizing:content;min-width:2ch;max-width:min(900px,70vw)}
+.main.sj .pjtiles .ifv .fx{font-size:16px}
+.main.sj .pjtiles .u{font-size:14px;font-weight:500;color:var(--c-text2);margin-left:1px}
+.main.sj .pjtiles .ifv{display:inline-flex;align-items:baseline}
+.main.sj .pjtiles .fdv .wd{font-size:13px;font-weight:500;color:var(--c-text3)}
+.main.sj .pjtiles .pjpayw{gap:3px}
+.main.sj .pjsub{margin-top:6px}
+.main.sj .pjsub .pjgb{background:var(--s2,#f7f7f8);box-shadow:inset 0 0 0 1px var(--s5)}
+.main.sj .pjsub .fx,.main.sj .pjsub .fdv{font-size:14px;font-weight:500}
+.main.sj .pjdd{font-size:12px;font-weight:500;line-height:16px;color:var(--c-text3);font-variant-numeric:tabular-nums}
+.main.sj .pjdd.near{color:#8a6100}
+.main.sj .pjdd.past{color:var(--u-r)}
+.main.sj .pjtiles .pjdiff{font-size:12px;padding:0 6px;line-height:18px}
+.main.sj .pjtend{display:flex;align-items:flex-end;gap:2px;padding:0 0 4px}
+.main.sj .pjmore{flex:none;height:26px;padding:0 9px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:13px;color:var(--c-text2);cursor:pointer}
+.main.sj .pjmore:hover{background:var(--s3)}
+.main.sj .pjmore[aria-expanded="true"]{color:var(--c-text)}
+.main.sj.ph .pjgb{flex:1 1 100%}
+/* 층 구분(사용자 12/17 "어디까지가 메인이고 어디가 하위인지 티가 안 남"):
+ * 1 업체 = 회색 바닥 위 큰 글자 · 2 P\u004f = 흰 카드, 머리는 P\u004f 딱지 + 가는 띠 · 3 장비(항차) = P\u004f 카드 안 옅은 회색 홈 위에 올린 흰 카드(왼쪽 남색 막대) · 4 이슈 = 장비 카드 안 회색 홈 */
+.main.sj .cgrp:has(>.crow.pjgrp){background:#f1f1f4;overflow:hidden;padding-bottom:4px}
+.main.sj .crow.pjgrp{background:#fff;box-shadow:0 1px 0 var(--s5);margin-bottom:14px}
+.main.sj .pjgh .nm{font-size:var(--f-lg);color:var(--c-text)}
+.main.sj .cgrp .crow.lotr{margin:0 14px 14px 30px;border:0;border-radius:12px;background:#fff;box-shadow:inset 3px 0 0 var(--indigo),0 0 0 1px var(--s5),0 2px 6px rgba(20,20,32,.06);padding-left:calc(var(--card-px) + 2px)}
+.main.sj .cgrp .crow.lotr:last-child{border-radius:12px}
+.main.sj .crow.lotr .sjnm{padding-left:0}
+.main.sj .crow.lotr .sjnm::before{display:none}
+.main.sj .crow.lotr .sjnm .nm{font-size:var(--f-lg)}
+.main.sj.ph .cgrp .crow.lotr{margin:0 8px 10px 12px}
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */
