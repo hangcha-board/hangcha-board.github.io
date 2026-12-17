@@ -115,3 +115,9 @@
 - 51-sjproj.js PJ_KIND · pjKindSeg(펼친 단추, pjSegSet에 pjKind, 같은 값 다시 누르면 비움) · pjKindCnt(fnum pjCh / pjInlet) · pjChTemps(Ch 수만큼 칸, 최대 12, CHG.pjChTSet, pjTempIn = 숫자 둘 → a~b) · pjKindTag(목록 41-lanes.js railHtml, SJ만).
 - 자료(더하기만): c.pjKind 'chi'|'scr', c.pjCh, c.pjInlet(숫자 글), c.pjChT ['20~70', …]. P/O 띠(항차 있는 묶음)엔 종류 단추 없음.
 - 색: 칠러 파랑(#e6f4fe/#0d74ce), 스크러버 황토(#fff7c2/#9e6c00). 검사 test.js '제품 종류'.
+
+## 수주 28 (12/17): 연결하기(있는 줄끼리 직접 잇기)
+- 사용자: "연결 버튼 어딨냐 · 그냥 연결하기 버튼 만들어 · 직접 잇게". 원래 앱 linkStart · linkClick · addPred(ref + also) 그대로 씀.
+- 단추: 줄(lineHtml SJ) · 일어난 일(sjEvHtml)은 `.sjlkw`(⋯ 왼쪽, 줄에 올리면 보임, 줄 폭 320 미만이면 고리 그림만), ⋯ 펼친 꼬리 tflow에도. ◆ 머리줄은 sjih 안 ✕ 옆. 우클릭(sjItemPop) 모든 종류에 연결하기 · 들어오는 연결 끊기 · 나가는 연결 모두 끊기.
+- 연결 중: ◆ 머리줄 · 일어난 일도 이을 수 있게 sjLkCls. 안내 띠 .linkbar는 SJ에서 화면 아래 가운데 떠 있음(판 안 밀림).
+- 화살표 sjArrows: predIds 전부, 다른 이슈 묶음끼리는 카드(.crow.sjr) 위, 같은 칸은 오른쪽으로 둥글게. ◆ 머리줄은 글자 자리(Range)로. 검사 test.js '수주: 연결하기'.

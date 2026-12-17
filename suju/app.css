@@ -1669,6 +1669,23 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj .sjinf .ifc.pjcht .ifv{flex:none;width:auto}
 .main.sj .sjinf .ifc.pjcht .fx{flex:none;width:auto;min-width:2.6em;field-sizing:content}
 .main.sj .sjinf .ifc.pjcht .u{color:var(--c-text2)}
+/* 연결하기(사용자 12/17 "연결 버튼 어딨냐"): ⋯까지 안 가도 줄에 올리면 ⋯ 바로 왼쪽에 보임. 글 위에 겹쳐 뜸(자리 안 먹음). ⋯를 펼치면 펼친 줄 안에 같은 단추 */
+.main.sj .ln>.sjlkw{position:absolute;top:4px;right:32px;z-index:3;visibility:hidden}
+.main.sj .ln:hover>.sjlkw{visibility:visible}
+.main.sj .ln:has(>.tail:hover)>.sjlkw,.main.sj .ln.editing>.sjlkw,.main.sj .linking .ln>.sjlkw{visibility:hidden}
+.main.sj .sjlkw .sjlk{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 6px;border:0;border-radius:var(--r1);background:var(--lnbg,#fff);box-shadow:-8px 0 8px var(--lnbg,#fff);color:var(--c-accent-t);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.main.sj .sjlkw .sjlk:hover{background:var(--a3)}
+.main.sj .sjlkw .ti svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* 연결 중 안내 띠: 판을 밀어 내리지 않게 화면 아래 가운데에 떠 있음(누른 줄이 제자리에 있어야 바로 다음 줄을 누름) */
+.main.sj .linkbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;margin:0;max-width:min(760px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(20,20,32,.18),0 0 0 1px var(--a6)}
+/* ◆ 이슈 머리줄도 같은 연결하기(올리면 ✕ 옆에 보임) */
+.main.sj .sjih>.sjlk{flex:none;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 6px;border:0;border-radius:var(--r1);background:transparent;color:var(--c-accent-t);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;visibility:hidden}
+.main.sj .sjih:hover>.sjlk,.main.sj .sjih:focus-within>.sjlk{visibility:visible}
+.main.sj .sjih>.sjlk:hover{background:var(--a3)}
+.main.sj .sjih>.sjlk .ti svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* 좁은 줄(하위 줄 등)에선 연결 단추를 고리 그림만(글 누를 자리를 덜 가림). 이름은 마우스 올리면 */
+.main.sj .sjlkw .sjlk .tt{display:none}
+@container lu (min-width:320px){.main.sj .sjlkw .sjlk .tt{display:inline}}
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */

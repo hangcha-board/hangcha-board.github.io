@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":27,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":28,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1413,11 +1413,11 @@ function lineHtml(it, where, o) {
    * 묶음 셋을 칸막이로 나눔: [이 줄 정보·구조: 회색 작은 글씨] | [흐름 이어 가기: 강조색] | [지우기] */
   var SEP = '<span class="tsep" aria-hidden="true"></span>', grp = [];
   if (qa) grp.push('<span class="tg tinfo">' + qa + '</span>');
-  if (SJ) toMeB = toW = '';
+  if (SJ) { toMeB = ''; toW = TOUCH ? '' : sjLinkBtn(it); }
   if (toMeB + toW) grp.push('<span class="tg tflow">' + toMeB + toW + '</span>');
   if (!TOUCH) grp.push('<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="' + (SJ ? '이 줄과 딸린 하위 · 만약 지우기' : '이 줄만 지우기') + ' (Ctrl+Z로 되돌리기)" aria-label="' + (SJ ? '이 줄 지우기' : '이 줄만 지우기') + '">' + ICO.x + '</button>');
   var tail = grp.join(SEP);
-  return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + '</div>' + pwBoxHtml(it);
+  return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + (SJ && !TOUCH ? '<span class="sjlkw">' + sjLinkBtn(it) + '</span>' : '') + '</div>' + pwBoxHtml(it);
 }
 /* 다른 칸에 있는 윗줄 이름: 하위 줄 맨 위에 작게 "└ 윗줄 글" */
 function suprHtml(p) { var t = esc(itemText(p)); return '<span class="supr" title="윗줄: ' + t + '">' + t + '</span>'; }
@@ -3377,7 +3377,7 @@ function boardHtml() {
   if (SJ && cos.length && ui.sjf.tab === 'rep') { body = sjRepHtml(); colh = ''; }   // 신규 수주: 보고 탭 (49-sjreport.js)
   if (SJ && cos.length && ui.sjf.tab === 'flow') { body = sjFlowHtml(); colh = ''; }
   var LF = ui.linkFrom && IX.item[ui.linkFrom];
-  var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> 다음으로 이어질 줄의 점을 눌러.</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
+  var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> ' + (SJ ? '→ 이을 줄을 눌러 (이미 이어진 줄을 누르면 끊김 · Esc 취소)' : '다음으로 이어질 줄의 점을 눌러.') + '</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   if (SJ && cos.length && sjTabNow() === 'board') banner += pjTopHtml();   // 신규 수주: 칸 머리 위에 상황 합계 · 챙길 것 · 찾기 (51-sjproj.js)
   lastCols = 1;
   return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
@@ -3544,6 +3544,10 @@ function sjItemPop(it) {
   var r = sjRole(it), id = it.id, P = ui.pop;
   var h = '<div class="pop ipop sjpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(itemText(it)) + '</div>' + urgRowHtml('item', id, urgOwn(it));
   var del = '<button class="pdel" data-a="' + (r === 'head' ? 'sjIssueDel' : 'itDelete') + '" data-id="' + id + '">삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
+  /* 연결하기 · 끊기 = 모든 줄 종류 같은 메뉴(사용자 12/17). 폰은 길게 누르면 이 메뉴 */
+  var lk = '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>' + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
+    ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
+  del = lk + del;
   if (r === 'head') return h + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' + sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it)) +
     sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
     '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>' + del;
@@ -3932,15 +3936,24 @@ function sjArrows() {
   var z = window.ZM || 1, by = {};
   [].forEach.call(document.querySelectorAll('.main.sj .sjbody .ln[data-id]'), function (el) { by[el.getAttribute('data-id')] = el; });
   Object.keys(by).forEach(function (id) {
-    var it = IX.item[id], b = by[id], a = it && it.ref && by[it.ref]; if (!a) return;
-    var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) return;
-    var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), R = box.getBoundingClientRect();
-    if (Math.abs(A.left - B.left) < 20) return;   // 같은 칸: 순서 기둥이 이미 보여 줌
-    var right = B.left > A.left, x1 = (right ? A.right : A.left) - R.left, y1 = A.top + Math.min(A.height / 2, 16) - R.top, x2 = (right ? B.left : B.right) - R.left, y2 = B.top + Math.min(B.height / 2, 16) - R.top;
-    var mx = (x1 + x2) / 2, d = 'M' + x1 / z + ' ' + y1 / z + ' C' + mx / z + ' ' + y1 / z + ' ' + mx / z + ' ' + y2 / z + ' ' + (x2 + (right ? -3 : 3)) / z + ' ' + y2 / z;
-    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'sjar'); s.setAttribute('aria-hidden', 'true');
-    s.innerHTML = '<defs><marker id="sjah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#3730aa"/></marker></defs><path d="' + d + '" fill="none" stroke="#3730aa" stroke-width="1.6" marker-end="url(#sjah)"/>';
-    box.appendChild(s);
+    var it = IX.item[id], b = by[id]; if (!it) return;
+    predIds(it).forEach(function (pid) {   // 사용자 12/17 "연결하기": 앞 줄이 여럿이어도(it.also) 다 그림
+      var a = by[pid]; if (!a || a === b) return;
+      var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) box = b.closest('.crow.sjr'); if (!box || !box.contains(a)) return;   // 다른 이슈 묶음끼리면 카드 위에
+      var gr = function (e) { var t = e.classList.contains('sjhx') && e.querySelector('.tx'); if (!t) return e.getBoundingClientRect(); var rg = document.createRange(); rg.selectNodeContents(t); return rg.getBoundingClientRect(); };   // ◆ 머리줄은 줄이 넓어서 글자 자리로
+      var A = gr(a), B = gr(b), R = box.getBoundingClientRect(), d;
+      var ya = A.top + Math.min(A.height / 2, 16) - R.top, yb = B.top + Math.min(B.height / 2, 16) - R.top;
+      if (Math.abs(A.left - B.left) < 20) {   // 같은 칸: 오른쪽으로 둥글게 돌아 내려가는 화살표
+        var xr = Math.max(A.right, B.right) - R.left, bow = Math.min(46, 18 + Math.abs(yb - ya) / 6);
+        d = 'M' + (A.right - R.left) / z + ' ' + ya / z + ' C' + (xr + bow) / z + ' ' + ya / z + ' ' + (xr + bow) / z + ' ' + yb / z + ' ' + (B.right - R.left + 3) / z + ' ' + yb / z;
+      } else {
+        var right = B.left > A.left, x1 = (right ? A.right : A.left) - R.left, x2 = (right ? B.left : B.right) - R.left, mx = (x1 + x2) / 2;
+        d = 'M' + x1 / z + ' ' + ya / z + ' C' + mx / z + ' ' + ya / z + ' ' + mx / z + ' ' + yb / z + ' ' + (x2 + (right ? -3 : 3)) / z + ' ' + yb / z;
+      }
+      var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'sjar'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('data-from', pid); s.setAttribute('data-to', id);
+      s.innerHTML = '<defs><marker id="sjah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#3730aa"/></marker></defs><path d="' + d + '" fill="none" stroke="#3730aa" stroke-width="1.6" marker-end="url(#sjah)"/>';
+      box.appendChild(s);
+    });
   });
 }
 
@@ -4264,9 +4277,9 @@ function sjHeadHtml(h, st, live, fold) {
   return '<div class="sjih" data-xcol="h">' +
     (h.ended ? '<span class="sjfb" aria-hidden="true"></span>' : '<button type="button" class="sjfb" data-a="sjFold" data-id="' + h.id + '" aria-expanded="' + !fold + '" title="' + (fold ? '펼치기' : '머리만 남기고 접기') + '" aria-label="' + (fold ? '펼치기' : '접기') + '">' + (fold ? ICO.pmP : ICO.pmM) + '</button>') +
     '<span class="sjdm" aria-hidden="true"></span><span class="sjlab">일어난 일</span>' + (ui.sjDate === h.id ? sjDateIn(h) : sjDateChip(h)) +
-    '<div class="ln sjhx' + (edit ? ' editing' : '') + '" draggable="false"' + (h.ended ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + h.id + '">' + tx + '</div>' +
+    '<div class="ln sjhx' + (edit ? ' editing' : '') + sjLkCls(h) + '" draggable="false"' + (h.ended ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + h.id + '">' + tx + '</div>' +
     '<span class="sjhr">' + prog + nowH + '</span>' +
-    (TOUCH || !live ? '' : '<button type="button" class="xdel" data-a="sjIssueDel" data-id="' + h.id + '" title="이 이슈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 이슈 지우기">' + ICO.x + '</button>') + '</div>';
+    (TOUCH || !live || h.ended ? '' : sjLinkBtn(h)) + (TOUCH || !live ? '' : '<button type="button" class="xdel" data-a="sjIssueDel" data-id="' + h.id + '" title="이 이슈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 이슈 지우기">' + ICO.x + '</button>') + '</div>';
 }
 
 /* ── 격자: 배경 칸 + 순서 기둥 + 세 칸 (맨 위 묶음 · 이슈 같은 함수) ── */
@@ -4349,10 +4362,12 @@ function sjTileHtml(x, r) {
 function sjEvHtml(it, live) {
   var edit = ui.editItem === it.id;
   return '<span class="sjlab">일어난 일</span>' + (ui.sjDate === it.id ? sjDateIn(it) : sjDateChip(it)) +
-    '<div class="ln sjev' + (urgOwn(it) ? ' u-' + it.urg : '') + (edit ? ' editing' : '') + '" draggable="false"' + ' data-sdg="1"' + ' data-a="itemOpen" data-id="' + it.id + '">' +
+    '<div class="ln sjev' + (urgOwn(it) ? ' u-' + it.urg : '') + (edit ? ' editing' : '') + sjLkCls(it) + '" draggable="false"' + ' data-sdg="1"' + ' data-a="itemOpen" data-id="' + it.id + '">' +
     (edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="일어난 일 고치기">' + esc(it.text) + '</textarea>' : '<span class="tx">' + esc(it.text) + '</span>') +
-    (TOUCH || !live ? '' : '<span class="tail"><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button></span>') + '</div>';
+    (TOUCH || !live ? '' : '<span class="tail"><span class="tg tflow">' + sjLinkBtn(it) + '</span><span class="tsep" aria-hidden="true"></span><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button></span><span class="sjlkw">' + sjLinkBtn(it) + '</span>') + '</div>';
 }
+/* 연결 중: 이을 수 있는 줄 표시(lineHtml의 lkCls와 같은 규칙) = ◆ 머리줄 · 일어난 일 줄에도 */
+function sjLkCls(it) { var LF = ui.linkFrom && IX.item[ui.linkFrom]; return LF ? (LF.id === it.id ? ' lsrc' : LF.caseId === it.caseId ? ' ltgt' + (linked(LF, it) ? ' lon' : '') : '') : ''; }
 /* lineHtml(40-board.js)이 수주 앱에서 더 붙이는 것: 줄 모양 · 앞 딱지 · 뒤 딱지 */
 function sjLnCls(it) {
   var r = sjRole(it), c = '';
@@ -4627,8 +4642,11 @@ var TI = {
   how: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2.3" y="3.8" width="11.4" height="8.6" rx="1.6"/><path d="M2.8 4.6 8 8.6l5.2-4"/></svg></i>',
   sub: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 2.8v4.6c0 1.2.9 2.1 2.1 2.1H10"/><path d="M8 7.3l2.2 2.2L8 11.7"/><path d="M12.6 2.6v4M10.6 4.6h4"/></svg></i>',
   l: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13 8H3m4-4L3 8l4 4"/></svg></i>',
-  r: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i>'
+  r: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i>',
+  link: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6.6 9.4l2.8-2.8"/><path d="M7.4 4.6l1.2-1.2a2.6 2.6 0 013.7 3.7l-1.2 1.2"/><path d="M8.6 11.4l-1.2 1.2a2.6 2.6 0 01-3.7-3.7l1.2-1.2"/></svg></i>'
 };
+/* 수주: 줄에 올리면 뜨는 "연결하기"(사용자 12/17 "연결 버튼 어딨냐 · 직접 잇게"). 누르고 → 이을 줄을 누르면 화살표(원래 앱 linkStart · linkClick 그대로) */
+function sjLinkBtn(it) { return '<button type="button" class="lwait sjlk hov" data-a="linkStart" data-id="' + it.id + '" title="연결하기: 누른 다음 이을 줄을 눌러 (이 줄 → 그 줄 화살표 · 이어진 줄을 다시 누르면 끊김 · Esc 취소)" aria-label="연결하기">' + tlab('link', '연결하기') + '</button>'; }
 function tlab(ic, t) { return TI[ic] + '<span class="tt">' + t + '</span>'; }
 function pwQa(it) {
   return '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="담당자 (여러 명 가능)" aria-label="담당자">' + tlab('who', '+ 담당자') + '</button>' +
