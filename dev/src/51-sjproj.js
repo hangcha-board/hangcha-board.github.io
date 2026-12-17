@@ -141,10 +141,6 @@ function pjInfoHtml(c) { return '<div class="pjinfo">' + PJ_INFO.filter(function
 /* ── P\u004f 받은 건 = P\u004f 카드(번호 · 인코텀즈 · 결제 · 배송지). 그 아래 항차(배송 차수)는 시기가 달라 항차마다 따로 챙김 ── */
 function pjIsPo(c) { if (!c || isLot(c)) return false; var k = sjStageKey(c.stage); return !!c.pjPo || (PJ_ORD[k] >= 2 && k !== 'hold'); }
 function pjLotOfPo(c) { var p = isLot(c) && parentOf(c); return !!(p && pjIsPo(p)); }
-function pjPoHtml(c) {
-  if (!pjIsPo(c)) return '';
-  return '<div class="pjpob"><div class="pjinfo pjpo"><span class="pjpot">P\u004f</span>' + ftext(c, 'pjPo', 'P\u004f 번호', 'pjf') + ftext(c, 'pjInco', '인코텀즈', 'pjf') + ftext(c, 'pjPay', '결제 조건', 'pjf') + ftext(c, 'pjShipTo', '배송지', 'pjf') + '</div>' + pjInfoHtml(c) + '</div>';   // 목표 · 장비 · 공정도 이 P\u004f 것: 같은 상자 안
-}
 var PJ_PAY = { '': '아직', bill: '청구함', paid: '받음' }, PJ_PAY_NEXT = { '': 'bill', bill: 'paid', paid: '' };
 function pjPayChip(c, f, lab) { var v = c[f] || ''; return '<span class="ifc pjpayw"><span class="ifl">' + lab + '</span><button type="button" class="pjpay pay-' + (v || 'no') + '" data-a="pjPayNext" data-id="' + c.id + '" data-f="' + f + '" title="누를 때마다 아직 → 청구함 → 받음">' + PJ_PAY[v] + '</button></span>'; }
 ACT.pjPayNext = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || !/^pjPay[12]$/.test(f)) return; change(function () { c[f] = PJ_PAY_NEXT[c[f] || '']; touch('cases', c); }); };
@@ -153,13 +149,37 @@ function pjDayOf(v) { var r = parseRdd(v || ''); return r && !r.month ? r.t : 0;
 function pjDateDiff(c) { var a = pjDayOf(c.date), b = pjDayOf(c.pjMail); return a && b ? dayDiff(b, a) : 0; }
 function pjDelivered(c) { return (PJ_ORD[sjStageKey(c.stage)] || 0) >= PJ_ORD.setup && sjStageKey(c.stage) !== 'hold'; }
 var PJ_FLOW = [['생산 완료 확인', 'me'], ['출하 (선적)', 'me'], ['현지 도착 확인', 'me', 'date'], ['셋업 · 시운전', 'me'], ['고객 승인 받기', 'cu', 'pjAcc']];
-function pjLotHtml(c) {
-  if (!pjLotOfPo(c)) return '';
-  var df = pjDateDiff(c), empty = !itemsOf(c.id).some(function (it) { return !it.del && !it.ended; });
-  return '<div class="pjinfo pjlot">' + fdate(c, 'pjMail', '메일 일정') + fdate(c, 'pjAcc', '승인 기한') + pjPayChip(c, 'pjPay1', '납품 대금') + pjPayChip(c, 'pjPay2', '승인 대금') +
-    (df ? '<span class="pjdiff" title="P\u004f 약속일과 메일 일정이 다름: 어느 쪽이 맞는지 고객에 확인">약속일과 ' + Math.abs(df) + '일 다름 · 확인</span>' : '') +
-    (empty && !c.closed ? '<button type="button" class="pjflow" data-a="pjFlow" data-id="' + c.id + '" title="' + PJ_FLOW.map(function (x) { return x[0]; }).join(' → ') + '">+ 기본 흐름</button>' : '') + '</div>';
+/* ── 장비(항차) 카드 머리 칸 (사용자 12/17) ──
+ * 늘 보임 = P\u004f 번호 · 출하일 · 도착일 · 장비명 · 대수 · 장소 · 담당자: 이름표 위 · 값 아래 타일, 날짜엔 D-day.
+ * 아랫줄(접힘, 카드마다 기억) = 메인 장비 · 인코텀즈 · 결제 조건 · 배송지 · 공정 · 모델 · 수량 (목표는 P\u004f 띠 · 카드 머리에, 사용자 12/17) (+ P\u004f 받은 항차: 메일 일정 · 승인 기한 · 대금).
+ * P\u004f 것(번호 · 인코텀즈 · 결제 · 배송지 · 공정)은 위 P\u004f 칸을 고침 = 같은 P\u004f 항차끼리 같이 바뀜. 장비 · 장소 · 담당자는 항차 칸(비면 P\u004f 값) */
+function pjOwner(c) { return (isLot(c) && parentOf(c)) || c; }
+function pjOwn(c, f) { return isLot(c) ? lotVal(c, f) : c[f] || ''; }
+function pjDd(t) {
+  if (!t) return '';
+  var d = dayDiff(t, now());
+  return '<span class="pjdd' + (d < 0 ? ' past' : d <= 14 ? ' near' : '') + '">' + (d > 0 ? 'D-' + d : d === 0 ? '오늘' : -d + '일 지남') + '</span>';
 }
+function pjAdd(h, x) { return h.slice(0, -7) + x + '</span>'; }   // 칸(fc) 끝에 덧붙이기
+function pjGrp(lab, h) { return '<div class="pjgb"><div class="pjgt">' + lab + '</div><div class="pjgc">' + h + '</div></div>'; }   // 성격별 묶음(사용자 12/17: 다른 종류를 한 줄에 섞지 말 것)
+function pjTilesHtml(c) {
+  var o = pjOwner(c), po = pjLotOfPo(c) || pjIsPo(c), df = po ? pjDateDiff(c) : 0, sd = pjDayOf(pjAnyDate(c.pjShip || '')), more = pjMoreOn(c);
+  var empty = po && isLot(c) && !c.closed && !itemsOf(c.id).some(function (it) { return !it.del && !it.ended; });
+  var g1 = ftext(o, 'pjPo', 'P\u004f 번호', 'pjf') +
+    pjAdd(ftext(c, 'pjShip', '출하일', 'pjf'), pjDd(sd && !pjDelivered(c) ? sd : 0)) +
+    pjAdd(fdate(c, 'date', '도착일', true), (pjDelivered(c) ? '' : pjDd(pjDayOf(c.date))) + (df ? '<span class="pjdiff" title="P\u004f 약속일과 메일 일정이 다름: 어느 쪽이 맞는지 고객에 확인">메일 ' + Math.abs(df) + '일 다름</span>' : ''));
+  var g2 = ftext(c, 'model', '장비명', 'md', pjOwn(c, 'model')) + fnum(c, 'qty', '대수', '대', qtyBare(c.qty));
+  var g3 = ftext(c, 'pjPlace', '장소', 'pjf', pjOwn(c, 'pjPlace')) + ftext(c, 'pjPpl', '담당자', 'pjf', pjOwn(c, 'pjPpl'));
+  var h = '<div class="pjtiles">' + pjGrp('P\u004f · 일정', g1) + pjGrp('장비', g2) + pjGrp('현장', g3) +
+    '<span class="pjtend">' + (empty ? '<button type="button" class="pjflow" data-a="pjFlow" data-id="' + c.id + '" title="' + PJ_FLOW.map(function (x) { return x[0]; }).join(' → ') + '">+ 기본 흐름</button>' : '') +
+    '<button type="button" class="pjmore" data-a="pjMore" data-id="' + c.id + '" aria-expanded="' + (more ? 'true' : 'false') + '" title="인코텀즈 · 결제 조건 · 배송지 · 메일 일정 · 승인 기한 · 대금 · 메인 장비 · 공정 · 모델 · 수량">' + (more ? '접기' : '자세히') + '</button></span></div>';
+  if (more) h += '<div class="pjtiles pjsub">' + pjGrp('조건' + (po ? ' · 대금' : ''), ftext(o, 'pjInco', '인코텀즈', 'pjf') + ftext(o, 'pjPay', '결제 조건', 'pjf') + ftext(o, 'pjShipTo', '배송지', 'pjf') +
+      (po ? fdate(c, 'pjMail', '메일 일정') + fdate(c, 'pjAcc', '승인 기한') + pjPayChip(c, 'pjPay1', '납품 대금') + pjPayChip(c, 'pjPay2', '승인 대금') : '')) +
+    pjGrp('장비 상세', ftext(c, 'pjTool', '메인 장비', 'pjf', pjOwn(c, 'pjTool')) + ftext(o, 'pjProc', '공정', 'pjf') + ftext(c, 'pjItem', '모델 · 수량', 'pjf')) + '</div>';
+  return h;
+}
+function pjMoreOn(c) { return !!(ui.sjf.more && ui.sjf.more[c.id]); }
+ACT.pjMore = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); ui.sjf.more = ui.sjf.more || {}; if (ui.sjf.more[id]) delete ui.sjf.more[id]; else ui.sjf.more[id] = 1; sjSaveUi(); render(); };
 /* 항차 기본 흐름: ◆ P\u004f 받음 아래 층 다섯(위 → 아래 순서). 도착은 약속일, 승인은 승인 기한을 기한으로 */
 ACT.pjFlow = function (el, e) {
   if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], p = c && parentOf(c); if (!c) return;

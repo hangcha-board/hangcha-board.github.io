@@ -2240,7 +2240,7 @@ T['수주: 판에 엑셀 장점 — 표 탭 없음 · 소식 한 줄 날짜 해�
   await p.click('.pjsum.s-ok'); await p.click('.crow.sjr .pjhl >> nth=0');
   assert.ok(await p.locator('.crow.sjr .pjhl.hl-bad:not(.auto)').count() >= 1, '상황 누르면 문제 → 멈춤 → 진행 중 → 자동');
   assert.equal(await p.locator('.pjpick').count(), 0, '떠 있는 목록 없음');
-  assert.ok((await p.locator('.pjinfo').evaluateAll(a => a.filter(e => !e.matches('.pjpo,.pjlot') && !e.closest('.crow').querySelector('.pjlot')).map(e => e.querySelectorAll('.ifc').length))).every(n => n === 6), '고정 정보 6칸 늘 보임(빈 칸 —)');
+  assert.ok((await p.locator('.pjtiles:not(.pjsub)').evaluateAll(a => a.map(e => e.querySelectorAll('.ifc').length))).every(n => n === 7), '장비 카드 머리 칸 7개 늘 보임(빈 칸 —)');
   /* 회신 소식 → 기다리던 줄 끝내기 제안, "예정 (날짜)" → 같은 줄에 기한 */
   await p.click('.pjnin[data-id="a1l0"]'); await p.keyboard.type('통관 코드 회신 받음'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
   await p.click('.pjhb[data-id="a1l0"] [data-a="pjDn"]'); d = await D(); assert.equal(d.items.find(x => x.text === '통관 코드 확인').side, 'done', '소식으로 줄 끝내기');
@@ -2273,12 +2273,16 @@ T['수주: 끌기 = 반투명 따라옴 + 밀려남(줄 · 이슈 · 카드) · 
   await p.mouse.up(); await p.waitForTimeout(200);
   assert.deepEqual(await p.$$eval('.crow.sjr.lotr', a => a.map(e => e.dataset.id)), ['a1l1', 'a1l0'], '카드 놓은 자리');
   // P\u004f 카드: 단계를 P\u004f로 → 머리 띠(번호 · 인코텀즈 · 결제 · 배송지), 아래 항차마다 띠
-  for (let i = 0; i < 8 && !(await p.locator('.crow[data-id="a1"] .pjpo').count()); i++) { await p.click('.crow[data-id="a1"] .sjhd [data-f="stage"] button, .crow[data-id="a1"] .sjhd .ifc[data-f="stage"] button'); await p.waitForTimeout(80); }
-  assert.equal(await p.locator('.crow[data-id="a1"] .pjpo .ifc').count(), 4, 'P\u004f 띠 칸 넷');
-  await p.click('.crow[data-id="a1"] .fx[data-f="pjPo"]'); await p.keyboard.type('77001'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  for (let i = 0; i < 8 && (await p.locator('.crow[data-id="a1"] > .sjhd .ifc[data-f="stage"] button').innerText()).trim() !== 'P\u004f'; i++) { await p.click('.crow[data-id="a1"] > .sjhd .ifc[data-f="stage"] button'); await p.waitForTimeout(80); }
+  assert.equal(await p.locator('.crow[data-id="a1"] > .pjtiles').count(), 0, '항차가 있는 P\u004f = 가는 띠(큰 제목 · 칸 없음)');
+  assert.equal(await p.locator('.crow[data-id="a1"] > .sjhd .ifc[data-f="pjGoal"]').count(), 1, 'P\u004f 목표는 띠에');
+  assert.equal(await p.locator('.crow.lotr .pjtiles:not(.pjsub)').count(), 2, '항차마다 머리 칸');
+  await p.click('.crow[data-id="a1l0"] .fx[data-f="pjPo"]'); await p.keyboard.type('77001'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
   assert.ok(/^PO 77001 · \d{4}-\d\d-\d\d$/.test((await h.doc()).cases.find(c => c.id === 'a1').name), 'P\u004f 번호 넣으면 이름 = P\u004f 번호 · 날짜');
-  assert.equal(await p.locator('.crow[data-id="a1"] .pjpob .pjinfo:not(.pjpo) .ifc').count(), 6, '목표 · 장비 · 공정도 P\u004f 상자 안');
-  assert.equal(await p.locator('.crow.lotr .pjlot').count(), 2, '항차마다 띠');
+  assert.equal(await p.locator('.crow[data-id="a1l1"] .fx[data-f="pjPo"]').inputValue(), '77001', '같은 P\u004f 항차끼리 같이');
+  await p.click('.crow[data-id="a1l0"] .pjmore'); await p.waitForTimeout(100);
+  assert.equal(await p.locator('.crow[data-id="a1l0"] .pjsub').count(), 1, '자세히 = 아랫줄');
+  assert.equal(await p.locator('.crow[data-id="a1l1"] .pjsub').count(), 0, '접기는 카드마다');
   await p.click('.crow[data-id="a1l0"] .fdv[data-f="date"]'); await p.keyboard.press('Control+a'); await p.keyboard.type('4/7'); await p.keyboard.press('Enter');
   await p.click('.crow[data-id="a1l0"] .fdv[data-f="pjMail"]'); await p.keyboard.press('Control+a'); await p.keyboard.type('4/13'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
   assert.ok(/6일 다름/.test(await p.locator('.crow[data-id="a1l0"] .pjdiff').textContent()), '약속일 ≠ 메일 일정');
