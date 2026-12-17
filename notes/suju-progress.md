@@ -153,3 +153,10 @@
 - 인쇄: 버튼 "인쇄" → A3 가로(@page apmain), 제목 "프로젝트 관리표 · Action Plan", 쓰는 칸 · 펼친 판 · 내 차례 딱지 숨김, 칸은 field-sizing으로 다 보임.
 - 좁은 폭(컨테이너 쿼리 apb): ≤1560 할 일 한 단, ≤1240 칸 머리 숨기고 두 칸씩, ≤680 한 칸.
 - 검사: test.js '수주 관리표: …' 5개. 하네스 H.open({ ap: true })일 때만 관리표(옛 검사는 apOff로 옛 판).
+
+## 수주 32 (12/17 밤): 위 · 아래에 행 추가 + PIC(담당자) — 원래 앱 92 그대로
+- 행 추가(42-suju.js): sjRowBtns(메뉴 두 단추), sjRowAdd(it, dir)(같은 부모 형제 안에서 위/아래, seq면 같은 층 건너뜀, 만약이면 kind 'if', ◆ 아래 = 첫 하위), ACT.sjRowAdd → ui.editItem 새 줄 + tedit. 경과는 sjBgRowAt(o, i, dir)(아래 = sjBgSpan 뒤, 같은 lv) → ui.sjNew. 단축키는 keydown 캡처 맨 앞(수식 키 거르는 return보다 먼저!) sjRowKey: 고치는 tedit · 경과 textarea · ui.cur 모두.
+- 새 행 첫 글은 apFillNew(52-sjap.js)로 "부서 할 일 (언제)" 알아들음(CHG.itemRename, 빈 줄에 처음 쓸 때만). 함정: 같은 textarea가 change를 두 번 쏴서 두 번째가 원래 글로 덮었음 → 저장 뒤 el.value = it.text.
+- PIC: apPicHtml(52-sjap.js) = 원래 앱 담당자(it.pids · people, 45-people.js pPick 칸) 그대로. 관리표 줄 앞 딱지 = [내부 · 고객일 때만 누구 차례] + PIC + 부서(44-sjboard.js sjLnPre), 뒤 담당자 딱지(pwHtml)는 관리표 줄에서만 뺌. 메뉴 apPopHtml에 PIC 줄(ACT.apPic = 메뉴 닫고 pPick). 펼친 그림(apMirror)에도 이름. 인쇄는 빈 PIC 숨김.
+- 검사: '수주 관리표: 위 · 아래에 행 추가…', '수주 관리표: PIC(담당자)…'. 첫 관리표 검사의 '누구 차례 딱지'는 'PIC' 칸으로 바꿈.
+
