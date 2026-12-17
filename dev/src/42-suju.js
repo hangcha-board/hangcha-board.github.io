@@ -43,6 +43,7 @@ function sjItemPop(it) {
     sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
     '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>' + del;
   var k = sjK(it), kc = r === 'if' ? 'if' : k === 'ev' ? 'ev' : '', dis = {};
+  if (P.ap && k !== 'ev') h += apPopHtml(it);   // 관리표 줄: 누구 차례 · 부서 · 시점 · 출처
   if (kc !== 'if' && !sjIfTarget(it)) dis['if'] = '바로 위에 붙일 할 일이 없어';
   h += sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], kc, dis);
   if (k !== 'ev') {
@@ -135,7 +136,7 @@ function sjSetCol(it, n) {
 ACT.sideCycle = function (el, e) {   // 사용자 12/17 "누르면 바뀌게 하지 말고 펼쳐 놓고 고르게": 딱지를 누르면 줄 메뉴(다음 칸 잇기 단추 줄)
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var it = IX.item[el.getAttribute('data-id')]; if (!it) return;
-  if (SJ) { var lr = el.getBoundingClientRect(); ui.pop = { type: 'item', id: it.id, x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top }; render(); return; }
+  if (SJ) { var lr = el.getBoundingClientRect(); ui.pop = { type: 'item', id: it.id, x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top, ap: el.closest('.apl') ? 1 : 0 }; render(); return; }
   var k = colKey(it), n = k === 'me' ? 'in' : k === 'in' ? 'cu' : 'me';
   change(function () { sjSetCol(it, n); }, '누구 차례: ' + SJ_SIDE[n]);
 };
@@ -166,6 +167,7 @@ ENT.sjsEnter = function (el) {
     if (mid) { ui.sjNew = null; if (!nf) sjAfterEnter('s', o.id, at + 1, L.length + 1); }
     else ui.focus = nf ? '' : 'sjs-' + o.id + '-n';
     var lv = +el.getAttribute('data-lv') || 0;
+    v = apStamp(o, v, lv);   // 관리표(12/17 사용자 "중요한 곳에 항상 날짜"): P\u004f · 항차 경과 새 줄 맨 앞에 오늘 날짜
     change(function () { var r = { t: v }; if (lv > 0) r.lv = Math.min(3, lv); L.splice(at, 0, r); sjBgSave(o, L); });
     return;
   }
@@ -270,7 +272,7 @@ function sjCmp(a, b) {
  * Delete = 그 줄 지우기(Ctrl+Z), Esc = 고르기 풀기. 입력줄에 닿으면 거기서 바로 쓰기. 빈 입력줄에서 방향키 = 옆 칸으로. 마우스로 누르면 고르기 풀림 */
 ui.cur = null;   // {t:'s', cid, i} | {t:'i', id}
 /* 수주 앱 열: s(배경) · in · me · cu. 이슈 머리 · 중간에 일어난 일 · ◇ 입력줄은 'h' = 모든 열이 위아래로 지나가며 멈추는 칸(가로로 긴 칸) */
-var XC_COLS = SJ ? ['s', 'in', 'me', 'cu'] : ['in', 'me', 'cu'];
+var XC_COLS = SJ ? ['s', 'in', 'me', 'cu', 'a1', 'a2'] : ['in', 'me', 'cu'];   // a1 · a2 = 관리표 할 일 두 단(한 단으로 쌓이면 a1 하나)
 ui.xcLast = 'me';
 function sjAfterEnter(t, cid, nx, n) {
   if (SJ && nx >= sjBgN() && nx < n) ui.sjf.bgOpen[cid] = 1;   // 접혀 안 보이는 줄로 가면 배경을 펼침
@@ -278,15 +280,16 @@ function sjAfterEnter(t, cid, nx, n) {
   else { ui.cur = null; ui.focus = 'sjs-' + cid + '-n'; }
 }
 function xcCol(el) {
-  if (SJ) { var w = el.closest('[data-xcol]'); return w ? w.getAttribute('data-xcol') : ''; }
+  if (SJ) { var w = el.closest('[data-xcol]'), k = w ? w.getAttribute('data-xcol') : ''; if (k === 'a2' && !apTwo(w.parentNode)) k = 'a1'; return k; }
   if (el.closest('.sjst')) return 's';
   var c = el.closest('.cell'); if (!c) return '';
   return c.classList.contains('c-in') ? 'in' : c.classList.contains('c-cu') ? 'cu' : 'me';
 }
-function xcBox(el) { return SJ ? el.closest('.sji') : el.closest('.lanes'); }   // 옆 열로 갈 때 같은 묶음 안에서만
+function xcBox(el) { return SJ ? el.closest('.sji') || el.closest('.apr') : el.closest('.lanes'); }   // 옆 열로 갈 때 같은 묶음 안에서만 (관리표는 같은 P\u004f 줄 안)
+function apTwo(l) { if (!l || !l.classList || !l.classList.contains('two') || l.children.length < 2) return false; return Math.abs(l.children[0].getBoundingClientRect().top - l.children[1].getBoundingClientRect().top) < 2; }   // 할 일 두 단이 옆으로 나란한지(좁으면 위아래로 쌓임)
 /* 화면에 보이는 칸 전부, 위에서 아래 순서 (판 칸은 grid-row로 놓여서 글 순서와 화면 순서가 다를 수 있음) */
 function sjCells() {
-  var q = SJ ? '.main.sj .sjbody .sjsr, .main.sj .sjbody .ln[data-id], .main.sj .sjbody textarea.qline' : '.main .sjsr, .main .sjq, .main .lanes .ln[data-id], .main .lanes textarea.qline';
+  var q = SJ ? '.main.sj .sjbody .sjsr, .main.sj .sjbody .ln[data-id], .main.sj .sjbody textarea.qline, .main.sj .apw .sjsr, .main.sj .apl .ln[data-id], .main.sj .apl textarea.qline' : '.main .sjsr, .main .sjq, .main .lanes .ln[data-id], .main .lanes textarea.qline';
   var L = [].slice.call(document.querySelectorAll(q)).filter(function (x) { return x.offsetParent !== null; });
   var T = L.map(function (x) { var r = x.getBoundingClientRect(); return { el: x, t: r.top, l: r.left }; });
   T.sort(function (a, b) { return a.t - b.t || a.l - b.l; });
@@ -294,12 +297,13 @@ function sjCells() {
 }
 function xcVert(el, dir) {   // 같은 열의 위 · 아래 칸
   var col = xcCol(el);
-  if (SJ) { if (col === 'h') col = ui.xcLast || 'me'; else if (col) ui.xcLast = col; }
-  var L = sjCells().filter(function (x) { var k = xcCol(x); return k === col || (SJ && k === 'h'); }), j = L.indexOf(el);
+  if (SJ) { if (col === 'h') col = ui.xcLast || 'me'; else if (col === 'ah') col = /^a[12]$/.test(ui.xcLast) ? ui.xcLast : 'a1'; else if (col) ui.xcLast = col; }
+  var A = /^a[12]$/.test(col);   // 관리표 할 일 단: 맨 아래 쓰는 줄(ah)에서 멈춤, 모듈 머리(h)는 판에서만
+  var L = sjCells().filter(function (x) { var k = xcCol(x); return k === col || (SJ && k === 'h' && !A) || (A && k === 'ah'); }), j = L.indexOf(el);
   return j < 0 ? null : L[j + dir] || null;
 }
 function xcSide(el, dir) {   // 옆 열에서 높이가 가장 가까운 칸 (같은 카드 · 같은 묶음 안). 수주 앱은 빈 열을 건너 다음 열로
-  var lz = xcBox(el), c0 = xcCol(el); if (!lz || c0 === 'h') return null;
+  var lz = xcBox(el), c0 = xcCol(el); if (!lz || c0 === 'h' || c0 === 'ah') return null;
   var y = el.getBoundingClientRect().top, cells = sjCells();
   for (var k = XC_COLS.indexOf(c0) + dir; k >= 0 && k < XC_COLS.length; k += dir) {
     var col = XC_COLS[k], best = null, bd = 1e9;
@@ -311,8 +315,9 @@ function xcSide(el, dir) {   // 옆 열에서 높이가 가장 가까운 칸 (�
 function sjCellOf(cur) {
   if (!cur) return null;
   if (cur.t === 's') { var ta = document.querySelector('.main.sj [data-fk="sjs-' + cur.cid + '-' + cur.i + '"]'); return ta && ta.closest('.sjsr'); }
-  return document.querySelector(SJ ? '.main.sj .sjbody .ln[data-id="' + cur.id + '"]' : '.main .lanes .ln[data-id="' + cur.id + '"]');
+  return SJ ? sjLnEl(cur.id) : document.querySelector('.main .lanes .ln[data-id="' + cur.id + '"]');
 }
+function sjLnEl(id) { return document.querySelector('.main.sj .sjbody .ln[data-id="' + id + '"]') || document.querySelector('.main.sj .apl .ln[data-id="' + id + '"]'); }   // 판 줄 · 관리표 줄
 function sjCurFrom(el) {
   if (!el) return null;
   if (el.classList.contains('sjsr')) { var ta = el.querySelector('textarea'); return { t: 's', cid: ta.getAttribute('data-id'), i: +ta.getAttribute('data-i') }; }
@@ -351,7 +356,16 @@ if (!TOUCH) {
   };
   /* 수주 앱: 아래 칸이 줄이면 고르고, 입력줄이면 거기서 바로 쓰기 (같은 묶음 안) */
   var sjTeditDone = function (el) {
-    var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && document.querySelector('.main.sj .sjbody .ln[data-id="' + it.id + '"]');
+    var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && sjLnEl(it.id);
+    if (ln && ln.closest('.apl')) {   // 관리표: 다음 번호 할 일(두 단이면 왼쪽 단 끝 → 오른쪽 단 처음), 마지막이면 맨 아래 쓰는 줄
+      var AL = [].slice.call(ln.closest('.apl').querySelectorAll('.ln[data-id]')), an = AL[AL.indexOf(ln) + 1], aid = an ? an.getAttribute('data-id') : '';
+      var aq = ln.closest('.apl').querySelector('textarea.apq'), afk = aq ? aq.getAttribute('data-fk') : '';
+      sjTeditDone0(el);
+      if (nf || !it) return;
+      if (aid && IX.item[aid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: aid }; sjMarkCur(); }
+      else if (afk) { var aq2 = document.querySelector('[data-fk="' + afk + '"]'); if (aq2) focusQuiet(aq2); }
+      return;
+    }
     var nx = ln ? xcVert(ln, 1) : null; if (nx && xcBox(nx) !== xcBox(ln)) nx = null;
     var nid = nx && nx.classList.contains('ln') ? nx.getAttribute('data-id') : '', nfk = nx && nx.tagName === 'TEXTAREA' ? nx.getAttribute('data-fk') : '';
     sjTeditDone0(el);
@@ -365,7 +379,7 @@ if (!TOUCH) {
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !/^(F2)$/.test(e.key) && e.key.length > 1) return;
     var a = document.activeElement, k = e.key, AR = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     /* 빈 입력줄에서 방향키 = 옆 칸으로 */
-    if (AR[k] && a && a.tagName === 'TEXTAREA' && (a.classList.contains('sjq') || (a.classList.contains('qline') && (a.closest('.lanes') || (SJ && a.closest('.sjbody'))))) && !a.value) {
+    if (AR[k] && a && a.tagName === 'TEXTAREA' && (a.classList.contains('sjq') || (a.classList.contains('qline') && (a.closest('.lanes') || (SJ && (a.closest('.sjbody') || a.closest('.apl')))))) && !a.value) {
       var t = k === 'ArrowUp' ? xcVert(a, -1) : k === 'ArrowDown' ? xcVert(a, 1) : xcSide(a, k === 'ArrowLeft' ? -1 : 1);
       if (t) { e.preventDefault(); e.stopImmediatePropagation(); sjGo(t); }
       return;
@@ -427,14 +441,14 @@ function sjDelCur(cur) {
 function sjArrows() {
   [].forEach.call(document.querySelectorAll('.main.sj svg.sjar'), function (x) { x.remove(); });
   var z = window.ZM || 1, by = {}, E = [], use = {};
-  [].forEach.call(document.querySelectorAll('.main.sj .sjbody .ln[data-id]'), function (el) { by[el.getAttribute('data-id')] = el; });
+  [].forEach.call(document.querySelectorAll('.main.sj .sjbody .ln[data-id], .main.sj .apl:not(.apmir) .ln[data-id]'), function (el) { by[el.getAttribute('data-id')] = el; });   // 관리표 할 일 목록도(연결하기 = 모든 줄)
   [].forEach.call(document.querySelectorAll('.main.sj .sjbody .sjsr[data-bid]'), function (el) { by['bg:' + el.getAttribute('data-bid')] = el; });
   var gr = function (e) { var t = e.classList.contains('sjhx') && e.querySelector('.tx'); if (!t) return e.getBoundingClientRect(); var rg = document.createRange(); rg.selectNodeContents(t); return rg.getBoundingClientRect(); };   // ◆ 머리줄은 줄이 넓어서 글자 자리로
   Object.keys(by).forEach(function (id) {
     var it = IX.item[id], b = by[id]; if (!it) return;
     predIds(it).forEach(function (pid) {   // 앞 줄이 여럿이어도(it.also) 다 그림 (연결하기 · 다음 칸 잇기 같은 자료)
       var a = by[pid]; if (!a || a === b) return;
-      var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) box = b.closest('.crow.sjr'); if (!box || !box.contains(a)) return;   // 다른 모듈끼리면 카드 위에
+      var box = b.closest('.sji'); if (!box || a.closest('.sji') !== box) box = b.closest('.crow.sjr') || b.closest('.apl'); if (!box || !box.contains(a)) return;   // 다른 모듈끼리면 카드 위에(관리표는 그 P\u004f 할 일 목록 위에)
       var A = gr(a), B = gr(b), same = Math.abs(A.left - B.left) < 20, right = same || B.left > A.left;
       var e = { pid: pid, id: id, A: A, B: B, box: box, same: same, right: right, ka: pid + (right ? '>R' : '>L'), kb: id + (same ? '<R' : right ? '<L' : '<R') };
       use[e.ka] = 1; use[e.kb] = 1; E.push(e);

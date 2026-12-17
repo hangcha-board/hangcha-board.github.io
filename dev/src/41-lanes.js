@@ -526,8 +526,8 @@ function cardsHtml(arr, full) {
 function boardHtml() {
   BAND_I = 0;
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
-  var full = !!ui.co, list = full ? [IX.company[ui.co]] : cos, body = '', head;
-  list.forEach(function (co) {
+  var full = !!ui.co, list = full ? [IX.company[ui.co]] : cos, body = '', head, AP = SJ && cos.length && apOn();   // 신규 수주: 판 = 관리표 메인(52-sjap.js)
+  (AP ? [] : list).forEach(function (co) {
     var cs = casesOf(co.id, false), coOpen = full || !(ui.coFold && ui.coFold[co.id]);
     body += '<section class="cog" data-co="' + co.id + '">';
     if (!full) {
@@ -564,6 +564,7 @@ function boardHtml() {
   if (SJ && cos.length) head = head.slice(0, -6) + sjBarHtml() + '</div>';   // 신규 수주: 판 위 오른쪽 보기 단추 (.bhead 안 맨 끝)
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 PO가 없어.</strong><span class="mut">PO 추가로 업체와 첫 PO를 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + 'PO 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
   var colh = cos.length && SJ ? sjColh() : cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
+  if (AP) { body = apBodyHtml(list, full); colh = apHeadHtml(); }   // 관리표: 업체 띠 > P\u004f 한 줄(펼치면 아래에 원래 판)
   if (SJ && cos.length && ui.sjf.tab === 'rep') { body = sjRepHtml(); colh = ''; }   // 신규 수주: 보고 탭 (49-sjreport.js)
   if (SJ && cos.length && ui.sjf.tab === 'flow') { body = sjFlowHtml(); colh = ''; }
   var LF = ui.linkFrom && IX.item[ui.linkFrom];

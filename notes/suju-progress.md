@@ -140,3 +140,16 @@
 - Qty. 대별: Qty ≥ 2면 머리에 pjSplitSeg("도착지 같음 / 대별로 다름", c.pjSplit). 다름이면 pjQtyBox = "#k → 도착지(pjSets[k].to) · 그 대만 다른 출하일 · 상태(pjSets[k].nt)", 메모 없으면 날짜 칸에 "n대 동일" 칩.
 - PO 번호 칸 이름 "PO No.", 비면 빨간 "미입력"(pjPoNo · pjPoRo). 라벨 Qty → "Qty.".
 - 검사: test.js '수주: 사양 트리 박스…'. 29의 끌기 검사는 끈 직후 300ms 클릭 막음 때문에 기다림 추가.
+## 수주 31 (12/17 밤): 관리표(PDF 양식 "Major Pjt 관리표 · Action Plan")가 메인 화면 — 원래 앱 92 그대로
+- 사용자 결정(12/17 22:37): PDF 양식 자체를 SJ 메인으로, 그 안에서 원래 판 조작으로 바로 고침. 깊은 내용(항차 · 모듈 · 채널)은 그 줄을 펼치면 아래에 원래 판. 따로 탭 없음.
+- 코드: dev/src/52-sjap.js(AP_*, apOn = SJ && 판 탭 && !ui.sjf.apOff), css/62-sjap.css. 41-lanes.js boardHtml이 AP면 body = apBodyHtml, colh = apHeadHtml. 줄은 lineHtml(o.ap) → 44-sjboard.js sjLnPre/Post가 번호 · 부서 · 시점 · ✓ 날짜 · 출처를 붙임.
+- 한 줄 = 업체 띠(색) > PO 한 줄(항차는 줄 안): ① 고객 · 건(모델 · 종류 · Main Tool · Process · Qty. · Ship Date · Eval. Period · Remarks · 스펙 · Place · 담당자) ② PO No. · 날짜 · 메모 + 진행 알약(견적 · PO · 출하 · Set-up · 평가 + 운영 중 · 양산 · 반품, 끝남/진행 중/대기/아직/기록 없음) ③ 배경(Goal) pjWhy + 경과(Status) = 배경 줄(sjBgHtml full) ④ 해결할 문제 pjProb + 번호 할 일(두 단, apCut) ⑤ 🎯 궁극 목표 pjGoal. 맨 아래 "새 PO 입력용" 줄(모델 쓰고 Enter → 칠러 · 스크러버 알아듣고 다음 칸).
+- 할 일 줄 자료(더하기만): it.dept('영업·기술'), it.when(시점 글), it.src('o' 원문 · 'p' 제안 · 'c' 확인). 쓰는 줄 "영업 할 일 (즉시)" → apParse. 날짜 "(1/20)"이면 기한(due). 칸 자료: pjWhy · pjProb · pjEval · pjRmk · pjPoD · pjPoNt · pjStN(알약 옆 날짜 · 메모).
+- 날짜(사용자 12/17 "중요한 곳에 날짜, 간편하게"): 경과 새 윗줄 맨 앞에 오늘 날짜 자동(apStamp, 이미 날짜로 시작하면 그대로, 하위 줄은 안 붙임) · 체크하면 "✓ 끝낸 날"(doneAt) · 시점이 빈 번호 줄은 빨간 "언제?"(누르면 메뉴) · 알약 누르면 그날 날짜. 날짜는 모두 연도까지(fmtYMD). 막지는 않음(Enter 흐름 안 끊기게).
+- 조작(원래 판과 같은 함수): Enter 연달아 · ↑↓ 칸 선택 · F2 · Delete · Esc · Ctrl+Z · 체크 · 우클릭(누구 차례 · 부서 · 시점 · 출처 · 하위 항목 추가 …) · ⋯ "+ 하위 항목 추가" · 연결하기(관리표 안에도 화살표, sjArrows box = .apl) · 끌기(47-sjdrag.js apDropAt · sjPush 관리표 갈래: 줄 · 모듈째 · 가운데 = 하위, 경과 줄은 배경 줄 끌기, PO 한 줄 = 40-board.js 카드 끌기에 .apr 더함). 칸(apf): Enter = 다음 칸, Tab, 글 맨 앞 ↑ / 맨 끝 ↓ = 옆 칸, Esc = 취소.
+- 펼치기: apOpen(줄마다 ui.sjf.apOpen, 모두 apAll, 왼쪽 목록에서 항차 고르면 그 PO 펼침). 펼친 줄의 할 일 칸은 그림(apMirror, 누르면 아래 판 그 줄로), 아래는 원래 판(AP_DET: 그 PO 배경은 위 경과에 있으니 숨김).
+- 바뀐 옛 규칙: '건 배경은 고른 것만'(12/17 밤)은 관리표에선 경과가 늘 그 줄에 보임(PDF 모양). 펼친 아래 판은 옛 규칙 그대로.
+- 글꼴 늦게 오면 칸 높이 · 화살표를 다시 잼(document.fonts ready · loadingdone → autoHAll + sjArrows). 전엔 칸 글이 잘리거나(담당자 "(Requestor)") 빈 줄이 생겼음.
+- 인쇄: 버튼 "인쇄" → A3 가로(@page apmain), 제목 "프로젝트 관리표 · Action Plan", 쓰는 칸 · 펼친 판 · 내 차례 딱지 숨김, 칸은 field-sizing으로 다 보임.
+- 좁은 폭(컨테이너 쿼리 apb): ≤1560 할 일 한 단, ≤1240 칸 머리 숨기고 두 칸씩, ≤680 한 칸.
+- 검사: test.js '수주 관리표: …' 5개. 하네스 H.open({ ap: true })일 때만 관리표(옛 검사는 apOff로 옛 판).

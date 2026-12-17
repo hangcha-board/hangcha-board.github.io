@@ -21,6 +21,17 @@ function sjPush(a) {
     if (si < 0) all.slice(ins).forEach(function (x) { L.push(x); });   // 다른 카드에서 옴: 뒤가 밀려 자리만 열림
     else if (ins < si) { all.slice(ins, si).forEach(function (x) { L.push(x); }); src = me; sdy = all[ins].getBoundingClientRect().top - me.getBoundingClientRect().top; }
     else if (ins > si + 1) { all.slice(si + 1, ins).forEach(function (x) { L.push(x); }); d = -d; src = me; sdy = all[ins - 1].getBoundingClientRect().bottom - me.getBoundingClientRect().bottom; }
+  } else if ((a.mode === 'before' || a.mode === 'after') && a.ln && a.ln.closest('.apl')) {   // 관리표: 같은 단 안 할 일들이 밀려남
+    var acol = a.ln.closest('.apcol'), tu = a.ln.closest('.apu'); if (!acol || !tu || tu.querySelector('.ln[data-id]') !== a.ln) return false;
+    var U = [].filter.call(acol.children, function (x) { return x.classList.contains('apu'); }), ti2 = U.indexOf(tu), su = sg.el.closest('.apu');
+    if (su && su.querySelector('.ln[data-id]') !== sg.el) su = null;   // 하위 줄을 잡음: 그 줄만
+    var si2 = su ? U.indexOf(su) : -1, ins2 = a.mode === 'before' ? ti2 : ti2 + 1, SE = su || sg.el, sr2 = SE.getBoundingClientRect();
+    d = sr2.height + 6 * z;
+    if (si2 < 0) U.slice(ins2).forEach(function (x) { L.push(x); });
+    else if (ins2 < si2) { U.slice(ins2, si2).forEach(function (x) { L.push(x); }); sdy = U[ins2].getBoundingClientRect().top - sr2.top; }
+    else if (ins2 > si2 + 1) { U.slice(si2 + 1, ins2).forEach(function (x) { L.push(x); }); d = -d; sdy = U[ins2 - 1].getBoundingClientRect().bottom - sr2.bottom; }
+    else { sg.pushed = []; return true; }   // 제자리
+    src = [SE];
   } else if ((a.mode === 'before' || a.mode === 'after') && a.ln) {
     var sec = a.ln.closest('.sji'), sme = sg.el.closest('.sji'); if (!sec || sec !== sme) return false;   // 다른 이슈로 갈 땐 파란 선
     var cell = a.ln.closest('.sjcl'), g = cell && cell.parentNode; if (!cell || !g) return false;
@@ -63,9 +74,9 @@ function sgMove(e) {
     if (Math.abs(e.clientX - sg.x) + Math.abs(e.clientY - sg.y) < 5) return;
     sg.on = true; document.documentElement.classList.add('dragging');
     try { window.getSelection().removeAllRanges(); } catch (x) {}
-    var z = window.ZM || 1, r0 = sg.el.getBoundingClientRect(), g = dgEl('dghost', 'dghost2', ''), cl = (sjIsHead(it) ? sg.el.closest('.sjih') : sg.el).cloneNode(true);
+    var z = window.ZM || 1, r0 = sg.el.getBoundingClientRect(), g = dgEl('dghost', 'dghost2', ''), cl = (sjIsHead(it) ? sg.el.closest('.sjih') || sg.el.closest('.apu') || sg.el : sg.el).cloneNode(true);
     cl.classList.remove('csel'); g.appendChild(cl); g.style.width = Math.min(r0.width, 520) / z + 'px'; sg.gx = sg.x - r0.left; sg.gy = sg.y - r0.top;
-    (sjIsHead(it) ? sg.el.closest('.sji') : sg.el).classList.add('dsrc');
+    (sjIsHead(it) ? sg.el.closest('.sji') || sg.el.closest('.apu') || sg.el : sg.el).classList.add('dsrc');
   }
   e.preventDefault();
   var z2 = window.ZM || 1, gh = document.getElementById('dghost'); if (gh) { gh.style.left = (e.clientX - sg.gx) / z2 + 'px'; gh.style.top = (e.clientY - sg.gy) / z2 + 'px'; }
@@ -76,7 +87,7 @@ function sgMove(e) {
   if (!sgAt) return;
   var a = sgAt, r;
   if (sjPush(a)) { var gp = document.getElementById('dghost'); if (gp) gp.classList.remove('gnest'); return; }   // 밀려나며 자리가 열림: 선 · 이름표 없음
-  if (a.ln) { a.ln.classList.add(a.mode === 'into' ? 'dinto' : a.mode === 'before' ? 'dbefore' : 'dafter'); r = a.ln.getBoundingClientRect(); }
+  if (a.ln) { a.ln.classList.add(a.mk || (a.mode === 'into' ? 'dinto' : a.mode === 'before' ? 'dbefore' : 'dafter')); r = a.ln.getBoundingClientRect(); }
   else if (a.sec) { a.sec.classList.add(a.mode === 'ibefore' ? 'sjib' : a.mode === 'iafter' ? 'sjia' : 'sjdrop'); r = a.sec.getBoundingClientRect(); }
   if (a.label && r) { lab.textContent = a.label; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(r.right, window.innerWidth - 160) - 8) / z2 + 'px'; }
   var gg = document.getElementById('dghost'); if (gg) gg.classList.toggle('gnest', a.mode === 'into');
@@ -110,6 +121,7 @@ function sjColAt(g, x) {
 /* 마우스 자리 → 놓을 자리 */
 function sjDropAt(it, x, y) {
   var under = document.elementFromPoint(x, y); if (!under || !under.closest) return null;
+  if (under.closest('.main.sj .apr') && !under.closest('.apdet')) return apDropAt(it, under, x, y);   // 관리표 할 일 목록
   var head = sjIsHead(it), SIDE = function (k) { return SJ_SIDE[k] ? ' · ' + SJ_SIDE[k] : ''; };
   var sec = under.closest('.main.sj .sji'), crow = under.closest('.main.sj .crow.sjr[data-id]');
   if (head) {   // 이슈째: 다른 이슈 앞 · 뒤 · 다른 카드
@@ -138,6 +150,28 @@ function sjDropAt(it, x, y) {
   }
   if (crow && crow.getAttribute('data-id') !== it.caseId) return { mode: 'case', cid: crow.getAttribute('data-id'), sec: crow, label: '이 카드로 옮기기' };
   return null;
+}
+/* 관리표 할 일 목록 위: 줄 위 · 아래 가장자리 = 그 앞 · 뒤, 한가운데 = 하위로, 목록 빈 곳 · 쓰는 줄 = 맨 아래. ◆ 머리(모듈째)는 다른 할 일 단위 앞 · 뒤로 */
+function apDropAt(it, under, x, y) {
+  var row = under.closest('.apr[data-id]'), cid = row && row.getAttribute('data-id'), c = cid && IX.cs[cid]; if (!c || c.closed) return null;
+  var ln = under.closest('.apl .ln[data-id]'), t = ln && IX.item[ln.getAttribute('data-id')];
+  if (t && (t.id === it.id || isUnder(t, it))) return null;
+  if (sjIsHead(it)) {   // 모듈째: 놓은 줄이 속한 맨 윗줄 앞 · 뒤
+    if (!t) return under.closest('.apl:not(.apmir)') ? { mode: 'apend', cid: cid, sec: under.closest('.apl'), label: '이 P\u004f 맨 아래로' } : null;
+    var top = t; while (parentOf2(top)) top = parentOf2(top);
+    if (top.id === it.id) return null;
+    var tl = row.querySelector('.apl .ln[data-id="' + top.id + '"]') || ln, rr0 = tl.getBoundingClientRect(), bf0 = y < rr0.top + rr0.height / 2;
+    return { mode: bf0 ? 'ibefore' : 'iafter', t: top, ln: tl, mk: bf0 ? 'dbefore' : 'dafter', label: bf0 ? '이 앞으로 (모듈째)' : '이 뒤로 (모듈째)' };
+  }
+  if (t) {
+    var rr = ln.getBoundingClientRect(), f = (y - rr.top) / Math.max(1, rr.height), tr = sjRole(t);
+    if (tr === 'head') return { mode: 'head', h: t, ln: ln, mk: 'dinto', label: '이 모듈 맨 아래 새 층으로' };
+    if (tr !== 'mid' && sjK(it) !== 'ev' && f >= 0.3 && f <= 0.7 && !(it.parent === t.id && sjRole(it) === 'sub')) return { mode: 'into', t: t, ln: ln, label: '하위로 넣기' };
+    var bf = f < 0.5;
+    return { mode: bf ? 'before' : 'after', t: t, ln: ln, label: tr === 'seq' ? (bf ? '앞에 새 층으로' : '뒤에 새 층으로') : bf ? '이 줄 앞으로' : '이 줄 뒤로' };
+  }
+  var L = under.closest('.apl:not(.apmir)'); if (!L) return null;
+  return { mode: 'apend', cid: cid, sec: L, label: '이 P\u004f 맨 아래로' };
 }
 /* 줄을 지금 자리에서 뗄 때: 바로 다음 줄이 이 줄과 '동시에'였으면 그 줄이 층 첫 줄이 됨 */
 function sjDetach(it) {
@@ -168,6 +202,12 @@ function sjDrop(it, at) {
       sjMoveCase(it, at.t.caseId); it.parent = '';
       var tops = sjTops(at.t.caseId).filter(function (x) { return x.id !== it.id; }), i = tops.indexOf(at.t);
       tops.splice(m === 'ibefore' ? i : i + 1, 0, it); sjRenum(tops); msg = '이슈 순서를 바꿨어'; return;
+    }
+    if (m === 'apend') {   // 관리표 맨 아래: 마지막이 모듈이면 그 모듈 맨 아래 층, 아니면 머리 없는 줄 맨 끝 (쓰는 줄과 같은 규칙)
+      sjMoveCase(it, at.cid); delete it.par; if (sjK(it) === 'if') delete it.kind; it.parent = ''; reindex();
+      var tq = sjTops(at.cid).filter(function (x) { return x.id !== it.id && !x.ended; }), lq = tq[tq.length - 1], hq = lq && sjIsHead(lq) && !sjIsHead(it) ? lq : null;
+      if (hq) { it.parent = hq.id; reindex(); }
+      var sq = (hq ? sjKids(hq) : sjTops(at.cid)).filter(function (x) { return x.id !== it.id; }); sq.push(it); sjRenum(sq); msg = '맨 아래로 옮겼어'; return;
     }
     if (m === 'case') { sjMoveCase(it, at.cid); it.parent = ''; delete it.par; if (sjRole(it) === 'if' || sjK(it) === 'if') delete it.kind; reindex(); sjAppendO(it, sjTops(at.cid).concat([it])); msg = '다른 카드로 옮겼어'; return; }
     if (m === 'into') {
