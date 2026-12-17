@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":31,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":32,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1392,7 +1392,7 @@ function lineHtml(it, where, o) {
   var past = where === 'board' && (IX.kids[it.id] || []).some(function (k) { var x = IX.item[k]; return x && !x.del; });
   var lcc = SJ ? '' : linkColor(it), ht = lcc ? chainHeight(it) : 0;
   var sty = (lcc ? '--lc:' + lcc + ';' : '') + (nestD > 1 ? '--sd:' + Math.min(nestD, 3) + ';' : '');
-  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
+  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (!(SJ && o && o.ap) && pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
   if (tie) h += suprHtml(tie);   // 다른 칸에 있는 윗줄 이름 (하위 항목이라는 표시)
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
@@ -1401,7 +1401,7 @@ function lineHtml(it, where, o) {
   if (s === 'wait' || (s === 'done' && it.prev === 'wait')) txt = txt.replace(/^\[답변대기\]\s*/, '');
   /* 누구 답인지 안 정한 옛 줄: 어림한 칸에 두고, 고객 / 내부 단추로 확정 */
   var wtag = '';   // 칸(왼쪽 내부 / 오른쪽 고객)이 곧 구분이라 따로 묻지 않음
-  h += (SJ ? sjLnPre(it, o) : '') + '<span class="tx" title="' + txt + '">' + txt + '</span>' + wtag + (SJ ? sjLnPost(it, o) : '') + planbChip(it) + pwHtml(it);   // SJ: 체크 칸 바로 옆에 누구 차례 딱지
+  h += (SJ ? sjLnPre(it, o) : '') + '<span class="tx" title="' + txt + '">' + txt + '</span>' + wtag + (SJ ? sjLnPost(it, o) : '') + planbChip(it) + (SJ && o && o.ap ? '' : pwHtml(it));   // 관리표 줄: 담당자는 앞 PIC 딱지로. SJ: 체크 칸 바로 옆에 누구 차례 딱지
   var hasWait = liveKids(it).some(function (k) { return showSide(IX.item[k]) === 'wait'; });
   /* 내 차례 → 답 기다림으로 넘기기: 방향이 곧 칸 (왼쪽 = 고객 칸, 오른쪽 = 내부 칸). 이 일은 끝으로, 그 칸에 화살표로 이어진 줄이 생김 */
   var toMeB = colKey(it) === 'me' || TOUCH ? '' : colKey(it) === 'in' ? '<button type="button" class="lwait me hov" data-a="itToMe" data-id="' + it.id + '" title="이 회신을 받고 할 일을 가운데 내 차례에 화살표로 이어 만들어" aria-label="내 차례로">' + tlab('r', '내 차례 →') + '</button>' : '<button type="button" class="lwait me hov" data-a="itToMe" data-id="' + it.id + '" title="이 회신을 받고 할 일을 가운데 내 차례에 화살표로 이어 만들어" aria-label="내 차례로">' + tlab('l', '← 내 차례') + '</button>';   // 회신 대기 줄 → 내 차례 (끝난 줄도, 몇 번이든)
@@ -1817,7 +1817,7 @@ CHG.itemRename = function (el) {
   var it = IX.item[el.getAttribute('data-id')], v = lineText(el.value);
   if (it && !v && !it.text) { change(function () { removeLine(it, true); }); return; }   // 빈 채로 두고 나가면 그 빈 줄만 없앰
   if (!it || !v || v === it.text) { render(); return; }
-  change(function () { it.text = v; touch('items', it); });
+  change(function () { var blank = !it.text; it.text = v; if (SJ && blank && apOn()) { apFillNew(it); el.value = it.text; } touch('items', it); });   // 수주 관리표: 새로 넣은 행도 "부서 할 일 (언제)"를 알아들음
 };
 CHG.itemAfter = function (el) { var it = IX.item[el.getAttribute('data-id')]; if (it) change(function () { it.after = el.value.trim() || 'custom'; touch('items', it); }); };
 ACT.toggleDone = function () { ui.showDone = !ui.showDone; render(); };
@@ -3572,10 +3572,11 @@ function sjItemPop(it) {
   var lk = '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>' + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
     ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
   del = lk + del;
-  if (r === 'head') return h + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' + sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it)) +
+  if (r === 'head') return h + sjRowBtns('sjRowAdd', id) + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' + sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it)) +
     sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
     '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>' + del;
   var k = sjK(it), kc = r === 'if' ? 'if' : k === 'ev' ? 'ev' : '', dis = {};
+  h += sjRowBtns('sjRowAdd', id);   // 위 · 아래에 행 추가: 모든 줄 종류 맨 위(사용자 12/17 "엑셀처럼")
   if (P.ap && k !== 'ev') h += apPopHtml(it);   // 관리표 줄: 누구 차례 · 부서 · 시점 · 출처
   if (kc !== 'if' && !sjIfTarget(it)) dis['if'] = '바로 위에 붙일 할 일이 없어';
   h += sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], kc, dis);
@@ -3722,12 +3723,42 @@ ACT.sjsDel = function (el, e) {
   var L = sjBg(o); if (i < 0 || i >= L.length) { render(); return; }
   change(function () { sjBgRemove(L, i); sjBgSave(o, L); }, '배경 한 줄을 지웠어 (Ctrl+Z로 되돌리기)');
 };
-ACT.sjsBelow = function (el, e) {
+ACT.sjsBelow = function (el, e) { el.setAttribute('data-v', '1'); ACT.sjsRow(el, e); };   // 옛 이름
+ACT.sjsRow = function (el, e) {   // 배경 · 경과 줄 위 · 아래에 행 추가(같은 단계). 아래 = 그 줄과 딸린 하위 다음
   if (e) e.stopPropagation();
-  var o = sjOwner(el.getAttribute('data-id')), i = +el.getAttribute('data-i'); ui.pop = null; if (!o) return;
-  var L = sjBg(o), lv = (L[i] && L[i].lv) || 0;   // 하위 줄 아래 = 같은 단계
-  if (i >= L.length - 1 && !lv) { ui.sjNew = null; ui.focus = 'sjs-' + o.id + '-n'; } else { ui.sjNew = { cid: o.id, at: i + 1, lv: lv }; ui.focus = 'sjs-' + o.id + '-m'; if (i + 1 >= 3) ui.sjf.bgOpen[o.id] = 1; }
-  render();
+  var o = sjOwner(el.getAttribute('data-id')), i = +el.getAttribute('data-i'), dir = +el.getAttribute('data-v') || 1; ui.pop = null; if (!o) return;
+  sjBgRowAt(o, i, dir); render();
+};
+function sjBgRowAt(o, i, dir) {
+  var L = sjBg(o), lv = (L[i] && L[i].lv) || 0, at = dir < 0 ? i : i + (L[i] ? sjBgSpan(L, i) : 1);
+  if (at >= L.length && !lv) { ui.sjNew = null; ui.focus = 'sjs-' + o.id + '-n'; } else { ui.sjNew = { cid: o.id, at: at, lv: lv }; ui.focus = 'sjs-' + o.id + '-m'; if (at >= 3) ui.sjf.bgOpen[o.id] = 1; }
+  ui.cur = null;
+}
+/* 위 · 아래에 행 추가 단추 둘(줄 · 배경 줄 같은 모양, 단축키 함께 보임) */
+function sjRowBtns(a, id, i) {
+  var at = ' data-id="' + id + '"' + (i != null ? ' data-i="' + i + '"' : '');
+  return '<button data-a="' + a + '"' + at + ' data-v="-1">위에 행 추가 <span class="mut">Ctrl+Shift+Enter</span></button><button data-a="' + a + '"' + at + ' data-v="1">아래에 행 추가 <span class="mut">Ctrl+Enter</span></button>';
+}
+/* 줄 위 · 아래에 행 추가(사용자 12/17 "위아래 행추가 개념, 하위도 마찬가지, 숫자는 자동"): 같은 자리(같은 윗줄 · 같은 단계 · 같은 칸)에 빈 줄 + 바로 쓰기.
+ * 순서 줄은 층째로 봄(동시에 묶음 사이를 가르지 않음). ◆ 머리줄 아래 = 그 모듈 첫 줄. 비운 채 나가면 사라짐. 번호는 순서로 다시 매겨짐 */
+function sjRowAdd(it, dir) {
+  var r = sjRole(it), p = parentOf2(it), pid = p ? p.id : '', L, at, nw;
+  if (r === 'head' && dir > 0) { pid = it.id; L = sjKids(it).slice(); at = 0; }
+  else {
+    L = (p ? sjKids(p) : sjTops(it.caseId)).slice(); var i = L.indexOf(it); if (i < 0) return null;
+    if (r === 'seq') { if (dir < 0) { while (i > 0 && L[i].par) i--; } else { while (i + 1 < L.length && L[i + 1].par) i++; } }
+    at = dir < 0 ? i : i + 1;
+  }
+  var col = colKey(it); if (col !== 'in' && col !== 'cu') col = 'me';
+  nw = sjNew(it.caseId, col, '', { noParse: true, parent: pid });
+  if (sjK(it) === 'if' && r === 'if') nw.kind = 'if';
+  L.splice(at, 0, nw); sjRenum(L); touch('items', nw);
+  return nw;
+}
+ACT.sjRowAdd = function (el, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var it = IX.item[el.getAttribute('data-id')], dir = +el.getAttribute('data-v') || 1, nw; ui.pop = null; if (!it) { render(); return; }
+  change(function () { nw = sjRowAdd(it, dir); if (nw) { ui.editItem = nw.id; ui.focus = 'tedit'; ui.cur = null; } });
 };
 ACT.sjsSub = function (el, e) {   // 하위 항목 추가: 그 줄(과 하위) 바로 밑에 한 단계 들여 새 칸
   if (e) e.stopPropagation();
@@ -3754,7 +3785,7 @@ function sjsPop() {
   var P = ui.pop, o = sjOwner(P.cid), x = o ? sjBg(o)[P.i] : null, t = x ? sjIn(x.t) : '', k = P.cid + '~' + P.i;
   return '<div class="pop ipop sjpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(t) + '</div>' +
     urgRowHtml('bg', k, x ? urgOwn(x) : '') + sjSeg('보고에', 'sjBgRep', k, SJ_REP, sjRepV(x)) +
-    '<button data-a="sjsBelow" data-id="' + P.cid + '" data-i="' + P.i + '">아래 줄 추가</button>' +
+    sjRowBtns('sjsRow', P.cid, P.i) +
     '<button data-a="sjsSub" data-id="' + P.cid + '" data-i="' + P.i + '">하위 항목 추가</button>' +
     (o && !sjIsCo(o) ? '<button data-a="sjBgUp" data-id="' + P.cid + '" data-i="' + P.i + '">일어난 일로 올리기</button>' : '') +
     '<button class="pdel" data-a="sjsDel" data-id="' + P.cid + '" data-i="' + P.i + '">배경 삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
@@ -3909,6 +3940,8 @@ if (!TOUCH) {
   document.addEventListener('mousedown', function (e) { if (ui.cur) { ui.cur = null; sjMarkCur(); } }, true);
   document.addEventListener('focusin', function (e) { var t = e.target; if (ui.cur && t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { ui.cur = null; sjMarkCur(); } }, true);   // 글 칸에 들어가면 고르기 풀림
   document.addEventListener('keydown', function (e) {
+    /* 엑셀처럼 행 넣기: Ctrl+Enter = 아래에 행, Ctrl+Shift+Enter = 위에 행 (고른 칸 · 쓰는 줄 · 경과 줄) */
+    if (SJ && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.isComposing && e.keyCode !== 229 && !ui.modal && !ui.menu && !ui.pop && sjRowKey(document.activeElement, e.shiftKey ? -1 : 1)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !/^(F2)$/.test(e.key) && e.key.length > 1) return;
     var a = document.activeElement, k = e.key, AR = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     /* 빈 입력줄에서 방향키 = 옆 칸으로 */
@@ -3956,6 +3989,25 @@ if (!TOUCH) {
     }
     if (k.length === 1 && !e.repeat) { e.stopImmediatePropagation(); sjEditCur(); return; }   // 글자를 치면 그 칸 고치기 시작
   }, true);
+}
+/* 위 · 아래에 행 추가 단축키: 고른 칸(줄 · 배경 줄)이나 지금 고치는 칸 기준. 고치던 글은 저장하고 새 행으로 */
+function sjRowKey(a, dir) {
+  if (a && a.tagName === 'TEXTAREA' && a.classList.contains('tedit')) {
+    var it = IX.item[a.getAttribute('data-id')]; if (!it) return false;
+    window.__noFocus = true; try { CHG.itemRename(a); } finally { window.__noFocus = false; }
+    it = IX.item[it.id]; if (!it || it.del) return true;
+    var nw; change(function () { nw = sjRowAdd(it, dir); if (nw) { ui.editItem = nw.id; ui.focus = 'tedit'; ui.cur = null; } }); return true;
+  }
+  if (a && a.tagName === 'TEXTAREA' && a.classList.contains('sjsl') && !a.classList.contains('sjnew') && a.getAttribute('data-i') !== 'n') {
+    var o = sjOwner(a.getAttribute('data-id')), i = +a.getAttribute('data-i'); if (!o) return false;
+    if (CHG.sjsSet) { window.__noFocus = true; try { CHG.sjsSet(a); } finally { window.__noFocus = false; } }
+    sjBgRowAt(o, i, dir); render(); return true;
+  }
+  if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
+  var c = ui.cur; if (!c) return false;
+  if (c.t === 's') { var o2 = sjOwner(c.cid); if (!o2) return false; sjBgRowAt(o2, c.i, dir); render(); return true; }
+  var it2 = IX.item[c.id]; if (!it2) return false;
+  var nw2; change(function () { nw2 = sjRowAdd(it2, dir); if (nw2) { ui.editItem = nw2.id; ui.focus = 'tedit'; ui.cur = null; } }); return true;
 }
 /* 수주 앱 Delete: 배경 줄은 그 한 줄, 줄은 그 줄 + 딸린 하위 · 만약(머리줄이면 이슈째). 지운 뒤 같은 묶음의 아래(없으면 위) 칸을 고름 */
 function sjDelCur(cur) {
@@ -4448,9 +4500,10 @@ function sjLnPre(it, o) {
   var r = sjRole(it), s = '', ap = o && o.ap;
   if (ap) s += apPre(it, ap);   // 관리표: 번호 원
   if (r === 'if') s += '<span class="sjifc">' + (sjIfDepth(it) > 1 ? '그것도 안 되면' : '만약') + '</span>';
-  if (ap && (ap.n || r === 'if')) return s + sjSideChip(it) + apDeptHtml(it);   // 관리표: 칸이 없으니 누구 차례 딱지는 늘, 그 옆 부서
-  if (r === 'sub') { var p = parentOf2(it); if (p && colKey(p) === colKey(it)) return s + (ap ? apDeptHtml(it) : ''); }   // 하위 줄: 윗줄과 차례가 같으면 딱지 없음(시안). 다를 때만
-  return s + sjSideChip(it) + (ap ? apDeptHtml(it) : '');
+  /* 관리표(사용자 12/17 "저 무채색으로 PIC 지정"): 회색 '내 차례' 딱지 자리 = 무채색 PIC(담당자). 누구 차례는 내부 · 고객 대기일 때만 색 딱지, 바꾸기는 메뉴 */
+  if (ap) { var p0 = r === 'sub' ? parentOf2(it) : null, k0 = colKey(it); return s + (k0 !== 'me' && !(p0 && colKey(p0) === k0) ? sjSideChip(it) : '') + apPicHtml(it) + apDeptHtml(it); }
+  if (r === 'sub') { var p = parentOf2(it); if (p && colKey(p) === colKey(it)) return s; }   // 하위 줄: 윗줄과 차례가 같으면 딱지 없음(시안). 다를 때만
+  return s + sjSideChip(it);
 }
 function sjLnPost(it, o) {
   var s = '', r = sjRole(it), ap = o && o.ap;
@@ -6409,7 +6462,7 @@ function apMirror(R) {
     var it = u.it, dn = sjDone(it);
     if (u.t === 'hd' || u.t === 'mid') return '<div class="apxr hd" data-a="apGo" data-id="' + it.id + '"><span class="sjdm" aria-hidden="true"></span><span class="apxt">' + esc(it.text) + '</span></div>';
     return '<div class="apxr' + (dn ? ' dn' : '') + (u.t === 'if' ? ' if' : '') + (it.src === 'c' ? ' ck' : '') + '" data-a="apGo" data-id="' + it.id + '">' + (u.t === 'if' ? '<span class="sjifc">만약</span>' : '<b class="apnum' + (dn ? ' d' : R.ns[it.id] ? ' n' : '') + '">' + u.n + '</b>') +
-      apDeptHtml(it, true) + '<span class="apxt">' + esc(itemText(it)) + '</span>' + apWhenHtml(it, { n: u.n }, true) + apDoneHtml(it) + apSrcHtml(it) + '</div>';
+      apPicHtml(it, true) + apDeptHtml(it, true) + '<span class="apxt">' + esc(itemText(it)) + '</span>' + apWhenHtml(it, { n: u.n }, true) + apDoneHtml(it) + apSrcHtml(it) + '</div>';
   };
   return '<div class="apl apmir"><div class="apmirn">펼친 동안은 아래 판에서 고쳐 (접으면 여기서 바로)</div><div class="apmc">' + R.U.map(row).join('') + '</div></div>';
 }
@@ -6442,6 +6495,16 @@ function apNewRow(co) {
 }
 
 /* ── 줄에 붙는 것 (lineHtml → sjLnPre · sjLnPost가 o.ap일 때 부름) ── */
+/* PIC(담당자) = 원래 앱 담당자(it.pids, 사람 목록) 그대로. 정했으면 이름, 안 정했으면 옅은 "PIC" — 눌러서 줄 밑 칸에서 고르기 · 새 이름은 쓰고 Enter */
+function apPicHtml(it, ro) {
+  if (sjK(it) === 'ev') return '';
+  var ps = pidsOf(it), nm = ps.map(function (id) { return IX.person[id].name; });
+  if (!ps.length && (ro || sjDone(it) || it.ended)) return '';
+  var lab = ps.length ? esc(nm[0]) + (ps.length > 1 ? ' +' + (ps.length - 1) : '') : 'PIC';
+  var tt = ps.length ? 'PIC(담당자): ' + ps.map(function (id) { return personLabel(IX.person[id]); }).join(', ') + ' · 눌러서 바꾸기 · 더하기' : 'PIC(담당자) 정하기';
+  return ro ? '<span class="appic on">' + lab + '</span>' : '<button type="button" class="appic' + (ps.length ? ' on' : '') + (ui.pPick === it.id ? ' open' : '') + '" data-a="apPic" data-id="' + it.id + '" title="' + esc(tt) + '">' + lab + '</button>';
+}
+ACT.apPic = function (el, e) { ui.pop = null; ACT.pPick(el, e); };
 function apDeptHtml(it, ro) {
   return String(it.dept || '').split('·').filter(Boolean).map(function (d) { var k = AP_DEPTS.indexOf(d); return ro ? '<span class="apdp dp' + (k + 1) + '">' + esc(d) + '</span>' : '<button type="button" class="apdp dp' + (k + 1) + '" data-a="apMenu" data-id="' + it.id + '" title="부서 · 시점 · 출처 고르기">' + esc(d) + '</button>'; }).join('');
 }
@@ -6488,6 +6551,8 @@ ENT.apAdd = function (el) {
     sjAppendO(it, sibs.concat([it])); touch('items', it);
   });
 };
+/* 위 · 아래에 새로 넣은 행에 처음 쓴 글: 쓰는 줄과 같이 부서 · (언제)를 알아들음 */
+function apFillNew(it) { var P = apParse(it.text); if (!P.text) return; it.text = P.text; if (P.dept && !it.dept) it.dept = P.dept; if (P.when && !it.when) it.when = P.when; if (P.due && !it.due) it.due = P.due; }
 /* 새 P\u004f: 모델 글에 칠러 · 스크러버가 있으면 제품 종류로 */
 ENT.apNew = function (el) {
   var coId = el.getAttribute('data-co'), raw = (el.value || '').replace(/\s+/g, ' ').trim(); if (!raw || !IX.company[coId]) return;
@@ -6593,7 +6658,8 @@ function apPopHtml(it) {
   var w = it.when || '', wv = w || (it.due ? (new Date(it.due).getMonth() + 1) + '/' + new Date(it.due).getDate() : '');
   var when = '<div class="psub"><span class="psl">시점</span><span class="pseg">' + AP_WHEN.map(function (x) { return '<button type="button" data-a="apWhen" data-id="' + id + '" data-v="' + x + '"' + (w === x ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + x + '</button>'; }).join('') + '</span></div>' +
     '<div class="psub apwi"><span class="psl"></span><input class="apwin" data-fk="apwin" data-id="' + id + '" data-c="apWhenSet" data-e="blur" value="' + esc(wv) + '" placeholder="직접: 12/20 · 1월 중 · 회신 오면 (비우면 없음)" aria-label="시점 직접 쓰기" spellcheck="false" autocomplete="off"></div>';
-  return sjSeg('누구 차례', 'sideSet', id, [['in', '← 내부'], ['me', '내 차례'], ['cu', '고객 →']], colKey(it)) + dept + when + sjSeg('출처', 'apSrc', id, [['', '없음']].concat(AP_SRC), it.src || '');
+  var ps = pidsOf(it), pic = '<div class="psub"><span class="psl">PIC</span><span class="pseg"><button type="button" data-a="apPic" data-id="' + id + '"' + (ps.length ? ' class="on"' : '') + '>' + (ps.length ? esc(ps.map(function (x) { return IX.person[x].name; }).join(', ')) + ' · 바꾸기' : '담당자 정하기') + '</button></span></div>';
+  return sjSeg('누구 차례', 'sideSet', id, [['in', '← 내부'], ['me', '내 차례'], ['cu', '고객 →']], colKey(it)) + pic + dept + when + sjSeg('출처', 'apSrc', id, [['', '없음']].concat(AP_SRC), it.src || '');
 }
 ACT.apDept = function (el, e) {
   if (e) e.stopPropagation();

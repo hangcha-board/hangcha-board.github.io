@@ -39,10 +39,11 @@ function sjItemPop(it) {
   var lk = '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>' + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
     ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
   del = lk + del;
-  if (r === 'head') return h + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' + sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it)) +
+  if (r === 'head') return h + sjRowBtns('sjRowAdd', id) + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' + sjSeg('보고에', 'sjRep', id, SJ_REP, sjRepV(it)) +
     sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
     '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>' + del;
   var k = sjK(it), kc = r === 'if' ? 'if' : k === 'ev' ? 'ev' : '', dis = {};
+  h += sjRowBtns('sjRowAdd', id);   // 위 · 아래에 행 추가: 모든 줄 종류 맨 위(사용자 12/17 "엑셀처럼")
   if (P.ap && k !== 'ev') h += apPopHtml(it);   // 관리표 줄: 누구 차례 · 부서 · 시점 · 출처
   if (kc !== 'if' && !sjIfTarget(it)) dis['if'] = '바로 위에 붙일 할 일이 없어';
   h += sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], kc, dis);
@@ -189,12 +190,42 @@ ACT.sjsDel = function (el, e) {
   var L = sjBg(o); if (i < 0 || i >= L.length) { render(); return; }
   change(function () { sjBgRemove(L, i); sjBgSave(o, L); }, '배경 한 줄을 지웠어 (Ctrl+Z로 되돌리기)');
 };
-ACT.sjsBelow = function (el, e) {
+ACT.sjsBelow = function (el, e) { el.setAttribute('data-v', '1'); ACT.sjsRow(el, e); };   // 옛 이름
+ACT.sjsRow = function (el, e) {   // 배경 · 경과 줄 위 · 아래에 행 추가(같은 단계). 아래 = 그 줄과 딸린 하위 다음
   if (e) e.stopPropagation();
-  var o = sjOwner(el.getAttribute('data-id')), i = +el.getAttribute('data-i'); ui.pop = null; if (!o) return;
-  var L = sjBg(o), lv = (L[i] && L[i].lv) || 0;   // 하위 줄 아래 = 같은 단계
-  if (i >= L.length - 1 && !lv) { ui.sjNew = null; ui.focus = 'sjs-' + o.id + '-n'; } else { ui.sjNew = { cid: o.id, at: i + 1, lv: lv }; ui.focus = 'sjs-' + o.id + '-m'; if (i + 1 >= 3) ui.sjf.bgOpen[o.id] = 1; }
-  render();
+  var o = sjOwner(el.getAttribute('data-id')), i = +el.getAttribute('data-i'), dir = +el.getAttribute('data-v') || 1; ui.pop = null; if (!o) return;
+  sjBgRowAt(o, i, dir); render();
+};
+function sjBgRowAt(o, i, dir) {
+  var L = sjBg(o), lv = (L[i] && L[i].lv) || 0, at = dir < 0 ? i : i + (L[i] ? sjBgSpan(L, i) : 1);
+  if (at >= L.length && !lv) { ui.sjNew = null; ui.focus = 'sjs-' + o.id + '-n'; } else { ui.sjNew = { cid: o.id, at: at, lv: lv }; ui.focus = 'sjs-' + o.id + '-m'; if (at >= 3) ui.sjf.bgOpen[o.id] = 1; }
+  ui.cur = null;
+}
+/* 위 · 아래에 행 추가 단추 둘(줄 · 배경 줄 같은 모양, 단축키 함께 보임) */
+function sjRowBtns(a, id, i) {
+  var at = ' data-id="' + id + '"' + (i != null ? ' data-i="' + i + '"' : '');
+  return '<button data-a="' + a + '"' + at + ' data-v="-1">위에 행 추가 <span class="mut">Ctrl+Shift+Enter</span></button><button data-a="' + a + '"' + at + ' data-v="1">아래에 행 추가 <span class="mut">Ctrl+Enter</span></button>';
+}
+/* 줄 위 · 아래에 행 추가(사용자 12/17 "위아래 행추가 개념, 하위도 마찬가지, 숫자는 자동"): 같은 자리(같은 윗줄 · 같은 단계 · 같은 칸)에 빈 줄 + 바로 쓰기.
+ * 순서 줄은 층째로 봄(동시에 묶음 사이를 가르지 않음). ◆ 머리줄 아래 = 그 모듈 첫 줄. 비운 채 나가면 사라짐. 번호는 순서로 다시 매겨짐 */
+function sjRowAdd(it, dir) {
+  var r = sjRole(it), p = parentOf2(it), pid = p ? p.id : '', L, at, nw;
+  if (r === 'head' && dir > 0) { pid = it.id; L = sjKids(it).slice(); at = 0; }
+  else {
+    L = (p ? sjKids(p) : sjTops(it.caseId)).slice(); var i = L.indexOf(it); if (i < 0) return null;
+    if (r === 'seq') { if (dir < 0) { while (i > 0 && L[i].par) i--; } else { while (i + 1 < L.length && L[i + 1].par) i++; } }
+    at = dir < 0 ? i : i + 1;
+  }
+  var col = colKey(it); if (col !== 'in' && col !== 'cu') col = 'me';
+  nw = sjNew(it.caseId, col, '', { noParse: true, parent: pid });
+  if (sjK(it) === 'if' && r === 'if') nw.kind = 'if';
+  L.splice(at, 0, nw); sjRenum(L); touch('items', nw);
+  return nw;
+}
+ACT.sjRowAdd = function (el, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var it = IX.item[el.getAttribute('data-id')], dir = +el.getAttribute('data-v') || 1, nw; ui.pop = null; if (!it) { render(); return; }
+  change(function () { nw = sjRowAdd(it, dir); if (nw) { ui.editItem = nw.id; ui.focus = 'tedit'; ui.cur = null; } });
 };
 ACT.sjsSub = function (el, e) {   // 하위 항목 추가: 그 줄(과 하위) 바로 밑에 한 단계 들여 새 칸
   if (e) e.stopPropagation();
@@ -221,7 +252,7 @@ function sjsPop() {
   var P = ui.pop, o = sjOwner(P.cid), x = o ? sjBg(o)[P.i] : null, t = x ? sjIn(x.t) : '', k = P.cid + '~' + P.i;
   return '<div class="pop ipop sjpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(t) + '</div>' +
     urgRowHtml('bg', k, x ? urgOwn(x) : '') + sjSeg('보고에', 'sjBgRep', k, SJ_REP, sjRepV(x)) +
-    '<button data-a="sjsBelow" data-id="' + P.cid + '" data-i="' + P.i + '">아래 줄 추가</button>' +
+    sjRowBtns('sjsRow', P.cid, P.i) +
     '<button data-a="sjsSub" data-id="' + P.cid + '" data-i="' + P.i + '">하위 항목 추가</button>' +
     (o && !sjIsCo(o) ? '<button data-a="sjBgUp" data-id="' + P.cid + '" data-i="' + P.i + '">일어난 일로 올리기</button>' : '') +
     '<button class="pdel" data-a="sjsDel" data-id="' + P.cid + '" data-i="' + P.i + '">배경 삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
@@ -376,6 +407,8 @@ if (!TOUCH) {
   document.addEventListener('mousedown', function (e) { if (ui.cur) { ui.cur = null; sjMarkCur(); } }, true);
   document.addEventListener('focusin', function (e) { var t = e.target; if (ui.cur && t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { ui.cur = null; sjMarkCur(); } }, true);   // 글 칸에 들어가면 고르기 풀림
   document.addEventListener('keydown', function (e) {
+    /* 엑셀처럼 행 넣기: Ctrl+Enter = 아래에 행, Ctrl+Shift+Enter = 위에 행 (고른 칸 · 쓰는 줄 · 경과 줄) */
+    if (SJ && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.isComposing && e.keyCode !== 229 && !ui.modal && !ui.menu && !ui.pop && sjRowKey(document.activeElement, e.shiftKey ? -1 : 1)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !/^(F2)$/.test(e.key) && e.key.length > 1) return;
     var a = document.activeElement, k = e.key, AR = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     /* 빈 입력줄에서 방향키 = 옆 칸으로 */
@@ -423,6 +456,25 @@ if (!TOUCH) {
     }
     if (k.length === 1 && !e.repeat) { e.stopImmediatePropagation(); sjEditCur(); return; }   // 글자를 치면 그 칸 고치기 시작
   }, true);
+}
+/* 위 · 아래에 행 추가 단축키: 고른 칸(줄 · 배경 줄)이나 지금 고치는 칸 기준. 고치던 글은 저장하고 새 행으로 */
+function sjRowKey(a, dir) {
+  if (a && a.tagName === 'TEXTAREA' && a.classList.contains('tedit')) {
+    var it = IX.item[a.getAttribute('data-id')]; if (!it) return false;
+    window.__noFocus = true; try { CHG.itemRename(a); } finally { window.__noFocus = false; }
+    it = IX.item[it.id]; if (!it || it.del) return true;
+    var nw; change(function () { nw = sjRowAdd(it, dir); if (nw) { ui.editItem = nw.id; ui.focus = 'tedit'; ui.cur = null; } }); return true;
+  }
+  if (a && a.tagName === 'TEXTAREA' && a.classList.contains('sjsl') && !a.classList.contains('sjnew') && a.getAttribute('data-i') !== 'n') {
+    var o = sjOwner(a.getAttribute('data-id')), i = +a.getAttribute('data-i'); if (!o) return false;
+    if (CHG.sjsSet) { window.__noFocus = true; try { CHG.sjsSet(a); } finally { window.__noFocus = false; } }
+    sjBgRowAt(o, i, dir); render(); return true;
+  }
+  if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
+  var c = ui.cur; if (!c) return false;
+  if (c.t === 's') { var o2 = sjOwner(c.cid); if (!o2) return false; sjBgRowAt(o2, c.i, dir); render(); return true; }
+  var it2 = IX.item[c.id]; if (!it2) return false;
+  var nw2; change(function () { nw2 = sjRowAdd(it2, dir); if (nw2) { ui.editItem = nw2.id; ui.focus = 'tedit'; ui.cur = null; } }); return true;
 }
 /* 수주 앱 Delete: 배경 줄은 그 한 줄, 줄은 그 줄 + 딸린 하위 · 만약(머리줄이면 이슈째). 지운 뒤 같은 묶음의 아래(없으면 위) 칸을 고름 */
 function sjDelCur(cur) {

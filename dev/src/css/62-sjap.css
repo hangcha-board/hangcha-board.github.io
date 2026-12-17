@@ -147,6 +147,13 @@
 .apnum.q{background:#fff;color:var(--s8);box-shadow:inset 0 0 0 1.5px var(--s6)}
 .main.sj .apl .sjw{min-width:0;height:18px;margin:1px 0 0;padding:0 5px;font-size:11px;line-height:18px}
 .main.sj .apl .sjw.w-me{background:transparent;box-shadow:inset 0 0 0 1px var(--s5);color:var(--s9);font-weight:500}
+/* PIC(담당자): 무채색 딱지. 안 정했으면 옅은 점선 "PIC", 정했으면 회색 테 + 이름 */
+.appic{flex:none;height:18px;margin-top:1px;padding:0 5px;border:0;border-radius:4px;background:transparent;box-shadow:inset 0 0 0 1px var(--s5);font:inherit;font-size:11px;font-weight:600;line-height:18px;color:var(--s11);white-space:nowrap;cursor:pointer}
+.appic:not(.on){box-shadow:none;outline:1px dashed var(--s7);outline-offset:-1px;color:var(--s9);font-weight:500;letter-spacing:.02em}
+button.appic:hover,.appic.open{background:var(--s3);color:var(--s12)}
+span.appic{cursor:inherit}
+.main.sj .apl .appic{min-width:42px;text-align:center}   /* 이름 길이가 달라도 부서 · 글 시작이 줄마다 맞게 */
+.main.sj .apl .ln.done .appic{opacity:.6}
 .apdp{flex:none;height:18px;margin-top:1px;padding:0 5px;border:0;border-radius:4px;font:inherit;font-size:11px;font-weight:700;line-height:18px;cursor:pointer;white-space:nowrap}
 span.apdp{cursor:inherit}
 .apdp.dp1{background:#e8e8f7;color:#3730aa}
@@ -247,7 +254,7 @@ span.apwh{cursor:inherit}
   .main.sj.ap .colh.aph0{position:static;margin:0;border-radius:0;box-shadow:none}
   .main.sj.ap .bscroll::before{content:'프로젝트 관리표 · Action Plan';display:block;margin:0 0 6px;font-size:18px;font-weight:700;color:#16115e}
   .main.sj.ap textarea.autoh{field-sizing:content;height:auto !important;overflow:visible}   /* 종이 폭에서 줄이 더 접혀도 글이 잘리지 않게 */
-  .main.sj.ap .apl .sjw.w-me,.main.sj.ap .apcobg:not(:has(.sjsr)){display:none}   /* 종이엔 '내 차례'는 빼고 내부 · 고객 대기만 */
+  .main.sj.ap .apl .sjw.w-me,.main.sj.ap .apl .appic:not(.on),.main.sj.ap .apcobg:not(:has(.sjsr)){display:none}   /* 종이엔 '내 차례'는 빼고 내부 · 고객 대기만 */
   .main.sj.ap .apleg{padding:0 0 6px}
   .main.sj.ap .apr{break-inside:avoid}
   .main.sj.ap .apco{break-after:avoid}

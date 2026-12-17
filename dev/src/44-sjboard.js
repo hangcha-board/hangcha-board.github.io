@@ -260,9 +260,10 @@ function sjLnPre(it, o) {
   var r = sjRole(it), s = '', ap = o && o.ap;
   if (ap) s += apPre(it, ap);   // 관리표: 번호 원
   if (r === 'if') s += '<span class="sjifc">' + (sjIfDepth(it) > 1 ? '그것도 안 되면' : '만약') + '</span>';
-  if (ap && (ap.n || r === 'if')) return s + sjSideChip(it) + apDeptHtml(it);   // 관리표: 칸이 없으니 누구 차례 딱지는 늘, 그 옆 부서
-  if (r === 'sub') { var p = parentOf2(it); if (p && colKey(p) === colKey(it)) return s + (ap ? apDeptHtml(it) : ''); }   // 하위 줄: 윗줄과 차례가 같으면 딱지 없음(시안). 다를 때만
-  return s + sjSideChip(it) + (ap ? apDeptHtml(it) : '');
+  /* 관리표(사용자 12/17 "저 무채색으로 PIC 지정"): 회색 '내 차례' 딱지 자리 = 무채색 PIC(담당자). 누구 차례는 내부 · 고객 대기일 때만 색 딱지, 바꾸기는 메뉴 */
+  if (ap) { var p0 = r === 'sub' ? parentOf2(it) : null, k0 = colKey(it); return s + (k0 !== 'me' && !(p0 && colKey(p0) === k0) ? sjSideChip(it) : '') + apPicHtml(it) + apDeptHtml(it); }
+  if (r === 'sub') { var p = parentOf2(it); if (p && colKey(p) === colKey(it)) return s; }   // 하위 줄: 윗줄과 차례가 같으면 딱지 없음(시안). 다를 때만
+  return s + sjSideChip(it);
 }
 function sjLnPost(it, o) {
   var s = '', r = sjRole(it), ap = o && o.ap;
