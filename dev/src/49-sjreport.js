@@ -166,6 +166,6 @@ ACT.sjRepCopy = function (el, e) {
 ACT.sjRepPrint = function (el, e) { if (e) e.stopPropagation(); window.print(); };
 ACT.sjTab = function (el, e) {
   if (e) e.stopPropagation();
-  var v = el.getAttribute('data-v'), cur = ui.sjf.tab === 'rep' || ui.sjf.tab === 'flow' ? ui.sjf.tab : 'board'; if (cur === v) return;
-  ui.sjf.tab = v; ui.cur = null; ui.sjRt = ''; closeFloat(); ui.editItem = ''; sjSaveUi(); render();
+  var v = el.getAttribute('data-v'), cur = sjTabNow(); if (cur === v) return;
+  ui.sjf.tab = v; ui.cur = null; ui.sjRt = ''; if (ui.pj) { ui.pj.ed = null; ui.pj.pick = null; } closeFloat(); ui.editItem = ''; sjSaveUi(); render();
 };

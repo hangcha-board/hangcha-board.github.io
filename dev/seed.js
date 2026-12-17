@@ -44,7 +44,7 @@ module.exports = function (name, now) {
     cs('cx', 'cc', 'voy', 'tpl-order', 'PO 2301', '', steps('cx', 3, 10, 10)); C('cx').closed = true;
     return d;
   }
-  if (name === 'sj' || name === 'sj-old') {
+  if (name === 'sj' || name === 'sj-old' || name === 'sjp') {
     /* 신규 수주 앱 예시 (지어낸 이름). sj = 새 모양(이슈 · 순서 · 동시에 · 하위 · 만약 2단 · 급한 배경 · 이슈 없는 줄 · 배경만 있는 옛 PO), sj-old = 수주 10까지의 옛 모양(지금 상황 글 + 줄 + 하위 + 플랜 B) */
     const ymd = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
     d.people = [{ id: 'p1', u: 1, name: '김하늘', dept: '기술팀', side: 'in', last: 3 }, { id: 'p2', u: 1, name: 'J. Miller', dept: 'Buyer', side: 'cu', companyId: 'ca', last: 2 }];
@@ -92,6 +92,22 @@ module.exports = function (name, now) {
     it('a1l1', 'wait', '재개 시점 회신', { parent: h4.id, who: 'cu', fail: 1, failAt: now - 3 * H });
     /* 배경만 있는 옛 PO (b1) */
     it('b1', 'me', '현장 방문 일정 잡기'); it('b1', 'wait', '도면 요청', { who: 'cu' });
+    if (name === 'sjp') {
+      /* 프로젝트 표(12/17) 예시: 고정 정보 · 목표 · 상태 · 이력. 모두 지어낸 이름 */
+      co('cc', 'Gamma Devices (FAB 3)');
+      cs('c1', 'cc', 'voy', 'tpl-order', '스크러버 데모', '', []); Object.assign(C('c1'), { stage: 'eval', pjProd: 'Scr', pjTool: 'Etcher E-7', pjProc: 'Etch', pjItem: 'SC-20 x 1\nSC-20P x 1', pjPlace: 'Dresden, DE', pjPpl: 'K. Weber\nL. Novak', pjGoal: '데모 성공 후 양산 수주', pjNext: '6개월 평가 중간 결과 받기', pjDue: ymd(now + 12 * D), pjShip: '출하 완료' });
+      cs('c2', 'cc', 'voy', 'tpl-order', '칠러 신규 공정', '', []); Object.assign(C('c2'), { stage: 'hold', pjProd: 'Chi', pjTool: 'Deposition D-2', pjProc: 'CVD', pjItem: 'MX-100 x 2', pjPlace: 'Austin, TX, US', pjGoal: '신규 공정 진입', pjShip: '-' });
+      Object.assign(C('a1l0'), { pjProd: 'Chi', pjTool: 'Etcher E-7', pjProc: 'Etch', pjItem: 'MX-100 x 4', pjPlace: 'Austin, TX, US', pjPpl: 'J. Miller', pjGoal: '라인 증설분 수주', pjNext: '', pjDue: ymd(now - 2 * D), pjShip: '12월 내 ASAP' });
+      Object.assign(C('a1l1'), { pjProd: 'Chi', pjItem: 'SC-20 x 2', pjGoal: '2공장 샘플 평가 통과' });
+      Object.assign(C('b1'), { pjProd: 'Scr', pjTool: 'Deposition D-2', pjProc: 'CVD', pjPlace: 'Hsinchu, TW', pjGoal: '첫 거래 트기', stage: 'quote' });
+      const ym = (k, dd) => { const x = new Date(now); x.setDate(1); x.setMonth(x.getMonth() - k); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + (dd ? '-' + String(dd).padStart(2, '0') : ''); };
+      d.hist = []; let hn = 0;
+      const hs = (cid, at, tx, ty) => d.hist.push({ id: 'h' + (++hn), u: 1, c: now - hn * 1000, caseId: cid, at, tx, ty });
+      hs('c1', ymd(now - 3 * D), '평가 장비 정상 가동 확인', 'eval'); hs('c1', ym(1, 20), '현장 셋업 끝, 데모 평가 시작', 'setup'); hs('c1', ym(2, 5), '출하', 'ship'); hs('c1', ym(3, 14), 'P' + 'O 발행 확인', 'po'); hs('c1', ym(4), '사양서 제출', 'quote');
+      hs('c2', ym(2, 9), '고객 담당자 변경, 회신 없음', 'contact'); hs('c2', ym(3, 2), '신규 공정 일정 보류 통보', 'issue');
+      hs('a1l0', ymd(now - D), '포장 규격 회신 없음 (재촉 메일)', 'contact'); hs('a1l0', ym(1, 11), '고객 미팅: 증설 일정 공유', 'meet');
+      hs('b1', ymd(now - 5 * D), '첫 문의 받음', 'contact');
+    }
     return d;
   }
   if (name === 'stress') {

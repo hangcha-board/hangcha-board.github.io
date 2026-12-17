@@ -2,8 +2,11 @@
  * 사용자 12/16: "항차관리 룰은 최대한 살리되 신규 수주 일정을 관리할 것. 좌측 리스트 똑같이, 거의 비슷하게, 선으로 잇지 말고 표 형식으로"
  * 같은 것: 왼쪽 목록 · 업체 > 건 > 장비 묶음 · 줄(체크 · 그 자리 고치기 · 하위 항목 · 담당자 · 방식 · 급한 색 · ✕ · 끝) · 삭제한 것 · 저장
  * 다른 것: 판 오른쪽이 세 칸 + 화살표가 아니라 두 칸 = [지금 상황(문장)] [할 일(한 줄씩, 누구 차례인지는 줄 딱지)] */
-var SJ_STAGES = [['ask', '문의'], ['spec', '스펙 협의'], ['quote', '견적'], ['won', '수주'], ['make', '제작'], ['ship', '납품'], ['setup', '설치']];
-function sjStageName(v) { for (var i = 0; i < SJ_STAGES.length; i++) if (SJ_STAGES[i][0] === v) return SJ_STAGES[i][1]; return ''; }
+/* 12/17 (사용자 엑셀 구조): 진행 단계 = 견적 / P\u004f / 출하 / 셋업 / 평가 / 양산 / 반품 · 보류. 옛 값은 고치지 않고 보일 때만 맞춤(문의 · 스펙 협의 → 견적, 수주 · 제작 → P\u004f, 납품 → 출하, 설치 → 셋업) */
+var SJ_STAGES = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', '셋업'], ['eval', '평가'], ['mass', '양산'], ['hold', '반품 · 보류']];
+var SJ_STAGE_OLD = { ask: 'quote', spec: 'quote', make: 'won' };
+function sjStageKey(v) { return SJ_STAGE_OLD[v] || v || ''; }
+function sjStageName(v) { v = sjStageKey(v); for (var i = 0; i < SJ_STAGES.length; i++) if (SJ_STAGES[i][0] === v) return SJ_STAGES[i][1]; return ''; }
 function sjColh() {   // 판 칸 머리: 배경 | (순서 기둥) | ← 내부 회신 대기 | 내 차례 | 고객 회신 대기 →  (44-sjboard.js 격자와 같은 열)
   return '<div class="colh sjch" aria-hidden="true"><span class="sjc-bg">배경<em>왜 이렇게 됐나 · 누가 뭐라 했나</em></span><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div>';
 }
