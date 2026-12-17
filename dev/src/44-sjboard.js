@@ -3,15 +3,15 @@
  * PO · 항차 카드 = 머리 한 줄(이름 · 단계 · 대수 · 납기) + 맨 위 묶음(PO · 항차 배경 | 이슈 없는 줄 · ◇ 새 이슈 입력) + 이슈 묶음들.
  * 이슈 묶음 = 옅은 홈 하나: 머리(◆ 일어난 일 · 날짜 · 글 · 진행 막대 · 지금 누구 차례) + 왼쪽 이슈 배경 + 가운데 순서 기둥 + 오른쪽 세 칸.
  * 한 층 = 격자 한 줄, 줄은 자기 칸(누구 차례)에. 만약 = 기둥에서 점선 가지 + 마름모, 그 아래 줄 */
-ui.sjf = { fold: {}, bgAll: false, ifHide: false, tab: 'pj', endOpen: {}, bgOpen: {} };   // 12/17: 처음 탭 = 프로젝트 표(51-sjproj.js)
-if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'object') { ui.sjf.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.sjf.bgAll = !!s.bgAll; ui.sjf.ifHide = !!s.ifHide; ui.sjf.tab = !s.pv ? 'pj' : s.tab === 'flow' || s.tab === 'rep' || s.tab === 'pj' ? s.tab : 'pan'; } })();
-function sjTabNow() { var t = ui.sjf.tab; return t === 'rep' || t === 'flow' || t === 'pj' ? t : 'board'; }
+ui.sjf = { fold: {}, bgAll: false, ifHide: false, tab: 'pan', endOpen: {}, bgOpen: {} };
+if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'object') { ui.sjf.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.sjf.bgAll = !!s.bgAll; ui.sjf.ifHide = !!s.ifHide; ui.sjf.tab = s.tab === 'flow' || s.tab === 'rep' ? s.tab : 'pan'; } })();
+function sjTabNow() { var t = ui.sjf.tab; return t === 'rep' || t === 'flow' ? t : 'board'; }
 function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, tab: ui.sjf.tab, pv: 1 }); }
 var SJC = { 'in': 5, me: 7, cu: 9 }, SJ_COLS = ['in', 'me', 'cu'];
 /* 창 폭에 따른 판 모양 (명세 5-7): w = 넓음(배경 = 왼쪽 칸) · nb = 1560 이하(배경 = 이슈 머리 밑 가로 띠) · ph = 폰 700 이하(한 줄로 세우기) */
 function sjLay() { var w = window.innerWidth; return w <= 700 ? 'ph' : w / curZoom() <= 1560 ? 'nb' : 'w'; }
 ui.sjLay = '';
-function sjMainCls() { var l = ui.sjLay = sjLay(); return ' sj' + (ui.sjf.tab === 'rep' ? ' rep' : ui.sjf.tab === 'flow' ? ' flow' : ui.sjf.tab === 'pj' ? ' pj' : '') + (l !== 'w' ? ' nb' : '') + (l === 'ph' ? ' ph' : ''); }
+function sjMainCls() { var l = ui.sjLay = sjLay(); return ' sj' + (ui.sjf.tab === 'rep' ? ' rep' : ui.sjf.tab === 'flow' ? ' flow' : '') + (l !== 'w' ? ' nb' : '') + (l === 'ph' ? ' ph' : ''); }
 function sjBgN() { return sjLay() === 'w' ? 3 : 1; }   // 접힌 배경에서 늘 보이는 줄 수 (색 · 보고 표시한 줄은 따로 늘 보임)
 if (SJ) window.addEventListener('resize', function () { if (!mode || ui.tab !== 'board' || !ui.sjLay || sjLay() === ui.sjLay) return; if (typing()) pendingRender = true; else render(); });
 var SJ_X0 = 13, SJ_XS = 11;   // 순서 기둥: 원 가운데 x, 만약 한 단계마다 오른쪽으로
@@ -30,11 +30,12 @@ function sjCrowHtml(c, full) {
   var qt = kids.length ? orderQtyText(c) : '';
   /* 이름 · 단계 · 대수 · 납기 (명세 5-4). 모델은 예전 자료에 값이 있을 때만 */
   var md = String((lot ? lotVal(c, 'model') : c.model) || '').trim() ? (lot ? ftext(c, 'model', '모델', 'md', lotVal(c, 'model')) : ftext(c, 'model', '모델', 'md')) : '';
-  var inf = lot ? fseg(c, 'stage', '단계', SJ_STAGES) + fnum(c, 'qty', '대수', '대', qtyBare(c.qty)) + fdate(c, 'date', '납기', true) + md
-    : fseg(c, 'stage', '단계', SJ_STAGES) + (kids.length ? fc('qty', '총 대수', '<span class="ifs" title="항차 줄 대수 합계">' + (qt ? esc(qt) : DASH) + '</span>', false, 'ro') : fnum(c, 'qty', '대수', '대', qtyBare(c.qty))) + fdate(c, 'date', '납기', true) + (kids.length ? '' : md);
+  var pjx = pjHlChip(c) + ftext(c, 'pjShip', '출하', 'pjf');
+  var inf = lot ? fseg(c, 'stage', '단계', SJ_STAGES) + pjx + fnum(c, 'qty', '대수', '대', qtyBare(c.qty)) + fdate(c, 'date', '납기', true) + md
+    : fseg(c, 'stage', '단계', SJ_STAGES) + (kids.length ? '' : pjx) + (kids.length ? fc('qty', '총 대수', '<span class="ifs" title="항차 줄 대수 합계">' + (qt ? esc(qt) : DASH) + '</span>', false, 'ro') : fnum(c, 'qty', '대수', '대', qtyBare(c.qty))) + fdate(c, 'date', '납기', true) + (kids.length ? '' : md);
   var hd = '<div class="sjhd">' + (!lot && (kids.length || folded) ? pmBtn(!folded, 'fold', c.id, '이 PO와 항차') : '') + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
     '<span class="sjinf">' + inf + '</span>' + tools + del + '</div>';
-  var body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c);
+  var body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : pjInfoHtml(c) + euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + (kids.length ? '' : pjHistHtml(c));
   return '<div class="crow sjr' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + '" data-a="select" data-id="' + c.id + '">' + hd + body + '</div>';
 }
 /* 접힌 카드 요약: 지금인 줄을 누구 차례별로 */
@@ -280,7 +281,7 @@ function sjBgHtml(o, live, strip) {
 }
 /* 판 위 오른쪽: 배경 3줄만 / 다 보기 · 만약 줄 보임 / 숨김 */
 function sjBarHtml() {
-  var tab = sjTabNow(), tabs = '<span class="sjtabs" role="tablist">' + [['pj', '표', '프로젝트'], ['board', '판', '할 일'], ['flow', '구상', '순서도'], ['rep', '보고', '자동']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '<small>' + t[2] + '</small></button>'; }).join('') + '</span>';
+  var tab = sjTabNow(), tabs = '<span class="sjtabs" role="tablist">' + [['board', '판', '할 일'], ['flow', '구상', '순서도'], ['rep', '보고', '자동']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '<small>' + t[2] + '</small></button>'; }).join('') + '</span>';
   if (tab !== 'board') return '<div class="sjbar">' + tabs + '</div>';
   return '<div class="sjbar">' +
     '<button type="button" class="sjtg" data-a="sjBgAll" aria-pressed="' + !!ui.sjf.bgAll + '" title="배경 칸을 ' + sjBgN() + '줄만 보일지, 다 보일지">' + '배경 <b>' + (ui.sjf.bgAll ? '다 보기' : sjBgN() + '줄만') + '</b>' + '<i class="cv" aria-hidden="true"></i></button>' +

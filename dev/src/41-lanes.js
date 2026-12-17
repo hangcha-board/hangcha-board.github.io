@@ -521,6 +521,7 @@ function boardHtml() {
     if (coOpen) {
       if (full && ui.only) cs = cs.filter(function (c) { for (var x = c; x; x = parentOf(x)) if (x.id === ui.only) return true; return false; });
       var shown = cs.filter(function (c) { var p = parentOf(c); return !(p && !p.closed === !c.closed && p.companyId === co.id && isFolded(p) && ui.sel !== c.id); });
+      if (SJ) shown = shown.filter(pjShow);   // 신규 수주: 상황 합계 · 찾기로 거르기
       body += cs.length ? cardsHtml(shown, full) : '<div class="cgrp none"><button type="button" class="addcase" data-a="newCaseOpen" data-co="' + co.id + '">' + ICO.plus + 'PO 추가</button></div>';
       if (full && !ui.only) {
         var closed = casesOf(co.id, true);
@@ -543,9 +544,9 @@ function boardHtml() {
   var colh = cos.length && SJ ? sjColh() : cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
   if (SJ && cos.length && ui.sjf.tab === 'rep') { body = sjRepHtml(); colh = ''; }   // 신규 수주: 보고 탭 (49-sjreport.js)
   if (SJ && cos.length && ui.sjf.tab === 'flow') { body = sjFlowHtml(); colh = ''; }
-  if (SJ && cos.length && ui.sjf.tab === 'pj') { body = pjHtml(); colh = ''; }   // 신규 수주: 프로젝트 표 (51-sjproj.js)   // 신규 수주: 구상 탭 (50-sjflow.js)
   var LF = ui.linkFrom && IX.item[ui.linkFrom];
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> 다음으로 이어질 줄의 점을 눌러.</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
+  if (SJ && cos.length && sjTabNow() === 'board') banner += pjTopHtml();   // 신규 수주: 칸 머리 위에 상황 합계 · 챙길 것 · 찾기 (51-sjproj.js)
   lastCols = 1;
   return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
     '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정

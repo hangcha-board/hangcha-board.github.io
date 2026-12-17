@@ -2212,36 +2212,36 @@ T['폰: 길게 누른 뒤 움직이면 끌기 — 원래 앱 순서 · 칸 이�
 };
 /* 빌드 67: 줄의 꼬리 단추는 줄 오른쪽 끝 "⋯"에 마우스가 가야 펼쳐짐 (사람처럼 줄 → ⋯ 순서로 감) */
 async function tailOn(l) { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(), pg = l.page(); await pg.mouse.move(b.x + b.width / 2, b.y + 14); await pg.mouse.move(b.x + b.width - 17, b.y + 17); await pg.waitForTimeout(30); }
-T['수주: 프로젝트 표(엑셀) — 처음 탭 · 칸 쓰기 Enter 아래 칸 · 방향키 · Delete · Esc · 줄바꿈 · 새 소식 날짜 해석 · 월별 칸 · 단계 고르기 · 찾기 · 새 프로젝트'] = async () => {
-  const h0 = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T13:10:00+09:00', mode: 'local', sjTab: '' }); await h0.page.waitForTimeout(300);
-  assert.ok((await h0.page.locator('.sjtab[aria-selected="true"]').innerText()).startsWith('표'), '처음 탭 = 표'); assert.ok(await h0.page.locator('.pjt .pjr').count() >= 5); await h0.close();
-  const h = await sjOpen({ seed: 'sjp', now: '2026-12-17T13:10:00+09:00', sjTab: 'pj' }), p = h.page; await p.waitForTimeout(300);
-  const C = async (id) => (await h.doc()).cases.find(c => c.id === id), sel = () => p.$eval('td.pjsel', e => e.getAttribute('data-r') + ':' + e.getAttribute('data-k'));
-  await p.click('td.c-goal[data-r="a1l1"]'); await p.keyboard.press('End'); await p.keyboard.type(' 꼭'); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
-  assert.equal((await C('a1l1')).pjGoal, '2공장 샘플 평가 통과 꼭'); assert.equal(await sel(), 'b1:goal', 'Enter = 저장하고 아래 칸');
-  await p.keyboard.press('Delete'); await p.waitForTimeout(100); assert.equal((await C('b1')).pjGoal, '', 'Delete = 칸 비우기');
-  await p.keyboard.press('Control+z'); await p.waitForTimeout(100); assert.equal((await C('b1')).pjGoal, '첫 거래 트기');
-  await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); assert.equal(await sel(), 'b1:next');
-  await p.click('.pjfx'); await p.waitForTimeout(100);
-  await p.click('td.c-item[data-r="b1"]'); await p.keyboard.type('SC-20 x 1'); await p.keyboard.press('Shift+Enter'); await p.keyboard.type('MX-100 x 2'); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
-  assert.equal((await C('b1')).pjItem, 'SC-20 x 1\nMX-100 x 2', 'Shift+Enter 칸 안 줄바꿈');
-  await p.click('td.c-place[data-r="b1"]'); await p.keyboard.type('zzz'); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
-  assert.equal((await C('b1')).pjPlace, 'Hsinchu, TW', 'Esc = 취소');
-  await p.click('td.c-now[data-r="b1"] .pjhadd');
-  for (const t of ['P' + 'O 발행 확인 (8/20)', '26/7/9 현장 셋업 끝', "'27년 1/9 고객 미팅", '2026-05 견적서 제출', '담당자 회신 없음']) { await p.keyboard.type(t); await p.keyboard.press('Enter'); await p.waitForTimeout(100); }
-  const hs = (await h.doc()).hist.filter(x => x.caseId === 'b1' && !x.del).map(x => x.at + '|' + x.ty + '|' + x.tx);
-  ['2026-08-20|po|P' + 'O 발행 확인', '2026-07-09|setup|현장 셋업 끝', '2027-01-09|meet|고객 미팅', '2026-05|quote|견적서 제출', '2026-12-17|issue|담당자 회신 없음'].forEach(w => assert.ok(hs.includes(w), w + ' / ' + hs.join(', ')));
-  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
-  assert.ok(await p.$eval('td.c-m[data-k="m:2026-08"][data-r="b1"]', e => e.textContent.includes('발행 확인')), '8월 칸 자동');
-  await p.click('td.c-stage[data-r="b1"]'); await p.waitForTimeout(100); assert.ok(await p.locator('.pjpick').count(), '단계 목록');
-  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await p.waitForTimeout(100); assert.equal((await C('b1')).stage, 'won');
-  await p.keyboard.press('ArrowRight'); await p.keyboard.press('2'); await p.waitForTimeout(100); assert.equal((await C('b1')).pjHl, 'bad');
-  await p.hover('td.c-now[data-r="b1"] .pjhr'); await p.click('td.c-now[data-r="b1"] .pjhr .pjx'); await p.waitForTimeout(100);
-  assert.equal((await h.doc()).hist.filter(x => x.caseId === 'b1' && x.del).length, 1, '✕ = 그 기록만');
-  await p.fill('.pjq', '셋업'); await p.waitForTimeout(200); assert.equal(await p.locator('.pjr').count(), 2, '찾기 = 이력 글까지'); await p.fill('.pjq', ''); await p.waitForTimeout(200);
-  await p.fill('textarea.pjnew[data-co="cb"]', '칠러 증설'); await p.focus('textarea.pjnew[data-co="cb"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
-  assert.ok((await h.doc()).cases.some(c => c.name === '칠러 증설' && c.companyId === 'cb'));
-  await p.click('[data-a="pjView"][data-v="log"]'); await p.waitForTimeout(100); assert.ok(await p.locator('.pjl').count() > 10, '이력 시간순');
+T['수주: 판에 엑셀 장점 — 표 탭 없음 · 소식 한 줄 날짜 해석 · 후속 할 일 제안 → 판 줄 · 단계 자동 + Ctrl+Z · ◆ 제안 · 챙길 것 · 찾기 · 상황 거르기 · 정보 칸'] = async () => {
+  const h = await sjOpen({ seed: 'sjp', now: '2026-12-17T13:40:00+09:00' }), p = h.page; await p.waitForTimeout(300);
+  const D = async () => { await p.waitForTimeout(400); return p.evaluate(() => JSON.parse(localStorage.getItem('sj_doc:local'))); };
+  assert.equal(await p.locator('.sjtab[data-v="pj"]').count(), 0, '표 탭 없음');
+  assert.equal(await p.locator('.sjtab[aria-selected="true"]').getAttribute('data-v'), 'board');
+  assert.ok(await p.locator('.pjtop .pjsum').count() === 3 && await p.locator('.crow.sjr .pjhl').count() > 0 && await p.locator('.pjhb').count() > 0);
+  const cid = await p.locator('.pjnin[data-e="pjNews"]').first().getAttribute('data-id');
+  let d = await D(); const st0 = d.cases.find(c => c.id === cid).stage, n0 = d.items.filter(i => i.caseId === cid && !i.del).length;
+  await p.click('.pjnin[data-id="' + cid + '"]'); await p.keyboard.type('고객 회신 없음 (12/15)'); await p.keyboard.press('Enter');
+  d = await D(); const r = d.hist.filter(x => x.caseId === cid).sort((a, b) => b.c - a.c)[0];
+  assert.equal(r.at, '2026-12-15'); assert.equal(r.tx, '고객 회신 없음'); assert.equal(r.sg.length, 1);
+  assert.ok(await p.evaluate(() => document.activeElement.classList.contains('pjnin')), 'Enter 뒤 그 칸 그대로');
+  await p.click('.pjhb[data-id="' + cid + '"] [data-a="pjSugAdd"]');
+  d = await D(); const L = d.items.filter(i => i.caseId === cid && !i.del), nw = L.sort((a, b) => b.c - a.c)[0];
+  assert.equal(L.length, n0 + 1); assert.ok(/재촉/.test(nw.text) && nw.due > 0); assert.equal(await p.locator('.bd .ln[data-id="' + nw.id + '"]').count(), 1, '판에 줄');
+  await p.click('.pjnin[data-id="' + cid + '"]'); await p.keyboard.type('셋업 완료'); await p.keyboard.press('Enter');
+  d = await D(); assert.equal(d.cases.find(c => c.id === cid).stage, 'eval', '셋업 완료 → 평가');
+  await p.click('body', { position: { x: 5, y: 5 } }); await p.keyboard.press('Control+z');
+  d = await D(); assert.equal(d.cases.find(c => c.id === cid).stage, st0, 'Ctrl+Z');
+  assert.ok(await p.locator('[data-a="pjEvFx"]').count() >= 1, '◆ 일어난 일 → 단계 제안');
+  await p.click('.pjw'); assert.ok(await p.locator('.pjwi').count() > 0, '챙길 것 목록');
+  await p.fill('.pjq', 'zzzz없는말'); await p.waitForTimeout(150); assert.equal(await p.locator('.crow.sjr').count(), 0);
+  await p.fill('.pjq', ''); await p.waitForTimeout(150); assert.ok(await p.locator('.crow.sjr').count() > 0);
+  await p.click('.pjsum.s-ok'); await p.waitForTimeout(150);
+  assert.ok((await p.locator('.crow.sjr .pjhl').evaluateAll(a => a.map(e => e.className))).every(c => c.includes('hl-ok')), '상황 거르기');
+  await p.click('.pjsum.s-ok'); await p.click('.crow.sjr .pjhl >> nth=0'); await p.click('.pjo[data-v="bad"]');
+  assert.ok(await p.locator('.crow.sjr .pjhl.hl-bad:not(.auto)').count() >= 1, '상황 직접');
+  const icid = await p.locator('.pjib').first().evaluate(e => e.closest('.crow').dataset.id);
+  await p.hover('.crow.sjr[data-id="' + icid + '"] .sjhd'); await p.click('.crow.sjr[data-id="' + icid + '"] .pjib'); assert.ok(await p.locator('.pjinfo .ifc').count() >= 6);
+  await p.click('.sjtab[data-v="rep"]'); assert.equal(await p.locator('.pjtop').count(), 0);
   assert.deepEqual(h.errors, []); await h.close();
 };
 
