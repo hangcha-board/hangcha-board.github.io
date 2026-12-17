@@ -4,14 +4,14 @@
  * 이슈 묶음 = 옅은 홈 하나: 머리(◆ 일어난 일 · 날짜 · 글 · 진행 막대 · 지금 누구 차례) + 왼쪽 이슈 배경 + 가운데 순서 기둥 + 오른쪽 세 칸.
  * 한 층 = 격자 한 줄, 줄은 자기 칸(누구 차례)에. 만약 = 기둥에서 점선 가지 + 마름모, 그 아래 줄 */
 ui.sjf = { fold: {}, bgAll: false, ifHide: false, tab: 'pan', endOpen: {}, bgOpen: {} };
-if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'object') { ui.sjf.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.sjf.bgAll = !!s.bgAll; ui.sjf.ifHide = !!s.ifHide; ui.sjf.more = s.more && typeof s.more === 'object' ? s.more : {}; ui.sjf.tab = s.tab === 'flow' || s.tab === 'rep' ? s.tab : 'pan'; } })();
+if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'object') { ui.sjf.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.sjf.bgAll = !!s.bgAll; ui.sjf.ifHide = !!s.ifHide; ui.sjf.more = s.more && typeof s.more === 'object' ? s.more : {}; ui.sjf.tab = s.tab === 'flow' || s.tab === 'rep' ? s.tab : 'pan'; ui.sjf.apAll = !!s.apAll; ui.sjf.apOpen = s.apOpen && typeof s.apOpen === 'object' ? s.apOpen : {}; ui.sjf.apOff = !!s.apOff; } })();
 function sjTabNow() { var t = ui.sjf.tab; return t === 'rep' || t === 'flow' ? t : 'board'; }
-function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, tab: ui.sjf.tab, more: ui.sjf.more || {}, pv: 1 }); }
+function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, tab: ui.sjf.tab, more: ui.sjf.more || {}, apAll: !!ui.sjf.apAll, apOpen: ui.sjf.apOpen || {}, apOff: !!ui.sjf.apOff, pv: 1 }); }
 var SJC = { 'in': 5, me: 7, cu: 9 }, SJ_COLS = ['in', 'me', 'cu'];
 /* 창 폭에 따른 판 모양 (명세 5-7): w = 넓음(배경 = 왼쪽 칸) · nb = 1560 이하(배경 = 이슈 머리 밑 가로 띠) · ph = 폰 700 이하(한 줄로 세우기) */
 function sjLay() { var w = window.innerWidth; return w <= 700 ? 'ph' : w / curZoom() <= 1560 ? 'nb' : 'w'; }
 ui.sjLay = '';
-function sjMainCls() { var l = ui.sjLay = sjLay(); return ' sj' + (ui.sjf.tab === 'rep' ? ' rep' : ui.sjf.tab === 'flow' ? ' flow' : '') + (l !== 'w' ? ' nb' : '') + (l === 'ph' ? ' ph' : ''); }
+function sjMainCls() { var l = ui.sjLay = sjLay(); return ' sj' + (ui.sjf.tab === 'rep' ? ' rep' : ui.sjf.tab === 'flow' ? ' flow' : '') + (l !== 'w' ? ' nb' : '') + (l === 'ph' ? ' ph' : '') + (apOn() ? ' ap' : ''); }
 function sjBgN() { return sjLay() === 'w' ? 3 : 1; }   // 접힌 배경에서 늘 보이는 줄 수 (색 · 보고 표시한 줄은 따로 늘 보임)
 if (SJ) window.addEventListener('resize', function () { if (!mode || ui.tab !== 'board' || !ui.sjLay || sjLay() === ui.sjLay) return; if (typing()) pendingRender = true; else render(); });
 var SJ_X0 = 13, SJ_XS = 11;   // 순서 기둥: 원 가운데 x, 만약 한 단계마다 오른쪽으로
@@ -73,7 +73,7 @@ function sjBodyHtml(c) {
 /* 이슈 없는 줄이 없으면 홈 없이 카드 바탕에 바로(시안). ◇ 새 이슈 입력은 항차 · 항차 없는 PO에만 (항차가 있는 PO는 항차마다) */
 function sjBaseHtml(c, live) {
   var R = sjLooseRows(c), rows = R.rows, has = rows.length > 0 || R.endedN > 0;
-  var bgOn = sjCaseBgOn(); if (!has && !bgOn) return '';
+  var bgOn = sjCaseBgOn(c); if (!has && !bgOn) return '';
   var g = sjGridHtml({ owner: c, live: live, rows: rows, st: null, inputs: live && has, key: c.id, dia: '', endedN: R.endedN, endKey: c.id + ':l', noBg: !bgOn });
   /* 머리 없는 묶음(옛 줄)도 모듈 하나: 맨 위 머리 칸에 무슨 일이 벌어졌는지 쓰고 Enter → 그 줄들이 그 머리 아래 흐름(1층 · 2층…)이 됨 */
   var hd = has && live ? '<div class="sjih sjih0" data-xcol="h"><span class="sjfb" aria-hidden="true"></span><span class="sjdm o" aria-hidden="true"></span><span class="sjlab">일어난 일</span><textarea rows="1" class="qline autoh sjwq" data-a="noop" data-fk="sw-' + c.id + '" data-case="' + c.id + '" data-e="sjWrap" data-nl="1" placeholder="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰고 Enter" aria-label="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰기"></textarea></div>' : '';
@@ -81,7 +81,7 @@ function sjBaseHtml(c, live) {
 }
 /* 층별 보임 규칙(사용자 12/17): 업체 제목 · 업체 배경은 무엇을 고르든 판 맨 위에 늘 같은 모양.
  * PO(견적 포함) · 항차의 배경은 왼쪽 목록에서 그 PO(나 그 아래 항차)를 골랐을 때만. 업체 · 전체 화면에는 안 섞임 */
-function sjCaseBgOn() { return !!ui.only; }
+function sjCaseBgOn(c) { if (AP_DET) return !(c && c.id === AP_DET); return !!ui.only; }   // 관리표 메인(12/17 밤): 펼친 아래 판은 항차 배경을 늘 보이고, 그 P\u004f 경과는 위 줄에만
 function sjCoBgHtml(co) {
   var g = sjGridHtml({ owner: co, live: true, rows: [], st: null, inputs: false, key: co.id, dia: '', endedN: 0, endKey: co.id + ':l', bgLab: '업체 배경' });
   return '<div class="sjcob" data-co="' + co.id + '"><div class="sjbody"><div class="sji sjbase sjb0 sjcoi' + (sjBg(co).length ? '' : ' sjbe') + '" data-co="' + co.id + '">' + g + '</div></div></div>';
@@ -253,31 +253,35 @@ function sjLnCls(it) {
   if (r === 'if') c += ' sjif if-' + sjIfState(it) + (sjIfDepth(it) > 1 ? ' if2' : '');
   if (sjFailed(it)) c += ' sjfail';   // 전역 .fl(단추 모양)과 겹치지 않게
   if (r === 'sub') c += ' sjsub';
+  if (it.src === 'c') c += ' apck';   // 관리표: 확인할 것 = 옅은 노랑
   return c;
 }
-function sjLnPre(it) {
-  var r = sjRole(it), s = '';
+function sjLnPre(it, o) {
+  var r = sjRole(it), s = '', ap = o && o.ap;
+  if (ap) s += apPre(it, ap);   // 관리표: 번호 원
   if (r === 'if') s += '<span class="sjifc">' + (sjIfDepth(it) > 1 ? '그것도 안 되면' : '만약') + '</span>';
-  if (r === 'sub') { var p = parentOf2(it); if (p && colKey(p) === colKey(it)) return s; }   // 하위 줄: 윗줄과 차례가 같으면 딱지 없음(시안). 다를 때만
-  return s + sjSideChip(it);
+  if (ap && (ap.n || r === 'if')) return s + sjSideChip(it) + apDeptHtml(it);   // 관리표: 칸이 없으니 누구 차례 딱지는 늘, 그 옆 부서
+  if (r === 'sub') { var p = parentOf2(it); if (p && colKey(p) === colKey(it)) return s + (ap ? apDeptHtml(it) : ''); }   // 하위 줄: 윗줄과 차례가 같으면 딱지 없음(시안). 다를 때만
+  return s + sjSideChip(it) + (ap ? apDeptHtml(it) : '');
 }
-function sjLnPost(it) {
-  var s = '', r = sjRole(it);
+function sjLnPost(it, o) {
+  var s = '', r = sjRole(it), ap = o && o.ap;
   if (sjFailed(it)) s += '<span class="sjfl">안 됨</span>';
   var h = r === 'seq' || r === 'if' ? sjHeadOf(it) : null, isNow = h && !h.ended && sjState(h).ns[it.id];
   if ((isNow || (r === 'loose' && !sjDone(it) && !it.fail)) && colKey(it) !== 'me' && !it.ended) {
     var n = sjDayN(sjSince(it)); if (n >= 1) s += '<span class="sjdn' + (n >= 3 ? ' am' : '') + '" title="이 줄이 지금이 된 지 ' + n + '일">' + n + '일째</span>';
   }
-  if (it.due && !sjDone(it)) { var dd = dayDiff(it.due, now()); s += '<span class="sjdue' + (dd < 0 ? ' late' : dd === 0 ? ' td' : '') + '" title="기한">' + (dd === 0 ? '오늘' : esc(fmtMD(it.due))) + '</span>'; }
+  if (ap) s += apPost(it, ap);   // 관리표: 시점(빈 할 일은 빨간 '언제?') · 끝낸 날 · 출처
+  else if (it.due && !sjDone(it)) { var dd = dayDiff(it.due, now()); s += '<span class="sjdue' + (dd < 0 ? ' late' : dd === 0 ? ' td' : '') + '" title="기한">' + (dd === 0 ? '오늘' : esc(fmtMD(it.due))) + '</span>'; }
   var nif = ui.sjf.ifHide ? sjIfs(it).length : 0;
   if (nif) s += '<button type="button" class="sjifn" data-a="sjIfShow" title="만약 줄 보이기">만약 ' + nif + '</button>';
   return s;
 }
 
 /* ── 배경 칸 (PO · 항차 · 이슈 같은 모양): 한 줄씩 테두리 칸. 3줄 + '+ N줄 더'. 색 · 보고 표시한 줄은 늘 보임 ── */
-function sjBgHtml(o, live, strip, lab) {
+function sjBgHtml(o, live, strip, lab, full) {
   var L = sjBg(o), id = o.id, nw = ui.sjNew && ui.sjNew.cid === id ? ui.sjNew.at : -1, nlv = nw >= 0 ? ui.sjNew.lv || 0 : 0, N = strip ? 1 : 3;
-  var all = ui.sjf.bgAll || !!ui.sjf.bgOpen[id], hid = 0;
+  var all = full || ui.sjf.bgAll || !!ui.sjf.bgOpen[id], hid = 0;   // full = 관리표 경과(다 보임)
   var vis = L.map(function (x, i) { var v = all || i < N || !!x.urg || x.rep === 1; if (!v) hid++; return v; });
   var ro = live ? '' : ' readonly', h = '<div class="sjst' + (strip ? ' sjsts' : '') + '"><span class="sjbl">' + (lab || '배경') + '</span>' + (strip ? '<div class="sjsb">' : '') + (L.length || nw >= 0 ? '<div class="sjstk">' : '');
   L.forEach(function (x, i) {
@@ -301,7 +305,9 @@ function sjNewBg(id, at, lv) { return '<textarea rows="1" class="sjsl sjnew auto
 function sjBarHtml() {
   var tab = sjTabNow(), tabs = '<span class="sjtabs" role="tablist">' + [['board', '판', '할 일'], ['flow', '구상', '순서도'], ['rep', '보고', '자동']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '<small>' + t[2] + '</small></button>'; }).join('') + '</span>';
   if (tab !== 'board') return '<div class="sjbar">' + tabs + '</div>';
-  return '<div class="sjbar">' +
+  var apb = apOn() ? '<button type="button" class="sjtg" data-a="apAll" aria-pressed="' + !!ui.sjf.apAll + '" title="모든 P\u004f 아래에 항차 카드 · 모듈 흐름 · 채널 트리를 펼칠지">' + '깊은 내용 <b>' + (ui.sjf.apAll ? '모두 펼침' : '접음') + '</b><i class="cv" aria-hidden="true"></i></button>' +
+    '<button type="button" class="sjtg" data-a="apPrint" title="관리표를 그대로 인쇄 · PDF로 (A3 가로)">인쇄</button>' : '';
+  return '<div class="sjbar">' + apb +
     '<button type="button" class="sjtg" data-a="sjBgAll" aria-pressed="' + !!ui.sjf.bgAll + '" title="배경 칸을 ' + sjBgN() + '줄만 보일지, 다 보일지">' + '배경 <b>' + (ui.sjf.bgAll ? '다 보기' : sjBgN() + '줄만') + '</b>' + '<i class="cv" aria-hidden="true"></i></button>' +
     '<button type="button" class="sjtg" data-a="sjIfAll" aria-pressed="' + !ui.sjf.ifHide + '" title="만약 줄을 보일지, 숨기고 줄 옆 숫자로만 둘지">' + '만약 줄 <b>' + (ui.sjf.ifHide ? '숨김' : '보임') + '</b>' + '<i class="cv" aria-hidden="true"></i></button>' + tabs + '</div>';
 }

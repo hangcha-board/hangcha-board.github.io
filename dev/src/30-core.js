@@ -140,7 +140,7 @@ function flipPlay(root, fl) {
 function autoH(el) { var sc = el.closest && el.closest('[data-sc]'), t = sc ? sc.scrollTop : 0; el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; if (sc && sc.scrollTop !== t) sc.scrollTop = t; }   // 높이를 잠깐 줄였다 늘릴 때 판 스크롤이 튀지 않게
 function autoHAll(root, kept) {
   var L = [].slice.call(root.querySelectorAll('textarea.autoh')); if (!L.length) return;
-  if (kept && kept.length) L = L.filter(function (el) { var g = el.closest('.cgrp[data-hh]'); return !g || kept.indexOf(g) < 0; });   // 그대로 둔 카드는 높이도 그대로
+  if (kept && kept.length) L = L.filter(function (el) { for (var g = el.closest('[data-hh]'); g; g = g.parentNode && g.parentNode.closest ? g.parentNode.closest('[data-hh]') : null) if (kept.indexOf(g) >= 0) return false; return true; });   // 그대로 둔 카드(관리표 줄 포함)는 높이도 그대로
   L.forEach(function (el) { el.style.height = 'auto'; });
   var H = L.map(function (el) { return el.scrollHeight; });   // 화면 배치는 여기서 한 번만
   L.forEach(function (el, i) { el.style.height = H[i] + 2 + 'px'; });
@@ -152,7 +152,7 @@ function strHash(s) { var h = 5381, i = s.length; while (i) h = (h * 33) ^ s.cha
 var pkSize = '';
 function patchKeep(root, html) {
   var size = window.innerWidth + 'x' + (window.ZM || 1);
-  if (size !== pkSize || !root.querySelector('.cgrp[data-hh]')) { pkSize = size; root.innerHTML = html; return null; }
+  if (size !== pkSize || !root.querySelector('[data-hh]')) { pkSize = size; root.innerHTML = html; return null; }
   var t = document.createElement('div'); t.innerHTML = html;
   var kept = [];
   try { sync(root, t); } catch (x) { root.innerHTML = html; return null; }   // 지우는 칸의 blur 처리 등으로 꼬이면 통째로

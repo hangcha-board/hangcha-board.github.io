@@ -94,7 +94,7 @@ async function open(o) {
   if (o.now) await page.clock.install({ time: new Date(o.now) });
   if (o.seed || o.doc || o.mode === 'local') {
     await page.goto(base + 'terms.html');
-    await page.evaluate(([doc, mode, P, tab]) => { if (doc) localStorage.setItem(P + 'doc:local', JSON.stringify(doc)); if (mode) localStorage.setItem(P + 'mode', JSON.stringify(mode)); if (tab) localStorage.setItem('sj_sjui', JSON.stringify({ tab: tab, pv: 1 })); }, [o.doc || (o.seed ? urgSeed(require('./seed')(o.seed, o.now ? new Date(o.now).getTime() : Date.now())) : null), o.login ? '' : 'local', P, o.suju ? (o.sjTab === undefined ? 'pan' : o.sjTab) : '']);   // 수주: 처음 탭 (기본 판)
+    await page.evaluate(([doc, mode, P, tab, ap]) => { if (doc) localStorage.setItem(P + 'doc:local', JSON.stringify(doc)); if (mode) localStorage.setItem(P + 'mode', JSON.stringify(mode)); if (tab) localStorage.setItem('sj_sjui', JSON.stringify(Object.assign({ tab: tab, pv: 1 }, ap))); }, [o.doc || (o.seed ? urgSeed(require('./seed')(o.seed, o.now ? new Date(o.now).getTime() : Date.now())) : null), o.login ? '' : 'local', P, o.suju ? (o.sjTab === undefined ? 'pan' : o.sjTab) : '', o.ap === true ? {} : o.ap ? o.ap : { apOff: true }]);   // 수주: 처음 탭 (기본 판). ap: true = 관리표 메인(실제 화면 기본), 없으면 옛 판만(옛 검사), 객체 = 관리표 + 그 값(apAll 등)
   }
   await page.goto(base);
   if (o.login) { await page.click('[data-a="login"]'); await page.waitForSelector('.hd'); await page.waitForTimeout(300); }

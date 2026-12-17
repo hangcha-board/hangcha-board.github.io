@@ -137,7 +137,7 @@ function lineHtml(it, where, o) {
   if (s === 'wait' || (s === 'done' && it.prev === 'wait')) txt = txt.replace(/^\[답변대기\]\s*/, '');
   /* 누구 답인지 안 정한 옛 줄: 어림한 칸에 두고, 고객 / 내부 단추로 확정 */
   var wtag = '';   // 칸(왼쪽 내부 / 오른쪽 고객)이 곧 구분이라 따로 묻지 않음
-  h += (SJ ? sjLnPre(it) : '') + '<span class="tx" title="' + txt + '">' + txt + '</span>' + wtag + (SJ ? sjLnPost(it) : '') + planbChip(it) + pwHtml(it);   // SJ: 체크 칸 바로 옆에 누구 차례 딱지
+  h += (SJ ? sjLnPre(it, o) : '') + '<span class="tx" title="' + txt + '">' + txt + '</span>' + wtag + (SJ ? sjLnPost(it, o) : '') + planbChip(it) + pwHtml(it);   // SJ: 체크 칸 바로 옆에 누구 차례 딱지
   var hasWait = liveKids(it).some(function (k) { return showSide(IX.item[k]) === 'wait'; });
   /* 내 차례 → 답 기다림으로 넘기기: 방향이 곧 칸 (왼쪽 = 고객 칸, 오른쪽 = 내부 칸). 이 일은 끝으로, 그 칸에 화살표로 이어진 줄이 생김 */
   var toMeB = colKey(it) === 'me' || TOUCH ? '' : colKey(it) === 'in' ? '<button type="button" class="lwait me hov" data-a="itToMe" data-id="' + it.id + '" title="이 회신을 받고 할 일을 가운데 내 차례에 화살표로 이어 만들어" aria-label="내 차례로">' + tlab('r', '내 차례 →') + '</button>' : '<button type="button" class="lwait me hov" data-a="itToMe" data-id="' + it.id + '" title="이 회신을 받고 할 일을 가운데 내 차례에 화살표로 이어 만들어" aria-label="내 차례로">' + tlab('l', '← 내 차례') + '</button>';   // 회신 대기 줄 → 내 차례 (끝난 줄도, 몇 번이든)
@@ -588,8 +588,8 @@ function dgDown(e) {
   if (bg) { var bd = bg.parentNode, lz = bd.closest('.lanes'); dg = { band: 1, id: bd.getAttribute('data-ids'), ids: bd.getAttribute('data-ids').split(','), cid: lz.getAttribute('data-id'), el: bd, x: e.clientX, y: e.clientY, on: false }; e.preventDefault(); return; }
   var ln = e.target.closest('.ln[data-dg]');
   if (ln) { dg = { id: ln.getAttribute('data-id'), el: ln, x: e.clientX, y: e.clientY, on: false }; return; }
-  var tr0 = e.target.closest('.bd .crow[data-id]');   // 건 카드의 빈 자리 어디든 잡으면 카드째 순서 바꾸기 (줄 · 입력칸은 제외)
-  if (tr0 && !e.target.closest('.qrow,.ln,.band,.sji')) { var tr = tr0; dg = { id: tr.getAttribute('data-id'), el: tr, x: e.clientX, y: e.clientY, on: false, cs: 1 }; if (fxIn && inInfo) { e.preventDefault(); dg.focus = fxIn; } }
+  var tr0 = e.target.closest('.bd .crow[data-id]') || (SJ && e.target.closest('.apr[data-id]'));   // 건 카드의 빈 자리 어디든 잡으면 카드째 순서 바꾸기 (줄 · 입력칸은 제외). 수주 관리표: P\u004f 한 줄의 빈 자리
+  if (tr0 && !e.target.closest('.qrow,.ln,.band,.sji,.apl,.sjsr,.apdet,.appl,.apcobg')) { var tr = tr0; dg = { id: tr.getAttribute('data-id'), el: tr, x: e.clientX, y: e.clientY, on: false, cs: 1 }; if (fxIn && inInfo) { e.preventDefault(); dg.focus = fxIn; } }
 }
 document.addEventListener('mousedown', dgDown);
 /* PO · 항차끼리 순서: 같은 업체 · 같은 단계(PO끼리, 같은 PO의 아래 줄끼리)만 */
@@ -623,11 +623,12 @@ function dgSetup(e) {
   } else if (dg.cs) {
     dg.rows = caseBlockRows(dg.el, dg.id);
     var tb = document.createElement('div'); tb.className = 'bd dgt';
-    dg.rows.forEach(function (tr) { var cl = tr.cloneNode(true); cl.removeAttribute('data-id'); [].forEach.call(cl.querySelectorAll('.crow[data-id]'), function (x) { x.removeAttribute('data-id'); }); tb.appendChild(cl); });
-    g.appendChild(tb); g.style.width = r0.width / z + 'px';
+    if (dg.el.classList.contains('apr')) { var c1 = dg.el.querySelector('.apt'), t1 = document.createElement('div'); t1.className = 'apdgt'; t1.textContent = c1 ? c1.textContent.replace(/\s+/g, ' ').trim() : ''; tb.appendChild(t1); g.appendChild(tb); g.style.width = 'auto'; }   // 관리표 한 줄: 모델 이름표가 따라옴
+    else { dg.rows.forEach(function (tr) { var cl = tr.cloneNode(true); cl.removeAttribute('data-id'); [].forEach.call(cl.querySelectorAll('.crow[data-id]'), function (x) { x.removeAttribute('data-id'); }); tb.appendChild(cl); });
+    g.appendChild(tb); g.style.width = r0.width / z + 'px'; }
     var first = dg.rows[0].getBoundingClientRect(), last = dg.rows[dg.rows.length - 1].getBoundingClientRect(), gap = dg.rows[0].classList.contains('cgrp') ? 8 * z : 0; dg.h = last.bottom - first.top + gap;
     var dr = IX.cs[dg.id], sib = caseSibs(dr).filter(function (x) { return x.id !== dr.id; });
-    dg.sibs = sib.map(function (x) { var tr = document.querySelector('.bd .crow[data-id="' + x.id + '"]'); if (!tr) return null; var rows = caseBlockRows(tr, x.id), a = rows[0].getBoundingClientRect(), b = rows[rows.length - 1].getBoundingClientRect(); return { id: x.id, els: rows, top: a.top, h: b.bottom - a.top + gap, mid: (a.top + b.bottom) / 2 }; }).filter(Boolean);
+    dg.sibs = sib.map(function (x) { var tr = document.querySelector('.bd .crow[data-id="' + x.id + '"]') || (SJ && document.querySelector('.apr[data-id="' + x.id + '"]')); if (!tr) return null; var rows = caseBlockRows(tr, x.id), a = rows[0].getBoundingClientRect(), b = rows[rows.length - 1].getBoundingClientRect(); return { id: x.id, els: rows, top: a.top, h: b.bottom - a.top + gap, mid: (a.top + b.bottom) / 2 }; }).filter(Boolean);
     dg.rows.forEach(function (x) { x.classList.add('dsrc', 'dsib'); });
   } else {
     var cl = dg.el.cloneNode(true); cl.classList.remove('sel'); g.appendChild(cl); g.style.width = r0.width / z + 'px';
@@ -684,7 +685,7 @@ function dgMove(e) {
     return;
   }
   if (dg.cs) {   // 건: 같은 업체 · 같은 층 안에서만
-    var tr = under && under.closest && under.closest('.bd .crow[data-id]'), t = tr && IX.cs[tr.getAttribute('data-id')];
+    var tr = under && under.closest && (under.closest('.bd .crow[data-id]') || (SJ && under.closest('.apr[data-id]'))), t = tr && IX.cs[tr.getAttribute('data-id')];
     var inGroup = t ? (t.id === dg.id || dg.rows.some(function (x) { return x.contains(tr); }) || dg.sibs.some(function (sb) { return sb.els.some(function (x) { return x.contains(tr); }); })) : !!(under && under.closest && under.closest('.cog') && under.closest('.cog') === dg.el.closest('.cog'));
     dropAt = dgShift(inGroup ? cy : null); return;
   }
@@ -963,7 +964,7 @@ document.addEventListener('contextmenu', function (e) {
   if (e.target.closest('input,textarea')) return;
   e.preventDefault(); e.stopImmediatePropagation();
   var lr = ln.getBoundingClientRect();   // 메뉴는 누른 점이 아니라 늘 그 줄 바로 밑 왼쪽에
-  ui.pop = { type: 'item', id: ln.getAttribute('data-id'), x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top };   // 아래에 자리가 없으면 그린 뒤 줄 위로 옮김(30-core.js popFit)
+  ui.pop = { type: 'item', id: ln.getAttribute('data-id'), x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top, ap: SJ && ln.closest('.apl') ? 1 : 0 };   // ap = 관리표 줄(부서 · 시점 · 출처 · 누구 차례 고르기). 아래에 자리가 없으면 그린 뒤 줄 위로 옮김(30-core.js popFit)
   render();
 });
 /* 빌드 66 (사용자 요청): 블록 우클릭 → 삭제. 업체 · PO · 항차(왼쪽 목록 · 판 둘 다) · 흐름 띠.
