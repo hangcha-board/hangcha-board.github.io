@@ -185,7 +185,7 @@ function loginHtml() {
   return '<div class="login"><div class="bx"><h1>' + LOGO + '승훈스 진행사항</h1>' +
     '<p class="mut">업체별 PO마다 내 차례와 회신 대기를 한 화면에서 챙기는 판이야.</p>' + err +
     '<button class="btn pri" data-a="login">구글로 로그인</button>' +
-    '<p class="tip">자료는 네 구글 드라이브의 숨은 앱 폴더와 이 브라우저에만 저장돼. 다른 서버로는 안 보내.</p>' +
+    '<p class="tip">구글 로그인은 자료 백업용이야. 자료는 네 구글 드라이브의 숨은 앱 폴더와 이 브라우저에만 저장되고, 비밀번호는 받지 않아.</p>' +
     '<p class="tip">처음 로그인할 때 \'확인되지 않은 앱\' 화면이 나오면 고급 → 이동을 누르면 돼. 구글 심사를 안 받은 개인 앱이라 나오는 화면이야.</p>' +
     '<button class="btn" data-a="localMode">로그인 없이 이 PC에만 저장</button>' +
     '<p class="tip"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a> · 문의 ' + esc(CFG.contact || '') + '</p></div></div>';

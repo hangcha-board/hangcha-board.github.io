@@ -479,9 +479,9 @@ T['머리 정리: 오른쪽 위 PO 추가 · 메일 붙이기 없음, 업체 줄
   assert.equal((await p.locator('.cohr .coadd').first().innerText()).trim(), '');
   assert.equal(await p.locator('.colh .n, .colh .h2').count(), 0);
   await p.click('.rail .coplus'); await p.keyboard.type('업체 Z'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
-  assert.equal((await p.locator('.coname').first().innerText()).trim(), '업체 Z');   // 맨 위에 생김
-  await hov(p, '.cohr'); await p.locator('.cohr .coadd').first().click(); await p.keyboard.type('PO 9'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
-  assert.match(await p.locator('.bd .crow[data-a="select"]').first().innerText(), /PO 9/);
+  assert.equal((await p.locator('.coname').last().innerText()).trim(), '업체 Z');   // 맨 아래에 생김(사용자 12/17)
+  await p.locator('.cohr').last().scrollIntoViewIfNeeded(); await p.locator('.cohr').last().hover(); await p.locator('.cohr .coadd').last().click(); await p.keyboard.type('PO 9'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  assert.match(await p.locator('.bd .crow[data-a="select"]').last().innerText(), /PO 9/);   // 새 PO도 맨 아래
   await p.click('.rail .coplus'); await p.keyboard.press('Escape'); assert.equal(await p.locator('.coinp').count(), 0);
   assert.deepEqual(h.errors, []); await h.close();
 };

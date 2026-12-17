@@ -1468,9 +1468,9 @@ ENT.coAddSave = function (el) {
   var ex = companies().filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0];
   if (ex) { toast('이미 있는 업체야: ' + ex.name); return; }
   ui.coAdd = false;
-  var top = companies().reduce(function (a, x) { return Math.min(a, x.order || 0); }, 1);
-  change(function () { put('companies', { id: uid(), name: name, full: '', contact: '', order: top - 1, domains: '' }); }, '업체를 만들었어: ' + name);
-  setTimeout(function () { var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0; }, 50);
+  var last = companies().reduce(function (a, x) { return Math.max(a, x.order || 0); }, 0);   // 사용자 12/17: 새 업체는 맨 아래(건 · 항차 추가와 같은 규칙)
+  change(function () { put('companies', { id: uid(), name: name, full: '', contact: '', order: last + 1, domains: '' }); }, '업체를 만들었어: ' + name);
+  setTimeout(function () { var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = b.scrollHeight; }, 50);
 };
 
 /* 업체 머리줄 ✕: 묻지 않고 업체째 지움(건 · 안건도 같이 안 보임). Ctrl+Z로 그대로 살아남 */

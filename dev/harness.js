@@ -35,10 +35,19 @@ function serve() {
 /* 가짜 구글: 계정별 숨은 앱 폴더 */
 function fakeGoogle() {
   const G = { accounts: { u1: { email: 'tester@example.com', files: [] } }, current: 'u1', tokens: {}, calls: [], fail: [], driveOff: false, authFail: false, auths: 0, seq: 0, scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email openid' };
+  G.tok = (prompt) => {
+    G.auths++;
+    if (G.authFail && prompt === 'none') return { type: 'popup_failed_to_open' };
+    const tok = 'tok' + (++G.seq); G.tokens[tok] = { sub: G.current, exp: Date.now() + 3600e3 };
+    return { access_token: tok, token_type: 'Bearer', expires_in: 3599, scope: G.scope };
+  };
   G.handle = async (route) => {
     const req = route.request(), url = new URL(req.url()), method = req.method();
     const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    if (url.hostname === 'accounts.google.com' && url.pathname === '/gsi/client') {   // 가짜 구글 로그인 창(Google Identity Services): 창 대신 바로 토큰을 돌려줌(G.tok)
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.google=window.google||{};google.accounts={oauth2:{initTokenClient:function(o){return{requestAccessToken:function(){window.__fakeTok(o.prompt||"").then(function(r){if(r.type)o.error_callback&&o.error_callback(r);else o.callback(r)})}}}}};' });
+    }
     if (url.hostname === 'accounts.google.com') {
       G.auths++;
       const q = url.searchParams, back = q.get('redirect_uri'), st = q.get('state');
@@ -77,6 +86,7 @@ async function open(o) {
   const browser = o.browser || await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: o.viewport || { width: 1920, height: 1080 }, deviceScaleFactor: o.dsf || 1, hasTouch: !!o.touch, isMobile: !!o.touch, locale: 'ko-KR', timezoneId: 'Asia/Seoul', acceptDownloads: true });   // dsf: 사람에게 보여 줄 캡처는 2
   const G = o.google || fakeGoogle();
+  await ctx.exposeFunction('__fakeTok', (prompt) => G.tok(prompt));
   await ctx.route(/https:\/\/(accounts\.google\.com|www\.googleapis\.com|oauth2\.googleapis\.com)\//, G.handle);
   const page = await ctx.newPage(), errors = []; if (process.env.HC_TO) page.setDefaultTimeout(+process.env.HC_TO);
   page.on('pageerror', e => errors.push(String(e)));

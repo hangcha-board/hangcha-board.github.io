@@ -24,25 +24,38 @@ function takeMoved() {
     setTimeout(function () { toast('옛 주소에서 쓰던 자료를 옮겨 왔어'); }, 600);
   } catch (e) {}
 }
+/* 구글 로그인 결과 (팝업 창에서 · 예전 주소 이동에서 같은 처리) */
+function authOk(back) {
+  var silent = back.mark === 'none';
+  auth.token = back.access_token; auth.exp = Date.now() + (Number(back.expires_in) || 3600) * 1000; auth.scope = back.scope || '';
+  auth.fail = (' ' + auth.scope + ' ').indexOf(NEED_SCOPE + ' ') < 0 ? 'scope' : '';
+  saveAuth();
+  if (silent && auth.sub && mode === 'google') { loadLocal(); render(); finishLogin(false).catch(function () { syncNow(); }); }
+  else {
+    document.getElementById('app').innerHTML = '<div class="login"><div class="bx"><h1>' + esc(document.title) + '</h1><p class="mut">로그인 확인 중…</p></div></div>';
+    finishLogin(true).catch(function () { auth.token = ''; saveAuth(); ui.loginErr = '구글 계정을 확인하지 못했어. 인터넷을 확인하고 다시 눌러줘.'; if (mode !== 'google') mode = lsGet('hc_mode', ''); loadLocal(); render(); });
+  }
+}
+function authErr(back) {
+  if (back.mark === 'none') { auth.fail = back.error || 'fail'; auth.token = ''; saveAuth(); return; }
+  ui.loginErr = back.error === 'state' ? '로그인 확인 값이 안 맞았어. 다시 눌러줘.' : back.error === 'access_denied' ? '로그인을 취소했어.' : back.error === 'popup' ? '로그인 창이 막혔어. 다시 눌러줘.' : back.error === 'network' ? '구글에 연결하지 못했어. 인터넷을 확인하고 다시 눌러줘.' : '로그인이 안 됐어 (' + back.error + ')';
+  if (mode === 'google' && !auth.sub) { mode = ''; lsSet('hc_mode', ''); }
+  if (ui.loginErr && mode) toast(ui.loginErr);
+}
+function authBack(back) {   // 앱이 열린 채 팝업에서 돌아옴
+  if (back.access_token) { authOk(back); return; }
+  authErr(back);
+  if (back.mark === 'none') { if (mode === 'google') setSY('auth'); }
+  render();
+}
 function init() {
   if (window.top !== window.self) { document.getElementById('app').textContent = '이 화면은 다른 사이트 안에서는 열리지 않아.'; return; }
   takeMoved();
   var back = authReturn();
-  if (back && back.access_token) {
-    var silent = back.mark === 'none';
-    auth.token = back.access_token; auth.exp = Date.now() + (Number(back.expires_in) || 3600) * 1000; auth.scope = back.scope || '';
-    auth.fail = (' ' + auth.scope + ' ').indexOf(NEED_SCOPE + ' ') < 0 ? 'scope' : '';
-    saveAuth();
-    if (silent && auth.sub && mode === 'google') { loadLocal(); render(); finishLogin(false).catch(function () { syncNow(); }); }
-    else {
-      document.getElementById('app').innerHTML = '<div class="login"><div class="bx"><h1>승훈스 진행사항</h1><p class="mut">로그인 확인 중…</p></div></div>';
-      finishLogin(true).catch(function () { auth.token = ''; saveAuth(); ui.loginErr = '구글 계정을 확인하지 못했어. 인터넷을 확인하고 다시 눌러줘.'; if (mode !== 'google') mode = lsGet('hc_mode', ''); loadLocal(); render(); });
-    }
-  } else {
-    if (back) {
-      if (back.mark === 'none') { auth.fail = back.error || 'fail'; auth.token = ''; saveAuth(); }
-      else { ui.loginErr = back.error === 'state' ? '로그인 확인 값이 안 맞았어. 다시 눌러줘.' : back.error === 'access_denied' ? '로그인을 취소했어.' : '로그인이 안 됐어 (' + back.error + ')'; if (mode === 'google' && !auth.sub) { mode = ''; lsSet('hc_mode', ''); } if (ui.loginErr && mode) { toast(ui.loginErr); } }
-    }
+  if (CFG.clientId) gisLoad();   // 로그인 창을 누르자마자 열 수 있게 미리 받음
+  if (back && back.access_token) authOk(back);
+  else {
+    if (back) authErr(back);
     if (mode === 'google' && !auth.sub) { mode = ''; lsSet('hc_mode', ''); }
     loadLocal(); render();
     if (mode === 'google') syncNow();

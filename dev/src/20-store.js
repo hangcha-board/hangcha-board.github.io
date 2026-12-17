@@ -54,23 +54,34 @@ function change(fn, label) {
   render();
 }
 
-/* ───────── 구글 로그인 (주소 이동 방식, 고정비 달력과 같음) ───────── */
+/* ───────── 구글 로그인: 팝업(Google Identity Services 토큰 창) ─────────
+ * 예전 '주소 이동 + 돌아올 때 주소에 #access_token' 방식은 크롬이 '위험한 사이트'로 막는 일이 생겨 바꿈(12/17).
+ * 창이 열리려면 누름(클릭) 안에서 바로 불러야 해서, 구글 스크립트는 앱을 열 때 미리 받아 둠 */
 var APP_URL = location.origin + location.pathname.replace(/index\.html$/, '');
 var SCOPES = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
 var NEED_SCOPE = 'auth/drive.appdata';
 function tokenOk() { return !!auth.token && now() < (auth.exp || 0) - 60000; }
 function saveAuth() { lsSet('hc_auth', auth); }
-function authGo(prompt, hint, mark) {
-  var st = uid() + Math.random().toString(36).slice(2);
-  try { sessionStorage.setItem('hc_state', st); } catch (e) {}
-  lsSet('hc_ost', { s: st, m: mark || prompt, t: Date.now() });
-  var q = { client_id: CFG.clientId, redirect_uri: APP_URL, response_type: 'token', scope: SCOPES, include_granted_scopes: 'true', state: st };
-  if (prompt) q.prompt = prompt;
-  if (hint) q.login_hint = hint;
-  location.replace('https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&'));
+function gisReady() { return !!(window.google && google.accounts && google.accounts.oauth2); }
+function gisLoad(cb) {
+  if (gisReady()) { if (cb) cb(true); return; }
+  var s = document.querySelector('script[data-gis]');
+  if (!s) { s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.setAttribute('data-gis', '1'); document.head.appendChild(s); }
+  if (cb) { s.addEventListener('load', function () { cb(gisReady()); }); s.addEventListener('error', function () { cb(false); }); }
 }
-function login() { lsSet('hc_mode_from', mode); authGo('select_account', '', 'login'); }
-function relogin() { authGo(auth.fail === 'scope' ? 'consent' : '', auth.email || '', 'login'); }
+function authGo(prompt, hint, mark) {
+  var go = function (ok) {
+    if (!ok) { authBack({ error: 'network', mark: mark }); return; }
+    var o = { client_id: CFG.clientId, scope: SCOPES, include_granted_scopes: true, prompt: prompt || '',
+      callback: function (r) { authBack(r && r.access_token ? { access_token: r.access_token, expires_in: r.expires_in, scope: r.scope || '', mark: mark } : { error: (r && r.error) || 'fail', mark: mark }); },
+      error_callback: function (e) { var t = e && e.type; authBack({ error: t === 'popup_closed' ? 'access_denied' : t === 'popup_failed_to_open' ? 'popup' : t || 'fail', mark: mark }); } };
+    if (hint) o.login_hint = hint;
+    try { google.accounts.oauth2.initTokenClient(o).requestAccessToken(); } catch (x) { authBack({ error: 'fail', mark: mark }); }
+  };
+  if (gisReady()) go(true); else gisLoad(go);
+}
+function login() { closeFloat(); lsSet('hc_mode_from', mode); authGo('select_account', '', 'login'); }
+function relogin() { closeFloat(); authGo(auth.fail === 'scope' ? 'consent' : '', auth.email || '', 'login'); }
 function trySilent() {
   if (document.hidden || ui.modal || typing()) return false;
   var last = lsGet('hc_silent_at', 0);
@@ -87,7 +98,7 @@ function logout() {
   if (t) { try { fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).catch(function () {}); } catch (e) {} }
   undoStack = []; redoStack = []; loadLocal(); ui.sel = ''; SY.state = 'off'; render();
 }
-/* 구글에서 돌아왔을 때 (#access_token=… 또는 #error=…) */
+/* 예전 주소 이동 방식으로 돌아온 주소(#access_token=…)가 남아 있으면 읽고 바로 지움 */
 function authReturn() {
   if (!/(^|[#&])(access_token|error)=/.test(location.hash)) return null;
   var h = {};
