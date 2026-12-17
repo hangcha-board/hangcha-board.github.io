@@ -20,7 +20,7 @@ var SJ_X0 = 13, SJ_XS = 11;   // 순서 기둥: 원 가운데 x, 만약 한 단�
 function sjCrowHtml(c, full) {
   var lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c);
   var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="이름을 여기에 입력하고 Enter"') + ' aria-label="이름">' + esc(c.name) + '</textarea>'
-    : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + (c.name ? esc(c.name) : DASH) + '</strong>';
+    : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + (c.name ? esc(c.name) : '<span class="iph">—</span>') + '</strong>';
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' + (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>') +

@@ -175,10 +175,10 @@ function hasInfo(c) { var o = orderOf(c); return !!o && (o.kind === 'voy' || o.k
 function namePo(n) { var m = String(n || '').match(/(?:^|[^A-Za-z])P\.?\s?O\.?\s*[-#:]?\s*(\d{3,})/i); return m ? 'PO' + m[1] : ''; }
 function poVal(c) { return (c && (c.po || namePo(c.name))) || ''; }
 function isPre(c) { return !SJ && !!c && !isLot(c) && c.kind === 'voy' && c.po === '' && !namePo(c.name) && !c.closed; }
-var DASH = '<span class="iph">—</span>';
+var DASH = SJ ? '<span class="iph unk">미확인</span>' : '<span class="iph">—</span>';   // 수주: 빈 정보 칸 = 빨간 "미확인"(사용자 12/17)
 function fx(c, f, lab, cls, v, ph) {   // 글자처럼 보이는 입력칸(칸 크기 고정). 비면 "—"
   v = v != null ? v : c[f] || '';
-  return '<input class="fx' + (cls ? ' ' + cls : '') + '" data-c="cinfoSet" data-id="' + c.id + '" data-f="' + f + '" value="' + esc(v) + '" placeholder="' + esc(ph || '—') + '" aria-label="' + lab + '" spellcheck="false" autocomplete="off"' + (f === 'model' ? ' list="hcModels"' : '') + '>';
+  return '<input class="fx' + (cls ? ' ' + cls : '') + (SJ && !ph ? ' unk' : '') + '" data-c="cinfoSet" data-id="' + c.id + '" data-f="' + f + '" value="' + esc(v) + '" placeholder="' + esc(ph || (SJ ? '미확인' : '—')) + '" aria-label="' + lab + '" spellcheck="false" autocomplete="off"' + (f === 'model' ? ' list="hcModels"' : '') + '>';
 }
 /* 칸 하나 = 이름표 + 값. empty면 점선 밑줄 */
 function fc(f, lab, inner, empty, cls) { return '<span class="ifc' + (empty ? ' empty' : '') + (cls ? ' ' + cls : '') + '" data-f="' + f + '"><span class="ifl">' + lab + '</span>' + inner + '</span>'; }
