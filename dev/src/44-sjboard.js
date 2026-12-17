@@ -113,7 +113,7 @@ function sjIssueHtml(h, live) {
 }
 function sjDateChip(it, cls) {
   var d = parseRdd(it.at || '') || null, t = d && !d.month ? d.t : it.c;
-  return '<button type="button" class="sjdate' + (cls ? ' ' + cls : '') + '" data-a="sjDateOpen" data-id="' + it.id + '" title="일어난 날 · 눌러서 고치기">' + (ui.sjDate === it.id ? '' : esc(fmtMD(t))) + '</button>';
+  return '<button type="button" class="sjdate' + (cls ? ' ' + cls : '') + '" data-a="sjDateOpen" data-id="' + it.id + '" title="일어난 날 · 눌러서 고치기">' + (ui.sjDate === it.id ? '' : SJ && d && d.month ? d.m + '월' : esc(fmtMD(t))) + '</button>';
 }
 function sjDateIn(it) {
   return '<input type="text" class="sjdatein" data-fk="sjd-' + it.id + '" data-id="' + it.id + '" data-c="sjDateSet" data-e="blur" value="' + esc(it.at ? dateInText(it.at, now()) : fmtMD(it.c)) + '" placeholder="예: 3/21" aria-label="일어난 날 (예: 3/21)" spellcheck="false" autocomplete="off">';
