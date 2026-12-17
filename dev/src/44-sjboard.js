@@ -25,19 +25,18 @@ function sjCrowHtml(c, full) {
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' + (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 PO 아래에 항차 한 줄 더하기">' + ICO.plus + '항차 추가</button>') +
     '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: 이 줄에서 계속 볼 것">메모</button></span>';
-  var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 줄 지우기">' + ICO.x + '</button>';
+  var del = '';   // 사용자 12/17: 카드 머리(헤딩)는 판에서 못 지움(✕ · 우클릭 삭제 없음). 지우려면 왼쪽 목록에서(Delete · 우클릭)
   var ud = urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed);
   /* 사용자 12/17: 판의 제목 자리는 업체 헤딩. 항차가 있는 P\u004f(묶음)는 판에선 가는 띠만(이름은 왼쪽 목록), P\u004f 번호 · 날짜 · 장소 등은 항차(장비) 카드 머리 칸에 */
   var grp = !lot && kids.length > 0;
   var hd, body;
   if (grp) {
-    var qt = orderQtyText(c);
-    hd = '<div class="sjhd pjgh">' + pmBtn(!folded, 'fold', c.id, '이 PO와 항차') + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
-      '<span class="pjgi">' + pjStageSeg(c) + '<span class="pjgn">항차 ' + kids.length + (qt ? ' · ' + esc(qt) : '') + '</span>' + ftext(c, 'pjGoal', '목표', 'pjf') + '</span>' + tools + del + '</div>';
+    hd = '<div class="sjhd pjgh">' + pmBtn(!folded, 'fold', c.id, '이 PO와 항차') + '<span class="sjnm">' + nm + '</span>' + pjTotHtml(c) + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +   // 사용자 12/17: 이름 바로 옆 '총 n대'(아래 Qty 자동 합계), 그 옆 종류
+      '<span class="pjgi">' + pjPoKindSeg(c) + pjStageSeg(c) + ftext(c, 'pjGoal', '목표', 'pjf') + '</span>' + tools + del + '</div>';
     body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c].concat(kids)) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   } else {
     hd = '<div class="sjhd">' + (folded ? pmBtn(false, 'fold', c.id, '이 카드') : '') + pjKindSeg(c) + '<span class="sjnm">' + nm + '</span>' + ud + (folded ? '<span class="foldtag">접힘</span>' : '') +
-      '<span class="sjinf">' + pjKindCnt(c) + fnum(c, 'qty', 'Qty', '', qtyBare(c.qty)) + (lot ? '' : ftext(c, 'pjGoal', '목표', 'pjf')) + '</span>' + tools + del + '</div>' + (folded ? '' : pjTilesHtml(c));
+      '<span class="sjinf">' + pjKindCnt(c) + pjNeed(fnum(c, 'qty', 'Qty', '대', qtyBare(c.qty))) + (lot ? '' : pjPoKindSeg(c) + ftext(c, 'pjGoal', '목표', 'pjf')) + '</span>' + tools + del + '</div>' + (folded ? '' : pjTilesHtml(c));
     body = folded ? '<div class="fsumw" data-a="fold" data-id="' + c.id + '">' + sjSumText([c]) + '</div>' : euHtml(c) + factsSpot(c, full) + sjBodyHtml(c) + pjHistHtml(c);
   }
   return '<div class="crow sjr' + (ui.sel === c.id ? ' sel' : '') + (lot ? ' lotr' : '') + (folded ? ' cfold' : '') + (c.closed ? ' closed' : '') + (grp ? ' pjgrp' : '') + '" data-a="select" data-id="' + c.id + '">' + hd + body + '</div>';
@@ -60,6 +59,8 @@ function sjSumText(cs) {
 function sjBodyHtml(c) {
   var live = !c.closed, h = '<div class="sjbody">' + sjBaseHtml(c, live);
   sjHeads(c.id, false).forEach(function (hd) { h += sjIssueHtml(hd, live); });
+  /* 모듈 추가(사용자 12/17 "모듈도 쉽게 추가하고 헤딩에 적을 수 있게"): 모듈들 아래 늘 보이는 단추 → 새 모듈이 생기고 커서는 바로 머리(무슨 일이 벌어졌나)에. 항차 · 항차 없는 PO에 (항차가 있는 PO는 항차마다) */
+  if (live && (isLot(c) || !lotsOfOrder(c).length || sjHeads(c.id, false).length > 0)) h += '<button type="button" class="sjmadd" data-a="sjModAdd" data-id="' + c.id + '" title="새 모듈: 무슨 일이 벌어졌는지(머리)부터 쓰고, 그 아래로 할 일 흐름을 이어 가">' + ICO.plus + '모듈 추가<small>무슨 일이 벌어졌는지부터 쓰기</small></button>';
   var ended = sjHeads(c.id, true);
   if (ended.length) {
     var op = !!ui.sjf.endOpen[c.id];
@@ -71,9 +72,19 @@ function sjBodyHtml(c) {
 /* 맨 위 묶음: 왼쪽 PO · 항차 배경, 오른쪽 이슈 없는 줄(옛 자료) + ◇ 새 이슈 입력 */
 /* 이슈 없는 줄이 없으면 홈 없이 카드 바탕에 바로(시안). ◇ 새 이슈 입력은 항차 · 항차 없는 PO에만 (항차가 있는 PO는 항차마다) */
 function sjBaseHtml(c, live) {
-  var R = sjLooseRows(c), rows = R.rows, has = rows.length > 0 || R.endedN > 0, dia = live && (isLot(c) || !lotsOfOrder(c).length || sjHeads(c.id, false).length > 0);
-  var g = sjGridHtml({ owner: c, live: live, rows: rows, st: null, inputs: live && has, key: c.id, dia: dia ? c.id : '', endedN: R.endedN, endKey: c.id + ':l' });
-  return '<div class="sji sjbase' + (has ? '' : ' sjb0') + (sjBg(c).length ? '' : ' sjbe') + '" data-case="' + c.id + '">' + g + '</div>';
+  var R = sjLooseRows(c), rows = R.rows, has = rows.length > 0 || R.endedN > 0;
+  var bgOn = sjCaseBgOn(); if (!has && !bgOn) return '';
+  var g = sjGridHtml({ owner: c, live: live, rows: rows, st: null, inputs: live && has, key: c.id, dia: '', endedN: R.endedN, endKey: c.id + ':l', noBg: !bgOn });
+  /* 머리 없는 묶음(옛 줄)도 모듈 하나: 맨 위 머리 칸에 무슨 일이 벌어졌는지 쓰고 Enter → 그 줄들이 그 머리 아래 흐름(1층 · 2층…)이 됨 */
+  var hd = has && live ? '<div class="sjih sjih0" data-xcol="h"><span class="sjfb" aria-hidden="true"></span><span class="sjdm o" aria-hidden="true"></span><span class="sjlab">일어난 일</span><textarea rows="1" class="qline autoh sjwq" data-a="noop" data-fk="sw-' + c.id + '" data-case="' + c.id + '" data-e="sjWrap" data-nl="1" placeholder="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰고 Enter" aria-label="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰기"></textarea></div>' : '';
+  return '<div class="sji sjbase' + (has ? ' sjmod0' : ' sjb0') + (bgOn && sjBg(c).length ? '' : ' sjbe') + (bgOn ? '' : ' sjnobg') + '" data-case="' + c.id + '">' + hd + g + '</div>';
+}
+/* 층별 보임 규칙(사용자 12/17): 업체 제목 · 업체 배경은 무엇을 고르든 판 맨 위에 늘 같은 모양.
+ * PO(견적 포함) · 항차의 배경은 왼쪽 목록에서 그 PO(나 그 아래 항차)를 골랐을 때만. 업체 · 전체 화면에는 안 섞임 */
+function sjCaseBgOn() { return !!ui.only; }
+function sjCoBgHtml(co) {
+  var g = sjGridHtml({ owner: co, live: true, rows: [], st: null, inputs: false, key: co.id, dia: '', endedN: 0, endKey: co.id + ':l', bgLab: '업체 배경' });
+  return '<div class="sjcob" data-co="' + co.id + '"><div class="sjbody"><div class="sji sjbase sjb0 sjcoi' + (sjBg(co).length ? '' : ' sjbe') + '" data-co="' + co.id + '">' + g + '</div></div></div>';
 }
 function sjLooseRows(c) {
   var rows = [], endedN = 0, show = !!ui.sjf.endOpen[c.id + ':l'];
@@ -117,7 +128,7 @@ function sjIssueHtml(h, live) {
 }
 function sjDateChip(it, cls) {
   var d = parseRdd(it.at || '') || null, t = d && !d.month ? d.t : it.c;
-  return '<button type="button" class="sjdate' + (cls ? ' ' + cls : '') + '" data-a="sjDateOpen" data-id="' + it.id + '" title="일어난 날 · 눌러서 고치기">' + (ui.sjDate === it.id ? '' : SJ && d && d.month ? d.m + '월' : esc(fmtMD(t))) + '</button>';
+  return '<button type="button" class="sjdate' + (cls ? ' ' + cls : '') + '" data-a="sjDateOpen" data-id="' + it.id + '" title="일어난 날 · 눌러서 고치기">' + (ui.sjDate === it.id ? '' : SJ && d && d.month ? new Date(d.t).getFullYear() + '.' + d.m + '월' : esc(fmtYMD(t))) + '</button>';
 }
 function sjDateIn(it) {
   return '<input type="text" class="sjdatein" data-fk="sjd-' + it.id + '" data-id="' + it.id + '" data-c="sjDateSet" data-e="blur" value="' + esc(it.at ? dateInText(it.at, now()) : fmtMD(it.c)) + '" placeholder="예: 3/21" aria-label="일어난 날 (예: 3/21)" spellcheck="false" autocomplete="off">';
@@ -140,7 +151,7 @@ function sjHeadHtml(h, st, live, fold) {
     });
     nowH = '<span class="sjnow"><span class="sjnl">지금</span>' + chips + '</span>';
   }
-  var tx = edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + h.id + '" aria-label="일어난 일 고치기">' + esc(h.text) + '</textarea>'
+  var tx = edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + h.id + '" placeholder="무슨 일이 벌어졌는지 쓰고 Enter" aria-label="일어난 일 고치기">' + esc(h.text) + '</textarea>'
     : '<span class="tx" title="' + esc(h.text) + '">' + esc(h.text) + '</span>';
   return '<div class="sjih" data-xcol="h">' +
     (h.ended ? '<span class="sjfb" aria-hidden="true"></span>' : '<button type="button" class="sjfb" data-a="sjFold" data-id="' + h.id + '" aria-expanded="' + !fold + '" title="' + (fold ? '펼치기' : '머리만 남기고 접기') + '" aria-label="' + (fold ? '펼치기' : '접기') + '">' + (fold ? ICO.pmP : ICO.pmM) + '</button>') +
@@ -180,9 +191,9 @@ function sjGridHtml(o) {
   }
   if (o.dia) { h += '<div class="sjdia" data-xcol="h" style="grid-row:' + ri + '"><span class="sjdm o" aria-hidden="true"></span><textarea rows="1" class="qline autoh sjdq" data-a="noop" data-fk="sd-' + o.dia + '" data-case="' + o.dia + '" data-e="sjEvAdd" data-nl="1" placeholder="일어난 일 추가: 무슨 일이 생겼는지 쓰고 Enter" aria-label="일어난 일 추가: 무슨 일이 생겼는지 쓰기"></textarea></div>'; ri++; }
   var nR = Math.max(1, ri - 1);
-  if (lay !== 'w') return '<div class="sjbgs" data-xcol="s">' + sjBgHtml(o.owner, o.live, true) + '</div><div class="sjg" style="grid-template-rows:repeat(' + nR + ',auto)">' + h + '</div>';   // 1560 이하: 배경은 머리 밑 가로 띠
+  if (lay !== 'w') return (o.noBg ? '' : '<div class="sjbgs" data-xcol="s">' + sjBgHtml(o.owner, o.live, true, o.bgLab) + '</div>') + '<div class="sjg" style="grid-template-rows:repeat(' + nR + ',auto)">' + h + '</div>';   // 1560 이하: 배경은 머리 밑 가로 띠
   return '<div class="sjg" style="grid-template-rows:repeat(' + nR + ',auto) minmax(0,1fr)">' +
-    '<div class="sjbg" data-xcol="s" style="grid-row:1 / span ' + (nR + 1) + '">' + sjBgHtml(o.owner, o.live) + '</div>' + h + '</div>';
+    (o.noBg ? '' : '<div class="sjbg" data-xcol="s" style="grid-row:1 / span ' + (nR + 1) + '">' + sjBgHtml(o.owner, o.live, false, o.bgLab) + '</div>') + h + '</div>';
 }
 /* 순서 기둥: 층마다 번호 원(끝남 ✓ 회색 · 지금 남색 · 나중 흰 원 · 안 됨이 있으면 빨간 테), 만약은 점선 가지 + 마름모 */
 function sjSpineHtml(rows, st, isIssue) {
@@ -264,11 +275,11 @@ function sjLnPost(it) {
 }
 
 /* ── 배경 칸 (PO · 항차 · 이슈 같은 모양): 한 줄씩 테두리 칸. 3줄 + '+ N줄 더'. 색 · 보고 표시한 줄은 늘 보임 ── */
-function sjBgHtml(o, live, strip) {
+function sjBgHtml(o, live, strip, lab) {
   var L = sjBg(o), id = o.id, nw = ui.sjNew && ui.sjNew.cid === id ? ui.sjNew.at : -1, nlv = nw >= 0 ? ui.sjNew.lv || 0 : 0, N = strip ? 1 : 3;
   var all = ui.sjf.bgAll || !!ui.sjf.bgOpen[id], hid = 0;
   var vis = L.map(function (x, i) { var v = all || i < N || !!x.urg || x.rep === 1; if (!v) hid++; return v; });
-  var ro = live ? '' : ' readonly', h = '<div class="sjst' + (strip ? ' sjsts' : '') + '"><span class="sjbl">배경</span>' + (strip ? '<div class="sjsb">' : '') + (L.length || nw >= 0 ? '<div class="sjstk">' : '');
+  var ro = live ? '' : ' readonly', h = '<div class="sjst' + (strip ? ' sjsts' : '') + '"><span class="sjbl">' + (lab || '배경') + '</span>' + (strip ? '<div class="sjsb">' : '') + (L.length || nw >= 0 ? '<div class="sjstk">' : '');
   L.forEach(function (x, i) {
     if (live && nw === i) h += sjNewBg(id, i, nlv);
     if (!vis[i]) return;
@@ -334,6 +345,25 @@ ENT.sjEvAdd = function (el) {
   el.value = ''; var it;
   change(function () { it = sjNew(cid, 'me', text, { kind: 'ev', at: sjToday(), noParse: true }); sjAppendO(it, sjTops(cid).concat([it])); });
   if (it && !window.__noFocus) { ui.focus = 'sq-' + it.id + '-me'; render(); }
+};
+/* + 모듈 추가: 빈 머리(오늘 날짜)가 생기고 바로 쓰기. 비운 채 나가면 사라짐 */
+ACT.sjModAdd = function (el, e) {
+  if (e) e.stopPropagation();
+  var cid = el.getAttribute('data-id'); if (!IX.cs[cid] || IX.cs[cid].closed) return;
+  closeFloat();
+  change(function () { var it = sjNew(cid, 'me', '', { kind: 'ev', at: sjToday(), noParse: true }); sjAppendO(it, sjTops(cid).concat([it])); ui.editItem = it.id; ui.focus = 'tedit'; });
+};
+/* 머리 없는 묶음의 머리 칸: Enter = 새 머리(오늘 날짜)를 만들고, 그 묶음의 줄들을 순서 그대로 그 아래 층으로. 커서는 그 모듈의 내 차례 입력줄로 */
+ENT.sjWrap = function (el) {
+  var cid = el.getAttribute('data-case'), text = lineText(el.value); if (!text || !IX.cs[cid]) return;
+  el.value = ''; var h;
+  change(function () {
+    var L = sjLoose(cid).slice(), heads = sjTops(cid).filter(function (x) { return sjIsHead(x); });
+    h = sjNew(cid, 'me', text, { kind: 'ev', at: sjToday(), noParse: true });
+    sjRenum([h].concat(heads));
+    L.forEach(function (x, k) { x.parent = h.id; delete x.par; x.sjo = k; touch('items', x); });
+  }, '머리를 달았어 (Ctrl+Z로 되돌리기)');
+  if (h && !window.__noFocus) { ui.focus = 'sq-' + h.id + '-me'; render(); }
 };
 /* 날짜 칩: 누르면 그 자리에서 날짜 쓰기 (예: 3/21) */
 ACT.sjDateOpen = function (el, e) { if (e) { e.stopPropagation(); e.preventDefault(); } var id = el.getAttribute('data-id'); if (!IX.item[id]) return; ui.sjDate = id; ui.focus = 'sjd-' + id; render(); var q = document.querySelector('[data-fk="sjd-' + id + '"]'); if (q) q.select(); };

@@ -192,3 +192,63 @@
 /* 좁은 줄(하위 줄 등)에선 연결 단추를 고리 그림만(글 누를 자리를 덜 가림). 이름은 마우스 올리면 */
 .main.sj .sjlkw .sjlk .tt{display:none}
 @container lu (min-width:320px){.main.sj .sjlkw .sjlk .tt{display:inline}}
+
+/* ── 12/17 밤(사용자): 총 n대 · P\004f 종류 · 확인 필요 · 모듈 구분 · 업체 배경 ── */
+.main.sj .pjtot{flex:none;display:inline-flex;align-items:baseline;gap:3px;height:24px;padding:0 9px;border-radius:12px;background:var(--s3);font-size:13px;font-weight:500;line-height:24px;color:var(--c-text2);white-space:nowrap}
+.main.sj .pjtot b{font-size:var(--f-md);font-weight:700;color:var(--c-text)}
+.main.sj .pjtot.z b{font-weight:400;color:var(--c-text3)}
+/* 종류 색: Demo 보라 · 양산 초록 · 추가 발주 파랑 · Spare 회색 · 무상 교체 주황 (판 단추 · 왼쪽 목록 딱지 · 고르기 창 같은 색) */
+.kd-demo{--kf:#f3eefc;--kl:#8e4ec6;--kt:#6235a8}
+.kd-mass{--kf:#e9f6ec;--kl:#46a758;--kt:#1d6b34}
+.kd-add{--kf:#e8f0fe;--kl:#3e63dd;--kt:#2748b8}
+.kd-spare{--kf:#eceef1;--kl:#8b8d98;--kt:#43464f}
+.kd-free{--kf:#fff0e3;--kl:#f76b15;--kt:#a84600}
+.main.sj .pjsb[class*="kd-"]{color:var(--kt)}
+.main.sj .pjsb.on[class*="kd-"]{background:var(--kf);color:var(--kt);box-shadow:0 0 0 1px var(--kl)}
+.rail .ri .rkd{flex:none;margin-left:-4px;height:18px;padding:0 7px;border-radius:9px;background:var(--kf);color:var(--kt);box-shadow:inset 0 0 0 1px var(--kl);font-size:11px;font-weight:600;line-height:18px;white-space:nowrap;cursor:pointer}
+.rail .ri .rkd.none{padding:0 5px;background:transparent;color:#a0a3ad;box-shadow:none;outline:1px dashed #c4c6ce;outline-offset:-1px;font-size:10.5px;font-weight:500}
+.rail .ri .rkd:hover{filter:brightness(.96)}
+.rail .ri .rkd.none:hover{color:#3730aa;outline-color:#3730aa}
+.rail .rco .ri .n.rq{min-width:0;padding:0 7px;white-space:nowrap}
+.rail .rco .ri.k.k2 .n.rq:not(.z){color:#43464f}
+.rail .ri.k .radd:has(+.n.rq){order:9;margin-left:auto;margin-right:-7px}   /* 이름 바로 옆 = 총 n대 · 종류, + 단추는 맨 끝 */
+.rail .ri.k:has(.radd) .radd+.n.rq{margin-left:-2px}
+.rail .ri.k:hover .radd+.n.rq,.rail .ri.k:focus-visible .radd+.n.rq{visibility:visible}   /* + 단추는 이름과 딱지 사이 틈에만(딱지를 안 가림) */
+/* 수주 앱 왼쪽 목록: 딱지 둘(종류 · 총 n대)이 더 들어가서 기본 폭을 조금 넓힘(끌어서 바꾼 폭이 있으면 그 폭) */
+html:has(.main.sj){--rail-w:320px}
+@media (max-width:1280px){html:has(.main.sj){--rail-w:248px}}
+.pop.pjkpop .pseg{flex-wrap:wrap;max-width:300px}
+.pop.pjkpop .pseg button{flex:0 0 auto;color:var(--kt,inherit)}
+.pop.pjkpop .pseg button.on{background:var(--kf,#fff);box-shadow:inset 0 0 0 1.5px var(--kl,var(--s11));font-weight:600}
+/* 항차 카드의 P\004f 번호 칸: 읽기만(위 P\004f 이름에서 고침) */
+.main.sj .pjporo{flex:none;height:26px;padding:0;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;line-height:26px;letter-spacing:-.01em;color:var(--c-text);white-space:nowrap;cursor:pointer}
+.main.sj .pjporo:hover{color:#3730aa}
+/* 중요 칸이 비면: 글은 빨간 "미확인"(60-suju.css .unk) 그대로 */
+.main.sj .pjporo.none{font-size:13px;font-weight:500;color:var(--u-r)}   /* 빈 칸 = 다른 빈 정보 칸과 같은 빨간 글("미확인" 규칙), 여기선 "위 P/O에서 입력" */
+/* 모듈(무슨 일이 벌어졌나 + 그 아래 흐름) 하나하나가 따로 보이게: 테 + 색 머리 띠 + 간격 */
+.main.sj .sjbody{gap:16px}
+.main.sj .sji:not(.sjb0){border:1px solid #d6d5e3;box-shadow:0 1px 2px rgba(22,17,94,.05)}
+@media (max-width:600px){.main.sj .sji:not(.sjb0){border-width:1px 0}}   /* 폰: 좌우 테 2px도 줄 글 폭에서 빼지 않음 */
+.main.sj .sji:not(.sjb0)>.sjih{min-height:38px;margin:-8px -12px 10px;padding:5px 12px;border-radius:11px 11px 0 0;background:#e9e7f8;box-shadow:inset 0 -1px 0 #d3d0ee}
+.main.sj .sji.sjbase:not(.sjb0)>.sjih{margin-top:-6px}
+.main.sj .sji.sjfold>.sjih{margin-bottom:-8px;border-radius:11px;box-shadow:none}
+.main.sj .sji.u-r:not(.sjb0)>.sjih{box-shadow:inset 3px 0 0 var(--u-r),inset 0 -1px 0 #d3d0ee}
+.main.sj .sji.u-y:not(.sjb0)>.sjih{box-shadow:inset 3px 0 0 var(--u-y),inset 0 -1px 0 #d3d0ee}
+.main.sj .sji.u-g:not(.sjb0)>.sjih{box-shadow:inset 3px 0 0 var(--u-g),inset 0 -1px 0 #d3d0ee}
+.main.sj .sjih>.sjdm{width:12px;height:12px}
+.main.sj .ln.sjhx .tx{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.main.sj .ln.sjhx .tedit{font-size:16px;font-weight:600}
+.main.sj .ln.sjhx:hover{background:rgba(255,255,255,.75)}
+.main.sj .sjih0 .sjwq{flex:1 1 auto;min-width:0;min-height:30px;margin:0;padding:4px 10px;border:1px dashed #a9a5df;border-radius:8px;background:#fff;font-size:15px;font-weight:600}
+.main.sj .sjih0 .sjwq::placeholder{font-weight:500;color:#6f6aa8}
+.main.sj .sjih0 .sjwq:focus{border-style:solid;border-color:transparent}
+.main.sj .sjmadd{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 16px 0 12px;border:1.5px dashed #a9a5df;border-radius:10px;background:#fff;font:inherit;font-size:var(--f-md);font-weight:600;color:#3730aa;cursor:pointer}
+.main.sj .sjmadd svg{width:14px;height:14px}
+.main.sj .sjmadd small{font-size:12px;font-weight:400;color:var(--c-text3)}
+.main.sj .sjmadd:hover{background:#f3f2fd;border-style:solid}
+/* 업체 배경: 무엇을 고르든 그 업체 맨 위에 같은 모양 */
+.main.sj .sjcob{margin:0 0 14px;padding:10px 16px 12px;border-radius:14px;background:#fff;box-shadow:var(--e-card,0 1px 2px rgba(20,20,32,.06),0 0 0 1px rgba(20,20,32,.05))}
+.main.sj .sjcob .sjbody{margin-top:0}
+.main.sj .sjcob .sjbl{font-weight:600;color:var(--c-text)}
+/* 급한 점: 수주 카드 머리에 올리면 빈 점이 보임(원래 앱 .cs와 같은 규칙) */
+.main.sj .crow:hover>.sjhd .ud.u-0,.main.sj .crow:focus-within>.sjhd .ud.u-0{visibility:visible}
