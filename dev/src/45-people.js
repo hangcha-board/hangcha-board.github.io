@@ -125,8 +125,11 @@ var TI = {
   how: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2.3" y="3.8" width="11.4" height="8.6" rx="1.6"/><path d="M2.8 4.6 8 8.6l5.2-4"/></svg></i>',
   sub: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 2.8v4.6c0 1.2.9 2.1 2.1 2.1H10"/><path d="M8 7.3l2.2 2.2L8 11.7"/><path d="M12.6 2.6v4M10.6 4.6h4"/></svg></i>',
   l: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13 8H3m4-4L3 8l4 4"/></svg></i>',
-  r: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i>'
+  r: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i>',
+  link: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6.6 9.4l2.8-2.8"/><path d="M7.4 4.6l1.2-1.2a2.6 2.6 0 013.7 3.7l-1.2 1.2"/><path d="M8.6 11.4l-1.2 1.2a2.6 2.6 0 01-3.7-3.7l1.2-1.2"/></svg></i>'
 };
+/* 수주: 줄에 올리면 뜨는 "연결하기"(사용자 12/17 "연결 버튼 어딨냐 · 직접 잇게"). 누르고 → 이을 줄을 누르면 화살표(원래 앱 linkStart · linkClick 그대로) */
+function sjLinkBtn(it) { return '<button type="button" class="lwait sjlk hov" data-a="linkStart" data-id="' + it.id + '" title="연결하기: 누른 다음 이을 줄을 눌러 (이 줄 → 그 줄 화살표 · 이어진 줄을 다시 누르면 끊김 · Esc 취소)" aria-label="연결하기">' + tlab('link', '연결하기') + '</button>'; }
 function tlab(ic, t) { return TI[ic] + '<span class="tt">' + t + '</span>'; }
 function pwQa(it) {
   return '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="담당자 (여러 명 가능)" aria-label="담당자">' + tlab('who', '+ 담당자') + '</button>' +

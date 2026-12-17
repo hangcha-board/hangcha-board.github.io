@@ -145,9 +145,9 @@ function sjHeadHtml(h, st, live, fold) {
   return '<div class="sjih" data-xcol="h">' +
     (h.ended ? '<span class="sjfb" aria-hidden="true"></span>' : '<button type="button" class="sjfb" data-a="sjFold" data-id="' + h.id + '" aria-expanded="' + !fold + '" title="' + (fold ? '펼치기' : '머리만 남기고 접기') + '" aria-label="' + (fold ? '펼치기' : '접기') + '">' + (fold ? ICO.pmP : ICO.pmM) + '</button>') +
     '<span class="sjdm" aria-hidden="true"></span><span class="sjlab">일어난 일</span>' + (ui.sjDate === h.id ? sjDateIn(h) : sjDateChip(h)) +
-    '<div class="ln sjhx' + (edit ? ' editing' : '') + '" draggable="false"' + (h.ended ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + h.id + '">' + tx + '</div>' +
+    '<div class="ln sjhx' + (edit ? ' editing' : '') + sjLkCls(h) + '" draggable="false"' + (h.ended ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + h.id + '">' + tx + '</div>' +
     '<span class="sjhr">' + prog + nowH + '</span>' +
-    (TOUCH || !live ? '' : '<button type="button" class="xdel" data-a="sjIssueDel" data-id="' + h.id + '" title="이 이슈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 이슈 지우기">' + ICO.x + '</button>') + '</div>';
+    (TOUCH || !live || h.ended ? '' : sjLinkBtn(h)) + (TOUCH || !live ? '' : '<button type="button" class="xdel" data-a="sjIssueDel" data-id="' + h.id + '" title="이 이슈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 이슈 지우기">' + ICO.x + '</button>') + '</div>';
 }
 
 /* ── 격자: 배경 칸 + 순서 기둥 + 세 칸 (맨 위 묶음 · 이슈 같은 함수) ── */
@@ -230,10 +230,12 @@ function sjTileHtml(x, r) {
 function sjEvHtml(it, live) {
   var edit = ui.editItem === it.id;
   return '<span class="sjlab">일어난 일</span>' + (ui.sjDate === it.id ? sjDateIn(it) : sjDateChip(it)) +
-    '<div class="ln sjev' + (urgOwn(it) ? ' u-' + it.urg : '') + (edit ? ' editing' : '') + '" draggable="false"' + ' data-sdg="1"' + ' data-a="itemOpen" data-id="' + it.id + '">' +
+    '<div class="ln sjev' + (urgOwn(it) ? ' u-' + it.urg : '') + (edit ? ' editing' : '') + sjLkCls(it) + '" draggable="false"' + ' data-sdg="1"' + ' data-a="itemOpen" data-id="' + it.id + '">' +
     (edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="일어난 일 고치기">' + esc(it.text) + '</textarea>' : '<span class="tx">' + esc(it.text) + '</span>') +
-    (TOUCH || !live ? '' : '<span class="tail"><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button></span>') + '</div>';
+    (TOUCH || !live ? '' : '<span class="tail"><span class="tg tflow">' + sjLinkBtn(it) + '</span><span class="tsep" aria-hidden="true"></span><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button></span><span class="sjlkw">' + sjLinkBtn(it) + '</span>') + '</div>';
 }
+/* 연결 중: 이을 수 있는 줄 표시(lineHtml의 lkCls와 같은 규칙) = ◆ 머리줄 · 일어난 일 줄에도 */
+function sjLkCls(it) { var LF = ui.linkFrom && IX.item[ui.linkFrom]; return LF ? (LF.id === it.id ? ' lsrc' : LF.caseId === it.caseId ? ' ltgt' + (linked(LF, it) ? ' lon' : '') : '') : ''; }
 /* lineHtml(40-board.js)이 수주 앱에서 더 붙이는 것: 줄 모양 · 앞 딱지 · 뒤 딱지 */
 function sjLnCls(it) {
   var r = sjRole(it), c = '';

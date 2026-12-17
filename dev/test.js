@@ -2398,6 +2398,38 @@ T['수주: 제품 종류 칠러 · 스크러버(카드 제목 왼쪽 펼친 단�
   assert.equal(await o.page.locator('.pjkind, .pjktag').count(), 0, '원래 앱엔 없음'); await o.close();
 };
 
+T['수주: 연결하기 — 줄에 올리면 바로 보이는 단추 · 우클릭 메뉴 · 이을 줄 누르면 화살표(같은 칸 · 다른 이슈도) · 다시 누르면 끊김 · Esc · Ctrl+Z · 판 안 밀림'] = async () => {
+  const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page;
+  await p.waitForTimeout(400);
+  const all = await p.$$eval('.crow.sjr .sjbody .ln[data-id]', es => es.map(e => [e.getAttribute('data-id'), !!(e.querySelector('.sjlk') || (e.classList.contains('sjhx') && e.parentElement.querySelector(':scope>.sjlk')))]));
+  assert.ok(all.length > 5 && all.every(x => x[1]), '모든 줄(◆ 포함)에 연결하기');
+  const lns = p.locator('.sji:not(.sjbase) .sjcl .ln[data-id]'), a = lns.nth(0), ida = await a.getAttribute('data-id');
+  await a.scrollIntoViewIfNeeded(); await a.hover(); await p.waitForTimeout(80);
+  assert.ok(await a.locator('.sjlkw .sjlk').isVisible(), '⋯까지 안 가도 보임');
+  const y0 = (await a.boundingBox()).y;
+  await a.locator('.sjlkw .sjlk').click(); await p.waitForTimeout(150);
+  assert.equal(await p.locator('main.linking').count(), 1); assert.ok(Math.abs((await a.boundingBox()).y - y0) < 1, '판 안 밀림');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100); assert.equal(await p.locator('main.linking').count(), 0, 'Esc 취소');
+  // 같은 칸 줄로 잇기
+  const col = await a.evaluate(e => e.closest('.sjcl').getBoundingClientRect().left);
+  const same = await p.$$eval('.crow.sjr .sjbody .ln[data-id]', (es, [ida, col]) => { const A = es.find(e => e.getAttribute('data-id') === ida), box = A.closest('.crow.sjr'); const o = es.find(e => e !== A && box.contains(e) && Math.abs(e.getBoundingClientRect().left - A.getBoundingClientRect().left) < 30 && !e.classList.contains('sjev')); return o && o.getAttribute('data-id'); }, [ida, col]);
+  assert.ok(same, '같은 칸 줄');
+  await a.hover(); await a.locator('.sjlkw .sjlk').click(); await p.waitForTimeout(100);
+  await p.locator('.ln[data-id="' + same + '"]').click(); await p.waitForTimeout(200);
+  let d = await h.doc(), t = d.items.find(x => x.id === same);
+  assert.ok(t.ref === ida || (t.also || []).includes(ida), '이어짐'); assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"][data-to="' + same + '"]').count(), 1, '같은 칸 화살표');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
+  assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"]').count(), 0, 'Ctrl+Z');
+  // 우클릭 메뉴 → 연결하기 → ◆ 다른 이슈 머리줄
+  await a.click({ button: 'right' }); await p.waitForTimeout(100);
+  await p.click('.sjpop [data-a="linkStart"]'); await p.waitForTimeout(100);
+  const hd = await p.$$eval('.crow.sjr .sjbody .ln.sjev[data-id]', (es, ida) => { const A = document.querySelector('.ln[data-id="' + ida + '"]'), box = A.closest('.crow.sjr'), si = A.closest('.sji'); const o = es.find(e => box.contains(e) && e.closest('.sji') !== si); return o && o.getAttribute('data-id'); }, ida);
+  if (hd) { await p.locator('.ln[data-id="' + hd + '"]').click(); await p.waitForTimeout(200); assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"][data-to="' + hd + '"]').count(), 1, '다른 이슈 화살표');
+    await a.hover(); await a.locator('.sjlkw .sjlk').click(); await p.locator('.ln[data-id="' + hd + '"]').click(); await p.waitForTimeout(200);
+    assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"]').count(), 0, '다시 누르면 끊김'); }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
