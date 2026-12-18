@@ -2122,7 +2122,7 @@ span.apwh{cursor:inherit}
 
 /* ───────── 항차 일정 표 (관리표 P/O 줄 아래, 신규 수주) ─────────
  * 엑셀 표처럼 작은 글씨 · 가는 줄. 칸 = 글처럼 보이는 쓰는 칸, 빈 칸 빨간 "미확인", 바뀐 옛 날짜 = 회색 취소선 */
-.trk{display:grid;grid-template-columns:minmax(89px,max-content) repeat(3,minmax(84px,1fr)) minmax(113px,max-content) minmax(161px,max-content);max-width:933px;margin:0 9px 6px 13px;border:1px solid var(--ap-line,#e3e4ea);border-radius:4px;background:#fff;font-size:11px;font-variant-numeric:tabular-nums;overflow:hidden}
+.trk{display:grid;grid-template-columns:minmax(89px,max-content) repeat(3,minmax(84px,1fr)) minmax(132px,max-content) minmax(190px,max-content);max-width:1000px;margin:0 9px 6px 13px;border:1px solid var(--ap-line,#e3e4ea);border-radius:4px;background:#fff;font-size:11px;font-variant-numeric:tabular-nums;overflow:hidden}
 .trkr{display:contents}
 .trkr>*{display:flex;flex-wrap:wrap;align-items:center;gap:2px 3px;min-width:0;min-height:20px;padding:2px 6px;box-shadow:inset 0 -1px 0 var(--ap-line,#e3e4ea),inset 1px 0 0 var(--ap-line,#e3e4ea)}
 .trkr>:first-child{box-shadow:inset 0 -1px 0 var(--ap-line,#e3e4ea)}
@@ -2561,11 +2561,12 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .rail .rsech .radd svg,.rail .rmini .radd svg{width:10px;height:10px}
 .rail .rsech:hover .radd,.rail .rsech:focus-visible .radd,.rail .rmini:hover .radd,.rail .rmini:focus-visible .radd{visibility:visible}
 .rail .rsech .radd:hover,.rail .rmini .radd:hover{background:rgba(20,23,28,.08)}
-.rail .rsech .tx{flex:0 1 auto}
-.rail .rsech .rsecn{margin-left:auto}
-.rail .rmini:has(.radd) .tx{flex:0 1 auto}
-.rail .rmini .radd{margin-left:-3px}
-.rail .rmini .n{margin-left:auto}
+/* 12/18 촘촘해진 뒤: +가 머리 한가운데 오면 접으려고 누를 때 새 카드가 생김 → +는 오른쪽 숫자 바로 앞(글 칸이 남는 폭을 다 씀) */
+.rail .rsech .tx{flex:1 1 auto}
+.rail .rsech .rsecn{margin-left:0}
+.rail .rmini:has(.radd) .tx{flex:1 1 auto}
+.rail .rmini .radd{margin-left:0}
+.rail .rmini .n{margin-left:0}
 .rail .rmnew{display:inline-flex;align-items:center;gap:3px;align-self:flex-start;flex:none;margin:5px 0 0 11px;height:23px;padding:0 9px 0 6px;border:1px dashed var(--line-2);border-radius:5px;background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .rail .rmnew svg{width:11px;height:11px}
 .rail .rmnew:hover{border-color:var(--accent-line);background:var(--accent-bg)}
