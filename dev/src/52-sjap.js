@@ -158,7 +158,7 @@ function apC4(c, lots, open, live) {
   if (!open) h += apLotNow(c, lots);
   return h + '</div>';
 }
-function apC5(c) { return '<div class="apc5"><span class="apl0 apgl"><i aria-hidden="true">🎯</i>목표</span>' + apF(c, 'pjGoal', '미확인', 'apgoal') + '</div>'; }
+function apC5(c) { return '<div class="apc5"><span class="apl0 apgl">목표</span>' + apF(c, 'pjGoal', '미확인', 'apgoal') + '</div>'; }
 
 /* 할 일 단위: 머리 없는 줄(번호) · 모듈 머리(◆) · 모듈 층(번호, 동시에는 같은 번호) · 중간에 일어난 일 · 만약 */
 function apUnits(c, show) {
@@ -255,7 +255,7 @@ function apDetHtml(c) {
 function apNewRow(co) {
   return '<div class="apr apnew" data-co="' + co.id + '"><div class="apg"><div class="apc1"><span class="apnl">새 PO 입력용</span><textarea rows="1" class="qline autoh apnq" data-a="noop" data-fk="apn-' + co.id + '" data-co="' + co.id + '" data-e="apNew" data-nl="1" placeholder="모델 쓰고 Enter (예: Chiller ABC-10)" aria-label="새 PO: 모델 쓰기"></textarea>' +
     '<div class="apghost">Product · Main Tool · Process · Qty. · Ship Date · Eval. Period · Remarks · 스펙 · Place · 담당자</div></div>' +
-    '<div class="apc2 apghost">P\u004f No. · 날짜 · 진행</div><div class="apc3 apghost">배경 (Goal)<br>경과 (Status)</div><div class="apc4 apghost">해결할 문제<br>1 누가 무엇을 하기 (언제)</div><div class="apc5 apghost">🎯 목표</div></div></div>';
+    '<div class="apc2 apghost">P\u004f No. · 날짜 · 진행</div><div class="apc3 apghost">배경 (Goal)<br>경과 (Status)</div><div class="apc4 apghost">해결할 문제<br>1 누가 무엇을 하기 (언제)</div><div class="apc5 apghost">목표</div></div></div>';
 }
 
 /* ── 줄에 붙는 것 (lineHtml → sjLnPre · sjLnPost가 o.ap일 때 부름) ── */

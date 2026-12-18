@@ -45,7 +45,7 @@
   --c-danger:var(--red11);
 
   /* 그림자: 가는 테 + 가까운 그림자 + 먼 그림자 (Refactoring UI의 2겹 그림자) */
-  --e-card:0 0 0 1px rgba(20,20,32,.11);   /* 12/18 사무용: 그림자 없이 가는 테만 */
+  --e-card:0 0 0 1px rgba(20,20,32,.21);   /* 12/18 사무용: 그림자 없이 가는 테만. 저녁: 카드 끝이 바닥과 확실히 갈리게 .11 → .21(사용자 "경계가 모호해 화면이 더 이어지는 것 같아") */
   --e-tile:0 0 0 1px rgba(20,20,32,.12);      /* 줄 타일: 가는 잉크 테 + 바로 밑 그림자 */
   --e-tile-h:0 0 0 1px rgba(20,20,32,.3);
   --e-pop:0 0 0 1px rgba(20,20,32,.12),0 6px 18px -6px rgba(20,20,32,.18);
@@ -1085,6 +1085,17 @@ textarea.qline,textarea.subin{display:block;height:auto;min-height:23px;padding:
 /* 엑셀 칸처럼 '골라진' 칸: 고치는 중(흰 바탕 + 입체 테)과 구분되게 남색 테만 */
 .sjsr.csel,.ln.csel{box-shadow:0 0 0 2px var(--a9,#3730aa),0 2px 8px -3px rgba(22,17,94,.25)!important;border-radius:4px}
 
+/* ── 칸 폭 = 내용만큼 (12/18 저녁, 41-lanes.js laneFit) ──
+ * .lmeas = 재는 순간만(칸 = 가장 긴 줄, 줄 칸 크기 질의는 잠깐 끔) · .lfit = 잰 폭(--lw1~3, 예전 폭이 최대)을 모든 줄 · 칸 머리에. 카드도 그 폭만큼만(남는 곳은 회색 바닥) */
+.bd.lmeas .lanes,.bd.lmeas .crow>.lanes{grid-template-columns:repeat(3,max-content) !important}
+.bd.lmeas .lanes .lu{container-type:normal}
+.bd.lmeas .lanes textarea{field-sizing:content}   /* 고치는 중인 줄도 글 길이로 잼(누르자마자 칸이 좁아지지 않게) */
+.bd.lfit{--lws:calc(var(--lw1) + var(--lw2) + var(--lw3) + 2 * var(--lane-gap))}
+.bd.lfit .lanes,.bd.lfit .colg{grid-template-columns:var(--lw1) var(--lw2) var(--lw3)}
+.bd.lfit .crow{grid-template-columns:var(--case-w) var(--lws)}
+.bd.lfit .colh{grid-template-columns:var(--case-w) var(--lws);justify-content:start}
+.bd.lfit .cgrp{width:fit-content;max-width:100%}
+
 /* ───────── 신규 수주 관리 (.main.sj 안에서만. 42-suju.js · 43-sjmodel.js · 44-sjboard.js) ─────────
  * 판 = PO · 항차 카드(흰 종이) → 묶음 홈(옅은 회색: 맨 위 묶음 · 이슈마다 하나) → 줄 타일(흰).
  * 격자 열(칸 머리와 같음): 배경 | 틈 | 순서 기둥 | 틈 | 내부 | 틈 | 내 차례 | 틈 | 고객 */
@@ -1950,14 +1961,14 @@ html:has(.main.sj){--rail-w:240px}
 .apc2 .apkv{grid-template-columns:29px minmax(0,1fr)}
 .appl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .appl.apm{margin-top:4px}
-.app{display:inline-flex;align-items:center;height:18px;border-radius:999px;background:var(--s3);box-shadow:inset 0 0 0 1px var(--s5);color:var(--s10);white-space:nowrap}
+.app{display:inline-flex;align-items:center;height:18px;border-radius:3px;background:var(--s3);box-shadow:inset 0 0 0 1px var(--s5);color:var(--s10);white-space:nowrap}
 .app .appb{height:100%;padding:0 3px 0 7px;border:0;background:none;font:inherit;font-size:var(--f-xs);font-weight:700;color:inherit;cursor:pointer}
 .app b.appb{display:inline-flex;align-items:center;padding:0 7px;cursor:default}
 .app .appd{height:100%;padding:0 7px 0 2px;border:0;background:none;font:inherit;font-size:10.5px;font-weight:500;color:inherit;opacity:.85;cursor:pointer;font-variant-numeric:tabular-nums}
 .app .appd.z{opacity:0;padding-right:5px}
 .app:hover .appd.z{opacity:.6}
 .app .appb[disabled],.app .appd[disabled]{cursor:default}
-.app .appin{width:63px;height:15px;margin:0 3px 0 2px;padding:0 5px;border:0;border-radius:999px;background:#fff;box-shadow:var(--e-focus);font:inherit;font-size:10.5px;outline:0}
+.app .appin{width:63px;height:15px;margin:0 3px 0 2px;padding:0 5px;border:0;border-radius:3px;background:#fff;box-shadow:var(--e-focus);font:inherit;font-size:10.5px;outline:0}
 .app.s-done{background:#e5f4e9;box-shadow:inset 0 0 0 1px #b6dfc0;color:var(--grass11)}
 .app.s-now{background:#fff0e5;box-shadow:inset 0 0 0 1.5px #f7a26b;color:var(--orange11)}
 .app.s-wait{background:#fff;box-shadow:none;outline:1.5px dashed var(--s8);outline-offset:-1.5px;color:var(--c-text2)}
@@ -2023,16 +2034,12 @@ span.appic{cursor:inherit}
 .main.sj .apl .ln.done.apck{--tile:transparent;--lnbg:transparent}   /* 끝낸 '확인' 줄은 노랑 바탕 뺌 */
 .apdp{flex:none;height:14px;margin-top:1px;padding:0 4px;border:0;border-radius:3px;font:inherit;font-size:10.5px;font-weight:700;line-height:14px;cursor:pointer;white-space:nowrap}
 span.apdp{cursor:inherit}
-.apdp.dp1{background:#e8e8f7;color:#3730aa}
-.apdp.dp2{background:#dff5f0;color:#00745f}
-.apdp.dp3{background:#ffeee2;color:#b84300}
-.apdp.dp4{background:#f2ebe3;color:#7a5230}
-.apdp.dp5{background:#e2f3e5;color:#2a7e3b}
-.apdp.dp0{background:var(--s3);color:var(--s11)}
-.apwh{flex:none;height:14px;margin-top:1px;padding:0 4px;border:0;border-radius:3px;background:#eaf1ff;font:inherit;font-size:10.5px;font-weight:600;line-height:14px;color:#1c46ae;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+/* 부서 딱지: 12/18 사용자 "사무용 · 화려할 필요 없음" → 색 없이 같은 회색 (글자로 구분) */
+.apdp{background:var(--s3);color:var(--s11)}
+.apwh{flex:none;height:14px;margin-top:1px;padding:0 4px;border:0;border-radius:3px;background:transparent;box-shadow:inset 0 0 0 1px var(--s6);font:inherit;font-size:10.5px;font-weight:600;line-height:14px;color:var(--s11);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
 span.apwh{cursor:inherit}
-.apwh.late{background:var(--red3);color:var(--red11)}
-.apwh.td{background:#fff3d6;color:var(--amber-t)}
+.apwh.late{background:var(--red3);box-shadow:none;color:var(--red11)}
+.apwh.td{background:#fff3d6;box-shadow:none;color:var(--amber-t)}
 .apwh.need{background:transparent;box-shadow:inset 0 0 0 1px var(--red6);color:var(--red11)}
 .apwh.need:hover{background:var(--red3)}
 .apdd{flex:none;margin-top:1px;font-size:10.5px;line-height:15px;font-weight:600;color:var(--grass11);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -2118,7 +2125,7 @@ span.apwh{cursor:inherit}
   html:has(.main.sj.ap),body:has(.main.sj.ap),body:has(.main.sj.ap) #app{height:auto !important;overflow:visible !important;background:#fff}
   .main.sj.ap,.main.sj.ap .bpane,.main.sj.ap .bscroll{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important;margin:0 !important;background:#fff}
   .main.sj.ap .bstick{position:static;margin:0;padding:0;background:#fff}
-  .main.sj.ap .colh.aph0{position:static;margin:0;border-radius:0;box-shadow:none}
+  .main.sj.ap .colh.aph0{position:static;width:auto !important;margin:0;border-radius:0;box-shadow:none;grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr !important}   /* 화면에서 맞춘 칸 폭(apFitHead) 대신 종이 폭 비율 */
   .main.sj.ap .bscroll::before{content:'프로젝트 관리표 · Action Plan';display:block;margin:0 0 5px;font-size:14px;font-weight:700;color:#16115e}
   .main.sj.ap textarea.autoh{field-sizing:content;height:auto !important;overflow:visible}   /* 종이 폭에서 줄이 더 접혀도 글이 잘리지 않게 */
   .main.sj.ap .apl .sjw.w-me,.main.sj.ap .apl .appic:not(.on),.main.sj.ap .apcobg:not(:has(.sjsr)){display:none}   /* 종이엔 '내 차례'는 빼고 내부 · 고객 대기만 */

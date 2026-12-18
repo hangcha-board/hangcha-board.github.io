@@ -78,6 +78,28 @@ function laneLayout(c, ci, full) {
   var next = Math.max.apply(null, top), nL = 0;
   return { units: units, shown: shown, row: row, inBand: inBand, bands: bands, last: next + nL, tops: top.slice(), rest: rest, up: up, nested: nested };   // tops: 칸마다 비어 있는 첫 가로 줄 = 새 줄 입력칸 자리
 }
+/* ── 칸 폭 = 내용만큼 (12/18 저녁 사용자 3440 와이드: "좌우 여백 너무 많아. 지금 폭은 최대로, 시작은 훨씬 작게") ──
+ * 세 칸(내부 · 내 차례 · 고객) 폭 = 모든 PO 줄에서 그 칸의 가장 긴 줄 길이, 단 예전 폭(판을 셋으로 나눈 폭)을 넘지 않음. 카드 · 칸 머리도 그 합만큼만.
+ * 줄마다 따로인 격자라 한 번 재서(.lmeas: 칸 = max-content) 같은 값을 모두에 넣음(.lfit + --lw1~3). PO 정보가 옆에 있는 넓은 배치에서만(좁으면 그대로) */
+function laneFit() {
+  if (SJ || TOUCH || typeof document === 'undefined') return;
+  var bd = document.querySelector('.main.board .bscroll.bd'); if (!bd) return;
+  bd.classList.remove('lfit', 'lmeas');
+  var L = [].slice.call(bd.querySelectorAll('.crow > .lanes')); if (!L.length) return;
+  var row = L[0].parentNode, rc = getComputedStyle(row).gridTemplateColumns.split(' ');
+  if (rc.length !== 2) return;   // PO 정보가 위로 올라간 좁은 배치
+  var cap = getComputedStyle(L[0]).gridTemplateColumns.split(' ').map(parseFloat);
+  if (cap.length !== 3) return;
+  bd.classList.add('lmeas');
+  var mx = [0, 0, 0];
+  L.forEach(function (el) { getComputedStyle(el).gridTemplateColumns.split(' ').map(parseFloat).forEach(function (w, i) { if (i < 3 && w > mx[i]) mx[i] = w; }); });
+  bd.classList.remove('lmeas');
+  var W = mx.map(function (m, i) { return Math.ceil(Math.min(cap[i], Math.max(m, Math.min(cap[i], 190)))); });
+  if (W[0] + W[1] + W[2] >= cap[0] + cap[1] + cap[2] - 1) return;   // 이미 꽉 참 = 예전 그대로
+  W.forEach(function (w, i) { bd.style.setProperty('--lw' + (i + 1), w + 'px'); });
+  bd.classList.add('lfit');
+}
+if (!SJ && typeof window !== 'undefined') window.addEventListener('resize', function () { laneFit(); if (typeof drawLinks === 'function') drawLinks(); });
 function lanesHtml(c, ci, full) {
   if (SJ) return sjLanesHtml(c, ci, full);
   var L = laneLayout(c, ci, full), live = !c.closed, LF = ui.linkFrom && IX.item[ui.linkFrom];
