@@ -345,17 +345,21 @@ T['내 차례의 "→ 답 대기": 그 일은 그대로(체크는 직접), 답 �
 T['고른 줄은 빈 자리(칸 빈 곳 · 줄 밖)를 누르면 풀림'] = async () => {
   const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, n = () => p.locator('.crow.sel').count();
   const pick = async () => { await p.locator('.crow[data-id="b2"] .nm').first().click(); await p.keyboard.press('Escape'); await p.waitForTimeout(100); assert.equal(await n(), 1); };
+  /* 칸 안 빈 곳 = 줄 · 띠 · 단추가 없는 자리를 찾아 누름(104부터 칸 폭이 내용만큼이라 고정 비율 자리는 줄 위일 수 있음) */
+  const empty = (sel) => p.evaluate((sel) => { const L = document.querySelector(sel), r = L.getBoundingClientRect();
+    for (let y = r.top + 6; y < r.bottom - 4; y += 6) for (let x = r.left + 6; x < r.right - 6; x += 8) { const e = document.elementFromPoint(x, y); const q = e && e.closest('.ln,.band,.tail,[data-a],button,textarea,input,a'); if (e && L.contains(e) && !(q && L.contains(q))) return [x, y]; }
+    return null; }, sel);
   await pick();   // 같은 줄의 칸 빈 곳 → 풀림 (입력 상자 안 뜸)
-  const cell = p.locator('.crow[data-id="b2"] .lanes'); await cell.scrollIntoViewIfNeeded(); const bx = await cell.boundingBox();
-  await p.mouse.click(bx.x + (bx.width - 68) / 3 + 17, bx.y + 10); await p.waitForTimeout(100);   // 칸 사이 빈 틈
+  await p.locator('.crow[data-id="b2"] .lanes').scrollIntoViewIfNeeded(); const e1 = await empty('.crow[data-id="b2"] .lanes'); assert.ok(e1, '칸 안 빈 곳이 있음');
+  await p.mouse.click(e1[0], e1[1]); await p.waitForTimeout(100);   // 칸 사이 빈 틈
   assert.equal(await n(), 0); assert.equal(await p.locator('.add').count(), 0);
   await pick();   // 표 밖 빈 곳 → 풀림
   await p.locator('.bscroll').evaluate(e => { e.scrollTop = e.scrollHeight; }); const sc = await p.locator('.bscroll').boundingBox();
   await p.mouse.click(sc.x + sc.width / 2, sc.y + sc.height - 30); await p.waitForTimeout(100);   // 판 밑 빈 공간
   assert.equal(await n(), 0);
   await pick();   // 다른 줄의 칸 빈 곳 → 그 줄로 옮겨 가지 않고 풀리기만
-  await p.locator('.crow[data-id="t2"] .lanes').scrollIntoViewIfNeeded(); const o = await p.locator('.crow[data-id="t2"] .lanes').boundingBox();
-  await p.mouse.click(o.x + (o.width - 68) / 3 + 17, o.y + o.height / 2); await p.waitForTimeout(100);   // 칸 사이 틈
+  await p.locator('.crow[data-id="t2"] .lanes').scrollIntoViewIfNeeded(); const e3 = await empty('.crow[data-id="t2"] .lanes'); assert.ok(e3, '다른 줄 칸 빈 곳');
+  await p.mouse.click(e3[0], e3[1]); await p.waitForTimeout(100);   // 칸 사이 틈
   assert.equal(await n(), 0);
   await pick();   // 다른 줄의 건 칸 빈 곳 → 풀리기만
   const cc = await p.locator('.crow[data-id="t2"] .cs').first().boundingBox();
