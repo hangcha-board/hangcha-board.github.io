@@ -167,3 +167,10 @@
 ## 12/18 친 글 그대로 (두 앱, 원래 앱 빌드 + 수주 같이)
 - lineText · sjOut · 칸별 `.replace(/\s+/g,' ').trim()` 20곳을 keepText로(30-core.js). 화면: #app{white-space:pre-wrap}(10-shell.css), .ln .tx pre-line → pre-wrap. apParse는 부서 · (시점)을 떼었을 때만 그 자리 공백 정리. 검사 test.js '두 앱: 친 글의 공백 그대로'.
 - 그대로 둔 곳(해석용): 날짜 읽기(parseDateIn), qtyBare, 사람 찾기(pMatch), 끌기 그림자 글, 새 P/O 모델 이름 뽑기.
+
+## 수주 35 (12/18): Product = [장비 | 파츠] → 장비면 [칠러 | 스크러버] — 원래 앱 94 그대로
+- 51-sjproj.js PJ_KIND(딱지 CHI · SCR · PARTS) · pjIsEq · pjKindName · pjKindSeg(1단 + 장비면 .pjk2w '›' 2단) · ACT.pjKindSet(칠러 · 스크러버 또 누르면 'eq', 장비 · 파츠 또 누르면 ''). pjSpecBox는 원래 chi · scr만이라 파츠 · 장비(종류 아직)는 트리 없음.
+- 52-sjap.js: Product 글(항차 있을 때) = pjKindName 이어 붙임, 전부 파츠면 스펙 줄 뺌(Qty 대별 트리가 있으면 남김), 새 줄 "파츠 · 부품 · part(s)" → parts.
+- 자료 바꿀 것 없음: 옛 'chi' · 'scr'가 곧 장비. 채널 · Inlet 값은 파츠로 바꿔도 안 지움(다시 장비로 돌리면 보임).
+- 검사: '수주: 제품 구분 …', '수주 관리표: Product = …', '사양 트리 박스'는 장비 먼저 누르게 고침.
+
