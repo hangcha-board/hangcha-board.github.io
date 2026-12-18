@@ -204,7 +204,7 @@ function sjBgRowAt(o, i, dir) {
 /* 위 · 아래에 행 추가 단추 둘(줄 · 배경 줄 같은 모양, 단축키 함께 보임) */
 function sjRowBtns(a, id, i) {
   var at = ' data-id="' + id + '"' + (i != null ? ' data-i="' + i + '"' : '');
-  return '<button data-a="' + a + '"' + at + ' data-v="-1">위에 행 추가 <span class="mut">Ctrl+Shift+Enter</span></button><button data-a="' + a + '"' + at + ' data-v="1">아래에 행 추가 <span class="mut">Ctrl+Enter</span></button>';
+  return '<button data-a="' + a + '"' + at + ' data-v="-1">위에 행 추가 <span class="mut">Ctrl+Shift+Enter</span></button><button data-a="' + a + '"' + at + ' data-v="1">아래에 행 추가 <span class="mut">Ctrl+Enter</span></button>' + (a === 'sjsRow' ? dupBtn('sjsDup', id, i) : dupBtn('itDup', id));   // 복제(48-dup.js): 행 추가 바로 밑
 }
 /* 줄 위 · 아래에 행 추가(사용자 12/17 "위아래 행추가 개념, 하위도 마찬가지, 숫자는 자동"): 같은 자리(같은 윗줄 · 같은 단계 · 같은 칸)에 빈 줄 + 바로 쓰기.
  * 순서 줄은 층째로 봄(동시에 묶음 사이를 가르지 않음). ◆ 머리줄 아래 = 그 모듈 첫 줄. 비운 채 나가면 사라짐. 번호는 순서로 다시 매겨짐 */

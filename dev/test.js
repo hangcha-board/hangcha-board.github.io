@@ -3145,6 +3145,59 @@ T['간단히 보기 · 수주: 관리표 P\u004f 우클릭 → 작은 카드(할
   assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a1', 'a2'], '자세히 보기로 되돌림');
   assert.deepEqual(h.errors, []); await h.close();
 };
+T['복제: 우클릭 "복제" + Ctrl+D — 업체 · PO · 항차 · 줄(하위까지) · 배경 줄, 원본 바로 아래, 안 내용 통째, 이름 뒤 (복사), Ctrl+Z (두 앱)'] = async () => {
+  const h = await H.open({ seed: 'demo', now: NOW, viewport: { width: 1920, height: 1200 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(400);
+  const live = (d, k) => d[k].filter(x => !x.del);
+  const A = await p.evaluate(() => document.querySelector('.bd .crow[data-id]:not(.lotr)').getAttribute('data-id'));
+  let d0 = await h.doc(); const a1 = d0.cases.find(x => x.id === A), lots0 = live(d0, 'cases').filter(x => x.parent === A).length, its0 = live(d0, 'items').filter(x => x.caseId === A || live(d0, 'cases').some(c => c.parent === A && c.id === x.caseId)).length;
+  /* PO: 판 우클릭 → 복제 */
+  await p.locator('.bd .crow[data-id="' + A + '"] > .cs .c1 .nm').click({ button: 'right' }); await Z();
+  assert.equal(await p.locator('.pop.blkpop [data-a="blkDup"]').count(), 1, 'PO 메뉴에 복제');
+  await p.click('.pop.blkpop [data-a="blkDup"]'); await Z();
+  let d = await h.doc(), nc = live(d, 'cases').find(x => x.name === a1.name + ' (복사)');
+  assert.ok(nc && nc.id !== A && nc.companyId === a1.companyId, '복제본 + (복사)');
+  assert.equal(live(d, 'cases').filter(x => x.parent === nc.id).length, lots0, '항차도 통째');
+  const nIds = [nc.id].concat(live(d, 'cases').filter(x => x.parent === nc.id).map(x => x.id));
+  assert.equal(live(d, 'items').filter(x => nIds.includes(x.caseId)).length, its0, '줄도 통째');
+  const sib = live(d, 'cases').filter(x => x.companyId === a1.companyId && !x.parent).sort((a, b) => a.order - b.order).map(x => x.id);
+  assert.equal(sib[sib.indexOf(A) + 1], nc.id, '원본 바로 아래');
+  assert.ok(live(d, 'items').filter(x => nIds.includes(x.caseId) && x.ref).every(x => d.items.find(y => y.id === x.ref && nIds.includes(y.caseId))), '화살표는 복제본 안끼리');
+  await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('Control+z'); await Z();
+  assert.ok(!live(await h.doc(), 'cases').some(x => x.name === a1.name + ' (복사)'), 'Ctrl+Z');
+  /* 줄: 판 우클릭 → 복제 (하위까지) */
+  const L = await p.evaluate(() => document.querySelector('.bd .crow[data-id]:not(.lotr) .ln[data-id]:not(.done)').getAttribute('data-id'));
+  const t0 = (await h.doc()).items.find(x => x.id === L).text;
+  await p.locator('.bd .ln[data-id="' + L + '"] .tx').click({ button: 'right' }); await Z();
+  await p.click('.pop [data-a="itDup"]'); await Z();
+  d = await h.doc(); assert.equal(live(d, 'items').filter(x => x.text === t0).length, 2, '줄 복제(글 그대로)');
+  /* Ctrl+D = 마우스 올린 줄 */
+  await p.locator('.bd .ln[data-id="' + L + '"] .tx').hover(); await p.keyboard.press('Control+d'); await Z();
+  d = await h.doc(); assert.equal(live(d, 'items').filter(x => x.text === t0).length, 3, 'Ctrl+D');
+  /* 업체: 목록 우클릭 → 복제 */
+  const co = d.companies.find(x => x.id === a1.companyId), nCo = live(d, 'cases').filter(x => x.companyId === co.id).length;
+  await p.locator('.rail .rco>.ri[data-id="' + co.id + '"]').click({ button: 'right' }); await Z();
+  await p.click('.pop.blkpop [data-a="blkDup"]'); await Z();
+  d = await h.doc(); const nco = live(d, 'companies').find(x => x.name === co.name + ' (복사)');
+  assert.ok(nco, '업체 복제'); assert.equal(live(d, 'cases').filter(x => x.companyId === nco.id).length, nCo, '업체 안 PO · 항차 통째');
+  assert.equal(await p.locator('.rail .rco>.ri[data-id="' + nco.id + '"]').count(), 1, '목록에 보임');
+  assert.deepEqual(h.errors, []); await h.close();
+  /* 수주: 관리표 줄(만약까지) · PO · 경과 줄 */
+  const s = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1200 } }), q = s.page; await q.waitForTimeout(300);
+  await apLn(q, 'n1').click({ button: 'right' }); await q.waitForTimeout(250);
+  assert.equal(await q.locator('.sjpop [data-a="itDup"]').count(), 1, '수주 줄 메뉴에 복제'); await q.click('.sjpop [data-a="itDup"]'); await q.waitForTimeout(250);
+  let e = await s.doc(); const cp = live(e, 'items').filter(x => x.text === '첫 할 일' && x.id !== 'n1');
+  assert.equal(cp.length, 1); assert.deepEqual((await apIds(s, 'a1')).slice(0, 2), ['n1', cp[0].id], '원본 바로 아래');
+  assert.ok(live(e, 'items').some(x => x.parent === cp[0].id && x.kind === 'if'), '만약 줄도 같이');
+  await q.locator('.apr[data-id="a1"] .aptn').click({ button: 'right' }); await q.waitForTimeout(250);
+  await q.click('.pop.blkpop [data-a="blkDup"]'); await q.waitForTimeout(250);
+  const rows = await q.$$eval('.apr[data-id]', a => a.map(x => x.getAttribute('data-id')));
+  assert.equal(rows.length, 3); assert.equal(rows[0], 'a1'); assert.equal(rows[2], 'a2', '관리표: 원본 바로 아래 줄');
+  e = await s.doc(); assert.equal(e.cases.find(x => x.id === rows[1]).name, '칠러 증설 문의 (복사)');
+  const sr = q.locator('.apr[data-id="a1"] .sjsr').first(); await sr.click({ button: 'right' }); await q.waitForTimeout(250);
+  await q.click('.sjpop [data-a="sjsDup"]'); await q.waitForTimeout(250);
+  e = await s.doc(); assert.deepEqual(e.cases.find(x => x.id === 'a1').bgl.map(x => x.t), ['2026.12.1 견적 요청 받음', '2026.12.1 견적 요청 받음'], '경과 줄 복제');
+  assert.deepEqual(s.errors, []); await s.close();
+};
 
 T['수주 관리표: Product = [장비 | 파츠] → 장비면 [칠러 | 스크러버] · 옛 칠러 자료는 장비로 · 파츠면 스펙 줄 없음 · 새 줄 "파츠"'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1400 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
