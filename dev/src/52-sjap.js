@@ -120,7 +120,7 @@ function apC2(c) {
     apKV('날짜', apF(c, 'pjPoD', '미입력')) + apKV('메모', apF(c, 'pjPoNt', '—')) + apPills(c) + '</div>';
 }
 function apAutoNote(c, k) {
-  if (k === 'won') return c.pjPoD ? apDateTxt(parseDateIn(c.pjPoD, now()) || c.pjPoD) : '';
+  if (k === 'won') return c.pjPoD ? apDateTxt(parseDateIn(c.pjPoD, now(), true) || c.pjPoD) : '';
   if (k === 'ship') { var v = c.pjShip, L = apLots(c); if (!v && L.length) { var ds = L.map(function (l) { return l.pjShip || l.date || ''; }).filter(Boolean); v = ds.length ? ds[0] + (ds.length > 1 ? ' ~' : '') : ''; } return v ? apDateTxt(String(v).replace(/ ~$/, '')) + (/ ~$/.test(v) ? ' ~' : '') : ''; }
   if (k === 'eval') return c.pjEval || '';
   return '';
@@ -335,13 +335,15 @@ CHG.apSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || !AP_FL[f] || c.closed) return;
   var v = AP_LONG[f] ? keepText(el.value) : keepLine(el.value);
   if (f === 'qty') v = qtyBare(v);
-  if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now()), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17)
-  if ((c[f] || '') === v) return;
+  if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now(), f === 'pjPoD'), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17). 출하일 = 앞으로 올 날, PO 날짜 = 지난 날
+  var sel = '[data-fk="apf-' + c.id + '-' + f + '"]';
+  if ((c[f] || '') === v) { showSaved(sel, v); return; }
   change(function () {
     c[f] = v;
-    if (f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { var pd = c.pjPoD && parseDateIn(c.pjPoD, now()); if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v + ' · ' + (pd || ymd(now())); }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 · 날짜
+    if (f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { var pd = c.pjPoD && parseDateIn(c.pjPoD, now(), true); if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v + ' · ' + (pd || ymd(now())); }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 · 날짜
     touch('cases', c);
   });
+  showSaved(sel, c[f] || '');
 };
 /* Enter = 저장하고 같은 줄의 다음 칸 (마지막 칸이면 끝) */
 ENT.apFEnter = function (el) {
@@ -409,6 +411,7 @@ ACT.apPnOpen = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el.g
 CHG.apPnSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-v'), v = keepText(el.value); ui.apPn = '';
   if (!c) { render(); return; }
+  v = leadDate(v, (PJ_ORD[k] || 0) <= (PJ_ORD[sjStageKey(c.stage)] || 0));   // 메모 맨 앞 날짜도 연도까지: 끝났거나 지금인 단계 = 지난 날, 아직인 단계 = 앞으로 올 날
   var N = Object.assign({}, c.pjStN || {}), cur = N[k] || apAutoNote(c, k);
   if (v === cur) { render(); return; }
   change(function () { if (!v || v === apAutoNote(c, k)) delete N[k]; else N[k] = v; c.pjStN = N; touch('cases', c); });
