@@ -1840,9 +1840,34 @@ html:has(.main.sj){--rail-w:240px}
 /* ───────── 신규 수주 메인 = 프로젝트 관리표 · Action Plan (52-sjap.js, .main.sj.ap 안에서만) ─────────
  * 사용자 12/17 관리표 양식 그대로: 짙은 남색 칸 머리 · 업체 색 띠 · P/O 한 줄 다섯 칸(고객 · 사양 / P/O · 진행 / 배경 · 경과 / Action Plan / 궁극 목표).
  * 칸 사이 가는 세로줄, 줄 사이 가는 가로줄 = 표처럼. 값은 자르지 않고 줄바꿈. 좁으면 칸을 위아래로 쌓음. 인쇄하면 A3 가로 관리표 */
-.main.sj.ap{--ap-cols:minmax(173px,1.08fr) minmax(132px,.8fr) minmax(188px,1.42fr) minmax(278px,2.55fr) minmax(105px,.72fr);--ap-line:#e3e4ea}
+.main.sj.ap{--ap-cols:minmax(173px,1.08fr) minmax(132px,.8fr) minmax(188px,1.42fr) minmax(278px,2.55fr) minmax(105px,.72fr);--ap-line:#e3e4ea;--ap-edge:var(--s8)}
 .main.sj.ap .bscroll{container:apb / inline-size}
 .apw{padding:0 0 21px}
+
+/* ── 표 (12/18 사용자 3440 와이드: "좌우 여백 너무 많아. 지금 폭은 최대로, 시작은 훨씬 작게" · "오른쪽 경계가 모호해 화면이 더 이어지는 것 같아") ──
+ * 칸 = fit-content(예전 비율 폭): 내용이 짧으면 칸이 좁아지고, 길면 예전 폭까지만 넓어진 뒤 줄바꿈. 모든 줄이 한 격자를 나눠 씀(subgrid) → 칸 선이 줄마다 맞음.
+ * 표 폭 = 칸 합(남는 폭은 표 밖 회색 바닥), 표는 바깥 테로 닫음. 줄 사이 · 업체 띠 가로선은 표 끝에서 끝남.
+ * 칸 폭을 정하는 건 다섯 칸 안 내용만: 업체 배경 · 펼친 판 · 항차 일정 표 · 새 줄 안내 글처럼 줄 전체에 걸친 것은 폭을 늘리지 않음(contain).
+ * 칸 머리는 표 밖(업체 안에선 위 고정 띠)이라 52-sjap.js apFitHead가 표가 잡은 칸 폭을 그대로 넣음 */
+@container apb (min-width:1081px){
+  .aptb{display:grid;grid-template-columns:fit-content(16.4cqw) fit-content(12.2cqw) fit-content(21.6cqw) fit-content(calc(38.8cqw - 9px)) fit-content(11cqw);width:fit-content;max-width:100%;border:1px solid var(--ap-edge);border-top:0;background:#fff}
+  .aptb>*,.aptb>.apcog>*,.aptb .apcog>.apr>*{grid-column:1 / -1;min-width:0}
+  .aptb>.apcog,.aptb>.apcog>.apr,.aptb>.apcog>.apr>.apg{display:grid;grid-template-columns:subgrid}
+  .aptb>:not(.apcog),.aptb>.apcog>:not(.apr),.aptb>.apcog>.apr>:not(.apg),.apr.apnew .apghost{contain:inline-size}
+  .aptb .apg>.apc4{min-width:min(400px,30cqw)}   /* 할 일 칸: 입력 안내 글이 세 줄로 접히지 않을 만큼은 */
+  .main.sj.ap .colh.aph0{box-sizing:border-box;border:solid var(--ink);border-width:0 1px}   /* 표 바깥 테와 같은 자리에서 칸이 시작 */
+  .aptb>.apleg{margin:0;padding:5px 9px;box-shadow:inset 0 -1px 0 var(--ap-line)}
+  @supports (field-sizing:content){   /* 쓰는 칸은 글 길이만큼 칸 폭에 반영(없으면 기본 폭으로 계산돼 칸이 덜 줄어듦) · 높이도 글만큼 */
+    .aptb .apg textarea.autoh{field-sizing:content;width:auto;min-width:100%;max-width:100%;height:auto !important}
+    .aptb .apg textarea.apq,.aptb .apg textarea.apnq{width:0}   /* 입력 안내 글은 칸 폭을 늘리지 않음 */
+    .aptb .apg textarea.apq{min-width:0}
+    .aptb .apkv.apq1 textarea.apf{min-width:0}
+  }
+  .aptb .apkvs{display:grid;grid-template-columns:max-content minmax(0,1fr);row-gap:1px}   /* 이름표 칸 = 가장 긴 이름표만큼 */
+  .aptb .apkvs>*{grid-column:1 / -1;min-width:0}
+  .aptb .apkvs>.apkv{grid-template-columns:subgrid}
+  .aptb .apl .lu{container-type:normal}   /* 할 일 줄 글 길이가 칸 폭에 들어가게(줄 칸 크기 질의는 판에서만 씀: 관리표 줄 꼬리 단추는 그림만) */
+}
 
 /* 칸 머리 (짙은 남색) */
 .main.sj.ap .colh.aph0{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--ap-cols);column-gap:0;height:auto;margin:6px 0 0;padding:0;border-radius:5px 5px 0 0;background:var(--ink);box-shadow:0 -8px 0 var(--c-bg)}
@@ -2101,7 +2126,9 @@ span.apwh{cursor:inherit}
   .main.sj.ap .apco{break-after:avoid}
   .main.sj.ap *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .main.sj.ap textarea.apf::placeholder{color:#ce2c31}
+  .main.sj.ap .aptb{width:auto;grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr}
   .main.sj.ap .apg{grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr}
+  .main.sj.ap .aptb .apg{grid-template-columns:subgrid}
   .main.sj.ap .apl.two{grid-template-columns:1fr 1fr}
   .main.sj.ap .apmir .apmc{columns:2}
 }

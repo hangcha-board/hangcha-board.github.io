@@ -31,7 +31,7 @@ function apLotName(l) { var m = /^\s*(\d+\s*차)/.exec(l.name || ''); return (m 
 
 /* ── 본문: 업체 띠 + 줄들 + 새 줄 ── */
 function apBodyHtml(list, full) {
-  var h = '<div class="apw">' + apLegendHtml();
+  var h = '<div class="apw"><div class="aptb">' + apLegendHtml(), after = '';   // 12/18 표(.aptb) = 칸 폭이 내용만큼(지금 폭이 최대) + 바깥 테. 칸 머리는 apFitHead가 같은 폭으로 맞춤
   list.forEach(function (co) {
     var open = full || !(ui.coFold && ui.coFold[co.id]), tops = apTops(co, false);
     if (ui.only) tops = tops.filter(function (c) { return c.id === ui.only; });
@@ -45,14 +45,14 @@ function apBodyHtml(list, full) {
       if (!tops.length && MI.length) h += '<div class="apnone"><button type="button" class="lnk" data-a="goMini">P\u004f ' + MI.length + '개가 모두 간단히 보기에 있어</button></div>';
       else if (!tops.length) h += '<div class="apnone">아직 P\u004f가 없어. 아래 빈 줄에 모델을 쓰고 Enter</div>';
       if (!ui.only) h += apNewRow(co);
-      if (full && MI.length) h += miniGridHtml(MI, co.id, '간단히 보기');
+      if (full && MI.length) after += miniGridHtml(MI, co.id, '간단히 보기');   // 간단 카드는 표 밖(표 아래 회색 바닥)에
       var closed = full && !ui.only ? apTops(co, true) : [];
       if (closed.length) { h += '<button type="button" class="closedb apclosed" data-a="toggleClosed" aria-expanded="' + !!ui.showClosed + '">끝난 PO ' + closed.length + '</button>'; if (ui.showClosed) closed.forEach(function (c) { h += apRowWrap(c); }); }
     }
     h += '</section>';
   });
   var ML = full ? [] : miniAll();
-  return h + (ML.length ? miniGridHtml(ML, '', '간단히 보기') : '') + '</div>';
+  return h + '</div>' + after + (ML.length ? miniGridHtml(ML, '', '간단히 보기') : '') + '</div>';
 }
 function apRowWrap(c) { var inner = apRowHtml(c); return inner.replace('<div class="apr', '<div data-hh="' + strHash(inner) + '" class="apr'); }   // 글 지문: 바뀐 줄만 다시 그림(30-core patchKeep)
 function apLegendHtml() {
@@ -455,6 +455,22 @@ CHG.apWhenSet = function (el) {
 
 /* ── 경과 새 줄: 맨 앞에 오늘 날짜 (이미 날짜로 시작하면 그대로) ── */
 function apStamp(o, v, lv) { return SJ && !lv && o && IX.cs[o.id] === o && v && !AP_DATE_RE.test(v) ? apToday() + ' ' + v : v; }
+
+/* ── 칸 머리 = 표와 같은 칸 폭 (12/18 사용자 "좌우 여백 너무 많아 → 지금 폭은 최대, 시작은 내용만큼") ──
+ * 표(.aptb)는 칸마다 fit-content(지금 비율 폭)라 내용이 짧으면 칸이 좁아지고 표 전체도 줄어듦. 칸 머리는 표 밖(업체 안에선 위 고정 띠)에 있어서
+ * 표가 실제로 잡은 칸 폭을 읽어 그대로 씀. 다시 그릴 때 · 창 폭 · 표 폭이 바뀔 때(칸에 글을 쓰다 칸이 넓어질 때) 다시 맞춤 */
+var apRO = null, apROel = null;
+function apFitHead() {
+  if (!SJ || typeof document === 'undefined') return;
+  var hd = document.querySelector('.main.sj.ap .colh.aph0'), t = document.querySelector('.main.sj.ap .aptb');
+  if (t && typeof ResizeObserver === 'function' && apROel !== t) { if (!apRO) apRO = new ResizeObserver(function () { apFitHead(); }); if (apROel) apRO.unobserve(apROel); apRO.observe(t); apROel = t; }
+  if (!hd) return;
+  var cs = t && getComputedStyle(t), on = cs && cs.display === 'grid';
+  var cols = on ? cs.gridTemplateColumns : '', w = on ? Math.round(t.getBoundingClientRect().width * 100) / 100 + 'px' : '';
+  if (hd.style.gridTemplateColumns !== cols) hd.style.gridTemplateColumns = cols;
+  if (hd.style.width !== w) hd.style.width = w;
+}
+if (SJ && typeof window !== 'undefined') window.addEventListener('resize', function () { apFitHead(); });
 
 /* ── 검사용 (읽기만) ── */
 if (SJ) window.__apUnits = function (cid) { var c = IX.cs[cid]; if (!c) return null; var R = apUnits(c, false); return R.U.map(function (u) { return { t: u.t, id: u.it.id, n: u.n || 0 }; }); };
