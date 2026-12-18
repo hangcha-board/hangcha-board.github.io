@@ -304,7 +304,7 @@ function sjBgHtml(o, live, strip, lab, full) {
 function sjNewBg(id, at, lv) { return '<textarea rows="1" class="sjsl sjnew autoh" data-fk="sjs-' + id + '-m" data-id="' + id + '" data-i="n" data-at="' + at + '" data-lv="' + lv + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="배경 새 줄" spellcheck="false"' + (lv ? ' style="margin-left:' + lv * 22 + 'px;width:calc(100% - ' + lv * 22 + 'px)"' : '') + '></textarea>'; }
 /* 판 위 오른쪽: 배경 3줄만 / 다 보기 · 만약 줄 보임 / 숨김 */
 function sjBarHtml() {
-  var tab = sjTabNow(), tabs = '<span class="sjtabs" role="tablist">' + [['board', '판', '할 일'], ['flow', '구상', '순서도'], ['rep', '보고', '자동']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '<small>' + t[2] + '</small></button>'; }).join('') + '</span>';
+  var tab = ui.tplView ? 'tpl' : sjTabNow(), tabs = '<span class="sjtabs" role="tablist">' + [['board', '판', '할 일'], ['flow', '구상', '순서도'], ['rep', '보고', '자동']].map(function (t) { return '<button type="button" role="tab" class="sjtab" data-a="sjTab" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '<small>' + t[2] + '</small></button>'; }).join('') + tplTabBtn() + '</span>';   // 모듈 틀 탭(54-modtpl.js)
   if (tab !== 'board') return '<div class="sjbar">' + tabs + '</div>';
   var apb = apOn() ? '<button type="button" class="sjtg" data-a="apAll" aria-pressed="' + !!ui.sjf.apAll + '" title="모든 P\u004f 아래에 항차 카드 · 모듈 흐름 · 채널 트리를 펼칠지">' + '깊은 내용 <b>' + (ui.sjf.apAll ? '모두 펼침' : '접음') + '</b><i class="cv" aria-hidden="true"></i></button>' +
     '<button type="button" class="sjtg" data-a="apPrint" title="관리표를 그대로 인쇄 · PDF로 (A3 가로)">인쇄</button>' : '';
