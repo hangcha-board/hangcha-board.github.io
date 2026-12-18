@@ -86,12 +86,14 @@ function tplCardHtml(c) {
   var n = itemsOf(c.id).filter(function (x) { return !x.ended; }).length, body = '';
   if (SJ) body = sjMiniList(c);
   else { body = miniLinesHtml(c, { n: 0 }); }
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter (예: PO 수취 완료)" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter (예: P\u004f 수취 완료)" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="mtRename" data-id="' + c.id + '" title="눌러서 이름 바꾸기">' + esc(c.name || '이름 없음') + '</button>';
-  return '<div class="mcard tcard" data-id="' + c.id + '" data-co="' + TPL_CO + '"><div class="mhd">' + nm + '<span class="tcn">' + n + '줄</span>' +
+  var inner = '<div class="mhd">' + nm + '<span class="tcn">' + n + '줄</span>' +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
-    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 틀에 할 일 쓰기"></textarea></div>') + '</div>';
+    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 틀에 할 일 쓰기"></textarea></div>');
+  /* 글 지문(data-hh): 판처럼 바뀐 카드만 다시 그림. 쓰고 있는 카드 · 칸은 그대로 남아 한글 조합 · 커서 · 높이가 안 흔들림 (12/19 "작성하고 있는데 화면이 위아래로") */
+  return '<div class="mcard tcard" data-id="' + c.id + '" data-co="' + TPL_CO + '" data-hh="' + strHash(inner) + '">' + inner + '</div>';
 }
 function tplPopHtml(p) {   // 틀 카드 우클릭
   var c = IX.cs[p.id]; if (!c) return '';
@@ -116,6 +118,11 @@ window.addEventListener('popstate', function () { if (tplLeave()) render(); });
 ACT.mtNew = function (el, e) {
   if (e) e.stopPropagation();
   closeFloat(); ui.editItem = '';
+  var pend = ui.newCase && IX.cs[ui.newCase];
+  if (pend && !pend.del && tplIsCase(pend.id) && tplJunkName(pend.name)) {   // 이름 안 쓴 새 틀이 이미 있으면 새로 안 만들고 그 이름 칸으로 (빨리 두 번 눌러 빈 틀이 둘 남던 것)
+    ui.editCase = pend.id; ui.focus = 'cedit'; render();
+    var q = document.querySelector('[data-fk="cedit"]'); if (q && q.scrollIntoView) q.scrollIntoView({ block: 'nearest' }); return;
+  }
   change(function () { tplEnsure(); var x = addTopCase(TPL_CO, 'misc', ''); ui.newCase = x.id; ui.editCase = x.id; ui.focus = 'cedit'; }, '새 틀을 만들었어');
   var inp = document.querySelector('[data-fk="cedit"]'); if (inp && inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest' });
 };
@@ -124,6 +131,14 @@ ACT.mtRename = function (el, e) {
   var c = IX.cs[el.getAttribute('data-id')]; ui.pop = null; if (!c) { render(); return; }
   ui.editCase = c.id; ui.focus = 'cedit'; render(); var q = document.querySelector('[data-fk="cedit"]'); if (q) q.select();
 };
+/* 틀 이름이 비었거나 한글 낱자(ㅇ · ㄱ…)만이면 이름이 아님: 막 만든 빈 틀을 이렇게 두고 나가면 그 틀은 사라짐
+ * (12/19 실제로 "ㅇ 0줄" 틀이 남음 = 이름 칸에 첫 글자만 치다 다른 곳을 누른 것. 조합 중인 낱자가 그대로 이름으로 저장됐음) */
+function tplJunkName(v) { return /^[\s\u3131-\u318E]*$/.test(String(v || '')); }
+(function () { var f = CHG.caseRename; CHG.caseRename = function (el) {
+  var c = IX.cs[el.getAttribute('data-case')];
+  if (c && ui.newCase === c.id && tplIsCase(c.id) && tplJunkName(el.value) && !itemsOf(c.id).length) el.value = '';
+  return f.apply(this, arguments);
+}; })();
 ENT.mtNameDone = function (el) {   // 이름 Enter = 저장하고 그 틀의 할 일 쓰는 칸으로
   var id = el.getAttribute('data-case'), nf = window.__noFocus; CHG.caseRename(el);
   if (!nf && IX.cs[id]) { ui.focus = (SJ ? 'apq-' : 'mq-') + id; render(); }

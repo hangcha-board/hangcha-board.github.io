@@ -24,6 +24,8 @@
     .aptb .apg textarea.apq,.aptb .apg textarea.apnq{width:0}   /* 입력 안내 글은 칸 폭을 늘리지 않음 */
     .aptb .apg textarea.apq{min-width:0}
     .aptb .apkv.apq1 textarea.apf{min-width:0}
+    .aptb .apg .ln textarea.tedit,.aptb .apg .ln textarea.subin{min-width:0;margin-bottom:-1px}   /* 줄 고치기 · 하위 쓰는 칸: 보던 글 폭 · 높이 그대로(여기선 높이가 글만큼이라 autoH 2px 없음) */
+    .aptb .apg .ln.sjhx textarea.tedit{margin-bottom:0}
   }
   .aptb .apkvs{display:grid;grid-template-columns:max-content minmax(0,1fr);row-gap:1px}   /* 이름표 칸 = 가장 긴 이름표만큼 */
   .aptb .apkvs>*{grid-column:1 / -1;min-width:0}
