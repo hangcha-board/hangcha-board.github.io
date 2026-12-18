@@ -183,7 +183,7 @@ function lineHtml(it, where, o) {
   if (s === 'wait' || (s === 'done' && it.prev === 'wait')) txt = txt.replace(/^\[답변대기\]\s*/, '');
   /* 누구 답인지 안 정한 옛 줄: 어림한 칸에 두고, 고객 / 내부 단추로 확정 */
   var wtag = '';   // 칸(왼쪽 내부 / 오른쪽 고객)이 곧 구분이라 따로 묻지 않음
-  h += (SJ ? sjLnPre(it, o) : '') + '<span class="tx" title="' + txt + '">' + txt + '</span>' + wtag + (SJ ? sjLnPost(it, o) : '') + planbChip(it) + (SJ && o && o.ap ? '' : pwHtml(it));   // 관리표 줄: 담당자는 앞 PIC 딱지로. SJ: 체크 칸 바로 옆에 누구 차례 딱지
+  h += (SJ ? sjLnPre(it, o) : '') + lnDateHtml(it, o) + '<span class="tx" title="' + txt + '">' + txt + '</span>' + wtag + (SJ ? sjLnPost(it, o) : '') + planbChip(it) + (SJ && o && o.ap ? '' : pwHtml(it));   // 관리표 줄: 담당자는 앞 PIC 딱지로. SJ: 체크 칸 바로 옆에 누구 차례 딱지
   var hasWait = liveKids(it).some(function (k) { return showSide(IX.item[k]) === 'wait'; });
   /* 내 차례 → 답 기다림으로 넘기기: 방향이 곧 칸 (왼쪽 = 고객 칸, 오른쪽 = 내부 칸). 이 일은 끝으로, 그 칸에 화살표로 이어진 줄이 생김 */
   var toMeB = colKey(it) === 'me' || TOUCH ? '' : colKey(it) === 'in' ? '<button type="button" class="lwait me hov" data-a="itToMe" data-id="' + it.id + '" title="이 회신을 받고 할 일을 가운데 내 차례에 화살표로 이어 만들어" aria-label="내 차례로">' + tlab('r', '내 차례 →') + '</button>' : '<button type="button" class="lwait me hov" data-a="itToMe" data-id="' + it.id + '" title="이 회신을 받고 할 일을 가운데 내 차례에 화살표로 이어 만들어" aria-label="내 차례로">' + tlab('l', '← 내 차례') + '</button>';   // 회신 대기 줄 → 내 차례 (끝난 줄도, 몇 번이든)
@@ -193,7 +193,7 @@ function lineHtml(it, where, o) {
   /* "종료"는 뺌: 체크(끝냄)·우클릭 "끝"과 같은 일이라 겹침 */
   /* 꼬리 첫 묶음은 모든 줄 같은 함수: + 담당자 + 방식 + 하위 항목 추가.
    * 빌드 69: 하위 항목 추가는 모든 줄에 (칸 · 체크 · 흐름 · 하위 줄 가리지 않음). 누르면 그 줄 바로 밑(같은 칸)에 쓰는 칸. 다른 칸에 달려면 줄 우클릭 메뉴 */
-  qa += pwQa(it);
+  qa += pwQa(it) + lnDateQa(it, o);   // + 날짜 (12/18 "모든 항목에 날짜를 적을 수 있어야 해")
   qa += '<button class="tsub" data-a="addSub" data-id="' + it.id + '" title="이 줄 밑에 하위 항목 달기 (다른 칸에 달려면 줄을 우클릭)" aria-label="하위 항목 추가">' + tlab('sub', '+ 하위 항목 추가') + '</button>';
 
   /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음.
@@ -911,7 +911,7 @@ function popHtml() {
     return '<div class="pop ipop" data-ay="' + (ui.pop.ay != null ? ui.pop.ay : -1) + '" style="left:' + zx(ui.pop.x) + 'px;top:' + zx(ui.pop.y) + 'px"><div class="ph tx" style="max-width:260px">' + esc(itemText(it)) + '</div>' + urgRowHtml('item', it.id, urgOwn(it)) +   // 급한 정도는 블록 메뉴와 같은 자리(이름 바로 밑): 줄을 우클릭하면 색 단추가 손 바로 밑에
       (showSide(it) === 'done' ? '' : it.side === 'me' ? '<button data-a="itWait" data-who="in" data-id="' + it.id + '">← 내부 회신 대기로 넘기기</button><button data-a="itWait" data-who="cu" data-id="' + it.id + '">고객 회신 대기로 넘기기 →</button>' : '<button data-a="itToMe" data-id="' + it.id + '">내 차례로 잇기</button>') +
       '<div class="psub"><span class="psl">하위 항목 추가</span><span class="pseg">' + SB('in', '← 내부', '내부 회신 대기') + SB('me', '내 차례', '내 차례') + SB('cu', '고객 →', '고객 회신 대기') + '</span></div>' +
-      nowMenuHtml(it) + planbBtn(it) + '<button data-a="itEnd" data-id="' + it.id + '">끝 (이 흐름을 끝난 것으로)</button>' +
+      nowMenuHtml(it) + lnDateMenuBtn(it) + planbBtn(it) + '<button data-a="itEnd" data-id="' + it.id + '">끝 (이 흐름을 끝난 것으로)</button>' +
       '<button data-a="linkStart" data-id="' + it.id + '">연결하기</button>' +
       (it.ref && IX.item[it.ref] ? '<button data-a="unlink" data-id="' + it.id + '">연결 끊기</button>' : g ? '<button data-a="unlinkAll" data-id="' + it.id + '">이 줄에 이어진 것 모두 끊기</button>' : '') + dupBtn('itDup', it.id) + '<button class="pdel" data-a="itDelete" data-id="' + it.id + '">삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
   }
