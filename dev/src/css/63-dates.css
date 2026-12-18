@@ -1,0 +1,56 @@
+/* ───────── 줄마다 날짜 (53-dates.js, 두 앱) ─────────
+ * 날짜 딱지 = 글 바로 앞 작은 회색 딱지(경과 · 일어난 일처럼 날짜가 맨 앞)(오늘 = 강조색, 지남 = 빨강), 누르면 그 자리에서 쓰는 칸. 꼬리 "+ 날짜"는 다른 꼬리 단추와 같은 규칙 */
+.lnd{flex:none;align-self:flex-start;height:18px;margin:3px 2px 0 0;padding:0 5px;border:0;border-radius:4px;background:var(--s3);font:inherit;font-size:11px;font-weight:600;line-height:18px;color:var(--s11);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.lnd:hover{background:var(--s5);color:var(--s12)}
+.lnd.td{background:var(--a3);color:var(--a11)}
+.lnd.late{background:var(--red3);color:var(--red11)}
+.ln.done>.lnd{filter:grayscale(1);opacity:.5}
+.lndin.inp{flex:none;align-self:flex-start;width:96px;height:22px;margin:1px 2px 0 0;padding:0 6px;font-size:12px;font-variant-numeric:tabular-nums}
+.main.sj .sjsr .sjsdt{position:absolute;top:3px;right:28px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--s10);visibility:hidden;cursor:pointer}
+.main.sj .sjsr .sjsdt svg{width:14px;height:14px}
+.main.sj .sjsr .sjsdt:hover{background:var(--s4);color:var(--s12)}
+.main.sj .sjsr:hover .sjsdt{visibility:visible}
+.main.sj .sjsr:has(textarea:focus) .sjsdt{visibility:hidden}
+
+/* ───────── 항차 일정 표 (관리표 P/O 줄 아래, 신규 수주) ─────────
+ * 엑셀 표처럼 작은 글씨 · 가는 줄. 칸 = 글처럼 보이는 쓰는 칸, 빈 칸 빨간 "미확인", 바뀐 옛 날짜 = 회색 취소선 */
+.trk{display:grid;grid-template-columns:minmax(118px,max-content) repeat(3,minmax(112px,1fr)) minmax(150px,max-content) minmax(214px,max-content);max-width:1060px;margin:0 12px 8px 17px;border:1px solid var(--ap-line,#e3e4ea);border-radius:6px;background:#fff;font-size:12px;font-variant-numeric:tabular-nums;overflow:hidden}
+.trkr{display:contents}
+.trkr>*{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;min-width:0;min-height:26px;padding:2px 8px;box-shadow:inset 0 -1px 0 var(--ap-line,#e3e4ea),inset 1px 0 0 var(--ap-line,#e3e4ea)}
+.trkr>:first-child{box-shadow:inset 0 -1px 0 var(--ap-line,#e3e4ea)}
+.trkr:last-child>*{box-shadow:inset 1px 0 0 var(--ap-line,#e3e4ea)}
+.trkr:last-child>:first-child{box-shadow:none}
+.trkh>span{min-height:22px;background:#f4f5f8;font-size:11px;font-weight:600;color:var(--c-text2);white-space:nowrap}
+.trkh>span:first-child{color:var(--c-text)}
+.trkn{justify-content:flex-start;border:0;background:none;font:inherit;font-weight:600;color:var(--c-text);text-align:left;white-space:nowrap;cursor:pointer}
+.trkn small{font-size:11px;font-weight:500;color:var(--c-text3)}
+.trkn:hover{text-decoration:underline;text-underline-offset:2px}
+.trkc.late .trkin{color:var(--red11);font-weight:600}
+.trkin{flex:none;width:auto;field-sizing:content;min-width:3.2em;max-width:100%;height:22px;margin:0 -3px;padding:0 3px;border:0;border-radius:3px;background:transparent;font:inherit;font-size:12px;color:var(--c-text);font-variant-numeric:tabular-nums}
+.trkin::placeholder{color:var(--red9);font-weight:500;opacity:1}
+.trkin:hover:not([readonly]){background:var(--s2)}
+.trkin:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
+.trkin[readonly]{cursor:default}
+.trkin.bad,.lndin.bad{box-shadow:0 0 0 2px var(--red9)!important;background:var(--red3)}
+.trkold{flex:none;font-size:11px;color:var(--s9);text-decoration:line-through;text-decoration-color:var(--s9);white-space:nowrap;cursor:help}
+.trkb{flex:none;height:16px;padding:0 4px;border:0;border-radius:3px;font:inherit;font-size:10.5px;font-weight:600;line-height:16px;white-space:nowrap}
+.trkb.late{background:var(--red3);color:var(--red11)}
+.trkb.dd{background:var(--amber3);color:var(--amber11)}
+.trkb.chk{background:var(--u-y-face,#fff7c2);box-shadow:inset 0 0 0 1px var(--u-y-edge,#efd9a0);color:var(--amber-t,#7a4700);cursor:pointer}
+.trkb.chk:hover{filter:brightness(.96)}
+.trkc2{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;cursor:text}
+.trkc{cursor:text}
+.trkseg{display:inline-flex;flex:none;gap:1px;padding:1px;border-radius:4px;background:var(--s3)}
+.trkseg button{height:18px;padding:0 5px;border:0;border-radius:3px;background:transparent;font:inherit;font-size:10.5px;font-weight:500;color:var(--c-text3);cursor:pointer;white-space:nowrap}
+.trkseg button:hover:not(:disabled){background:#fff;color:var(--c-text)}
+.trkseg button.on{background:#fff;color:var(--c-text);font-weight:600;box-shadow:0 0 0 1px var(--s6)}
+.trkseg button.on.pay-bill{background:var(--u-y-face,#fff7c2);box-shadow:0 0 0 1px var(--u-y,#ffc53d)}
+.trkseg button.on.pay-paid{background:#effaf1;color:#1e6b33;box-shadow:0 0 0 1px #46a758}
+.trkseg button:disabled{cursor:default}
+.apr.closed .trk{opacity:.8}
+@container apb (max-width: 900px){
+  .trk{grid-template-columns:minmax(96px,max-content) repeat(3,minmax(96px,1fr)) max-content max-content;margin-left:8px;margin-right:8px;overflow-x:auto}   /* 좁으면 표만 옆으로 밀어 봄 */
+}
+@media print{.trkin::placeholder{color:#c00}.trkseg button:not(.on){display:none}}
+/* "+ 날짜" 단추 하나 늘어난 만큼 꼬리 왼쪽 여백을 줄여 좁은 줄에서도 꼬리가 줄 안에(50-lines.css 40px → 36px) */
+@container lu (min-width:300px){.ln>.tail{padding-left:36px}.ln>.tail:hover{background:linear-gradient(90deg,transparent,var(--lnbg) 30px)}}

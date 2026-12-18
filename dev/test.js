@@ -2243,7 +2243,7 @@ T['수주: 판 위 띠 — 표 탭 없음 · 소식 · 이력 띠 없음(자료�
   assert.equal(await p.locator('.pjsub .pjsb[data-f="pjHl"][data-v="bad"]').getAttribute('aria-pressed'), 'true', '상황 바로 고름');
   assert.equal(await p.locator('.pjpick').count(), 0, '떠 있는 목록 없음');
   assert.ok((await p.locator('.pjtiles:not(.pjsub)').evaluateAll(a => a.map(e => e.querySelectorAll('.ifc').length))).every(n => n === 4), '장비 카드 칸 넷(P\u004f 번호 · 장비명 · 장소 · 담당자) 늘 보임');
-  assert.ok((await p.locator('.pjdates').evaluateAll(a => a.map(e => e.querySelectorAll('.ifc').length))).every(n => n === 2), '출하일 · 도착 희망일 늘 보임');
+  assert.ok((await p.locator('.pjdates').evaluateAll(a => a.map(e => !!e.querySelector('.ifc[data-f="pjShip"]') && !!e.querySelector('.ifc[data-f="date"]') && e.querySelectorAll('.ifc').length <= 3))).every(Boolean), '출하일 · 도착 희망일 늘 보임(P\u004f 항차는 + 도착 예정, 12/18)');
   await p.click('.sjtab[data-v="rep"]'); assert.equal(await p.locator('.pjtop').count(), 0);
   assert.deepEqual(h.errors, []); await h.close();
 };
@@ -3302,6 +3302,92 @@ T['수주 관리표: Product = [장비 | 파츠] → 장비면 [칠러 | 스크�
   await p.click('.apr.apnew textarea.apnq'); await p.keyboard.type('XY-7 파츠'); await p.keyboard.press('Enter'); await Z();
   const nc = (await h.doc()).cases.find(x => x.model === 'XY-7'); assert.ok(nc, '새 줄'); assert.equal(nc.pjKind, 'parts', '"파츠" 알아들음');
   assert.deepEqual(h.errors, []); await h.close();
+};
+
+/* 12/18 사용자 손그림: 관리표 P/O 줄 아래 항차 일정 표(약속일 · 공장 출하 · 도착 · 대금) = 펼친 판 항차 카드와 같은 자료 */
+function trkDoc() {
+  const d = apDoc(), at = new Date(SJNOW).getTime() - 864e5, a2 = d.cases.find(c => c.id === 'a2');
+  Object.assign(d.cases.find(c => c.id === 'a2l0'), { date: '2027-02-20', pjShip: '2027.1.30', pjEta: '' });
+  d.cases.push({ id: 'a2l1', u: 1, companyId: 'ca', kind: 'lot', tplId: 'tpl-lot', parent: 'a2', name: '2차 M-10 1대', model: 'M-10', qty: '1', date: '2026-12-25', pjShip: '2026.12.20', pjEta: '1월 초', pjAcc: '2027-02-28',
+    pjDh: { pjEta: [{ v: '2026.12.22', at }] }, pjDq: { pjShip: 1 }, desc: '', ref: '', order: 4, closed: false, steps: [] });
+  return d;
+}
+T['수주 관리표: 항차 일정 표 — 항차마다 P\u004f 약속일 · 공장 출하 · 도착 · 70%/30% 대금, 빈 칸 빨간 "미확인", 옛 값 취소선(올리면 기록), 늦으면 +n일, D-n, 확인 딱지, "1월 초" 대략 값, 엑셀식 Enter · 방향키 · Tab · Esc · F2, 펼친 카드와 같은 자료'] = async () => {
+  const h = await sjOpen({ doc: trkDoc(), ap: true, viewport: { width: 1920, height: 1200 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(400);
+  const T2 = p.locator('.apr[data-id="a2"] .trk'), fk = (k) => p.locator('[data-fk="' + k + '"]').first(), act = () => p.evaluate(() => document.activeElement.getAttribute('data-fk') || document.activeElement.tagName);
+  const lot = async (id) => (await h.doc()).cases.find(c => c.id === id);
+  assert.equal(await T2.count(), 1, 'P\u004f 줄 아래 표'); assert.equal(await p.locator('.apr[data-id="a1"] .trk').count(), 0, '항차 없는 견적엔 없음');
+  assert.deepEqual((await T2.locator('.trkh > span').allInnerTexts()).map(x => x.trim()), ['항차 일정', 'P\u004f 약속일', '공장 출하', '도착', '70% 납품 대금', '30% 승인 · 대금']);
+  assert.equal(await T2.locator('.trkr[data-id]').count(), 2, '항차마다 한 줄');
+  assert.equal(await fk('trk-a2l0-pjEta').inputValue(), ''); assert.equal(await fk('trk-a2l0-pjEta').getAttribute('placeholder'), '미확인');
+  assert.equal(await fk('trk-a2l0-pjEta').evaluate(e => getComputedStyle(e, '::placeholder').color), 'rgb(229, 72, 77)', '빈 칸 빨강');
+  const r1 = T2.locator('.trkr[data-id="a2l1"]');
+  assert.equal(await r1.locator('[data-f="pjEta"] .trkb.late').innerText(), '+약 7일', '"1월 초" = 약속일 12/25보다 적어도 7일 늦음');
+  assert.equal(await r1.locator('[data-f="pjEta"] .trkold').innerText(), '2026.12.22', '옛 값 취소선');
+  assert.match(await r1.locator('[data-f="pjEta"] .trkold').getAttribute('title'), /바뀐 기록: 2026\.12\.22 .*→ 지금 1월 초/);
+  assert.equal(await r1.locator('[data-f="pjShip"] .trkb.dd').innerText(), 'D-4', '14일 안이면 D-n');
+  assert.equal(await r1.locator('[data-f="pjShip"] .trkb.chk').count(), 1, '확인 딱지');
+  /* 엑셀처럼: Enter = 저장하고 아래, Tab = 옆, Shift+Tab, ↑, Esc = 원래 값, F2 = 글 끝 */
+  await fk('trk-a2l0-pjEta').click(); await p.keyboard.type('2/3'); await p.keyboard.press('Enter'); await Z();
+  assert.equal((await lot('a2l0')).pjEta, '2027.2.3', '날짜만 쓰면 연도까지'); assert.equal(await fk('trk-a2l0-pjEta').inputValue(), '2027.2.3'); assert.equal(await act(), 'trk-a2l1-pjEta', 'Enter = 아래 항차');
+  await p.keyboard.type('1월 중'); await p.keyboard.press('Tab'); await Z();
+  let l1 = await lot('a2l1'); assert.equal(l1.pjEta, '1월 중', '대략 값은 친 그대로'); assert.deepEqual(l1.pjDh.pjEta.map(x => x.v), ['2026.12.22', '1월 초'], '바뀐 기록 쌓임'); assert.equal(await act(), 'trk-a2l1-pjAcc', 'Tab = 옆 칸');
+  await p.keyboard.press('Shift+Tab'); await Z(); assert.equal(await act(), 'trk-a2l1-pjEta');
+  await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'trk-a2l0-pjEta', '↑ = 위 항차');
+  await p.keyboard.press('F2'); assert.deepEqual(await p.evaluate(() => [document.activeElement.selectionStart, document.activeElement.value.length]), [8, 8], 'F2 = 글 끝');
+  await p.keyboard.type('zz'); await p.keyboard.press('Escape'); await Z(); assert.equal(await fk('trk-a2l0-pjEta').inputValue(), '2027.2.3', 'Esc = 원래 값'); assert.equal((await lot('a2l0')).pjEta, '2027.2.3');
+  /* 약속일 · 승인은 날짜만: 못 읽으면 그 칸에 빨간 테로 남음 */
+  await fk('trk-a2l0-date').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('언젠가'); await p.keyboard.press('Enter'); await Z();
+  assert.equal(await act(), 'trk-a2l0-date', '그 칸 그대로'); assert.equal(await fk('trk-a2l0-date').evaluate(e => e.classList.contains('bad')), true, '빨간 테'); assert.equal((await lot('a2l0')).date, '2027-02-20', '저장 안 함');
+  await p.keyboard.type('5월'); await p.keyboard.press('Enter'); await Z(); assert.equal((await lot('a2l0')).date, '2027-05', '달만 = 카드 "5월 중"과 같은 값');
+  /* 확인 딱지 · 대금 */
+  await r1.locator('.trkb.chk').click(); await Z(); assert.deepEqual((await lot('a2l1')).pjDq, {}, '확인함'); assert.equal(await r1.locator('.trkb.chk').count(), 0);
+  await r1.locator('.pay [data-v="bill"]').click(); await Z(); assert.equal((await lot('a2l1')).pjPay1, 'bill', '70% 대금 청구함');
+  await r1.locator('.pay2 [data-v="paid"]').click(); await Z(); assert.equal((await lot('a2l1')).pjPay2, 'paid', '30% 대금 받음');
+  /* 펼친 판 항차 카드와 같은 자료: 카드에서 고치면 표도, 옛 값은 표에 취소선 */
+  await p.locator('.apr[data-id="a2"] [data-a="apOpen"]').first().click(); await p.waitForTimeout(400);
+  const card = p.locator('.crow[data-id="a2l0"] .pjdates');
+  assert.equal(await card.locator('.ifc[data-f="pjEta"] input').inputValue(), '2027.2.3', '카드에 도착 예정');
+  await card.locator('.ifc[data-f="pjShip"] input').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('2/1'); await p.keyboard.press('Tab'); await Z();
+  assert.equal(await fk('trk-a2l0-pjShip').inputValue(), '2027.2.1', '표에도 같은 값'); assert.equal(await T2.locator('.trkr[data-id="a2l0"] [data-f="pjShip"] .trkold').innerText(), '2027.1.30', '카드에서 바꿔도 옛 값 기록');
+  await p.evaluate(() => document.activeElement.blur()); await Z(); await p.keyboard.press('Control+z'); await Z(); assert.equal((await lot('a2l0')).pjShip, '2027.1.30', 'Ctrl+Z');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['두 앱: 모든 줄에 날짜 — 줄 ⋯ "+ 날짜" · 우클릭 "날짜 적기" → 그 자리 칸(12/20 · 2027.1.5, 연도 규칙) → 글 앞 날짜 딱지, 눌러서 고치기 · 비우면 빼기 · Esc, 못 읽으면 빨간 테, 관리표 하위 줄, 배경 · 경과 줄 "날짜" 단추'] = async () => {
+  const tail = async (p, l) => { const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 12); await p.mouse.move(b.x + b.width - 14, b.y + 16, { steps: 3 }); await p.waitForTimeout(150); };
+  const D = apDoc(); D.items.push({ id: 's1', u: 1, caseId: 'a1', stepId: '', parent: 'n2', text: '하위 일', side: 'me', who: '', due: 0, day: 0, wk: '', after: '', c: 1, m: 1, sjo: 3 });
+  Object.assign(D.cases.find(c => c.id === 'a1'), { bgl: [{ t: '2026.12.1 견적 요청 받음' }, { t: '날짜 없는 경과' }], story: '2026.12.1 견적 요청 받음\n날짜 없는 경과' });
+  { const h = await sjOpen({ doc: D, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(400);
+    const L = () => p.locator('.crow .ln[data-id="n2"]').first(), due = async () => (await h.doc()).items.find(x => x.id === 'n2');
+    await tail(p, L()); await L().locator('.tdate').click(); await Z();
+    assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-fk')), 'lnd-n2', '그 자리 칸'); await p.keyboard.type('1/5'); await p.keyboard.press('Enter'); await Z();
+    let it = await due(); assert.equal(it.due, new Date('2027-01-05T23:59:59+09:00').getTime(), '1/5 = 앞으로 올 날 → 2027'); assert.equal(it.day, 1);
+    assert.equal(await L().locator('.lnd').innerText(), '2027.1.5'); const bx = await L().locator('.lnd').boundingBox(), tx = await L().locator('.tx').boundingBox(); assert.ok(bx.x < tx.x, '글 앞');
+    await L().locator('.lnd').click(); await Z(); assert.equal(await p.evaluate(() => document.activeElement.value), '2027.1.5'); await p.keyboard.type('zz'); await p.keyboard.press('Escape'); await Z();
+    assert.equal(await L().locator('.lnd').innerText(), '2027.1.5', 'Esc = 그대로');
+    await L().locator('.lnd').click(); await Z(); await p.keyboard.type('아무때나'); await p.keyboard.press('Enter'); await Z();
+    assert.equal(await p.evaluate(() => document.activeElement.classList.contains('bad')), true, '못 읽으면 빨간 테로 남음'); assert.equal((await due()).due, it.due);
+    await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await Z();
+    assert.equal(await L().locator('.lnd').count(), 0, '비우고 Enter = 날짜 빼기'); assert.equal((await due()).due, 0);
+    await L().click({ button: 'right' }); await Z(); await p.click('.sjpop [data-a="lnDateOpen"]'); await Z(); await p.keyboard.type('12/20'); await p.keyboard.press('Enter'); await Z();
+    assert.equal(await L().locator('.lnd').innerText(), '2026.12.20', '우클릭 날짜 적기');
+    assert.deepEqual(h.errors, []); await h.close(); }
+  { const h = await sjOpen({ doc: D, ap: true, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(400);
+    assert.equal(await apLn(p, 'n2').locator('.tdate').count(), 0, '번호 줄은 원래 시점 딱지(언제?)');
+    await tail(p, apLn(p, 's1')); await apLn(p, 's1').locator('.tdate').click(); await Z(); await p.keyboard.type('12/24'); await p.keyboard.press('Enter'); await Z();
+    assert.equal(await apLn(p, 's1').locator('.apwh').innerText(), '2026.12.24', '관리표 하위 줄 = 시점 딱지에 날짜');
+    const rows = p.locator('.apr[data-id="a1"] .sjsr'); assert.deepEqual([await rows.nth(0).locator('.sjsdt').count(), await rows.nth(1).locator('.sjsdt').count()], [0, 1], '날짜 없는 경과 줄만 "날짜" 단추');
+    await rows.nth(1).hover(); await rows.nth(1).locator('.sjsdt').click(); await Z();
+    assert.deepEqual(await p.evaluate(() => [document.activeElement.value, document.activeElement.selectionStart, document.activeElement.selectionEnd]), ['2026.12.16 날짜 없는 경과', 0, 10], '오늘 날짜가 맨 앞 · 골라 둠');
+    await p.keyboard.type('12/3'); await p.keyboard.press('Enter'); await Z();
+    assert.equal((await h.doc()).cases.find(c => c.id === 'a1').bgl[1].t, '2026.12.3 날짜 없는 경과', '바로 다른 날짜로');
+    assert.deepEqual(h.errors, []); await h.close(); }
+  { const h = await H.open({ seed: 'demo', now: NOW, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(400);
+    const id = await p.locator('.crow .ln[data-id]:not(:has(.lnd))').first().getAttribute('data-id'), L = () => p.locator('.ln[data-id="' + id + '"]').first();
+    await tail(p, L()); await L().locator('.tdate').click(); await Z(); await p.keyboard.type('12/20'); await p.keyboard.press('Enter'); await Z();
+    assert.equal(await L().locator('.lnd').innerText(), '2026.12.20', '원래 앱도 같은 날짜 딱지');
+    await L().click({ button: 'right' }); await Z(); assert.match(await p.locator('.ipop [data-a="lnDateOpen"]').innerText(), /날짜 고치기/, '원래 앱 우클릭');
+    assert.deepEqual(h.errors, []); await h.close(); }
 };
 
 (async () => {
