@@ -2413,21 +2413,25 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 @media (max-width:1100px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.mgrid{grid-template-columns:minmax(0,1fr);gap:12px}.mcard{min-height:0}}
 /* 왼쪽 목록 두 구역(12/18 사용자): 간단 버전 목록 / 본 버전 목록, 머리를 누르면 접고 폄 */
-.rsech{display:flex;align-items:center;gap:7px;flex:none;width:100%;height:30px;margin:2px 0 2px;padding:0 10px 0 9px;border:0;border-radius:8px;background:transparent;color:var(--t3);font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.01em;text-align:left;cursor:pointer;transition:background .12s,color .12s}
-.rsech:hover{background:rgba(20,23,28,.045);color:var(--t1)}
-.rsech svg{flex:none;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(90deg);transition:transform .16s ease}
+.rsec{display:flex;flex-direction:column;gap:2px;flex:none;margin:2px 0 14px;padding:5px 6px 8px;border:1px solid var(--sln);border-radius:12px;background:var(--sbg);box-shadow:0 1px 2px rgba(20,23,28,.04)}
+.rs-mini{--sc:#d08a00;--sct:#8a5a00;--sbg:#fffaf0;--sln:#f0dfb8}
+.rs-main{--sc:#5b6478;--sct:#2c3240;--sbg:#f4f6f9;--sln:#dfe3ea}
+.rsech{display:flex;align-items:center;gap:7px;flex:none;width:100%;height:32px;margin:0;padding:0 8px 0 6px;border:0;border-radius:8px;background:transparent;color:var(--sct);font:inherit;font-size:13px;font-weight:600;letter-spacing:-.005em;text-align:left;cursor:pointer;transition:background .12s}
+.rsech::before{content:"";flex:none;width:4px;height:16px;border-radius:2px;background:var(--sc)}
+.rsech:hover{background:rgba(20,23,28,.05)}
+.rsech:not(.off){margin-bottom:4px;border-radius:8px 8px 0 0;box-shadow:0 1px 0 var(--sln)}
+.rsech svg{flex:none;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(90deg);transition:transform .16s ease;opacity:.7}
 .rsech.off svg{transform:none}
 .rsech .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rsecn{flex:none;color:var(--t4);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.rsecn{flex:none;color:var(--sct);opacity:.7;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.rsec:has(.rsech.off){padding-bottom:5px}
 .rsecb{display:flex;flex-direction:column;gap:2px;flex:none}
 .rsecb.off{display:none}
-.rsecb[data-k="mini"]{margin-bottom:6px}
-.rsecb[data-k="mini"]+.rsech{margin-top:4px;padding-top:0;box-shadow:0 -1px 0 var(--line)}
-.rsecb[data-k="mini"]+.rsech{border-radius:0 0 8px 8px}
+.rsec .ri:hover{background:rgba(20,23,28,.05)}
 .rminis{margin-bottom:2px}
 @media (max-width:900px){
   .rsech{display:none}
-  .rsecb,.rsecb.off{display:contents}}
+  .rsec,.rsecb,.rsecb.off{display:contents}}
 /* 신규 수주: 간단히 보기 카드 몸 = 관리표 할 일 목록 한 단 */
 .mcard .apl.mapl{display:block;padding:0;border:0;background:transparent}
 .mcard .apl.mapl .apcol{display:flex;flex-direction:column;gap:2px}
