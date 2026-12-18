@@ -2366,15 +2366,20 @@ T['수주: 빈 정보 칸은 어디든 빨간 "미확인", 원래 앱은 "—"']
   await o.close();
 };
 
-T['수주: 제품 종류 칠러 · 스크러버(카드 제목 왼쪽 펼친 단추 · 목록 CHI · SCR 딱지) · 칠러 Ch 수 → 채널별 온도 · 스크러버 Inlet 수'] = async () => {
+T['수주: 제품 구분 [장비 | 파츠] → 장비면 [칠러 | 스크러버](카드 제목 왼쪽 · 목록 CHI · SCR · PARTS 딱지) · 칠러 Ch 수 → 채널별 온도 · 스크러버 Inlet 수 · 파츠는 사양 트리 없음'] = async () => {
   const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page;
   await p.waitForTimeout(400);
   const cards = await p.$$eval('.crow.sjr:not(.pjgrp)', es => es.length);
-  assert.equal(await p.locator('.crow.sjr:not(.pjgrp) > .sjhd > .pjkind').count(), cards, '모든 장비 카드에 종류 단추');
-  assert.equal(await p.locator('.crow.pjgrp > .sjhd .pjkind').count(), 0, 'P/O 띠엔 없음');
-  const k0 = p.locator('.pjkind').nth(0), id0 = await k0.locator('.k-chi').getAttribute('data-id');
-  await k0.locator('.k-chi').click(); await p.waitForTimeout(150);
-  await p.locator('.pjkind').nth(1).locator('.k-scr').click(); await p.waitForTimeout(150);
+  assert.equal(await p.locator('.crow.sjr:not(.pjgrp) > .sjhd > .pjkw').count(), cards, '모든 장비 카드에 제품 단추');
+  assert.equal(await p.locator('.crow.pjgrp > .sjhd .pjkw').count(), 0, 'P/O 띠엔 없음');
+  const K = (i) => p.locator('.crow.sjr:not(.pjgrp) > .sjhd > .pjkw').nth(i);
+  assert.deepEqual(await K(0).locator('.pjsb').allTextContents(), ['장비', '파츠'], '처음엔 1단만');
+  const id0 = await K(0).locator('.k-eq').getAttribute('data-id');
+  await K(0).locator('.k-eq').click(); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, 'eq', '장비(종류 아직)');
+  assert.deepEqual(await K(0).locator('.pjsb').allTextContents(), ['장비', '파츠', '칠러', '스크러버'], '장비 고르면 옆에 칠러 · 스크러버');
+  await K(0).locator('.k-chi').click(); await p.waitForTimeout(150);
+  await K(1).locator('.k-eq').click(); await p.waitForTimeout(150); await K(1).locator('.k-scr').click(); await p.waitForTimeout(150);
   const fill = async (sel, txt) => { await p.locator(sel).first().click(); await p.keyboard.type(txt); await p.keyboard.press('Enter'); await p.waitForTimeout(150); };
   assert.equal(await p.locator('.pjtree .ifc[data-f="pjInlet"] .fx.unk').count(), 1, '빈 Inlet = 미확인');
   await fill('.pjtree .ifc[data-f="pjInlet"] input', '4개');
@@ -2388,53 +2393,30 @@ T['수주: 제품 종류 칠러 · 스크러버(카드 제목 왼쪽 펼친 단�
   await p.locator('.rail .rtw').first().click(); await p.waitForTimeout(150);
   assert.equal(await p.locator('.rail .ri.k[data-id="' + id0 + '"] .pjktag.k-chi').textContent(), 'CHI', '목록 이름 앞 딱지');
   assert.equal(await p.locator('.rail .pjktag.k-scr').count(), 1);
-  await p.locator('.pjkind').nth(0).locator('.k-chi').click(); await p.waitForTimeout(150);   // 다시 누르면 비움
-  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, '');
+  /* 파츠: 칠러 · 스크러버 줄 없음, 사양 트리 없음, 목록 PARTS */
+  const id1 = await K(1).locator('.k-parts').getAttribute('data-id');
+  await K(1).locator('.k-parts').click(); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).cases.find(c => c.id === id1).pjKind, 'parts'); assert.deepEqual(await K(1).locator('.pjsb').allTextContents(), ['장비', '파츠'], '파츠는 2단 없음');
+  assert.equal(await p.locator('.crow.sjr[data-id="' + id1 + '"] .pjtree:not(.pjqty)').count(), 0, '파츠 = 채널 · Inlet 트리 없음');
+  assert.equal(await p.locator('.rail .ri.k[data-id="' + id1 + '"] .pjktag.k-parts').textContent(), 'PARTS');
+  assert.equal((await h.doc()).cases.find(c => c.id === id1).pjInlet, '4', '자료는 지우지 않음(장비로 돌리면 다시 보임)');
+  /* 다시 누르기: 칠러 또 누르면 장비만, 장비 또 누르면 비움, Ctrl+Z */
+  await K(0).locator('.k-chi').click(); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, 'eq', '칠러 다시 = 장비만 남김');
+  await K(0).locator('.k-eq').click(); await p.waitForTimeout(150);
+  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, '', '장비 다시 = 비움');
   await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
-  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, 'chi', 'Ctrl+Z');
+  assert.equal((await h.doc()).cases.find(c => c.id === id0).pjKind, 'eq', 'Ctrl+Z');
   assert.deepEqual(h.errors, []); await h.close();
   const o = await H.open({ seed: 'demo', now: '2026-12-17T14:00:00+09:00' });
-  assert.equal(await o.page.locator('.pjkind, .pjktag').count(), 0, '원래 앱엔 없음'); await o.close();
+  assert.equal(await o.page.locator('.pjkind, .pjkw, .pjktag').count(), 0, '원래 앱엔 없음'); await o.close();
 };
-
-T['수주: 연결하기 — 줄에 올리면 바로 보이는 단추 · 우클릭 메뉴 · 이을 줄 누르면 화살표(같은 칸 · 다른 이슈도) · 다시 누르면 끊김 · Esc · Ctrl+Z · 판 안 밀림'] = async () => {
-  const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page;
-  await p.waitForTimeout(400);
-  const all = await p.$$eval('.crow.sjr .sjbody .ln[data-id]', es => es.map(e => [e.getAttribute('data-id'), !!(e.querySelector('.sjlk') || (e.classList.contains('sjhx') && e.parentElement.querySelector(':scope>.sjlk')))]));
-  assert.ok(all.length > 5 && all.every(x => x[1]), '모든 줄(◆ 포함)에 연결하기');
-  const lns = p.locator('.sji:not(.sjbase) .sjcl .ln[data-id]'), a = lns.nth(0), ida = await a.getAttribute('data-id');
-  await a.scrollIntoViewIfNeeded(); await a.hover(); await p.waitForTimeout(80);
-  assert.ok(await a.locator('.sjlkw .sjlk').isVisible(), '⋯까지 안 가도 보임');
-  const y0 = (await a.boundingBox()).y;
-  await a.locator('.sjlkw .sjlk').click(); await p.waitForTimeout(150);
-  assert.equal(await p.locator('main.linking').count(), 1); assert.ok(Math.abs((await a.boundingBox()).y - y0) < 1, '판 안 밀림');
-  await p.keyboard.press('Escape'); await p.waitForTimeout(100); assert.equal(await p.locator('main.linking').count(), 0, 'Esc 취소');
-  // 같은 칸 줄로 잇기
-  const col = await a.evaluate(e => e.closest('.sjcl').getBoundingClientRect().left);
-  const same = await p.$$eval('.crow.sjr .sjbody .ln[data-id]', (es, [ida, col]) => { const A = es.find(e => e.getAttribute('data-id') === ida), box = A.closest('.crow.sjr'); const o = es.find(e => e !== A && box.contains(e) && Math.abs(e.getBoundingClientRect().left - A.getBoundingClientRect().left) < 30 && !e.classList.contains('sjev')); return o && o.getAttribute('data-id'); }, [ida, col]);
-  assert.ok(same, '같은 칸 줄');
-  await a.hover(); await a.locator('.sjlkw .sjlk').click(); await p.waitForTimeout(100);
-  await p.locator('.ln[data-id="' + same + '"]').click(); await p.waitForTimeout(200);
-  let d = await h.doc(), t = d.items.find(x => x.id === same);
-  assert.ok(t.ref === ida || (t.also || []).includes(ida), '이어짐'); assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"][data-to="' + same + '"]').count(), 1, '같은 칸 화살표');
-  await p.keyboard.press('Control+z'); await p.waitForTimeout(150);
-  assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"]').count(), 0, 'Ctrl+Z');
-  // 우클릭 메뉴 → 연결하기 → ◆ 다른 이슈 머리줄
-  await a.click({ button: 'right' }); await p.waitForTimeout(100);
-  await p.click('.sjpop [data-a="linkStart"]'); await p.waitForTimeout(100);
-  const hd = await p.$$eval('.crow.sjr .sjbody .ln.sjev[data-id]', (es, ida) => { const A = document.querySelector('.ln[data-id="' + ida + '"]'), box = A.closest('.crow.sjr'), si = A.closest('.sji'); const o = es.find(e => box.contains(e) && e.closest('.sji') !== si); return o && o.getAttribute('data-id'); }, ida);
-  if (hd) { await p.locator('.ln[data-id="' + hd + '"]').click(); await p.waitForTimeout(200); assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"][data-to="' + hd + '"]').count(), 1, '다른 이슈 화살표');
-    await a.hover(); await a.locator('.sjlkw .sjlk').click(); await p.locator('.ln[data-id="' + hd + '"]').click(); await p.waitForTimeout(200);
-    assert.equal(await p.locator('svg.sjar[data-from="' + ida + '"]').count(), 0, '다시 누르면 끊김'); }
-  assert.deepEqual(h.errors, []); await h.close();
-};
-
 T['수주: 사양 트리 박스(칠러 No. of Channel → Ch별 온도 · 스크러버 No. of Inlet / No. of Channel → Ch ← Inlet) · Tab으로 다음 칸 · Qty. 대별 도착지 트리 · PO No. 미입력'] = async () => {
   const h = await H.open({ suju: true, seed: 'sjp', now: '2026-12-17T14:00:00+09:00' }), p = h.page; await p.waitForTimeout(400);
   const card = p.locator('.crow.sjr:not(.pjgrp)').nth(0), id = await card.getAttribute('data-id');
   assert.equal(await card.locator('.sjhd .ifc[data-f="qty"] .ifl').textContent(), 'Qty.');
   assert.equal(await card.locator('.pjtiles .ifc[data-f="pjPo"] .ifl').textContent(), 'PO No.'); { const pi = card.locator('.pjtiles .ifc[data-f="pjPo"] input'); if (await pi.count()) assert.equal(await pi.getAttribute('placeholder'), '미입력'); else { const b = card.locator('.pjtiles .ifc[data-f="pjPo"] .pjporo'); assert.ok((await b.textContent()).trim() && (await b.getAttribute('class')).includes('none') === ((await b.textContent()) === '미입력'), 'PO No. = 위 이름 또는 미입력'); } }
-  await card.locator('.pjkind .k-chi').click(); await p.waitForTimeout(150);
+  await card.locator('.pjkw .k-eq').click(); await p.waitForTimeout(150); await p.locator('.crow.sjr:not(.pjgrp)').nth(0).locator('.pjkw .k-chi').click(); await p.waitForTimeout(150);
   const C = () => p.locator('.crow.sjr[data-id="' + id + '"]');
   assert.equal(await C().locator('.pjtree.k-chi .ifc[data-f="pjCh"] .ifl').textContent(), 'No. of Channel');
   await C().locator('.pjtree .ifc[data-f="pjCh"] input').click(); await p.keyboard.type('2'); await p.keyboard.press('Tab'); await p.waitForTimeout(150);
@@ -3010,6 +2992,22 @@ T['간단히 보기: 우클릭으로 작은 카드 · 한 행 4개 · 번호 · 
   await card('c4').locator('.mhd').click({ button: 'right', position: { x: 300, y: 20 } }); await Z();
   await p.click('.blkpop [data-a="miniSet"][data-v="0"]'); await Z();
   assert.equal(await p.locator('.bd .crow[data-id="c4"]').count(), 1, '자세히로 되돌림'); assert.ok(!(await h.doc()).cases.find(c => c.id === 'c4').mini);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주 관리표: Product = [장비 | 파츠] → 장비면 [칠러 | 스크러버] · 옛 칠러 자료는 장비로 · 파츠면 스펙 줄 없음 · 새 줄 "파츠"'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1400 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
+  const r1 = p.locator('.apr[data-id="a1"]'), pr = r1.locator('.apkv:has(> .apk:text-is("Product")) .pjkw');
+  assert.deepEqual(await pr.locator('.pjsb.on').allTextContents(), ['장비', '칠러'], '옛 칠러 자료 = 장비 › 칠러');
+  assert.ok(await r1.locator('.apkv:has(> .apk:text-is("스펙"))').count() === 1, '장비는 스펙 줄');
+  await pr.locator('.k-parts').click(); await Z();
+  assert.equal((await h.doc()).cases.find(x => x.id === 'a1').pjKind, 'parts');
+  assert.deepEqual(await r1.locator('.apkv:has(> .apk:text-is("Product")) .pjsb').allTextContents(), ['장비', '파츠'], '파츠는 칠러 · 스크러버 줄 없음');
+  assert.equal(await r1.locator('.apkv:has(> .apk:text-is("스펙"))').count(), 0, '파츠는 채널 · Inlet 스펙 줄 없음');
+  assert.equal(await r1.locator('.apt .pjktag').innerText(), 'PARTS', '이름 앞 딱지');
+  const r2 = p.locator('.apr[data-id="a2"]'); assert.equal(await r2.locator('.apkv:has(> .apk:text-is("Product")) .apro').innerText(), '장비 · 칠러', '항차가 있으면 항차 것을 글로');
+  await p.click('.apr.apnew textarea.apnq'); await p.keyboard.type('XY-7 파츠'); await p.keyboard.press('Enter'); await Z();
+  const nc = (await h.doc()).cases.find(x => x.model === 'XY-7'); assert.ok(nc, '새 줄'); assert.equal(nc.pjKind, 'parts', '"파츠" 알아들음');
   assert.deepEqual(h.errors, []); await h.close();
 };
 

@@ -165,13 +165,20 @@
 .main.sj .pjgi .pjsegw .ifl{display:none}
 .main.sj .pjtys{flex:none;margin-right:2px}
 /* 제품 종류(사용자 12/17): 칠러 = 파랑, 스크러버 = 황토. 카드 제목 왼쪽 펼친 단추 · 목록 이름 앞 딱지 같은 색 */
-.main.sj .sjhd .pjkind{flex:none;margin-right:4px}
+.main.sj .pjkw{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;min-width:0}   /* 제품 구분: [장비 | 파츠] › [칠러 | 스크러버] */
+.main.sj .pjk2w{display:inline-flex;align-items:center;gap:3px;flex:none}
+.main.sj .pjkar{flex:none;color:var(--s9);font-size:14px;line-height:1}
+.main.sj .sjhd .pjkw{flex:none;margin-right:4px}
+.main.sj .sjhd .pjkind{flex:none}
+.main.sj .pjkind .pjsb.on.k-eq{background:#fff;color:#2b2a5e;box-shadow:0 1px 2px rgba(20,20,32,.12),0 0 0 1px #a9a5df}
+.main.sj .pjkind .pjsb.on.k-parts{background:#fff;color:#3f4a3c;box-shadow:0 1px 2px rgba(20,20,32,.12),0 0 0 1px #9fb89a}
 .main.sj .pjkind .pjsb{height:22px;padding:0 8px;font-size:12.5px}
 .main.sj .pjkind .pjsb.on.k-chi{background:#e6f4fe;color:#0d74ce;box-shadow:0 0 0 1px #5eb1ef}
 .main.sj .pjkind .pjsb.on.k-scr{background:#fff7c2;color:#9e6c00;box-shadow:0 0 0 1px #e2a336}
 .pjktag{flex:none;display:inline-flex;align-items:center;height:16px;margin-right:5px;padding:0 4px;border-radius:4px;font-size:10.5px;font-weight:600;letter-spacing:.02em;line-height:1}
 .pjktag.k-chi{background:#e6f4fe;color:#0d74ce}
 .pjktag.k-scr{background:#fff7c2;color:#9e6c00}
+.pjktag.k-parts{background:#ebf2e8;color:#3f5e38}
 /* 연결하기(사용자 12/17 "연결 버튼 어딨냐"): ⋯까지 안 가도 줄에 올리면 ⋯ 바로 왼쪽에 보임. 글 위에 겹쳐 뜸(자리 안 먹음). ⋯를 펼치면 펼친 줄 안에 같은 단추 */
 .main.sj .ln>.sjlkw{position:absolute;top:4px;right:32px;z-index:3;visibility:hidden}
 .main.sj .ln:hover>.sjlkw{visibility:visible}
