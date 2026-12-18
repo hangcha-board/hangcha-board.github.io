@@ -2618,3 +2618,12 @@ button.mco{border:0;background:transparent;font-family:inherit;cursor:pointer}
 button.mco:hover{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent-line);color:var(--accent-t)}
 .blkpop .pmv .pwrap{flex-wrap:wrap;max-width:225px}
 .blkpop .pmv button.on{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent-t);font-weight:600}
+
+/* 12/18 "+ 눌러도 뭐 안늘어나?": 목록 카드 줄 + → 그 카드에 새 줄이 열린 게 보이게. 쓰는 동안 카드 파란 테, 처음 1.6초 반짝 */
+.bd .mcard:focus-within{box-shadow:0 0 0 1.5px var(--accent),var(--e-card)}
+.bd .mcard.mhi{animation:mhi 1.6s ease-out}
+@keyframes mhi{0%{box-shadow:0 0 0 5px var(--accent-bg2),0 0 0 1.5px var(--accent)}100%{box-shadow:0 0 0 1.5px var(--accent),var(--e-card)}}
+.mcard .apqw:focus-within .apnum.q{background:var(--accent);color:#fff;box-shadow:none}
+.mcard .apqw:focus-within textarea.apq{background:#fff;box-shadow:var(--e-focus)}
+/* 같은 이름 업체 구분 딱지(① · PO n개) */
+.mnk{margin-left:5px;font-size:var(--f-xs);font-weight:500;color:var(--c-text3);font-variant-numeric:tabular-nums}

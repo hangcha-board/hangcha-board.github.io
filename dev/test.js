@@ -3266,9 +3266,14 @@ T['간단 버전 목록 +: 머리 · 카드로 모아 보기 줄 · 맨 아래 "
     await p.keyboard.type('새 간단 카드'); await p.keyboard.press('Enter'); await Z();
     const nc = (await live()).find(x => x.name === '새 간단 카드'); assert.ok(nc && nc.mini === 1, '간단 카드로 생김');
     assert.equal(await p.locator('.rail .rminis .ri.k[data-id="' + nc.id + '"]').count(), 1, '간단 버전 목록에 보임');
-    /* 카드 줄 + → 그 카드 쓰는 줄 */
-    const row = p.locator('.rail .rminis .ri.k[data-id="' + nc.id + '"]'); await row.hover(); await row.locator('.radd').click(); await Z();
+    /* 카드 줄 + → 그 카드 쓰는 줄(12/18 "+ 눌러도 뭐 안늘어나?": 업체 고르는 줄이 열린 채여도 + 가 먹고, 카드가 반짝이고 쓰는 동안 파란 테 · 번호 진하게) */
+    await p.click('.rail .rmnew'); await Z(); assert.equal(await p.locator('.rail .mpick').count(), 1, '고르는 줄 열림');
+    const row = p.locator('.rail .rminis .ri.k[data-id="' + nc.id + '"]'); await row.hover(); await row.locator('.radd').click(); await p.waitForTimeout(120);
     assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-fk')), (su ? 'apq-' : 'mq-') + nc.id, '그 카드 쓰는 줄에 커서');
+    assert.equal(await p.locator('.rail .mpick').count(), 0, '고르는 줄은 닫힘');
+    const mc = p.locator('.bd .mcard[data-id="' + nc.id + '"]');
+    assert.ok(/mhi/.test(await mc.getAttribute('class')), '카드 반짝');
+    await p.waitForTimeout(1700); assert.equal(await mc.evaluate(e => e.matches(':focus-within')), true, '쓰는 동안 카드 테');
     await p.keyboard.type('카드에 할 일'); await p.keyboard.press('Enter'); await Z();
     assert.ok((await h.doc()).items.some(x => x.caseId === nc.id && x.text === '카드에 할 일' && !x.del), '할 일 추가');
     /* 맨 아래 + 새 카드 → 이름 비운 채 Esc = 안 생김 */
@@ -3288,6 +3293,20 @@ T['간단 버전 목록 +: 머리 · 카드로 모아 보기 줄 · 맨 아래 "
     await p.click('.pop.blkpop [data-a="caseCoMove"]:has-text("Beta")'); await Z();
     d = await h.doc(); assert.equal(d.cases.find(x => x.id === dc.id).companyId, d.companies.find(x => x.name.startsWith('Beta')).id, '업체 바꾸기');
     await p.keyboard.press('Control+z'); await Z(); assert.equal((await h.doc()).cases.find(x => x.id === dc.id).companyId, dco.id, 'Ctrl+Z');
+    assert.deepEqual(h.errors, []); await h.close();
+  }
+  /* 같은 이름 업체가 둘이면(그림: Intel 두 번) 고르는 줄 · 업체 바꾸기에 ① ② + PO 수로 구분, 새 업체 이름이 띄어쓰기 · 대소문자만 다르면 있는 업체로 */
+  for (const su of [false, true]) {
+    const now = new Date(NOW).getTime(), d0 = miniDoc(now), c0 = d0.companies[0]; d0.companies.push(Object.assign({}, c0, { id: 'cdup', name: c0.name + ' ', order: 99 }));
+    const h = su ? await sjOpen({ doc: d0, ap: true, viewport: { width: 1920, height: 1080 } }) : await H.open({ doc: d0, now: NOW, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(250);
+    await p.waitForTimeout(400); await p.click('.rail .rmnew'); await Z();
+    const lab = await p.locator('.rail .mpick .mnewco').allInnerTexts(), dup = lab.filter(t => t.startsWith(c0.name.trim()));
+    assert.equal(dup.length, 2, '같은 이름 둘: ' + lab); assert.ok(/①/.test(dup[0]) && /②/.test(dup[1]) && /개/.test(dup[1]), '① ② 구분: ' + dup);
+    assert.ok(lab.filter(t => !t.startsWith(c0.name.trim())).every(t => !/①/.test(t)), '다른 업체엔 안 붙음');
+    const n0 = (await h.doc()).companies.length;
+    await p.fill('.rail .mpick .mnewin', '  ' + c0.name.toUpperCase().replace(' ', '   ') + ' '); await p.keyboard.press('Enter'); await Z();
+    assert.equal((await h.doc()).companies.length, n0, '띄어쓰기 · 대소문자만 다르면 새 업체 안 만듦');
+    await p.keyboard.press('Escape'); await Z();
     assert.deepEqual(h.errors, []); await h.close();
   }
 };

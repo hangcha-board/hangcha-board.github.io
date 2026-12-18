@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":104};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":105};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -5074,7 +5074,7 @@ function miniCardHtml(c) {
   }
   var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '" placeholder="PO 번호를 쓰고 Enter (예: PO 2412)" aria-label="PO 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' · 누르면 자세히 보기">' + esc(c.name || '이름 없음') + '</button>';
-  return '<div class="mcard" data-id="' + c.id + '" data-co="' + c.companyId + '">' +
+  return '<div class="mcard' + (ui.miniHi === c.id ? ' mhi' : '') + '" data-id="' + c.id + '" data-co="' + c.companyId + '">' +
     '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<button type="button" class="mco" data-a="coMoveOpen" data-id="' + c.id + '" title="업체: ' + esc(co.name) + ' · 누르면 업체 바꾸기">' + esc(co.name) + '</button>' : '') +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 PO 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 PO 지우기">' + ICO.x + '</button>') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
@@ -5084,8 +5084,18 @@ function miniCardHtml(c) {
 /* 격자 + 끝에 "+ 새 항목 추가하기".
  * 12/18 사용자 "왜 회사가 intel로 들어가냐?": 새 카드는 언제나 업체를 직접 고름(업체 안 화면 · 업체가 하나뿐이어도 자동으로 안 넣음).
  * 고르는 줄 = 있는 업체 단추 + "새 업체 이름 쓰고 Enter"(없으면 그 이름으로 업체를 만듦). 격자(g)와 왼쪽 목록(r)이 같은 모양 */
+/* 12/18 사용자 그림: "어느 업체에?"에 Intel이 두 번 = 이름이 같은 업체가 둘. 이름이 같으면 단추마다 ① ② + PO 수를 붙여 구분(어느 쪽인지 마우스 올리면 정식 이름).
+ * 업체를 합치거나 지우진 않음(사용자 자료). 새 업체 이름 칸은 띄어쓰기 · 대소문자만 다른 이름이면 새로 안 만들고 있는 업체로 */
+function coNorm(n) { return String(n || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function coPickLabel(co) {
+  var same = companies().filter(function (x) { return coNorm(x.name) === coNorm(co.name); });
+  if (same.length < 2) return esc(co.name);
+  var k = same.indexOf(co), n = casesOf(co.id).concat(casesOf(co.id, true)).filter(function (c) { return !isLot(c); }).length;
+  return esc(co.name) + '<span class="mnk">' + ('①②③④⑤⑥⑦⑧⑨'.charAt(k) || '#' + (k + 1)) + ' · PO ' + n + '개</span>';
+}
+function coPickTitle(co) { return esc((co.full || co.name) + ' (' + (casesOf(co.id).concat(casesOf(co.id, true)).filter(function (c) { return !isLot(c); }).length) + ')'); }
 function miniPickHtml(where) {
-  return '<div class="mpick" data-w="' + where + '"><span class="mnewq">어느 업체에?</span>' + companies().map(function (co) { return '<button type="button" class="mnewco" data-a="miniNew" data-co="' + co.id + '">' + esc(co.name) + '</button>'; }).join('') +
+  return '<div class="mpick" data-w="' + where + '"><span class="mnewq">어느 업체에?</span>' + companies().map(function (co) { return '<button type="button" class="mnewco" data-a="miniNew" data-co="' + co.id + '" title="' + coPickTitle(co) + '">' + coPickLabel(co) + '</button>'; }).join('') +
     '<input type="text" class="inp mnewin" data-fk="mnewin" data-e="miniNewCo" placeholder="새 업체 이름 쓰고 Enter" aria-label="새 업체 이름" autocomplete="off" spellcheck="false">' +
     '<button type="button" class="mnewx" data-a="miniPickOff">취소</button></div>';
 }
@@ -5114,7 +5124,7 @@ ACT.miniNew = function (el, e) {
 };
 ENT.miniNewCo = function (el) {
   var name = keepLine(el.value).trim(), pk = el.closest('.mpick'), where = pk ? pk.getAttribute('data-w') : 'g'; if (!name) return;
-  var ex = companies().filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0], last = companies().reduce(function (a, x) { return Math.max(a, x.order || 0); }, 0);
+  var ex = companies().filter(function (x) { return coNorm(x.name) === coNorm(name); })[0], last = companies().reduce(function (a, x) { return Math.max(a, x.order || 0); }, 0);
   ui.miniPick = 0; ui.editItem = ''; ui.editCase = '';
   change(function () { var co = ex || put('companies', { id: uid(), name: name, full: '', contact: '', order: last + 1, domains: '' }); miniMake(co.id, where); }, ex ? '카드를 만들었어 · ' + ex.name : '새 업체 ' + name + '에 카드를 만들었어');
   miniAfter(where);
@@ -5124,7 +5134,7 @@ ACT.miniPickOff = function (el, e) { if (e) e.stopPropagation(); ui.miniPick = 0
 function coMoveHtml(p) {
   var c = IX.cs[p.id]; if (!c || isLot(c)) return '';
   if (!p.mv) return '<button data-a="coMoveShow">업체 바꾸기</button>';
-  return '<div class="psub pmv"><span class="psl">어느 업체로?</span><span class="pseg pwrap">' + companies().map(function (co) { return '<button type="button" data-a="caseCoMove" data-co="' + co.id + '"' + (co.id === c.companyId ? ' class="on" aria-pressed="true"' : '') + '>' + esc(co.name) + '</button>'; }).join('') + '</span></div>';
+  return '<div class="psub pmv"><span class="psl">어느 업체로?</span><span class="pseg pwrap">' + companies().map(function (co) { return '<button type="button" data-a="caseCoMove" data-co="' + co.id + '"' + (co.id === c.companyId ? ' class="on" aria-pressed="true"' : '') + ' title="' + coPickTitle(co) + '">' + coPickLabel(co) + '</button>'; }).join('') + '</span></div>';
 }
 ACT.coMoveShow = function (el, e) { if (e) e.stopPropagation(); if (ui.pop) { ui.pop.mv = 1; render(); } };
 ACT.coMoveOpen = function (el, e) {
@@ -5158,7 +5168,7 @@ function miniMenuBtn(c) {
  * 간단 버전 목록 = "카드로 모아 보기"(격자 화면) + 그 밑에 간단히 보기 PO들(업체 딱지), 본 버전 목록 = 원래 업체 폴더 트리(간단 버전 PO는 빠짐). 접힘은 이 기기에 기억 */
 ACT.goMini = function (el, e) {
   if (e) e.stopPropagation();
-  closeFloat(); ui.miniView = 1; if (SJ && ui.sjf) ui.sjf.tab = 'board'; ui.co = ''; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  closeFloat(); ui.miniView = 1; ui.miniPick = 0; if (SJ && ui.sjf) ui.sjf.tab = 'board'; ui.co = ''; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
   try { history.pushState({ hcCo: '', hcMini: 1 }, ''); } catch (x) {}
   render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
 };
@@ -5175,9 +5185,13 @@ function railMiniPlus() { return TOUCH ? '' : '<span class="radd" data-a="miniNe
 ACT.railMiniItem = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
+  /* 12/18 사용자 "+ 눌러도 뭐 안늘어나?": 커서만 옮기면 티가 안 남 → 그 카드에 번호 붙은 새 줄이 열린 게 보이게(카드 반짝 + 쓰는 동안 파란 테 · 쓰는 줄 = 흰 칸 + 진한 번호). 아래 알림(toast)은 사용자 규칙으로 안 띄움 */
+  if (c.closed) { ACT.goMini(el); return; }
+  ui.miniPick = 0; ui.miniHi = c.id; ui.focus = (SJ ? 'apq-' : 'mq-') + c.id;
   ACT.goMini(el);
   var t = document.querySelector('.bd .mcard[data-id="' + c.id + '"] [data-fk="' + (SJ ? 'apq-' : 'mq-') + c.id + '"]');
-  if (t) { t.focus({ preventScroll: true }); if (t.scrollIntoView) t.scrollIntoView({ block: 'center' }); }
+  if (t) { if (document.activeElement !== t) t.focus({ preventScroll: true }); if (t.scrollIntoView) t.scrollIntoView({ block: 'center' }); }
+  clearTimeout(ACT.railMiniItem.tm); ACT.railMiniItem.tm = setTimeout(function () { ui.miniHi = ''; var k = document.querySelector('.bd .mcard.mhi'); if (k) k.classList.remove('mhi'); }, 1600);
 };
 ACT.railSec = function (el, e) {
   if (e) e.stopPropagation();
