@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":100};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":101};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -2344,7 +2344,7 @@ function blkPopHtml(p) {
   else if (p.k === 'case') { var c = IX.cs[p.id]; if (!c) return ''; name = c.name; what = isLot(c) ? '항차' : 'PO'; urg = urgRowHtml('case', c.id, urgOwn(c)); }
   else { var n = bandLines(p.id).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' + urg +
-    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') + (p.k === 'case' ? miniMenuBtn(IX.cs[p.id]) : '') + (p.k !== 'band' ? '<button data-a="blkDup">복제 <span class="mut">Ctrl+D</span></button>' : '') +
+    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') + (p.k === 'case' ? miniMenuBtn(IX.cs[p.id]) + coMoveHtml(p) : '') + (p.k !== 'band' ? '<button data-a="blkDup">복제 <span class="mut">Ctrl+D</span></button>' : '') +
     (SJ && !p.rail && p.k !== 'band' ? '' : '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button>') + '</div>';   // 수주 앱(사용자 12/17): 판의 머리(업체 · PO · 항차 헤딩)는 못 지움. 지우기는 왼쪽 목록에서
 }
 /* 빌드 71: 급한 정도 고르기 (줄 · 항차 · PO · 업체 공통). 같은 값을 다시 고르면 그대로 닫힘 */
@@ -5050,34 +5050,74 @@ function miniCardHtml(c) {
   var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '" placeholder="PO 번호를 쓰고 Enter (예: PO 2412)" aria-label="PO 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' · 누르면 자세히 보기">' + esc(c.name || '이름 없음') + '</button>';
   return '<div class="mcard" data-id="' + c.id + '" data-co="' + c.companyId + '">' +
-    '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<span class="mco" title="업체">' + esc(co.name) + '</span>' : '') +
+    '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<button type="button" class="mco" data-a="coMoveOpen" data-id="' + c.id + '" title="업체: ' + esc(co.name) + ' · 누르면 업체 바꾸기">' + esc(co.name) + '</button>' : '') +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 PO 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 PO 지우기">' + ICO.x + '</button>') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
     (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea></div>') +
     '</div>';
 }
-/* 격자 + 끝에 "+ 새 항목 추가하기". coId = 그 업체에 바로 만듦, 없으면 업체를 그 자리에서 고름(펼친 단추 줄) */
+/* 격자 + 끝에 "+ 새 항목 추가하기".
+ * 12/18 사용자 "왜 회사가 intel로 들어가냐?": 새 카드는 언제나 업체를 직접 고름(업체 안 화면 · 업체가 하나뿐이어도 자동으로 안 넣음).
+ * 고르는 줄 = 있는 업체 단추 + "새 업체 이름 쓰고 Enter"(없으면 그 이름으로 업체를 만듦). 격자(g)와 왼쪽 목록(r)이 같은 모양 */
+function miniPickHtml(where) {
+  return '<div class="mpick" data-w="' + where + '"><span class="mnewq">어느 업체에?</span>' + companies().map(function (co) { return '<button type="button" class="mnewco" data-a="miniNew" data-co="' + co.id + '">' + esc(co.name) + '</button>'; }).join('') +
+    '<input type="text" class="inp mnewin" data-fk="mnewin" data-e="miniNewCo" placeholder="새 업체 이름 쓰고 Enter" aria-label="새 업체 이름" autocomplete="off" spellcheck="false">' +
+    '<button type="button" class="mnewx" data-a="miniPickOff">취소</button></div>';
+}
 function miniGridHtml(list, coId, title) {
   var h = '<section class="mgw" data-mco="' + (coId || '') + '">' + (title ? '<div class="mgh"><h3>' + title + '</h3><span class="mgn">' + list.length + '</span></div>' : '');
   h += '<div class="mgrid">' + list.map(miniCardHtml).join('') + '</div>';
-  var cos = companies(), picking = ui.miniPick && !coId;
-  if (cos.length) {
-    h += '<div class="mnew">';
-    if (picking) h += '<span class="mnewq">어느 업체에?</span>' + cos.map(function (co) { return '<button type="button" class="mnewco" data-a="miniNew" data-co="' + co.id + '">' + esc(co.name) + '</button>'; }).join('') + '<button type="button" class="mnewx" data-a="miniPickOff">취소</button>';
-    else h += '<button type="button" class="mnewb" data-a="miniNew" data-co="' + (coId || (cos.length === 1 ? cos[0].id : '')) + '"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 항목 추가하기</button>';
-    h += '</div>';
-  }
+  h += '<div class="mnew">' + (ui.miniPick === 'g' ? miniPickHtml('g') : '<button type="button" class="mnewb" data-a="miniNew" data-co=""><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 항목 추가하기</button>') + '</div>';
   return h + '</section>';
 }
+/* 카드 만들기: 업체가 정해졌을 때만. 목록(r)에서 만들면 목록 그 자리에서 이름, 격자(g)면 카드 머리에서 이름. 이름을 비운 채 나가면 안 만듦 */
+function miniMake(coId, where) {
+  var x = addTopCase(coId, 'voy', ''); x.mini = 1; touch('cases', x); ui.newCase = x.id;
+  if (where === 'r') { ui.railEdit = { k: 'case', id: x.id }; ui.focus = 'rin'; } else { ui.editCase = x.id; ui.focus = 'cedit'; }
+  return x;
+}
+function miniAfter(where) { var inp = document.querySelector(where === 'r' ? '.rail .rin' : '[data-fk="cedit"]'); if (inp && inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest' }); }
 ACT.miniNew = function (el, e) {
-  if (e) e.stopPropagation();
-  var coId = el.getAttribute('data-co') || '';
-  if (!IX.company[coId]) { closeFloat(); ui.miniPick = 1; render(); return; }
-  closeFloat(); ui.miniPick = 0; ui.editItem = ''; var x;
-  change(function () { x = addTopCase(coId, 'voy', ''); x.mini = 1; touch('cases', x); ui.newCase = x.id; ui.editCase = x.id; ui.focus = 'cedit'; }, 'PO 카드를 하나 만들었어');
-  var inp = document.querySelector('[data-fk="cedit"]'); if (inp && inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest' });
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var coId = el.getAttribute('data-co') || '', pk = el.closest && el.closest('.mpick'), where = pk ? pk.getAttribute('data-w') : el.closest && el.closest('.rail') ? 'r' : 'g';
+  closeFloat(); ui.editItem = ''; ui.editCase = '';
+  if (where === 'r') { var o = lsGet('hc_railsec', null) || {}; if (o.mini) { delete o.mini; lsSet('hc_railsec', o); } }   // 목록 간단 버전이 접혀 있으면 펴서 보이게
+  if (!IX.company[coId]) { ui.miniPick = where; render(); return; }
+  ui.miniPick = 0;
+  change(function () { miniMake(coId, where); }, '카드를 만들었어 · ' + IX.company[coId].name);
+  miniAfter(where);
 };
-ACT.miniPickOff = function () { ui.miniPick = 0; render(); };
+ENT.miniNewCo = function (el) {
+  var name = keepLine(el.value).trim(), pk = el.closest('.mpick'), where = pk ? pk.getAttribute('data-w') : 'g'; if (!name) return;
+  var ex = companies().filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0], last = companies().reduce(function (a, x) { return Math.max(a, x.order || 0); }, 0);
+  ui.miniPick = 0; ui.editItem = ''; ui.editCase = '';
+  change(function () { var co = ex || put('companies', { id: uid(), name: name, full: '', contact: '', order: last + 1, domains: '' }); miniMake(co.id, where); }, ex ? '카드를 만들었어 · ' + ex.name : '새 업체 ' + name + '에 카드를 만들었어');
+  miniAfter(where);
+};
+ACT.miniPickOff = function (el, e) { if (e) e.stopPropagation(); ui.miniPick = 0; render(); };
+/* 업체 바꾸기(우클릭 메뉴 · 간단 카드의 업체 딱지): PO와 그 항차가 통째로 고른 업체 맨 아래로. 줄 · 기록은 PO에 붙은 채 */
+function coMoveHtml(p) {
+  var c = IX.cs[p.id]; if (!c || isLot(c)) return '';
+  if (!p.mv) return '<button data-a="coMoveShow">업체 바꾸기</button>';
+  return '<div class="psub pmv"><span class="psl">어느 업체로?</span><span class="pseg pwrap">' + companies().map(function (co) { return '<button type="button" data-a="caseCoMove" data-co="' + co.id + '"' + (co.id === c.companyId ? ' class="on" aria-pressed="true"' : '') + '>' + esc(co.name) + '</button>'; }).join('') + '</span></div>';
+}
+ACT.coMoveShow = function (el, e) { if (e) e.stopPropagation(); if (ui.pop) { ui.pop.mv = 1; render(); } };
+ACT.coMoveOpen = function (el, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var c = IX.cs[el.getAttribute('data-id')]; if (!c) return; var r = el.getBoundingClientRect(), z = window.ZM || 1;
+  closeFloat(); ui.pop = { type: 'blk', k: 'case', id: c.id, rail: 0, mv: 1, x: Math.max(8, Math.min(r.left / z, window.innerWidth / z - 280)), y: r.bottom / z + 4 }; render();
+};
+ACT.caseCoMove = function (el, e) {
+  if (e) e.stopPropagation();
+  var p = ui.pop, c = p && IX.cs[p.id], to = IX.company[el.getAttribute('data-co')]; ui.pop = null;
+  if (!c || !to || c.companyId === to.id) { render(); return; }
+  var from = IX.company[c.companyId], max = 0; doc.cases.forEach(function (x) { if (x.companyId === to.id && !x.del && (x.order || 0) > max) max = x.order; });
+  change(function () {
+    [c].concat(lotsOfOrder(c)).forEach(function (x) { x.companyId = to.id; touch('cases', x); }); c.order = max + 1; touch('cases', c);
+    if (ui.co && ui.co === (from && from.id)) { if (ui.only === c.id) { ui.co = to.id; } }
+    if (ui.coFold) delete ui.coFold[to.id];
+  }, '업체를 바꿨어: ' + (c.name || '이름 없음') + ' → ' + to.name + ' (Ctrl+Z로 되돌리기)');
+};
 /* 우클릭 메뉴: 간단히 보기 ↔ 자세히 보기 */
 ACT.miniSet = function (el, e) {
   if (e) e.stopPropagation();
@@ -5101,8 +5141,19 @@ function railSecOff(k) { var o = lsGet('hc_railsec', null); return !!(o && o[k])
 var ICO_SEC = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
 function railSecHead(k, label, cnt) {
   var off = railSecOff(k);
-  return '<button type="button" class="rsech' + (off ? ' off' : '') + '" data-a="railSec" data-k="' + k + '" aria-expanded="' + !off + '" title="' + label + (off ? ' 펴기' : ' 접기') + '">' + ICO_SEC + '<span class="tx">' + label + '</span><span class="rsecn">' + cnt + '</span></button>';
+  return '<button type="button" class="rsech' + (off ? ' off' : '') + '" data-a="railSec" data-k="' + k + '" aria-expanded="' + !off + '" title="' + label + (off ? ' 펴기' : ' 접기') + '">' + ICO_SEC + '<span class="tx">' + label + '</span>' + (k === 'mini' ? railMiniPlus() : '') + '<span class="rsecn">' + cnt + '</span></button>';
 }
+/* 12/18 사용자 "이거 왜 + 안뜨냐고": 간단 버전 목록도 본 버전(업체 줄 +)과 같게.
+ * 머리 · "카드로 모아 보기" 줄 + = 새 카드(늘 업체를 고름: 있는 업체 단추 또는 새 업체 이름) → 목록 그 자리에서 이름 쓰기(비운 채 나가면 안 만듦).
+ * 카드 줄 + = 그 카드에 할 일 쓰기(카드 화면으로 가서 그 카드 쓰는 줄에 커서). 맨 아래 "+ 새 카드"는 늘 보임(폰 포함) */
+function railMiniPlus() { return TOUCH ? '' : '<span class="radd" data-a="miniNew" data-co="" role="button" title="새 간단 카드 만들기 (업체를 고름)" aria-label="새 간단 카드 만들기">' + ICO.plus + '</span>'; }
+ACT.railMiniItem = function (el, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
+  ACT.goMini(el);
+  var t = document.querySelector('.bd .mcard[data-id="' + c.id + '"] [data-fk="' + (SJ ? 'apq-' : 'mq-') + c.id + '"]');
+  if (t) { t.focus({ preventScroll: true }); if (t.scrollIntoView) t.scrollIntoView({ block: 'center' }); }
+};
 ACT.railSec = function (el, e) {
   if (e) e.stopPropagation();
   var k = el.getAttribute('data-k'), o = lsGet('hc_railsec', null) || {};
@@ -5112,13 +5163,14 @@ ACT.railSec = function (el, e) {
 function miniRailHtml() {
   var L = miniAll(), off = railSecOff('mini');
   var h = '<section class="rsec rs-mini" data-k="mini">' + railSecHead('mini', '간단 버전 목록', L.length + '개') + '<div class="rsecb' + (off ? ' off' : '') + '" data-k="mini">' +
-    '<button type="button" class="ri rall rmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" data-id="" title="간단 버전 PO를 작은 카드로 모아 보기"><span class="rbadge rb0">' + ICO_MINI + '</span><span class="tx">카드로 모아 보기</span>' + (L.length ? railNum(miniOpenN(L)) : '') + '</button>';
+    '<button type="button" class="ri rall rmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" data-id="" title="간단 버전 PO를 작은 카드로 모아 보기"><span class="rbadge rb0">' + ICO_MINI + '</span><span class="tx">카드로 모아 보기</span>' + railMiniPlus() + (L.length ? railNum(miniOpenN(L)) : '') + '</button>';
   if (L.length) h += '<div class="rkids d1 rminis">' + L.map(function (c) {
     var co = IX.company[c.companyId], on = !ui.miniView && ui.co === c.companyId && ui.only === c.id;
     return '<div class="rk">' + (railEd('case', c.id) ? '<div class="ri k redit"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>' :
       '<button type="button" class="ri k' + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id) || '<i class="rdot" aria-hidden="true"></i>') +
-      '<span class="tx"><span class="rmn">' + esc(c.name) + '</span>' + (co ? '<span class="rmco">' + esc(co.name) + '</span>' : '') + '</span>' + railNum(miniOpenN([c])) + '</button>') + '</div>';
+      '<span class="tx"><span class="rmn">' + esc(c.name) + '</span>' + (co ? '<span class="rmco">' + esc(co.name) + '</span>' : '') + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railMiniItem" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 카드에 할 일 추가" aria-label="' + esc(c.name) + ' 카드에 할 일 추가">' + ICO.plus + '</span>') + railNum(miniOpenN([c])) + '</button>') + '</div>';
   }).join('') + '</div>';
+  h += ui.miniPick === 'r' ? miniPickHtml('r') : '<button type="button" class="rmnew" data-a="miniNew" data-co="" title="새 간단 카드 만들기 (업체를 고름)">' + ICO.plus + '새 카드</button>';
   return h + '</div></section>';
 }
 
