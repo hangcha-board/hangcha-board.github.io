@@ -237,7 +237,7 @@ ACT.goCase = function (el, e) {
   if (e && e.detail > 1 && el.closest('.rail')) return;
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || !IX.company[c.companyId]) return;
   // 왼쪽 목록에서 건을 누르면 그 건(과 그 아래 항차 · 항차)만 크게
-  closeFloat(); ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  closeFloat(); ui.miniView = 0; ui.miniPick = 0; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
   var top = c; while (parentOf(top) && parentOf(top).companyId === c.companyId) top = parentOf(top);
   var moved = ui.co !== c.companyId || ui.only !== top.id;
   ui.co = c.companyId; ui.only = top.id; ui.railOpen = ui.railOpen || {}; ui.railOpen[c.companyId] = 1;
@@ -987,6 +987,7 @@ function blkTarget(t) {
   if ((b = t.closest('.band[data-ids]'))) return { k: 'band', id: b.getAttribute('data-ids'), el: b };
   if ((b = t.closest('.rail .ri[data-id]:not(.rall)'))) return { k: b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id: b.getAttribute('data-id'), el: b, rail: 1 };
   if ((b = t.closest('.crow[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b.querySelector('.cs') || b };
+  if ((b = t.closest('.bd .mcard[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b };   // 간단히 보기 카드(줄 밖 자리)
   if ((b = t.closest('.cohr[data-id]'))) return { k: 'co', id: b.getAttribute('data-id'), el: b };
   return null;
 }
@@ -1005,7 +1006,7 @@ function blkPopHtml(p) {
   else if (p.k === 'case') { var c = IX.cs[p.id]; if (!c) return ''; name = c.name; what = isLot(c) ? '항차' : 'PO'; urg = urgRowHtml('case', c.id, urgOwn(c)); }
   else { var n = bandLines(p.id).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' + urg +
-    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') +
+    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') + (p.k === 'case' ? miniMenuBtn(IX.cs[p.id]) : '') +
     (SJ && !p.rail && p.k !== 'band' ? '' : '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button>') + '</div>';   // 수주 앱(사용자 12/17): 판의 머리(업체 · PO · 항차 헤딩)는 못 지움. 지우기는 왼쪽 목록에서
 }
 /* 빌드 71: 급한 정도 고르기 (줄 · 항차 · PO · 업체 공통). 같은 값을 다시 고르면 그대로 닫힘 */
@@ -1054,6 +1055,7 @@ function markEls(kind, id) {
     var c = IX.cs[id]; if (!c) return [];
     var ids = [c.id].concat(isLot(c) ? [] : lotsOfOrder(c).map(function (x) { return x.id; })), rows = [];
     ids.forEach(function (x) { rows = rows.concat(q('.bd .crow[data-id="' + x + '"]')); out = out.concat(q('.rail .ri[data-id="' + x + '"]')); });
+    out = out.concat(q('.bd .mcard[data-id="' + c.id + '"]'));   // 간단히 보기 카드째
     var g = rows[0] && rows[0].parentNode;   // 카드 안의 줄이 전부 지워지면 카드째로 표시
     if (g && g.classList.contains('cgrp') && g.querySelectorAll('.crow').length === rows.length && rows.every(function (r) { return r.parentNode === g; })) out.push(g); else out = out.concat(rows);
   }
@@ -1111,11 +1113,11 @@ function drawLinks() {
   var lo = '', hi = '';
   Object.keys(IX.kids).forEach(function (rid) {
     var root = IX.item[rid]; if (!root || root.del) return;
-    var pEl = box.querySelector('.ln[data-id="' + rid + '"]'); if (!pEl) return;
+    var pEl = box.querySelector('.ln[data-id="' + rid + '"]'); if (!pEl || pEl.closest('.mcard')) return;   // 간단히 보기 카드 안은 화살표 없이(번호 목록)
     var on = topOf(root).id === gid, pcol = linkColor(root), P = zr(pEl), html = '';
     if (on) pEl.classList.add('hl');
     IX.kids[rid].forEach(function (k) {
-      var cEl = box.querySelector('.ln[data-id="' + k + '"]'); if (!cEl) return; if (on) cEl.classList.add('hl');
+      var cEl = box.querySelector('.ln[data-id="' + k + '"]'); if (!cEl || cEl.closest('.mcard')) return; if (on) cEl.classList.add('hl');
       var C = zr(cEl), sameCol = Math.abs(C.left - P.left) < 4, col = linkColor(IX.item[k]) || pcol;   // 화살표는 뒤 줄(갈래) 색
       var x1, y1 = P.top + P.height / 2 + oy, x2, y2 = C.top + C.height / 2 + oy, d, dir = 1;
       if (sameCol) { x1 = P.left + ox + 2; x2 = C.left + ox + 2; var bx = x1 - 16; d = 'M' + x1 + ' ' + y1 + ' C' + bx + ' ' + y1 + ' ' + bx + ' ' + y2 + ' ' + (x2 - 6) + ' ' + y2; }
@@ -1134,7 +1136,7 @@ function drawLinks() {
   Object.keys(famIds).forEach(function (id) { var el = box.querySelector('.ln[data-id="' + id + '"]'); if (el) el.classList.add('fam'); });
   var tlo = '', thi = '';
   [].forEach.call(box.querySelectorAll('.ln.subx[data-up]'), function (cEl) {
-    var pEl = box.querySelector('.ln[data-id="' + cEl.getAttribute('data-up') + '"]'); if (!pEl) return;
+    var pEl = box.querySelector('.ln[data-id="' + cEl.getAttribute('data-up') + '"]'); if (!pEl || cEl.closest('.mcard')) return;
     var P = zr(pEl), C = zr(cEl), cid = cEl.getAttribute('data-id'), on = !!(HV && (HV.id === cid || HV.id === cEl.getAttribute('data-up')));
     if (Math.abs(C.left - P.left) < 4) return;
     var lr = C.left > P.left, x1 = (lr ? P.right : P.left) + ox, x2 = (lr ? C.left : C.right) + ox, y1 = P.top + Math.min(P.height - 7, P.height / 2 + 8) + oy, y2 = C.top + 13 + oy, m = (x1 + x2) / 2;
@@ -1530,7 +1532,7 @@ function planbChip(it) { var n = planbList(it).length; return n ? '<button type=
 ACT.planbOpen = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var id = el.getAttribute('data-id'), it = IX.item[id]; if (!it) return;
-  var ln = document.querySelector((SJ ? '.main.sj .sjbody' : '.lanes') + ' .ln[data-id="' + id + '"]'), r = ln ? ln.getBoundingClientRect() : { left: (ui.pop && ui.pop.x) || 200, bottom: (ui.pop && ui.pop.y) || 200, top: 0 };
+  var ln = document.querySelector(SJ ? '.main.sj .sjbody .ln[data-id="' + id + '"]' : '.lanes .ln[data-id="' + id + '"], .mcard .ln[data-id="' + id + '"]'), r = ln ? ln.getBoundingClientRect() : { left: (ui.pop && ui.pop.x) || 200, bottom: (ui.pop && ui.pop.y) || 200, top: 0 };
   closeFloat(); ui.editItem = '';
   ui.pop = { type: 'planb', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - 470)), y: Math.max(8, r.bottom + 4), ay: r.top };
   ui.focus = 'pb-n'; render();

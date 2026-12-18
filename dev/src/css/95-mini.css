@@ -1,0 +1,81 @@
+/* ═════════ 간단히 보기 (12/18 사용자 손그림): 거의 끝난 PO = 작은 카드, 한 행 4개, 밑으로 이어짐 ═════════
+ * 카드 = 흰 종이(PO 카드와 같은 면 · 그림자) · 머리(PO 이름 + 업체 딱지) · 가는 선 · 번호 목록. 줄은 타일 대신 평평한 목록 줄(올리면 옅은 면).
+ * 줄 조작 · 꼬리 단추 · 체크 칸 · 급한 색은 판의 줄과 같은 것(50-lines.css)을 그대로 씀 */
+.mgw{margin:30px 0 10px}
+.cog+.mgw,.colh+.mgw{margin-top:30px}
+.bhead+.mgw{margin-top:8px}
+.mgh{display:flex;align-items:baseline;gap:8px;margin:0 2px 12px}
+.mgh h3{margin:0;font-size:var(--f-xl);font-weight:600;letter-spacing:-.01em;color:var(--c-text)}
+.mgh .mgn{font-size:var(--f-md);font-weight:500;color:var(--c-text3);font-variant-numeric:tabular-nums}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+
+.mcard{position:relative;display:flex;flex-direction:column;min-width:0;min-height:176px;border-radius:var(--r4);background:var(--c-card);box-shadow:var(--e-card);--tile:transparent;--lnbg:#fff;--tile-edge:transparent}
+.mhd{position:relative;display:flex;align-items:center;gap:8px;min-height:50px;padding:10px 12px 9px 16px;border-bottom:1px solid var(--c-hair);cursor:grab}
+.mnm{flex:0 1 auto;min-width:0;padding:2px 6px;margin-left:-6px;border:0;border-radius:var(--r1);background:transparent;font:inherit;font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;line-height:24px;color:var(--c-text);text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}      /* 이름은 자르지 않고 줄바꿈 */
+.mnm:hover{background:var(--c-hover);color:var(--ink)}
+.mhd .cedit.mnmin,.bd .mhd textarea.inp.cedit{flex:1;min-width:0;height:auto;min-height:30px;margin:-2px 0 -2px -6px;padding:3px 6px;border:0;border-radius:var(--r1);background:#fff;box-shadow:var(--e-focus);font:inherit;font-size:var(--f-lg);font-weight:600;line-height:24px;resize:none;outline:0}
+.mhd .ud.nmd{flex:none;margin:0 -2px}
+.mcard:hover .ud.u-0,.mhd:focus-within .ud.u-0{visibility:visible}
+.mco{flex:none;max-width:46%;align-self:center;height:22px;padding:0 7px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--s7);color:var(--s11);font-size:var(--f-xs);font-weight:500;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhd>.xdel{margin-left:auto;visibility:hidden}
+.mcard:hover .mhd>.xdel,.mhd:focus-within>.xdel{visibility:visible}
+
+.mkbody{flex:1;display:flex;flex-direction:column;gap:1px;padding:8px 8px 2px}
+.bd .mcard .cell{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:0;border-radius:0;background:transparent}
+.bd .mcard .cell::before{content:none}
+.bd .mcard .cell[data-cap]::before{content:attr(data-cap);display:block;margin:8px 8px 2px;font-size:var(--f-xs);font-weight:500;line-height:16px;color:var(--c-text3)}
+.bd .mcard .cell>.lu{grid-column:auto;grid-row:auto !important}
+.mlot{margin:10px 8px 2px;padding-top:8px;border-top:1px dashed var(--c-hair);font-size:var(--f-xs);font-weight:600;line-height:16px;color:var(--c-text2)}
+.mkbody>.mlot:first-child{margin-top:2px;padding-top:0;border-top:0}
+
+/* 줄: 판의 줄과 같은 부품, 모양만 목록 줄로 (타일 테 · 그림자 없음) */
+.mcard .ln{min-height:32px;padding:5px 8px;column-gap:8px;border-radius:var(--r1);box-shadow:none;font-size:var(--f-base)}
+.mcard .ln:hover{background:var(--c-hover);--lnbg:var(--c-hover)}
+.mcard .ln.done{--tile:transparent;--lnbg:#fff}
+.mcard .ln.done:hover{--lnbg:var(--c-hover)}
+.mcard .ln.u-r,.mcard .ln.u-y,.mcard .ln.u-g{box-shadow:inset 0 0 0 1px var(--tile-edge)}
+.mcard .ln.late:not(.done){box-shadow:inset 0 0 0 1px var(--red6)}
+.mcard .ln.inch::before{left:-2px}
+.mno{flex:none;min-width:16px;margin:0 -2px 0 0;font-size:var(--f-md);font-weight:500;line-height:22px;color:var(--c-text3);text-align:right;font-variant-numeric:tabular-nums}
+.mno::after{content:'.'}
+.ln.done .mno{color:var(--c-faint)}
+.mcard .ln.subl{margin-left:min(calc(22px + 22px * var(--sd,1)),max(16px,calc(100cqw - 214px)))}
+.mcard .ln.subl::after{left:-14px}
+.mcard .ln .supr{padding-left:24px}
+.mcard .pw{padding-left:51px}
+.mcard .pbox{margin-left:51px}
+.mcard .ln.open{box-shadow:inset 0 0 0 1.5px var(--c-accent)}
+.mcard .ln.csel{background:#fff}
+.mcard .qrow.adding{opacity:1;margin:2px 0}
+
+.mnone{padding:10px 8px 4px;font-size:var(--f-md);color:var(--c-text3)}
+.mq{padding:0 8px 10px}
+.mq .qline{height:auto;min-height:32px;padding:5px 8px}
+.mq .qline::placeholder{color:var(--c-faint)}
+.mq .qline:hover::placeholder{color:var(--c-text3)}
+.mq .qline:focus{background:#fff;box-shadow:var(--e-focus)}
+
+/* 끝: + 새 항목 추가하기 */
+.mnew{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0 0}
+.mnewb{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 16px 0 8px;border:0;border-radius:20px;background:transparent;color:var(--c-text2);font:inherit;font-size:var(--f-base);font-weight:500;cursor:pointer}
+.mnewb:hover{background:rgba(255,255,255,.7);color:var(--c-text)}
+.mplus{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}
+.mplus svg{width:13px;height:13px}
+.mnewq{margin:0 4px 0 8px;font-size:var(--f-md);color:var(--c-text2)}
+.mnewco{height:32px;padding:0 12px;border:0;border-radius:var(--r2);background:#fff;box-shadow:var(--e-tile);color:var(--c-text);font:inherit;font-size:var(--f-md);font-weight:500;cursor:pointer}
+.mnewco:hover{box-shadow:var(--e-tile-h)}
+.mnewx{height:32px;padding:0 10px;border:0;border-radius:var(--r2);background:transparent;color:var(--c-text3);font:inherit;font-size:var(--f-md);cursor:pointer}
+.mnewx:hover{background:var(--c-hover);color:var(--c-text)}
+.cgrp.mnote{padding:14px 18px;background:transparent;box-shadow:none;border:1px dashed var(--s7)}
+
+/* 끌기 · 지울 범위 */
+.mcard.dsrc{background:var(--a3);box-shadow:inset 0 0 0 1.5px var(--a7)}
+.mcard.dsrc>*{visibility:hidden}
+.mghost{border-radius:var(--r4);overflow:visible;background:transparent}
+.mghost>.mcard{box-shadow:var(--e-drag)}
+.mcard.delmark,.mcard.ctxmark{outline-offset:2px}
+.dragging .mhd{cursor:grabbing}
+
+@media (hover:none){.bd .mcard .ln{padding-left:8px}.bd .mcard .ln>input[type=checkbox]{position:static;margin:2px 0 0}.mhd>.xdel{visibility:visible}}
+@media (max-width:1100px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.mgrid{grid-template-columns:minmax(0,1fr);gap:12px}.mcard{min-height:0}}
