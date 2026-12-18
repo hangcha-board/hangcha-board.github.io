@@ -173,3 +173,14 @@ textarea.qline,textarea.subin{display:block;height:auto;min-height:23px;padding:
 .lanes .qline::placeholder{color:var(--c-faint)}
 /* 엑셀 칸처럼 '골라진' 칸: 고치는 중(흰 바탕 + 입체 테)과 구분되게 남색 테만 */
 .sjsr.csel,.ln.csel{box-shadow:0 0 0 2px var(--a9,#3730aa),0 2px 8px -3px rgba(22,17,94,.25)!important;border-radius:4px}
+
+/* ── 칸 폭 = 내용만큼 (12/18 저녁, 41-lanes.js laneFit) ──
+ * .lmeas = 재는 순간만(칸 = 가장 긴 줄, 줄 칸 크기 질의는 잠깐 끔) · .lfit = 잰 폭(--lw1~3, 예전 폭이 최대)을 모든 줄 · 칸 머리에. 카드도 그 폭만큼만(남는 곳은 회색 바닥) */
+.bd.lmeas .lanes,.bd.lmeas .crow>.lanes{grid-template-columns:repeat(3,max-content) !important}
+.bd.lmeas .lanes .lu{container-type:normal}
+.bd.lmeas .lanes textarea{field-sizing:content}   /* 고치는 중인 줄도 글 길이로 잼(누르자마자 칸이 좁아지지 않게) */
+.bd.lfit{--lws:calc(var(--lw1) + var(--lw2) + var(--lw3) + 2 * var(--lane-gap))}
+.bd.lfit .lanes,.bd.lfit .colg{grid-template-columns:var(--lw1) var(--lw2) var(--lw3)}
+.bd.lfit .crow{grid-template-columns:var(--case-w) var(--lws)}
+.bd.lfit .colh{grid-template-columns:var(--case-w) var(--lws);justify-content:start}
+.bd.lfit .cgrp{width:fit-content;max-width:100%}

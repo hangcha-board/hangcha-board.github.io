@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":103};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":104};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -910,7 +910,9 @@ function render() {
   try { if (SJ && !TOUCH) kept = patchKeep(root, html); else root.innerHTML = html; lastHtml = html; } finally { rendering = false; }
   /* 12/17 (사용자: "엔터 누를 때마다 화면이 이리 갔다 저리 갔다"): 늘어나는 칸 높이를 먼저 맞춘 뒤 스크롤 자리를 되돌림.
    * 거꾸로 하면 다시 그린 직후 칸이 한 줄 높이라 판이 짧아져 스크롤이 잘리고, 칸이 늘어난 뒤 화면이 튐 */
+  if (!SJ && typeof laneFit === 'function') laneFit();   // 원래 앱 세 칸 폭 = 내용만큼 (41-lanes.js). 칸 높이 재기 전에(폭이 바뀌면 줄바꿈도 바뀜)
   autoHAll(root, kept);   // 12/17 버벅임: 칸마다 재고 쓰기를 번갈아 하면 칸 수만큼 화면 배치를 다시 계산함 → 한 번에 재고 한 번에 씀
+  if (SJ && typeof apFitHead === 'function') apFitHead();   // 관리표 칸 머리 폭 = 표 칸 폭 (스크롤 되돌리기 전에)
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; });
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
@@ -2987,6 +2989,28 @@ function laneLayout(c, ci, full) {
   var next = Math.max.apply(null, top), nL = 0;
   return { units: units, shown: shown, row: row, inBand: inBand, bands: bands, last: next + nL, tops: top.slice(), rest: rest, up: up, nested: nested };   // tops: 칸마다 비어 있는 첫 가로 줄 = 새 줄 입력칸 자리
 }
+/* ── 칸 폭 = 내용만큼 (12/18 저녁 사용자 3440 와이드: "좌우 여백 너무 많아. 지금 폭은 최대로, 시작은 훨씬 작게") ──
+ * 세 칸(내부 · 내 차례 · 고객) 폭 = 모든 PO 줄에서 그 칸의 가장 긴 줄 길이, 단 예전 폭(판을 셋으로 나눈 폭)을 넘지 않음. 카드 · 칸 머리도 그 합만큼만.
+ * 줄마다 따로인 격자라 한 번 재서(.lmeas: 칸 = max-content) 같은 값을 모두에 넣음(.lfit + --lw1~3). PO 정보가 옆에 있는 넓은 배치에서만(좁으면 그대로) */
+function laneFit() {
+  if (SJ || TOUCH || typeof document === 'undefined') return;
+  var bd = document.querySelector('.main.board .bscroll.bd'); if (!bd) return;
+  bd.classList.remove('lfit', 'lmeas');
+  var L = [].slice.call(bd.querySelectorAll('.crow > .lanes')); if (!L.length) return;
+  var row = L[0].parentNode, rc = getComputedStyle(row).gridTemplateColumns.split(' ');
+  if (rc.length !== 2) return;   // PO 정보가 위로 올라간 좁은 배치
+  var cap = getComputedStyle(L[0]).gridTemplateColumns.split(' ').map(parseFloat);
+  if (cap.length !== 3) return;
+  bd.classList.add('lmeas');
+  var mx = [0, 0, 0];
+  L.forEach(function (el) { getComputedStyle(el).gridTemplateColumns.split(' ').map(parseFloat).forEach(function (w, i) { if (i < 3 && w > mx[i]) mx[i] = w; }); });
+  bd.classList.remove('lmeas');
+  var W = mx.map(function (m, i) { return Math.ceil(Math.min(cap[i], Math.max(m, Math.min(cap[i], 190)))); });
+  if (W[0] + W[1] + W[2] >= cap[0] + cap[1] + cap[2] - 1) return;   // 이미 꽉 참 = 예전 그대로
+  W.forEach(function (w, i) { bd.style.setProperty('--lw' + (i + 1), w + 'px'); });
+  bd.classList.add('lfit');
+}
+if (!SJ && typeof window !== 'undefined') window.addEventListener('resize', function () { laneFit(); if (typeof drawLinks === 'function') drawLinks(); });
 function lanesHtml(c, ci, full) {
   if (SJ) return sjLanesHtml(c, ci, full);
   var L = laneLayout(c, ci, full), live = !c.closed, LF = ui.linkFrom && IX.item[ui.linkFrom];
@@ -6829,7 +6853,7 @@ function apLotName(l) { var m = /^\s*(\d+\s*차)/.exec(l.name || ''); return (m 
 
 /* ── 본문: 업체 띠 + 줄들 + 새 줄 ── */
 function apBodyHtml(list, full) {
-  var h = '<div class="apw">' + apLegendHtml();
+  var h = '<div class="apw"><div class="aptb">' + apLegendHtml(), after = '';   // 12/18 표(.aptb) = 칸 폭이 내용만큼(지금 폭이 최대) + 바깥 테. 칸 머리는 apFitHead가 같은 폭으로 맞춤
   list.forEach(function (co) {
     var open = full || !(ui.coFold && ui.coFold[co.id]), tops = apTops(co, false);
     if (ui.only) tops = tops.filter(function (c) { return c.id === ui.only; });
@@ -6843,14 +6867,14 @@ function apBodyHtml(list, full) {
       if (!tops.length && MI.length) h += '<div class="apnone"><button type="button" class="lnk" data-a="goMini">P\u004f ' + MI.length + '개가 모두 간단히 보기에 있어</button></div>';
       else if (!tops.length) h += '<div class="apnone">아직 P\u004f가 없어. 아래 빈 줄에 모델을 쓰고 Enter</div>';
       if (!ui.only) h += apNewRow(co);
-      if (full && MI.length) h += miniGridHtml(MI, co.id, '간단히 보기');
+      if (full && MI.length) after += miniGridHtml(MI, co.id, '간단히 보기');   // 간단 카드는 표 밖(표 아래 회색 바닥)에
       var closed = full && !ui.only ? apTops(co, true) : [];
       if (closed.length) { h += '<button type="button" class="closedb apclosed" data-a="toggleClosed" aria-expanded="' + !!ui.showClosed + '">끝난 PO ' + closed.length + '</button>'; if (ui.showClosed) closed.forEach(function (c) { h += apRowWrap(c); }); }
     }
     h += '</section>';
   });
   var ML = full ? [] : miniAll();
-  return h + (ML.length ? miniGridHtml(ML, '', '간단히 보기') : '') + '</div>';
+  return h + '</div>' + after + (ML.length ? miniGridHtml(ML, '', '간단히 보기') : '') + '</div>';
 }
 function apRowWrap(c) { var inner = apRowHtml(c); return inner.replace('<div class="apr', '<div data-hh="' + strHash(inner) + '" class="apr'); }   // 글 지문: 바뀐 줄만 다시 그림(30-core patchKeep)
 function apLegendHtml() {
@@ -6956,7 +6980,7 @@ function apC4(c, lots, open, live) {
   if (!open) h += apLotNow(c, lots);
   return h + '</div>';
 }
-function apC5(c) { return '<div class="apc5"><span class="apl0 apgl"><i aria-hidden="true">🎯</i>목표</span>' + apF(c, 'pjGoal', '미확인', 'apgoal') + '</div>'; }
+function apC5(c) { return '<div class="apc5"><span class="apl0 apgl">목표</span>' + apF(c, 'pjGoal', '미확인', 'apgoal') + '</div>'; }
 
 /* 할 일 단위: 머리 없는 줄(번호) · 모듈 머리(◆) · 모듈 층(번호, 동시에는 같은 번호) · 중간에 일어난 일 · 만약 */
 function apUnits(c, show) {
@@ -7053,7 +7077,7 @@ function apDetHtml(c) {
 function apNewRow(co) {
   return '<div class="apr apnew" data-co="' + co.id + '"><div class="apg"><div class="apc1"><span class="apnl">새 PO 입력용</span><textarea rows="1" class="qline autoh apnq" data-a="noop" data-fk="apn-' + co.id + '" data-co="' + co.id + '" data-e="apNew" data-nl="1" placeholder="모델 쓰고 Enter (예: Chiller ABC-10)" aria-label="새 PO: 모델 쓰기"></textarea>' +
     '<div class="apghost">Product · Main Tool · Process · Qty. · Ship Date · Eval. Period · Remarks · 스펙 · Place · 담당자</div></div>' +
-    '<div class="apc2 apghost">P\u004f No. · 날짜 · 진행</div><div class="apc3 apghost">배경 (Goal)<br>경과 (Status)</div><div class="apc4 apghost">해결할 문제<br>1 누가 무엇을 하기 (언제)</div><div class="apc5 apghost">🎯 목표</div></div></div>';
+    '<div class="apc2 apghost">P\u004f No. · 날짜 · 진행</div><div class="apc3 apghost">배경 (Goal)<br>경과 (Status)</div><div class="apc4 apghost">해결할 문제<br>1 누가 무엇을 하기 (언제)</div><div class="apc5 apghost">목표</div></div></div>';
 }
 
 /* ── 줄에 붙는 것 (lineHtml → sjLnPre · sjLnPost가 o.ap일 때 부름) ── */
@@ -7253,6 +7277,22 @@ CHG.apWhenSet = function (el) {
 
 /* ── 경과 새 줄: 맨 앞에 오늘 날짜 (이미 날짜로 시작하면 그대로) ── */
 function apStamp(o, v, lv) { return SJ && !lv && o && IX.cs[o.id] === o && v && !AP_DATE_RE.test(v) ? apToday() + ' ' + v : v; }
+
+/* ── 칸 머리 = 표와 같은 칸 폭 (12/18 사용자 "좌우 여백 너무 많아 → 지금 폭은 최대, 시작은 내용만큼") ──
+ * 표(.aptb)는 칸마다 fit-content(지금 비율 폭)라 내용이 짧으면 칸이 좁아지고 표 전체도 줄어듦. 칸 머리는 표 밖(업체 안에선 위 고정 띠)에 있어서
+ * 표가 실제로 잡은 칸 폭을 읽어 그대로 씀. 다시 그릴 때 · 창 폭 · 표 폭이 바뀔 때(칸에 글을 쓰다 칸이 넓어질 때) 다시 맞춤 */
+var apRO = null, apROel = null;
+function apFitHead() {
+  if (!SJ || typeof document === 'undefined') return;
+  var hd = document.querySelector('.main.sj.ap .colh.aph0'), t = document.querySelector('.main.sj.ap .aptb');
+  if (t && typeof ResizeObserver === 'function' && apROel !== t) { if (!apRO) apRO = new ResizeObserver(function () { apFitHead(); }); if (apROel) apRO.unobserve(apROel); apRO.observe(t); apROel = t; }
+  if (!hd) return;
+  var cs = t && getComputedStyle(t), on = cs && cs.display === 'grid';
+  var cols = on ? cs.gridTemplateColumns : '', w = on ? Math.round(t.getBoundingClientRect().width * 100) / 100 + 'px' : '';
+  if (hd.style.gridTemplateColumns !== cols) hd.style.gridTemplateColumns = cols;
+  if (hd.style.width !== w) hd.style.width = w;
+}
+if (SJ && typeof window !== 'undefined') window.addEventListener('resize', function () { apFitHead(); });
 
 /* ── 검사용 (읽기만) ── */
 if (SJ) window.__apUnits = function (cid) { var c = IX.cs[cid]; if (!c) return null; var R = apUnits(c, false); return R.U.map(function (u) { return { t: u.t, id: u.it.id, n: u.n || 0 }; }); };

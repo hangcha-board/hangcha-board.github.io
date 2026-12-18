@@ -1,9 +1,35 @@
 /* ───────── 신규 수주 메인 = 프로젝트 관리표 · Action Plan (52-sjap.js, .main.sj.ap 안에서만) ─────────
  * 사용자 12/17 관리표 양식 그대로: 짙은 남색 칸 머리 · 업체 색 띠 · P/O 한 줄 다섯 칸(고객 · 사양 / P/O · 진행 / 배경 · 경과 / Action Plan / 궁극 목표).
  * 칸 사이 가는 세로줄, 줄 사이 가는 가로줄 = 표처럼. 값은 자르지 않고 줄바꿈. 좁으면 칸을 위아래로 쌓음. 인쇄하면 A3 가로 관리표 */
-.main.sj.ap{--ap-cols:minmax(173px,1.08fr) minmax(132px,.8fr) minmax(188px,1.42fr) minmax(278px,2.55fr) minmax(105px,.72fr);--ap-line:#e3e4ea}
+.main.sj.ap{--ap-cols:minmax(173px,1.08fr) minmax(132px,.8fr) minmax(188px,1.42fr) minmax(278px,2.55fr) minmax(105px,.72fr);--ap-line:#e3e4ea;--ap-edge:var(--s8)}
 .main.sj.ap .bscroll{container:apb / inline-size}
 .apw{padding:0 0 21px}
+
+/* ── 표 (12/18 사용자 3440 와이드: "좌우 여백 너무 많아. 지금 폭은 최대로, 시작은 훨씬 작게" · "오른쪽 경계가 모호해 화면이 더 이어지는 것 같아") ──
+ * 칸 = fit-content(예전 비율 폭): 내용이 짧으면 칸이 좁아지고, 길면 예전 폭까지만 넓어진 뒤 줄바꿈. 모든 줄이 한 격자를 나눠 씀(subgrid) → 칸 선이 줄마다 맞음.
+ * 표 폭 = 칸 합(남는 폭은 표 밖 회색 바닥), 표는 바깥 테로 닫음. 줄 사이 · 업체 띠 가로선은 표 끝에서 끝남.
+ * 칸 폭을 정하는 건 다섯 칸 안 내용만: 업체 배경 · 펼친 판 · 항차 일정 표 · 새 줄 안내 글처럼 줄 전체에 걸친 것은 폭을 늘리지 않음(contain).
+ * 칸 머리는 표 밖(업체 안에선 위 고정 띠)이라 52-sjap.js apFitHead가 표가 잡은 칸 폭을 그대로 넣음 */
+@container apb (min-width:1081px){
+  .aptb{display:grid;grid-template-columns:fit-content(16.4cqw) fit-content(12.2cqw) fit-content(21.6cqw) fit-content(calc(38.8cqw - 9px)) fit-content(11cqw);width:fit-content;max-width:100%;border:1px solid var(--ap-edge);border-top:0;background:#fff}
+  .aptb>*,.aptb>.apcog>*,.aptb .apcog>.apr>*{grid-column:1 / -1;min-width:0}
+  .aptb>.apcog,.aptb>.apcog>.apr,.aptb>.apcog>.apr>.apg{display:grid;grid-template-columns:subgrid}
+  .aptb>:not(.apcog),.aptb>.apcog>:not(.apr),.aptb>.apcog>.apr>:not(.apg),.apr.apnew .apghost{contain:inline-size}
+  .aptb .apg>.apc4{min-width:min(400px,30cqw)}   /* 할 일 칸: 입력 안내 글이 세 줄로 접히지 않을 만큼은 */
+  .aptb .apg>.apc1{min-width:120px}.aptb .apg>.apc2{min-width:96px}.aptb .apg>.apc3{min-width:110px}.aptb .apg>.apc5{min-width:80px}   /* 칸 머리 글자보다는 넓게 */
+  .main.sj.ap .colh.aph0{box-sizing:border-box;border:solid var(--ink);border-width:0 1px}   /* 표 바깥 테와 같은 자리에서 칸이 시작 */
+  .aptb>.apleg{margin:0;padding:5px 9px;box-shadow:inset 0 -1px 0 var(--ap-line)}
+  @supports (field-sizing:content){   /* 쓰는 칸은 글 길이만큼 칸 폭에 반영(없으면 기본 폭으로 계산돼 칸이 덜 줄어듦) · 높이도 글만큼 */
+    .aptb .apg textarea.autoh{field-sizing:content;width:auto;min-width:100%;max-width:100%;height:auto !important}
+    .aptb .apg textarea.apq,.aptb .apg textarea.apnq{width:0}   /* 입력 안내 글은 칸 폭을 늘리지 않음 */
+    .aptb .apg textarea.apq{min-width:0}
+    .aptb .apkv.apq1 textarea.apf{min-width:0}
+  }
+  .aptb .apkvs{display:grid;grid-template-columns:max-content minmax(0,1fr);row-gap:1px}   /* 이름표 칸 = 가장 긴 이름표만큼 */
+  .aptb .apkvs>*{grid-column:1 / -1;min-width:0}
+  .aptb .apkvs>.apkv{grid-template-columns:subgrid}
+  .aptb .apl .lu{container-type:normal}   /* 할 일 줄 글 길이가 칸 폭에 들어가게(줄 칸 크기 질의는 판에서만 씀: 관리표 줄 꼬리 단추는 그림만) */
+}
 
 /* 칸 머리 (짙은 남색) */
 .main.sj.ap .colh.aph0{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--ap-cols);column-gap:0;height:auto;margin:6px 0 0;padding:0;border-radius:5px 5px 0 0;background:var(--ink);box-shadow:0 -8px 0 var(--c-bg)}
@@ -85,14 +111,14 @@
 .apc2 .apkv{grid-template-columns:29px minmax(0,1fr)}
 .appl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .appl.apm{margin-top:4px}
-.app{display:inline-flex;align-items:center;height:18px;border-radius:999px;background:var(--s3);box-shadow:inset 0 0 0 1px var(--s5);color:var(--s10);white-space:nowrap}
+.app{display:inline-flex;align-items:center;height:18px;border-radius:3px;background:var(--s3);box-shadow:inset 0 0 0 1px var(--s5);color:var(--s10);white-space:nowrap}
 .app .appb{height:100%;padding:0 3px 0 7px;border:0;background:none;font:inherit;font-size:var(--f-xs);font-weight:700;color:inherit;cursor:pointer}
 .app b.appb{display:inline-flex;align-items:center;padding:0 7px;cursor:default}
 .app .appd{height:100%;padding:0 7px 0 2px;border:0;background:none;font:inherit;font-size:10.5px;font-weight:500;color:inherit;opacity:.85;cursor:pointer;font-variant-numeric:tabular-nums}
 .app .appd.z{opacity:0;padding-right:5px}
 .app:hover .appd.z{opacity:.6}
 .app .appb[disabled],.app .appd[disabled]{cursor:default}
-.app .appin{width:63px;height:15px;margin:0 3px 0 2px;padding:0 5px;border:0;border-radius:999px;background:#fff;box-shadow:var(--e-focus);font:inherit;font-size:10.5px;outline:0}
+.app .appin{width:63px;height:15px;margin:0 3px 0 2px;padding:0 5px;border:0;border-radius:3px;background:#fff;box-shadow:var(--e-focus);font:inherit;font-size:10.5px;outline:0}
 .app.s-done{background:#e5f4e9;box-shadow:inset 0 0 0 1px #b6dfc0;color:var(--grass11)}
 .app.s-now{background:#fff0e5;box-shadow:inset 0 0 0 1.5px #f7a26b;color:var(--orange11)}
 .app.s-wait{background:#fff;box-shadow:none;outline:1.5px dashed var(--s8);outline-offset:-1.5px;color:var(--c-text2)}
@@ -158,16 +184,12 @@ span.appic{cursor:inherit}
 .main.sj .apl .ln.done.apck{--tile:transparent;--lnbg:transparent}   /* 끝낸 '확인' 줄은 노랑 바탕 뺌 */
 .apdp{flex:none;height:14px;margin-top:1px;padding:0 4px;border:0;border-radius:3px;font:inherit;font-size:10.5px;font-weight:700;line-height:14px;cursor:pointer;white-space:nowrap}
 span.apdp{cursor:inherit}
-.apdp.dp1{background:#e8e8f7;color:#3730aa}
-.apdp.dp2{background:#dff5f0;color:#00745f}
-.apdp.dp3{background:#ffeee2;color:#b84300}
-.apdp.dp4{background:#f2ebe3;color:#7a5230}
-.apdp.dp5{background:#e2f3e5;color:#2a7e3b}
-.apdp.dp0{background:var(--s3);color:var(--s11)}
-.apwh{flex:none;height:14px;margin-top:1px;padding:0 4px;border:0;border-radius:3px;background:#eaf1ff;font:inherit;font-size:10.5px;font-weight:600;line-height:14px;color:#1c46ae;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+/* 부서 딱지: 12/18 사용자 "사무용 · 화려할 필요 없음" → 색 없이 같은 회색 (글자로 구분) */
+.apdp{background:var(--s3);color:var(--s11)}
+.apwh{flex:none;height:14px;margin-top:1px;padding:0 4px;border:0;border-radius:3px;background:transparent;box-shadow:inset 0 0 0 1px var(--s6);font:inherit;font-size:10.5px;font-weight:600;line-height:14px;color:var(--s11);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
 span.apwh{cursor:inherit}
-.apwh.late{background:var(--red3);color:var(--red11)}
-.apwh.td{background:#fff3d6;color:var(--amber-t)}
+.apwh.late{background:var(--red3);box-shadow:none;color:var(--red11)}
+.apwh.td{background:#fff3d6;box-shadow:none;color:var(--amber-t)}
 .apwh.need{background:transparent;box-shadow:inset 0 0 0 1px var(--red6);color:var(--red11)}
 .apwh.need:hover{background:var(--red3)}
 .apdd{flex:none;margin-top:1px;font-size:10.5px;line-height:15px;font-weight:600;color:var(--grass11);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -253,7 +275,7 @@ span.apwh{cursor:inherit}
   html:has(.main.sj.ap),body:has(.main.sj.ap),body:has(.main.sj.ap) #app{height:auto !important;overflow:visible !important;background:#fff}
   .main.sj.ap,.main.sj.ap .bpane,.main.sj.ap .bscroll{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important;margin:0 !important;background:#fff}
   .main.sj.ap .bstick{position:static;margin:0;padding:0;background:#fff}
-  .main.sj.ap .colh.aph0{position:static;margin:0;border-radius:0;box-shadow:none}
+  .main.sj.ap .colh.aph0{position:static;width:auto !important;margin:0;border-radius:0;box-shadow:none;grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr !important}   /* 화면에서 맞춘 칸 폭(apFitHead) 대신 종이 폭 비율 */
   .main.sj.ap .bscroll::before{content:'프로젝트 관리표 · Action Plan';display:block;margin:0 0 5px;font-size:14px;font-weight:700;color:#16115e}
   .main.sj.ap textarea.autoh{field-sizing:content;height:auto !important;overflow:visible}   /* 종이 폭에서 줄이 더 접혀도 글이 잘리지 않게 */
   .main.sj.ap .apl .sjw.w-me,.main.sj.ap .apl .appic:not(.on),.main.sj.ap .apcobg:not(:has(.sjsr)){display:none}   /* 종이엔 '내 차례'는 빼고 내부 · 고객 대기만 */
@@ -262,7 +284,9 @@ span.apwh{cursor:inherit}
   .main.sj.ap .apco{break-after:avoid}
   .main.sj.ap *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .main.sj.ap textarea.apf::placeholder{color:#ce2c31}
+  .main.sj.ap .aptb{width:auto;grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr}
   .main.sj.ap .apg{grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr}
+  .main.sj.ap .aptb .apg{grid-template-columns:subgrid}
   .main.sj.ap .apl.two{grid-template-columns:1fr 1fr}
   .main.sj.ap .apmir .apmc{columns:2}
 }
