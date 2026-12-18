@@ -1,4 +1,4 @@
-/* ═════════ 간단히 보기 (12/18 사용자 손그림): 거의 끝난 PO = 작은 카드, 한 행 4개, 밑으로 이어짐 ═════════
+/* ═════════ 간단히 보기 (12/18 사용자 손그림): 거의 끝난 PO = 작은 카드, 한 행 최대 6개(12/18 사용자 "한 줄에 6개씩", 카드가 250px보다 좁아지면 5 · 4 · 3개로 저절로 줄어듦), 밑으로 이어짐 ═════════
  * 카드 = 흰 종이(PO 카드와 같은 면 · 그림자) · 머리(PO 이름 + 업체 딱지) · 가는 선 · 번호 목록. 줄은 타일 대신 평평한 목록 줄(올리면 옅은 면).
  * 줄 조작 · 꼬리 단추 · 체크 칸 · 급한 색은 판의 줄과 같은 것(50-lines.css)을 그대로 씀 */
 .mgw{margin:23px 0 8px}
@@ -7,7 +7,7 @@
 .mgh{display:flex;align-items:baseline;gap:6px;margin:0 2px 9px}
 .mgh h3{margin:0;font-size:var(--f-xl);font-weight:600;letter-spacing:-.01em;color:var(--c-text)}
 .mgh .mgn{font-size:var(--f-md);font-weight:500;color:var(--c-text3);font-variant-numeric:tabular-nums}
-.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(250px,calc((100% - 60px) / 6)),1fr));gap:12px;align-items:stretch}
 
 .mcard{position:relative;display:flex;flex-direction:column;min-width:0;min-height:132px;border-radius:var(--r4);background:var(--c-card);box-shadow:var(--e-card);--tile:transparent;--lnbg:#fff;--tile-edge:transparent}
 .mhd{position:relative;display:flex;align-items:center;gap:6px;min-height:38px;padding:8px 9px 7px 12px;border-bottom:1px solid var(--c-hair);cursor:grab}
