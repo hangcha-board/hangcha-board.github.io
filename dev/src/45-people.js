@@ -51,7 +51,7 @@ function pListHtml(it, q) {
   if (q.indexOf(',') >= 0) return '<div class="pnone">+ ' + q.split(',').map(function (x) { var r = pParse(x); return r.name ? esc(r.name) + (r.dept ? ' · ' + esc(r.dept) : '') : ''; }).filter(Boolean).join(', ') + '</div>';
   if (!ps.length) return q ? '<div class="pnone">+ ' + esc(pParse(q).name) + (pParse(q).dept ? ' · ' + esc(pParse(q).dept) : '') + '</div>' : '';
   return ps.map(function (p, i) { return '<div class="popw"><button type="button" class="popt' + (i === 0 && q ? ' top' : '') + (mine.indexOf(p.id) >= 0 ? ' on' : '') + '" data-a="pSet" data-id="' + it.id + '" data-p="' + p.id + '"><b>' + esc(p.name) + '</b>' + (p.dept ? '<span>' + esc(p.dept) + '</span>' : '') + '</button>' +
-    '<button type="button" class="pdx" data-a="pDel" data-id="' + it.id + '" data-p="' + p.id + '" title="목록에서 지우기 (Ctrl+Z로 되돌리기)" aria-label="' + esc(p.name) + ' 목록에서 지우기">✕</button></div>'; }).join('');
+    '<button type="button" class="pdx" data-a="pDel" data-id="' + it.id + '" data-p="' + p.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="' + esc(p.name) + ' 삭제하기">✕</button></div>'; }).join('');
 }
 /* "김철수 과장 / 구매팀", "김철수 · 구매팀" → 이름 + 팀. 쉼표는 여러 사람 */
 function pParse(q) { var m = String(q).trim().split(/\s*[\/·]\s*/); return { name: (m[0] || '').trim(), dept: m.slice(1).join(' ').trim() }; }
@@ -174,7 +174,7 @@ function peopleDlgHtml() {
     if (!xs.length) return '';
     return '<div class="pgrp"><div class="sh">' + esc(g.t) + '</div>' + xs.map(function (p) {
       var n = doc.items.filter(function (it) { return !it.del && pidsOf(it).indexOf(p.id) >= 0; }).length;
-      return '<div class="pedit"><input class="inp" data-c="pName" data-p="' + p.id + '" value="' + esc(p.name) + '" aria-label="이름"><input class="inp" data-c="pDept" data-p="' + p.id + '" value="' + esc(p.dept || '') + '" placeholder="부서" aria-label="부서"><span class="mut">줄 ' + n + '</span><button type="button" class="btn sm" data-a="pDel" data-p="' + p.id + '" aria-label="지우기">지우기</button></div>';
+      return '<div class="pedit"><input class="inp" data-c="pName" data-p="' + p.id + '" value="' + esc(p.name) + '" aria-label="이름"><input class="inp" data-c="pDept" data-p="' + p.id + '" value="' + esc(p.dept || '') + '" placeholder="부서" aria-label="부서"><span class="mut">줄 ' + n + '</span><button type="button" class="btn sm" data-a="pDel" data-p="' + p.id + '" aria-label="삭제하기">삭제하기</button></div>';
     }).join('') + '</div>';
   }).join('');
   return dlg('사람 목록', body || '', '<span class="sp"></span><button class="btn pri" data-a="closeModal">닫기</button>');

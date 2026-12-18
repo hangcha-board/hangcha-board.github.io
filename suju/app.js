@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":46,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":47,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -628,15 +628,17 @@ function authGo(prompt, hint, mark) {
 }
 function login() { closeFloat(); lsSet('sj_mode_from', mode); authGo('select_account', '', 'login'); }
 function relogin() { closeFloat(); authGo(auth.fail === 'scope' ? 'consent' : '', auth.email || '', 'login'); }
-function trySilent() {
-  if (document.hidden || ui.modal || typing()) return false;
-  var last = lsGet('sj_silent_at', 0);
-  if (Date.now() - last < 5 * MIN) return false;
-  lsSet('sj_silent_at', Date.now());
-  saveUi();
+/* 구글 토큰은 1시간마다 끝남. 다시 받는 창(팝업)은 사람이 누른 순간에만 열려서, 누름 없이 부르면 막혀 '구글 연결이 끊겼어' 띠가 떴음(12/18 사용자 그림).
+ * → 누름 없이 열지 않고(저장 대기로 둠), 끝났거나 10분 안에 끝날 때 다음 클릭(글 쓰는 칸 누름 제외)에서 조용히 다시 받음(prompt none: 고를 것이 없으면 창이 바로 닫힘).
+ * 그래도 안 되면(구글이 다시 고르라 함 등) 그때만 띠 + "다시 로그인" */
+function renewDue() { return mode === 'google' && !!auth.sub && auth.fail !== 'scope' && (!auth.token || now() > (auth.exp || 0) - 10 * MIN); }
+document.addEventListener('pointerdown', function (e) {
+  if (!renewDue() || !gisReady() || e.button > 0 || ui.modal) return;
+  var t = e.target; if (t && t.closest && t.closest('textarea,input,select,[contenteditable],[data-a="relogin"],[data-a="login"],[data-a="logout"]')) return;
+  var last = lsGet('sj_silent_at', 0); if (Date.now() - last < MIN) return;   // 실패해도 1분에 한 번만
+  lsSet('sj_silent_at', Date.now()); saveUi();
   authGo('none', auth.email || '', 'none');
-  return true;
-}
+}, true);
 function logout() {
   var t = auth.token;
   if (auth.sub && !syncInfo.dirty) { lsDel('sj_doc:' + auth.sub); lsDel('sj_sync:' + auth.sub); }
@@ -718,8 +720,8 @@ function syncNow() {
   if (mode !== 'google' || !auth.sub) return;
   if (syncBusy) { syncAgain = true; return; }
   if (!tokenOk()) {
-    if (auth.fail) { setSY('auth'); return; }
-    if (!trySilent()) setSY(syncInfo.dirty ? 'wait' : SY.state === 'off' ? 'wait' : SY.state);
+    if (auth.fail && auth.fail !== 'popup') { setSY('auth'); return; }   // 'popup' = 누름 없이 창이 막힌 것(옛 빌드) → 띠 대신 저장 대기, 다음 클릭에 조용히 받음
+    setSY(syncInfo.dirty ? 'wait' : SY.state === 'off' ? 'wait' : SY.state);
     return;
   }
   syncBusy = true; syncAgain = false;
@@ -768,7 +770,7 @@ function syncNow() {
     syncBusy = false; saveSyncInfo();
     if (e && e.stale) return;
     if (e && e.net) { setSY('wait', '인터넷 연결을 기다리는 중'); backoff = Math.min((backoff || 15000) * 2, 5 * MIN); syncSoon(backoff); return; }
-    if (e && e.status === 401) { auth.token = ''; saveAuth(); if (!trySilent()) setSY('wait'); return; }
+    if (e && e.status === 401) { auth.token = ''; saveAuth(); setSY('wait'); return; }   // 다음 클릭에 조용히 다시 받음
     if (e && e.status === 403 && /accessNotConfigured|SERVICE_DISABLED/i.test(e.reason + ' ' + e.msg) || (e && /has not been used|is disabled/i.test(e.msg || ''))) { setSY('noapi'); render(); return; }
     if (e && e.status === 403 && /insufficient|scope/i.test(e.reason + ' ' + e.msg)) { auth.fail = 'scope'; saveAuth(); setSY('auth'); render(); return; }
     if (e && (e.status === 429 || e.status >= 500 || e.status === 403)) { setSY('wait', '구글이 잠깐 바빠. 다시 해볼게'); backoff = Math.min((backoff || 15000) * 2, 5 * MIN); syncSoon(backoff); return; }
@@ -1494,7 +1496,7 @@ function lineHtml(it, where, o) {
   if (qa) grp.push('<span class="tg tinfo">' + qa + '</span>');
   if (SJ) { toMeB = ''; toW = TOUCH ? '' : sjLinkBtn(it); }
   if (toMeB + toW) grp.push('<span class="tg tflow">' + toMeB + toW + '</span>');
-  if (!TOUCH) grp.push('<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="' + (SJ ? '이 줄과 딸린 하위 · 만약 지우기' : '이 줄만 지우기') + ' (Ctrl+Z로 되돌리기)" aria-label="' + (SJ ? '이 줄 지우기' : '이 줄만 지우기') + '">' + ICO.x + '</button>');
+  if (!TOUCH) grp.push('<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="' + (SJ ? '삭제하기' : '삭제하기') + ' (Ctrl+Z로 되돌리기)" aria-label="' + (SJ ? '삭제하기' : '삭제하기') + '">' + ICO.x + '</button>');
   var tail = grp.join(SEP);
   return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + (SJ && !TOUCH ? '<span class="sjlkw">' + sjLinkBtn(it) + '</span>' : '') + '</div>' + pwBoxHtml(it);
 }
@@ -1659,7 +1661,7 @@ function itemCardHtml(it, c) {
   else if (s === 'me') h += B('itDone', '끝') + '<button class="btn md edit" data-a="itAsk" data-who="cu" data-id="' + it.id + '">+ 고객 회신 대기</button><button class="btn md edit" data-a="itAsk" data-who="in" data-id="' + it.id + '">+ 내부 회신 대기</button>' + (it.parent ? '' : B('addSub', '+ 하위'));
   else h += B('itReopen', '다시 열기');
   if (s !== 'done') h += '<button class="btn md" data-a="linkStart" data-id="' + it.id + '">연결하기</button>';
-  h += '<button class="btn md txt danger sp" data-a="itDelete" data-id="' + it.id + '">지우기</button></div>';
+  h += '<button class="btn md txt danger sp" data-a="itDelete" data-id="' + it.id + '">삭제하기</button></div>';
   if (s !== 'done') h += logAddHtml('itLog', '이 안건의 메일 · 메모를 여기에 입력하고 Enter');
   return h + '</div>';
 }
@@ -2205,7 +2207,7 @@ function popHtml() {
       '<div class="psub"><span class="psl">하위 항목 추가</span><span class="pseg">' + SB('in', '← 내부', '내부 회신 대기') + SB('me', '내 차례', '내 차례') + SB('cu', '고객 →', '고객 회신 대기') + '</span></div>' +
       nowMenuHtml(it) + lnDateMenuBtn(it) + planbBtn(it) + '<button data-a="itEnd" data-id="' + it.id + '">끝 (이 흐름을 끝난 것으로)</button>' +
       '<button data-a="linkStart" data-id="' + it.id + '">연결하기</button>' +
-      (it.ref && IX.item[it.ref] ? '<button data-a="unlink" data-id="' + it.id + '">연결 끊기</button>' : g ? '<button data-a="unlinkAll" data-id="' + it.id + '">이 줄에 이어진 것 모두 끊기</button>' : '') + dupBtn('itDup', it.id) + '<button class="pdel" data-a="itDelete" data-id="' + it.id + '">삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
+      (it.ref && IX.item[it.ref] ? '<button data-a="unlink" data-id="' + it.id + '">연결 끊기</button>' : g ? '<button data-a="unlinkAll" data-id="' + it.id + '">이 줄에 이어진 것 모두 끊기</button>' : '') + dupBtn('itDup', it.id) + '<button class="pdel" data-a="itDelete" data-id="' + it.id + '">삭제하기 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
   }
   var p = ui.pop, c = IX.cs[p.caseId], s = c && stepById(c, p.stepId); if (!s) return '';
   var B = function (v, t) { return '<button data-a="stepSet" data-v="' + v + '">' + t + '</button>'; };
@@ -2347,7 +2349,7 @@ function blkPopHtml(p) {
   else { var n = bandLines(p.id).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' + urg +
     (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') + (p.k === 'case' ? miniMenuBtn(IX.cs[p.id]) + coMoveHtml(p) : '') + (p.k !== 'band' ? '<button data-a="blkDup">복제 <span class="mut">Ctrl+D</span></button>' : '') +
-    (SJ && !p.rail && p.k !== 'band' ? '' : '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button>') + '</div>';   // 수주 앱(사용자 12/17): 판의 머리(업체 · 건 · 장비 헤딩)는 못 지움. 지우기는 왼쪽 목록에서
+    (SJ && !p.rail && p.k !== 'band' ? '' : '<button class="pdel" data-a="blkDel">삭제하기 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button>') + '</div>';   // 수주 앱(사용자 12/17): 판의 머리(업체 · 건 · 장비 헤딩)는 못 지움. 지우기는 왼쪽 목록에서
 }
 /* 빌드 71: 급한 정도 고르기 (줄 · 장비 · 건 · 업체 공통). 같은 값을 다시 고르면 그대로 닫힘 */
 ACT.urgSet = function (el, e) {
@@ -2693,7 +2695,7 @@ function factsEditHtml(c, w) {
   var A = function (f, k) { return 'data-fk="f' + k + '-' + w + '-' + f.id + '" data-c="factSet" data-e="blur" data-k="' + k + '" data-case="' + c.id + '" data-id="' + f.id + '"'; };
   return '<div class="fed" data-a="noop">' + fs.map(function (f) {
     return '<div class="fr"><input type="text" class="fki" ' + A(f, 'k') + ' value="' + esc(f.k || '') + '" placeholder="이름" aria-label="메모 이름"><input type="text" class="fvi" ' + A(f, 'v') + ' value="' + esc(f.v || '') + '" placeholder="내용" aria-label="' + esc(f.k || '메모') + ' 내용">' +
-      '<button type="button" class="qi fdel" data-a="factDel" data-case="' + c.id + '" data-id="' + f.id + '" title="이 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="지우기">' + ICO.x + '</button></div>';
+      '<button type="button" class="qi fdel" data-a="factDel" data-case="' + c.id + '" data-id="' + f.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button></div>';
   }).join('') +
     (SJ ? '<textarea rows="1" class="qline autoh" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기"></textarea>' :
     '<input type="text" class="qline" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter (예: ETA: 1/18)" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기">') +
@@ -2884,7 +2886,7 @@ function planbPopHtml() {
   L.forEach(function (x, i) {
     h += '<div class="pbr"><span class="pbn">' + (i + 1) + '</span><textarea rows="1" class="pbt autoh" data-fk="pb-' + i + '" data-id="' + it.id + '" data-i="' + i + '" data-c="planbSet" data-e="blur" data-nl="1" aria-label="대안 ' + (i + 1) + '">' + esc(x) + '</textarea>' +
       '<button type="button" class="lnk pbto" data-a="planbToItem" data-id="' + it.id + '" data-i="' + i + '" title="이 대안을 이 줄의 하위 할 일로 바꾸기">할 일로</button>' +
-      '<button type="button" class="xdel pbx" data-a="planbDel" data-id="' + it.id + '" data-i="' + i + '" title="이 대안 지우기 (Ctrl+Z로 되돌리기)" aria-label="대안 지우기">' + ICO.x + '</button></div>';
+      '<button type="button" class="xdel pbx" data-a="planbDel" data-id="' + it.id + '" data-i="' + i + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button></div>';
   });
   return h + '</div><textarea rows="1" class="qline pbq autoh" data-fk="pb-n" data-id="' + it.id + '" data-e="planbAdd" data-nl="1" placeholder="만약 안 되면… 쓰고 Enter" aria-label="대안 쓰기"></textarea></div>';
 }
@@ -3085,7 +3087,7 @@ function crowHtml(c, full) {
     (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 건 아래에 장비 한 줄 더하기">' + ICO.plus + '장비 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 건 아래에 장비 한 줄 더하기">' + ICO.plus + '장비 추가</button>') +
     '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 코드 · 담당자 · END USER처럼 이 건에서 계속 볼 것">메모</button>' +
     (isMini(c) ? '<button type="button" class="ctool" data-a="goMini" title="이 건은 간단히 보기(작은 카드)에 있어. 누르면 그 화면으로">간단히 보기로</button>' : '') + '</span>';
-  var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 줄 지우기">' + ICO.x + '</button>';
+  var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>';
   var info = !folded && hasInfo(c), cs;
   var ltools = c.closed ? '' : '<button type="button" class="ctool ic" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 담당자처럼 이 줄에서 계속 볼 것" aria-label="메모">' + ICO.memo + '</button>' + del;
   var ud = urgDot(urgOfCase(c), lot ? 'lnode' : 'nmd', 'case', c.id, c.closed);
@@ -3285,7 +3287,7 @@ function railHtml(cos) {
     var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 건은 위 "간단 버전 목록"에
     h += '<div class="rco' + (op ? ' op' : '') + (here ? ' here' : '') + '"><button type="button" class="rtw" data-a="railFold" data-id="' + co.id + '" aria-expanded="' + op + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' +
       (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + rinHtml('co', co.id, co.name) + '</div></div>' :
-      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span><span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 건 추가" aria-label="' + esc(co.name) + '에 건 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
+      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span><span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 건 추가" aria-label="' + esc(co.name) + '에 건 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
     if (kids.length) {   // 트리: 윗 항목 밑에 장비를 한 단계씩 더 들여서, 마지막 항목에서 └ 로 끊김
       var byPar = {}, ids = {}; kids.forEach(function (c) { ids[c.id] = 1; });
       kids.forEach(function (c) { var p = parentOf(c), k = p && ids[p.id] ? p.id : ''; (byPar[k] = byPar[k] || []).push(c); });
@@ -3295,7 +3297,7 @@ function railHtml(cos) {
           var sl = ui.sel && IX.cs[ui.sel], slp = sl && parentOf(sl);
           var on = here && ((ui.only === c.id && !(slp && slp.id === c.id)) || (ui.only && ui.sel === c.id && d > 1));   // 고른 줄 하나만 칠함 (하위를 고르면 윗 건은 안 칠함)
           return '<div class="rk">' + (railEd('case', c.id) ? '<div class="ri k redit' + (d > 1 ? ' k2' : '') + '"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>' :
-            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id, c.closed) || '<i class="rdot" aria-hidden="true"></i>') + (SJ ? pjKindTag(c) : '') + '<span class="tx">' + esc(c.name) + '</span>' + (d === 1 && !TOUCH && !c.closed ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 장비(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 장비 추가">' + ICO.plus + '</span>' : '') + (isPre(c) ? '<span class="pretag sm">건 전</span>' : '') + (SJ ? pjRailQty(c, d === 1) + (d === 1 ? pjPoKindTag(c) : '') : railNum(OT.tot[c.id])) + '</button>') + tree(c.id, d + 1) + '</div>';   // 수주 앱(사용자 12/17): P\u004f 이름 옆 = 종류 딱지 + '총 n대'(아래 Qty 자동 합계), 장비 = 'n대'
+            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id, c.closed) || '<i class="rdot" aria-hidden="true"></i>') + (SJ ? pjKindTag(c) : '') + '<span class="tx">' + esc(c.name) + '</span>' + (d === 1 && !TOUCH && !c.closed ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 장비(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 장비 추가">' + ICO.plus + '</span>' : '') + (isPre(c) ? '<span class="pretag sm">건 전</span>' : '') + (SJ ? pjRailQty(c, d === 1) + (d === 1 ? pjPoKindTag(c) : '') : railNum(OT.tot[c.id])) + '</button>') + tree(c.id, d + 1) + '</div>';   // 수주 앱(사용자 12/17): P\u004f 이름 옆 = 종류 딱지 + '총 n대'(아래 Qty 자동 합계), 장비 = 'n대'
         }).join('') + '</div>';
       };
       h += tree('', 1);
@@ -3496,10 +3498,10 @@ function boardHtml() {
       var tot = coOpen ? null : sumOf(cs);
       body += '<div class="cohr' + (coOpen ? '' : ' cofold') + '" data-id="' + co.id + '">' + pmBtn(coOpen, 'coFold', co.id, '업체') +
         '<button type="button" class="coname" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><strong>' + esc(co.name) + '</strong>' + urgDot(urgOfCo(co), 'cod', 'co', co.id) + ICO_GO + '</button>' +
-        coToolsHtml(co) + (TOUCH ? '' : '<button type="button" class="xdel" data-a="coDelQuick" data-id="' + co.id + '" title="업체 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="' + esc(co.name) + ' 지우기">' + ICO.x + '</button>') +
+        coToolsHtml(co) + (TOUCH ? '' : '<button type="button" class="xdel" data-a="coDelQuick" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="' + esc(co.name) + ' 삭제하기">' + ICO.x + '</button>') +
         (tot ? '<span class="foldtag">접힘</span>' + sumText(tot) : '') + '</div>';
       if (ui.pop && ui.pop.type === 'coMemo' && ui.pop.id === co.id)   // 업체 메모: 떠 있는 상자 대신 업체 이름 줄 바로 아래 그 자리
-        body += '<div class="comemoin"><span class="mwrap"><textarea class="bmemo autoh" rows="2" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모 (치는 순간 저장, Ctrl+Enter · Esc 닫기)" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="업체 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="업체 메모 지우기">' + ICO.x + '</button>' + '</span></div>';
+        body += '<div class="comemoin"><span class="mwrap"><textarea class="bmemo autoh" rows="2" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모 (치는 순간 저장, Ctrl+Enter · Esc 닫기)" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button>' + '</span></div>';
     }
     if (SJ && coOpen) body += sjCoBgHtml(co);   // 업체 배경: 무엇을 고르든 그 업체 맨 위에 같은 모양(44-sjboard.js)
     if (coOpen) {
@@ -3526,7 +3528,7 @@ function boardHtml() {
       '<div class="btop"><div class="bname"><div class="btitle"><h2 class="big"><input class="bin bttl" data-c="nameSet" data-k="co" data-id="' + co.id + '" value="' + esc(co.name) + '" aria-label="업체 이름"></h2>' + urgDot(urgOfCo(co), 'cod', 'co', co.id) + coAddBtn(co) + '</div>' +
       '<div class="bsub"><input class="bin bfull" data-c="coFieldSet" data-f="full" data-id="' + co.id + '" value="' + esc(co.full || '') + '" placeholder="정식 이름" aria-label="정식 이름" size="' + Math.max(6, (co.full || '').length + 2) + '"><span class="bdot" aria-hidden="true">·</span>' +
       '<input class="bin bcon" data-c="coFieldSet" data-f="contact" data-id="' + co.id + '" value="' + esc((co.contact || '').split('\n').filter(Boolean).join('  ·  ')) + '" placeholder="담당자" aria-label="담당자"></div></div>' +
-      '<span class="mwrap"><textarea class="bmemo autoh" rows="1" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="업체 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="업체 메모 지우기">' + ICO.x + '</button>' + '</span></div></div>');
+      '<span class="mwrap"><textarea class="bmemo autoh" rows="1" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button>' + '</span></div></div>');
   } else head = '<div class="bhead"><div class="btitle"><h2 class="big">' + (ui.miniView ? '간단히 보기' : '전체') + '</h2></div></div>';
   if (SJ && cos.length) head = head.slice(0, -6) + sjBarHtml() + '</div>';   // 신규 수주: 판 위 오른쪽 보기 단추 (.bhead 안 맨 끝)
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 건이 없어.</strong><span class="mut">건 추가로 업체와 첫 건을 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + '건 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
@@ -3702,7 +3704,7 @@ function sjRepV(x) { return x && x.rep === 1 ? '1' : x && x.rep === -1 ? '-1' : 
 function sjItemPop(it) {
   var r = sjRole(it), id = it.id, P = ui.pop;
   var h = '<div class="pop ipop sjpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(itemText(it)) + '</div>' + urgRowHtml('item', id, urgOwn(it));
-  var del = '<button class="pdel" data-a="' + (r === 'head' ? 'sjIssueDel' : 'itDelete') + '" data-id="' + id + '">' + (r === 'head' ? '모듈 삭제' : sjK(it) === 'ev' ? '일어난 일 삭제' : r === 'if' ? '만약 삭제' : '할 일 삭제') + ' <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';   // 사용자 12/17: "할 일 삭제"
+  var del = '<button class="pdel" data-a="' + (r === 'head' ? 'sjIssueDel' : 'itDelete') + '" data-id="' + id + '">' + '삭제하기 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';   // 사용자 12/18: 대상 이름 없이 그냥 "삭제하기"
   /* 연결하기 · 끊기 = 모든 줄 종류 같은 메뉴(사용자 12/17). 폰은 길게 누르면 이 메뉴 */
   var lk = '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>' + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
     ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
@@ -3926,7 +3928,7 @@ function sjsPop() {
     sjRowBtns('sjsRow', P.cid, P.i) +
     '<button data-a="sjsSub" data-id="' + P.cid + '" data-i="' + P.i + '">하위 항목 추가</button>' +
     (o && !sjIsCo(o) ? '<button data-a="sjBgUp" data-id="' + P.cid + '" data-i="' + P.i + '">일어난 일로 올리기</button>' : '') +
-    '<button class="pdel" data-a="sjsDel" data-id="' + P.cid + '" data-i="' + P.i + '">배경 삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
+    '<button class="pdel" data-a="sjsDel" data-id="' + P.cid + '" data-i="' + P.i + '">삭제하기 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
 }
 if (SJ) {
   var sjUrgSet0 = ACT.urgSet;
@@ -4544,7 +4546,7 @@ function sjHeadHtml(h, st, live, fold) {
     '<span class="sjdm" aria-hidden="true"></span><span class="sjlab">일어난 일</span>' + (ui.sjDate === h.id ? sjDateIn(h) : sjDateChip(h)) +
     '<div class="ln sjhx' + (edit ? ' editing' : '') + sjLkCls(h) + '" draggable="false"' + (h.ended ? '' : ' data-sdg="1"') + ' data-a="itemOpen" data-id="' + h.id + '">' + tx + '</div>' +
     '<span class="sjhr">' + prog + nowH + '</span>' +
-    (TOUCH || !live || h.ended ? '' : sjLinkBtn(h)) + (TOUCH || !live ? '' : '<button type="button" class="xdel" data-a="sjIssueDel" data-id="' + h.id + '" title="이 이슈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 이슈 지우기">' + ICO.x + '</button>') + '</div>';
+    (TOUCH || !live || h.ended ? '' : sjLinkBtn(h)) + (TOUCH || !live ? '' : '<button type="button" class="xdel" data-a="sjIssueDel" data-id="' + h.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>';
 }
 
 /* ── 격자: 배경 칸 + 순서 기둥 + 세 칸 (맨 위 묶음 · 이슈 같은 함수) ── */
@@ -4629,7 +4631,7 @@ function sjEvHtml(it, live) {
   return '<span class="sjlab">일어난 일</span>' + (ui.sjDate === it.id ? sjDateIn(it) : sjDateChip(it)) +
     '<div class="ln sjev' + (urgOwn(it) ? ' u-' + it.urg : '') + (edit ? ' editing' : '') + sjLkCls(it) + '" draggable="false"' + ' data-sdg="1"' + ' data-a="itemOpen" data-id="' + it.id + '">' +
     (edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="일어난 일 고치기">' + esc(it.text) + '</textarea>' : '<span class="tx">' + esc(it.text) + '</span>') +
-    (TOUCH || !live ? '' : '<span class="tail"><span class="tg tflow">' + sjLinkBtn(it) + '</span><span class="tsep" aria-hidden="true"></span><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">' + ICO.x + '</button></span><span class="sjlkw">' + sjLinkBtn(it) + '</span>') + '</div>';
+    (TOUCH || !live ? '' : '<span class="tail"><span class="tg tflow">' + sjLinkBtn(it) + '</span><span class="tsep" aria-hidden="true"></span><button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button></span><span class="sjlkw">' + sjLinkBtn(it) + '</span>') + '</div>';
 }
 /* 연결 중: 이을 수 있는 줄 표시(lineHtml의 lkCls와 같은 규칙) = ◆ 머리줄 · 일어난 일 줄에도 */
 function sjLkCls(it) { var LF = ui.linkFrom && IX.item[ui.linkFrom]; return LF ? (LF.id === it.id ? ' lsrc' : LF.caseId === it.caseId ? ' ltgt' + (linked(LF, it) ? ' lon' : '') : '') : ''; }
@@ -4676,7 +4678,7 @@ function sjBgHtml(o, live, strip, lab, full) {
     if (!vis[i]) return;
     h += '<div class="sjsr' + (x.urg ? ' u-' + x.urg : '') + (x.rep === 1 ? ' rp' : '') + (x.lv ? ' sjsub lv' + x.lv : '') + '"' + (x.lv ? ' style="margin-left:' + x.lv * 22 + 'px"' : '') + '><textarea rows="1" class="sjsl autoh" data-fk="sjs-' + id + '-' + i + '" data-id="' + id + '" data-i="' + i + '" data-e="sjsEnter" data-c="sjsSet" data-nl="1" aria-label="배경 ' + (i + 1) + '번째 줄" spellcheck="false"' + ro + '>' + esc(sjIn(x.t)) + '</textarea>' +
       (x.rep === 1 ? '<i class="sjrpm" title="보고에 꼭 넣음" aria-label="보고에 꼭 넣음"></i>' : '') +
-      sjsDateBtn(o, i, x, live) + (live && !TOUCH ? '<button type="button" class="xdel sjx" data-a="sjsDel" data-id="' + id + '" data-i="' + i + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">✕</button>' : '') + '</div>';
+      sjsDateBtn(o, i, x, live) + (live && !TOUCH ? '<button type="button" class="xdel sjx" data-a="sjsDel" data-id="' + id + '" data-i="' + i + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">✕</button>' : '') + '</div>';
   });
   if (live && nw === L.length) h += sjNewBg(id, L.length, nlv);
   if (L.length || nw >= 0) h += '</div>';
@@ -4859,7 +4861,7 @@ function pListHtml(it, q) {
   if (q.indexOf(',') >= 0) return '<div class="pnone">+ ' + q.split(',').map(function (x) { var r = pParse(x); return r.name ? esc(r.name) + (r.dept ? ' · ' + esc(r.dept) : '') : ''; }).filter(Boolean).join(', ') + '</div>';
   if (!ps.length) return q ? '<div class="pnone">+ ' + esc(pParse(q).name) + (pParse(q).dept ? ' · ' + esc(pParse(q).dept) : '') + '</div>' : '';
   return ps.map(function (p, i) { return '<div class="popw"><button type="button" class="popt' + (i === 0 && q ? ' top' : '') + (mine.indexOf(p.id) >= 0 ? ' on' : '') + '" data-a="pSet" data-id="' + it.id + '" data-p="' + p.id + '"><b>' + esc(p.name) + '</b>' + (p.dept ? '<span>' + esc(p.dept) + '</span>' : '') + '</button>' +
-    '<button type="button" class="pdx" data-a="pDel" data-id="' + it.id + '" data-p="' + p.id + '" title="목록에서 지우기 (Ctrl+Z로 되돌리기)" aria-label="' + esc(p.name) + ' 목록에서 지우기">✕</button></div>'; }).join('');
+    '<button type="button" class="pdx" data-a="pDel" data-id="' + it.id + '" data-p="' + p.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="' + esc(p.name) + ' 삭제하기">✕</button></div>'; }).join('');
 }
 /* "김철수 과장 / 구매팀", "김철수 · 구매팀" → 이름 + 팀. 쉼표는 여러 사람 */
 function pParse(q) { var m = String(q).trim().split(/\s*[\/·]\s*/); return { name: (m[0] || '').trim(), dept: m.slice(1).join(' ').trim() }; }
@@ -4982,7 +4984,7 @@ function peopleDlgHtml() {
     if (!xs.length) return '';
     return '<div class="pgrp"><div class="sh">' + esc(g.t) + '</div>' + xs.map(function (p) {
       var n = doc.items.filter(function (it) { return !it.del && pidsOf(it).indexOf(p.id) >= 0; }).length;
-      return '<div class="pedit"><input class="inp" data-c="pName" data-p="' + p.id + '" value="' + esc(p.name) + '" aria-label="이름"><input class="inp" data-c="pDept" data-p="' + p.id + '" value="' + esc(p.dept || '') + '" placeholder="부서" aria-label="부서"><span class="mut">줄 ' + n + '</span><button type="button" class="btn sm" data-a="pDel" data-p="' + p.id + '" aria-label="지우기">지우기</button></div>';
+      return '<div class="pedit"><input class="inp" data-c="pName" data-p="' + p.id + '" value="' + esc(p.name) + '" aria-label="이름"><input class="inp" data-c="pDept" data-p="' + p.id + '" value="' + esc(p.dept || '') + '" placeholder="부서" aria-label="부서"><span class="mut">줄 ' + n + '</span><button type="button" class="btn sm" data-a="pDel" data-p="' + p.id + '" aria-label="삭제하기">삭제하기</button></div>';
     }).join('') + '</div>';
   }).join('');
   return dlg('사람 목록', body || '', '<span class="sp"></span><button class="btn pri" data-a="closeModal">닫기</button>');
@@ -5076,7 +5078,7 @@ function miniCardHtml(c) {
     : '<button type="button" class="mnm" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' · 누르면 자세히 보기">' + esc(c.name || '이름 없음') + '</button>';
   return '<div class="mcard' + (ui.miniHi === c.id ? ' mhi' : '') + '" data-id="' + c.id + '" data-co="' + c.companyId + '">' +
     '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<button type="button" class="mco" data-a="coMoveOpen" data-id="' + c.id + '" title="업체: ' + esc(co.name) + ' · 누르면 업체 바꾸기">' + esc(co.name) + '</button>' : '') +
-    (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 건 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 건 지우기">' + ICO.x + '</button>') + '</div>' +
+    (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
     (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea></div>') +
     '</div>';
@@ -5180,7 +5182,7 @@ function railSecHead(k, label, cnt) {
 }
 /* 12/18 사용자 "이거 왜 + 안뜨냐고": 간단 버전 목록도 본 버전(업체 줄 +)과 같게.
  * 머리 · "카드로 모아 보기" 줄 + = 새 카드(늘 업체를 고름: 있는 업체 단추 또는 새 업체 이름) → 목록 그 자리에서 이름 쓰기(비운 채 나가면 안 만듦).
- * 카드 줄 + = 그 카드에 할 일 쓰기(카드 화면으로 가서 그 카드 쓰는 줄에 커서). 맨 아래 "+ 새 카드"는 늘 보임(폰 포함) */
+ * 카드 줄 +는 없앰(사용자 12/18 "이거 여기 +는 없애라", ACT.railMiniItem은 남겨 둠). 맨 아래 "+ 새 카드"는 늘 보임(폰 포함) */
 function railMiniPlus() { return TOUCH ? '' : '<span class="radd" data-a="miniNew" data-co="" role="button" title="새 간단 카드 만들기 (업체를 고름)" aria-label="새 간단 카드 만들기">' + ICO.plus + '</span>'; }
 ACT.railMiniItem = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
@@ -5206,8 +5208,8 @@ function miniRailHtml() {
   if (L.length) h += '<div class="rkids d1 rminis">' + L.map(function (c) {
     var co = IX.company[c.companyId], on = !ui.miniView && ui.co === c.companyId && ui.only === c.id;
     return '<div class="rk">' + (railEd('case', c.id) ? '<div class="ri k redit"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>' :
-      '<button type="button" class="ri k' + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id) || '<i class="rdot" aria-hidden="true"></i>') +
-      '<span class="tx"><span class="rmn">' + esc(c.name) + '</span>' + (co ? '<span class="rmco">' + esc(co.name) + '</span>' : '') + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railMiniItem" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 카드에 할 일 추가" aria-label="' + esc(c.name) + ' 카드에 할 일 추가">' + ICO.plus + '</span>') + railNum(miniOpenN([c])) + '</button>') + '</div>';
+      '<button type="button" class="ri k' + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id) || '<i class="rdot" aria-hidden="true"></i>') +
+      '<span class="tx"><span class="rmn">' + esc(c.name) + '</span>' + (co ? '<span class="rmco">' + esc(co.name) + '</span>' : '') + '</span>' + railNum(miniOpenN([c])) + '</button>') + '</div>';
   }).join('') + '</div>';
   h += ui.miniPick === 'r' ? miniPickHtml('r') : '<button type="button" class="rmnew" data-a="miniNew" data-co="" title="새 간단 카드 만들기 (업체를 고름)">' + ICO.plus + '새 카드</button>';
   return h + '</div></section>';
@@ -6685,7 +6687,7 @@ function pjRecHtml(c, x) {
   return '<div class="pjr" data-id="' + r.id + '"><span class="pjd">' + esc(d) + '</span>' + (ui.pj.tyOpen === r.id ? '<span class="pjseg pjtys" role="group" aria-label="종류">' + PJ_TY.map(function (t) { return '<button type="button" class="pjsb' + (t[0] === (r.ty || 'etc') ? ' on' : '') + '" data-a="pjTySet" data-id="' + r.id + '" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</span>'
       : '<button type="button" class="pjty t-' + (r.ty || 'etc') + '" data-a="pjTyOpen" data-id="' + r.id + '" title="눌러서 종류 고르기">' + pjTyName(r.ty) + '</button>') +
     '<span class="pjtx" data-a="pjNewsEd" data-id="' + r.id + '">' + pjMark(r.tx) + (r.fx ? ' <span class="pjfx">단계 → ' + esc(sjStageName(r.fx[1])) + '</span>' : '') + '</span>' +
-    (TOUCH ? '' : '<button type="button" class="pjx" data-a="pjNewsDel" data-id="' + r.id + '" title="이 소식 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 소식 지우기">' + ICO.x + '</button>') + '</div>' +
+    (TOUCH ? '' : '<button type="button" class="pjx" data-a="pjNewsDel" data-id="' + r.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +
     (sg.length || pjDnList(r).length ? '<div class="pjsg">' + pjDnList(r).map(function (id) { return '<span class="pjs pjsd"><button type="button" class="pjsa" data-a="pjDn" data-id="' + r.id + '" data-it="' + id + '" title="이 소식으로 판의 그 줄을 끝내기">✓ ' + esc(IX.item[id].text) + ' <small>끝내기</small></button><button type="button" class="pjsx" data-a="pjDnNo" data-id="' + r.id + '" data-it="' + id + '" title="필요 없음" aria-label="필요 없음">' + ICO.x + '</button></span>'; }).join('') + (r.sg || []).map(function (s, i) { return !sgOk(s, i) ? '' : pjSugBtn('pjSugAdd', 'pjSugNo', r.id, i, s); }).join('') + '</div>' : '');
 }
 var PJ_COLN = { me: '내 차례', 'in': '내부', cu: '고객' };
@@ -7038,7 +7040,7 @@ function apUnitHtml(u, live, R) {
     return '<div class="apu aphd" data-id="' + id + '"><span class="sjdm" aria-hidden="true"></span>' + (ui.sjDate === id ? sjDateIn(it) : sjDateChip(it)) +
       '<div class="ln sjhx aphx' + (edit ? ' editing' : '') + sjLkCls(it) + '" draggable="false" data-sdg="1" data-a="itemOpen" data-id="' + id + '">' +
       (edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + id + '" placeholder="무슨 일이 벌어졌는지 쓰고 Enter" aria-label="모듈 머리 고치기">' + esc(it.text) + '</textarea>' : '<span class="tx">' + esc(it.text) + '</span>') +
-      (TOUCH || !live || edit ? '' : '<span class="tail"><button type="button" class="xdel" data-a="sjIssueDel" data-id="' + id + '" title="이 모듈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 모듈 지우기">' + ICO.x + '</button></span>') + '</div></div>';
+      (TOUCH || !live || edit ? '' : '<span class="tail"><button type="button" class="xdel" data-a="sjIssueDel" data-id="' + id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button></span>') + '</div></div>';
   }
   if (u.t === 'mid') return '<div class="apu apmid" data-id="' + id + '">' + sjEvHtml(it, live) + '</div>';
   var ap = { n: u.t === 'if' ? '' : u.n, now: !!R.ns[id] };
@@ -7566,7 +7568,7 @@ function caseDlgHtml(m) {
   b += '<div class="col" style="gap:12px">' + (voy || lot ? '' : '<div class="fld"><span>기준 날짜</span>' + dateSelHtml(m.date, 'data-mp="modal.date"', 1) + '</div>') + fld('한 줄 설명', '<input type="text" class="inp lg" data-m="modal.desc" data-e="caseSave" value="' + esc(m.desc) + '" placeholder="' + (voy ? '예: 모델 · 도착지' : '예: 모델 · 수량 · 도착지') + '">') + '</div>';
   if (m.kind === 'past') b += fld('어느 장비 · 어느 건 것인지 (안 써도 돼)', '<input type="text" class="inp lg" data-m="modal.ref" data-e="caseSave" value="' + esc(m.ref) + '">');
   if (m.err) b += '<span class="chip red" style="align-self:flex-start">' + esc(m.err) + '</span>';
-  var f = (edit ? '<button class="btn danger" data-a="caseDelete">건 지우기</button><button class="btn" data-a="caseToggleClosed">' + (c && c.closed ? '다시 열기' : '끝난 건으로 접기') + '</button>' : '') + '<button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="caseSave">저장</button>';
+  var f = (edit ? '<button class="btn danger" data-a="caseDelete">삭제하기</button><button class="btn" data-a="caseToggleClosed">' + (c && c.closed ? '다시 열기' : '끝난 건으로 접기') + '</button>' : '') + '<button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="caseSave">저장</button>';
   return dlg(edit ? (subc || lot ? '장비 수정' : '건 수정') : '건 추가', b, f);
 }
 CHG.rerender = function () { render(); };
@@ -7665,7 +7667,7 @@ ACT.caseDelete = function () {
   var n = itemsOf(c.id).length + logsOf(c.id).length;
   var kids = !isLot(c) ? lotsOfOrder(c) : [];
   kids.forEach(function (x) { n += itemsOf(x.id).length + logsOf(x.id).length; });
-  ui.modal = { type: 'confirm', title: caseTitle(c) + ' 지울까?', body: (kids.length ? '장비 ' + kids.length + '줄도 같이 지워져. ' : '') + '안건과 기록 ' + n + '줄도 같이 안 보이게 돼. 지운 직후에는 되돌리기로 살릴 수 있어.', ok: '지우기', act: 'caseDeleteDo', id: c.id }; render();
+  ui.modal = { type: 'confirm', title: caseTitle(c) + ' 지울까?', body: (kids.length ? '장비 ' + kids.length + '줄도 같이 지워져. ' : '') + '안건과 기록 ' + n + '줄도 같이 안 보이게 돼. 지운 직후에는 되돌리기로 살릴 수 있어.', ok: '삭제하기', act: 'caseDeleteDo', id: c.id }; render();
 };
 ACT.caseDelQuick = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
@@ -7683,7 +7685,7 @@ function cosDlgHtml(m) {
     if (r.del) return '';
     return '<div class="row"><input type="text" class="inp" style="flex:1" data-m="modal.rows.' + i + '.name" value="' + esc(r.name) + '" aria-label="업체 이름">' +
       '<button class="btn sm" data-a="coMove" data-i="' + i + '" data-v="-1" aria-label="위로"' + (i === 0 ? ' disabled' : '') + '>위로</button><button class="btn sm" data-a="coMove" data-i="' + i + '" data-v="1" aria-label="아래로"' + (i === m.rows.length - 1 ? ' disabled' : '') + '>아래로</button>' +
-      '<button class="btn sm danger" data-a="coDel" data-i="' + i + '"' + (r.n ? ' disabled title="건이 ' + r.n + '개 있어서 못 지워"' : '') + '>지우기</button></div>';
+      '<button class="btn sm danger" data-a="coDel" data-i="' + i + '"' + (r.n ? ' disabled title="건이 ' + r.n + '개 있어서 못 지워"' : '') + '>삭제하기</button></div>';
   }).join('');
   b += '<div class="row"><input type="text" class="inp" style="flex:1" data-fk="coAdd" data-m="modal.add" data-e="coAdd" value="' + esc(m.add) + '" placeholder="+ 새 업체 이름 쓰고 Enter"></div>';
   return dlg('업체 관리', b, '<button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="cosSave">저장</button>', 'mid');
@@ -7742,7 +7744,7 @@ function logDlgHtml(m) {
     fld('본문', '<textarea class="inp" rows="8" data-m="modal.body" placeholder="메일 본문 (안 써도 돼)">' + esc(m.body || '') + '</textarea>') +
     '<div style="display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px">' + fld('단계', '<select class="inp lg" data-m="modal.stepId"><option value="">단계 없음</option>' + (c.steps || []).map(function (s) { return '<option value="' + s.id + '"' + (m.stepId === s.id ? ' selected' : '') + '>' + esc(s.no + ' ' + s.name) + '</option>'; }).join('') + '</select>') +
     (m.from === 'cu' || m.from === 'in' ? fld(m.from === 'cu' ? '내부 공유' : '고객 회신', '<select class="inp lg" data-m="modal.shared"><option value=""' + (!m.shared ? ' selected' : '') + '>표시 안 함</option><option value="n"' + (m.shared === 'n' ? ' selected' : '') + '>아직 안 함</option><option value="y"' + (m.shared === 'y' ? ' selected' : '') + '>함</option></select>') : '') + '</div>';
-  return dlg('기록 수정', b, '<button class="btn danger" data-a="logDelete">지우기</button><button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="logDlgSave">저장</button>');
+  return dlg('기록 수정', b, '<button class="btn danger" data-a="logDelete">삭제하기</button><button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="logDlgSave">저장</button>');
 }
 ACT.logDlgSave = ENT.logDlgSave = function () {
   var m = ui.modal, l = doc.logs.filter(function (x) { return x.id === m.id; })[0]; ui.modal = null; if (!l) { render(); return; }
@@ -7777,7 +7779,7 @@ function tplDlgHtml(m) {
   var mid = '<div class="col" style="flex:1;min-width:0;gap:2px">';
   if (cur) {
     mid += isCase ? '<span class="mut s14" style="padding:0 8px 6px">이 건에만 적용돼. 틀은 그대로야.</span>' :
-      '<div class="row" style="padding:0 8px 8px"><input type="text" class="inp lg" style="font-weight:700;max-width:340px" data-m="modal.cur.name" value="' + esc(cur.name) + '" aria-label="틀 이름"><span class="mut s14">끌어서 순서 바꾸기 · 줄을 펼치면 쪼개기, 추가, 기본 안건</span>' + (Object.keys(m.drafts).length > 1 ? '<button class="btn sm danger sp" data-a="tplDelete">이 틀 지우기</button>' : '') + '</div>';
+      '<div class="row" style="padding:0 8px 8px"><input type="text" class="inp lg" style="font-weight:700;max-width:340px" data-m="modal.cur.name" value="' + esc(cur.name) + '" aria-label="틀 이름"><span class="mut s14">끌어서 순서 바꾸기 · 줄을 펼치면 쪼개기, 추가, 기본 안건</span>' + (Object.keys(m.drafts).length > 1 ? '<button class="btn sm danger sp" data-a="tplDelete">삭제하기</button>' : '') + '</div>';
     var lastPh = null;
     cur.steps.forEach(function (s, i) {
       if ((s.phase || '') !== lastPh) { lastPh = s.phase || ''; if (lastPh) mid += '<div class="se-ph">' + esc(lastPh) + '</div>'; }
@@ -7793,17 +7795,17 @@ function tplDlgHtml(m) {
           fld('덧붙이는 말', '<input type="text" class="inp" data-m="' + P + 'note" value="' + esc(s.note || '') + '" placeholder="예: 기존 모델이면 건너뜀">');
         if (!isCase) {
           mid += '<div class="fld"><span>기본 안건</span><small>이 단계가 진행 중이 되면 이 안건이 미리 들어가.</small>' + s.defs.map(function (d, j) {
-            return '<div class="row"><input type="text" class="inp" style="flex:1" data-m="' + P + 'defs.' + j + '.text" value="' + esc(d.text) + '" aria-label="기본 안건"><select class="inp" style="width:120px" data-m="' + P + 'defs.' + j + '.side" aria-label="자리"><option value="me"' + (d.side !== 'wait' ? ' selected' : '') + '>내 차례</option><option value="wait"' + (d.side === 'wait' ? ' selected' : '') + '>답 기다림</option></select><button class="btn sm" data-a="seDefDel" data-i="' + i + '" data-j="' + j + '">지우기</button></div>';
+            return '<div class="row"><input type="text" class="inp" style="flex:1" data-m="' + P + 'defs.' + j + '.text" value="' + esc(d.text) + '" aria-label="기본 안건"><select class="inp" style="width:120px" data-m="' + P + 'defs.' + j + '.side" aria-label="자리"><option value="me"' + (d.side !== 'wait' ? ' selected' : '') + '>내 차례</option><option value="wait"' + (d.side === 'wait' ? ' selected' : '') + '>답 기다림</option></select><button class="btn sm" data-a="seDefDel" data-i="' + i + '" data-j="' + j + '">삭제하기</button></div>';
           }).join('') + '<input type="text" class="inp" data-fk="def-' + s.id + '" data-e="seDefAdd" data-i="' + i + '" placeholder="+ 기본 안건 쓰고 Enter"></div>';
         }
-        mid += '<div class="row wrap"><button class="btn sm" data-a="seSplit" data-i="' + i + '">둘로 쪼개기</button><button class="btn sm" data-a="seAdd" data-i="' + i + '" data-v="0">위에 단계 추가</button><button class="btn sm" data-a="seAdd" data-i="' + i + '" data-v="1">아래에 단계 추가</button><button class="btn sm" data-a="seMove" data-i="' + i + '" data-v="-1">위로</button><button class="btn sm" data-a="seMove" data-i="' + i + '" data-v="1">아래로</button><button class="btn sm danger sp" data-a="seDel" data-i="' + i + '">단계 지우기</button></div></div>';
+        mid += '<div class="row wrap"><button class="btn sm" data-a="seSplit" data-i="' + i + '">둘로 쪼개기</button><button class="btn sm" data-a="seAdd" data-i="' + i + '" data-v="0">위에 단계 추가</button><button class="btn sm" data-a="seAdd" data-i="' + i + '" data-v="1">아래에 단계 추가</button><button class="btn sm" data-a="seMove" data-i="' + i + '" data-v="-1">위로</button><button class="btn sm" data-a="seMove" data-i="' + i + '" data-v="1">아래로</button><button class="btn sm danger sp" data-a="seDel" data-i="' + i + '">삭제하기</button></div></div>';
       }
     });
     mid += '<button class="btn txt" style="align-self:flex-start;margin-top:6px" data-a="seAdd" data-i="' + (cur.steps.length - 1) + '" data-v="1">+ 맨 아래에 단계 추가</button>';
   }
   mid += '</div>';
   var right = '<div class="col tpl-r" style="width:300px;flex:none;gap:10px"><strong>바꿀 때 규칙</strong>' +
-    [['이름 바꾸기', isCase ? '이 건에만 바뀌어.' : '모든 건에 바로 반영돼.'], ['단계 추가', isCase ? '안 함 상태로 들어가.' : '그 자리를 이미 지나간 건에는 건너뜀으로 들어가. 놓친 일로 안 잡혀.'], ['단계 지우기', isCase ? '붙어 있던 안건과 기록은 단계 없음으로 남아.' : '메일 · 메모 · 안건이 붙은 건에서는 안 지워져. 틀에서 빠짐이라고만 표시돼.'], ['순서 바꾸기', '완료 · 진행 중 같은 상태는 그대로 따라가.'], ['둘로 쪼개기', '붙어 있던 기록은 앞 단계에 남아.'], ['새 단계 번호', '9 다음에 넣으면 9-1 처럼 가지 번호가 붙어. 번호 칸에서 바로 고칠 수 있어.']].map(function (r) { return '<div class="col"><span class="s14" style="font-weight:600">' + r[0] + '</span><span class="s14 mut">' + r[1] + '</span></div>'; }).join('') + '</div>';
+    [['이름 바꾸기', isCase ? '이 건에만 바뀌어.' : '모든 건에 바로 반영돼.'], ['단계 추가', isCase ? '안 함 상태로 들어가.' : '그 자리를 이미 지나간 건에는 건너뜀으로 들어가. 놓친 일로 안 잡혀.'], ['삭제하기', isCase ? '붙어 있던 안건과 기록은 단계 없음으로 남아.' : '메일 · 메모 · 안건이 붙은 건에서는 안 지워져. 틀에서 빠짐이라고만 표시돼.'], ['순서 바꾸기', '완료 · 진행 중 같은 상태는 그대로 따라가.'], ['둘로 쪼개기', '붙어 있던 기록은 앞 단계에 남아.'], ['새 단계 번호', '9 다음에 넣으면 9-1 처럼 가지 번호가 붙어. 번호 칸에서 바로 고칠 수 있어.']].map(function (r) { return '<div class="col"><span class="s14" style="font-weight:600">' + r[0] + '</span><span class="s14 mut">' + r[1] + '</span></div>'; }).join('') + '</div>';
   return '<div class="ov"><div class="dlg wide" role="dialog" aria-modal="true" aria-label="단계 수정"><div class="dlg-h"><h2>' + (isCase ? esc(cur.name) + ' · 이 건만 단계 수정' : '단계 수정 (틀)') + '</h2></div><div class="dlg-b tpl-b" data-sc="tpl" style="flex-direction:row;gap:20px;align-items:flex-start">' + left + mid + right + '</div><div class="dlg-f"><span class="mut s14">저장한 뒤에도 되돌리기로 취소할 수 있어.</span><button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="tplSave">저장</button></div></div></div>';
 }
 ACT.tplPick = function (el) { var m = ui.modal; m.tplId = el.getAttribute('data-id'); m.cur = m.drafts[m.tplId]; m.open = ''; render(); };

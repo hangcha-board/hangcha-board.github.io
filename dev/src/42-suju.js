@@ -34,7 +34,7 @@ function sjRepV(x) { return x && x.rep === 1 ? '1' : x && x.rep === -1 ? '-1' : 
 function sjItemPop(it) {
   var r = sjRole(it), id = it.id, P = ui.pop;
   var h = '<div class="pop ipop sjpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(itemText(it)) + '</div>' + urgRowHtml('item', id, urgOwn(it));
-  var del = '<button class="pdel" data-a="' + (r === 'head' ? 'sjIssueDel' : 'itDelete') + '" data-id="' + id + '">' + (r === 'head' ? '모듈 삭제' : sjK(it) === 'ev' ? '일어난 일 삭제' : r === 'if' ? '만약 삭제' : '할 일 삭제') + ' <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';   // 사용자 12/17: "할 일 삭제"
+  var del = '<button class="pdel" data-a="' + (r === 'head' ? 'sjIssueDel' : 'itDelete') + '" data-id="' + id + '">' + '삭제하기 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';   // 사용자 12/18: 대상 이름 없이 그냥 "삭제하기"
   /* 연결하기 · 끊기 = 모든 줄 종류 같은 메뉴(사용자 12/17). 폰은 길게 누르면 이 메뉴 */
   var lk = '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>' + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
     ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
@@ -258,7 +258,7 @@ function sjsPop() {
     sjRowBtns('sjsRow', P.cid, P.i) +
     '<button data-a="sjsSub" data-id="' + P.cid + '" data-i="' + P.i + '">하위 항목 추가</button>' +
     (o && !sjIsCo(o) ? '<button data-a="sjBgUp" data-id="' + P.cid + '" data-i="' + P.i + '">일어난 일로 올리기</button>' : '') +
-    '<button class="pdel" data-a="sjsDel" data-id="' + P.cid + '" data-i="' + P.i + '">배경 삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
+    '<button class="pdel" data-a="sjsDel" data-id="' + P.cid + '" data-i="' + P.i + '">삭제하기 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
 }
 if (SJ) {
   var sjUrgSet0 = ACT.urgSet;

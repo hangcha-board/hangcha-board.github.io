@@ -202,7 +202,7 @@ function apUnitHtml(u, live, R) {
     return '<div class="apu aphd" data-id="' + id + '"><span class="sjdm" aria-hidden="true"></span>' + (ui.sjDate === id ? sjDateIn(it) : sjDateChip(it)) +
       '<div class="ln sjhx aphx' + (edit ? ' editing' : '') + sjLkCls(it) + '" draggable="false" data-sdg="1" data-a="itemOpen" data-id="' + id + '">' +
       (edit ? '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + id + '" placeholder="무슨 일이 벌어졌는지 쓰고 Enter" aria-label="모듈 머리 고치기">' + esc(it.text) + '</textarea>' : '<span class="tx">' + esc(it.text) + '</span>') +
-      (TOUCH || !live || edit ? '' : '<span class="tail"><button type="button" class="xdel" data-a="sjIssueDel" data-id="' + id + '" title="이 모듈 통째로 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 모듈 지우기">' + ICO.x + '</button></span>') + '</div></div>';
+      (TOUCH || !live || edit ? '' : '<span class="tail"><button type="button" class="xdel" data-a="sjIssueDel" data-id="' + id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button></span>') + '</div></div>';
   }
   if (u.t === 'mid') return '<div class="apu apmid" data-id="' + id + '">' + sjEvHtml(it, live) + '</div>';
   var ap = { n: u.t === 'if' ? '' : u.n, now: !!R.ns[id] };

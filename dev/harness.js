@@ -37,7 +37,7 @@ function fakeGoogle() {
   const G = { accounts: { u1: { email: 'tester@example.com', files: [] } }, current: 'u1', tokens: {}, calls: [], fail: [], driveOff: false, authFail: false, auths: 0, seq: 0, scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email openid' };
   G.tok = (prompt) => {
     G.auths++;
-    if (G.authFail && prompt === 'none') return { type: 'popup_failed_to_open' };
+    if (G.authFail && prompt === 'none') return { error: 'interaction_required' };   // 구글이 다시 고르라 함(누름 없이 막힌 창은 페이지 쪽 가짜가 흉내)
     const tok = 'tok' + (++G.seq); G.tokens[tok] = { sub: G.current, exp: Date.now() + 3600e3 };
     return { access_token: tok, token_type: 'Bearer', expires_in: 3599, scope: G.scope };
   };
@@ -46,7 +46,7 @@ function fakeGoogle() {
     const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     if (url.hostname === 'accounts.google.com' && url.pathname === '/gsi/client') {   // 가짜 구글 로그인 창(Google Identity Services): 창 대신 바로 토큰을 돌려줌(G.tok)
-      return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.google=window.google||{};google.accounts={oauth2:{initTokenClient:function(o){return{requestAccessToken:function(){window.__fakeTok(o.prompt||"").then(function(r){if(r.type)o.error_callback&&o.error_callback(r);else o.callback(r)})}}}}};' });
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.google=window.google||{};google.accounts={oauth2:{initTokenClient:function(o){return{requestAccessToken:function(){if(navigator.userActivation&&!navigator.userActivation.isActive){setTimeout(function(){o.error_callback&&o.error_callback({type:"popup_failed_to_open"})},0);return}window.__fakeTok(o.prompt||"").then(function(r){if(r.type)o.error_callback&&o.error_callback(r);else o.callback(r)})}}}}};' });
     }
     if (url.hostname === 'accounts.google.com') {
       G.auths++;

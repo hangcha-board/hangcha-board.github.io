@@ -82,15 +82,17 @@ function authGo(prompt, hint, mark) {
 }
 function login() { closeFloat(); lsSet('hc_mode_from', mode); authGo('select_account', '', 'login'); }
 function relogin() { closeFloat(); authGo(auth.fail === 'scope' ? 'consent' : '', auth.email || '', 'login'); }
-function trySilent() {
-  if (document.hidden || ui.modal || typing()) return false;
-  var last = lsGet('hc_silent_at', 0);
-  if (Date.now() - last < 5 * MIN) return false;
-  lsSet('hc_silent_at', Date.now());
-  saveUi();
+/* 구글 토큰은 1시간마다 끝남. 다시 받는 창(팝업)은 사람이 누른 순간에만 열려서, 누름 없이 부르면 막혀 '구글 연결이 끊겼어' 띠가 떴음(12/18 사용자 그림).
+ * → 누름 없이 열지 않고(저장 대기로 둠), 끝났거나 10분 안에 끝날 때 다음 클릭(글 쓰는 칸 누름 제외)에서 조용히 다시 받음(prompt none: 고를 것이 없으면 창이 바로 닫힘).
+ * 그래도 안 되면(구글이 다시 고르라 함 등) 그때만 띠 + "다시 로그인" */
+function renewDue() { return mode === 'google' && !!auth.sub && auth.fail !== 'scope' && (!auth.token || now() > (auth.exp || 0) - 10 * MIN); }
+document.addEventListener('pointerdown', function (e) {
+  if (!renewDue() || !gisReady() || e.button > 0 || ui.modal) return;
+  var t = e.target; if (t && t.closest && t.closest('textarea,input,select,[contenteditable],[data-a="relogin"],[data-a="login"],[data-a="logout"]')) return;
+  var last = lsGet('hc_silent_at', 0); if (Date.now() - last < MIN) return;   // 실패해도 1분에 한 번만
+  lsSet('hc_silent_at', Date.now()); saveUi();
   authGo('none', auth.email || '', 'none');
-  return true;
-}
+}, true);
 function logout() {
   var t = auth.token;
   if (auth.sub && !syncInfo.dirty) { lsDel('hc_doc:' + auth.sub); lsDel('hc_sync:' + auth.sub); }
@@ -172,8 +174,8 @@ function syncNow() {
   if (mode !== 'google' || !auth.sub) return;
   if (syncBusy) { syncAgain = true; return; }
   if (!tokenOk()) {
-    if (auth.fail) { setSY('auth'); return; }
-    if (!trySilent()) setSY(syncInfo.dirty ? 'wait' : SY.state === 'off' ? 'wait' : SY.state);
+    if (auth.fail && auth.fail !== 'popup') { setSY('auth'); return; }   // 'popup' = 누름 없이 창이 막힌 것(옛 빌드) → 띠 대신 저장 대기, 다음 클릭에 조용히 받음
+    setSY(syncInfo.dirty ? 'wait' : SY.state === 'off' ? 'wait' : SY.state);
     return;
   }
   syncBusy = true; syncAgain = false;
@@ -222,7 +224,7 @@ function syncNow() {
     syncBusy = false; saveSyncInfo();
     if (e && e.stale) return;
     if (e && e.net) { setSY('wait', '인터넷 연결을 기다리는 중'); backoff = Math.min((backoff || 15000) * 2, 5 * MIN); syncSoon(backoff); return; }
-    if (e && e.status === 401) { auth.token = ''; saveAuth(); if (!trySilent()) setSY('wait'); return; }
+    if (e && e.status === 401) { auth.token = ''; saveAuth(); setSY('wait'); return; }   // 다음 클릭에 조용히 다시 받음
     if (e && e.status === 403 && /accessNotConfigured|SERVICE_DISABLED/i.test(e.reason + ' ' + e.msg) || (e && /has not been used|is disabled/i.test(e.msg || ''))) { setSY('noapi'); render(); return; }
     if (e && e.status === 403 && /insufficient|scope/i.test(e.reason + ' ' + e.msg)) { auth.fail = 'scope'; saveAuth(); setSY('auth'); render(); return; }
     if (e && (e.status === 429 || e.status >= 500 || e.status === 403)) { setSY('wait', '구글이 잠깐 바빠. 다시 해볼게'); backoff = Math.min((backoff || 15000) * 2, 5 * MIN); syncSoon(backoff); return; }

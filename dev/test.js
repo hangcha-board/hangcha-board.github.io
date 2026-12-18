@@ -42,13 +42,18 @@ T['두 기기에서 따로 고친 것이 합쳐짐'] = async () => {
   assert.equal(a.G.accounts.u1.files.length, 1);
   assert.deepEqual(a.errors.concat(b.errors), []); await a.close();
 };
-T['로그인 표가 만료되면 조용히 다시 받아 저장을 이어감'] = async () => {
+T['로그인 표가 만료되면 다음 클릭에 조용히 다시 받아 저장을 이어감(누름 없이 창을 열면 막히니 안 엶 · 띠 없음)'] = async () => {
   const h = await H.open({ login: true });
   await addCase(h.page, 'Acme', '1항차'); await settle(h.page);
   const before = h.G.auths;
-  await h.page.evaluate(() => { const a = JSON.parse(localStorage.getItem('hc_auth')); a.exp = Date.now() - 1000; localStorage.setItem('hc_auth', JSON.stringify(a)); });
+  await h.page.evaluate(() => { const a = JSON.parse(localStorage.getItem('hc_auth')); a.exp = Date.now() - 1000; a.fail = 'popup'; localStorage.setItem('hc_auth', JSON.stringify(a)); });   // 옛 빌드가 누름 없이 열다 막힌 흔적
   await h.page.reload(); await h.page.waitForSelector('.bd .crow'); await settle(h.page, 1500);
-  assert.equal(h.G.auths, before + 1);
+  assert.equal(h.G.auths, before, '누름 없이는 안 엶');
+  assert.equal(await h.page.locator('.bar').count(), 0, '끊김 띠 없음');
+  await h.page.locator('.bd .crow[data-a="select"]').first().click({ position: { x: 5, y: 5 } }); await settle(h.page, 1500);
+  assert.equal(h.G.auths, before + 1, '클릭에 조용히 받음');
+  await h.page.locator('.bd .crow[data-a="select"]').first().click({ position: { x: 5, y: 5 } }); await settle(h.page, 500);
+  assert.equal(h.G.auths, before + 1, '받은 뒤엔 클릭해도 다시 안 감');
   assert.ok(/저장됨/.test(await h.page.locator('.sync').innerText()));
   assert.equal(await h.page.locator('.bd .crow[data-a="select"]').count(), 1);
   await h.close();
@@ -58,8 +63,9 @@ T['조용히 다시 받기가 실패하면 알리고 이 PC 저장은 계속됨'
   await addCase(h.page, 'Acme', '1항차'); await settle(h.page);
   h.G.authFail = true;
   await h.page.evaluate(() => { const a = JSON.parse(localStorage.getItem('hc_auth')); a.exp = Date.now() - 1000; localStorage.setItem('hc_auth', JSON.stringify(a)); });
-  await h.page.reload(); await h.page.waitForSelector('.bar'); const n = h.G.auths;
-  assert.ok(/구글 연결이 끊겼어/.test(await h.page.locator('.bar').innerText()));
+  await h.page.reload(); await h.page.waitForSelector('.bd .crow'); await settle(h.page, 800);
+  await h.page.locator('.bd .crow[data-a="select"]').first().click({ position: { x: 5, y: 5 } }); await h.page.waitForSelector('.bar'); const n = h.G.auths;
+  assert.ok(/구글 연결이 끊겼어/.test(await h.page.locator('.bar').innerText()), '클릭에 받아 봤는데 안 되면 그때 띠');
   await addItem(h.page, '.crow[data-a="select"]', 'me', '끊긴 동안 쓴 것');
   await h.page.reload(); await h.page.waitForSelector('.bd .ln'); await settle(h.page, 800);
   assert.equal(h.G.auths, n, '실패 뒤에는 혼자 계속 다녀오지 않음');
@@ -1078,7 +1084,7 @@ T['블록 우클릭 삭제: 목록 · 판의 업체 · PO · 항차 · 흐름 �
   const n0 = await live();
   const go = async (sel, label, opt) => {
     await p.locator(sel).first().click(Object.assign({ button: 'right' }, opt || {})); await p.waitForTimeout(100);
-    assert.ok((await p.locator('.pop.blkpop .pdel').innerText()).includes(label + ' 삭제'), label);
+    assert.ok((await p.locator('.pop.blkpop .pdel').innerText()).startsWith('삭제하기'), label + ' = 그냥 삭제하기(사용자 12/18)');
     await p.locator('.pop [data-a="blkDel"]').click(); await p.waitForTimeout(200);
     assert.notEqual(await live(), n0, label + ' 지워짐');
     await p.keyboard.press('Control+z'); await p.waitForTimeout(250);
@@ -2492,7 +2498,7 @@ T['수주: 12/17 밤 규칙 — 업체 제목 · 업체 배경은 무엇을 골�
   await p.locator('.rail .ri.k[data-id="a1l1"] .tx').click({ button: 'right' }); await Z();
   assert.equal(await p.locator('.pop.blkpop [data-a="blkDel"]').count(), 1, '왼쪽 목록에서는 지울 수 있음'); await p.keyboard.press('Escape'); await Z();
   await p.locator('.sjbody .ln[data-id="i2"]').click({ button: 'right' }); await Z();
-  assert.ok(/^할 일 삭제/.test(await p.locator('.sjpop .pdel').innerText()), '줄 = 할 일 삭제'); await p.keyboard.press('Escape'); await Z();
+  assert.ok(/^삭제하기/.test(await p.locator('.sjpop .pdel').innerText()), '줄 = 그냥 삭제하기(사용자 12/18)'); await p.keyboard.press('Escape'); await Z();
   /* ⑤ 모듈: "+ 모듈 추가" → 머리(무슨 일이 벌어졌는지)부터 씀. 머리 없는 줄 묶음은 머리 칸에 쓰면 그 줄들이 그 일 밑으로 */
   await p.click('.rail .ri.k[data-id="a1l0"] .tx'); await Z();
   const n0 = (await h.doc()).items.filter(x => x.caseId === 'a1l0' && x.kind === 'ev' && !x.parent && !x.del).length;
@@ -3248,7 +3254,7 @@ T['복제: 우클릭 "복제" + Ctrl+D — 업체 · PO · 항차 · 줄(하위�
   e = await s.doc(); assert.deepEqual(e.cases.find(x => x.id === 'a1').bgl.map(x => x.t), ['2026.12.1 견적 요청 받음', '2026.12.1 견적 요청 받음'], '경과 줄 복제');
   assert.deepEqual(s.errors, []); await s.close();
 };
-T['간단 버전 목록 +: 머리 · 카드로 모아 보기 줄 · 맨 아래 "+ 새 카드" = 업체 고르고 목록에서 이름(비우면 안 생김), 카드 줄 + = 그 카드에 할 일 (두 앱)'] = async () => {
+T['간단 버전 목록 +: 머리 · 카드로 모아 보기 줄 · 맨 아래 "+ 새 카드" = 업체 고르고 목록에서 이름(비우면 안 생김), 카드 줄엔 + 없음 (두 앱)'] = async () => {
   for (const su of [false, true]) {
     const now = new Date(NOW).getTime(), h = su ? await sjOpen({ doc: miniDoc(now), ap: true, viewport: { width: 1920, height: 1080 } }) : await H.open({ doc: miniDoc(now), now: NOW, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(250);
     await p.waitForTimeout(400);
@@ -3266,14 +3272,11 @@ T['간단 버전 목록 +: 머리 · 카드로 모아 보기 줄 · 맨 아래 "
     await p.keyboard.type('새 간단 카드'); await p.keyboard.press('Enter'); await Z();
     const nc = (await live()).find(x => x.name === '새 간단 카드'); assert.ok(nc && nc.mini === 1, '간단 카드로 생김');
     assert.equal(await p.locator('.rail .rminis .ri.k[data-id="' + nc.id + '"]').count(), 1, '간단 버전 목록에 보임');
-    /* 카드 줄 + → 그 카드 쓰는 줄(12/18 "+ 눌러도 뭐 안늘어나?": 업체 고르는 줄이 열린 채여도 + 가 먹고, 카드가 반짝이고 쓰는 동안 파란 테 · 번호 진하게) */
+    /* 카드 줄 +는 없음(12/18 사용자 "이거 여기 +는 없애라"), 할 일은 카드 쓰는 줄에서 */
+    assert.equal(await p.locator('.rail .rminis .ri.k .radd').count(), 0, '카드 줄 + 없음');
     await p.click('.rail .rmnew'); await Z(); assert.equal(await p.locator('.rail .mpick').count(), 1, '고르는 줄 열림');
-    const row = p.locator('.rail .rminis .ri.k[data-id="' + nc.id + '"]'); await row.hover(); await row.locator('.radd').click(); await p.waitForTimeout(120);
-    assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-fk')), (su ? 'apq-' : 'mq-') + nc.id, '그 카드 쓰는 줄에 커서');
-    assert.equal(await p.locator('.rail .mpick').count(), 0, '고르는 줄은 닫힘');
-    const mc = p.locator('.bd .mcard[data-id="' + nc.id + '"]');
-    assert.ok(/mhi/.test(await mc.getAttribute('class')), '카드 반짝');
-    await p.waitForTimeout(1700); assert.equal(await mc.evaluate(e => e.matches(':focus-within')), true, '쓰는 동안 카드 테');
+    await p.click('.rail .rmini .tx'); await Z(); assert.equal(await p.locator('.rail .mpick').count(), 0, '카드로 모아 보기 누르면 고르는 줄 닫힘');
+    await p.click('.bd .mcard[data-id="' + nc.id + '"] [data-fk="' + (su ? 'apq-' : 'mq-') + nc.id + '"]'); await Z();
     await p.keyboard.type('카드에 할 일'); await p.keyboard.press('Enter'); await Z();
     assert.ok((await h.doc()).items.some(x => x.caseId === nc.id && x.text === '카드에 할 일' && !x.del), '할 일 추가');
     /* 맨 아래 + 새 카드 → 이름 비운 채 Esc = 안 생김 */
