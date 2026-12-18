@@ -273,7 +273,7 @@ function sjLnPost(it, o) {
     var n = sjDayN(sjSince(it)); if (n >= 1) s += '<span class="sjdn' + (n >= 3 ? ' am' : '') + '" title="이 줄이 지금이 된 지 ' + n + '일">' + n + '일째</span>';
   }
   if (ap) s += apPost(it, ap);   // 관리표: 시점(빈 할 일은 빨간 '언제?') · 끝낸 날 · 출처
-  else if (it.due && !sjDone(it)) { var dd = dayDiff(it.due, now()); s += '<span class="sjdue' + (dd < 0 ? ' late' : dd === 0 ? ' td' : '') + '" title="기한">' + (dd === 0 ? '오늘' : esc(fmtMD(it.due))) + '</span>'; }
+  else if (false && it.due && !sjDone(it)) { var dd = dayDiff(it.due, now()); s += '<span class="sjdue' + (dd < 0 ? ' late' : dd === 0 ? ' td' : '') + '" title="기한">' + (dd === 0 ? '오늘' : esc(fmtMD(it.due))) + '</span>'; }
   var nif = ui.sjf.ifHide ? sjIfs(it).length : 0;
   if (nif) s += '<button type="button" class="sjifn" data-a="sjIfShow" title="만약 줄 보이기">만약 ' + nif + '</button>';
   return s;
@@ -290,7 +290,7 @@ function sjBgHtml(o, live, strip, lab, full) {
     if (!vis[i]) return;
     h += '<div class="sjsr' + (x.urg ? ' u-' + x.urg : '') + (x.rep === 1 ? ' rp' : '') + (x.lv ? ' sjsub lv' + x.lv : '') + '"' + (x.lv ? ' style="margin-left:' + x.lv * 22 + 'px"' : '') + '><textarea rows="1" class="sjsl autoh" data-fk="sjs-' + id + '-' + i + '" data-id="' + id + '" data-i="' + i + '" data-e="sjsEnter" data-c="sjsSet" data-nl="1" aria-label="배경 ' + (i + 1) + '번째 줄" spellcheck="false"' + ro + '>' + esc(sjIn(x.t)) + '</textarea>' +
       (x.rep === 1 ? '<i class="sjrpm" title="보고에 꼭 넣음" aria-label="보고에 꼭 넣음"></i>' : '') +
-      (live && !TOUCH ? '<button type="button" class="xdel sjx" data-a="sjsDel" data-id="' + id + '" data-i="' + i + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">✕</button>' : '') + '</div>';
+      sjsDateBtn(o, i, x, live) + (live && !TOUCH ? '<button type="button" class="xdel sjx" data-a="sjsDel" data-id="' + id + '" data-i="' + i + '" title="이 줄만 지우기 (Ctrl+Z로 되돌리기)" aria-label="이 줄만 지우기">✕</button>' : '') + '</div>';
   });
   if (live && nw === L.length) h += sjNewBg(id, L.length, nlv);
   if (L.length || nw >= 0) h += '</div>';

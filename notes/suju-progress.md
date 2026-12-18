@@ -186,6 +186,15 @@
 - 연도: parseDateIn(v, today, past). past = PO 날짜(apSet · apAutoNote · 이름), ◆ 일어난 날(CHG.sjDateSet), 경과 · 배경 줄 맨 앞 날짜(leadDate, 새 줄 · 고친 줄), 알약 메모(끝났거나 지금 단계면 past, 아직이면 앞으로). 나머지(출하일 · 도착 희망일 · 기한 · 승인 기한 · 원래 앱 출하/반입)는 옛 규칙(90일).
 - 검사: '날짜 칸: 쓰고 저장하는 순간 연도까지 …', '원래 앱: 정보 칸에 다듬어 저장되는 글 …'.
 
+## 수주 42 + 원래 앱 101 (12/18): 항차 일정 표 + 모든 줄에 날짜
+- 새 파일 dev/src/53-dates.js · css/63-dates.css.
+- 줄 날짜(두 앱): it.due(하루 단위 day=1)를 그대로 씀. lnDateHtml(글 앞 딱지 .lnd / 고치는 칸 .lndin, ui.lnDate) · lnDateQa(꼬리 "+ 날짜" .tdate) · lnDateMenuBtn(우클릭, 원래 앱 줄 메뉴 · 수주 sjItemPop, 관리표 줄은 apPopHtml 시점이 대신) · ACT.lnDateOpen · CHG/ENT.lnDateSet(parseDateIn 앞으로 올 날). 40-board.js lineHtml에서 sjLnPre 뒤 · .tx 앞. 수주 sjLnPost의 옛 sjdue 딱지는 끔(겹침). 관리표 줄 딱지는 그대로 apWhenHtml.
+- 배경 · 경과 줄 날짜 단추: sjsDateBtn(.sjsdt, 44-sjboard.js sjBgHtml 줄마다, AP_DATE_RE로 날짜 있는 줄은 안 보임) · ACT.sjsDate(오늘 fmtYMD를 맨 앞, 그 부분 골라 둠).
+- 항차 일정 표(수주): apTrkHtml(c, lots, live)를 52-sjap.js apRowHtml의 .apg 바로 뒤에. 칸 trkCell(.trkin data-c=trkSet, data-fk trk-<lot>-<f>) · trkBadges(표 · 카드 같이) · trkOldHtml · trkPay(PJ_PAY_O). 저장 trkNorm(약속일 date · 승인 pjAcc = ISO 날짜나 'YYYY-MM', 못 읽으면 null → trkBad 빨간 테 · 출하 pjShip · 도착 pjEta = 날짜면 2027.4.7, 아니면 친 그대로) → trkPut(옛 값 c.pjDh[f] 최대 12개, 고치면 c.pjDq[f] 지움). 카드 쪽 41-lanes.js CHG.cinfoSet도 SJ면 trkPut, pjEta도 pjShip처럼 날짜면 연도까지. 51-sjproj.js pjDatesHtml에 "도착 예정"(P/O 항차만) + 옛 값 · 딱지.
+- 엑셀식 키: SJ 캡처 keydown(.trkin) trkGo로 다음 칸, ui.focus = 다음 칸으로 두고 CHG.trkSet. 표 머리 "항차 일정"은 소스에 \ud56d\ucc28로 씀(수주 묶을 때 항차 → 장비로 바뀌지 않게).
+- 검사: '수주 관리표: 항차 일정 표 …', '두 앱: 모든 줄에 날짜 …'.
+- 실제 자료(기밀, 저장소 밖 project-files): 가져오기 파일에 사용자 손글씨 날짜 반영(mk-trk-1218.js).
+
 
 ## 수주 42 + 원래 앱 101 (12/18, 처음 41 · 100으로 만들다 다른 스레드가 그 번호로 먼저 배포해 올림): 사무적 밀도 — 두 앱 모든 화면
 - 사용자: "글씨가 다 너무 큼지막하고 컴팩트하지 않아서 한눈에 보기 힘들어. 불필요한 디자인 빼고 사무적으로 깔끔하게" · "저렇게 크게 안 해도 보여. 나 눈 안 나빠". 규칙 = notes/user-rules.md 5번 '사무적 밀도'.

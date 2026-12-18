@@ -44,7 +44,7 @@ function sjItemPop(it) {
     '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>' + del;
   var k = sjK(it), kc = r === 'if' ? 'if' : k === 'ev' ? 'ev' : '', dis = {};
   h += sjRowBtns('sjRowAdd', id) + nowMenuHtml(it);   // 지금 할 일로 지정 · 자동으로. 위 · 아래에 행 추가: 모든 줄 종류 맨 위(사용자 12/17 "엑셀처럼")
-  if (P.ap && k !== 'ev') h += apPopHtml(it);   // 관리표 줄: 누구 차례 · 부서 · 시점 · 출처
+  if (P.ap && k !== 'ev') h += apPopHtml(it); else if (k !== 'ev') h += lnDateMenuBtn(it);   // 관리표 줄은 시점(apPopHtml)에 날짜가 있음   // 관리표 줄: 누구 차례 · 부서 · 시점 · 출처
   if (kc !== 'if' && !sjIfTarget(it)) dis['if'] = '바로 위에 붙일 할 일이 없어';
   h += sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], kc, dis);
   if (k !== 'ev') {
