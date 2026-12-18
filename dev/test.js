@@ -3054,7 +3054,7 @@ T['두 앱: 친 글의 공백 그대로 — 연속 공백 · 앞뒤 공백 · �
     assert.equal(await p.locator('.ln[data-id="' + it.id + '"] .tx').first().evaluate(e => e.textContent), it.text, '수주: 화면에도 그대로');
     assert.deepEqual(h.errors, []); await h.close(); }
 };
-T['간단히 보기: 우클릭으로 작은 카드 · 한 행 4개 · 번호 · 체크 · Enter · 방향키 · 끌기(반투명 + 밀려남) · 하위 · 이름 누르면 자세히 · 되돌리기'] = async () => {
+T['간단히 보기: 우클릭으로 작은 카드 · 한 행 6개(좁으면 줄어듦) · 번호 · 체크 · Enter · 방향키 · 끌기(반투명 + 밀려남) · 하위 · 이름 누르면 자세히 · 되돌리기'] = async () => {
   const now = new Date(NOW).getTime(), h = await H.open({ doc: miniDoc(now), now: NOW, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(350);
   await p.waitForTimeout(400);
   const card = (id) => p.locator('.bd .mcard[data-id="' + id + '"]');
@@ -3074,7 +3074,11 @@ T['간단히 보기: 우클릭으로 작은 카드 · 한 행 4개 · 번호 · 
   await p.click('.rail .rmini .tx'); await Z();
   assert.equal(await p.locator('.bd .crow').count(), 0, '큰 카드 없음');
   const tops = await p.$$eval('.bd .mcard', a => a.map(x => Math.round(x.getBoundingClientRect().top)));
-  assert.equal(tops.filter(t => t === tops[0]).length, 4, '한 행 4개: ' + tops);
+  assert.equal(tops.filter(t => t === tops[0]).length, Math.min(6, tops.length), '1920에서 한 행 6개(카드 6개면 한 줄): ' + tops);
+  for (const [vw, n] of [[3440, 6], [1536, 4], [1100, 2]]) { await p.setViewportSize({ width: vw, height: 900 }); await p.waitForTimeout(250);
+    const xs = await p.$$eval('.bd .mcard', a => { const r = a[0].parentElement.getBoundingClientRect(), w = a[0].getBoundingClientRect().width; return Math.floor((r.width + 12) / (w + 12) + 0.01); });
+    assert.equal(xs, n, vw + '에서 한 행 ' + n + '개 자리'); }
+  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(250);
   assert.ok(/Gamma/.test(await card('c4').locator('.mco').innerText()), '업체 딱지');
   assert.deepEqual(await nums('c4'), ['1', '2', '3'], '번호'); assert.deepEqual(await txs('c4'), ['스페어 견적', '세금계산서', '매출 확정']);
   /* ④ 체크해도 그 자리 · 번호 그대로 */
@@ -3137,7 +3141,7 @@ T['간단히 보기: 우클릭으로 작은 카드 · 한 행 4개 · 번호 · 
   await card('c4').locator('.mnm').click(); await Z();
   assert.equal(await p.locator('.bd .crow[data-id="c4"]').count(), 1, '자세한 판'); assert.equal(await p.locator('.bd .mcard').count(), 0);
   await p.locator('.bd .crow[data-id="c4"] .c1').hover(); await p.click('.bd .crow[data-id="c4"] [data-a="goMini"]'); await Z(); assert.equal(await card('c4').count(), 1, '간단히 보기로 돌아감');
-  await card('c4').locator('.mhd').click({ button: 'right', position: { x: 300, y: 20 } }); await Z();
+  { const hb = await card('c4').locator('.mhd').boundingBox(); await card('c4').locator('.mhd').click({ button: 'right', position: { x: hb.width - 8, y: 20 } }); } await Z();
   await p.click('.blkpop [data-a="miniSet"][data-v="0"]'); await Z();
   assert.equal(await p.locator('.bd .crow[data-id="c4"]').count(), 1, '자세히로 되돌림'); assert.ok(!(await h.doc()).cases.find(c => c.id === 'c4').mini);
   assert.deepEqual(h.errors, []); await h.close();
@@ -3186,7 +3190,7 @@ T['간단히 보기 · 수주: 관리표 P\u004f 우클릭 → 작은 카드(할
   assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a1'], '이름 누르면 그 P\u004f 줄');
   /* 되돌리기 */
   await p.click('.rail .rall:not(.rmini)'); await Z();
-  await p.locator('.bd .mcard[data-id="a1"] .mhd').click({ button: 'right', position: { x: 300, y: 10 } }); await Z();
+  { const hb = await p.locator('.bd .mcard[data-id="a1"] .mhd').boundingBox(); await p.locator('.bd .mcard[data-id="a1"] .mhd').click({ button: 'right', position: { x: hb.width - 8, y: 10 } }); } await Z();
   await p.click('.blkpop [data-a="miniSet"][data-v="0"]'); await Z();
   assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a1', 'a2'], '자세히 보기로 되돌림');
   assert.deepEqual(h.errors, []); await h.close();
