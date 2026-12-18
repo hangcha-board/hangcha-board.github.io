@@ -39,8 +39,12 @@
 .mno{flex:none;min-width:16px;margin:0 -2px 0 0;font-size:var(--f-md);font-weight:500;line-height:22px;color:var(--c-text3);text-align:right;font-variant-numeric:tabular-nums}
 .mno::after{content:'.'}
 .ln.done .mno{color:var(--c-faint)}
+/* 지금 할 일(체크 안 된 첫 줄) = 번호가 주황 동그라미 (관리표 번호와 같은 모양) */
+.ln.isnow .mno{min-width:20px;height:20px;margin:1px 0 0 -4px;padding:0 5px;border-radius:10px;background:var(--coral,#ff653f);color:#fff;font-size:12px;font-weight:600;line-height:20px;text-align:center;box-shadow:0 0 0 3px rgba(255,101,63,.18)}
+.ln.isnow .mno::after{content:none}
 .mcard .ln.subl{margin-left:min(calc(22px + 22px * var(--sd,1)),max(16px,calc(100cqw - 214px)))}
 .mcard .ln.subl::after{left:-14px}
+.mcard .ln>.nowdot{top:12px;left:-13px}
 .mcard .ln .supr{padding-left:24px}
 .mcard .pw{padding-left:51px}
 .mcard .pbox{margin-left:51px}

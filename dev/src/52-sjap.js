@@ -175,13 +175,8 @@ function apUnits(c, show) {
       vis.forEach(function (x, i) { U.push({ t: 'it', it: x, n: n, par: i > 0 }); ifs(x, 1); });
     });
   });
-  /* 지금 = 모듈마다 지금 층 + 머리 없는 줄 중 처음으로 안 끝난 줄 (관리표: 1번부터 순서대로) */
-  var ns = {}, first = true;
-  sjTops(c.id).forEach(function (t) {
-    if (t.ended) return;
-    if (sjIsHead(t)) { var s = sjState(t); Object.keys(s.ns).forEach(function (k) { ns[k] = 1; }); return; }
-    if (first && !sjDone(t) && !t.fail) { ns[t.id] = 1; first = false; }
-  });
+  /* 지금 할 일 = 체크 안 된 줄 중 제일 위(하위 포함, 우클릭으로 직접 지정 가능) — 40-board.js nowLineId. 번호 줄이면 번호가 주황, 하위면 그 줄 앞 주황 동그라미 */
+  var ns = {}, nid = nowLineId(c.id); if (nid) ns[nid] = 1;
   return { U: U, endedN: endedN, ns: ns, n: n };
 }
 /* 두 단으로 나눌 자리: 글 길이로 반쯤. 만약 · 동시에 줄로 오른쪽 단을 시작하지 않고, 왼쪽 단을 ◆ 머리로 끝내지 않음 */
@@ -271,9 +266,13 @@ function apPicHtml(it, ro) {
   if (!ps.length && (ro || sjDone(it) || it.ended)) return '';
   var lab = ps.length ? esc(nm[0]) + (ps.length > 1 ? ' +' + (ps.length - 1) : '') : 'PIC';
   var tt = ps.length ? 'PIC(담당자): ' + ps.map(function (id) { return personLabel(IX.person[id]); }).join(', ') + ' · 눌러서 바꾸기 · 더하기' : 'PIC(담당자) 정하기';
-  return ro ? '<span class="appic on">' + lab + '</span>' : '<button type="button" class="appic' + (ps.length ? ' on' : '') + (ui.pPick === it.id ? ' open' : '') + '" data-a="apPic" data-id="' + it.id + '" title="' + esc(tt) + '">' + lab + '</button>';
+  var pc = ps.length ? pColCls(IX.person[ps[0]]) : '', op = ui.pop && ui.pop.type === 'pic' && ui.pop.id === it.id;
+  return ro ? '<span class="appic on' + pc + '">' + lab + '</span>' : '<button type="button" class="appic' + (ps.length ? ' on' : '') + pc + (op ? ' open' : '') + '" data-a="apPic" data-id="' + it.id + '" title="' + esc(tt) + '">' + lab + '</button>';
 }
-ACT.apPic = function (el, e) { ui.pop = null; ACT.pPick(el, e); };
+ACT.apPic = function (el, e) {   // 메뉴의 PIC 줄에서 눌러도 창은 그 줄 PIC 딱지 옆에
+  var id = el.getAttribute('data-id'), chip = el.classList.contains('appic') ? el : document.querySelector('.apl .ln[data-id="' + id + '"] .appic');
+  if (ui.pop && ui.pop.type !== 'pic') ui.pop = null; ACT.pPick(chip || el, e);
+};
 function apDeptHtml(it, ro) {
   return String(it.dept || '').split('·').filter(Boolean).map(function (d) { var k = AP_DEPTS.indexOf(d); return ro ? '<span class="apdp dp' + (k + 1) + '">' + esc(d) + '</span>' : '<button type="button" class="apdp dp' + (k + 1) + '" data-a="apMenu" data-id="' + it.id + '" title="부서 · 시점 · 출처 고르기">' + esc(d) + '</button>'; }).join('');
 }

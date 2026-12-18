@@ -63,7 +63,7 @@ function render() {
   /* 누르는 중(mousedown ~ mouseup)에는 화면을 새로 그리지 않음: 그리면 누른 단추가 새 요소로 바뀌어 그 누름(click)이 통째로 사라짐.
    * (칸에 쓰고 바로 다른 ✕ · 체크 · 목록을 누르면 아무 일도 안 일어나던 원인) 미룬 그리기는 누름이 끝난 직후에 */
   if (ptrDown) { ptrRender = true; return; }
-  ptrRender = false;
+  ptrRender = false; NOWC = {};   // 지금 할 일은 그릴 때마다 다시 셈(40-board.js nowLineId)
   pendingRender = false;
   var root = document.getElementById('app');
   var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), val, s0, s1;

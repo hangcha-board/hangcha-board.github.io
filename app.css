@@ -938,11 +938,30 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ln:hover{--tile-edge:rgba(20,20,32,.26)}
 .ln>input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;border:1.5px solid var(--s8);border-radius:6px;background-color:#fff}
 .ln>input[type=checkbox]:hover{border-color:var(--ink)}
-.ln>input[type=checkbox]:checked{border-color:#a6a8b3;background-color:#a6a8b3}
+.ln>input[type=checkbox]:checked{border-color:#c3c5cd;background-color:#c3c5cd}
+/* 끝낸 줄의 딱지(부서 · PIC · 담당자 · 시점 · 출처 · 누구 차례)는 색을 빼고 흐리게. "✓ 끝낸 날"(.apdd) · 번호는 그대로 */
+.ln.done>:where(.apdp,.apwh,.apsrc,.appic,.sjw,.pw,.pbchip,.sjifc,.chip,.sjfl){filter:grayscale(1);opacity:.5;transition:opacity .12s}
+.ln.done:hover>:where(.apdp,.apwh,.apsrc,.appic,.sjw,.pw,.pbchip,.sjifc,.chip,.sjfl){opacity:.8}
+/* 지금 할 일(체크 안 된 것 중 제일 위, 우클릭으로 직접 지정): 번호 줄은 번호가 주황(.apnum.n), 번호 없는 줄은 체크 칸 앞 주황 동그라미 */
+.nowdot{position:absolute;left:-13px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--coral,#ff653f);box-shadow:0 0 0 3px rgba(255,101,63,.2);pointer-events:none}   /* 줄 바로 앞(바깥) = 자리 안 밀림. 하위 줄은 └ 끝에 붙음 */
+.ln:has(.mno)>.nowdot{display:none}
+/* 사람 색(PIC · 담당자 창에서 고름, 사람마다 기억). 기본은 무채색 */
+.pcx{--pcb:var(--s3);--pct:var(--s11);--pcl:var(--s6)}
+.pc-red{--pcb:#feebec;--pct:#ce2c31;--pcl:#f4a9aa}
+.pc-orange{--pcb:#ffefd6;--pct:#cc4e00;--pcl:#ffc182}
+.pc-yellow{--pcb:#fff7c2;--pct:#9e6c00;--pcl:#e2c25c}
+.pc-green{--pcb:#e6f6eb;--pct:#218358;--pcl:#8eceaa}
+.pc-teal{--pcb:#e0f8f3;--pct:#008573;--pcl:#83cdc1}
+.pc-blue{--pcb:#e6f4fe;--pct:#0d74ce;--pcl:#8ec8f6}
+.pc-violet{--pcb:#f4f0fe;--pct:#6550b9;--pcl:#c2b5f5}
+.pc-pink{--pcb:#fee9f5;--pct:#c2298a;--pcl:#f3a7d0}
+.pw .who.on.pcx,.appic.on.pcx{background:var(--pcb);color:var(--pct);box-shadow:inset 0 0 0 1px var(--pcl)}
+.pw .whow:hover .who.on.pcx,button.appic.on.pcx:hover{background:var(--pcb);color:var(--pct);filter:brightness(.96)}
 .ln .tx{flex:1 1 0;min-width:0;font-weight:500;letter-spacing:-.006em;white-space:pre-wrap;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
 .ln.done{--tile:#f8f8fb;--tile-edge:rgba(20,20,32,.06);box-shadow:0 0 0 1px var(--tile-edge)}
 .ln.done:hover{--tile-edge:rgba(20,20,32,.2)}
-.ln.done .tx{font-weight:400;color:var(--s10)}
+.ln.done .tx{font-weight:400;color:#a4a7b1}   /* 끝낸 줄(사용자 12/18 "완료된 게 티가 잘 안 나, 더 연하게"): 글 연한 회색, 올리면 조금 진하게 */
+.ln.done:hover .tx{color:var(--s10)}
 .ln.late:not(.done) .tx{color:var(--c-danger)}
 .ln.late:not(.done){--tile-edge:var(--red6)}
 /* 빌드 71: 옛 "곧 마감" 노란 줄(.soon)은 없앰. 기한을 넣는 곳이 없어져서 끌 수도 없었고, 노란 줄은 이제 "노랑으로 표시한 줄" 하나뿐 */
@@ -1947,9 +1966,11 @@ html:has(.main.sj){--rail-w:320px}
 .main.sj .apl .ln.apck{--tile:#fffbea;--lnbg:#fffbea}
 .main.sj .apl .ln.u-r,.main.sj .apl .ln.u-y,.main.sj .apl .ln.u-g{box-shadow:0 0 0 1px var(--tile-edge)}
 .main.sj .apl .ln>input[type=checkbox]{width:16px;height:16px;margin:2px 0 0}
+@media (hover:none){.main.sj .apl .ln>input[type=checkbox]{position:static;margin:2px 0 0}}   /* 폰: 체크 칸이 번호 위에 겹치던 것(손가락 화면 공통 규칙이 체크 칸을 띄웠음) → PC처럼 번호 옆 */
 .main.sj .apl .ln .tx{font-weight:500}
 .main.sj .apl .ln.subl{margin-left:min(calc(30px + 22px * (var(--sd,1) - 1)),40%)}
 .main.sj .apl .ln.subl::after{left:-13px}
+.main.sj .apl .ln>.nowdot{top:9px;left:-12px}
 .main.sj .apl .ln.csel{box-shadow:0 0 0 2px var(--a9)}
 .apnum{order:-1;flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin-top:0;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .apnum.d{background:var(--s6);color:#fff}
@@ -1964,7 +1985,7 @@ html:has(.main.sj){--rail-w:320px}
 button.appic:hover,.appic.open{background:var(--s3);color:var(--s12)}
 span.appic{cursor:inherit}
 .main.sj .apl .appic{min-width:42px;text-align:center}   /* 이름 길이가 달라도 부서 · 글 시작이 줄마다 맞게 */
-.main.sj .apl .ln.done .appic{opacity:.6}
+.main.sj .apl .ln.done.apck{--tile:transparent;--lnbg:transparent}   /* 끝낸 '확인' 줄은 노랑 바탕 뺌 */
 .apdp{flex:none;height:18px;margin-top:1px;padding:0 5px;border:0;border-radius:4px;font:inherit;font-size:11px;font-weight:700;line-height:18px;cursor:pointer;white-space:nowrap}
 span.apdp{cursor:inherit}
 .apdp.dp1{background:#e8e8f7;color:#3730aa}
@@ -2197,6 +2218,28 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .dghost2>.sjsr textarea{display:block;width:100%;border:0;background:transparent;font:inherit;font-size:var(--f-md);line-height:20px;padding:6px 10px;resize:none;color:var(--c-text);overflow:hidden}
 .dghost2>.sjsr .sjx,.dghost2>.sjsr .sjrpm{display:none}
 
+/* PIC · 담당자 창: 딱지 옆. 1줄 이름 · 목록 · 2줄 색 · 저장 */
+.pop.picpop{width:320px;padding:6px 8px 8px}
+.picpop .ph{display:flex;align-items:baseline;gap:8px;padding:4px 4px 8px}
+.picpop .ph b{flex:none;font-size:var(--f-sm);font-weight:600;color:var(--c-text)}
+.picpop .ph .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picpop .pcr{display:flex;align-items:center;gap:8px;padding:4px}
+.picpop .pcl{flex:none;width:28px;font-size:var(--f-xs);font-weight:500;color:var(--c-text2)}
+.picpop .pcin{flex:1;min-width:0;height:30px;padding:0 8px;border:0;border-radius:6px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--s6);font:inherit;font-size:var(--f-md);outline:0}
+.picpop .pcin:focus{background:#fff;box-shadow:var(--e-focus)}
+.picpop .pclist{margin:2px 0 4px 40px;max-height:200px;overflow-y:auto}
+.picpop .pclist .popt{height:auto;padding:4px 8px}
+.picpop .pcd{flex:none;align-self:center;width:10px;height:10px;border-radius:50%;background:var(--pcb);box-shadow:inset 0 0 0 1.5px var(--pcl)}
+.picpop .pcd.pc0{background:#fff;box-shadow:inset 0 0 0 1.5px var(--s7)}
+.picpop .pcsw{display:flex;flex-wrap:wrap;gap:6px}
+.pop.picpop .pcsw .pcs{width:22px;height:22px;padding:0;border-radius:50%;background:var(--pcb);box-shadow:inset 0 0 0 1.5px var(--pcl)}
+.pop.picpop .pcsw .pcs.pc0{background:#fff;box-shadow:inset 0 0 0 1.5px var(--s7)}
+.pop.picpop .pcsw .pcs.on{box-shadow:inset 0 0 0 1.5px var(--pcl),0 0 0 2px #fff,0 0 0 4px var(--ink,#16115e)}
+.pop.picpop .pcsw .pcs.pc0.on{box-shadow:inset 0 0 0 1.5px var(--s7),0 0 0 2px #fff,0 0 0 4px var(--ink,#16115e)}
+.pop.picpop .pcsw .pcs:hover{transform:scale(1.08)}
+.picpop .pcact{display:flex;justify-content:flex-end;gap:6px;padding:8px 4px 0}
+
+
 /* ═════════ 좁은 화면 · 손가락 화면 ═════════
  * 1101px ~      : 왼쪽 목록 | 정보 칸 | 세 칸  (PC)
  * 701 ~ 1100px  : 정보 칸이 카드 위쪽으로 올라가고 그 아래 세 칸이 나란히 (폴드 펼침 · 태블릿 · 좁은 창)
@@ -2372,8 +2415,12 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .mno{flex:none;min-width:16px;margin:0 -2px 0 0;font-size:var(--f-md);font-weight:500;line-height:22px;color:var(--c-text3);text-align:right;font-variant-numeric:tabular-nums}
 .mno::after{content:'.'}
 .ln.done .mno{color:var(--c-faint)}
+/* 지금 할 일(체크 안 된 첫 줄) = 번호가 주황 동그라미 (관리표 번호와 같은 모양) */
+.ln.isnow .mno{min-width:20px;height:20px;margin:1px 0 0 -4px;padding:0 5px;border-radius:10px;background:var(--coral,#ff653f);color:#fff;font-size:12px;font-weight:600;line-height:20px;text-align:center;box-shadow:0 0 0 3px rgba(255,101,63,.18)}
+.ln.isnow .mno::after{content:none}
 .mcard .ln.subl{margin-left:min(calc(22px + 22px * var(--sd,1)),max(16px,calc(100cqw - 214px)))}
 .mcard .ln.subl::after{left:-14px}
+.mcard .ln>.nowdot{top:12px;left:-13px}
 .mcard .ln .supr{padding-left:24px}
 .mcard .pw{padding-left:51px}
 .mcard .pbox{margin-left:51px}
