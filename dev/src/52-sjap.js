@@ -299,7 +299,8 @@ function apParse(t) {
   if (m) { o.dept = m[1].split(/\s*[·,/]\s*/).join('·'); o.text = o.text.slice(m[0].length); }
   var w = /\s*\(([^()]{1,24})\)\s*$/.exec(o.text);
   if (w && apWhenOk(w[1])) { o.text = o.text.slice(0, w.index); apWhenTo(o, w[1].trim()); }
-  o.text = o.text.trim() || t; return o;
+  if (m || o.text !== t) o.text = o.text.trim() || t;   // 앞 부서 · 뒤 (시점)을 떼어 냈을 때만 그 자리 공백 정리, 아니면 친 그대로
+  return o;
 }
 function apWhenTo(o, v) {   // 날짜면 기한(늦으면 빨강), 아니면 시점 글
   o.when = ''; o.due = 0;
@@ -320,7 +321,7 @@ ENT.apAdd = function (el) {
 function apFillNew(it) { var P = apParse(it.text); if (!P.text) return; it.text = P.text; if (P.dept && !it.dept) it.dept = P.dept; if (P.when && !it.when) it.when = P.when; if (P.due && !it.due) it.due = P.due; }
 /* 새 P\u004f: 모델 글에 칠러 · 스크러버가 있으면 제품 종류로 */
 ENT.apNew = function (el) {
-  var coId = el.getAttribute('data-co'), raw = (el.value || '').replace(/\s+/g, ' ').trim(); if (!raw || !IX.company[coId]) return;
+  var coId = el.getAttribute('data-co'), raw = keepLine(el.value); if (!raw || !IX.company[coId]) return;
   el.value = ''; var x;
   var kind = /chiller|칠러/i.test(raw) ? 'chi' : /scrubber|스크러버/i.test(raw) ? 'scr' : '', model = raw.replace(/\b(chiller|scrubber)\b|칠러|스크러버/ig, '').replace(/\s+/g, ' ').trim();
   var k0 = 'voy', tops = casesOf(coId, false).filter(function (c) { return !isLot(c); }).sort(function (a, b) { return (b.c || 0) - (a.c || 0); }); if (tops[0]) k0 = tops[0].kind;
@@ -329,7 +330,7 @@ ENT.apNew = function (el) {
 };
 CHG.apSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || !AP_FL[f] || c.closed) return;
-  var v = AP_LONG[f] ? lineText(el.value) : (el.value || '').replace(/\s+/g, ' ').trim();
+  var v = AP_LONG[f] ? keepText(el.value) : keepLine(el.value);
   if (f === 'qty') v = qtyBare(v);
   if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now()), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17)
   if ((c[f] || '') === v) return;
@@ -403,7 +404,7 @@ ACT.apStage = function (el, e) {
 };
 ACT.apPnOpen = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed) return; ui.apPn = c.id + '|' + el.getAttribute('data-v'); ui.focus = 'appn'; render(); var q = document.querySelector('[data-fk="appn"]'); if (q) q.select(); };
 CHG.apPnSet = function (el) {
-  var c = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-v'), v = (el.value || '').replace(/\s+/g, ' ').trim(); ui.apPn = '';
+  var c = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-v'), v = keepText(el.value); ui.apPn = '';
   if (!c) { render(); return; }
   var N = Object.assign({}, c.pjStN || {}), cur = N[k] || apAutoNote(c, k);
   if (v === cur) { render(); return; }
@@ -439,7 +440,7 @@ ACT.apWhen = function (el, e) {
   change(function () { if (it.when === v) delete it.when; else { it.when = v; it.due = 0; } touch('items', it); });
 };
 CHG.apWhenSet = function (el) {
-  var it = IX.item[el.getAttribute('data-id')], v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!it) return;
+  var it = IX.item[el.getAttribute('data-id')], v = keepText(el.value); if (!it) return;
   var o = { when: '', due: 0 }; if (v) apWhenTo(o, v);
   if ((it.when || '') === o.when && (it.due || 0) === o.due) return;
   ui.pop = null;

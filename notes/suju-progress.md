@@ -164,3 +164,6 @@
 - 41-lanes.js railOff/applyRailOff/railTogHtml/ACT.railTog + Ctrl+\(캡처, e.code Backslash · ₩). 상태 lsGet('hc_railoff')(SJ 묶음에선 sj_railoff), html.railoff → --rail-w 0 !important + 목록 visibility hidden(60-suju.css). 단추는 30-core.js headerHtml(SJ만). 누를 때 다시 그리지 않고 단추만 바꿈 → 0.24초 뒤 autoHAll · sjArrows · resize.
 - 검사: '수주: 왼쪽 목록 접기 · 펴기…'(원래 앱엔 단추 없음도 확인).
 
+## 12/18 친 글 그대로 (두 앱, 원래 앱 빌드 + 수주 같이)
+- lineText · sjOut · 칸별 `.replace(/\s+/g,' ').trim()` 20곳을 keepText로(30-core.js). 화면: #app{white-space:pre-wrap}(10-shell.css), .ln .tx pre-line → pre-wrap. apParse는 부서 · (시점)을 떼었을 때만 그 자리 공백 정리. 검사 test.js '두 앱: 친 글의 공백 그대로'.
+- 그대로 둔 곳(해석용): 날짜 읽기(parseDateIn), qtyBare, 사람 찾기(pMatch), 끌기 그림자 글, 새 P/O 모델 이름 뽑기.

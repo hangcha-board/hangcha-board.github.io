@@ -30,7 +30,7 @@
 .ln>input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;border:1.5px solid var(--s8);border-radius:6px;background-color:#fff}
 .ln>input[type=checkbox]:hover{border-color:var(--ink)}
 .ln>input[type=checkbox]:checked{border-color:#a6a8b3;background-color:#a6a8b3}
-.ln .tx{flex:1 1 0;min-width:0;font-weight:500;letter-spacing:-.006em;white-space:pre-line;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
+.ln .tx{flex:1 1 0;min-width:0;font-weight:500;letter-spacing:-.006em;white-space:pre-wrap;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
 .ln.done{--tile:#f8f8fb;--tile-edge:rgba(20,20,32,.06);box-shadow:0 0 0 1px var(--tile-edge)}
 .ln.done:hover{--tile-edge:rgba(20,20,32,.2)}
 .ln.done .tx{font-weight:400;color:var(--s10)}

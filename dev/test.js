@@ -2909,6 +2909,23 @@ const miniDoc = (now) => {
   it('c4', 'me', '스페어 견적'); it('c4', 'me', '세금계산서'); it('c4', 'wait', '매출 확정', { who: 'in' });
   return d;
 };
+T['두 앱: 친 글의 공백 그대로 — 연속 공백 · 앞뒤 공백 · 빈 줄을 저장 · 화면 모두 안 줄임(사용자 12/18)'] = async () => {
+  { const h = await H.open({ seed: 'demo', viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(300);
+    const cid = await p.locator('.crow[data-id]').first().getAttribute('data-id'), T1 = ' 가  나   다 ';
+    await addItem(p, '.crow[data-id="' + cid + '"]', 'me', T1); await p.waitForTimeout(200);
+    const d = await h.doc(), it = d.items.filter(x => x.text === T1)[0];
+    assert.ok(it, '원래 앱: 줄 글 그대로 저장 ' + JSON.stringify(d.items.slice(-1).map(x => x.text)));
+    assert.equal(await p.locator('.ln[data-id="' + it.id + '"] .tx').first().evaluate(e => e.textContent), T1, '원래 앱: 화면에도 그대로');
+    assert.equal(await p.locator('.ln[data-id="' + it.id + '"] .tx').first().evaluate(e => getComputedStyle(e).whiteSpace), 'pre-wrap');
+    assert.deepEqual(h.errors, []); await h.close(); }
+  { const h = await sjOpen({ seed: 'sjp', sjTab: null, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(400);
+    const q = p.locator('textarea.apq').first(); await q.click(); await p.keyboard.type('영업 고객에게   일정  확인'); await p.keyboard.press('Shift+Enter'); await p.keyboard.press('Shift+Enter'); await p.keyboard.type('  둘째 줄'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
+    const d = await h.doc(), it = d.items.filter(x => /고객에게/.test(x.text || ''))[0];
+    assert.ok(it, '수주: 새 할 일 ' + JSON.stringify(d.items.slice(-2).map(x => x.text)));
+    assert.equal(it.text, '고객에게   일정  확인\n\n  둘째 줄', '수주: 부서만 떼고 나머지는 친 그대로(연속 공백 · 빈 줄 · 앞 공백)');
+    assert.equal(await p.locator('.ln[data-id="' + it.id + '"] .tx').first().evaluate(e => e.textContent), it.text, '수주: 화면에도 그대로');
+    assert.deepEqual(h.errors, []); await h.close(); }
+};
 T['간단히 보기: 우클릭으로 작은 카드 · 한 행 4개 · 번호 · 체크 · Enter · 방향키 · 끌기(반투명 + 밀려남) · 하위 · 이름 누르면 자세히 · 되돌리기'] = async () => {
   const now = new Date(NOW).getTime(), h = await H.open({ doc: miniDoc(now), now: NOW, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(350);
   await p.waitForTimeout(400);

@@ -1,6 +1,7 @@
 /* 머리줄 · 단추 · 입력칸 · 딱지 · 메뉴 · 창(대화상자) — 빌드 66까지의 규칙 중 지금도 쓰이는 것만 추림. 색 · 모서리는 00-tokens.css의 값을 따름 */
 *{box-sizing:border-box}
 html,body{height:100%}
+#app{white-space:pre-wrap}   /* 친 글의 공백 · 줄바꿈 그대로 보이게(사용자 12/18). nowrap 칸은 그대로 */
 body{margin:0;background:var(--bg);color:var(--t1);font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:var(--fs-base);line-height:1.4;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}

@@ -458,7 +458,7 @@ function factLabels() {
 }
 /* "ETA: 1/18" → {k:'ETA', v:'1/18'}. 써 본 이름으로 시작하면 콜론 없이도 나눔. 못 나누면 이름 없는 메모 */
 function parseFact(t) {
-  t = String(t || '').replace(/\s+/g, ' ').trim(); if (!t) return null;
+  t = keepText(t); if (!t) return null;
   var m = /^([^:：]{1,16})[:：]\s*(.*)$/.exec(t);
   if (m && !/^\d+$/.test(m[1].trim()) && !/^\/\//.test(m[2])) return { k: m[1].trim(), v: m[2].trim() };
   var ls = factLabels().sort(function (a, b) { return b.length - a.length; });
