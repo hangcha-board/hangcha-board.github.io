@@ -283,7 +283,7 @@ function pjQtyTree(c, q, S, seg) {
 }
 CHG.pjSetSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), g = el.getAttribute('data-g') === 'nt' ? 'nt' : 'to'; if (!c || !(i >= 0 && i < PJ_CH_MAX)) return;
-  var v = (el.value || '').replace(/\s+/g, ' ').trim(), S = (c.pjSets || []).map(function (x) { return Object.assign({}, x); }); if (((S[i] || {})[g] || '') === v) return;
+  var v = keepText(el.value), S = (c.pjSets || []).map(function (x) { return Object.assign({}, x); }); if (((S[i] || {})[g] || '') === v) return;
   change(function () { while (S.length <= i) S.push({ to: '', nt: '' }); S[i][g] = v; c.pjSets = S; touch('cases', c); });
 };
 function pjTempIn(v) {

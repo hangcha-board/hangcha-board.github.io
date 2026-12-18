@@ -105,7 +105,7 @@ function sjOpenOwn(c) {
 function sjStoryLines(c) { return String(c.story || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
 function sjStorySave(c, L) { var v = L.join('\n'); if ((c.story || '') === v) return false; c.story = v; touch('cases', c); return true; }
 function sjIn(t) { return String(t).replace(/\u2028/g, '\n'); }
-function sjOut(v) { return String(v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\u2028'); }
+function sjOut(v) { return keepText(v).split('\n').join('\u2028'); }
 function sjIsItem(o) { return !!o && o.caseId != null; }
 function sjIsCo(o) { return !!o && IX.company[o.id] === o; }   // 업체 배경(사용자 12/17): 업체 줄의 bgl. story는 PO · 항차에만
 function sjOwner(id) { return IX.cs[id] || IX.item[id] || IX.company[id] || null; }

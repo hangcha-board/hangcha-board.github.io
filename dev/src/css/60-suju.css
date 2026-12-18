@@ -166,7 +166,7 @@ button.sjw:hover{filter:brightness(.95)}
 .sjdue.td{background:var(--a3);color:var(--a11)}
 .sjdue.late{background:var(--red3);color:var(--red11)}
 .sjifn{background:var(--amber-bg);color:var(--amber-t);cursor:pointer}
-.main.sj .ln .tx{white-space:pre-line}
+.main.sj .ln .tx{white-space:pre-wrap}
 
 /* 중간에 일어난 일 (순서 사이): 체크 없는 한 줄 */
 .main.sj .ln.sjev{flex:1 1 auto;min-width:0;min-height:28px;padding:2px 6px;background:transparent;box-shadow:none;border-radius:var(--r1)}

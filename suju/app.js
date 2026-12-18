@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":33,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":34,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -462,7 +462,7 @@ function factLabels() {
 }
 /* "ETA: 1/18" → {k:'ETA', v:'1/18'}. 써 본 이름으로 시작하면 콜론 없이도 나눔. 못 나누면 이름 없는 메모 */
 function parseFact(t) {
-  t = String(t || '').replace(/\s+/g, ' ').trim(); if (!t) return null;
+  t = keepText(t); if (!t) return null;
   var m = /^([^:：]{1,16})[:：]\s*(.*)$/.exec(t);
   if (m && !/^\d+$/.test(m[1].trim()) && !/^\/\//.test(m[2])) return { k: m[1].trim(), v: m[2].trim() };
   var ls = factLabels().sort(function (a, b) { return b.length - a.length; });
@@ -930,8 +930,8 @@ function popFit() {
   });
 }
 /* 접기 · 펴기 · 옮기기 때 줄들이 순간 이동하지 않고 스르륵 (FLIP: 그리기 전 자리 → 새 자리로 0.2초) */
-var FLIP_SEL = '.bd .crow[data-id], .bd .cohr[data-id], .bd .ln[data-id]';
-function flipKey(el) { return (el.classList.contains('cohr') ? 'c' : el.classList.contains('crow') ? 'r' : 'l') + el.getAttribute('data-id'); }
+var FLIP_SEL = '.bd .crow[data-id], .bd .cohr[data-id], .bd .mcard[data-id], .bd .ln[data-id]';
+function flipKey(el) { return (el.classList.contains('cohr') ? 'c' : el.classList.contains('crow') ? 'r' : el.classList.contains('mcard') ? 'm' : 'l') + el.getAttribute('data-id'); }
 function flipMeasure(root) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   var m = {}; [].forEach.call(root.querySelectorAll(FLIP_SEL), function (el) { m[flipKey(el)] = el.getBoundingClientRect().top; }); return m;
@@ -941,7 +941,7 @@ function flipPlay(root, fl) {
   [].forEach.call(root.querySelectorAll(FLIP_SEL), function (el) {
     var top = el.getBoundingClientRect().top, k = flipKey(el), old = fl[k];
     if (old == null) { if (top < vh + 40 && top > -400) el.classList.add('flin'); return; }
-    var dy = old - top, tr = el.classList.contains('ln') ? el.closest('.crow') : null;
+    var dy = old - top, tr = el.classList.contains('ln') ? el.closest('.crow') || el.closest('.mcard') : null;
     if (tr) dy -= trDy.get(tr) || 0; else trDy.set(el, dy);
     if (Math.abs(dy) < 1 || (top > vh + 40 && old > vh + 40)) return;
     el.style.transition = 'none'; el.style.transform = 'translateY(' + dy / z + 'px)'; moved.push(el);
@@ -993,7 +993,10 @@ function patchKeep(root, html) {
 }
 function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }
 /* 신규 수주: 줄 글은 Shift+Enter로 넣은 줄바꿈을 살림(원래 앱은 한 줄) */
-function lineText(v) { return (v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n'); }   // 두 앱 공통: Shift/Alt+Enter 줄바꿈 살림
+/* 두 앱 공통: 친 글 그대로 저장(사용자 12/18 "스페이싱 저절로 없애지 마"). 앞뒤 공백 · 연속 공백 · 빈 줄 · 줄바꿈 다 살림, 공백뿐이면 빈 글 */
+function keepText(v) { v = String(v == null ? '' : v).replace(/\r\n?/g, '\n'); return v.trim() ? v : ''; }
+function lineText(v) { return keepText(v); }
+function keepLine(v) { return keepText(String(v == null ? '' : v).replace(/\r?\n/g, ' ')); }   // 이름처럼 한 줄 칸: 붙여 넣은 줄바꿈만 공백으로, 나머지 공백은 그대로
 function appHtml() { return !mode ? loginHtml() : headerHtml() + barsHtml() + boardHtml() + (ui.menu ? menuHtml() : '') + (ui.pop ? popHtml() : '') + (ui.modal ? modalHtml() : ''); }
 var lastHtml = '';
 /* 시간이 흘러서 다시 그릴 때: 쓰는 중이면 미루고, 바뀐 게 없으면 화면을 건드리지 않음 */
@@ -1312,7 +1315,7 @@ function efPopHtml(p) {
   return '<div class="pop efp" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph">' + esc(t) + ' · ' + lab + '</div>' + body + '</div>';
 }
 CHG.efQty = function (el) { var c = IX.cs[el.getAttribute('data-case')]; if (!c) return; var v = el.value.replace(/[^\d]/g, ''); if (v === (c.qty || '')) return; change(function () { c.qty = v; touch('cases', c); }, '대수를 바꿨어'); };
-CHG.efName = function (el) { var c = IX.cs[el.getAttribute('data-case')]; if (!c) return; var v = el.value.trim(); if (!v || v === c.name) return; change(function () { c.name = v; touch('cases', c); }, '이름을 바꿨어'); };
+CHG.efName = function (el) { var c = IX.cs[el.getAttribute('data-case')]; if (!c) return; var v = keepLine(el.value); if (!v || v === c.name) return; change(function () { c.name = v; touch('cases', c); }, '이름을 바꿨어'); };
 ENT.efDone = function (el) { var f = CHG[el.getAttribute('data-c')]; if (f) f(el); ui.pop = null; render(); };
 function caseSub(c, noDates, noStage) {
   var st = stageState(c), cur = curStep(c), a = [];
@@ -1501,7 +1504,7 @@ ACT.goCase = function (el, e) {
   if (e && e.detail > 1 && el.closest('.rail')) return;
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || !IX.company[c.companyId]) return;
   // 왼쪽 목록에서 건을 누르면 그 건(과 그 아래 장비 · 장비)만 크게
-  closeFloat(); ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  closeFloat(); ui.miniView = 0; ui.miniPick = 0; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
   var top = c; while (parentOf(top) && parentOf(top).companyId === c.companyId) top = parentOf(top);
   var moved = ui.co !== c.companyId || ui.only !== top.id;
   ui.co = c.companyId; ui.only = top.id; ui.railOpen = ui.railOpen || {}; ui.railOpen[c.companyId] = 1;
@@ -2251,6 +2254,7 @@ function blkTarget(t) {
   if ((b = t.closest('.band[data-ids]'))) return { k: 'band', id: b.getAttribute('data-ids'), el: b };
   if ((b = t.closest('.rail .ri[data-id]:not(.rall)'))) return { k: b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id: b.getAttribute('data-id'), el: b, rail: 1 };
   if ((b = t.closest('.crow[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b.querySelector('.cs') || b };
+  if ((b = t.closest('.bd .mcard[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b };   // 간단히 보기 카드(줄 밖 자리)
   if ((b = t.closest('.cohr[data-id]'))) return { k: 'co', id: b.getAttribute('data-id'), el: b };
   return null;
 }
@@ -2269,7 +2273,7 @@ function blkPopHtml(p) {
   else if (p.k === 'case') { var c = IX.cs[p.id]; if (!c) return ''; name = c.name; what = isLot(c) ? '장비' : '건'; urg = urgRowHtml('case', c.id, urgOwn(c)); }
   else { var n = bandLines(p.id).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' + urg +
-    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') +
+    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') + (p.k === 'case' ? miniMenuBtn(IX.cs[p.id]) : '') +
     (SJ && !p.rail && p.k !== 'band' ? '' : '<button class="pdel" data-a="blkDel">' + what + ' 삭제 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button>') + '</div>';   // 수주 앱(사용자 12/17): 판의 머리(업체 · 건 · 장비 헤딩)는 못 지움. 지우기는 왼쪽 목록에서
 }
 /* 빌드 71: 급한 정도 고르기 (줄 · 장비 · 건 · 업체 공통). 같은 값을 다시 고르면 그대로 닫힘 */
@@ -2318,6 +2322,7 @@ function markEls(kind, id) {
     var c = IX.cs[id]; if (!c) return [];
     var ids = [c.id].concat(isLot(c) ? [] : lotsOfOrder(c).map(function (x) { return x.id; })), rows = [];
     ids.forEach(function (x) { rows = rows.concat(q('.bd .crow[data-id="' + x + '"]')); out = out.concat(q('.rail .ri[data-id="' + x + '"]')); });
+    out = out.concat(q('.bd .mcard[data-id="' + c.id + '"]'));   // 간단히 보기 카드째
     var g = rows[0] && rows[0].parentNode;   // 카드 안의 줄이 전부 지워지면 카드째로 표시
     if (g && g.classList.contains('cgrp') && g.querySelectorAll('.crow').length === rows.length && rows.every(function (r) { return r.parentNode === g; })) out.push(g); else out = out.concat(rows);
   }
@@ -2375,11 +2380,11 @@ function drawLinks() {
   var lo = '', hi = '';
   Object.keys(IX.kids).forEach(function (rid) {
     var root = IX.item[rid]; if (!root || root.del) return;
-    var pEl = box.querySelector('.ln[data-id="' + rid + '"]'); if (!pEl) return;
+    var pEl = box.querySelector('.ln[data-id="' + rid + '"]'); if (!pEl || pEl.closest('.mcard')) return;   // 간단히 보기 카드 안은 화살표 없이(번호 목록)
     var on = topOf(root).id === gid, pcol = linkColor(root), P = zr(pEl), html = '';
     if (on) pEl.classList.add('hl');
     IX.kids[rid].forEach(function (k) {
-      var cEl = box.querySelector('.ln[data-id="' + k + '"]'); if (!cEl) return; if (on) cEl.classList.add('hl');
+      var cEl = box.querySelector('.ln[data-id="' + k + '"]'); if (!cEl || cEl.closest('.mcard')) return; if (on) cEl.classList.add('hl');
       var C = zr(cEl), sameCol = Math.abs(C.left - P.left) < 4, col = linkColor(IX.item[k]) || pcol;   // 화살표는 뒤 줄(갈래) 색
       var x1, y1 = P.top + P.height / 2 + oy, x2, y2 = C.top + C.height / 2 + oy, d, dir = 1;
       if (sameCol) { x1 = P.left + ox + 2; x2 = C.left + ox + 2; var bx = x1 - 16; d = 'M' + x1 + ' ' + y1 + ' C' + bx + ' ' + y1 + ' ' + bx + ' ' + y2 + ' ' + (x2 - 6) + ' ' + y2; }
@@ -2398,7 +2403,7 @@ function drawLinks() {
   Object.keys(famIds).forEach(function (id) { var el = box.querySelector('.ln[data-id="' + id + '"]'); if (el) el.classList.add('fam'); });
   var tlo = '', thi = '';
   [].forEach.call(box.querySelectorAll('.ln.subx[data-up]'), function (cEl) {
-    var pEl = box.querySelector('.ln[data-id="' + cEl.getAttribute('data-up') + '"]'); if (!pEl) return;
+    var pEl = box.querySelector('.ln[data-id="' + cEl.getAttribute('data-up') + '"]'); if (!pEl || cEl.closest('.mcard')) return;
     var P = zr(pEl), C = zr(cEl), cid = cEl.getAttribute('data-id'), on = !!(HV && (HV.id === cid || HV.id === cEl.getAttribute('data-up')));
     if (Math.abs(C.left - P.left) < 4) return;
     var lr = C.left > P.left, x1 = (lr ? P.right : P.left) + ox, x2 = (lr ? C.left : C.right) + ox, y1 = P.top + Math.min(P.height - 7, P.height / 2 + 8) + oy, y2 = C.top + 13 + oy, m = (x1 + x2) / 2;
@@ -2643,7 +2648,7 @@ ENT.factAdd = function (el) {
 };
 CHG.factSet = function (el) {
   var c = IX.cs[el.getAttribute('data-case')], id = el.getAttribute('data-id'), k = el.getAttribute('data-k') === 'k' ? 'k' : 'v'; if (!c) return;
-  var f = factsOf(c).filter(function (x) { return x.id === id; })[0], v = el.value.replace(/\s+/g, ' ').trim(); if (!f || (f[k] || '') === v) return;
+  var f = factsOf(c).filter(function (x) { return x.id === id; })[0], v = keepText(el.value); if (!f || (f[k] || '') === v) return;
   quietChange(function () { f[k] = v; c.facts = factsOf(c); touch('cases', c); });   // 둘 다 비우면 그 줄은 사라짐
 };
 ACT.factDel = function (el, e) {
@@ -2691,7 +2696,7 @@ function dropNewCase(c) {
   return true;
 }
 CHG.caseRename = function (el) {
-  var c = IX.cs[el.getAttribute('data-case')], v = (el.value || '').replace(/\s+/g, ' ').trim(); ui.editCase = '';
+  var c = IX.cs[el.getAttribute('data-case')], v = keepLine(el.value); ui.editCase = '';
   if (c && !v && dropNewCase(c)) return;
   ui.newCase = '';
   if (!c || !v || v === c.name) { render(); return; }
@@ -2708,7 +2713,7 @@ function newCasePopHtml(p) {
 }
 ACT.ncKind = function (el) { if (ui.pop && ui.pop.type === 'newcase') { var inp = document.querySelector('[data-fk="ncIn"]'); ui.pop.kind = el.getAttribute('data-v'); ui.pop.keep = inp ? inp.value : ''; ui.focus = 'ncIn'; render(); var n = document.querySelector('[data-fk="ncIn"]'); if (n && ui.pop.keep) n.value = ui.pop.keep; } };
 ENT.ncSave = function (el) {
-  var p = ui.pop, name = (el.value || '').replace(/\s+/g, ' ').trim(); if (!p || p.type !== 'newcase' || !name) return;
+  var p = ui.pop, name = keepLine(el.value); if (!p || p.type !== 'newcase' || !name) return;
   var par = IX.cs[p.parent]; if (!par && !IX.company[p.co]) return;
   el.value = ''; ui.focus = 'ncIn';
   change(function () {
@@ -2718,7 +2723,7 @@ ENT.ncSave = function (el) {
   }, (par ? '장비를 만들었어: ' : '건을 만들었어: ') + name);
 };
 ENT.subAdd = function (el) {
-  var par = IX.cs[el.getAttribute('data-id')], name = (el.value || '').replace(/\s+/g, ' ').trim(); if (!par || isLot(par) || !name) return;
+  var par = IX.cs[el.getAttribute('data-id')], name = keepLine(el.value); if (!par || isLot(par) || !name) return;
   el.value = ''; ui.focus = el.getAttribute('data-fk');
   change(function () { addSubCase(par, name); if (ui.fold) delete ui.fold[par.id]; saveUi(); }, '장비를 만들었어: ' + name);
 };
@@ -2730,7 +2735,7 @@ function coAddHtml() {
 }
 ACT.coAddOpen = function (el, e) { if (e) e.stopPropagation(); closeFloat(); ui.coAdd = true; ui.focus = 'coAddName'; render(); };
 ENT.coAddSave = function (el) {
-  var name = (el.value || '').replace(/\s+/g, ' ').trim();
+  var name = keepLine(el.value);
   if (!name) { ui.coAdd = false; render(); return; }
   var ex = companies().filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0];
   if (ex) { toast('이미 있는 업체야: ' + ex.name); return; }
@@ -2794,7 +2799,7 @@ function planbChip(it) { var n = planbList(it).length; return n ? '<button type=
 ACT.planbOpen = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var id = el.getAttribute('data-id'), it = IX.item[id]; if (!it) return;
-  var ln = document.querySelector((SJ ? '.main.sj .sjbody' : '.lanes') + ' .ln[data-id="' + id + '"]'), r = ln ? ln.getBoundingClientRect() : { left: (ui.pop && ui.pop.x) || 200, bottom: (ui.pop && ui.pop.y) || 200, top: 0 };
+  var ln = document.querySelector(SJ ? '.main.sj .sjbody .ln[data-id="' + id + '"]' : '.lanes .ln[data-id="' + id + '"], .mcard .ln[data-id="' + id + '"]'), r = ln ? ln.getBoundingClientRect() : { left: (ui.pop && ui.pop.x) || 200, bottom: (ui.pop && ui.pop.y) || 200, top: 0 };
   closeFloat(); ui.editItem = '';
   ui.pop = { type: 'planb', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - 470)), y: Math.max(8, r.bottom + 4), ay: r.top };
   ui.focus = 'pb-n'; render();
@@ -2983,7 +2988,8 @@ function crowHtml(c, full) {
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +
     (lot ? '' : voy ? '<button type="button" class="ctool" data-a="lotAdd" data-id="' + c.id + '" title="이 건 아래에 장비 한 줄 더하기">' + ICO.plus + '장비 추가</button>' : '<button type="button" class="ctool" data-a="newCaseOpen" data-parent="' + c.id + '" title="이 건 아래에 장비 한 줄 더하기">' + ICO.plus + '장비 추가</button>') +
-    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 코드 · 담당자 · END USER처럼 이 건에서 계속 볼 것">메모</button></span>';
+    '<button type="button" class="ctool" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 코드 · 담당자 · END USER처럼 이 건에서 계속 볼 것">메모</button>' +
+    (isMini(c) ? '<button type="button" class="ctool" data-a="goMini" title="이 건은 간단히 보기(작은 카드)에 있어. 누르면 그 화면으로">간단히 보기로</button>' : '') + '</span>';
   var del = TOUCH || c.closed ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 줄 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 줄 지우기">' + ICO.x + '</button>';
   var info = !folded && hasInfo(c), cs;
   var ltools = c.closed ? '' : '<button type="button" class="ctool ic" data-a="factOpen" data-case="' + c.id + '" title="메모: ETA · 담당자처럼 이 줄에서 계속 볼 것" aria-label="메모">' + ICO.memo + '</button>' + del;
@@ -3106,8 +3112,8 @@ ACT.cinfoPick = function (el) {
   change(function () { c[f] = c[f] === v ? '' : v; touch('cases', c); });
 };
 CHG.cinfoSet = function (el) {
-  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!c) return;
-  if (f === 'story') v = (el.value || '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();   // 지금 상황: 줄바꿈은 살림
+  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = keepText(el.value); if (!c) return;
+  if (f === 'story') v = keepText(el.value);   // 지금 상황: 친 그대로
   if (f === 'leadSea' || f === 'leadAir') v = v.replace(/[^\d]/g, '');
   if (f === 'ship' || f === 'date' || f === 'pjMail' || f === 'pjAcc') { var dv = parseDateIn(v, now()); if (dv === null) return; v = dv; }   // pj… = 신규 수주 장비 날짜   // 못 알아본 날짜는 그대로 둠
   if (f === 'qty') v = qtyBare(v);
@@ -3135,7 +3141,7 @@ function coAddBtn(co) { return '<button type="button" class="coadd" data-a="newC
 /* 업체 안 제목 아래 정식 이름 · 담당자: 그 자리에서 바로 고치고, 다른 데 누르면 저장 */
 CHG.coFieldSet = function (el) {
   var co = IX.company[el.getAttribute('data-id')], f = el.getAttribute('data-f') === 'full' ? 'full' : 'contact'; if (!co) return;
-  var v = el.value.replace(/\s+/g, ' ').trim(); if (f === 'contact') v = v.split(/\s*·\s*/).filter(Boolean).join('\n');
+  var v = keepText(el.value); if (f === 'contact') v = v.split(/\s*·\s*/).filter(Boolean).join('\n');
   if ((co[f] || '') === v) return;
   change(function () { co[f] = v; touch('companies', co); });
 };
@@ -3174,7 +3180,7 @@ var ICO_FOPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d=
 function coInit(name) { var m = String(name || '').trim().match(/[0-9A-Za-z가-힣]/); return m ? m[0].toUpperCase() : '·'; }
 var ICO_ALL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.3"/></svg>';
 function railHtml(cos) {
-  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span></button><div class="rsep" aria-hidden="true"></div>';
+  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span></button>' + (cos.length ? miniRailHtml() : '') + '<div class="rsep" aria-hidden="true"></div>';
   cos.forEach(function (co) {
     var OT = openTree(casesOf(co.id, false)), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
     var kids = op ? casesOf(co.id, false) : [];
@@ -3264,7 +3270,7 @@ function railEditStart(t) {
 CHG.nameSet = function (el) {
   if (el.getAttribute('data-esc')) return;
   var k = el.getAttribute('data-k'), o = k === 'case' ? IX.cs[el.getAttribute('data-id')] : IX.company[el.getAttribute('data-id')];
-  var v = (el.value || '').replace(/\s+/g, ' ').trim(), wasRail = el.classList.contains('rin');
+  var v = keepLine(el.value), wasRail = el.classList.contains('rin');
   if (wasRail) ui.railEdit = null;
   if (k === 'case' && o && !v && dropNewCase(o)) return;   // 목록 + 로 만든 건을 이름 없이 나가면 없앰
   if (k === 'case' && o && ui.newCase === o.id) ui.newCase = '';
@@ -3285,6 +3291,7 @@ function railGo(r) {
   if (!r) return;
   var id = r.getAttribute('data-id') || '';
   if (r.classList.contains('k')) ACT.goCase(r);
+  else if (r.getAttribute('data-a') === 'goMini') { if (!ui.miniView) ACT.goMini(r); }
   else if ((ui.co || '') !== id || ui.only) ACT.goCo(r);   // 지금 업체를 또 누르는 것(접기)과 다르게, 방향키는 고르기만
   var n = railCur(railRows()); if (n) { n.focus({ preventScroll: true }); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); }
 }
@@ -3354,7 +3361,7 @@ document.addEventListener('keydown', function (e) {
   var h = f2Hover && f2Hover.closest ? f2Hover : null;
   var ln = h && h.closest('.bd .ln[data-id]'), it = ln && IX.item[ln.getAttribute('data-id')];
   if (it && !it.del) { closeFloat(); ui.editCase = ''; ui.editItem = it.id; ui.focus = 'tedit'; ui.focusEnd = 1; render(); return; }
-  var cr = h && h.closest('.bd .crow[data-id]'), c = (cr && IX.cs[cr.getAttribute('data-id')]) || IX.cs[ui.sel];
+  var cr = h && (h.closest('.bd .crow[data-id]') || h.closest('.bd .mcard[data-id]')), c = (cr && IX.cs[cr.getAttribute('data-id')]) || IX.cs[ui.sel];
   if (c && !c.del) { closeFloat(); ui.editItem = ''; ui.editCase = c.id; ui.focus = 'cedit'; selectCase(c.id); f2CaretEnd('[data-fk="cedit"]'); }
 });
 ACT.railFold = function (el, e) {
@@ -3381,7 +3388,8 @@ function cardsHtml(arr, full) {
 function boardHtml() {
   BAND_I = 0;
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
-  var full = !!ui.co, list = full ? [IX.company[ui.co]] : cos, body = '', head, AP = SJ && cos.length && apOn();   // 신규 수주: 판 = 관리표 메인(52-sjap.js)
+  if (SJ || !cos.length) ui.miniView = 0;
+  var full = !!ui.co, list = full ? [IX.company[ui.co]] : ui.miniView ? [] : cos, body = '', head, AP = SJ && cos.length && apOn();   // 신규 수주: 판 = 관리표 메인(52-sjap.js)
   (AP ? [] : list).forEach(function (co) {
     var cs = casesOf(co.id, false), coOpen = full || !(ui.coFold && ui.coFold[co.id]);
     body += '<section class="cog" data-co="' + co.id + '">';
@@ -3398,8 +3406,12 @@ function boardHtml() {
     if (coOpen) {
       if (full && ui.only) cs = cs.filter(function (c) { for (var x = c; x; x = parentOf(x)) if (x.id === ui.only) return true; return false; });
       var shown = cs.filter(function (c) { var p = parentOf(c); return !(p && !p.closed === !c.closed && p.companyId === co.id && isFolded(p) && ui.sel !== c.id); });
+      var MI = SJ || (full && ui.only) ? [] : minisOf(co.id);   // 간단히 보기 건(와 그 장비)는 큰 카드에서 빼고 아래 작은 카드로 (46-mini.js). 왼쪽 목록에서 그 건을 누르면 자세히
+      if (MI.length) shown = shown.filter(function (c) { return !inMini(c); });
       if (SJ) shown = shown.filter(pjShow);   // 신규 수주: 상황 합계 · 찾기로 거르기
       body += cs.length ? cardsHtml(shown, full) : '<div class="cgrp none"><button type="button" class="addcase" data-a="newCaseOpen" data-co="' + co.id + '">' + ICO.plus + '건 추가</button></div>';
+      if (MI.length && full) body += miniGridHtml(MI, co.id, '간단히 보기');
+      else if (MI.length && !shown.length) body += '<div class="cgrp none mnote"><button type="button" class="addcase" data-a="goMini">건 ' + MI.length + '개가 모두 간단히 보기에 있어</button></div>';
       if (full && !ui.only) {
         var closed = casesOf(co.id, true);
         if (closed.length) body += '<button type="button" class="closedb" data-a="toggleClosed" aria-expanded="' + !!ui.showClosed + '">끝난 건 ' + closed.length + '</button>' + (ui.showClosed ? cardsHtml(closed, full) : '');
@@ -3407,6 +3419,7 @@ function boardHtml() {
     }
     body += '</section>';
   });
+  if (!SJ && cos.length && !full) { var ML = miniAll(); if (ui.miniView) body = miniGridHtml(ML, '', ''); else if (ML.length) body += miniGridHtml(ML, '', '간단히 보기'); }
   if (full) {
     var co = IX.company[ui.co], ONLY = ui.only && IX.cs[ui.only];
     head = '<div class="bhead"><div class="bcrumb"><button type="button" class="lnk" data-a="goCo" data-id="">전체</button><span aria-hidden="true">›</span>' + (ONLY ? '<button type="button" class="lnk" data-a="goCo" data-id="' + co.id + '">' + esc(co.name) + '</button><span aria-hidden="true">›</span><span>' + esc(ONLY.name) + '</span>' : '<span>' + esc(co.name) + '</span>') + '</div>' +
@@ -3415,10 +3428,10 @@ function boardHtml() {
       '<div class="bsub"><input class="bin bfull" data-c="coFieldSet" data-f="full" data-id="' + co.id + '" value="' + esc(co.full || '') + '" placeholder="정식 이름" aria-label="정식 이름" size="' + Math.max(6, (co.full || '').length + 2) + '"><span class="bdot" aria-hidden="true">·</span>' +
       '<input class="bin bcon" data-c="coFieldSet" data-f="contact" data-id="' + co.id + '" value="' + esc((co.contact || '').split('\n').filter(Boolean).join('  ·  ')) + '" placeholder="담당자" aria-label="담당자"></div></div>' +
       '<span class="mwrap"><textarea class="bmemo autoh" rows="1" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="업체 메모 지우기 (Ctrl+Z로 되돌리기)" aria-label="업체 메모 지우기">' + ICO.x + '</button>' + '</span></div></div>');
-  } else head = '<div class="bhead"><div class="btitle"><h2 class="big">전체</h2></div></div>';
+  } else head = '<div class="bhead"><div class="btitle"><h2 class="big">' + (ui.miniView ? '간단히 보기' : '전체') + '</h2></div></div>';
   if (SJ && cos.length) head = head.slice(0, -6) + sjBarHtml() + '</div>';   // 신규 수주: 판 위 오른쪽 보기 단추 (.bhead 안 맨 끝)
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 건이 없어.</strong><span class="mut">건 추가로 업체와 첫 건을 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + '건 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
-  var colh = cos.length && SJ ? sjColh() : cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
+  var colh = cos.length && SJ ? sjColh() : cos.length && !ui.miniView ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
   if (AP) { body = apBodyHtml(list, full); colh = apHeadHtml(); }   // 관리표: 업체 띠 > P\u004f 한 줄(펼치면 아래에 원래 판)
   if (SJ && cos.length && ui.sjf.tab === 'rep') { body = sjRepHtml(); colh = ''; }   // 신규 수주: 보고 탭 (49-sjreport.js)
   if (SJ && cos.length && ui.sjf.tab === 'flow') { body = sjFlowHtml(); colh = ''; }
@@ -3437,20 +3450,20 @@ ACT.goCo = function (el, e) {
   if (e) e.stopPropagation();
   if (e && e.detail > 1 && el.closest('.rail')) return;   // 두 번 누르기 = 이름 바꾸기, 열고 닫기는 한 번만
   var id = el.getAttribute('data-id') || ''; if (id && !IX.company[id]) id = '';
-  if ((ui.co || '') === id) {
+  if ((ui.co || '') === id && !ui.miniView) {
     if (id && ui.only) { ui.only = ''; ui.sel = ''; ui.railOpen = ui.railOpen || {}; ui.railOpen[id] = 1; saveUi(); render(); }
     else if (id) ACT.railFold(el);
     return;
   }
   if (id) { ui.railOpen = ui.railOpen || {}; ui.railOpen[id] = 1; saveUi(); }
-  closeFloat(); ui.co = id; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  closeFloat(); ui.miniView = 0; ui.miniPick = 0; ui.co = id; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
   try { if (id) history.pushState({ hcCo: id }, ''); else history.replaceState({ hcCo: '' }, ''); } catch (x) {}
   render();
   var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
 };
 window.addEventListener('popstate', function (e) {
   if (!mode) return;
-  var id = (e.state && e.state.hcCo) || ''; ui.co = IX.company[id] ? id : ''; ui.only = (e.state && e.state.hcOnly && IX.cs[e.state.hcOnly]) ? e.state.hcOnly : '';
+  var id = (e.state && e.state.hcCo) || ''; ui.co = IX.company[id] ? id : ''; ui.miniView = !SJ && !ui.co && e.state && e.state.hcMini ? 1 : 0; ui.only = (e.state && e.state.hcOnly && IX.cs[e.state.hcOnly]) ? e.state.hcOnly : '';
   closeFloat(); ui.sel = ''; ui.add = null; if (typing()) pendingRender = true; else render();
 });
 ACT.toggleClosed = function () { ui.showClosed = !ui.showClosed; render(); };
@@ -3868,14 +3881,15 @@ function sjAfterEnter(t, cid, nx, n) {
 function xcCol(el) {
   if (SJ) { var w = el.closest('[data-xcol]'), k = w ? w.getAttribute('data-xcol') : ''; if (k === 'a2' && !apTwo(w.parentNode)) k = 'a1'; return k; }
   if (el.closest('.sjst')) return 's';
+  var mc = el.closest('.mcard'); if (mc) return 'm' + mc.getAttribute('data-id');   // 간단히 보기 카드: 카드 안 줄 전부가 한 열(위아래 = 번호 순서, 맨 아래 = 쓰는 줄)
   var c = el.closest('.cell'); if (!c) return '';
   return c.classList.contains('c-in') ? 'in' : c.classList.contains('c-cu') ? 'cu' : 'me';
 }
-function xcBox(el) { return SJ ? el.closest('.sji') || el.closest('.apr') : el.closest('.lanes'); }   // 옆 열로 갈 때 같은 묶음 안에서만 (관리표는 같은 P\u004f 줄 안)
+function xcBox(el) { return SJ ? el.closest('.sji') || el.closest('.apr') : el.closest('.lanes') || el.closest('.mcard'); }   // 옆 열로 갈 때 같은 묶음 안에서만 (관리표는 같은 P\u004f 줄 안)
 function apTwo(l) { if (!l || !l.classList || !l.classList.contains('two') || l.children.length < 2) return false; return Math.abs(l.children[0].getBoundingClientRect().top - l.children[1].getBoundingClientRect().top) < 2; }   // 할 일 두 단이 옆으로 나란한지(좁으면 위아래로 쌓임)
 /* 화면에 보이는 칸 전부, 위에서 아래 순서 (판 칸은 grid-row로 놓여서 글 순서와 화면 순서가 다를 수 있음) */
 function sjCells() {
-  var q = SJ ? '.main.sj .sjbody .sjsr, .main.sj .sjbody .ln[data-id], .main.sj .sjbody textarea.qline, .main.sj .apw .sjsr, .main.sj .apl .ln[data-id], .main.sj .apl textarea.qline' : '.main .sjsr, .main .sjq, .main .lanes .ln[data-id], .main .lanes textarea.qline';
+  var q = SJ ? '.main.sj .sjbody .sjsr, .main.sj .sjbody .ln[data-id], .main.sj .sjbody textarea.qline, .main.sj .apw .sjsr, .main.sj .apl .ln[data-id], .main.sj .apl textarea.qline' : '.main .sjsr, .main .sjq, .main .lanes .ln[data-id], .main .lanes textarea.qline, .main .mcard .ln[data-id], .main .mcard textarea.qline';
   var L = [].slice.call(document.querySelectorAll(q)).filter(function (x) { return x.offsetParent !== null; });
   var T = L.map(function (x) { var r = x.getBoundingClientRect(); return { el: x, t: r.top, l: r.left }; });
   T.sort(function (a, b) { return a.t - b.t || a.l - b.l; });
@@ -3889,6 +3903,7 @@ function xcVert(el, dir) {   // 같은 열의 위 · 아래 칸
   return j < 0 ? null : L[j + dir] || null;
 }
 function xcSide(el, dir) {   // 옆 열에서 높이가 가장 가까운 칸 (같은 카드 · 같은 묶음 안). 수주 앱은 빈 열을 건너 다음 열로
+  var mc = !SJ && el.closest('.mcard'); if (mc) return xcMiniSide(el, mc, dir);
   var lz = xcBox(el), c0 = xcCol(el); if (!lz || c0 === 'h' || c0 === 'ah') return null;
   var y = el.getBoundingClientRect().top, cells = sjCells();
   for (var k = XC_COLS.indexOf(c0) + dir; k >= 0 && k < XC_COLS.length; k += dir) {
@@ -3898,10 +3913,16 @@ function xcSide(el, dir) {   // 옆 열에서 높이가 가장 가까운 칸 (�
   }
   return null;
 }
+function xcMiniSide(el, mc, dir) {   // 간단히 보기: ← → = 옆 카드에서 높이가 가장 가까운 칸
+  var cards = [].slice.call(mc.parentNode.querySelectorAll(':scope > .mcard')), nb = cards[cards.indexOf(mc) + dir]; if (!nb) return null;
+  var y = el.getBoundingClientRect().top, best = null, bd = 1e9;
+  [].forEach.call(nb.querySelectorAll('.ln[data-id], textarea.qline'), function (x) { if (x.offsetParent === null) return; var d = Math.abs(x.getBoundingClientRect().top - y); if (d < bd) { bd = d; best = x; } });
+  return best;
+}
 function sjCellOf(cur) {
   if (!cur) return null;
   if (cur.t === 's') { var ta = document.querySelector('.main.sj [data-fk="sjs-' + cur.cid + '-' + cur.i + '"]'); return ta && ta.closest('.sjsr'); }
-  return SJ ? sjLnEl(cur.id) : document.querySelector('.main .lanes .ln[data-id="' + cur.id + '"]');
+  return SJ ? sjLnEl(cur.id) : document.querySelector('.main .lanes .ln[data-id="' + cur.id + '"], .main .mcard .ln[data-id="' + cur.id + '"]');
 }
 function sjLnEl(id) { return document.querySelector('.main.sj .sjbody .ln[data-id="' + id + '"]') || document.querySelector('.main.sj .apl .ln[data-id="' + id + '"]'); }   // 판 줄 · 관리표 줄
 function sjCurFrom(el) {
@@ -3933,8 +3954,8 @@ if (!TOUCH) {
   var sjTeditDone0 = ENT.teditDone;
   ENT.teditDone = function (el) {   // 줄 고치다 Enter = 저장하고 같은 열 바로 아래 줄 고르기 (없으면 원래대로 입력줄)
     if (SJ) return sjTeditDone(el);
-    var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && document.querySelector('.main .lanes .ln[data-id="' + it.id + '"]');
-    var nx = ln ? xcVert(ln, 1) : null; if (nx && (nx.closest('.lanes') !== ln.closest('.lanes') || !nx.classList.contains('ln'))) nx = null;
+    var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && document.querySelector('.main .lanes .ln[data-id="' + it.id + '"], .main .mcard .ln[data-id="' + it.id + '"]');
+    var nx = ln ? xcVert(ln, 1) : null; if (nx && (xcBox(nx) !== xcBox(ln) || !nx.classList.contains('ln'))) nx = null;
     var nid = nx && nx.getAttribute('data-id');
     sjTeditDone0(el);
     if (nf || !it) return;
@@ -3967,7 +3988,7 @@ if (!TOUCH) {
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !/^(F2)$/.test(e.key) && e.key.length > 1) return;
     var a = document.activeElement, k = e.key, AR = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     /* 빈 입력줄에서 방향키 = 옆 칸으로 */
-    if (AR[k] && a && a.tagName === 'TEXTAREA' && (a.classList.contains('sjq') || (a.classList.contains('qline') && (a.closest('.lanes') || (SJ && (a.closest('.sjbody') || a.closest('.apl')))))) && !a.value) {
+    if (AR[k] && a && a.tagName === 'TEXTAREA' && (a.classList.contains('sjq') || (a.classList.contains('qline') && (a.closest('.lanes') || a.closest('.mcard') || (SJ && (a.closest('.sjbody') || a.closest('.apl')))))) && !a.value) {
       var t = k === 'ArrowUp' ? xcVert(a, -1) : k === 'ArrowDown' ? xcVert(a, 1) : xcSide(a, k === 'ArrowLeft' ? -1 : 1);
       if (t) { e.preventDefault(); e.stopImmediatePropagation(); sjGo(t); }
       return;
@@ -3999,7 +4020,7 @@ if (!TOUCH) {
     if (k === 'Delete' || k === 'Backspace') {
       e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
       if (SJ) { sjDelCur(cur); return; }
-      var c0 = ui.cur, lz = cur.closest('.lanes'), pick = function (x) { return x && x.tagName !== 'TEXTAREA' && x.closest('.lanes') === lz ? x : null; };
+      var c0 = ui.cur, lz = xcBox(cur), pick = function (x) { return x && x.tagName !== 'TEXTAREA' && xcBox(x) === lz ? x : null; };
       var nb = pick(xcVert(cur, 1)), ab = nb ? null : pick(xcVert(cur, -1));   // 지운 뒤 고를 칸: 아래 줄, 없으면 위 줄
       var bid = (nb || ab) && (nb || ab).classList.contains('ln') ? (nb || ab).getAttribute('data-id') : '';
       var sameS = (nb || ab) && (nb || ab).classList.contains('sjsr') && c0.t === 's', si = nb ? c0.i : c0.i - 1;
@@ -4192,7 +4213,7 @@ function sjOpenOwn(c) {
 function sjStoryLines(c) { return String(c.story || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
 function sjStorySave(c, L) { var v = L.join('\n'); if ((c.story || '') === v) return false; c.story = v; touch('cases', c); return true; }
 function sjIn(t) { return String(t).replace(/\u2028/g, '\n'); }
-function sjOut(v) { return String(v || '').split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\u2028'); }
+function sjOut(v) { return keepText(v).split('\n').join('\u2028'); }
 function sjIsItem(o) { return !!o && o.caseId != null; }
 function sjIsCo(o) { return !!o && IX.company[o.id] === o; }   // 업체 배경(사용자 12/17): 업체 줄의 bgl. story는 건 · 장비에만
 function sjOwner(id) { return IX.cs[id] || IX.item[id] || IX.company[id] || null; }
@@ -4793,8 +4814,8 @@ function peopleDlgHtml() {
   }).join('');
   return dlg('사람 목록', body || '', '<span class="sp"></span><button class="btn pri" data-a="closeModal">닫기</button>');
 }
-CHG.pName = function (el) { var p = IX.person[el.getAttribute('data-p')], v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!p || !v || v === p.name) return; change(function () { p.name = v; touch('people', p); }, '이름을 바꿨어'); };
-CHG.pDept = function (el) { var p = IX.person[el.getAttribute('data-p')], v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!p || v === (p.dept || '')) return; change(function () { p.dept = v; touch('people', p); }, '부서를 바꿨어'); };
+CHG.pName = function (el) { var p = IX.person[el.getAttribute('data-p')], v = keepLine(el.value); if (!p || !v || v === p.name) return; change(function () { p.name = v; touch('people', p); }, '이름을 바꿨어'); };
+CHG.pDept = function (el) { var p = IX.person[el.getAttribute('data-p')], v = keepLine(el.value); if (!p || v === (p.dept || '')) return; change(function () { p.dept = v; touch('people', p); }, '부서를 바꿨어'); };
 /* 사람 지우기: 사람 목록 창 · 담당자 고르는 칸의 ✕ 둘 다. 묻지 않음 (Ctrl+Z). 고르는 칸은 열린 채 */
 ACT.pDel = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
@@ -4819,6 +4840,175 @@ function pwQa(it) {
   return '<button type="button" class="who" data-a="pPick" data-id="' + it.id + '" title="담당자 (여러 명 가능)" aria-label="담당자">' + tlab('who', '+ 담당자') + '</button>' +
     (it.how ? '' : '<button type="button" class="how" data-a="howPick" data-id="' + it.id + '" title="방식: 메일 · 품의 · 전화 · 회의" aria-label="방식">' + tlab('how', '+ 방식') + '</button>');
 }
+
+/* ───────── 간단히 보기 (사용자 12/18 손그림: "장비가 얼추 끝나고 간단한 일만 남은 건 자세한 정보 없이, 모니터 한 행에 4개씩 모듈, 밑으로 쭉쭉") ─────────
+ * 건마다 c.mini = 1 이면 판의 큰 카드 대신 작은 카드(.mcard)로: 머리 = 건 이름 + 업체 딱지, 몸 = 남은 할 일 번호 목록(1 · 2 · 3), 끝에 쓰는 줄.
+ * 사람이 직접 정함(우클릭 "간단히 보기" / "자세히 보기로"). 자동으로 옮기지 않음. 원래 앱만(SJ 아님).
+ * 줄은 판과 같은 함수(lineHtml) · 같은 칸 묶음(.cell data-side) = 체크 · Enter 다음 칸 · 방향키 · F2 · Delete · 끌기(반투명 + 밀려남) · 우클릭 하위 항목 · 꼬리 단추가 그대로.
+ * 칸: 내 차례 줄이 먼저(이름표 없음), 내부 · 고객 회신 대기 줄은 작은 이름표 밑에. 그 건의 장비(1차 · 2차) 줄은 장비 이름 밑에 이어서. 번호는 카드 안에서 이어짐(하위 항목은 번호 없이 └).
+ * 화면: 전체 = 업체별 큰 카드들 아래에 "간단히 보기" 격자(모든 업체), 업체 안 = 그 업체 것만, 왼쪽 목록 "간단히 보기" = 격자만(한 화면 가득).
+ * 카드 머리 이름을 누르면 그 건을 원래 자세한 판으로(왼쪽 목록에서 건을 누른 것과 같음). 카드 빈 자리 · 머리를 잡고 끌면 같은 업체 안에서 순서 바꾸기 */
+function isMini(c) { return !SJ && !!c && !c.del && !isLot(c) && !!c.mini && !c.closed; }
+function inMini(c) { if (SJ || !c) return false; var o = isLot(c) ? parentOf(c) : c; return isMini(o); }
+function minisOf(coId) { return casesOf(coId, false).filter(isMini); }
+function miniAll() { var out = []; companies().forEach(function (co) { out = out.concat(minisOf(co.id)); }); return out; }
+function miniOpenN(list) { var n = 0; list.forEach(function (c) { n += openTree([c].concat(lotsOfOrder(c).filter(function (l) { return !l.closed; }))).all; }); return n; }
+var ICO_MINI = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.8" width="11" height="2.3" rx="1.1"/><rect x="2.5" y="6.85" width="11" height="2.3" rx="1.1"/><rect x="2.5" y="10.9" width="6.5" height="2.3" rx="1.1"/></svg>';
+var MINI_COLS = [['me', 'me', '', ''], ['in', 'wait', 'in', '내부 회신 대기'], ['cu', 'wait', 'cu', '고객 회신 대기']];
+
+/* 한 건(또는 장비)의 줄: 칸마다 하나의 .cell. 체크한 줄은 그 자리, '끝'으로 치운 줄(ended)은 안 보임 */
+function miniLinesHtml(g, no) {
+  var ci = caseItems(g.id), open = { 'in': ci.inn, me: ci.me, cu: ci.cu }, doneBy = { 'in': ci.inDone, me: ci.meDone, cu: ci.cuDone };
+  var shown = [], S = {};
+  MINI_COLS.forEach(function (d) { var k = d[0]; shown = shown.concat(sortItems(open[k].concat(doneBy[k].filter(function (x) { return !x.ended; })))); });
+  shown.forEach(function (x) { S[x.id] = x; });
+  var up = {}, nested = {};
+  shown.forEach(function (x) { var p = parentOf2(x); if (p && S[p.id]) { up[x.id] = p; if (colKey(p) === colKey(x)) nested[x.id] = 1; } });
+  var h = '', live = !g.closed;
+  var num = function (html) { no.n++; return html.replace('<input type="checkbox"', '<span class="mno" aria-hidden="true">' + no.n + '</span><input type="checkbox"'); };
+  var tree = function (x, d) {
+    var tie = !d && up[x.id] && !nested[x.id] ? up[x.id] : null, t = lineHtml(x, 'board', { d: d, tie: tie });
+    if (!d && !tie) t = num(t);
+    shown.forEach(function (y) { if (nested[y.id] && up[y.id].id === x.id) t += tree(y, d + 1); });
+    if (ui.add && ui.add.parent === x.id && ui.add.caseId === g.id) t += subAddHtml(d + 1);
+    return t;
+  };
+  MINI_COLS.forEach(function (d) {
+    var col = d[0], side = d[1], units = shown.filter(function (x) { return colKey(x) === col && !nested[x.id]; });
+    var adding = live && ui.add && !ui.add.parent && ui.add.caseId === g.id && ui.add.side === side && (side === 'me' || (ui.add.who === 'in' ? 'in' : 'cu') === col);
+    if (!units.length && !adding) return;
+    h += '<div class="cell mcell c-' + col + '" data-side="' + side + '" data-who="' + d[2] + '" data-id="' + g.id + '"' + (d[3] ? ' data-cap="' + d[3] + '"' : '') + '>';
+    units.forEach(function (u) { h += '<div class="lu">' + tree(u, 0) + '</div>'; });
+    if (adding) h += '<div class="qrow adding">' + addBoxHtml() + '</div>';
+    h += '</div>';
+  });
+  return h;
+}
+function miniLotName(l) { return esc(l.name || '장비') + (l.model ? ' · ' + esc(l.model) : ''); }
+function miniCardHtml(c) {
+  var co = IX.company[c.companyId], lots = lotsOfOrder(c).filter(function (l) { return !l.closed; }), no = { n: 0 }, body = '';
+  [c].concat(lots).forEach(function (g) { var x = miniLinesHtml(g, no); if (g !== c && x) body += '<div class="mlot" data-id="' + g.id + '">' + miniLotName(g) + '</div>'; body += x; });
+  if (!body) body = '<div class="mnone">남은 할 일 없음</div>';
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '" placeholder="건 번호를 쓰고 Enter (예: 건 2412)" aria-label="건 이름">' + esc(c.name) + '</textarea>'
+    : '<button type="button" class="mnm" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' · 누르면 자세히 보기">' + esc(c.name || '이름 없음') + '</button>';
+  return '<div class="mcard" data-id="' + c.id + '" data-co="' + c.companyId + '">' +
+    '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<span class="mco" title="업체">' + esc(co.name) + '</span>' : '') +
+    (TOUCH ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 건 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 건 지우기">' + ICO.x + '</button>') + '</div>' +
+    '<div class="mkbody">' + body + '</div>' +
+    (ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea></div>') +
+    '</div>';
+}
+/* 격자 + 끝에 "+ 새 항목 추가하기". coId = 그 업체에 바로 만듦, 없으면 업체를 그 자리에서 고름(펼친 단추 줄) */
+function miniGridHtml(list, coId, title) {
+  var h = '<section class="mgw" data-mco="' + (coId || '') + '">' + (title ? '<div class="mgh"><h3>' + title + '</h3><span class="mgn">' + list.length + '</span></div>' : '');
+  h += '<div class="mgrid">' + list.map(miniCardHtml).join('') + '</div>';
+  var cos = companies(), picking = ui.miniPick && !coId;
+  if (cos.length) {
+    h += '<div class="mnew">';
+    if (picking) h += '<span class="mnewq">어느 업체에?</span>' + cos.map(function (co) { return '<button type="button" class="mnewco" data-a="miniNew" data-co="' + co.id + '">' + esc(co.name) + '</button>'; }).join('') + '<button type="button" class="mnewx" data-a="miniPickOff">취소</button>';
+    else h += '<button type="button" class="mnewb" data-a="miniNew" data-co="' + (coId || (cos.length === 1 ? cos[0].id : '')) + '"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 항목 추가하기</button>';
+    h += '</div>';
+  }
+  return h + '</section>';
+}
+ACT.miniNew = function (el, e) {
+  if (e) e.stopPropagation();
+  var coId = el.getAttribute('data-co') || '';
+  if (!IX.company[coId]) { closeFloat(); ui.miniPick = 1; render(); return; }
+  closeFloat(); ui.miniPick = 0; ui.editItem = ''; var x;
+  change(function () { x = addTopCase(coId, 'voy', ''); x.mini = 1; touch('cases', x); ui.newCase = x.id; ui.editCase = x.id; ui.focus = 'cedit'; }, '건 카드를 하나 만들었어');
+  var inp = document.querySelector('[data-fk="cedit"]'); if (inp && inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest' });
+};
+ACT.miniPickOff = function () { ui.miniPick = 0; render(); };
+/* 우클릭 메뉴: 간단히 보기 ↔ 자세히 보기 */
+ACT.miniSet = function (el, e) {
+  if (e) e.stopPropagation();
+  var c = IX.cs[el.getAttribute('data-id')], v = el.getAttribute('data-v') === '1' ? 1 : 0; ui.pop = null;
+  if (!c || isLot(c) || !!c.mini === !!v) { render(); return; }
+  change(function () { if (v) c.mini = 1; else delete c.mini; touch('cases', c); if (!v && ui.miniView) { ui.miniView = 0; ui.co = c.companyId; ui.only = c.id; ui.sel = c.id; } }, v ? '간단히 보기로 옮겼어: ' + c.name : '자세히 보기로 되돌렸어: ' + c.name);
+};
+function miniMenuBtn(c) {
+  if (SJ || !c || isLot(c) || c.closed) return '';
+  return c.mini ? '<button data-a="miniSet" data-id="' + c.id + '" data-v="0">자세히 보기로 되돌리기</button>' : '<button data-a="miniSet" data-id="' + c.id + '" data-v="1">간단히 보기 (작은 카드로)</button>';
+}
+/* 왼쪽 목록 "간단히 보기" = 격자만 보는 화면 */
+ACT.goMini = function (el, e) {
+  if (e) e.stopPropagation();
+  closeFloat(); ui.miniView = 1; ui.co = ''; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  try { history.pushState({ hcCo: '', hcMini: 1 }, ''); } catch (x) {}
+  render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
+};
+function miniRailHtml() {
+  if (SJ) return '';
+  var L = miniAll();
+  return '<button type="button" class="ri rall rmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" data-id="" title="거의 끝나 남은 일만 보는 건 카드 모아 보기"><span class="rbadge rb0">' + ICO_MINI + '</span><span class="tx">간단히 보기</span>' + (L.length ? railNum(miniOpenN(L)) : '') + '</button>';
+}
+
+/* ───────── 카드 끌기: 같은 업체 카드 사이에서만. 잡은 카드는 반투명하게 손을 따라오고, 다른 카드가 밀려나며 자리가 열림 ───────── */
+var mdg = null;
+function mdgStop() {
+  if (!mdg) return;
+  if (mdg.el) mdg.el.classList.remove('dsrc');
+  var g = document.getElementById('dghost'); if (g) g.remove();
+  document.documentElement.classList.remove('dragging'); mdg = null;
+}
+document.addEventListener('mousedown', function (e) {
+  if (SJ || TOUCH || e.button !== 0 || ui.linkFrom || ui.editItem || ui.editCase || !e.target.closest) return;
+  var card = e.target.closest('.bd .mcard[data-id]'); if (!card) return;
+  if (e.target.closest('.ln,.mq,.qrow,textarea,input,select,a,.xdel,.ud')) return;   // 줄은 줄 끌기, 입력줄 · 지우기 · 급한 점은 그대로
+  mdg = { el: card, id: card.getAttribute('data-id'), co: card.getAttribute('data-co'), grid: card.parentNode, x: e.clientX, y: e.clientY, on: false };
+});
+function mdgFlip(grid, fn) {   // 자리 바꿀 때 다른 카드가 스르륵 밀려남
+  var cs = [].slice.call(grid.children), r0 = new Map(); cs.forEach(function (x) { r0.set(x, x.getBoundingClientRect()); });
+  fn();
+  var z = window.ZM || 1;
+  cs.forEach(function (x) {
+    if (x === mdg.el) return;
+    var a = r0.get(x), b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    x.style.transition = 'none'; x.style.transform = 'translate(' + dx / z + 'px,' + dy / z + 'px)'; void x.offsetWidth;
+    x.style.transition = 'transform .18s cubic-bezier(.2,.7,.2,1)'; x.style.transform = '';
+    setTimeout(function () { x.style.transition = ''; }, 220);
+  });
+}
+document.addEventListener('mousemove', function (e) {
+  if (!mdg) return;
+  if (!(e.buttons & 1)) { mdgStop(); render(); return; }
+  var z = window.ZM || 1;
+  if (!mdg.on) {
+    if (Math.abs(e.clientX - mdg.x) + Math.abs(e.clientY - mdg.y) < 5) return;
+    mdg.on = true; document.documentElement.classList.add('dragging');
+    try { window.getSelection().removeAllRanges(); } catch (x) {}
+    var r = mdg.el.getBoundingClientRect(), gh = dgEl('dghost', 'dghost2 mghost', ''), cl = mdg.el.cloneNode(true);
+    cl.removeAttribute('data-id'); gh.appendChild(cl); gh.style.width = r.width / z + 'px';
+    mdg.gx = mdg.x - r.left; mdg.gy = mdg.y - r.top; mdg.start = [].indexOf.call(mdg.grid.children, mdg.el);
+    mdg.el.classList.add('dsrc');
+  }
+  e.preventDefault();
+  var g = document.getElementById('dghost'); if (g) { g.style.left = (e.clientX - mdg.gx) / z + 'px'; g.style.top = (e.clientY - mdg.gy) / z + 'px'; }
+  /* 손 밑(가장 가까운) 같은 업체 카드: 그 카드의 가운데를 넘으면 그 뒤로, 못 넘으면 그 앞으로 */
+  var best = null, bd = 1e9;
+  [].forEach.call(mdg.grid.children, function (x) {
+    if (x === mdg.el || x.getAttribute('data-co') !== mdg.co) return;
+    var r = x.getBoundingClientRect(); if (e.clientY < r.top - 12 || e.clientY > r.bottom + 12) return;
+    var d = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0; if (d < bd) { bd = d; best = x; }
+  });
+  if (!best || bd > 40) return;
+  var rb = best.getBoundingClientRect(), after = e.clientX > rb.left + rb.width / 2;
+  var ref = after ? best.nextSibling : best; if (ref === mdg.el || (after && best.nextSibling === mdg.el) || (!after && best.previousSibling === mdg.el)) return;
+  mdgFlip(mdg.grid, function () { mdg.grid.insertBefore(mdg.el, ref); });
+});
+document.addEventListener('mouseup', function (e) {
+  if (!mdg) return;
+  var on = mdg.on, el = mdg.el, id = mdg.id, co = mdg.co, start = mdg.start, grid = mdg.grid;
+  if (!on) { mdg = null; return; }
+  dragJustEnded = Date.now();
+  var sib = [].filter.call(grid.children, function (x) { return x.getAttribute('data-co') === co; }), i = sib.indexOf(el), moved = [].indexOf.call(grid.children, el) !== start;
+  var at = !moved ? null : sib[i - 1] ? { id: sib[i - 1].getAttribute('data-id'), pos: 'after' } : sib[i + 1] ? { id: sib[i + 1].getAttribute('data-id'), pos: 'before' } : null;
+  mdgStop();
+  if (at) { at.dr = id; caseDrop(at); } else render();
+});
+document.addEventListener('keydown', function (e) { if (mdg && e.key === 'Escape') { mdgStop(); dragJustEnded = Date.now(); render(); } }, true);
+window.addEventListener('blur', function () { if (mdg) { mdgStop(); render(); } });
 
 /* ───────── 신규 수주: 줄 끌기 (SJ에서만. 원래 앱 끌기는 40-board.js 그대로) ─────────
  * 잡은 줄이 반투명하게 손을 따라오고(원래 앱과 같은 규칙), 같은 이슈 · 같은 묶음 안 순서는 다른 줄 · 층이 밀려나며 자리가 열림.
@@ -6021,7 +6211,7 @@ function pjQtyTree(c, q, S, seg) {
 }
 CHG.pjSetSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), g = el.getAttribute('data-g') === 'nt' ? 'nt' : 'to'; if (!c || !(i >= 0 && i < PJ_CH_MAX)) return;
-  var v = (el.value || '').replace(/\s+/g, ' ').trim(), S = (c.pjSets || []).map(function (x) { return Object.assign({}, x); }); if (((S[i] || {})[g] || '') === v) return;
+  var v = keepText(el.value), S = (c.pjSets || []).map(function (x) { return Object.assign({}, x); }); if (((S[i] || {})[g] || '') === v) return;
   change(function () { while (S.length <= i) S.push({ to: '', nt: '' }); S[i][g] = v; c.pjSets = S; touch('cases', c); });
 };
 function pjTempIn(v) {
@@ -6556,7 +6746,8 @@ function apParse(t) {
   if (m) { o.dept = m[1].split(/\s*[·,/]\s*/).join('·'); o.text = o.text.slice(m[0].length); }
   var w = /\s*\(([^()]{1,24})\)\s*$/.exec(o.text);
   if (w && apWhenOk(w[1])) { o.text = o.text.slice(0, w.index); apWhenTo(o, w[1].trim()); }
-  o.text = o.text.trim() || t; return o;
+  if (m || o.text !== t) o.text = o.text.trim() || t;   // 앞 부서 · 뒤 (시점)을 떼어 냈을 때만 그 자리 공백 정리, 아니면 친 그대로
+  return o;
 }
 function apWhenTo(o, v) {   // 날짜면 기한(늦으면 빨강), 아니면 시점 글
   o.when = ''; o.due = 0;
@@ -6577,7 +6768,7 @@ ENT.apAdd = function (el) {
 function apFillNew(it) { var P = apParse(it.text); if (!P.text) return; it.text = P.text; if (P.dept && !it.dept) it.dept = P.dept; if (P.when && !it.when) it.when = P.when; if (P.due && !it.due) it.due = P.due; }
 /* 새 P\u004f: 모델 글에 칠러 · 스크러버가 있으면 제품 종류로 */
 ENT.apNew = function (el) {
-  var coId = el.getAttribute('data-co'), raw = (el.value || '').replace(/\s+/g, ' ').trim(); if (!raw || !IX.company[coId]) return;
+  var coId = el.getAttribute('data-co'), raw = keepLine(el.value); if (!raw || !IX.company[coId]) return;
   el.value = ''; var x;
   var kind = /chiller|칠러/i.test(raw) ? 'chi' : /scrubber|스크러버/i.test(raw) ? 'scr' : '', model = raw.replace(/\b(chiller|scrubber)\b|칠러|스크러버/ig, '').replace(/\s+/g, ' ').trim();
   var k0 = 'voy', tops = casesOf(coId, false).filter(function (c) { return !isLot(c); }).sort(function (a, b) { return (b.c || 0) - (a.c || 0); }); if (tops[0]) k0 = tops[0].kind;
@@ -6586,7 +6777,7 @@ ENT.apNew = function (el) {
 };
 CHG.apSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || !AP_FL[f] || c.closed) return;
-  var v = AP_LONG[f] ? lineText(el.value) : (el.value || '').replace(/\s+/g, ' ').trim();
+  var v = AP_LONG[f] ? keepText(el.value) : keepLine(el.value);
   if (f === 'qty') v = qtyBare(v);
   if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now()), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17)
   if ((c[f] || '') === v) return;
@@ -6660,7 +6851,7 @@ ACT.apStage = function (el, e) {
 };
 ACT.apPnOpen = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed) return; ui.apPn = c.id + '|' + el.getAttribute('data-v'); ui.focus = 'appn'; render(); var q = document.querySelector('[data-fk="appn"]'); if (q) q.select(); };
 CHG.apPnSet = function (el) {
-  var c = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-v'), v = (el.value || '').replace(/\s+/g, ' ').trim(); ui.apPn = '';
+  var c = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-v'), v = keepText(el.value); ui.apPn = '';
   if (!c) { render(); return; }
   var N = Object.assign({}, c.pjStN || {}), cur = N[k] || apAutoNote(c, k);
   if (v === cur) { render(); return; }
@@ -6696,7 +6887,7 @@ ACT.apWhen = function (el, e) {
   change(function () { if (it.when === v) delete it.when; else { it.when = v; it.due = 0; } touch('items', it); });
 };
 CHG.apWhenSet = function (el) {
-  var it = IX.item[el.getAttribute('data-id')], v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!it) return;
+  var it = IX.item[el.getAttribute('data-id')], v = keepText(el.value); if (!it) return;
   var o = { when: '', due: 0 }; if (v) apWhenTo(o, v);
   if ((it.when || '') === o.when && (it.due || 0) === o.due) return;
   ui.pop = null;

@@ -274,8 +274,8 @@ ACT.cinfoPick = function (el) {
   change(function () { c[f] = c[f] === v ? '' : v; touch('cases', c); });
 };
 CHG.cinfoSet = function (el) {
-  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = (el.value || '').replace(/\s+/g, ' ').trim(); if (!c) return;
-  if (f === 'story') v = (el.value || '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();   // 지금 상황: 줄바꿈은 살림
+  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = keepText(el.value); if (!c) return;
+  if (f === 'story') v = keepText(el.value);   // 지금 상황: 친 그대로
   if (f === 'leadSea' || f === 'leadAir') v = v.replace(/[^\d]/g, '');
   if (f === 'ship' || f === 'date' || f === 'pjMail' || f === 'pjAcc') { var dv = parseDateIn(v, now()); if (dv === null) return; v = dv; }   // pj… = 신규 수주 항차 날짜   // 못 알아본 날짜는 그대로 둠
   if (f === 'qty') v = qtyBare(v);
@@ -303,7 +303,7 @@ function coAddBtn(co) { return '<button type="button" class="coadd" data-a="newC
 /* 업체 안 제목 아래 정식 이름 · 담당자: 그 자리에서 바로 고치고, 다른 데 누르면 저장 */
 CHG.coFieldSet = function (el) {
   var co = IX.company[el.getAttribute('data-id')], f = el.getAttribute('data-f') === 'full' ? 'full' : 'contact'; if (!co) return;
-  var v = el.value.replace(/\s+/g, ' ').trim(); if (f === 'contact') v = v.split(/\s*·\s*/).filter(Boolean).join('\n');
+  var v = keepText(el.value); if (f === 'contact') v = v.split(/\s*·\s*/).filter(Boolean).join('\n');
   if ((co[f] || '') === v) return;
   change(function () { co[f] = v; touch('companies', co); });
 };
@@ -432,7 +432,7 @@ function railEditStart(t) {
 CHG.nameSet = function (el) {
   if (el.getAttribute('data-esc')) return;
   var k = el.getAttribute('data-k'), o = k === 'case' ? IX.cs[el.getAttribute('data-id')] : IX.company[el.getAttribute('data-id')];
-  var v = (el.value || '').replace(/\s+/g, ' ').trim(), wasRail = el.classList.contains('rin');
+  var v = keepLine(el.value), wasRail = el.classList.contains('rin');
   if (wasRail) ui.railEdit = null;
   if (k === 'case' && o && !v && dropNewCase(o)) return;   // 목록 + 로 만든 PO를 이름 없이 나가면 없앰
   if (k === 'case' && o && ui.newCase === o.id) ui.newCase = '';

@@ -90,6 +90,7 @@
 /* 머리줄 · 단추 · 입력칸 · 딱지 · 메뉴 · 창(대화상자) — 빌드 66까지의 규칙 중 지금도 쓰이는 것만 추림. 색 · 모서리는 00-tokens.css의 값을 따름 */
 *{box-sizing:border-box}
 html,body{height:100%}
+#app{white-space:pre-wrap}   /* 친 글의 공백 · 줄바꿈 그대로 보이게(사용자 12/18). nowrap 칸은 그대로 */
 body{margin:0;background:var(--bg);color:var(--t1);font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:var(--fs-base);line-height:1.4;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -938,7 +939,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ln>input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;border:1.5px solid var(--s8);border-radius:6px;background-color:#fff}
 .ln>input[type=checkbox]:hover{border-color:var(--ink)}
 .ln>input[type=checkbox]:checked{border-color:#a6a8b3;background-color:#a6a8b3}
-.ln .tx{flex:1 1 0;min-width:0;font-weight:500;letter-spacing:-.006em;white-space:pre-line;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
+.ln .tx{flex:1 1 0;min-width:0;font-weight:500;letter-spacing:-.006em;white-space:pre-wrap;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
 .ln.done{--tile:#f8f8fb;--tile-edge:rgba(20,20,32,.06);box-shadow:0 0 0 1px var(--tile-edge)}
 .ln.done:hover{--tile-edge:rgba(20,20,32,.2)}
 .ln.done .tx{font-weight:400;color:var(--s10)}
@@ -1231,7 +1232,7 @@ button.sjw:hover{filter:brightness(.95)}
 .sjdue.td{background:var(--a3);color:var(--a11)}
 .sjdue.late{background:var(--red3);color:var(--red11)}
 .sjifn{background:var(--amber-bg);color:var(--amber-t);cursor:pointer}
-.main.sj .ln .tx{white-space:pre-line}
+.main.sj .ln .tx{white-space:pre-wrap}
 
 /* 중간에 일어난 일 (순서 사이): 체크 없는 한 줄 */
 .main.sj .ln.sjev{flex:1 1 auto;min-width:0;min-height:28px;padding:2px 6px;background:transparent;box-shadow:none;border-radius:var(--r1)}
@@ -1910,7 +1911,7 @@ html:has(.main.sj){--rail-w:320px}
 .main.sj.ap .aps .sjadd{min-height:6px}
 .aplbg{margin-top:8px;padding-top:6px;box-shadow:inset 0 1px 0 var(--ap-line)}
 .aplbl{display:inline-block;margin:0 0 2px;padding:0 6px;border:0;border-radius:4px;background:var(--s3);font:inherit;font-size:11px;font-weight:600;line-height:18px;color:var(--c-text2);cursor:pointer}
-.aplbx{padding:1px 5px;font-size:var(--f-xs);line-height:18px;color:var(--c-text2);white-space:pre-line;overflow-wrap:anywhere}
+.aplbx{padding:1px 5px;font-size:var(--f-xs);line-height:18px;color:var(--c-text2);white-space:pre-wrap;overflow-wrap:anywhere}
 .aplbx.lv{padding-left:18px}
 .aplbx.u-r{color:var(--red11)}.aplbx.u-y{color:var(--amber11)}
 

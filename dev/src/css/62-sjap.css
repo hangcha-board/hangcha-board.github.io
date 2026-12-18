@@ -115,7 +115,7 @@
 .main.sj.ap .aps .sjadd{min-height:6px}
 .aplbg{margin-top:8px;padding-top:6px;box-shadow:inset 0 1px 0 var(--ap-line)}
 .aplbl{display:inline-block;margin:0 0 2px;padding:0 6px;border:0;border-radius:4px;background:var(--s3);font:inherit;font-size:11px;font-weight:600;line-height:18px;color:var(--c-text2);cursor:pointer}
-.aplbx{padding:1px 5px;font-size:var(--f-xs);line-height:18px;color:var(--c-text2);white-space:pre-line;overflow-wrap:anywhere}
+.aplbx{padding:1px 5px;font-size:var(--f-xs);line-height:18px;color:var(--c-text2);white-space:pre-wrap;overflow-wrap:anywhere}
 .aplbx.lv{padding-left:18px}
 .aplbx.u-r{color:var(--red11)}.aplbx.u-y{color:var(--amber11)}
 

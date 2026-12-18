@@ -48,7 +48,7 @@ function efPopHtml(p) {
   return '<div class="pop efp" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph">' + esc(t) + ' · ' + lab + '</div>' + body + '</div>';
 }
 CHG.efQty = function (el) { var c = IX.cs[el.getAttribute('data-case')]; if (!c) return; var v = el.value.replace(/[^\d]/g, ''); if (v === (c.qty || '')) return; change(function () { c.qty = v; touch('cases', c); }, '대수를 바꿨어'); };
-CHG.efName = function (el) { var c = IX.cs[el.getAttribute('data-case')]; if (!c) return; var v = el.value.trim(); if (!v || v === c.name) return; change(function () { c.name = v; touch('cases', c); }, '이름을 바꿨어'); };
+CHG.efName = function (el) { var c = IX.cs[el.getAttribute('data-case')]; if (!c) return; var v = keepLine(el.value); if (!v || v === c.name) return; change(function () { c.name = v; touch('cases', c); }, '이름을 바꿨어'); };
 ENT.efDone = function (el) { var f = CHG[el.getAttribute('data-c')]; if (f) f(el); ui.pop = null; render(); };
 function caseSub(c, noDates, noStage) {
   var st = stageState(c), cur = curStep(c), a = [];
@@ -1381,7 +1381,7 @@ ENT.factAdd = function (el) {
 };
 CHG.factSet = function (el) {
   var c = IX.cs[el.getAttribute('data-case')], id = el.getAttribute('data-id'), k = el.getAttribute('data-k') === 'k' ? 'k' : 'v'; if (!c) return;
-  var f = factsOf(c).filter(function (x) { return x.id === id; })[0], v = el.value.replace(/\s+/g, ' ').trim(); if (!f || (f[k] || '') === v) return;
+  var f = factsOf(c).filter(function (x) { return x.id === id; })[0], v = keepText(el.value); if (!f || (f[k] || '') === v) return;
   quietChange(function () { f[k] = v; c.facts = factsOf(c); touch('cases', c); });   // 둘 다 비우면 그 줄은 사라짐
 };
 ACT.factDel = function (el, e) {
@@ -1429,7 +1429,7 @@ function dropNewCase(c) {
   return true;
 }
 CHG.caseRename = function (el) {
-  var c = IX.cs[el.getAttribute('data-case')], v = (el.value || '').replace(/\s+/g, ' ').trim(); ui.editCase = '';
+  var c = IX.cs[el.getAttribute('data-case')], v = keepLine(el.value); ui.editCase = '';
   if (c && !v && dropNewCase(c)) return;
   ui.newCase = '';
   if (!c || !v || v === c.name) { render(); return; }
@@ -1446,7 +1446,7 @@ function newCasePopHtml(p) {
 }
 ACT.ncKind = function (el) { if (ui.pop && ui.pop.type === 'newcase') { var inp = document.querySelector('[data-fk="ncIn"]'); ui.pop.kind = el.getAttribute('data-v'); ui.pop.keep = inp ? inp.value : ''; ui.focus = 'ncIn'; render(); var n = document.querySelector('[data-fk="ncIn"]'); if (n && ui.pop.keep) n.value = ui.pop.keep; } };
 ENT.ncSave = function (el) {
-  var p = ui.pop, name = (el.value || '').replace(/\s+/g, ' ').trim(); if (!p || p.type !== 'newcase' || !name) return;
+  var p = ui.pop, name = keepLine(el.value); if (!p || p.type !== 'newcase' || !name) return;
   var par = IX.cs[p.parent]; if (!par && !IX.company[p.co]) return;
   el.value = ''; ui.focus = 'ncIn';
   change(function () {
@@ -1456,7 +1456,7 @@ ENT.ncSave = function (el) {
   }, (par ? '항차를 만들었어: ' : 'PO를 만들었어: ') + name);
 };
 ENT.subAdd = function (el) {
-  var par = IX.cs[el.getAttribute('data-id')], name = (el.value || '').replace(/\s+/g, ' ').trim(); if (!par || isLot(par) || !name) return;
+  var par = IX.cs[el.getAttribute('data-id')], name = keepLine(el.value); if (!par || isLot(par) || !name) return;
   el.value = ''; ui.focus = el.getAttribute('data-fk');
   change(function () { addSubCase(par, name); if (ui.fold) delete ui.fold[par.id]; saveUi(); }, '항차를 만들었어: ' + name);
 };
@@ -1468,7 +1468,7 @@ function coAddHtml() {
 }
 ACT.coAddOpen = function (el, e) { if (e) e.stopPropagation(); closeFloat(); ui.coAdd = true; ui.focus = 'coAddName'; render(); };
 ENT.coAddSave = function (el) {
-  var name = (el.value || '').replace(/\s+/g, ' ').trim();
+  var name = keepLine(el.value);
   if (!name) { ui.coAdd = false; render(); return; }
   var ex = companies().filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0];
   if (ex) { toast('이미 있는 업체야: ' + ex.name); return; }
