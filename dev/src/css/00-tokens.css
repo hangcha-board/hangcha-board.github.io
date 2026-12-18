@@ -1,7 +1,9 @@
 /* ═════════ 승훈스 진행사항 · 디자인 체계 (빌드 68: 빌드 67 체계 위에 색 · 면 · 깊이를 다시 잡음) ═════════
  * 원칙  1) 두 가지로 끝낸다: 종이(흰 면)와 잉크(짙은 남색). 색은 뜻이 있을 때만 — 강조 1색(남보라) · 신호 2색(주황 = PO 전, 노랑 = ETA 지남) · 빨강(지우기 · 늦음) · 흐름 색(이어진 묶음 구분)
  *       2) 구조는 테두리가 아니라 면의 밝기 차이와 그림자로: 바탕(회색) → PO 카드(흰 종이) → 칸 홈(줄이 있는 칸만 감싸는 옅은 면) → 줄(홈 위에 놓인 흰 타일). 빈 곳은 흰 종이로 둠. 상자 테두리를 겹치지 않음. 회색 · 그림자는 중립(보랏빛 금지)
- *       3) 굵기는 400 본문 · 500 값·강조 · 600 제목까지만. 크기는 12 · 13 · 14 · 15(본문 11pt) · 16 · 20 · 24
+ *       3) 굵기는 400 본문 · 500 값·강조 · 600 제목까지만. 크기는 11 · 12 · 12.5 · 13(본문) · 13.5 · 15 · 18
+ *       5) 12/18 사용자 "글씨 큼지막, 컴팩트하지 않아 한눈에 안 보임 → 불필요한 디자인 빼고 사무적으로": 본문 15 → 13, 여백 · 칸 크기 약 3/4,
+ *          둥근 모서리 3~6, 그림자는 떠 있는 것(메뉴 · 창 · 끄는 것)에만. 놓인 것(카드 · 줄 타일 · 칸)은 가는 테 한 줄
  *       4) 같은 종류 부품은 어디서든 같은 모양 · 같은 동작. 마우스를 올려도 자리 · 크기는 안 바뀌고 색만 바뀜
  * 색: 무채색은 Radix slate. 잉크 · 강조 · 주황 · 노랑은 Color Hunt 팔레트 16115E · 3730AA · FF653F · FFC85C (colorhunt.co/palette/16115e3730aaff653fffc85c). 강조의 옅은 단계는 그 색을 흰색에 섞은 값
  * 참고한 것(무엇을 가져왔는지): Behance Workloom(내용을 감싸는 옅은 홈 + 흰 타일) · Meridian Freight CRM(두 색 절제, 두 단 글자) · Commerza(넉넉한 카드 여백, 이름표/값)
@@ -43,26 +45,26 @@
   --c-danger:var(--red11);
 
   /* 그림자: 가는 테 + 가까운 그림자 + 먼 그림자 (Refactoring UI의 2겹 그림자) */
-  --e-card:0 0 0 1px rgba(20,20,32,.045),0 1px 1px rgba(20,20,32,.04),0 6px 16px -8px rgba(20,20,32,.12),0 20px 40px -24px rgba(20,20,32,.14);
-  --e-tile:0 0 0 1px rgba(20,20,32,.075),0 1px 2px rgba(20,20,32,.09);      /* 줄 타일: 가는 잉크 테 + 바로 밑 그림자 */
-  --e-tile-h:0 0 0 1px rgba(20,20,32,.2),0 2px 6px -1px rgba(20,20,32,.14);
-  --e-pop:0 0 0 1px rgba(20,20,32,.07),0 4px 10px -2px rgba(20,20,32,.08),0 16px 40px -8px rgba(20,20,32,.2);
+  --e-card:0 0 0 1px rgba(20,20,32,.11);   /* 12/18 사무용: 그림자 없이 가는 테만 */
+  --e-tile:0 0 0 1px rgba(20,20,32,.12);      /* 줄 타일: 가는 잉크 테 + 바로 밑 그림자 */
+  --e-tile-h:0 0 0 1px rgba(20,20,32,.3);
+  --e-pop:0 0 0 1px rgba(20,20,32,.12),0 6px 18px -6px rgba(20,20,32,.18);
   --e-drag:0 0 0 1px rgba(20,20,32,.08),0 10px 28px -6px rgba(20,20,32,.26);
   /* 12/17 사용자: "글 쓸 때마다 예쁘게 테두리, 애플 감성처럼 약간 3D". 얇은 남색 테 + 옅은 번짐 + 아래로 떨어지는 부드러운 그림자 + 위쪽 안 하이라이트. 바깥 그림자라 칸 크기 · 자리는 안 바뀜 */
   --e-focus:0 0 0 1px rgba(55,48,170,.55),0 0 0 4px rgba(55,48,170,.09),0 1px 1.5px rgba(22,17,94,.08),0 6px 16px -6px rgba(22,17,94,.24),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(22,17,94,.05);
 
   /* 모서리 · 크기 */
-  --r1:6px; --r2:8px; --r3:10px; --r4:16px;
-  --f-xs:12px; --f-sm:13px; --f-md:14px; --f-base:15px; --f-lg:16px; --f-xl:20px; --f-2xl:24px;
-  --row-h:34px;                /* 줄 한 줄 높이 */
-  --pad:28px;                  /* 판 좌우 여백 */
-  --lane-gap:36px;             /* 칸 사이: 홈 안여백(--tp) 둘 + 홈 사이 흰 틈 (화살표가 지나는 길) */
-  --tp:12px;                   /* 홈 좌우 안여백 = 타일이 홈 가장자리에서 떨어진 거리 */
+  --r1:3px; --r2:4px; --r3:5px; --r4:6px;
+  --f-xs:11px; --f-sm:12px; --f-md:12.5px; --f-base:13px; --f-lg:13.5px; --f-xl:15px; --f-2xl:18px;   /* 12/18 사용자 "글씨 너무 큼지막, 컴팩트하게": 본문 13 */
+  --row-h:26px;                /* 줄 한 줄 높이 */
+  --pad:18px;                  /* 판 좌우 여백 */
+  --lane-gap:24px;             /* 칸 사이: 홈 안여백(--tp) 둘 + 홈 사이 흰 틈 (화살표가 지나는 길) */
+  --tp:6px;                   /* 홈 좌우 안여백 = 타일이 홈 가장자리에서 떨어진 거리 */
   --board-max:2880px;          /* 넓은 모니터에서 판이 퍼지는 한도 */
 
   /* PO 정보 칸 고정 열: 이름 · 장비 · 대수/도착 · 코드/조건/운송 */
-  --case-w:468px; --cN:36px; --cE:84px; --cB:96px; --cC:110px; --cg:8px;
-  --rail-w:252px; --hd-h:48px; --gap:var(--lane-gap);
+  --case-w:400px; --cN:28px; --cE:70px; --cB:78px; --cC:90px; --cg:6px;
+  --rail-w:220px; --hd-h:38px; --gap:var(--lane-gap);
 
   /* 옛 이름 (머리줄 · 창 · 왼쪽 목록이 아직 씀): 새 값에 맞춰 둠 */
   --bg:var(--c-bg); --surface:#fff; --sunken:var(--s2); --hover:var(--s3); --press:var(--s4);
@@ -75,14 +77,14 @@
   --cu-bg:#f4f0fe; --cu-line:#d4cafe; --cu-t:#6550b9; --cu-9:#6e56cf;
   --us-bg:#e1ecff; --us-t:#1c46ae;
   --in-bg:#e0f8f3; --in-line:#a1ded2; --in-t:#008573; --in-9:#12a594;
-  --fs-xs:12px; --fs-sm:13px; --fs-md:14px; --fs-base:15px; --fs-lg:17px; --fs-xl:20px;
-  --h-sm:28px; --h-md:32px; --h-lg:36px;
-  --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px;
-  --sh-1:0 1px 2px rgba(16,24,40,.06);
+  --fs-xs:11px; --fs-sm:12px; --fs-md:12.5px; --fs-base:13px; --fs-lg:14px; --fs-xl:15px;
+  --h-sm:22px; --h-md:24px; --h-lg:28px;
+  --r-xs:3px; --r-sm:4px; --r-md:5px; --r-lg:6px;
+  --sh-1:none;
   --sh-pop:var(--e-pop);
-  --sh-dlg:0 24px 56px rgba(16,24,40,.26);
+  --sh-dlg:0 0 0 1px rgba(20,20,32,.12),0 12px 32px rgba(16,24,40,.22);
   --ring:0 0 0 3px rgba(55,48,170,.18);
-  --side-w:520px; --co-bg:var(--s12); --co-bar:#263042;
+  --side-w:440px; --co-bg:var(--s12); --co-bar:#263042;
 }
-@media (max-width:1919px){:root{--case-w:440px;--cN:32px;--cE:80px;--cB:90px;--cC:104px;--cg:6px;--pad:20px;--lane-gap:30px;--tp:10px}}
-@media (max-width:1280px){:root{--rail-w:216px;--pad:16px;--lane-gap:26px;--tp:9px}}
+@media (max-width:1919px){:root{--case-w:380px;--cN:26px;--cE:66px;--cB:74px;--cC:86px;--cg:5px;--pad:14px;--lane-gap:20px;--tp:6px}}
+@media (max-width:1280px){:root{--rail-w:196px;--pad:12px;--lane-gap:18px;--tp:5px}}
