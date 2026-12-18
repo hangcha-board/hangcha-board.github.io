@@ -988,6 +988,7 @@ function blkTarget(t) {
   if ((b = t.closest('.rail .ri[data-id]:not(.rall)'))) return { k: b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id: b.getAttribute('data-id'), el: b, rail: 1 };
   if ((b = t.closest('.crow[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b.querySelector('.cs') || b };
   if ((b = t.closest('.bd .mcard[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b };   // 간단히 보기 카드(줄 밖 자리)
+  if (SJ && (b = t.closest('.apr[data-id]:not(.apnew)')) && t.closest('.apc1,.apc2') && !t.closest('button,.ln')) return { k: 'case', id: b.getAttribute('data-id'), el: b };   // 수주 관리표: P\u004f 한 줄의 고객 · 진행 칸(간단히 보기로 보내기 · 삭제 등)
   if ((b = t.closest('.cohr[data-id]'))) return { k: 'co', id: b.getAttribute('data-id'), el: b };
   return null;
 }

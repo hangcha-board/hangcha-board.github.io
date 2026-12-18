@@ -35,19 +35,24 @@ function apBodyHtml(list, full) {
   list.forEach(function (co) {
     var open = full || !(ui.coFold && ui.coFold[co.id]), tops = apTops(co, false);
     if (ui.only) tops = tops.filter(function (c) { return c.id === ui.only; });
+    var MI = ui.only ? [] : tops.filter(isMini);   // 간단히 보기 P\u004f는 줄에서 빼고 작은 카드로(46-mini.js). 왼쪽 목록에서 누르면(ui.only) 원래 줄
+    if (MI.length) tops = tops.filter(function (c) { return !isMini(c); });
     var shown = tops.filter(pjShow);
     h += '<section class="apcog cog" data-co="' + co.id + '" style="--cc:' + apColor(co) + '">' + apCoBand(co, tops.length, open, full);
     if (open) {
       h += apCoBg(co);
       shown.forEach(function (c) { h += apRowWrap(c); });
-      if (!tops.length) h += '<div class="apnone">아직 P\u004f가 없어. 아래 빈 줄에 모델을 쓰고 Enter</div>';
+      if (!tops.length && MI.length) h += '<div class="apnone"><button type="button" class="lnk" data-a="goMini">P\u004f ' + MI.length + '개가 모두 간단히 보기에 있어</button></div>';
+      else if (!tops.length) h += '<div class="apnone">아직 P\u004f가 없어. 아래 빈 줄에 모델을 쓰고 Enter</div>';
       if (!ui.only) h += apNewRow(co);
+      if (full && MI.length) h += miniGridHtml(MI, co.id, '간단히 보기');
       var closed = full && !ui.only ? apTops(co, true) : [];
       if (closed.length) { h += '<button type="button" class="closedb apclosed" data-a="toggleClosed" aria-expanded="' + !!ui.showClosed + '">끝난 PO ' + closed.length + '</button>'; if (ui.showClosed) closed.forEach(function (c) { h += apRowWrap(c); }); }
     }
     h += '</section>';
   });
-  return h + '</div>';
+  var ML = full ? [] : miniAll();
+  return h + (ML.length ? miniGridHtml(ML, '', '간단히 보기') : '') + '</div>';
 }
 function apRowWrap(c) { var inner = apRowHtml(c); return inner.replace('<div class="apr', '<div data-hh="' + strHash(inner) + '" class="apr'); }   // 글 지문: 바뀐 줄만 다시 그림(30-core patchKeep)
 function apLegendHtml() {

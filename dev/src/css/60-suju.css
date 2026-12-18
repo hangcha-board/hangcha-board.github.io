@@ -445,3 +445,11 @@ html.railanim .main.board>.rail{overflow:hidden}
   .hd .rtog .tt{display:none}}
 @media print{.hd .rtog{display:none}}
 
+/* 12/18 사용자 "목록 접기는 전체 그 줄에 넣어. 우측에": 펴진 동안은 "전체" 줄 오른쪽 끝, 접으면 머리 띠에 "목록 펴기" */
+.hd .rtog.hdph{display:none}
+.rall .rtog.rin2{display:inline-flex;align-items:center;gap:5px;flex:none;height:26px;margin-right:-4px;padding:0 8px 0 6px;border-radius:7px;color:var(--t3);font-size:12px;font-weight:500;cursor:pointer}
+.rall .rtog.rin2:hover{background:rgba(20,23,28,.07);color:var(--t1)}
+.rall .rtog.rin2 svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4}
+.rall .rtog.rin2 svg .rp{fill:currentColor;stroke:none;opacity:.32}
+.ri.on .rtog.rin2{color:var(--t3)}
+@media (max-width:900px){.rall .rtog.rin2 .tt{display:none}}

@@ -1,12 +1,12 @@
 /* ───────── 간단히 보기 (사용자 12/18 손그림: "항차가 얼추 끝나고 간단한 일만 남은 건 자세한 정보 없이, 모니터 한 행에 4개씩 모듈, 밑으로 쭉쭉") ─────────
  * PO마다 c.mini = 1 이면 판의 큰 카드 대신 작은 카드(.mcard)로: 머리 = PO 이름 + 업체 딱지, 몸 = 남은 할 일 번호 목록(1 · 2 · 3), 끝에 쓰는 줄.
- * 사람이 직접 정함(우클릭 "간단히 보기" / "자세히 보기로"). 자동으로 옮기지 않음. 원래 앱만(SJ 아님).
+ * 사람이 직접 정함(우클릭 "간단히 보기" / "자세히 보기로"). 자동으로 옮기지 않음. 두 앱 다(신규 수주는 카드 몸 = 관리표 할 일 목록 sjMiniList).
  * 줄은 판과 같은 함수(lineHtml) · 같은 칸 묶음(.cell data-side) = 체크 · Enter 다음 칸 · 방향키 · F2 · Delete · 끌기(반투명 + 밀려남) · 우클릭 하위 항목 · 꼬리 단추가 그대로.
  * 칸: 내 차례 줄이 먼저(이름표 없음), 내부 · 고객 회신 대기 줄은 작은 이름표 밑에. 그 PO의 항차(1차 · 2차) 줄은 항차 이름 밑에 이어서. 번호는 카드 안에서 이어짐(하위 항목은 번호 없이 └).
  * 화면: 전체 = 업체별 큰 카드들 아래에 "간단히 보기" 격자(모든 업체), 업체 안 = 그 업체 것만, 왼쪽 목록 "간단히 보기" = 격자만(한 화면 가득).
  * 카드 머리 이름을 누르면 그 PO를 원래 자세한 판으로(왼쪽 목록에서 PO를 누른 것과 같음). 카드 빈 자리 · 머리를 잡고 끌면 같은 업체 안에서 순서 바꾸기 */
-function isMini(c) { return !SJ && !!c && !c.del && !isLot(c) && !!c.mini && !c.closed; }
-function inMini(c) { if (SJ || !c) return false; var o = isLot(c) ? parentOf(c) : c; return isMini(o); }
+function isMini(c) { return !!c && !c.del && !isLot(c) && !!c.mini && !c.closed; }
+function inMini(c) { if (!c) return false; var o = isLot(c) ? parentOf(c) : c; return isMini(o); }
 function minisOf(coId) { return casesOf(coId, false).filter(isMini); }
 function miniAll() { var out = []; companies().forEach(function (co) { out = out.concat(minisOf(co.id)); }); return out; }
 function miniOpenN(list) { var n = 0; list.forEach(function (c) { n += openTree([c].concat(lotsOfOrder(c).filter(function (l) { return !l.closed; }))).all; }); return n; }
@@ -41,18 +41,27 @@ function miniLinesHtml(g, no) {
   });
   return h;
 }
+function sjMiniList(c) {
+  var R = apUnits(c, false), live = !c.closed, s = R.U.map(function (u) { return apUnitHtml(u, live, R); }).join('');
+  var h = '<div class="apl mapl" data-case="' + c.id + '">' + (s ? '<div class="apcol" data-xcol="a1">' + s + '</div>' : '');
+  if (live) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="할 일 쓰고 Enter" aria-label="할 일 쓰기"></textarea></div>';
+  return h + '</div>';
+}
 function miniLotName(l) { return esc(l.name || '항차') + (l.model ? ' · ' + esc(l.model) : ''); }
 function miniCardHtml(c) {
   var co = IX.company[c.companyId], lots = lotsOfOrder(c).filter(function (l) { return !l.closed; }), no = { n: 0 }, body = '';
-  [c].concat(lots).forEach(function (g) { var x = miniLinesHtml(g, no); if (g !== c && x) body += '<div class="mlot" data-id="' + g.id + '">' + miniLotName(g) + '</div>'; body += x; });
-  if (!body) body = '<div class="mnone">남은 할 일 없음</div>';
+  if (SJ) body = sjMiniList(c);   // 신규 수주: 관리표의 할 일 목록 그대로(번호 · PIC · 시점 · 위아래 행 추가 · 끌기), 한 단으로
+  else {
+    [c].concat(lots).forEach(function (g) { var x = miniLinesHtml(g, no); if (g !== c && x) body += '<div class="mlot" data-id="' + g.id + '">' + miniLotName(g) + '</div>'; body += x; });
+    if (!body) body = '<div class="mnone">남은 할 일 없음</div>';
+  }
   var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '" placeholder="PO 번호를 쓰고 Enter (예: PO 2412)" aria-label="PO 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' · 누르면 자세히 보기">' + esc(c.name || '이름 없음') + '</button>';
   return '<div class="mcard" data-id="' + c.id + '" data-co="' + c.companyId + '">' +
     '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<span class="mco" title="업체">' + esc(co.name) + '</span>' : '') +
-    (TOUCH ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 PO 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 PO 지우기">' + ICO.x + '</button>') + '</div>' +
+    (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="이 PO 지우기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="이 PO 지우기">' + ICO.x + '</button>') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
-    (ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea></div>') +
+    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea></div>') +
     '</div>';
 }
 /* 격자 + 끝에 "+ 새 항목 추가하기". coId = 그 업체에 바로 만듦, 없으면 업체를 그 자리에서 고름(펼친 단추 줄) */
@@ -85,20 +94,40 @@ ACT.miniSet = function (el, e) {
   change(function () { if (v) c.mini = 1; else delete c.mini; touch('cases', c); if (!v && ui.miniView) { ui.miniView = 0; ui.co = c.companyId; ui.only = c.id; ui.sel = c.id; } }, v ? '간단히 보기로 옮겼어: ' + c.name : '자세히 보기로 되돌렸어: ' + c.name);
 };
 function miniMenuBtn(c) {
-  if (SJ || !c || isLot(c) || c.closed) return '';
+  if (!c || isLot(c) || c.closed) return '';
   return c.mini ? '<button data-a="miniSet" data-id="' + c.id + '" data-v="0">자세히 보기로 되돌리기</button>' : '<button data-a="miniSet" data-id="' + c.id + '" data-v="1">간단히 보기 (작은 카드로)</button>';
 }
-/* 왼쪽 목록 "간단히 보기" = 격자만 보는 화면 */
+/* 왼쪽 목록(12/18 사용자 "리스트 제일 위쪽에 간단 버전 목록, 본 버전 목록 두 섹션으로 나누고 둘 다 접을 수 있게"):
+ * 간단 버전 목록 = "카드로 모아 보기"(격자 화면) + 그 밑에 간단히 보기 PO들(업체 딱지), 본 버전 목록 = 원래 업체 폴더 트리(간단 버전 PO는 빠짐). 접힘은 이 기기에 기억 */
 ACT.goMini = function (el, e) {
   if (e) e.stopPropagation();
-  closeFloat(); ui.miniView = 1; ui.co = ''; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  closeFloat(); ui.miniView = 1; if (SJ && ui.sjf) ui.sjf.tab = 'board'; ui.co = ''; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
   try { history.pushState({ hcCo: '', hcMini: 1 }, ''); } catch (x) {}
   render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
 };
+function railSecOff(k) { var o = lsGet('hc_railsec', null); return !!(o && o[k]); }
+var ICO_SEC = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+function railSecHead(k, label, cnt) {
+  var off = railSecOff(k);
+  return '<button type="button" class="rsech' + (off ? ' off' : '') + '" data-a="railSec" data-k="' + k + '" aria-expanded="' + !off + '" title="' + label + (off ? ' 펴기' : ' 접기') + '">' + ICO_SEC + '<span class="tx">' + label + '</span><span class="rsecn">' + cnt + '</span></button>';
+}
+ACT.railSec = function (el, e) {
+  if (e) e.stopPropagation();
+  var k = el.getAttribute('data-k'), o = lsGet('hc_railsec', null) || {};
+  if (o[k]) delete o[k]; else o[k] = 1;
+  lsSet('hc_railsec', o); window.__flip = true; render();
+};
 function miniRailHtml() {
-  if (SJ) return '';
-  var L = miniAll();
-  return '<button type="button" class="ri rall rmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" data-id="" title="거의 끝나 남은 일만 보는 PO 카드 모아 보기"><span class="rbadge rb0">' + ICO_MINI + '</span><span class="tx">간단히 보기</span>' + (L.length ? railNum(miniOpenN(L)) : '') + '</button>';
+  var L = miniAll(), off = railSecOff('mini');
+  var h = railSecHead('mini', '간단 버전 목록', L.length + '개') + '<div class="rsecb' + (off ? ' off' : '') + '" data-k="mini">' +
+    '<button type="button" class="ri rall rmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" data-id="" title="간단 버전 PO를 작은 카드로 모아 보기"><span class="rbadge rb0">' + ICO_MINI + '</span><span class="tx">카드로 모아 보기</span>' + (L.length ? railNum(miniOpenN(L)) : '') + '</button>';
+  if (L.length) h += '<div class="rkids d1 rminis">' + L.map(function (c) {
+    var co = IX.company[c.companyId], on = !ui.miniView && ui.co === c.companyId && ui.only === c.id;
+    return '<div class="rk">' + (railEd('case', c.id) ? '<div class="ri k redit"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>' :
+      '<button type="button" class="ri k' + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id) || '<i class="rdot" aria-hidden="true"></i>') +
+      '<span class="tx"><span class="rmn">' + esc(c.name) + '</span>' + (co ? '<span class="rmco">' + esc(co.name) + '</span>' : '') + '</span>' + railNum(miniOpenN([c])) + '</button>') + '</div>';
+  }).join('') + '</div>';
+  return h + '</div>';
 }
 
 /* ───────── 카드 끌기: 같은 업체 카드 사이에서만. 잡은 카드는 반투명하게 손을 따라오고, 다른 카드가 밀려나며 자리가 열림 ───────── */
@@ -112,7 +141,7 @@ function mdgStop() {
 document.addEventListener('mousedown', function (e) {
   if (SJ || TOUCH || e.button !== 0 || ui.linkFrom || ui.editItem || ui.editCase || !e.target.closest) return;
   var card = e.target.closest('.bd .mcard[data-id]'); if (!card) return;
-  if (e.target.closest('.ln,.mq,.qrow,textarea,input,select,a,.xdel,.ud')) return;   // 줄은 줄 끌기, 입력줄 · 지우기 · 급한 점은 그대로
+  if (e.target.closest('.ln,.mq,.qrow,.apqw,.apdp,.apwh,textarea,input,select,a,.xdel,.ud')) return;   // 줄은 줄 끌기, 입력줄 · 지우기 · 급한 점은 그대로
   mdg = { el: card, id: card.getAttribute('data-id'), co: card.getAttribute('data-co'), grid: card.parentNode, x: e.clientX, y: e.clientY, on: false };
 });
 function mdgFlip(grid, fn) {   // 자리 바꿀 때 다른 카드가 스르륵 밀려남

@@ -1511,6 +1511,14 @@ html.railanim .main.board>.rail{overflow:hidden}
   .hd .rtog .tt{display:none}}
 @media print{.hd .rtog{display:none}}
 
+/* 12/18 사용자 "목록 접기는 전체 그 줄에 넣어. 우측에": 펴진 동안은 "전체" 줄 오른쪽 끝, 접으면 머리 띠에 "목록 펴기" */
+.hd .rtog.hdph{display:none}
+.rall .rtog.rin2{display:inline-flex;align-items:center;gap:5px;flex:none;height:26px;margin-right:-4px;padding:0 8px 0 6px;border-radius:7px;color:var(--t3);font-size:12px;font-weight:500;cursor:pointer}
+.rall .rtog.rin2:hover{background:rgba(20,23,28,.07);color:var(--t1)}
+.rall .rtog.rin2 svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4}
+.rall .rtog.rin2 svg .rp{fill:currentColor;stroke:none;opacity:.32}
+.ri.on .rtog.rin2{color:var(--t3)}
+@media (max-width:900px){.rall .rtog.rin2 .tt{display:none}}
 
 /* ═════════ 신규 수주: 판에 엑셀 장점 (51-sjproj.js) — 원래 앱 app.css에도 묶이므로 모두 .main.sj 안으로 ═════════
  * 판 위 = 상황 합계 · 챙길 것 · 찾기 한 줄. 카드 = 머리에 상황 · 출하, 머리 밑 한 줄 고정 정보, 맨 아래 소식 · 이력 띠 */
@@ -2397,3 +2405,30 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 @media (hover:none){.bd .mcard .ln{padding-left:8px}.bd .mcard .ln>input[type=checkbox]{position:static;margin:2px 0 0}.mhd>.xdel{visibility:visible}}
 @media (max-width:1100px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.mgrid{grid-template-columns:minmax(0,1fr);gap:12px}.mcard{min-height:0}}
+/* 왼쪽 목록 두 구역(12/18 사용자): 간단 버전 목록 / 본 버전 목록, 머리를 누르면 접고 폄 */
+.rsech{display:flex;align-items:center;gap:7px;flex:none;width:100%;height:30px;margin:2px 0 2px;padding:0 10px 0 9px;border:0;border-radius:8px;background:transparent;color:var(--t3);font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.01em;text-align:left;cursor:pointer;transition:background .12s,color .12s}
+.rsech:hover{background:rgba(20,23,28,.045);color:var(--t1)}
+.rsech svg{flex:none;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(90deg);transition:transform .16s ease}
+.rsech.off svg{transform:none}
+.rsech .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsecn{flex:none;color:var(--t4);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.rsecb{display:flex;flex-direction:column;gap:2px;flex:none}
+.rsecb.off{display:none}
+.rsecb[data-k="mini"]{margin-bottom:6px}
+.rsecb[data-k="mini"]+.rsech{margin-top:4px;padding-top:0;box-shadow:0 -1px 0 var(--line)}
+.rsecb[data-k="mini"]+.rsech{border-radius:0 0 8px 8px}
+.rminis{margin-bottom:2px}
+@media (max-width:900px){
+  .rsech{display:none}
+  .rsecb,.rsecb.off{display:contents}}
+/* 신규 수주: 간단히 보기 카드 몸 = 관리표 할 일 목록 한 단 */
+.mcard .apl.mapl{display:block;padding:0;border:0;background:transparent}
+.mcard .apl.mapl .apcol{display:flex;flex-direction:column;gap:2px}
+.mcard .apl.mapl .apqw{margin-top:4px}
+.rminis .ri.k{min-height:30px;padding-top:5px;padding-bottom:5px}
+
+.rminis .ri.k .tx{display:flex;flex-direction:column;gap:1px;white-space:normal}
+.rmn{overflow-wrap:anywhere;line-height:1.3}
+.rmco{font-size:11.5px;font-weight:500;color:var(--t4);line-height:1.25;overflow-wrap:anywhere}
+.ri.k.cur .rmco{color:var(--accent-t);opacity:.75}
+@media (max-width:900px){.rminis .ri.k .tx{flex-direction:row;align-items:baseline;gap:6px;white-space:nowrap}}

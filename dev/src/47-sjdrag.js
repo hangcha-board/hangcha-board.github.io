@@ -121,7 +121,7 @@ function sjColAt(g, x) {
 /* 마우스 자리 → 놓을 자리 */
 function sjDropAt(it, x, y) {
   var under = document.elementFromPoint(x, y); if (!under || !under.closest) return null;
-  if (under.closest('.main.sj .apr') && !under.closest('.apdet')) return apDropAt(it, under, x, y);   // 관리표 할 일 목록
+  if ((under.closest('.main.sj .apr') && !under.closest('.apdet')) || under.closest('.main.sj .mcard .apl')) return apDropAt(it, under, x, y);   // 간단히 보기 카드 안 목록도 같은 모양   // 관리표 할 일 목록
   var head = sjIsHead(it), SIDE = function (k) { return SJ_SIDE[k] ? ' · ' + SJ_SIDE[k] : ''; };
   var sec = under.closest('.main.sj .sji'), crow = under.closest('.main.sj .crow.sjr[data-id]');
   if (head) {   // 이슈째: 다른 이슈 앞 · 뒤 · 다른 카드
@@ -153,7 +153,7 @@ function sjDropAt(it, x, y) {
 }
 /* 관리표 할 일 목록 위: 줄 위 · 아래 가장자리 = 그 앞 · 뒤, 한가운데 = 하위로, 목록 빈 곳 · 쓰는 줄 = 맨 아래. ◆ 머리(모듈째)는 다른 할 일 단위 앞 · 뒤로 */
 function apDropAt(it, under, x, y) {
-  var row = under.closest('.apr[data-id]'), cid = row && row.getAttribute('data-id'), c = cid && IX.cs[cid]; if (!c || c.closed) return null;
+  var row = under.closest('.apr[data-id]') || under.closest('.mcard[data-id]'), cid = row && row.getAttribute('data-id'), c = cid && IX.cs[cid]; if (!c || c.closed) return null;
   var ln = under.closest('.apl .ln[data-id]'), t = ln && IX.item[ln.getAttribute('data-id')];
   if (t && (t.id === it.id || isUnder(t, it))) return null;
   if (sjIsHead(it)) {   // 모듈째: 놓은 줄이 속한 맨 윗줄 앞 · 뒤

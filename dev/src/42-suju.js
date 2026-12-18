@@ -331,11 +331,11 @@ function xcVert(el, dir) {   // 같은 열의 위 · 아래 칸
   var col = xcCol(el);
   if (SJ) { if (col === 'h') col = ui.xcLast || 'me'; else if (col === 'ah') col = /^a[12]$/.test(ui.xcLast) ? ui.xcLast : 'a1'; else if (col) ui.xcLast = col; }
   var A = /^a[12]$/.test(col);   // 관리표 할 일 단: 맨 아래 쓰는 줄(ah)에서 멈춤, 모듈 머리(h)는 판에서만
-  var L = sjCells().filter(function (x) { var k = xcCol(x); return k === col || (SJ && k === 'h' && !A) || (A && k === 'ah'); }), j = L.indexOf(el);
+  var mc = el.closest('.mcard'), L = sjCells().filter(function (x) { var k = xcCol(x); return (k === col || (SJ && k === 'h' && !A) || (A && k === 'ah')) && x.closest('.mcard') === mc; }), j = L.indexOf(el);   // 간단히 보기 카드: 위아래는 그 카드 안에서만
   return j < 0 ? null : L[j + dir] || null;
 }
 function xcSide(el, dir) {   // 옆 열에서 높이가 가장 가까운 칸 (같은 카드 · 같은 묶음 안). 수주 앱은 빈 열을 건너 다음 열로
-  var mc = !SJ && el.closest('.mcard'); if (mc) return xcMiniSide(el, mc, dir);
+  var mc = el.closest('.mcard'); if (mc) return xcMiniSide(el, mc, dir);
   var lz = xcBox(el), c0 = xcCol(el); if (!lz || c0 === 'h' || c0 === 'ah') return null;
   var y = el.getBoundingClientRect().top, cells = sjCells();
   for (var k = XC_COLS.indexOf(c0) + dir; k >= 0 && k < XC_COLS.length; k += dir) {
