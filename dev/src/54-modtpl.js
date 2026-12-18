@@ -75,7 +75,7 @@ function tplTabsHtml() {   // 원래 앱: 판 | 모듈 틀 (수주 앱은 판 ·
 }
 function tplBoardHtml(cos) {
   var L = tplList();
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">모듈 틀</h2><span class="tplhint">판의 할 일 쓰는 칸에서 <kbd>/</kbd> 를 치면 골라 넣어 · ' + (TOUCH ? '판의 줄 길게 누르기' : '판의 줄 우클릭') + ' → 모듈 틀로 저장</span></div>' + (SJ ? sjBarHtml() : tplTabsHtml()) + '</div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">모듈 틀</h2></div>' + (SJ ? sjBarHtml() : tplTabsHtml()) + '</div>';
   var body = '<section class="mgw tgw"><div class="tgrid">' + L.map(tplCardHtml).join('') + '</div>' +
     '<div class="mnew"><button type="button" class="mnewb" data-a="mtNew"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 틀 만들기</button></div></section>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });   // 틀 화면에선 목록에 고른 표시 없음(업체가 골라진 것처럼 안 보이게)

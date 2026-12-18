@@ -210,3 +210,13 @@
 - 사무용: 진행 알약 → 모서리 3 네모, 🎯 뺌, 부서 딱지 회색 하나로, 시점 딱지 회색 테(늦음 · 오늘 · 언제? 만 색). --e-card .11 → .21.
 - 확인 = 아래 '확인' 줄.
 - 확인: test.js 122개 중 121 통과, 1개(원래 앱 긴 줄 고칠 때 칸 높이 = laneFit을 칸 높이 재기 전으로 옮기고, 재는 동안 고치는 칸도 글 길이로) 고친 뒤 그 1개 통과. checks/shift.js demo 1920 · dz.js stress 1920/3440 board · same.js demo 3440 통과. 실제 자료 + 내용 적은 업체로 3440 · 1536 · 폰 그림: 칸 머리 · 표 칸 선 맞음, 가로 넘침 없음(폰 1px은 전부터), 글 잘림 없음. 실제 폰 · 회사 PC는 못 봄.
+
+## 수주 48 + 원래 앱 107 (12/18 밤): 모듈 틀 — 두 앱
+- 사용자(수주 관리표 그림, PO 하나 "1 PO 수취 완료" + 하위 6줄): "저게 사실 하나의 모듈 · PO수취완료 시 모듈 · 세트 구성으로 저장할 곳" → "빈 공간에 탭 만들어서 모듈 작성".
+- 새 파일 dev/src/54-modtpl.js · css/64-modtpl.css. 틀 = 숨은 업체 TPL_CO 'modtpl'(hid:1, companies()가 거름) 안의 PO(kind misc) + 진짜 줄. 그래서 틀 카드 = .mcard.tcard 로 간단히 보기 카드의 조작(끌기 · 방향키 · 복제 · ✕ 미리 보기 · 삭제한 것)을 그대로 씀.
+- 저장 tplFromItem(줄 + 딸린 줄, 끝으로 치운 것 빼고) → tplClean(체크 · 날짜 · 급한 정도 · 결과 비움) · tplCopy(dupRemap, 안끼리 화살표만). 깔기 tplApply(SJ = sjTops 끝 + sjRenum, 빈 모듈 머리에서 고르면 그 머리 자리, 원래 앱 = 칸 맨 아래).
+- 화면: ui.tplView(41-lanes boardHtml 맨 앞 tplBoardHtml), 탭 tplTabBtn(44-sjboard sjBarHtml · 원래 앱 tplTabsHtml). goCo · goCase · goMini · sjTab · railMiniItem · 뒤로 가기에서 풀림. 틀 화면 목록엔 고른 표시 없음.
+- 고르기 창 #tplpk(body에 붙음, render 뒤 tpSync): 쓰는 칸(TPL_IN)에서 "/"로 열림, 창 캡처 keydown(↑↓ · Enter(한글 조합 끝 기다림) · Esc · Tab), focusout 때 '/' 지움. "모듈 틀 /" 단추 .tplb = 칸 안 오른쪽 위, 빈 칸에 올리거나 쓰는 중에만(원래 앱 칸 줄은 .qlw로 감싸 "끝난 것 n" 단추를 안 덮음 — 처음엔 덮어서 검사가 잡음).
+- 함정: ACT 이름 겹침(60-dialogs에 옛 단계 틀 ACT.tplSave 등) → 새 이름은 전부 mt 접두(mtView · mtSave · mtNew · mtRename · mtPickBtn · ENT.mtNameDone). 수주 틀 카드 줄엔 빨간 "언제?" 안 붙임(apWhenHtml).
+- 확인: test.js 전부 + 따로 쓴 흐름 검사(저장 · 이름 · / · 단추 · 모듈 추가 · 복제 · 삭제 · 되돌리기 · 끌기 · 방향키, 두 앱), 1536 · 1920 · 3440 · 390 그림.
+

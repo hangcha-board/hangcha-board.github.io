@@ -2209,8 +2209,7 @@ span.apwh{cursor:inherit}
 
 /* 틀 화면 */
 .tplh .btitle{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-right:330px}
-.tplhint{font-size:var(--f-sm);color:var(--c-text3)}
-.tplhint kbd,.tplb kbd{display:inline-block;min-width:15px;height:15px;margin:0 1px;padding:0 3px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--s7);background:#fff;font:inherit;font-size:11px;font-weight:600;line-height:15px;text-align:center;color:var(--c-text2)}
+.tplb kbd{display:inline-block;min-width:15px;height:15px;margin:0 1px;padding:0 3px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--s7);background:#fff;font:inherit;font-size:11px;font-weight:600;line-height:15px;text-align:center;color:var(--c-text2)}
 .tgw{margin-top:14px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,380px));gap:12px;align-items:start}
 .mcard.tcard{min-height:110px}
@@ -2220,15 +2219,16 @@ span.apwh{cursor:inherit}
 .tcard .mhd .mnm{cursor:text}
 
 /* 할 일 쓰는 칸 오른쪽 "모듈 틀" 단추: 칸이 비었을 때 올리거나 쓰는 중에만 (글 위에 겹침, 칸 크기 그대로) */
-.apqw,.qrow,.mq{position:relative}
+.apqw,.qlw,.mq{position:relative}
+.qlw{display:flex;flex:1;min-width:0}
 .tplb{position:absolute;right:4px;top:3px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 4px 0 7px;border:0;border-radius:var(--r1);background:#fff;box-shadow:inset 0 0 0 1px var(--s7);font:inherit;font-size:var(--f-xs);font-weight:500;color:var(--c-text2);white-space:nowrap;cursor:pointer;visibility:hidden}
 .tplb:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--a8)}
 .tplb kbd{height:14px;line-height:14px;min-width:13px}
 .mq .tplb{right:10px}
-.apqw:hover>.tplb,.apqw:focus-within>.tplb,.qrow:hover>.tplb,.qrow:focus-within>.tplb,.mq:hover>.tplb,.mq:focus-within>.tplb{visibility:visible}
-.apqw:has(textarea:not(:placeholder-shown))>.tplb,.qrow:has(textarea:not(:placeholder-shown))>.tplb,.mq:has(textarea:not(:placeholder-shown))>.tplb{visibility:hidden}
+.apqw:hover>.tplb,.apqw:focus-within>.tplb,.qlw:hover>.tplb,.qlw:focus-within>.tplb,.mq:hover>.tplb,.mq:focus-within>.tplb{visibility:visible}
+.apqw:has(textarea:not(:placeholder-shown))>.tplb,.qlw:has(textarea:not(:placeholder-shown))>.tplb,.mq:has(textarea:not(:placeholder-shown))>.tplb{visibility:hidden}
 .linking .tplb,.dragging .tplb{display:none}
-@media (hover:none){.apqw:focus-within>.tplb,.qrow:focus-within>.tplb,.mq:focus-within>.tplb{visibility:visible}}
+@media (hover:none){.apqw:focus-within>.tplb,.qlw:focus-within>.tplb,.mq:focus-within>.tplb{visibility:visible}}
 @media print{.tplb,.tplpk{display:none !important}}
 
 /* 고르기 창 */
