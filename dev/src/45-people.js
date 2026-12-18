@@ -28,7 +28,7 @@ function pwHtml(it) {
   var shown = ps.length > 3 ? ps.slice(0, 2) : ps, more = ps.length - shown.length;
   return '<span class="pw">' +
     (h ? '<button type="button" class="how on" data-a="howPick" data-id="' + it.id + '" title="회신 방식 바꾸기">' + h + '</button>' : '') +
-    shown.map(function (pid) { var p = IX.person[pid]; return '<span class="whow"><button type="button" class="who on" data-a="pPick" data-id="' + it.id + '" title="' + esc(personLabel(p)) + ' · 눌러서 담당자 더하기 · 바꾸기">' + esc(personLabel(p)) + '</button>' + (done ? '' : '<button type="button" class="wx" data-a="pOut" data-id="' + it.id + '" data-p="' + pid + '" title="이 줄에서만 빼기" aria-label="' + esc(p.name) + ' 이 줄에서 빼기">✕</button>') + '</span>'; }).join('') +
+    shown.map(function (pid) { var p = IX.person[pid]; return '<span class="whow"><button type="button" class="who on' + pColCls(p) + '" data-a="pPick" data-id="' + it.id + '" title="' + esc(personLabel(p)) + ' · 눌러서 담당자 더하기 · 바꾸기">' + esc(personLabel(p)) + '</button>' + (done ? '' : '<button type="button" class="wx" data-a="pOut" data-id="' + it.id + '" data-p="' + pid + '" title="이 줄에서만 빼기" aria-label="' + esc(p.name) + ' 이 줄에서 빼기">✕</button>') + '</span>'; }).join('') +
     (more ? '<button type="button" class="who on more" data-a="pPick" data-id="' + it.id + '" title="' + esc(ps.slice(2).map(function (x) { return personLabel(IX.person[x]); }).join(', ')) + '">+' + more + '</button>' : '') +
     '</span>';
 }
@@ -55,7 +55,77 @@ function pListHtml(it, q) {
 }
 /* "김철수 과장 / 구매팀", "김철수 · 구매팀" → 이름 + 팀. 쉼표는 여러 사람 */
 function pParse(q) { var m = String(q).trim().split(/\s*[\/·]\s*/); return { name: (m[0] || '').trim(), dept: m.slice(1).join(' ').trim() }; }
-ACT.pPick = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); ui.howPick = ''; ui.mailIt = ''; ui.editItem = ''; ui.pPick = ui.pPick === id ? '' : id; if (ui.pPick) ui.focus = 'pq'; render(); };
+/* PIC · 담당자 고르기 = 딱지 옆에 뜨는 작은 창(사용자 12/18 "옆에 하나 띄워 줘. 한 줄은 내용, 한 줄은 색상. 그리고 저장"). 두 앱 같은 창.
+ * 1줄 이름(쉼표 = 여러 명, 치는 대로 아래 목록이 좁혀지고 누르면 그 이름) · 2줄 색(기본 무채색) · [저장] = Enter. 색은 사람마다 기억(people.color) → 같은 이름은 어디서나 같은 색 */
+var PCOLS = [['', '무채색'], ['red', '빨강'], ['orange', '주황'], ['yellow', '노랑'], ['green', '초록'], ['teal', '청록'], ['blue', '파랑'], ['violet', '보라'], ['pink', '분홍']];
+function pColCls(p) { return p && p.color && PCOLS.some(function (o) { return o[0] === p.color; }) ? ' pcx pc-' + p.color : ''; }
+function pPrefill(it) { return pidsOf(it).map(function (id) { var p = IX.person[id]; return p.name + (p.dept ? ' / ' + p.dept : ''); }).join(', '); }
+ACT.pPick = function (el, e) {
+  if (e) e.stopPropagation();
+  var it = IX.item[el.getAttribute('data-id')]; if (!it) return;
+  if (ui.pop && ui.pop.type === 'pic' && ui.pop.id === it.id) { ui.pop = null; render(); return; }
+  ui.howPick = ''; ui.mailIt = ''; ui.editItem = ''; ui.pPick = '';
+  var r = el.getBoundingClientRect(), ps = pidsOf(it), p0 = ps.length ? IX.person[ps[0]] : null, W = 320;
+  var x = r.right + 8 + W < window.innerWidth ? r.right + 8 : Math.max(8, r.left - W - 8);   // 딱지 옆(오른쪽, 자리가 없으면 왼쪽)
+  ui.pop = { type: 'pic', id: it.id, x: x, y: Math.max(8, r.top - 8), ay: r.top, q: pPrefill(it), col: p0 ? p0.color || '' : '', colSet: false };
+  ui.focus = 'pcin'; render();
+  var q = document.querySelector('.picpop [data-fk="pcin"]'); if (q) q.select();   // 바로 치면 바꾸기, End 뒤 쉼표 = 더하기
+};
+function picPopHtml() {
+  var P = ui.pop, it = IX.item[P.id]; if (!it) return '';
+  var lab = SJ ? 'PIC' : '담당자';
+  var sw = function (o) { var on = (P.col || '') === o[0]; return '<button type="button" class="pcs' + (o[0] ? ' pcx pc-' + o[0] : ' pc0') + (on ? ' on' : '') + '" data-a="picCol" data-v="' + o[0] + '" aria-pressed="' + on + '" title="' + o[1] + '" aria-label="' + o[1] + '"></button>'; };
+  return '<div class="pop picpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px">' +
+    '<div class="ph"><b>' + lab + '</b><span class="tx">' + esc(itemText(it)) + '</span></div>' +
+    '<div class="pcr"><span class="pcl">이름</span><input class="inp pcin" data-fk="pcin" data-i="picQ" data-e="picSave" data-id="' + it.id + '" value="' + esc(P.q || '') + '" autocomplete="off" spellcheck="false" placeholder="이름 직급 / 팀 (여러 명은 쉼표)" aria-label="' + lab + ' 이름"></div>' +
+    '<div class="plist pclist" id="plist">' + picListHtml(it, P.q || '') + '</div>' +
+    '<div class="pcr"><span class="pcl">색</span><span class="pcsw" role="group" aria-label="색">' + PCOLS.map(sw).join('') + '</span></div>' +
+    '<div class="pcact">' + (pidsOf(it).length ? '<button type="button" class="btn sm" data-a="picClear" data-id="' + it.id + '">' + lab + ' 빼기</button>' : '') +
+    '<button type="button" class="btn sm pri" data-a="picSave" data-id="' + it.id + '">저장</button></div></div>';
+}
+function picSeg(q) { var a = String(q || '').split(','); return a[a.length - 1].trim(); }
+function picListHtml(it, q) {
+  var seg = picSeg(q), ps = peopleFor(it).filter(function (p) { return pMatch(p, seg); }).slice(0, 6);
+  if (!ps.length) return seg ? '<div class="pnone">+ 새 이름: ' + esc(pParse(seg).name) + (pParse(seg).dept ? ' · ' + esc(pParse(seg).dept) : '') + '</div>' : '';
+  return ps.map(function (p, i) { return '<button type="button" class="popt' + (i === 0 && seg ? ' top' : '') + '" data-a="picPick" data-id="' + it.id + '" data-p="' + p.id + '"><i class="pcd' + (p.color ? ' pcx pc-' + p.color : ' pc0') + '" aria-hidden="true"></i><b>' + esc(p.name) + '</b>' + (p.dept ? '<span>' + esc(p.dept) + '</span>' : '') + '</button>'; }).join('');
+}
+function picSwatchSync() { var P = ui.pop; document.querySelectorAll('.picpop .pcs').forEach(function (b) { var on = b.getAttribute('data-v') === (P.col || ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function picInput() { return document.querySelector('.picpop [data-fk="pcin"]'); }
+ACT.picQ = function (el) { var P = ui.pop, it = P && IX.item[P.id]; if (!it) return; P.q = el.value; var b = document.getElementById('plist'); if (b) b.innerHTML = picListHtml(it, el.value); };
+ACT.picCol = function (el, e) { if (e) e.stopPropagation(); var P = ui.pop; if (!P || P.type !== 'pic') return; P.col = el.getAttribute('data-v') || ''; P.colSet = true; picSwatchSync(); var q = picInput(); if (q) focusQuiet(q); };
+ACT.picPick = function (el, e) {
+  if (e) e.stopPropagation(); var P = ui.pop, it = P && IX.item[P.id], p = IX.person[el.getAttribute('data-p')], q = picInput(); if (!it || !p || !q) return;
+  var a = q.value.split(','); a[a.length - 1] = (a.length > 1 ? ' ' : '') + p.name + (p.dept ? ' / ' + p.dept : ''); q.value = a.join(','); P.q = q.value;
+  if (a.length === 1 && !P.colSet) P.col = p.color || '';   // 한 사람이면 그 사람 색을 보여 줌
+  picSwatchSync(); ACT.picQ(q); focusQuiet(q); q.setSelectionRange(q.value.length, q.value.length);
+};
+/* "김철수 / 구매팀, 이영희" → 사람들(없으면 새로). 이름이 같으면(띄어쓰기 무시) 그 사람, 한 사람만 쓰고 딱 맞는 이름이 없으면 가장 비슷한 사람 */
+function pResolve(it, q) {
+  var all = peopleFor(it), c = IX.cs[it.caseId], side = pSide(it) || 'in', add = [], made = [], fixed = [];
+  var parts = String(q || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+  parts.forEach(function (x) {
+    var pr = pParse(x); if (!pr.name) return;
+    var same = all.filter(function (p) { return p.name.replace(/\s+/g, '') === pr.name.replace(/\s+/g, '') && (!pr.dept || !p.dept || p.dept === pr.dept); })[0];
+    var hit = same || (pr.dept || parts.length > 1 ? null : all.filter(function (p) { return pMatch(p, x); })[0]);
+    if (hit) { if (pr.dept && !hit.dept) fixed.push([hit, pr.dept]); if (add.indexOf(hit) < 0) add.push(hit); return; }
+    var p = { id: uid(), name: pr.name, dept: pr.dept, side: side, companyId: side === 'cu' && c ? c.companyId : '', last: 0 };
+    made.push(p); add.push(p);
+  });
+  return { add: add, made: made, fixed: fixed };
+}
+ACT.picSave = function (el, e) {
+  if (e) e.stopPropagation(); var P = ui.pop, it = P && P.type === 'pic' && IX.item[P.id], q = picInput(); if (!it) return;
+  var R = pResolve(it, q ? q.value : P.q), col = P.col || '', colSet = P.colSet;
+  ui.pop = null;
+  change(function () {
+    R.made.forEach(function (p) { put('people', p); });
+    R.fixed.forEach(function (f) { f[0].dept = f[1]; touch('people', f[0]); });
+    R.add.forEach(function (p) { p.last = now(); if (colSet) { if (col) p.color = col; else delete p.color; } touch('people', p); });
+    setPids(it, R.add.map(function (p) { return p.id; }));
+  }, R.add.length ? (SJ ? 'PIC: ' : '담당자: ') + R.add.map(personLabel).join(', ') : (SJ ? 'PIC를 뺐어' : '담당자를 뺐어'));
+};
+ENT.picSave = function (el) { ACT.picSave(el); };
+ACT.picClear = function (el, e) { if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')]; ui.pop = null; if (!it) { render(); return; } change(function () { setPids(it, []); }, SJ ? 'PIC를 뺐어' : '담당자를 뺐어'); };
 ACT.howPick = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); ui.pPick = ''; ui.mailIt = ''; ui.editItem = ''; ui.howPick = ui.howPick === id ? '' : id; render(); };
 ACT.pClose = function (el, e) { if (e) e.stopPropagation(); ui.pPick = ''; render(); };
 ACT.pFilter = function (el) { var it = IX.item[el.getAttribute('data-id')], b = document.getElementById('plist'); if (it && b) b.innerHTML = pListHtml(it, el.value || ''); };

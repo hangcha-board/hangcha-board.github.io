@@ -29,11 +29,30 @@
 .ln:hover{--tile-edge:rgba(20,20,32,.26)}
 .ln>input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;border:1.5px solid var(--s8);border-radius:6px;background-color:#fff}
 .ln>input[type=checkbox]:hover{border-color:var(--ink)}
-.ln>input[type=checkbox]:checked{border-color:#a6a8b3;background-color:#a6a8b3}
+.ln>input[type=checkbox]:checked{border-color:#c3c5cd;background-color:#c3c5cd}
+/* 끝낸 줄의 딱지(부서 · PIC · 담당자 · 시점 · 출처 · 누구 차례)는 색을 빼고 흐리게. "✓ 끝낸 날"(.apdd) · 번호는 그대로 */
+.ln.done>:where(.apdp,.apwh,.apsrc,.appic,.sjw,.pw,.pbchip,.sjifc,.chip,.sjfl){filter:grayscale(1);opacity:.5;transition:opacity .12s}
+.ln.done:hover>:where(.apdp,.apwh,.apsrc,.appic,.sjw,.pw,.pbchip,.sjifc,.chip,.sjfl){opacity:.8}
+/* 지금 할 일(체크 안 된 것 중 제일 위, 우클릭으로 직접 지정): 번호 줄은 번호가 주황(.apnum.n), 번호 없는 줄은 체크 칸 앞 주황 동그라미 */
+.nowdot{position:absolute;left:-13px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--coral,#ff653f);box-shadow:0 0 0 3px rgba(255,101,63,.2);pointer-events:none}   /* 줄 바로 앞(바깥) = 자리 안 밀림. 하위 줄은 └ 끝에 붙음 */
+.ln:has(.mno)>.nowdot{display:none}
+/* 사람 색(PIC · 담당자 창에서 고름, 사람마다 기억). 기본은 무채색 */
+.pcx{--pcb:var(--s3);--pct:var(--s11);--pcl:var(--s6)}
+.pc-red{--pcb:#feebec;--pct:#ce2c31;--pcl:#f4a9aa}
+.pc-orange{--pcb:#ffefd6;--pct:#cc4e00;--pcl:#ffc182}
+.pc-yellow{--pcb:#fff7c2;--pct:#9e6c00;--pcl:#e2c25c}
+.pc-green{--pcb:#e6f6eb;--pct:#218358;--pcl:#8eceaa}
+.pc-teal{--pcb:#e0f8f3;--pct:#008573;--pcl:#83cdc1}
+.pc-blue{--pcb:#e6f4fe;--pct:#0d74ce;--pcl:#8ec8f6}
+.pc-violet{--pcb:#f4f0fe;--pct:#6550b9;--pcl:#c2b5f5}
+.pc-pink{--pcb:#fee9f5;--pct:#c2298a;--pcl:#f3a7d0}
+.pw .who.on.pcx,.appic.on.pcx{background:var(--pcb);color:var(--pct);box-shadow:inset 0 0 0 1px var(--pcl)}
+.pw .whow:hover .who.on.pcx,button.appic.on.pcx:hover{background:var(--pcb);color:var(--pct);filter:brightness(.96)}
 .ln .tx{flex:1 1 0;min-width:0;font-weight:500;letter-spacing:-.006em;white-space:pre-wrap;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
 .ln.done{--tile:#f8f8fb;--tile-edge:rgba(20,20,32,.06);box-shadow:0 0 0 1px var(--tile-edge)}
 .ln.done:hover{--tile-edge:rgba(20,20,32,.2)}
-.ln.done .tx{font-weight:400;color:var(--s10)}
+.ln.done .tx{font-weight:400;color:#a4a7b1}   /* 끝낸 줄(사용자 12/18 "완료된 게 티가 잘 안 나, 더 연하게"): 글 연한 회색, 올리면 조금 진하게 */
+.ln.done:hover .tx{color:var(--s10)}
 .ln.late:not(.done) .tx{color:var(--c-danger)}
 .ln.late:not(.done){--tile-edge:var(--red6)}
 /* 빌드 71: 옛 "곧 마감" 노란 줄(.soon)은 없앰. 기한을 넣는 곳이 없어져서 끌 수도 없었고, 노란 줄은 이제 "노랑으로 표시한 줄" 하나뿐 */

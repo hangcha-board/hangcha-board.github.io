@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":37,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":38,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -881,7 +881,7 @@ function render() {
   /* 누르는 중(mousedown ~ mouseup)에는 화면을 새로 그리지 않음: 그리면 누른 단추가 새 요소로 바뀌어 그 누름(click)이 통째로 사라짐.
    * (칸에 쓰고 바로 다른 ✕ · 체크 · 목록을 누르면 아무 일도 안 일어나던 원인) 미룬 그리기는 누름이 끝난 직후에 */
   if (ptrDown) { ptrRender = true; return; }
-  ptrRender = false;
+  ptrRender = false; NOWC = {};   // 지금 할 일은 그릴 때마다 다시 셈(40-board.js nowLineId)
   pendingRender = false;
   var root = document.getElementById('app');
   var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), val, s0, s1;
@@ -1385,6 +1385,50 @@ ACT.addNoParent = function () { if (ui.add) { ui.add.parent = ''; ui.focus = 'ad
 ACT.unSub = function (el) { var it = IX.item[el.getAttribute('data-id')]; if (it) change(function () { it.parent = ''; touch('items', it); }, '하위에서 뺐어'); };
 var ICO_L = '<svg class="harr" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4"/></svg>', ICO_R = '<svg class="harr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 /* o = { d: 윗줄 밑에 몇 단계 들여 그릴지(0 = 따로 선 줄), tie: 다른 칸에 있는 윗줄(있으면 "└ 윗줄 글" 꼬리표) }. 판(41-lanes.js)이 넘겨 줌 */
+/* ── 지금 할 일 (사용자 12/18 "체크 안 된 것 중 제일 위가 지금 할 일", 두 앱 · P/O(카드)마다 하나) ──
+ * 순서 = 화면 순서(윗줄 → 그 하위 → 다음 윗줄, 모듈은 층 순서, 만약 · 끝낸 · 안 됨 줄은 건너뜀). 체크 안 된 첫 줄이 지금.
+ * 틀리면 우클릭 "지금 할 일로 지정"(c.nowIt, 그 줄을 체크하면 저절로 풀림) · "자동으로 되돌리기". 표시 = 주황 동그라미(번호 줄은 번호가 주황) */
+var NOWC = {};
+function nowOrder(cid) {
+  var out = [];
+  if (SJ) {
+    var walk = function (x) { if (x.ended || sjK(x) === 'ev') return; out.push(x); sjSubs(x).forEach(walk); };
+    sjTops(cid).forEach(function (t) {
+      if (t.ended) return;
+      if (!sjIsHead(t)) { walk(t); return; }
+      sjLayers(t).forEach(function (ly) { if (ly.items) ly.items.forEach(walk); });
+    });
+    return out;
+  }
+  var ci = caseItems(cid);
+  [ci.me, ci.inn, ci.cu].forEach(function (L) { nestItems(L).forEach(function (x) { if (!x.ended) out.push(x); }); });
+  return out;
+}
+function nowOpen(x) { return x && !x.del && !x.ended && showSide(x) !== 'done' && !(SJ && (sjDone(x) || x.fail || sjRole(x) === 'if')); }
+function nowLineId(cid) {
+  if (!cid) return '';
+  if (NOWC[cid] != null) return NOWC[cid];
+  var c = IX.cs[cid], pin = c && c.nowIt && IX.item[c.nowIt], id = '';
+  if (pin && pin.caseId === cid && nowOpen(pin)) id = pin.id;
+  else { var L = nowOrder(cid); for (var i = 0; i < L.length; i++) if (nowOpen(L[i])) { id = L[i].id; break; } }
+  return (NOWC[cid] = id);
+}
+function nowPinned(it) { var c = it && IX.cs[it.caseId]; return !!(c && c.nowIt === it.id && nowOpen(it)); }
+ACT.nowSet = function (el, e) {
+  if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], c = it && IX.cs[it.caseId]; ui.pop = null; if (!it || !c || !nowOpen(it)) { render(); return; }
+  change(function () { c.nowIt = it.id; touch('cases', c); }, '지금 할 일로 지정했어 (Ctrl+Z로 되돌리기)');
+};
+ACT.nowAuto = function (el, e) {
+  if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], c = it && IX.cs[it.caseId]; ui.pop = null; if (!c || !c.nowIt) { render(); return; }
+  change(function () { delete c.nowIt; touch('cases', c); }, '지금 할 일을 자동으로 되돌렸어');
+};
+function nowMenuHtml(it) {
+  if (!nowOpen(it)) return '';
+  var c = IX.cs[it.caseId], on = nowLineId(it.caseId) === it.id;
+  return '<div class="psub"><span class="psl">지금 할 일</span><span class="pseg">' +
+    '<button type="button" data-a="nowSet" data-id="' + it.id + '"' + (on ? ' class="on" aria-pressed="true"' : '') + '>' + (on ? '지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : ' (자동)') : '이 줄을 지금 할 일로 지정') + '</button>' +
+    (c && c.nowIt ? '<button type="button" data-a="nowAuto" data-id="' + it.id + '">자동으로 되돌리기</button>' : '') + '</span></div>';
+}
 function lineHtml(it, where, o) {
   var s = showSide(it), late = isLate(it), open = ui.openItem === it.id && where === 'board';
   var nestD = o && typeof o === 'object' ? (o.d || 0) : (parentOf2(it) ? 1 : 0), tie = o && typeof o === 'object' && o.tie ? o.tie : null, isSub = nestD > 0;
@@ -1395,9 +1439,11 @@ function lineHtml(it, where, o) {
   var past = where === 'board' && (IX.kids[it.id] || []).some(function (k) { var x = IX.item[k]; return x && !x.del; });
   var lcc = SJ ? '' : linkColor(it), ht = lcc ? chainHeight(it) : 0;
   var sty = (lcc ? '--lc:' + lcc + ';' : '') + (nestD > 1 ? '--sd:' + Math.min(nestD, 3) + ';' : '');
-  var h = '<div class="ln' + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (!(SJ && o && o.ap) && pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
+  var isNow = where === 'board' && nowLineId(it.caseId) === it.id;
+  var h = '<div class="ln' + (isNow ? ' isnow' : '') + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (!(SJ && o && o.ap) && pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
   if (tie) h += suprHtml(tie);   // 다른 칸에 있는 윗줄 이름 (하위 항목이라는 표시)
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
+  if (isNow && !(SJ && o && o.ap && o.ap.n)) h += '<i class="nowdot" title="지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : '') + '" aria-label="지금 할 일"></i>';   // 번호 줄은 번호가 주황
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
   // 하위 줄은 늘 윗줄 밑에 보이고, 끝난 하위는 끝난 줄 규칙대로 접힘 (숫자 딱지 없음)
   if (ui.editItem === it.id) return h + '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea></div>';
@@ -1758,7 +1804,7 @@ ACT.itemClose = function () { ui.openItem = ''; render(); };
 function itemLog(it, text) { put('logs', { id: uid(), caseId: it.caseId, stepId: it.stepId || '', itemId: it.id, t: now(), from: 'sys', text: text }); }
 function setSide(it, side, note) {
   it.prev = it.side === 'done' ? it.prev : showSide(it); it.side = side; it.m = now(); delete it.stay; delete it.ended;
-  if (side === 'done') it.doneAt = now();
+  if (side === 'done') { it.doneAt = now(); var nc = IX.cs[it.caseId]; if (nc && nc.nowIt === it.id) { delete nc.nowIt; touch('cases', nc); } }   // 지금 할 일로 직접 지정한 줄을 끝내면 다시 자동
   if (note) itemLog(it, note);
   touch('items', it);
 }
@@ -2122,6 +2168,7 @@ function popHtml() {
   if (ui.pop.type === 'sjs') return sjsPop();
   if (ui.pop.type === 'pjpokind') return pjPoKindPop();
   if (ui.pop.type === 'planb') return planbPopHtml();
+  if (ui.pop.type === 'pic') return picPopHtml();
   if (ui.pop.type === 'item') {
     var it = IX.item[ui.pop.id]; if (!it) return '';
     if (SJ) return sjItemPop(it);
@@ -2131,7 +2178,7 @@ function popHtml() {
     return '<div class="pop ipop" data-ay="' + (ui.pop.ay != null ? ui.pop.ay : -1) + '" style="left:' + zx(ui.pop.x) + 'px;top:' + zx(ui.pop.y) + 'px"><div class="ph tx" style="max-width:260px">' + esc(itemText(it)) + '</div>' + urgRowHtml('item', it.id, urgOwn(it)) +   // 급한 정도는 블록 메뉴와 같은 자리(이름 바로 밑): 줄을 우클릭하면 색 단추가 손 바로 밑에
       (showSide(it) === 'done' ? '' : it.side === 'me' ? '<button data-a="itWait" data-who="in" data-id="' + it.id + '">← 내부 회신 대기로 넘기기</button><button data-a="itWait" data-who="cu" data-id="' + it.id + '">고객 회신 대기로 넘기기 →</button>' : '<button data-a="itToMe" data-id="' + it.id + '">내 차례로 잇기</button>') +
       '<div class="psub"><span class="psl">하위 항목 추가</span><span class="pseg">' + SB('in', '← 내부', '내부 회신 대기') + SB('me', '내 차례', '내 차례') + SB('cu', '고객 →', '고객 회신 대기') + '</span></div>' +
-      planbBtn(it) + '<button data-a="itEnd" data-id="' + it.id + '">끝 (이 흐름을 끝난 것으로)</button>' +
+      nowMenuHtml(it) + planbBtn(it) + '<button data-a="itEnd" data-id="' + it.id + '">끝 (이 흐름을 끝난 것으로)</button>' +
       '<button data-a="linkStart" data-id="' + it.id + '">연결하기</button>' +
       (it.ref && IX.item[it.ref] ? '<button data-a="unlink" data-id="' + it.id + '">연결 끊기</button>' : g ? '<button data-a="unlinkAll" data-id="' + it.id + '">이 줄에 이어진 것 모두 끊기</button>' : '') + '<button class="pdel" data-a="itDelete" data-id="' + it.id + '">삭제 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';
   }
@@ -3615,7 +3662,7 @@ function sjItemPop(it) {
     sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
     '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>' + del;
   var k = sjK(it), kc = r === 'if' ? 'if' : k === 'ev' ? 'ev' : '', dis = {};
-  h += sjRowBtns('sjRowAdd', id);   // 위 · 아래에 행 추가: 모든 줄 종류 맨 위(사용자 12/17 "엑셀처럼")
+  h += sjRowBtns('sjRowAdd', id) + nowMenuHtml(it);   // 지금 할 일로 지정 · 자동으로. 위 · 아래에 행 추가: 모든 줄 종류 맨 위(사용자 12/17 "엑셀처럼")
   if (P.ap && k !== 'ev') h += apPopHtml(it);   // 관리표 줄: 누구 차례 · 부서 · 시점 · 출처
   if (kc !== 'if' && !sjIfTarget(it)) dis['if'] = '바로 위에 붙일 할 일이 없어';
   h += sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], kc, dis);
@@ -4737,7 +4784,7 @@ function pwHtml(it) {
   var shown = ps.length > 3 ? ps.slice(0, 2) : ps, more = ps.length - shown.length;
   return '<span class="pw">' +
     (h ? '<button type="button" class="how on" data-a="howPick" data-id="' + it.id + '" title="회신 방식 바꾸기">' + h + '</button>' : '') +
-    shown.map(function (pid) { var p = IX.person[pid]; return '<span class="whow"><button type="button" class="who on" data-a="pPick" data-id="' + it.id + '" title="' + esc(personLabel(p)) + ' · 눌러서 담당자 더하기 · 바꾸기">' + esc(personLabel(p)) + '</button>' + (done ? '' : '<button type="button" class="wx" data-a="pOut" data-id="' + it.id + '" data-p="' + pid + '" title="이 줄에서만 빼기" aria-label="' + esc(p.name) + ' 이 줄에서 빼기">✕</button>') + '</span>'; }).join('') +
+    shown.map(function (pid) { var p = IX.person[pid]; return '<span class="whow"><button type="button" class="who on' + pColCls(p) + '" data-a="pPick" data-id="' + it.id + '" title="' + esc(personLabel(p)) + ' · 눌러서 담당자 더하기 · 바꾸기">' + esc(personLabel(p)) + '</button>' + (done ? '' : '<button type="button" class="wx" data-a="pOut" data-id="' + it.id + '" data-p="' + pid + '" title="이 줄에서만 빼기" aria-label="' + esc(p.name) + ' 이 줄에서 빼기">✕</button>') + '</span>'; }).join('') +
     (more ? '<button type="button" class="who on more" data-a="pPick" data-id="' + it.id + '" title="' + esc(ps.slice(2).map(function (x) { return personLabel(IX.person[x]); }).join(', ')) + '">+' + more + '</button>' : '') +
     '</span>';
 }
@@ -4764,7 +4811,77 @@ function pListHtml(it, q) {
 }
 /* "김철수 과장 / 구매팀", "김철수 · 구매팀" → 이름 + 팀. 쉼표는 여러 사람 */
 function pParse(q) { var m = String(q).trim().split(/\s*[\/·]\s*/); return { name: (m[0] || '').trim(), dept: m.slice(1).join(' ').trim() }; }
-ACT.pPick = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); ui.howPick = ''; ui.mailIt = ''; ui.editItem = ''; ui.pPick = ui.pPick === id ? '' : id; if (ui.pPick) ui.focus = 'pq'; render(); };
+/* PIC · 담당자 고르기 = 딱지 옆에 뜨는 작은 창(사용자 12/18 "옆에 하나 띄워 줘. 한 줄은 내용, 한 줄은 색상. 그리고 저장"). 두 앱 같은 창.
+ * 1줄 이름(쉼표 = 여러 명, 치는 대로 아래 목록이 좁혀지고 누르면 그 이름) · 2줄 색(기본 무채색) · [저장] = Enter. 색은 사람마다 기억(people.color) → 같은 이름은 어디서나 같은 색 */
+var PCOLS = [['', '무채색'], ['red', '빨강'], ['orange', '주황'], ['yellow', '노랑'], ['green', '초록'], ['teal', '청록'], ['blue', '파랑'], ['violet', '보라'], ['pink', '분홍']];
+function pColCls(p) { return p && p.color && PCOLS.some(function (o) { return o[0] === p.color; }) ? ' pcx pc-' + p.color : ''; }
+function pPrefill(it) { return pidsOf(it).map(function (id) { var p = IX.person[id]; return p.name + (p.dept ? ' / ' + p.dept : ''); }).join(', '); }
+ACT.pPick = function (el, e) {
+  if (e) e.stopPropagation();
+  var it = IX.item[el.getAttribute('data-id')]; if (!it) return;
+  if (ui.pop && ui.pop.type === 'pic' && ui.pop.id === it.id) { ui.pop = null; render(); return; }
+  ui.howPick = ''; ui.mailIt = ''; ui.editItem = ''; ui.pPick = '';
+  var r = el.getBoundingClientRect(), ps = pidsOf(it), p0 = ps.length ? IX.person[ps[0]] : null, W = 320;
+  var x = r.right + 8 + W < window.innerWidth ? r.right + 8 : Math.max(8, r.left - W - 8);   // 딱지 옆(오른쪽, 자리가 없으면 왼쪽)
+  ui.pop = { type: 'pic', id: it.id, x: x, y: Math.max(8, r.top - 8), ay: r.top, q: pPrefill(it), col: p0 ? p0.color || '' : '', colSet: false };
+  ui.focus = 'pcin'; render();
+  var q = document.querySelector('.picpop [data-fk="pcin"]'); if (q) q.select();   // 바로 치면 바꾸기, End 뒤 쉼표 = 더하기
+};
+function picPopHtml() {
+  var P = ui.pop, it = IX.item[P.id]; if (!it) return '';
+  var lab = SJ ? 'PIC' : '담당자';
+  var sw = function (o) { var on = (P.col || '') === o[0]; return '<button type="button" class="pcs' + (o[0] ? ' pcx pc-' + o[0] : ' pc0') + (on ? ' on' : '') + '" data-a="picCol" data-v="' + o[0] + '" aria-pressed="' + on + '" title="' + o[1] + '" aria-label="' + o[1] + '"></button>'; };
+  return '<div class="pop picpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px">' +
+    '<div class="ph"><b>' + lab + '</b><span class="tx">' + esc(itemText(it)) + '</span></div>' +
+    '<div class="pcr"><span class="pcl">이름</span><input class="inp pcin" data-fk="pcin" data-i="picQ" data-e="picSave" data-id="' + it.id + '" value="' + esc(P.q || '') + '" autocomplete="off" spellcheck="false" placeholder="이름 직급 / 팀 (여러 명은 쉼표)" aria-label="' + lab + ' 이름"></div>' +
+    '<div class="plist pclist" id="plist">' + picListHtml(it, P.q || '') + '</div>' +
+    '<div class="pcr"><span class="pcl">색</span><span class="pcsw" role="group" aria-label="색">' + PCOLS.map(sw).join('') + '</span></div>' +
+    '<div class="pcact">' + (pidsOf(it).length ? '<button type="button" class="btn sm" data-a="picClear" data-id="' + it.id + '">' + lab + ' 빼기</button>' : '') +
+    '<button type="button" class="btn sm pri" data-a="picSave" data-id="' + it.id + '">저장</button></div></div>';
+}
+function picSeg(q) { var a = String(q || '').split(','); return a[a.length - 1].trim(); }
+function picListHtml(it, q) {
+  var seg = picSeg(q), ps = peopleFor(it).filter(function (p) { return pMatch(p, seg); }).slice(0, 6);
+  if (!ps.length) return seg ? '<div class="pnone">+ 새 이름: ' + esc(pParse(seg).name) + (pParse(seg).dept ? ' · ' + esc(pParse(seg).dept) : '') + '</div>' : '';
+  return ps.map(function (p, i) { return '<button type="button" class="popt' + (i === 0 && seg ? ' top' : '') + '" data-a="picPick" data-id="' + it.id + '" data-p="' + p.id + '"><i class="pcd' + (p.color ? ' pcx pc-' + p.color : ' pc0') + '" aria-hidden="true"></i><b>' + esc(p.name) + '</b>' + (p.dept ? '<span>' + esc(p.dept) + '</span>' : '') + '</button>'; }).join('');
+}
+function picSwatchSync() { var P = ui.pop; document.querySelectorAll('.picpop .pcs').forEach(function (b) { var on = b.getAttribute('data-v') === (P.col || ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function picInput() { return document.querySelector('.picpop [data-fk="pcin"]'); }
+ACT.picQ = function (el) { var P = ui.pop, it = P && IX.item[P.id]; if (!it) return; P.q = el.value; var b = document.getElementById('plist'); if (b) b.innerHTML = picListHtml(it, el.value); };
+ACT.picCol = function (el, e) { if (e) e.stopPropagation(); var P = ui.pop; if (!P || P.type !== 'pic') return; P.col = el.getAttribute('data-v') || ''; P.colSet = true; picSwatchSync(); var q = picInput(); if (q) focusQuiet(q); };
+ACT.picPick = function (el, e) {
+  if (e) e.stopPropagation(); var P = ui.pop, it = P && IX.item[P.id], p = IX.person[el.getAttribute('data-p')], q = picInput(); if (!it || !p || !q) return;
+  var a = q.value.split(','); a[a.length - 1] = (a.length > 1 ? ' ' : '') + p.name + (p.dept ? ' / ' + p.dept : ''); q.value = a.join(','); P.q = q.value;
+  if (a.length === 1 && !P.colSet) P.col = p.color || '';   // 한 사람이면 그 사람 색을 보여 줌
+  picSwatchSync(); ACT.picQ(q); focusQuiet(q); q.setSelectionRange(q.value.length, q.value.length);
+};
+/* "김철수 / 구매팀, 이영희" → 사람들(없으면 새로). 이름이 같으면(띄어쓰기 무시) 그 사람, 한 사람만 쓰고 딱 맞는 이름이 없으면 가장 비슷한 사람 */
+function pResolve(it, q) {
+  var all = peopleFor(it), c = IX.cs[it.caseId], side = pSide(it) || 'in', add = [], made = [], fixed = [];
+  var parts = String(q || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+  parts.forEach(function (x) {
+    var pr = pParse(x); if (!pr.name) return;
+    var same = all.filter(function (p) { return p.name.replace(/\s+/g, '') === pr.name.replace(/\s+/g, '') && (!pr.dept || !p.dept || p.dept === pr.dept); })[0];
+    var hit = same || (pr.dept || parts.length > 1 ? null : all.filter(function (p) { return pMatch(p, x); })[0]);
+    if (hit) { if (pr.dept && !hit.dept) fixed.push([hit, pr.dept]); if (add.indexOf(hit) < 0) add.push(hit); return; }
+    var p = { id: uid(), name: pr.name, dept: pr.dept, side: side, companyId: side === 'cu' && c ? c.companyId : '', last: 0 };
+    made.push(p); add.push(p);
+  });
+  return { add: add, made: made, fixed: fixed };
+}
+ACT.picSave = function (el, e) {
+  if (e) e.stopPropagation(); var P = ui.pop, it = P && P.type === 'pic' && IX.item[P.id], q = picInput(); if (!it) return;
+  var R = pResolve(it, q ? q.value : P.q), col = P.col || '', colSet = P.colSet;
+  ui.pop = null;
+  change(function () {
+    R.made.forEach(function (p) { put('people', p); });
+    R.fixed.forEach(function (f) { f[0].dept = f[1]; touch('people', f[0]); });
+    R.add.forEach(function (p) { p.last = now(); if (colSet) { if (col) p.color = col; else delete p.color; } touch('people', p); });
+    setPids(it, R.add.map(function (p) { return p.id; }));
+  }, R.add.length ? (SJ ? 'PIC: ' : '담당자: ') + R.add.map(personLabel).join(', ') : (SJ ? 'PIC를 뺐어' : '담당자를 뺐어'));
+};
+ENT.picSave = function (el) { ACT.picSave(el); };
+ACT.picClear = function (el, e) { if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')]; ui.pop = null; if (!it) { render(); return; } change(function () { setPids(it, []); }, SJ ? 'PIC를 뺐어' : '담당자를 뺐어'); };
 ACT.howPick = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); ui.pPick = ''; ui.mailIt = ''; ui.editItem = ''; ui.howPick = ui.howPick === id ? '' : id; render(); };
 ACT.pClose = function (el, e) { if (e) e.stopPropagation(); ui.pPick = ''; render(); };
 ACT.pFilter = function (el) { var it = IX.item[el.getAttribute('data-id')], b = document.getElementById('plist'); if (it && b) b.innerHTML = pListHtml(it, el.value || ''); };
@@ -6665,13 +6782,8 @@ function apUnits(c, show) {
       vis.forEach(function (x, i) { U.push({ t: 'it', it: x, n: n, par: i > 0 }); ifs(x, 1); });
     });
   });
-  /* 지금 = 모듈마다 지금 층 + 머리 없는 줄 중 처음으로 안 끝난 줄 (관리표: 1번부터 순서대로) */
-  var ns = {}, first = true;
-  sjTops(c.id).forEach(function (t) {
-    if (t.ended) return;
-    if (sjIsHead(t)) { var s = sjState(t); Object.keys(s.ns).forEach(function (k) { ns[k] = 1; }); return; }
-    if (first && !sjDone(t) && !t.fail) { ns[t.id] = 1; first = false; }
-  });
+  /* 지금 할 일 = 체크 안 된 줄 중 제일 위(하위 포함, 우클릭으로 직접 지정 가능) — 40-board.js nowLineId. 번호 줄이면 번호가 주황, 하위면 그 줄 앞 주황 동그라미 */
+  var ns = {}, nid = nowLineId(c.id); if (nid) ns[nid] = 1;
   return { U: U, endedN: endedN, ns: ns, n: n };
 }
 /* 두 단으로 나눌 자리: 글 길이로 반쯤. 만약 · 동시에 줄로 오른쪽 단을 시작하지 않고, 왼쪽 단을 ◆ 머리로 끝내지 않음 */
@@ -6761,9 +6873,13 @@ function apPicHtml(it, ro) {
   if (!ps.length && (ro || sjDone(it) || it.ended)) return '';
   var lab = ps.length ? esc(nm[0]) + (ps.length > 1 ? ' +' + (ps.length - 1) : '') : 'PIC';
   var tt = ps.length ? 'PIC(담당자): ' + ps.map(function (id) { return personLabel(IX.person[id]); }).join(', ') + ' · 눌러서 바꾸기 · 더하기' : 'PIC(담당자) 정하기';
-  return ro ? '<span class="appic on">' + lab + '</span>' : '<button type="button" class="appic' + (ps.length ? ' on' : '') + (ui.pPick === it.id ? ' open' : '') + '" data-a="apPic" data-id="' + it.id + '" title="' + esc(tt) + '">' + lab + '</button>';
+  var pc = ps.length ? pColCls(IX.person[ps[0]]) : '', op = ui.pop && ui.pop.type === 'pic' && ui.pop.id === it.id;
+  return ro ? '<span class="appic on' + pc + '">' + lab + '</span>' : '<button type="button" class="appic' + (ps.length ? ' on' : '') + pc + (op ? ' open' : '') + '" data-a="apPic" data-id="' + it.id + '" title="' + esc(tt) + '">' + lab + '</button>';
 }
-ACT.apPic = function (el, e) { ui.pop = null; ACT.pPick(el, e); };
+ACT.apPic = function (el, e) {   // 메뉴의 PIC 줄에서 눌러도 창은 그 줄 PIC 딱지 옆에
+  var id = el.getAttribute('data-id'), chip = el.classList.contains('appic') ? el : document.querySelector('.apl .ln[data-id="' + id + '"] .appic');
+  if (ui.pop && ui.pop.type !== 'pic') ui.pop = null; ACT.pPick(chip || el, e);
+};
 function apDeptHtml(it, ro) {
   return String(it.dept || '').split('·').filter(Boolean).map(function (d) { var k = AP_DEPTS.indexOf(d); return ro ? '<span class="apdp dp' + (k + 1) + '">' + esc(d) + '</span>' : '<button type="button" class="apdp dp' + (k + 1) + '" data-a="apMenu" data-id="' + it.id + '" title="부서 · 시점 · 출처 고르기">' + esc(d) + '</button>'; }).join('');
 }

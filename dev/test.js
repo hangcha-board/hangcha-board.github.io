@@ -1856,7 +1856,7 @@ T['수주: 종류 바꾸기 · 윗줄과 동시에 · 끝 — 우클릭 가로 �
   const snap0 = JSON.stringify((await h.doc()).items.map(x => [x.id, x.parent || '', x.kind || '', x.par || 0, x.side, x.who || '', !!x.ended]));
   // 메뉴 모양: 종류 · 결과 · 누구 차례 · 보고에 가로 단추 줄
   await p.locator('.sjbody .ln[data-id="L2"] .tx').click({ button: 'right' }); await p.waitForTimeout(120);
-  assert.deepEqual(await p.locator('.pop .psub .psl').allInnerTexts(), ['급한 정도', '종류', '결과', '다음 칸 잇기', '보고에']);
+  assert.deepEqual(await p.locator('.pop .psub .psl').allInnerTexts(), ['급한 정도', '지금 할 일', '종류', '결과', '다음 칸 잇기', '보고에']);   // 지금 할 일(12/18)
   assert.equal(await p.locator('.pop [data-a="sjKind"][data-v=""]').getAttribute('aria-pressed'), 'true'); await p.keyboard.press('Escape');
   // 윗줄과 동시에 (다시 누르면 풂)
   await sjMenu(p, 'L2', 'sjPar'); let s = await sjSt(p, 'H'); assert.equal(s.n, 2, '동시에 = 층 하나 줄어듦');
@@ -2821,40 +2821,139 @@ T['수주 관리표: 위 · 아래에 행 추가(엑셀처럼) — 할 일 · �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
-T['수주 관리표: PIC(담당자) = 무채색 딱지 — 눌러서 이름 쓰고 Enter · 목록에서 고르기 · 메뉴 · 하위 · 고객 대기 · 인쇄'] = async () => {
+T['수주 관리표: PIC(담당자) = 무채색 딱지 — 누르면 옆에 작은 창(이름 · 색 · 저장) · 목록에서 고르기 · 이름별 색 기억 · 메뉴 · 하위 · 빼기 · 인쇄'] = async () => {
   const doc = apDoc(); doc.items.find(x => x.id === 'n3').side = 'wait'; doc.items.find(x => x.id === 'n3').who = 'cu';
   doc.items.push({ id: 's1', u: 1, caseId: 'a1', stepId: '', parent: 'n2', text: '하위 가', side: 'me', who: '', due: 0, day: 0, wk: '', after: '', c: 1, m: 1, sjo: 20 });
   const h = await sjOpen({ doc, ap: true, viewport: { width: 1920, height: 1600 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
+  const gray = (cs) => cs.every(c => { const m = c.match(/\d+(\.\d+)?/g); if (!m || (m.length > 3 && +m[3] === 0)) return true; const [r, g, b] = m.map(Number); return Math.max(r, g, b) - Math.min(r, g, b) <= 16; });
+  const chipCol = (id) => apLn(p, id).locator('.appic').evaluate(e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor]; });
   /* 모든 할 일 줄(하위 포함)에 같은 자리 PIC, ◆ 머리엔 없음 */
   for (const id of ['n1', 'n2', 'n3', 's1']) assert.equal(await apLn(p, id).locator('.appic').count(), 1, id + ' PIC 칸');
   assert.equal(await apLn(p, 'n3').locator('.sjw.w-cu').innerText(), '고객', '고객 대기는 색 딱지 그대로');
-  const ic = await apLn(p, 'n1').locator('.appic').evaluate(e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor]; });
-  assert.ok(ic.every(c => { const m = c.match(/\d+(\.\d+)?/g); if (!m || (m.length > 3 && +m[3] === 0)) return true; const [r, g, b] = m.map(Number); return Math.max(r, g, b) - Math.min(r, g, b) <= 16; }), '무채색 ' + ic);
-  /* ① 누르면 줄 밑 칸 → 새 이름 쓰고 Enter */
+  assert.ok(gray(await chipCol('n1')), '무채색');
+  /* ① 누르면 딱지 옆 작은 창: 1줄 이름 · 2줄 색 · 저장. 새 이름 쓰고 Enter = 저장, 색 안 고르면 무채색 */
   await apLn(p, 'n1').locator('.appic').click(); await Z();
-  assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-fk')), 'pq', '바로 쓰기');
-  await p.keyboard.type('김담당 / 영업팀'); await p.keyboard.press('Enter'); await Z();
-  let d = await h.doc(), per = d.people.find(x => x.name === '김담당'); assert.ok(per, '사람 목록에 추가'); assert.equal(per.dept, '영업팀');
+  assert.equal(await p.locator('.picpop').count(), 1, '옆에 창'); assert.equal(await p.locator('.picpop .pcs').count(), 9, '색 9개(무채색 + 8)');
+  assert.equal(await p.locator('.picpop .pcs.on').getAttribute('data-v'), '', '기본 = 무채색');
+  const pb = await p.locator('.picpop').boundingBox(), cb = await apLn(p, 'n1').locator('.appic').boundingBox();
+  assert.ok(pb.x >= cb.x + cb.width - 2 || pb.x + pb.width <= cb.x + 2, '딱지를 안 가림(옆)');
+  assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-fk')), 'pcin', '바로 쓰기');
+  await p.keyboard.type('김담당 / 영업팀'); assert.match(await p.locator('.picpop #plist').innerText(), /새 이름: 김담당/);
+  await p.keyboard.press('Enter'); await Z(); assert.equal(await p.locator('.picpop').count(), 0, '저장하면 닫힘');
+  let d = await h.doc(), per = d.people.find(x => x.name === '김담당'); assert.ok(per, '사람 목록에 추가'); assert.equal(per.dept, '영업팀'); assert.ok(!per.color, '색 없음 = 무채색');
   assert.deepEqual(d.items.find(x => x.id === 'n1').pids, [per.id]);
-  assert.equal(await apLn(p, 'n1').locator('.appic.on').innerText(), '김담당', '딱지에 이름');
+  assert.equal(await apLn(p, 'n1').locator('.appic.on').innerText(), '김담당', '딱지에 이름'); assert.ok(gray(await chipCol('n1')), '이름 딱지도 기본 무채색');
   assert.equal(await apLn(p, 'n1').locator('.pw').count(), 0, '뒤에 또 안 붙음');
-  /* ② 다른 줄(하위)은 목록에서 고르기 */
-  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.click('.pbox .popt:has-text("김담당")'); await Z();
-  assert.deepEqual((await h.doc()).items.find(x => x.id === 's1').pids, [per.id], '하위도 같은 규칙');
-  /* ③ 우클릭 메뉴에도 PIC 줄 → 누르면 같은 칸 */
+  /* ② 하위 줄: 치면 목록이 좁혀지고, 고르면 이름 칸에 들어감 → 색 청록 → [저장]. 같은 이름은 어디서나 같은 색 */
+  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.keyboard.type('김'); await p.click('.picpop .popt:has-text("김담당")'); await Z();
+  assert.equal(await p.locator('.picpop .pcin').inputValue(), '김담당 / 영업팀', '고른 이름');
+  await p.click('.picpop .pcs[data-v="teal"]'); assert.equal(await p.locator('.picpop .pcs.on').getAttribute('data-v'), 'teal');
+  await p.click('.picpop [data-a="picSave"]'); await Z();
+  d = await h.doc(); assert.deepEqual(d.items.find(x => x.id === 's1').pids, [per.id], '하위도 같은 규칙'); assert.equal(d.people.find(x => x.id === per.id).color, 'teal', '이름별 색 기억');
+  for (const id of ['n1', 's1']) { assert.equal(await apLn(p, id).locator('.appic.pc-teal').count(), 1, id + ' 같은 색'); assert.ok(!gray(await chipCol(id)), id + ' 색 칠함'); }
+  /* 다시 열면 그 사람 색이 골라져 있음 */
+  await apLn(p, 'n1').locator('.appic').click(); await Z(); assert.equal(await p.locator('.picpop .pcs.on').getAttribute('data-v'), 'teal', '기억한 색');
+  await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator('.picpop').count(), 0, 'Esc = 닫기');
+  /* ③ 우클릭 메뉴에도 PIC 줄 → 누르면 같은 창 */
   await apLn(p, 'n2').click({ button: 'right' }); await Z();
   assert.ok(/PIC/.test(await p.locator('.sjpop').innerText()), '메뉴에 PIC');
-  await p.click('.sjpop [data-a="apPic"]'); await Z(); assert.equal(await p.locator('.sjpop').count(), 0, '메뉴 닫힘'); assert.equal(await p.locator('.pbox .pq').count(), 1, 'PIC 칸 열림');
+  await p.click('.sjpop [data-a="apPic"]'); await Z(); assert.equal(await p.locator('.sjpop').count(), 0, '메뉴 닫힘'); assert.equal(await p.locator('.picpop .pcin').count(), 1, 'PIC 창 열림');
   await p.keyboard.type('이둘, 박셋'); await p.keyboard.press('Enter'); await Z();
   d = await h.doc(); assert.equal(d.items.find(x => x.id === 'n2').pids.length, 2, '쉼표 = 여러 명'); assert.equal(await apLn(p, 'n2').locator('.appic.on').innerText(), '이둘 +1');
   /* ④ 빼기 · Ctrl+Z */
-  await apLn(p, 'n2').locator('.appic').click(); await Z(); await p.click('.pbox [data-a="pClear"]'); await Z();
+  await apLn(p, 'n2').locator('.appic').click(); await Z(); await p.click('.picpop [data-a="picClear"]'); await Z();
   assert.ok(!(await h.doc()).items.find(x => x.id === 'n2').pids, '빼기'); assert.equal(await apLn(p, 'n2').locator('.appic:not(.on)').innerText(), 'PIC');
   await p.keyboard.press('Control+z'); await Z(); assert.equal((await h.doc()).items.find(x => x.id === 'n2').pids.length, 2, 'Ctrl+Z');
-  /* ⑤ 인쇄: 빈 PIC는 안 찍힘, 이름은 찍힘 */
+  /* ⑤ 무채색으로 되돌리기 */
+  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.click('.picpop .pcs[data-v=""]'); await p.click('.picpop [data-a="picSave"]'); await Z();
+  assert.ok(!(await h.doc()).people.find(x => x.id === per.id).color, '무채색'); assert.ok(gray(await chipCol('n1')), 'n1도 무채색');
+  /* ⑥ 인쇄: 빈 PIC는 안 찍힘, 이름은 찍힘 */
   await p.emulateMedia({ media: 'print' }); await Z();
   assert.equal(await apLn(p, 'n3').locator('.appic').isVisible(), false, '빈 PIC 안 찍힘'); assert.equal(await apLn(p, 'n1').locator('.appic').isVisible(), true, '이름은 찍힘');
   await p.emulateMedia({ media: 'screen' });
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주 관리표: 끝낸 줄은 연하게 — 글 · 체크 · 딱지 회색, ✓ 끝낸 날은 그대로, 올리면 조금 진해짐, 취소선 없음'] = async () => {
+  const doc = apDoc(); const n1 = doc.items.find(x => x.id === 'n1'); n1.side = 'done'; n1.doneAt = new Date('2026-12-10T10:00:00+09:00').getTime();
+  const h = await sjOpen({ doc, ap: true, viewport: { width: 1920, height: 1600 } }), p = h.page; await p.waitForTimeout(300);
+  const st = (id, sel) => apLn(p, id).locator(sel).first().evaluate(e => { const s = getComputedStyle(e); return { c: s.color, w: s.fontWeight, f: s.filter, o: +s.opacity, td: s.textDecorationLine }; });
+  const lum = (c) => { const [r, g, b] = c.match(/\d+/g).map(Number); return (r + g + b) / 3; };
+  const dt = await st('n1', '.tx'), ot = await st('n2', '.tx');
+  assert.ok(lum(dt.c) > 150, '끝낸 글 연한 회색 ' + dt.c); assert.ok(lum(ot.c) < 80, '안 끝난 글 진함 ' + ot.c); assert.equal(dt.td, 'none', '취소선 없음');
+  const dp = await st('n1', '.apdp'); assert.ok(/grayscale/.test(dp.f) && dp.o <= 0.6, '부서 딱지 흐림 ' + JSON.stringify(dp));
+  const cb = await apLn(p, 'n1').locator('input[type="checkbox"]').evaluate(e => getComputedStyle(e).backgroundColor); assert.ok(lum(cb) > 170, '체크 칸 연회색 ' + cb);
+  const dd = await st('n1', '.apdd'); assert.match(await apLn(p, 'n1').locator('.apdd').innerText(), /✓ 2026\.12\.10/); assert.ok(dd.o === 1 && !/grayscale/.test(dd.f), '✓ 날짜는 또렷');
+  await apLn(p, 'n1').locator('.tx').hover(); await p.waitForTimeout(250);
+  assert.ok(lum((await st('n1', '.tx')).c) < lum(dt.c) - 20, '올리면 조금 진해짐');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['지금 할 일: 체크 안 된 것 중 제일 위 = 주황(번호 줄은 번호, 하위 줄은 앞 동그라미) · P\u004f마다 · 우클릭 지정 · 체크하면 자동 · 자동으로 되돌리기 · Ctrl+Z'] = async () => {
+  const doc = apDoc();
+  doc.items.push({ id: 's1', u: 1, caseId: 'a1', stepId: '', parent: 'n2', text: '하위 가', side: 'me', who: '', due: 0, day: 0, wk: '', after: '', c: 1, m: 1, sjo: 20 });
+  doc.items.push({ id: 's2', u: 1, caseId: 'a1', stepId: '', parent: 'n2', text: '하위 나', side: 'me', who: '', due: 0, day: 0, wk: '', after: '', c: 1, m: 1, sjo: 21 });
+  const h = await sjOpen({ doc, ap: true, viewport: { width: 1920, height: 1600 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
+  const nowIn = async (cid) => p.$$eval('.apr[data-id="' + cid + '"] .apl .ln.isnow', a => a.map(e => e.getAttribute('data-id')));
+  const chk = async (id) => { await apLn(p, id).locator('input[type="checkbox"]').click(); await Z(); };
+  assert.deepEqual(await nowIn('a1'), ['n1'], '처음 = 1번'); assert.equal(await apLn(p, 'n1').locator('.apnum.n').count(), 1, '번호가 주황');
+  assert.equal(await p.locator('.apr[data-id="a1"] .apnum.n').count(), 1, '한 P\u004f에 하나');
+  const bg = await apLn(p, 'n1').locator('.apnum.n').evaluate(e => getComputedStyle(e).backgroundColor); const [r, g, b] = bg.match(/\d+/g).map(Number); assert.ok(r > 200 && g < 140 && b < 100, '주황 ' + bg);
+  /* 1 · 2 체크 → 2의 첫 하위(번호 없음)가 지금 = 앞에 주황 동그라미, 윗줄(2) 번호는 진행 중 색 안 칠함 */
+  await chk('n1'); assert.deepEqual(await nowIn('a1'), ['n2'], '1 끝 → 2');
+  await chk('n2'); assert.deepEqual(await nowIn('a1'), ['s1'], '2 끝 → 하위 가');
+  assert.equal(await apLn(p, 's1').locator('.nowdot').count(), 1, '하위 줄 앞 주황 동그라미'); assert.equal(await p.locator('.apr[data-id="a1"] .apnum.n').count(), 0, '번호는 안 칠함');
+  await chk('s1'); assert.deepEqual(await nowIn('a1'), ['s2'], '하위 가 끝 → 하위 나');
+  await chk('s2'); assert.deepEqual(await nowIn('a1'), ['n3'], '하위 다 끝 → 3번');
+  await p.keyboard.press('Control+z'); await Z(); assert.deepEqual(await nowIn('a1'), ['s2'], 'Ctrl+Z');
+  /* 우클릭 → 지금 할 일로 지정 (3번) */
+  await apLn(p, 'n3').click({ button: 'right' }); await Z();
+  assert.ok(/지금 할 일/.test(await p.locator('.sjpop').innerText()), '메뉴에 지금 할 일'); assert.equal(await p.locator('.sjpop [data-a="nowAuto"]').count(), 0, '자동일 땐 되돌리기 없음');
+  await p.click('.sjpop [data-a="nowSet"]'); await Z();
+  assert.deepEqual(await nowIn('a1'), ['n3'], '지정한 줄'); assert.equal(await apLn(p, 's2').locator('.nowdot').count(), 0);
+  assert.equal((await h.doc()).cases.find(x => x.id === 'a1').nowIt, 'n3', 'P\u004f에 저장');
+  /* 자동으로 되돌리기 */
+  await apLn(p, 'n3').click({ button: 'right' }); await Z(); assert.match(await p.locator('.sjpop [data-a="nowSet"]').innerText(), /직접 지정/);
+  await p.click('.sjpop [data-a="nowAuto"]'); await Z(); assert.deepEqual(await nowIn('a1'), ['s2'], '자동'); assert.ok(!(await h.doc()).cases.find(x => x.id === 'a1').nowIt);
+  /* 다시 지정 → 그 줄 체크하면 저절로 자동 */
+  await apLn(p, 'n3').click({ button: 'right' }); await Z(); await p.click('.sjpop [data-a="nowSet"]'); await Z();
+  await chk('n3'); assert.deepEqual(await nowIn('a1'), ['s2'], '지정한 줄 끝 → 자동'); assert.ok(!(await h.doc()).cases.find(x => x.id === 'a1').nowIt, '지정 풀림');
+  /* 만약 줄은 지금 할 일이 아님 */
+  assert.equal(await p.locator('.apr .ln.isnow[data-id="f1"]').count(), 0);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['원래 앱: 끝낸 줄 연하게 · 담당자 옆 창(이름 · 색 · 저장) · 지금 할 일 주황 동그라미 · 우클릭 지정 · 간단히 보기 번호'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
+  const lum = (c) => { const [r, g, b] = c.match(/\d+/g).map(Number); return (r + g + b) / 3; };
+  /* 끝낸 줄 */
+  const dn = p.locator('.ln.done').first(); assert.ok(lum(await dn.locator('.tx').evaluate(e => getComputedStyle(e).color)) > 150, '끝낸 글 연함');
+  assert.equal(await dn.locator('.tx').evaluate(e => getComputedStyle(e).textDecorationLine), 'none', '취소선 없음');
+  /* 지금 할 일: P\u004f(카드)마다 내 차례 칸 체크 안 된 첫 줄 */
+  const card = p.locator('.cgrp').first(), cid = await card.locator('.ln').first().evaluate(e => { const d = JSON.parse(localStorage.getItem('hc_doc:local')); return d.items.find(x => x.id === e.getAttribute('data-id')).caseId; });
+  const doc0 = await h.doc();
+  const nows = async () => p.$$eval('.ln.isnow', a => a.map(e => e.getAttribute('data-id')));
+  let N = await nows(); const first = N.find(id => doc0.items.find(x => x.id === id).caseId === cid); assert.ok(first, '카드에 지금 할 일');
+  assert.equal(await p.locator('.ln.isnow[data-id="' + first + '"] .nowdot').count(), 1, '주황 동그라미');
+  assert.equal(N.filter(id => doc0.items.find(x => x.id === id).caseId === cid).length, 1, '카드마다 하나');
+  /* 우클릭 → 다른 줄을 지금 할 일로 */
+  const other = p.locator('.ln:not(.done):not(.isnow)[data-id]').filter({ has: p.locator('.tx') }).first(); const oid = await other.getAttribute('data-id'), ocid = doc0.items.find(x => x.id === oid).caseId;
+  await other.locator('.tx').click({ button: 'right' }); await Z(); await p.click('.pop [data-a="nowSet"]'); await Z();
+  assert.equal(await p.locator('.ln.isnow[data-id="' + oid + '"] .nowdot').count(), 1, '지정한 줄');
+  assert.equal((await h.doc()).cases.find(x => x.id === ocid).nowIt, oid);
+  await p.locator('.ln[data-id="' + oid + '"] input[type="checkbox"]').click(); await Z();
+  assert.ok(!(await h.doc()).cases.find(x => x.id === ocid).nowIt, '체크하면 자동으로');
+  /* 담당자 옆 창 + 색 */
+  const l1 = p.locator('.c-in .ln').first(); await tailOn(l1); await l1.locator('.who').click(); await Z();
+  assert.equal(await p.locator('.picpop').count(), 1); assert.match(await p.locator('.picpop .ph b').innerText(), /담당자/);
+  await p.keyboard.type('김철수 / 구매팀'); await p.click('.picpop .pcs[data-v="violet"]'); await p.click('.picpop [data-a="picSave"]'); await Z();
+  const per = (await h.doc()).people.find(x => x.name === '김철수'); assert.equal(per.color, 'violet');
+  assert.equal(await l1.locator('.who.on.pc-violet').count(), 1, '색 딱지');
+  /* 간단히 보기: 지금 할 일 번호가 주황 동그라미 */
+  await p.reload(); await p.waitForSelector('.bd'); await p.evaluate((cid) => { const d = JSON.parse(localStorage.getItem('hc_doc:local')); d.cases.find(x => x.id === cid).mini = 1; localStorage.setItem('hc_doc:local', JSON.stringify(d)); }, cid);
+  await p.reload(); await p.waitForSelector('.mcard'); await p.waitForTimeout(200);
+  const mn = p.locator('.mcard .ln.isnow .mno').first(); assert.equal(await mn.count(), 1, '작은 카드 번호');
+  const mb = await mn.evaluate(e => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopLeftRadius]; }); assert.ok(lum(mb[0]) > 100 && /^\d/.test(mb[1]) && parseFloat(mb[1]) >= 8, '주황 동그라미 ' + mb);
   assert.deepEqual(h.errors, []); await h.close();
 };
 
