@@ -318,8 +318,10 @@ function railOff() { return SJ && !!lsGet('hc_railoff', 0); }
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
 applyRailOff();
 var ICO_RAIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2.2"/><path d="M6 3v10"/><path class="rp" d="M2.5 4.2c0-.5.4-.9.9-.9H5.4v9.4H3.4c-.5 0-.9-.4-.9-.9z"/></svg>';
-function railTogHtml() {
+function railTogHtml(inRail) {
   var off = railOff(), t = off ? '목록 펴기' : '목록 접기';
+  if (inRail) return '<span class="rtog rin2" role="button" data-a="railTog" title="왼쪽 목록 접기 (Ctrl+\\)" aria-label="왼쪽 목록 접기">' + ICO_RAIL + '<span class="tt">목록 접기</span></span>';   // 12/18 사용자: 목록 접기는 "전체" 줄 오른쪽에
+  if (!off) return '<span class="rtog hdph" hidden></span>';   // 펴진 동안 머리 띠엔 없음(접으면 그 자리에 "목록 펴기")
   return '<button type="button" class="rtog' + (off ? ' off' : '') + '" data-a="railTog" aria-pressed="' + off + '" title="왼쪽 목록 ' + (off ? '펴기' : '접기') + ' (Ctrl+\\)" aria-label="왼쪽 ' + t + '">' + ICO_RAIL + '<span class="tt">' + t + '</span></button>';
 }
 ACT.railTog = function (el, e) {
@@ -342,10 +344,10 @@ var ICO_FOPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d=
 function coInit(name) { var m = String(name || '').trim().match(/[0-9A-Za-z가-힣]/); return m ? m[0].toUpperCase() : '·'; }
 var ICO_ALL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.3"/></svg>';
 function railHtml(cos) {
-  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span></button>' + (cos.length ? miniRailHtml() : '') + '<div class="rsep" aria-hidden="true"></div>';
+  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
   cos.forEach(function (co) {
-    var OT = openTree(casesOf(co.id, false)), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
-    var kids = op ? casesOf(co.id, false) : [];
+    var OT = openTree(casesOf(co.id, false).filter(function (c) { return !inMini(c); })), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
+    var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 PO는 위 "간단 버전 목록"에
     h += '<div class="rco' + (op ? ' op' : '') + (here ? ' here' : '') + '"><button type="button" class="rtw" data-a="railFold" data-id="' + co.id + '" aria-expanded="' + op + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' +
       (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + rinHtml('co', co.id, co.name) + '</div></div>' :
       '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span><span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
@@ -364,7 +366,7 @@ function railHtml(cos) {
       h += tree('', 1);
     }
   });
-  return h + coAddHtml() + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
+  return h + coAddHtml() + '</div>' + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
 }
 /* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · PO · 항차를 7일 보관, "되살리기"로 원래 자리에 ─────────
  * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
@@ -550,7 +552,7 @@ function cardsHtml(arr, full) {
 function boardHtml() {
   BAND_I = 0;
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
-  if (SJ || !cos.length) ui.miniView = 0;
+  if (!cos.length) ui.miniView = 0;
   var full = !!ui.co, list = full ? [IX.company[ui.co]] : ui.miniView ? [] : cos, body = '', head, AP = SJ && cos.length && apOn();   // 신규 수주: 판 = 관리표 메인(52-sjap.js)
   (AP ? [] : list).forEach(function (co) {
     var cs = casesOf(co.id, false), coOpen = full || !(ui.coFold && ui.coFold[co.id]);
@@ -568,7 +570,7 @@ function boardHtml() {
     if (coOpen) {
       if (full && ui.only) cs = cs.filter(function (c) { for (var x = c; x; x = parentOf(x)) if (x.id === ui.only) return true; return false; });
       var shown = cs.filter(function (c) { var p = parentOf(c); return !(p && !p.closed === !c.closed && p.companyId === co.id && isFolded(p) && ui.sel !== c.id); });
-      var MI = SJ || (full && ui.only) ? [] : minisOf(co.id);   // 간단히 보기 PO(와 그 항차)는 큰 카드에서 빼고 아래 작은 카드로 (46-mini.js). 왼쪽 목록에서 그 PO를 누르면 자세히
+      var MI = full && ui.only ? [] : minisOf(co.id);   // 간단히 보기 PO(와 그 항차)는 큰 카드에서 빼고 아래 작은 카드로 (46-mini.js). 왼쪽 목록에서 그 PO를 누르면 자세히
       if (MI.length) shown = shown.filter(function (c) { return !inMini(c); });
       if (SJ) shown = shown.filter(pjShow);   // 신규 수주: 상황 합계 · 찾기로 거르기
       body += cs.length ? cardsHtml(shown, full) : '<div class="cgrp none"><button type="button" class="addcase" data-a="newCaseOpen" data-co="' + co.id + '">' + ICO.plus + 'PO 추가</button></div>';
@@ -581,7 +583,7 @@ function boardHtml() {
     }
     body += '</section>';
   });
-  if (!SJ && cos.length && !full) { var ML = miniAll(); if (ui.miniView) body = miniGridHtml(ML, '', ''); else if (ML.length) body += miniGridHtml(ML, '', '간단히 보기'); }
+  if (!AP && cos.length && !full) { var ML = miniAll(); if (ui.miniView) body = miniGridHtml(ML, '', ''); else if (ML.length) body += miniGridHtml(ML, '', '간단히 보기'); }
   if (full) {
     var co = IX.company[ui.co], ONLY = ui.only && IX.cs[ui.only];
     head = '<div class="bhead"><div class="bcrumb"><button type="button" class="lnk" data-a="goCo" data-id="">전체</button><span aria-hidden="true">›</span>' + (ONLY ? '<button type="button" class="lnk" data-a="goCo" data-id="' + co.id + '">' + esc(co.name) + '</button><span aria-hidden="true">›</span><span>' + esc(ONLY.name) + '</span>' : '<span>' + esc(co.name) + '</span>') + '</div>' +
@@ -593,8 +595,8 @@ function boardHtml() {
   } else head = '<div class="bhead"><div class="btitle"><h2 class="big">' + (ui.miniView ? '간단히 보기' : '전체') + '</h2></div></div>';
   if (SJ && cos.length) head = head.slice(0, -6) + sjBarHtml() + '</div>';   // 신규 수주: 판 위 오른쪽 보기 단추 (.bhead 안 맨 끝)
   if (!cos.length) body = '<div class="empty0"><strong>아직 업체와 PO가 없어.</strong><span class="mut">PO 추가로 업체와 첫 PO를 만들거나, 받아 둔 파일이 있으면 가져와.</span><div class="row"><button class="btn pri" data-a="caseNew">' + ICO.plus + 'PO 추가</button><button class="btn" data-a="import">파일에서 가져오기</button></div></div>';
-  var colh = cos.length && SJ ? sjColh() : cos.length && !ui.miniView ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
-  if (AP) { body = apBodyHtml(list, full); colh = apHeadHtml(); }   // 관리표: 업체 띠 > P\u004f 한 줄(펼치면 아래에 원래 판)
+  var colh = ui.miniView ? '' : cos.length && SJ ? sjColh() : cos.length ? '<div class="colh" aria-hidden="true"><div></div><div class="colg"><span class="c-in">' + ICO_L + '내부 회신 대기</span><span class="c-me">내 차례</span><span class="c-cu">고객 회신 대기' + ICO_R + '</span></div></div>' : '';
+  if (AP) { if (ui.miniView) body = miniGridHtml(miniAll(), '', ''); else { body = apBodyHtml(list, full); colh = apHeadHtml(); } }   // 관리표: 업체 띠 > P\u004f 한 줄(펼치면 아래에 원래 판)
   if (SJ && cos.length && ui.sjf.tab === 'rep') { body = sjRepHtml(); colh = ''; }   // 신규 수주: 보고 탭 (49-sjreport.js)
   if (SJ && cos.length && ui.sjf.tab === 'flow') { body = sjFlowHtml(); colh = ''; }
   var LF = ui.linkFrom && IX.item[ui.linkFrom];
@@ -625,7 +627,7 @@ ACT.goCo = function (el, e) {
 };
 window.addEventListener('popstate', function (e) {
   if (!mode) return;
-  var id = (e.state && e.state.hcCo) || ''; ui.co = IX.company[id] ? id : ''; ui.miniView = !SJ && !ui.co && e.state && e.state.hcMini ? 1 : 0; ui.only = (e.state && e.state.hcOnly && IX.cs[e.state.hcOnly]) ? e.state.hcOnly : '';
+  var id = (e.state && e.state.hcCo) || ''; ui.co = IX.company[id] ? id : ''; ui.miniView = !ui.co && e.state && e.state.hcMini ? 1 : 0; ui.only = (e.state && e.state.hcOnly && IX.cs[e.state.hcOnly]) ? e.state.hcOnly : '';
   closeFloat(); ui.sel = ''; ui.add = null; if (typing()) pendingRender = true; else render();
 });
 ACT.toggleClosed = function () { ui.showClosed = !ui.showClosed; render(); };
@@ -645,7 +647,8 @@ function railSibs() {
   if (rdg.co) return [].slice.call(document.querySelectorAll('.rail .rco'));
   var c = IX.cs[rdg.id]; if (!c) return [];
   var lot = isLot(c);
-  return [].filter.call(document.querySelectorAll('.rail .ri.k'), function (x) { var y = IX.cs[x.getAttribute('data-id')]; return y && isLot(y) === lot && !!y.closed === !!c.closed && y.companyId === c.companyId; });
+  var sec = rdg.el.closest('.rsecb');
+  return [].filter.call(document.querySelectorAll('.rail .ri.k'), function (x) { var y = IX.cs[x.getAttribute('data-id')]; return y && isLot(y) === lot && !!y.closed === !!c.closed && y.companyId === c.companyId && x.closest('.rsecb') === sec; });
 }
 /* 끌어 놓은 자리가 같은 업체의 다른 PO 밑이면 그쪽으로 옮기고 그 자리 순서에 넣음. 같은 곳이면 순서만. 다른 업체로는 안 옮김 */
 function railMove(dr, t, pos) {

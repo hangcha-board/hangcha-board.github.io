@@ -2858,16 +2858,17 @@ T['수주 관리표: PIC(담당자) = 무채색 딱지 — 눌러서 이름 쓰�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
-T['수주: 왼쪽 목록 접기 · 펴기 — 머리 띠 단추 · Ctrl+\\ · 이 기기에 기억 · 표가 넓어짐 · 원래 앱엔 없음'] = async () => {
+T['수주: 왼쪽 목록 접기 · 펴기 — "전체" 줄 오른쪽 단추(접으면 머리 띠에 펴기) · Ctrl+\\ · 이 기기에 기억 · 표가 넓어짐 · 원래 앱엔 없음'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1200 } }), p = h.page, Z = () => p.waitForTimeout(400); await p.waitForTimeout(300);
-  const st = () => p.evaluate(() => ({ w: Math.round(document.querySelector('.rail').getBoundingClientRect().width), vis: getComputedStyle(document.querySelector('.rail')).visibility, t: document.querySelector('.hd .rtog').innerText.trim(), bp: Math.round(document.querySelector('.bpane').getBoundingClientRect().width) }));
-  let a = await st(); assert.equal(a.t, '목록 접기'); assert.ok(a.w >= 240, '처음엔 펴짐');
+  const st = () => p.evaluate(() => ({ w: Math.round(document.querySelector('.rail').getBoundingClientRect().width), vis: getComputedStyle(document.querySelector('.rail')).visibility, t: (document.documentElement.classList.contains('railoff') ? document.querySelector('.hd .rtog:not(.hdph)') : document.querySelector('.rail .rall .rtog')).innerText.trim(), hd: document.querySelectorAll('.hd .rtog:not(.hdph)').length, bp: Math.round(document.querySelector('.bpane').getBoundingClientRect().width) }));
+  let a = await st(); assert.equal(a.t, '목록 접기'); assert.equal(a.hd, 0, '펴진 동안 머리 띠엔 단추 없음');
+  const rb = await p.locator('.rail .rall .rtog').boundingBox(), rr = await p.locator('.rail .rall:not(.rmini)').boundingBox(); assert.ok(rb.x > rr.x + rr.width / 2, '전체 줄 오른쪽'); assert.ok(a.w >= 240, '처음엔 펴짐');
   await apLn(p, 'n1').locator('.tx').click(); await p.waitForTimeout(150); await p.keyboard.type('ㄱ');   // 쓰는 중에 Ctrl+\ = 쓰던 칸 · 글 그대로
   await p.keyboard.press('Control+Backslash'); await Z();
   let b = await st(); assert.deepEqual([b.w, b.vis, b.t], [0, 'hidden', '목록 펴기'], '접힘'); assert.ok(b.bp >= a.bp + a.w - 2, '표가 그만큼 넓어짐');
   assert.ok(await p.evaluate(() => document.activeElement.classList.contains('tedit') && /ㄱ$/.test(document.activeElement.value)), '고치던 칸 · 글 그대로'); await p.keyboard.press('Escape');
-  await p.click('.hd .rtog'); await Z(); assert.equal((await st()).t, '목록 접기', '단추로 펴기');
-  await p.click('.hd .rtog'); await Z(); assert.equal((await st()).w, 0, '단추로 접기');
+  await p.click('.hd .rtog:not(.hdph)'); await Z(); assert.equal((await st()).t, '목록 접기', '단추로 펴기'); assert.equal((await st()).hd, 0);
+  await p.click('.rail .rall .rtog'); await Z(); assert.equal((await st()).w, 0, '단추로 접기'); assert.equal(await p.evaluate(() => !!document.querySelector('.rail .rall.on')), true, '전체로 가지 않음(그 줄 눌림 아님)');
   assert.equal(await p.evaluate(() => localStorage.getItem('sj_railoff')), '1', '이 기기에 기억');
   await p.reload(); await p.waitForSelector('.bd'); await p.waitForTimeout(500);
   assert.equal((await st()).w, 0, '다시 열어도 접힌 채');
@@ -2877,7 +2878,7 @@ T['수주: 왼쪽 목록 접기 · 펴기 — 머리 띠 단추 · Ctrl+\\ · �
   assert.equal(await p.evaluate(() => localStorage.getItem('sj_railoff')), null);
   assert.deepEqual(h.errors, []); await h.close();
   const r = await H.open({ viewport: { width: 1600, height: 900 } }); await r.page.waitForTimeout(300);
-  assert.equal(await r.page.locator('.hd .rtog').count(), 0, '원래 앱은 그대로');
+  assert.equal(await r.page.locator('.rtog').count(), 0, '원래 앱은 그대로');
   await r.page.keyboard.press('Control+Backslash'); await r.page.waitForTimeout(300); assert.ok(await r.page.evaluate(() => !document.documentElement.classList.contains('railoff')));
   await r.close();
 };
@@ -2917,6 +2918,8 @@ T['간단히 보기: 우클릭으로 작은 카드 · 한 행 4개 · 번호 · 
   /* ① 전체: 간단히 보기 PO는 큰 카드에서 빠지고 아래 격자에 */
   assert.equal(await p.locator('.bd .crow[data-id="c4"]').count(), 0, '큰 카드에서 빠짐');
   assert.equal(await card('c4').count(), 1, '격자에 있음');
+  assert.deepEqual(await p.$$eval('.rail .rsech', a => a.map(e => e.getAttribute('data-k'))), ['mini', 'main'], '목록 두 구역: 간단 버전 위 · 본 버전 아래');
+  assert.equal(await p.locator('.rail .rminis .ri[data-id="c4"]').count(), 1, '간단 버전 목록에 그 PO'); assert.equal(await p.locator('.rail .rsecb[data-k="main"] .ri[data-id="c4"]').count(), 0, '본 버전 목록에선 빠짐');
   /* ② 우클릭 "간단히 보기" → 작은 카드로 */
   await p.locator('.bd .crow[data-id="c3"] .c1').click({ button: 'right' }); await Z();
   await p.click('.blkpop [data-a="miniSet"][data-v="1"]'); await Z();
@@ -2992,6 +2995,55 @@ T['간단히 보기: 우클릭으로 작은 카드 · 한 행 4개 · 번호 · 
   await card('c4').locator('.mhd').click({ button: 'right', position: { x: 300, y: 20 } }); await Z();
   await p.click('.blkpop [data-a="miniSet"][data-v="0"]'); await Z();
   assert.equal(await p.locator('.bd .crow[data-id="c4"]').count(), 1, '자세히로 되돌림'); assert.ok(!(await h.doc()).cases.find(c => c.id === 'c4').mini);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['간단히 보기 · 수주: 관리표 P\u004f 우클릭 → 작은 카드(할 일 목록 그대로) · 목록 두 구역(간단 버전 / 본 버전, 둘 다 접힘) · 카드 안 Enter · 방향키 · 끌기 · 되돌리기'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1200 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(300);
+  const secs = () => p.$$eval('.rail .rsech', a => a.map(e => e.getAttribute('data-k') + ':' + e.querySelector('.rsecn').textContent));
+  assert.deepEqual(await secs(), ['mini:0개', 'main:1곳'], '목록 맨 위 = 간단 버전 목록, 그 밑 = 본 버전 목록');
+  /* 관리표 P\u004f 칸 우클릭 → 간단히 보기 */
+  await p.locator('.apr[data-id="a1"] .aptn').click({ button: 'right' }); await Z();
+  assert.equal(await p.locator('.blkpop [data-a="blkDel"]').count(), 0, '판에선 지우기 없음(수주 규칙)');
+  await p.click('.blkpop [data-a="miniSet"][data-v="1"]'); await Z();
+  assert.equal((await h.doc()).cases.find(x => x.id === 'a1').mini, 1);
+  assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a2'], '관리표 줄에서 빠짐');
+  const card = p.locator('.bd .mcard[data-id="a1"]'); assert.equal(await card.count(), 1, '아래 작은 카드');
+  assert.deepEqual(await card.locator('.apcol .apnum').allInnerTexts(), ['1', '2', '3'], '번호 그대로');
+  assert.deepEqual(await secs(), ['mini:1개', 'main:1곳']); assert.equal(await p.locator('.rail .rminis .ri[data-id="a1"]').count(), 1, '간단 버전 목록에 보임');
+  assert.equal(await p.locator('.rail .rsecb[data-k="main"] .ri[data-id="a1"]').count(), 0, '본 버전 목록에선 빠짐');
+  /* 카드 안 쓰는 줄 Enter = 그 카드에 할 일 */
+  await card.locator('textarea.apq').click(); await p.keyboard.type('카드에서 쓴 일'); await p.keyboard.press('Enter'); await Z();
+  assert.ok((await h.doc()).items.some(x => x.caseId === 'a1' && x.text === '카드에서 쓴 일' && !x.del), 'Enter = 할 일 추가');
+  assert.deepEqual(await card.locator('.apcol .apnum').allInnerTexts(), ['1', '2', '3', '4']);
+  /* ↑ = 카드 안 위 칸, 맨 위에서 ↑ 해도 다른 줄로 안 넘어감 */
+  await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await p.evaluate(() => { const e = document.querySelector('.csel'); return !!(e && e.closest('.mcard[data-id="a1"]')); }), true, '↑ = 카드 안');
+  for (let i = 0; i < 8; i++) await p.keyboard.press('ArrowUp'); await Z();
+  assert.equal(await p.evaluate(() => { const e = document.querySelector('.csel'); return !!(e && e.closest('.mcard[data-id="a1"]')); }), true, '카드 밖으로 안 나감');
+  await p.keyboard.press('Escape'); await p.evaluate(() => document.activeElement && document.activeElement.blur());
+  /* 끌기: 3번을 1번 위로 → 반투명 + 밀려남 */
+  const bx = async (id) => card.locator('.ln[data-id="' + id + '"] .tx').boundingBox();
+  const A = await bx('n3'), B = await bx('n1');
+  await p.mouse.move(A.x + 20, A.y + A.height / 2); await p.mouse.down(); await p.mouse.move(A.x + 20, A.y - 10, { steps: 3 }); await p.mouse.move(B.x + 20, B.y + 2, { steps: 8 }); await Z();
+  const mid = await p.evaluate(() => ({ push: document.querySelectorAll('.mcard .apu.sjpush').length, ghost: !!document.getElementById('dghost'), src: !!document.querySelector('.mcard .apl .ln[data-id="n3"].dsrc, .mcard .apl .dsrc .ln[data-id="n3"]') }));
+  assert.ok(mid.push > 0 && mid.ghost && mid.src, '반투명 따라옴 + 밀려남 ' + JSON.stringify(mid));
+  await p.mouse.up(); await p.waitForTimeout(420);
+  assert.deepEqual((await apIds(h, 'a1')).slice(0, 3), ['n3', 'n1', 'n2'], '놓은 자리로');
+  /* 구역 접기 · 펴기(이 기기에 기억) */
+  await p.click('.rail .rsech[data-k="mini"]'); await Z(); assert.equal(await p.locator('.rail .rminis').isVisible(), false, '간단 버전 접힘');
+  await p.click('.rail .rsech[data-k="main"]'); await Z(); assert.equal(await p.locator('.rail .rco').first().isVisible(), false, '본 버전 접힘');
+  await p.reload(); await p.waitForSelector('.bd'); await p.waitForTimeout(400);
+  assert.equal(await p.locator('.rail .rco').first().isVisible(), false, '다시 열어도 접힌 채');
+  await p.click('.rail .rsech[data-k="mini"]'); await p.click('.rail .rsech[data-k="main"]'); await Z();
+  assert.equal(await p.locator('.rail .rminis').isVisible(), true); assert.equal(await p.locator('.rail .rco').first().isVisible(), true);
+  /* 카드로 모아 보기 → 격자만, 카드 이름 = 원래 줄(자세히) */
+  await p.click('.rail .rmini'); await Z(); assert.equal(await p.locator('.apr[data-id]').count(), 0); assert.equal(await p.locator('.bd .mcard').count(), 1);
+  await p.locator('.bd .mcard[data-id="a1"] .mnm').click(); await Z();
+  assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a1'], '이름 누르면 그 P\u004f 줄');
+  /* 되돌리기 */
+  await p.click('.rail .rall:not(.rmini)'); await Z();
+  await p.locator('.bd .mcard[data-id="a1"] .mhd').click({ button: 'right', position: { x: 300, y: 10 } }); await Z();
+  await p.click('.blkpop [data-a="miniSet"][data-v="0"]'); await Z();
+  assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a1', 'a2'], '자세히 보기로 되돌림');
   assert.deepEqual(h.errors, []); await h.close();
 };
 
