@@ -174,10 +174,15 @@
 - 자료 바꿀 것 없음: 옛 'chi' · 'scr'가 곧 장비. 채널 · Inlet 값은 파츠로 바꿔도 안 지움(다시 장비로 돌리면 보임).
 - 검사: '수주: 제품 구분 …', '수주 관리표: Product = …', '사양 트리 박스'는 장비 먼저 누르게 고침.
 
-## 수주 37 + 원래 앱 96 (12/18): 끝낸 줄 연하게 · PIC 색 창 · 지금 할 일 — 두 앱
+## 수주 38 + 원래 앱 97 (12/18, 처음 37 · 96으로 만들다 다른 스레드와 겹쳐 번호만 바뀜): 끝낸 줄 연하게 · PIC 색 창 · 지금 할 일 — 두 앱
 - 끝낸 줄: css/50-lines.css `.ln.done .tx` 연회색(#a4a7b1, 굵기 400, hover 진하게), 체크 칸 #c3c5cd, 딱지 `.ln.done>:where(.apdp,.apwh,.apsrc,.appic,.sjw,.pw,.pbchip,.sjifc,.chip,.sjfl)` grayscale + opacity .5(hover .8). 관리표 끝낸 줄 바탕 투명(62-sjap.css). ✓ 날짜(.apdd)는 그대로.
 - PIC 창: 45-people.js ACT.pPick → ui.pop {type:'pic'}(popHtml → picPopHtml), PCOLS · pColCls · picListHtml · pResolve · ACT.picSave/picClear/picCol/picPick. 옛 줄 밑 칸(pwBoxHtml · ENT.pEnter)은 안 씀(남겨 둠). 사람 자료에 color만 더함. 52-sjap.js apPicHtml · ACT.apPic(메뉴에서 → 그 줄 딱지 옆에 창). 스타일 70-float.css `.picpop`, 색 변수 50-lines.css `.pcx .pc-*`.
 - 지금 할 일: 40-board.js nowOrder · nowOpen · nowLineId(NOWC 캐시, render마다 비움) · ACT.nowSet/nowAuto · nowMenuHtml(수주 sjItemPop · 원래 앱 줄 메뉴). lineHtml에 .isnow + 번호 없는 줄은 `<b class="nowdot">`. 관리표 번호(apnum.n)는 그 줄이 지금일 때만. 간단히 보기 번호(.mno)는 95-mini.css에서 주황 동그라미. setSide('done')가 c.nowIt를 풂. 원래 앱 순서 = 내 차례 → 내부 → 고객 칸.
 - 검사: '수주 관리표: PIC(담당자) …'(창으로 바꿈), '수주 관리표: 끝낸 줄은 연하게 …', '지금 할 일: …', '원래 앱: 끝낸 줄 연하게 · 담당자 옆 창 …'.
 - 폰(hover:none)에서 관리표 체크 칸이 번호 동그라미 위에 겹치던 것(전부터, 90-narrow.css가 체크 칸을 absolute로 띄움) → 62-sjap.css에서 관리표만 position:static.
+
+## 수주 40 + 원래 앱 99 (12/18): 날짜 칸 바로 서식 + 연도 규칙 — 두 앱
+- 버그(사용자 "10/12 쓰면 바로 안 바뀌고 창 나갔다 들어오면 바뀜"): Enter · Tab 저장 때 render가 쓰던 칸(data-fk)의 친 글을 되살림 + 저장값이 같으면(같은 값 다시 씀) 다시 안 그림 → 칸에 친 글이 남음. 고침 = 30-core.js showSaved(sel, 저장값)를 CHG.apSet(52-sjap) · CHG.cinfoSet(41-lanes, 다듬은 글일 때만, 날짜 칸 제외) · ENT.sjsEnter/CHG.sjsSet(42-suju 배경 · 경과 줄) 끝과 같은 값 return 자리에서 부름.
+- 연도: parseDateIn(v, today, past). past = PO 날짜(apSet · apAutoNote · 이름), ◆ 일어난 날(CHG.sjDateSet), 경과 · 배경 줄 맨 앞 날짜(leadDate, 새 줄 · 고친 줄), 알약 메모(끝났거나 지금 단계면 past, 아직이면 앞으로). 나머지(출하일 · 도착 희망일 · 기한 · 승인 기한 · 원래 앱 출하/반입)는 옛 규칙(90일).
+- 검사: '날짜 칸: 쓰고 저장하는 순간 연도까지 …', '원래 앱: 정보 칸에 다듬어 저장되는 글 …'.
 

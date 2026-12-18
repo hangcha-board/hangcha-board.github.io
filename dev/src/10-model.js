@@ -258,7 +258,10 @@ function parseRdd(v) {
 }
 /* 칸에 쓴 날짜 → 'YYYY-MM-DD'. "3/21", "3.21", "3월 21일", "27-3-21", "2027-03-21" 모두. 연도가 없으면 오늘 90일 전부터 앞으로 9개월 안의 날짜로 봄.
  * 못 알아보면 null (칸 값 그대로 둠), 빈 칸은 '' */
-function parseDateIn(v, today) {
+/* 연도 없이 쓴 날짜(10/12)의 연도 (사용자 12/18 "그 년도는 어떻게 책정돼?"):
+ * 앞으로 올 날 칸(출하일 · 도착 희망일 · 할 일 기한 · 승인 기한) = 올해, 그 날이 석 달(90일)보다 더 지났으면 내년. 막 지난 날(이미 출하한 날 등)은 올해로 남김
+ * 지난 일 칸(past: PO 날짜 · 경과 · ◆ 일어난 날 · 끝난 단계 메모) = 올해, 그 날이 오늘보다 7일 넘게 뒤면 작년(12월에 1/15 → 올해 1월). 연도까지 쓰면 그대로 */
+function parseDateIn(v, today, past) {
   v = String(v || '').trim().replace(/\s*(월|일)\s*/g, function (x, k) { return k === '월' ? '/' : ''; }).replace(/\s+/g, '');
   if (!v) return '';
   var p2 = function (n) { return (n < 10 ? '0' : '') + n; }, mk = function (y, m, d) { var t = new Date(y, m - 1, d); return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d ? y + '-' + p2(m) + '-' + p2(d) : null; };
@@ -266,8 +269,17 @@ function parseDateIn(v, today) {
   if (m) return mk(m[1].length === 2 ? 2000 + +m[1] : +m[1], +m[2], +m[3]);
   m = /^(\d{1,2})[-.\/](\d{1,2})\.?$/.exec(v); if (!m) return null;
   var t0 = today || Date.now(), y = new Date(t0).getFullYear(), r = mk(y, +m[1], +m[2]); if (!r) return null;
-  if (new Date(y, +m[1] - 1, +m[2]).getTime() < t0 - 90 * 864e5) r = mk(y + 1, +m[1], +m[2]);
+  var at = new Date(y, +m[1] - 1, +m[2]).getTime();
+  if (past) { if (at > t0 + 7 * 864e5) r = mk(y - 1, +m[1], +m[2]); }
+  else if (at < t0 - 90 * 864e5) r = mk(y + 1, +m[1], +m[2]);
   return r;
+}
+/* 글 맨 앞 날짜(10/12 · 10.12 · 26.10.12 · 2026-10-12, 뒤가 띄어쓰기나 끝)를 연도까지 2026.10.12로. 날짜가 아니면 그대로 */
+function leadDate(v, past) {
+  return String(v || '').replace(/^\s*('?\d{2,4}[.\/-])?\d{1,2}[.\/-]\d{1,2}\.?(?=\s|$)/, function (x) {
+    var s = parseDateIn(x.trim().replace(/^'/, ''), now(), past), r = s && parseRdd(s);
+    return r && !r.month ? x.match(/^\s*/)[0] + fmtYMD(r.t) : x;
+  });
 }
 /* 고치는 칸에 넣어 둘 글: 날짜 범위 안이면 "M/D", 아니면 전체 */
 function dateInText(v, today) {

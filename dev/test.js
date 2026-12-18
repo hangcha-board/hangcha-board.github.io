@@ -2693,7 +2693,7 @@ T['수주 관리표: 할 일 = 원래 판 조작 — 쓰고 Enter(부서 · 시�
   await p.click('[data-fk="sjs-a1-n"]'); await p.keyboard.type('고객 회신 옴'); await p.keyboard.press('Enter'); await Z();
   await p.keyboard.type('12/10 현장 방문'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
   const bl = (await h.doc()).cases.find(x => x.id === 'a1').bgl.map(x => x.t);
-  assert.deepEqual(bl, ['2026.12.1 견적 요청 받음', '2026.12.16 고객 회신 옴', '12/10 현장 방문'], '경과 날짜 자동');
+  assert.deepEqual(bl, ['2026.12.1 견적 요청 받음', '2026.12.16 고객 회신 옴', '2026.12.10 현장 방문'], '경과 날짜 자동 · 쓴 날짜도 연도까지(12/18)');
   await r1.locator('.aps .sjsr').nth(0).click({ button: 'right' }); await Z(); await p.click('.sjpop [data-a="sjsSub"]'); await Z();
   await p.keyboard.type('경과 하위 줄'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
   const bg2 = (await h.doc()).cases.find(x => x.id === 'a1').bgl; assert.deepEqual([bg2[1].t, bg2[1].lv], ['경과 하위 줄', 1], '경과에도 하위 항목(날짜는 윗줄에만)');
@@ -2954,6 +2954,52 @@ T['원래 앱: 끝낸 줄 연하게 · 담당자 옆 창(이름 · 색 · 저장
   await p.reload(); await p.waitForSelector('.mcard'); await p.waitForTimeout(200);
   const mn = p.locator('.mcard .ln.isnow .mno').first(); assert.equal(await mn.count(), 1, '작은 카드 번호');
   const mb = await mn.evaluate(e => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopLeftRadius]; }); assert.ok(lum(mb[0]) > 100 && /^\d/.test(mb[1]) && parseFloat(mb[1]) >= 8, '주황 동그라미 ' + mb);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['날짜 칸: 쓰고 저장하는 순간 연도까지(Enter · Tab · 밖 누르기 · 같은 값 다시 써도) · 연도 = 앞으로 올 날 칸은 올해(90일 넘게 지났으면 내년), 지난 일 칸은 올해(7일 넘게 뒤면 작년)'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, now: '2026-12-18T10:00:00+09:00', viewport: { width: 1920, height: 1600 } }), p = h.page, Z = () => p.waitForTimeout(180); await p.waitForTimeout(300);
+  const put = async (sel, txt, how) => { const f = p.locator(sel).first(); await f.scrollIntoViewIfNeeded(); await f.click(); await Z(); await p.keyboard.press('Control+a'); await p.keyboard.type(txt); if (how === 'out') await p.mouse.click(1900, 1580); else await p.keyboard.press(how); await Z(); return p.locator(sel).first().inputValue(); };
+  const ship = '[data-fk="apf-a1-pjShip"]', pod = '[data-fk="apf-a2-pjPoD"]';
+  /* 관리표 Ship Date(앞으로 올 날) */
+  assert.equal(await put(ship, '1/15', 'Enter'), '2027.1.15', 'Enter 하자마자 · 12월에 1/15 = 내년');
+  assert.equal((await h.doc()).cases.find(c => c.id === 'a1').pjShip, '2027.1.15');
+  assert.equal(await put(ship, '10/12', 'Tab'), '2026.10.12', 'Tab · 막 지난 날(90일 안)은 올해');
+  assert.equal(await put(ship, '10/12', 'out'), '2026.10.12', '같은 값 다시 써도 바로');
+  assert.equal(await put(ship, '8/1', 'Enter'), '2027.8.1', '90일 넘게 지난 날 = 내년');
+  assert.equal(await put(ship, '2025.3.4', 'Enter'), '2025.3.4', '연도까지 쓰면 그대로');
+  /* 관리표 P\u004f 날짜(지난 날) */
+  assert.equal(await put(pod, '1/15', 'Enter'), '2026.1.15', '12월에 1/15 = 올해 1월');
+  assert.equal(await put(pod, '12/20', 'Tab'), '2026.12.20', '7일 안은 올해');
+  assert.equal(await put(pod, '12/30', 'out'), '2025.12.30', '7일 넘게 뒤 = 작년');
+  /* 경과 줄 맨 앞 날짜(지난 날): 새 줄 · 있는 줄 고치기 */
+  await put('[data-fk="sjs-a1-n"]', '1/15 견적 다시 보냄', 'Enter');
+  let d = await h.doc(), bg = d.cases.find(c => c.id === 'a1').bgl.map(x => x.t); assert.ok(bg.includes('2026.1.15 견적 다시 보냄'), JSON.stringify(bg));
+  assert.equal(await put('[data-fk="sjs-a1-0"]', '10/12 견적 요청 받음', 'Enter'), '2026.10.12 견적 요청 받음', '있는 줄도 바로');
+  assert.equal(await put('[data-fk="sjs-a1-0"]', '10/12 견적 요청 받음', 'out'), '2026.10.12 견적 요청 받음', '같은 값 다시 써도 바로');
+  assert.equal(await put('[data-fk="sjs-a1-0"]', '1.5 버전 사양 받음', 'Enter'), '2026.1.5 버전 사양 받음', '맨 앞 숫자.숫자는 날짜로 봄(관리표 날짜 규칙과 같음)');
+  /* 진행 알약 메모: 끝났거나 지금인 단계 = 지난 날, 아직인 단계 = 앞으로 올 날 */
+  const pill = async (v, txt) => { await p.locator('.apr[data-id="a2"] [data-a="apPnOpen"][data-v="' + v + '"]').first().click(); await Z(); await p.keyboard.press('Control+a'); await p.keyboard.type(txt); await p.keyboard.press('Enter'); await Z(); return ((await h.doc()).cases.find(c => c.id === 'a2').pjStN || {})[v]; };
+  assert.equal(await pill('won', '1/15'), '2026.1.15', 'P\u004f 받음(지금 단계) = 지난 날');
+  assert.equal(await pill('ship', '1/15 예정'), '2027.1.15 예정', '출하(아직) = 앞으로 올 날');
+  /* 펼친 판 항차 출하일: Tab · 같은 값 */
+  await p.locator('.apr[data-id="a2"] [data-a="apOpen"]').first().click(); await p.waitForTimeout(400);
+  const lot = '.crow[data-id="a2l0"] .pjdates .ifc[data-f="pjShip"] input';
+  assert.equal(await put(lot, '1/30', 'Tab'), '2027.1.30', '항차 출하일 Tab'); assert.equal(await put(lot, '1/30', 'out'), '2027.1.30', '같은 값 다시');
+  /* ◆ 일어난 날 = 지난 날 */
+  await p.locator('.sjdate[data-id="H"]').first().click(); await Z(); await p.keyboard.press('Control+a'); await p.keyboard.type('12/30'); await p.keyboard.press('Enter'); await Z();
+  assert.equal((await h.doc()).items.find(x => x.id === 'H').at, '2025-12-30', '일어난 날 12/30 = 작년');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['원래 앱: 정보 칸에 다듬어 저장되는 글(대수 7대 → 7, P\u004f 번호 1234 → P\u004f1234)은 Tab · 밖 누르기 하자마자 칸에도 그대로'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW }), p = h.page, Z = () => p.waitForTimeout(180); await p.waitForTimeout(300);
+  const put = async (sel, txt, how) => { const f = p.locator(sel).first(); await f.scrollIntoViewIfNeeded(); await f.click(); await Z(); await p.keyboard.press('Control+a'); await p.keyboard.type(txt); if (how === 'out') await p.mouse.click(1900, 1060); else await p.keyboard.press(how); await Z(); return p.locator(sel).first().inputValue(); };
+  const q = 'input.fx[data-f="qty"]', cid = await p.locator(q).first().getAttribute('data-id'), qs = 'input.fx[data-f="qty"][data-id="' + cid + '"]';
+  assert.equal(await put(qs, '7대', 'Tab'), '7', 'Tab'); assert.equal((await h.doc()).cases.find(c => c.id === cid).qty, '7');
+  assert.equal(await put(qs, '7대', 'out'), '7', '같은 값 다시 써도 바로');
+  const po = 'input.fx[data-f="po"]';
+  if (await p.locator(po).count()) { const pid = await p.locator(po).first().getAttribute('data-id'); assert.equal(await put('input.fx[data-f="po"][data-id="' + pid + '"]', '4321', 'Tab'), 'P\u004f4321'); }
   assert.deepEqual(h.errors, []); await h.close();
 };
 
