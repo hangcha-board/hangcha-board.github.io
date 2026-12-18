@@ -3025,7 +3025,7 @@ T['간단히 보기: 우클릭으로 작은 카드 · 한 행 4개 · 번호 · 
   assert.equal(await p.locator('.bd .crow[data-id="c3"]').count(), 0); assert.equal(await card('c3').count(), 1);
   assert.ok((await h.doc()).cases.find(c => c.id === 'c3').mini, '저장');
   /* ③ 왼쪽 목록 "간단히 보기" = 격자만, 한 행 4개 */
-  await p.click('.rail .rmini'); await Z();
+  await p.click('.rail .rmini .tx'); await Z();
   assert.equal(await p.locator('.bd .crow').count(), 0, '큰 카드 없음');
   const tops = await p.$$eval('.bd .mcard', a => a.map(x => Math.round(x.getBoundingClientRect().top)));
   assert.equal(tops.filter(t => t === tops[0]).length, 4, '한 행 4개: ' + tops);
@@ -3135,7 +3135,7 @@ T['간단히 보기 · 수주: 관리표 P\u004f 우클릭 → 작은 카드(할
   await p.click('.rail .rsech[data-k="mini"]'); await p.click('.rail .rsech[data-k="main"]'); await Z();
   assert.equal(await p.locator('.rail .rminis').isVisible(), true); assert.equal(await p.locator('.rail .rco').first().isVisible(), true);
   /* 카드로 모아 보기 → 격자만, 카드 이름 = 원래 줄(자세히) */
-  await p.click('.rail .rmini'); await Z(); assert.equal(await p.locator('.apr[data-id]').count(), 0); assert.equal(await p.locator('.bd .mcard').count(), 1);
+  await p.click('.rail .rmini .tx'); await Z(); assert.equal(await p.locator('.apr[data-id]').count(), 0); assert.equal(await p.locator('.bd .mcard').count(), 1);
   await p.locator('.bd .mcard[data-id="a1"] .mnm').click(); await Z();
   assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a1'], '이름 누르면 그 P\u004f 줄');
   /* 되돌리기 */
@@ -3197,6 +3197,49 @@ T['복제: 우클릭 "복제" + Ctrl+D — 업체 · PO · 항차 · 줄(하위�
   await q.click('.sjpop [data-a="sjsDup"]'); await q.waitForTimeout(250);
   e = await s.doc(); assert.deepEqual(e.cases.find(x => x.id === 'a1').bgl.map(x => x.t), ['2026.12.1 견적 요청 받음', '2026.12.1 견적 요청 받음'], '경과 줄 복제');
   assert.deepEqual(s.errors, []); await s.close();
+};
+T['간단 버전 목록 +: 머리 · 카드로 모아 보기 줄 · 맨 아래 "+ 새 카드" = 업체 고르고 목록에서 이름(비우면 안 생김), 카드 줄 + = 그 카드에 할 일 (두 앱)'] = async () => {
+  for (const su of [false, true]) {
+    const now = new Date(NOW).getTime(), h = su ? await sjOpen({ doc: miniDoc(now), ap: true, viewport: { width: 1920, height: 1080 } }) : await H.open({ doc: miniDoc(now), now: NOW, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(250);
+    await p.waitForTimeout(400);
+    const live = async () => (await h.doc()).cases.filter(x => !x.del);
+    for (const sel of ['.rail .rsech[data-k="mini"]', '.rail .rmini']) {
+      await p.locator(sel).hover(); await Z(); assert.equal(await p.locator(sel + ' .radd').isVisible(), true, sel + ' 올리면 +');
+    }
+    await p.mouse.move(900, 5); await Z(); assert.equal(await p.locator('.rail .rmini .radd').isVisible(), false, '평소엔 숨음');
+    assert.equal(await p.locator('.rail .rmnew').isVisible(), true, '맨 아래 + 새 카드 늘 보임');
+    /* 머리 + → 업체 고르기 → 목록에서 이름 → Enter */
+    await p.locator('.rail .rsech[data-k="mini"]').hover(); await p.click('.rail .rsech[data-k="mini"] .radd'); await Z();
+    assert.ok(await p.locator('.rail .mpick .mnewco').count() >= 2, '업체 고르기');
+    await p.click('.rail .mpick .mnewco:has-text("Beta")'); await Z();
+    assert.equal(await p.evaluate(() => document.activeElement.classList.contains('rin')), true, '이름 바로 쓰기');
+    await p.keyboard.type('새 간단 카드'); await p.keyboard.press('Enter'); await Z();
+    const nc = (await live()).find(x => x.name === '새 간단 카드'); assert.ok(nc && nc.mini === 1, '간단 카드로 생김');
+    assert.equal(await p.locator('.rail .rminis .ri.k[data-id="' + nc.id + '"]').count(), 1, '간단 버전 목록에 보임');
+    /* 카드 줄 + → 그 카드 쓰는 줄 */
+    const row = p.locator('.rail .rminis .ri.k[data-id="' + nc.id + '"]'); await row.hover(); await row.locator('.radd').click(); await Z();
+    assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-fk')), (su ? 'apq-' : 'mq-') + nc.id, '그 카드 쓰는 줄에 커서');
+    await p.keyboard.type('카드에 할 일'); await p.keyboard.press('Enter'); await Z();
+    assert.ok((await h.doc()).items.some(x => x.caseId === nc.id && x.text === '카드에 할 일' && !x.del), '할 일 추가');
+    /* 맨 아래 + 새 카드 → 이름 비운 채 Esc = 안 생김 */
+    const n0 = (await live()).length;
+    await p.click('.rail .rmnew'); await Z(); await p.click('.rail .mpick .mnewco >> nth=0'); await Z(); await p.keyboard.press('Escape'); await Z();
+    assert.equal((await live()).length, n0, '비우면 안 생김');
+    /* 업체는 늘 직접: 업체 안 화면 격자에서도 고르는 줄이 뜸, 새 업체 이름을 치면 그 업체가 생기고 거기에 */
+    await p.locator('.rail .rco>.ri[data-a="goCo"]').first().click(); await Z();
+    const nb = p.locator('.bd .mnewb'); if (await nb.count()) { await nb.click(); await Z(); assert.ok(await p.locator('.bd .mpick .mnewco').count() >= 2, '업체 안에서도 자동으로 안 넣음'); await p.click('.bd .mnewx'); await Z(); }
+    await p.click('.rail .rmnew'); await Z(); await p.fill('.rail .mpick .mnewin', 'Delta Labs'); await p.keyboard.press('Enter'); await Z();
+    await p.keyboard.type('델타 카드'); await p.keyboard.press('Enter'); await Z();
+    let d = await h.doc(); const dco = d.companies.find(x => x.name === 'Delta Labs' && !x.del), dc = d.cases.find(x => x.name === '델타 카드' && !x.del);
+    assert.ok(dco && dc && dc.companyId === dco.id && dc.mini === 1, '새 업체 이름 → 그 업체에 카드');
+    /* 업체 바꾸기: 카드 업체 딱지 → 다른 업체 */
+    await p.click('.rail .rmini .tx'); await Z();
+    await p.click('.bd .mcard[data-id="' + dc.id + '"] .mco'); await Z();
+    await p.click('.pop.blkpop [data-a="caseCoMove"]:has-text("Beta")'); await Z();
+    d = await h.doc(); assert.equal(d.cases.find(x => x.id === dc.id).companyId, d.companies.find(x => x.name.startsWith('Beta')).id, '업체 바꾸기');
+    await p.keyboard.press('Control+z'); await Z(); assert.equal((await h.doc()).cases.find(x => x.id === dc.id).companyId, dco.id, 'Ctrl+Z');
+    assert.deepEqual(h.errors, []); await h.close();
+  }
 };
 
 T['수주 관리표: Product = [장비 | 파츠] → 장비면 [칠러 | 스크러버] · 옛 칠러 자료는 장비로 · 파츠면 스펙 줄 없음 · 새 줄 "파츠"'] = async () => {

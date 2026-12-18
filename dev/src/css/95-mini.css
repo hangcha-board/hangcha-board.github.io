@@ -114,3 +114,29 @@
 .rmco{font-size:11.5px;font-weight:500;color:var(--t4);line-height:1.25;overflow-wrap:anywhere}
 .ri.k.cur .rmco{color:var(--accent-t);opacity:.75}
 @media (max-width:900px){.rminis .ri.k .tx{flex-direction:row;align-items:baseline;gap:6px;white-space:nowrap}}
+/* 간단 버전 목록 + (업체 줄 +와 같은 모양 · 올렸을 때만) · 맨 아래 "+ 새 카드" · 업체 고르기 */
+.rail .rsech .radd,.rail .rmini .radd{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;color:var(--accent);visibility:hidden;cursor:pointer}
+.rail .rsech .radd svg,.rail .rmini .radd svg{width:13px;height:13px}
+.rail .rsech:hover .radd,.rail .rsech:focus-visible .radd,.rail .rmini:hover .radd,.rail .rmini:focus-visible .radd{visibility:visible}
+.rail .rsech .radd:hover,.rail .rmini .radd:hover{background:rgba(20,23,28,.08)}
+.rail .rsech .tx{flex:0 1 auto}
+.rail .rsech .rsecn{margin-left:auto}
+.rail .rmini:has(.radd) .tx{flex:0 1 auto}
+.rail .rmini .radd{margin-left:-4px}
+.rail .rmini .n{margin-left:auto}
+.rail .rmnew{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;flex:none;margin:6px 0 0 14px;height:30px;padding:0 12px 0 8px;border:1px dashed var(--line-2);border-radius:9px;background:transparent;color:var(--accent);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.rail .rmnew svg{width:14px;height:14px}
+.rail .rmnew:hover{border-color:var(--accent-line);background:var(--accent-bg)}
+@media (max-width:900px){.rail .rmnew{margin:0;border:0}.rail .mpick{flex-wrap:nowrap;margin:0}.rail .mpick .mnewq{width:auto;white-space:nowrap}}
+/* 업체 고르기(격자 · 목록 같은 모양): 있는 업체 단추 + 새 업체 이름 */
+.mpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mnewin{width:200px;height:32px;font-size:var(--f-md)}
+.rail .mpick{margin:8px 4px 0 10px}
+.rail .mpick .mnewq{width:100%;margin:0 0 2px;font-size:12.5px;font-weight:600;color:var(--t3)}
+.rail .mpick .mnewco{height:28px;padding:0 10px;font-size:13px}
+.rail .mpick .mnewin{width:100%;height:30px;font-size:13px}
+.rail .mpick .mnewx{height:28px;font-size:13px}
+button.mco{border:0;background:transparent;font-family:inherit;cursor:pointer}
+button.mco:hover{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent-line);color:var(--accent-t)}
+.blkpop .pmv .pwrap{flex-wrap:wrap;max-width:300px}
+.blkpop .pmv button.on{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent-t);font-weight:600}
