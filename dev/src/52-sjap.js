@@ -192,7 +192,7 @@ function apList(c, R, live) {
   var U = R.U, n = U.length, cut = apCut(U);
   var col = function (a, b, k) { var s = ''; for (var i = a; i < b; i++) s += apUnitHtml(U[i], live, R); return '<div class="apcol" data-xcol="a' + k + '">' + s + '</div>'; };
   var h = '<div class="apl' + (cut < n ? ' two' : '') + '" data-case="' + c.id + '">' + (n ? col(0, cut, 1) + (cut < n ? col(cut, n, 2) : '') : '');
-  if (live) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="누가 무엇을 하기 (언제) 쓰고 Enter   예: 영업 고객에게 일정 확인 연락하기 (즉시)" aria-label="할 일 쓰기: 부서 · 할 일 · (언제)"></textarea></div>';
+  if (live) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="누가 무엇을 하기 (언제) 쓰고 Enter   예: 영업 고객에게 일정 확인 연락하기 (즉시)" aria-label="할 일 쓰기: 부서 · 할 일 · (언제)"></textarea>' + tplBtnHtml(c, 'apq-' + c.id) + '</div>';
   return h + '</div>';
 }
 function apUnitHtml(u, live, R) {
@@ -281,7 +281,7 @@ function apWhenHtml(it, ap, ro) {
   var tag = ro ? 'span' : 'button', at = ro ? '' : ' type="button" data-a="apMenu" data-id="' + it.id + '"';
   if (it.when) return '<' + tag + at + ' class="apwh" title="시점">' + esc(it.when) + '</' + tag + '>';
   if (it.due) { var dd = dayDiff(it.due, now()), dn = sjDone(it); return '<' + tag + at + ' class="apwh dt' + (!dn && dd < 0 ? ' late' : !dn && dd === 0 ? ' td' : '') + '" title="기한">' + (dd === 0 && !dn ? '오늘' : apMD(it.due)) + '</' + tag + '>'; }
-  if (ap && ap.n && !sjDone(it) && !it.ended && !ro) return '<button type="button" class="apwh need" data-a="apMenu" data-id="' + it.id + '" title="언제 할지 정하기 (즉시 · 이번 주 · 날짜)">언제?</button>';
+  if (ap && ap.n && !sjDone(it) && !it.ended && !ro && !tplIsCase(it.caseId)) return '<button type="button" class="apwh need" data-a="apMenu" data-id="' + it.id + '" title="언제 할지 정하기 (즉시 · 이번 주 · 날짜)">언제?</button>';
   return '';
 }
 function apDoneHtml(it) { return sjDone(it) && it.doneAt ? '<span class="apdd" title="끝낸 날">✓ ' + apMD(it.doneAt) + '</span>' : ''; }

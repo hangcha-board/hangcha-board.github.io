@@ -2198,6 +2198,59 @@ span.apwh{cursor:inherit}
 /* "+ 날짜" 단추 하나 늘어난 만큼 꼬리 왼쪽 여백을 줄여 좁은 줄에서도 꼬리가 줄 안에(50-lines.css 40px → 36px) */
 @container lu (min-width:300px){.ln>.tail{padding-left:27px}.ln>.tail:hover{background:linear-gradient(90deg,transparent,var(--lnbg) 30px)}}
 
+/* ═════════ 모듈 틀 (12/18 사용자: 자주 쓰는 할 일 묶음을 세트로 저장 · 위쪽 빈 공간에 탭) — 54-modtpl.js ═════════
+ * 탭 = 판 위 오른쪽 탭 묶음(수주 앱 판 · 구상 · 보고 옆, 원래 앱은 판 | 모듈 틀). 틀 화면 = 간단히 보기 카드와 같은 카드(.mcard.tcard), 줄은 판의 줄 그대로.
+ * 고르기 창 = 쓰는 칸 바로 밑에 뜨는 목록(메뉴와 같은 면 · 그림자) */
+.main .bhead{position:relative}
+.main:not(.sj) .bhead .sjbar{top:20px}
+.main .bhead:has(.bcrumb) .sjbar{top:35px}
+.sjtab.tpltab.hot{background:var(--a4);color:var(--ink);animation:tplhot 1.6s ease-out}
+@keyframes tplhot{0%{box-shadow:0 0 0 2px var(--a8)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* 틀 화면 */
+.tplh .btitle{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-right:330px}
+.tplb kbd{display:inline-block;min-width:15px;height:15px;margin:0 1px;padding:0 3px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--s7);background:#fff;font:inherit;font-size:11px;font-weight:600;line-height:15px;text-align:center;color:var(--c-text2)}
+.tgw{margin-top:14px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,380px));gap:12px;align-items:start}
+.mcard.tcard{min-height:110px}
+.tcard .mhd{gap:8px}
+.tcard .tcn{flex:none;font-size:var(--f-sm);color:var(--c-text3);font-variant-numeric:tabular-nums}
+.tcard .mhd>.tcn+.xdel{margin-left:auto}
+.tcard .mhd .mnm{cursor:text}
+
+/* 할 일 쓰는 칸 오른쪽 "모듈 틀" 단추: 칸이 비었을 때 올리거나 쓰는 중에만 (글 위에 겹침, 칸 크기 그대로) */
+.apqw,.qlw,.mq{position:relative}
+.qlw{display:flex;flex:1;min-width:0}
+.tplb{position:absolute;right:4px;top:3px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 4px 0 7px;border:0;border-radius:var(--r1);background:#fff;box-shadow:inset 0 0 0 1px var(--s7);font:inherit;font-size:var(--f-xs);font-weight:500;color:var(--c-text2);white-space:nowrap;cursor:pointer;visibility:hidden}
+.tplb:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--a8)}
+.tplb kbd{height:14px;line-height:14px;min-width:13px}
+.mq .tplb{right:10px}
+.apqw:hover>.tplb,.apqw:focus-within>.tplb,.qlw:hover>.tplb,.qlw:focus-within>.tplb,.mq:hover>.tplb,.mq:focus-within>.tplb{visibility:visible}
+.apqw:has(textarea:not(:placeholder-shown))>.tplb,.qlw:has(textarea:not(:placeholder-shown))>.tplb,.mq:has(textarea:not(:placeholder-shown))>.tplb{visibility:hidden}
+.linking .tplb,.dragging .tplb{display:none}
+@media (hover:none){.apqw:focus-within>.tplb,.qlw:focus-within>.tplb,.mq:focus-within>.tplb{visibility:visible}}
+@media print{.tplb,.tplpk{display:none !important}}
+
+/* 고르기 창 */
+.tplpk{position:fixed;z-index:60;display:flex;flex-direction:column;max-height:min(420px,60vh);overflow:auto;padding:4px;border-radius:var(--r3);background:#fff;box-shadow:var(--e-pop);font-family:"Pretendard",system-ui,sans-serif;font-size:var(--f-md);color:var(--c-text)}
+.tpkh{display:flex;align-items:baseline;gap:8px;padding:5px 8px 5px;border-bottom:1px solid var(--c-hair);margin-bottom:3px}
+.tpkh b{font-size:var(--f-sm);font-weight:600;color:var(--c-text)}
+.tpkh span{font-size:var(--f-xs);color:var(--c-text3)}
+.tpkr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:8px;row-gap:1px;width:100%;padding:5px 8px;border:0;border-radius:var(--r1);background:transparent;font:inherit;text-align:left;color:var(--c-text);cursor:pointer}
+.tpkr.on{background:var(--a3);box-shadow:inset 0 0 0 1px var(--a7)}
+.tpkn{font-size:var(--f-base);font-weight:600;line-height:18px;word-break:keep-all;overflow-wrap:anywhere}
+.tpkc{font-size:var(--f-xs);color:var(--c-text3);font-variant-numeric:tabular-nums}
+.tpkp{grid-column:1 / -1;font-size:var(--f-sm);line-height:16px;color:var(--c-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpke{padding:7px 8px;font-size:var(--f-sm);color:var(--c-text3)}
+.tpkf{margin-top:3px;padding:5px 8px;border:0;border-top:1px solid var(--c-hair);border-radius:0;background:transparent;font:inherit;font-size:var(--f-sm);color:var(--c-accent-t);text-align:left;cursor:pointer}
+.tpkf:hover{background:var(--s2)}
+
+@media (max-width:900px){
+  .tplh .btitle{padding-right:0}
+  .tgrid{grid-template-columns:minmax(0,1fr)}
+  .main:not(.sj) .bhead .sjbar{position:static;justify-content:flex-end;margin:5px 0 2px}
+}
+
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */
 .pop{position:fixed;z-index:45;display:flex;flex-direction:column;min-width:132px;padding:4px;border-radius:var(--r3);background:#fff;box-shadow:var(--e-pop)}

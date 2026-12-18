@@ -44,7 +44,7 @@ function miniLinesHtml(g, no) {
 function sjMiniList(c) {
   var R = apUnits(c, false), live = !c.closed, s = R.U.map(function (u) { return apUnitHtml(u, live, R); }).join('');
   var h = '<div class="apl mapl" data-case="' + c.id + '">' + (s ? '<div class="apcol" data-xcol="a1">' + s + '</div>' : '');
-  if (live) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="할 일 쓰고 Enter" aria-label="할 일 쓰기"></textarea></div>';
+  if (live) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="할 일 쓰고 Enter" aria-label="할 일 쓰기"></textarea>' + tplBtnHtml(c, 'apq-' + c.id) + '</div>';
   return h + '</div>';
 }
 function miniLotName(l) { return esc(l.name || '항차') + (l.model ? ' · ' + esc(l.model) : ''); }
@@ -61,7 +61,7 @@ function miniCardHtml(c) {
     '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<button type="button" class="mco" data-a="coMoveOpen" data-id="' + c.id + '" title="업체: ' + esc(co.name) + ' · 누르면 업체 바꾸기">' + esc(co.name) + '</button>' : '') +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
-    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea></div>') +
+    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea>' + tplBtnHtml(c, 'mq-' + c.id) + '</div>') +
     '</div>';
 }
 /* 격자 + 끝에 "+ 새 항목 추가하기".
@@ -205,8 +205,8 @@ function mdgStop() {
   document.documentElement.classList.remove('dragging'); mdg = null;
 }
 document.addEventListener('mousedown', function (e) {
-  if (SJ || TOUCH || e.button !== 0 || ui.linkFrom || ui.editItem || ui.editCase || !e.target.closest) return;
-  var card = e.target.closest('.bd .mcard[data-id]'); if (!card) return;
+  if (TOUCH || e.button !== 0 || ui.linkFrom || ui.editItem || ui.editCase || !e.target.closest) return;
+  var card = e.target.closest('.bd .mcard[data-id]'); if (!card || (SJ && !card.classList.contains('tcard'))) return;   // 수주 앱은 모듈 틀 카드만 끌어서 순서
   if (e.target.closest('.ln,.mq,.qrow,.apqw,.apdp,.apwh,textarea,input,select,a,.xdel,.ud')) return;   // 줄은 줄 끌기, 입력줄 · 지우기 · 급한 점은 그대로
   mdg = { el: card, id: card.getAttribute('data-id'), co: card.getAttribute('data-co'), grid: card.parentNode, x: e.clientX, y: e.clientY, on: false };
 });
