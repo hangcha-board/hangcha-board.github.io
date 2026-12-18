@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":36,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":37,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -3183,7 +3183,7 @@ var ICO_FOPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d=
 function coInit(name) { var m = String(name || '').trim().match(/[0-9A-Za-z가-힣]/); return m ? m[0].toUpperCase() : '·'; }
 var ICO_ALL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.3"/></svg>';
 function railHtml(cos) {
-  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
+  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
   cos.forEach(function (co) {
     var OT = openTree(casesOf(co.id, false).filter(function (c) { return !inMini(c); })), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
     var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 건은 위 "간단 버전 목록"에
@@ -3205,7 +3205,7 @@ function railHtml(cos) {
       h += tree('', 1);
     }
   });
-  return h + coAddHtml() + '</div>' + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
+  return h + coAddHtml() + '</div>' + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
 }
 /* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · 건 · 장비를 7일 보관, "되살리기"로 원래 자리에 ─────────
  * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
@@ -4966,7 +4966,7 @@ ACT.railSec = function (el, e) {
 };
 function miniRailHtml() {
   var L = miniAll(), off = railSecOff('mini');
-  var h = railSecHead('mini', '간단 버전 목록', L.length + '개') + '<div class="rsecb' + (off ? ' off' : '') + '" data-k="mini">' +
+  var h = '<section class="rsec rs-mini" data-k="mini">' + railSecHead('mini', '간단 버전 목록', L.length + '개') + '<div class="rsecb' + (off ? ' off' : '') + '" data-k="mini">' +
     '<button type="button" class="ri rall rmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" data-id="" title="간단 버전 건을 작은 카드로 모아 보기"><span class="rbadge rb0">' + ICO_MINI + '</span><span class="tx">카드로 모아 보기</span>' + (L.length ? railNum(miniOpenN(L)) : '') + '</button>';
   if (L.length) h += '<div class="rkids d1 rminis">' + L.map(function (c) {
     var co = IX.company[c.companyId], on = !ui.miniView && ui.co === c.companyId && ui.only === c.id;
@@ -4974,7 +4974,7 @@ function miniRailHtml() {
       '<button type="button" class="ri k' + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id) || '<i class="rdot" aria-hidden="true"></i>') +
       '<span class="tx"><span class="rmn">' + esc(c.name) + '</span>' + (co ? '<span class="rmco">' + esc(co.name) + '</span>' : '') + '</span>' + railNum(miniOpenN([c])) + '</button>') + '</div>';
   }).join('') + '</div>';
-  return h + '</div>';
+  return h + '</div></section>';
 }
 
 /* ───────── 카드 끌기: 같은 업체 카드 사이에서만. 잡은 카드는 반투명하게 손을 따라오고, 다른 카드가 밀려나며 자리가 열림 ───────── */

@@ -119,7 +119,7 @@ ACT.railSec = function (el, e) {
 };
 function miniRailHtml() {
   var L = miniAll(), off = railSecOff('mini');
-  var h = railSecHead('mini', '간단 버전 목록', L.length + '개') + '<div class="rsecb' + (off ? ' off' : '') + '" data-k="mini">' +
+  var h = '<section class="rsec rs-mini" data-k="mini">' + railSecHead('mini', '간단 버전 목록', L.length + '개') + '<div class="rsecb' + (off ? ' off' : '') + '" data-k="mini">' +
     '<button type="button" class="ri rall rmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" data-id="" title="간단 버전 PO를 작은 카드로 모아 보기"><span class="rbadge rb0">' + ICO_MINI + '</span><span class="tx">카드로 모아 보기</span>' + (L.length ? railNum(miniOpenN(L)) : '') + '</button>';
   if (L.length) h += '<div class="rkids d1 rminis">' + L.map(function (c) {
     var co = IX.company[c.companyId], on = !ui.miniView && ui.co === c.companyId && ui.only === c.id;
@@ -127,7 +127,7 @@ function miniRailHtml() {
       '<button type="button" class="ri k' + (on ? ' cur' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (두 번 누르면 이름 바꾸기 · Delete = 지우기)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id) || '<i class="rdot" aria-hidden="true"></i>') +
       '<span class="tx"><span class="rmn">' + esc(c.name) + '</span>' + (co ? '<span class="rmco">' + esc(co.name) + '</span>' : '') + '</span>' + railNum(miniOpenN([c])) + '</button>') + '</div>';
   }).join('') + '</div>';
-  return h + '</div>';
+  return h + '</div></section>';
 }
 
 /* ───────── 카드 끌기: 같은 업체 카드 사이에서만. 잡은 카드는 반투명하게 손을 따라오고, 다른 카드가 밀려나며 자리가 열림 ───────── */
