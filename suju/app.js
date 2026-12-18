@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":39,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":40,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -262,7 +262,10 @@ function parseRdd(v) {
 }
 /* 칸에 쓴 날짜 → 'YYYY-MM-DD'. "3/21", "3.21", "3월 21일", "27-3-21", "2027-03-21" 모두. 연도가 없으면 오늘 90일 전부터 앞으로 9개월 안의 날짜로 봄.
  * 못 알아보면 null (칸 값 그대로 둠), 빈 칸은 '' */
-function parseDateIn(v, today) {
+/* 연도 없이 쓴 날짜(10/12)의 연도 (사용자 12/18 "그 년도는 어떻게 책정돼?"):
+ * 앞으로 올 날 칸(출하일 · 도착 희망일 · 할 일 기한 · 승인 기한) = 올해, 그 날이 석 달(90일)보다 더 지났으면 내년. 막 지난 날(이미 출하한 날 등)은 올해로 남김
+ * 지난 일 칸(past: 건 날짜 · 경과 · ◆ 일어난 날 · 끝난 단계 메모) = 올해, 그 날이 오늘보다 7일 넘게 뒤면 작년(12월에 1/15 → 올해 1월). 연도까지 쓰면 그대로 */
+function parseDateIn(v, today, past) {
   v = String(v || '').trim().replace(/\s*(월|일)\s*/g, function (x, k) { return k === '월' ? '/' : ''; }).replace(/\s+/g, '');
   if (!v) return '';
   var p2 = function (n) { return (n < 10 ? '0' : '') + n; }, mk = function (y, m, d) { var t = new Date(y, m - 1, d); return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d ? y + '-' + p2(m) + '-' + p2(d) : null; };
@@ -270,8 +273,17 @@ function parseDateIn(v, today) {
   if (m) return mk(m[1].length === 2 ? 2000 + +m[1] : +m[1], +m[2], +m[3]);
   m = /^(\d{1,2})[-.\/](\d{1,2})\.?$/.exec(v); if (!m) return null;
   var t0 = today || Date.now(), y = new Date(t0).getFullYear(), r = mk(y, +m[1], +m[2]); if (!r) return null;
-  if (new Date(y, +m[1] - 1, +m[2]).getTime() < t0 - 90 * 864e5) r = mk(y + 1, +m[1], +m[2]);
+  var at = new Date(y, +m[1] - 1, +m[2]).getTime();
+  if (past) { if (at > t0 + 7 * 864e5) r = mk(y - 1, +m[1], +m[2]); }
+  else if (at < t0 - 90 * 864e5) r = mk(y + 1, +m[1], +m[2]);
   return r;
+}
+/* 글 맨 앞 날짜(10/12 · 10.12 · 26.10.12 · 2026-10-12, 뒤가 띄어쓰기나 끝)를 연도까지 2026.10.12로. 날짜가 아니면 그대로 */
+function leadDate(v, past) {
+  return String(v || '').replace(/^\s*('?\d{2,4}[.\/-])?\d{1,2}[.\/-]\d{1,2}\.?(?=\s|$)/, function (x) {
+    var s = parseDateIn(x.trim().replace(/^'/, ''), now(), past), r = s && parseRdd(s);
+    return r && !r.month ? x.match(/^\s*/)[0] + fmtYMD(r.t) : x;
+  });
 }
 /* 고치는 칸에 넣어 둘 글: 날짜 범위 안이면 "M/D", 아니면 전체 */
 function dateInText(v, today) {
@@ -990,6 +1002,17 @@ function patchKeep(root, html) {
       } else o.replaceChild(b, a);
     }
   }
+}
+/* 저장하면서 글을 다듬은 칸(날짜 10/12 → 2026.10.12, Qty 2대 → 2, 1234 → PO1234): 화면 칸도 바로 그 글로 (사용자 12/18 "창 나갔다 들어와야 바뀜").
+ * 원인: Enter · Tab으로 저장하면 render가 쓰던 칸의 친 글을 되살리고, 다음엔 저장값이 같아 다시 그리지도 않아서 친 글이 그대로 남았음 */
+function showSaved(sel, v) {
+  if (!sel) return;
+  [].forEach.call(document.querySelectorAll(sel), function (x) {
+    if (x.value == null || x.value === v) return;
+    var foc = document.activeElement === x; x.value = v; x.defaultValue = v;
+    if (x.classList.contains('autoh')) autoH(x);
+    if (foc) try { x.setSelectionRange(v.length, v.length); } catch (e) {}
+  });
 }
 function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }
 /* 신규 수주: 줄 글은 Shift+Enter로 넣은 줄바꿈을 살림(원래 앱은 한 줄) */
@@ -3169,7 +3192,8 @@ CHG.cinfoSet = function (el) {
   if (f === 'pjCh' || f === 'pjInlet') v = v.replace(/[^\d]/g, '');   // 수주: 채널 · Inlet 수 = 숫자만
   if (f === 'po') v = v.replace(/^p\.?\s*o\.?\s*(?=\d)/i, '건').replace(/^(\d)/, '건$1');   // 'PO1234' 그대로, 숫자만 쓰면 건을 붙임
   var cur = f === 'ship' ? shipVal(c) : (f === 'model' || f === 'pn') && isLot(c) ? lotVal(c, f) : c[f] || '';
-  if (cur === v) return;
+  var fix = el.tagName === 'INPUT' && v !== keepText(el.value) && !/^(ship|date|pjMail|pjAcc)$/.test(f) ? sjFxKey(el) : '';   // 다듬은 글은 칸에도 바로 (날짜 칸은 저장하면 글자로 돌아감)
+  if (cur === v) { showSaved(fix, v); return; }
   change(function () {
     c[f] = v;
     if (f === 'ship') c.shipAuto = 0;
@@ -3179,6 +3203,7 @@ CHG.cinfoSet = function (el) {
     if (SJ && f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v + ' · ' + ymd(now()); }   // 신규 수주: P\u004f가 공식 기준 = 이름이 P\u004f 번호 · 받은 날
     touch('cases', c);
   });
+  showSaved(fix, v);
 };
 function coToolsHtml(co) {
   var memo = (co.memo || '').trim();
@@ -3779,7 +3804,7 @@ ACT.sideSet = function (el, e) {
  * data-id = 배경 주인(건 · 장비 id 또는 이슈 머리줄 id) */
 ENT.sjsEnter = function (el) {
   var o = sjOwner(el.getAttribute('data-id')); if (!o) return;
-  var i = el.getAttribute('data-i'), v = sjOut(el.value), L = sjBg(o), nf = window.__noFocus;
+  var i = el.getAttribute('data-i'), v = leadDate(sjOut(el.value), true), L = sjBg(o), nf = window.__noFocus;   // 맨 앞 날짜는 연도까지(경과 = 지난 날, 12/18)
   if (i === 'n') {
     var mid = el.classList.contains('sjnew'), at = Math.min(+el.getAttribute('data-at') || 0, L.length);
     if (!v) { if (mid) { ui.sjNew = null; ui.focus = ''; render(); } return; }   // 빈 칸 Enter: 끼운 칸은 사라짐, 맨 아래 입력줄은 그대로
@@ -3793,14 +3818,17 @@ ENT.sjsEnter = function (el) {
   }
   i = +i;
   if (!nf) sjAfterEnter('s', o.id, v ? i + 1 : i, v ? L.length : L.length - 1);
-  if (!L[i] || v === L[i].t) { render(); return; }
+  var sel = '[data-fk="sjs-' + o.id + '-' + i + '"]';
+  if (!L[i] || v === L[i].t) { render(); if (L[i]) showSaved(sel, sjIn(L[i].t)); return; }
   change(function () { if (v) L[i].t = v; else sjBgRemove(L, i); sjBgSave(o, L); });
+  if (v && L[i]) showSaved(sel, sjIn(L[i].t));
 };
 CHG.sjsSet = function (el) {
   var o = sjOwner(el.getAttribute('data-id')); if (!o) return;
-  var i = +el.getAttribute('data-i'), v = sjOut(el.value), L = sjBg(o);
-  if (!L[i] || v === L[i].t) return;
+  var i = +el.getAttribute('data-i'), v = leadDate(sjOut(el.value), true), L = sjBg(o), sel = '[data-fk="sjs-' + o.id + '-' + i + '"]';
+  if (!L[i] || v === L[i].t) { if (L[i]) showSaved(sel, sjIn(L[i].t)); return; }
   change(function () { if (v) L[i].t = v; else sjBgRemove(L, i); sjBgSave(o, L); });
+  if (v && L[i]) showSaved(sel, sjIn(L[i].t));
 };
 /* 배경 줄 지우기: 줄 끝 빨간 ✕(올리면 그 줄에 빨간 테) · 우클릭 메뉴 삭제. 누른 그 줄 하나만, Ctrl+Z */
 ACT.sjsDel = function (el, e) {
@@ -4710,7 +4738,7 @@ ENT.sjWrap = function (el) {
 ACT.sjDateOpen = function (el, e) { if (e) { e.stopPropagation(); e.preventDefault(); } var id = el.getAttribute('data-id'); if (!IX.item[id]) return; ui.sjDate = id; ui.focus = 'sjd-' + id; render(); var q = document.querySelector('[data-fk="sjd-' + id + '"]'); if (q) q.select(); };
 CHG.sjDateSet = function (el) {
   var it = IX.item[el.getAttribute('data-id')]; ui.sjDate = ''; if (!it) { render(); return; }
-  var v = (el.value || '').trim(), s = v ? parseDateIn(v, now()) : null;
+  var v = (el.value || '').trim(), s = v ? parseDateIn(v, now(), true) : null;   // 일어난 날 = 지난 날(12월에 1/15 → 올해 1월)
   if (!s || s === it.at) { render(); return; }
   change(function () { it.at = s; touch('items', it); }, '날짜: ' + fmtMD(parseRdd(s).t));
 };
@@ -6835,7 +6863,7 @@ function apC2(c) {
     apKV('날짜', apF(c, 'pjPoD', '미입력')) + apKV('메모', apF(c, 'pjPoNt', '—')) + apPills(c) + '</div>';
 }
 function apAutoNote(c, k) {
-  if (k === 'won') return c.pjPoD ? apDateTxt(parseDateIn(c.pjPoD, now()) || c.pjPoD) : '';
+  if (k === 'won') return c.pjPoD ? apDateTxt(parseDateIn(c.pjPoD, now(), true) || c.pjPoD) : '';
   if (k === 'ship') { var v = c.pjShip, L = apLots(c); if (!v && L.length) { var ds = L.map(function (l) { return l.pjShip || l.date || ''; }).filter(Boolean); v = ds.length ? ds[0] + (ds.length > 1 ? ' ~' : '') : ''; } return v ? apDateTxt(String(v).replace(/ ~$/, '')) + (/ ~$/.test(v) ? ' ~' : '') : ''; }
   if (k === 'eval') return c.pjEval || '';
   return '';
@@ -7050,13 +7078,15 @@ CHG.apSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || !AP_FL[f] || c.closed) return;
   var v = AP_LONG[f] ? keepText(el.value) : keepLine(el.value);
   if (f === 'qty') v = qtyBare(v);
-  if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now()), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17)
-  if ((c[f] || '') === v) return;
+  if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now(), f === 'pjPoD'), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17). 출하일 = 앞으로 올 날, 건 날짜 = 지난 날
+  var sel = '[data-fk="apf-' + c.id + '-' + f + '"]';
+  if ((c[f] || '') === v) { showSaved(sel, v); return; }
   change(function () {
     c[f] = v;
-    if (f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { var pd = c.pjPoD && parseDateIn(c.pjPoD, now()); if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v + ' · ' + (pd || ymd(now())); }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 · 날짜
+    if (f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { var pd = c.pjPoD && parseDateIn(c.pjPoD, now(), true); if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v + ' · ' + (pd || ymd(now())); }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 · 날짜
     touch('cases', c);
   });
+  showSaved(sel, c[f] || '');
 };
 /* Enter = 저장하고 같은 줄의 다음 칸 (마지막 칸이면 끝) */
 ENT.apFEnter = function (el) {
@@ -7124,6 +7154,7 @@ ACT.apPnOpen = function (el, e) { if (e) e.stopPropagation(); var c = IX.cs[el.g
 CHG.apPnSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-v'), v = keepText(el.value); ui.apPn = '';
   if (!c) { render(); return; }
+  v = leadDate(v, (PJ_ORD[k] || 0) <= (PJ_ORD[sjStageKey(c.stage)] || 0));   // 메모 맨 앞 날짜도 연도까지: 끝났거나 지금인 단계 = 지난 날, 아직인 단계 = 앞으로 올 날
   var N = Object.assign({}, c.pjStN || {}), cur = N[k] || apAutoNote(c, k);
   if (v === cur) { render(); return; }
   change(function () { if (!v || v === apAutoNote(c, k)) delete N[k]; else N[k] = v; c.pjStN = N; touch('cases', c); });

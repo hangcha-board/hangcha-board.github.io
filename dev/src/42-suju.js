@@ -160,7 +160,7 @@ ACT.sideSet = function (el, e) {
  * data-id = 배경 주인(PO · 항차 id 또는 이슈 머리줄 id) */
 ENT.sjsEnter = function (el) {
   var o = sjOwner(el.getAttribute('data-id')); if (!o) return;
-  var i = el.getAttribute('data-i'), v = sjOut(el.value), L = sjBg(o), nf = window.__noFocus;
+  var i = el.getAttribute('data-i'), v = leadDate(sjOut(el.value), true), L = sjBg(o), nf = window.__noFocus;   // 맨 앞 날짜는 연도까지(경과 = 지난 날, 12/18)
   if (i === 'n') {
     var mid = el.classList.contains('sjnew'), at = Math.min(+el.getAttribute('data-at') || 0, L.length);
     if (!v) { if (mid) { ui.sjNew = null; ui.focus = ''; render(); } return; }   // 빈 칸 Enter: 끼운 칸은 사라짐, 맨 아래 입력줄은 그대로
@@ -174,14 +174,17 @@ ENT.sjsEnter = function (el) {
   }
   i = +i;
   if (!nf) sjAfterEnter('s', o.id, v ? i + 1 : i, v ? L.length : L.length - 1);
-  if (!L[i] || v === L[i].t) { render(); return; }
+  var sel = '[data-fk="sjs-' + o.id + '-' + i + '"]';
+  if (!L[i] || v === L[i].t) { render(); if (L[i]) showSaved(sel, sjIn(L[i].t)); return; }
   change(function () { if (v) L[i].t = v; else sjBgRemove(L, i); sjBgSave(o, L); });
+  if (v && L[i]) showSaved(sel, sjIn(L[i].t));
 };
 CHG.sjsSet = function (el) {
   var o = sjOwner(el.getAttribute('data-id')); if (!o) return;
-  var i = +el.getAttribute('data-i'), v = sjOut(el.value), L = sjBg(o);
-  if (!L[i] || v === L[i].t) return;
+  var i = +el.getAttribute('data-i'), v = leadDate(sjOut(el.value), true), L = sjBg(o), sel = '[data-fk="sjs-' + o.id + '-' + i + '"]';
+  if (!L[i] || v === L[i].t) { if (L[i]) showSaved(sel, sjIn(L[i].t)); return; }
   change(function () { if (v) L[i].t = v; else sjBgRemove(L, i); sjBgSave(o, L); });
+  if (v && L[i]) showSaved(sel, sjIn(L[i].t));
 };
 /* 배경 줄 지우기: 줄 끝 빨간 ✕(올리면 그 줄에 빨간 테) · 우클릭 메뉴 삭제. 누른 그 줄 하나만, Ctrl+Z */
 ACT.sjsDel = function (el, e) {

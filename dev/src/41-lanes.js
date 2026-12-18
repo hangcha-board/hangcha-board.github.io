@@ -283,7 +283,8 @@ CHG.cinfoSet = function (el) {
   if (f === 'pjCh' || f === 'pjInlet') v = v.replace(/[^\d]/g, '');   // 수주: 채널 · Inlet 수 = 숫자만
   if (f === 'po') v = v.replace(/^p\.?\s*o\.?\s*(?=\d)/i, 'PO').replace(/^(\d)/, 'PO$1');   // 'PO1234' 그대로, 숫자만 쓰면 PO를 붙임
   var cur = f === 'ship' ? shipVal(c) : (f === 'model' || f === 'pn') && isLot(c) ? lotVal(c, f) : c[f] || '';
-  if (cur === v) return;
+  var fix = el.tagName === 'INPUT' && v !== keepText(el.value) && !/^(ship|date|pjMail|pjAcc)$/.test(f) ? sjFxKey(el) : '';   // 다듬은 글은 칸에도 바로 (날짜 칸은 저장하면 글자로 돌아감)
+  if (cur === v) { showSaved(fix, v); return; }
   change(function () {
     c[f] = v;
     if (f === 'ship') c.shipAuto = 0;
@@ -293,6 +294,7 @@ CHG.cinfoSet = function (el) {
     if (SJ && f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v + ' · ' + ymd(now()); }   // 신규 수주: P\u004f가 공식 기준 = 이름이 P\u004f 번호 · 받은 날
     touch('cases', c);
   });
+  showSaved(fix, v);
 };
 function coToolsHtml(co) {
   var memo = (co.memo || '').trim();

@@ -173,6 +173,17 @@ function patchKeep(root, html) {
     }
   }
 }
+/* 저장하면서 글을 다듬은 칸(날짜 10/12 → 2026.10.12, Qty 2대 → 2, 1234 → PO1234): 화면 칸도 바로 그 글로 (사용자 12/18 "창 나갔다 들어와야 바뀜").
+ * 원인: Enter · Tab으로 저장하면 render가 쓰던 칸의 친 글을 되살리고, 다음엔 저장값이 같아 다시 그리지도 않아서 친 글이 그대로 남았음 */
+function showSaved(sel, v) {
+  if (!sel) return;
+  [].forEach.call(document.querySelectorAll(sel), function (x) {
+    if (x.value == null || x.value === v) return;
+    var foc = document.activeElement === x; x.value = v; x.defaultValue = v;
+    if (x.classList.contains('autoh')) autoH(x);
+    if (foc) try { x.setSelectionRange(v.length, v.length); } catch (e) {}
+  });
+}
 function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }
 /* 신규 수주: 줄 글은 Shift+Enter로 넣은 줄바꿈을 살림(원래 앱은 한 줄) */
 /* 두 앱 공통: 친 글 그대로 저장(사용자 12/18 "스페이싱 저절로 없애지 마"). 앞뒤 공백 · 연속 공백 · 빈 줄 · 줄바꿈 다 살림, 공백뿐이면 빈 글 */
