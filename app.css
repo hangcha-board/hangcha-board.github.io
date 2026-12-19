@@ -1866,7 +1866,7 @@ html:has(.main.sj){--rail-w:240px}
   .aptb>.apcog,.aptb>.apcog>.apr,.aptb>.apcog>.apr>.apg{display:grid;grid-template-columns:subgrid}
   .aptb>:not(.apcog),.aptb>.apcog>:not(.apr),.aptb>.apcog>.apr>:not(.apg),.apr.apnew .apghost{contain:inline-size}
   .aptb .apg>.apc4{min-width:min(400px,30cqw)}   /* 할 일 칸: 입력 안내 글이 세 줄로 접히지 않을 만큼은 */
-  .aptb .apg>.apc1{min-width:120px}.aptb .apg>.apc2{min-width:96px}.aptb .apg>.apc3{min-width:110px}.aptb .apg>.apc5{min-width:80px}   /* 칸 머리 글자보다는 넓게 */
+  .aptb .apg>.apc1{min-width:120px}.aptb .apg>.apc2{min-width:min-content}.aptb .apg>.apc3{min-width:110px}.aptb .apg>.apc5{min-width:80px}   /* 칸 머리 글자보다는 넓게 */
   .main.sj.ap .colh.aph0{box-sizing:border-box;border:solid var(--ink);border-width:0 1px}   /* 표 바깥 테와 같은 자리에서 칸이 시작 */
   .aptb>.apleg{margin:0;padding:5px 9px;box-shadow:inset 0 -1px 0 var(--ap-line)}
   @supports (field-sizing:content){   /* 쓰는 칸은 글 길이만큼 칸 폭에 반영(없으면 기본 폭으로 계산돼 칸이 덜 줄어듦) · 높이도 글만큼 */
@@ -2157,19 +2157,8 @@ span.apwh{cursor:inherit}
 .main.sj .sjsr:hover .sjsdt{visibility:visible}
 .main.sj .sjsr:has(textarea:focus) .sjsdt{visibility:hidden}
 
-/* ───────── 항차 일정 표 (관리표 P/O 줄 아래, 신규 수주) ─────────
- * 엑셀 표처럼 작은 글씨 · 가는 줄. 칸 = 글처럼 보이는 쓰는 칸, 빈 칸 빨간 "미확인", 바뀐 옛 날짜 = 회색 취소선 */
-.trk{display:grid;grid-template-columns:minmax(89px,max-content) repeat(3,minmax(84px,1fr)) minmax(132px,max-content) minmax(190px,max-content);max-width:1000px;margin:0 9px 6px 13px;border:1px solid var(--ap-line,#e3e4ea);border-radius:4px;background:#fff;font-size:11px;font-variant-numeric:tabular-nums;overflow:hidden}
-.trkr{display:contents}
-.trkr>*{display:flex;flex-wrap:wrap;align-items:center;gap:2px 3px;min-width:0;min-height:20px;padding:2px 6px;box-shadow:inset 0 -1px 0 var(--ap-line,#e3e4ea),inset 1px 0 0 var(--ap-line,#e3e4ea)}
-.trkr>:first-child{box-shadow:inset 0 -1px 0 var(--ap-line,#e3e4ea)}
-.trkr:last-child>*{box-shadow:inset 1px 0 0 var(--ap-line,#e3e4ea)}
-.trkr:last-child>:first-child{box-shadow:none}
-.trkh>span{min-height:17px;background:#f4f5f8;font-size:10.5px;font-weight:600;color:var(--c-text2);white-space:nowrap}
-.trkh>span:first-child{color:var(--c-text)}
-.trkn{justify-content:flex-start;border:0;background:none;font:inherit;font-weight:600;color:var(--c-text);text-align:left;white-space:nowrap;cursor:pointer}
-.trkn small{font-size:10.5px;font-weight:500;color:var(--c-text3)}
-.trkn:hover{text-decoration:underline;text-underline-offset:2px}
+/* ───────── 항차 날짜 칸 (P/O 머리 선적 띠 · 65-pohead.css) ─────────
+ * 칸 = 글처럼 보이는 쓰는 칸, 바뀐 옛 날짜 = 회색 취소선, 딱지(늦음 · D-n · 확인) */
 .trkc.late .trkin{color:var(--red11);font-weight:600}
 .trkin{flex:none;width:auto;field-sizing:content;min-width:3.2em;max-width:100%;height:17px;margin:0 -3px;padding:0 3px;border:0;border-radius:3px;background:transparent;font:inherit;font-size:11px;color:var(--c-text);font-variant-numeric:tabular-nums}
 .trkin::placeholder{color:var(--red9);font-weight:500;opacity:1}
@@ -2185,6 +2174,8 @@ span.apwh{cursor:inherit}
 .trkb.chk:hover{filter:brightness(.96)}
 .trkc2{display:flex;align-items:center;gap:3px;flex:1 1 auto;min-width:0;cursor:text}
 .trkc{cursor:text}
+.trkwd{flex:none;font-size:10.5px;color:var(--s10)}
+.trkwd.bad{color:var(--red11);font-weight:600}
 .trkseg{display:inline-flex;flex:none;gap:1px;padding:1px;border-radius:3px;background:var(--s3)}
 .trkseg button{height:14px;padding:0 4px;border:0;border-radius:3px;background:transparent;font:inherit;font-size:10px;font-weight:500;color:var(--c-text3);cursor:pointer;white-space:nowrap}
 .trkseg button:hover:not(:disabled){background:#fff;color:var(--c-text)}
@@ -2192,10 +2183,6 @@ span.apwh{cursor:inherit}
 .trkseg button.on.pay-bill{background:var(--u-y-face,#fff7c2);box-shadow:0 0 0 1px var(--u-y,#ffc53d)}
 .trkseg button.on.pay-paid{background:#effaf1;color:#1e6b33;box-shadow:0 0 0 1px #46a758}
 .trkseg button:disabled{cursor:default}
-.apr.closed .trk{opacity:.8}
-@container apb (max-width: 900px){
-  .trk{grid-template-columns:minmax(72px,max-content) repeat(3,minmax(72px,1fr)) max-content max-content;margin-left:6px;margin-right:6px;overflow-x:auto}   /* 좁으면 표만 옆으로 밀어 봄 */
-}
 @media print{.trkin::placeholder{color:#c00}.trkseg button:not(.on){display:none}}
 /* "+ 날짜" 단추 하나 늘어난 만큼 꼬리 왼쪽 여백을 줄여 좁은 줄에서도 꼬리가 줄 안에(50-lines.css 40px → 36px) */
 @container lu (min-width:300px){.ln>.tail{padding-left:27px}.ln>.tail:hover{background:linear-gradient(90deg,transparent,var(--lnbg) 30px)}}
@@ -2252,6 +2239,147 @@ span.apwh{cursor:inherit}
   .tplh .btitle{padding-right:0}
   .tgrid{grid-template-columns:minmax(0,1fr)}
   .main:not(.sj) .bhead .sjbar{position:static;justify-content:flex-end;margin:5px 0 2px}
+}
+
+/* ───────── P/O 머리 (55-pohead.js): 세 띠 = 기본 · 선적 · Main Tool ─────────
+ * 사용자 12/19: 한눈에, 컴팩트. 띠마다 왼쪽 작은 회색 이름표 + 바탕 살짝 다르게. 값은 칩 · 한 줄("M-10 ×4"), 빈 칸은 흐리게, 색은 경고만 */
+.poh{background:#fff;box-shadow:inset 0 -1px 0 var(--ap-line,#e3e4ea);font-size:12px}
+.pob{display:grid;grid-template-columns:58px minmax(0,1fr);min-height:26px;box-shadow:inset 0 -1px 0 var(--ap-line,#e3e4ea)}
+.pob:last-child{box-shadow:none}
+.pob2{background:#fbfbfd}
+.pobl{padding:6px 0 0 9px;background:#f6f7f9;box-shadow:inset -1px 0 0 var(--ap-line,#e3e4ea);font-size:10.5px;font-weight:600;line-height:14px;color:var(--s9);white-space:nowrap}
+.pobc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-width:0;padding:3px 9px}
+.pob2>.pobc{display:block;padding-top:3px;padding-bottom:4px}
+.pof{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+.pok{flex:none;font-size:10.5px;line-height:14px;color:var(--s9)}
+.podot{flex:none;color:var(--s8)}
+.poh .aptn{font-size:13px;font-weight:700;color:var(--ink,#1c2024)}
+.pohend{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.pohend .apxb{margin-left:0}
+
+/* 쓰는 칸: 글처럼 보이다가 올리면 옅은 바탕, 쓰면 테. 빈 칸 안내 글은 흐린 회색(빨강 아님) */
+.main.sj .poh textarea.apf{display:inline-block;flex:0 1 auto;width:auto;field-sizing:content;min-width:2.6em;max-width:360px;min-height:18px;padding:1px 3px;font-size:12px;line-height:16px}
+.main.sj .poh textarea.apf::placeholder{color:var(--s8);font-weight:400}
+.main.sj .poh textarea.apf.popon{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.pgi{flex:none;box-sizing:content-box;width:auto;field-sizing:content;min-width:1.6em;max-width:320px;height:18px;margin:0;padding:0 3px;border:0;border-radius:3px;background:transparent;font:inherit;font-size:12px;font-weight:500;color:var(--c-text);font-variant-numeric:tabular-nums}
+.pgi:hover:not([readonly]){background:var(--s2)}
+.pgi:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
+.pgi::placeholder,.poh .trkin::placeholder{color:var(--s8);font-weight:400;opacity:1}
+.pgi[readonly]{cursor:default}
+.pgi.bad{box-shadow:0 0 0 2px var(--red9)!important;background:var(--red3)}
+.podin{color:var(--c-text2)}
+
+/* 기본 띠: 제품 칩 · 모델 칩 "M-10 ×4" (+ 사양, 빈 칸은 흐리게) · 고객 · 사이트 */
+.poh .pjkind .pjsb{height:17px;padding:0 6px;font-size:11px}
+.pomods{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px 4px}
+.pomc{display:inline-flex;align-items:center;gap:0;height:20px;padding:0 3px;border:1px solid var(--s6);border-radius:4px;background:#fff}
+.pomc.z{border-style:dashed}
+.pomc:focus-within{border-color:var(--s8)}
+.pomm{font-weight:700}
+.pomq{text-align:left}
+.pox{flex:none;padding:0 1px;font-size:11px;color:var(--s9)}
+.poplus{font-weight:500;color:var(--s9)}
+.posp{display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding-left:5px;box-shadow:inset 1px 0 0 var(--s5)}
+.posp.z .pohlab{color:var(--s8)}   /* 빈 사양 칸도 보이되 흐리게 (사용자: 빈 칸은 회색) */
+.pohlab{flex:none;padding:0;border:0;background:none;font:inherit;font-size:10.5px;color:var(--s9);cursor:pointer;white-space:nowrap}
+.pohlab:hover{color:var(--c-text);text-decoration:underline;text-underline-offset:2px}
+.pohlabin{width:9em;height:16px;padding:0 3px;border:0;border-radius:3px;box-shadow:var(--e-focus);font:inherit;font-size:10.5px}
+.posx{max-width:200px}
+.poadd{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;padding:0;border:1px dashed var(--s7);border-radius:4px;background:none;font:inherit;font-size:13px;line-height:1;color:var(--s10);cursor:pointer}
+.poadd:hover{border-style:solid;color:var(--c-text);background:var(--s2)}
+.potot{flex:none;font-size:11px;color:var(--s10)}
+.pohx{display:none;flex:none;place-items:center;width:14px;height:14px;margin-left:2px;padding:0;border:0;border-radius:3px;background:none;color:var(--s9);cursor:pointer}
+.pohx svg{width:10px;height:10px}
+.pohx:hover{background:var(--red3);color:var(--red11)}
+.pomc:hover .pohx,.potl:hover .pohx{display:inline-grid}
+.pomc:has(.pohx:hover),.potl:has(.pohx:hover){box-shadow:0 0 0 1px var(--red9)}   /* 지울 대상에 빨간 테(사용자 규칙) */
+.pohmix{font-size:10.5px;color:var(--s9)}
+.pohcut .pjsb{height:16px;padding:0 5px;font-size:10.5px}
+.poco{flex:none;font-weight:700;color:var(--c-text)}
+
+/* 선적 띠: [n] 항차 ┬ 항차마다 한 줄(같은 열 맞춤) + 그 줄 밑 경고 */
+.polots{display:flex;align-items:center;min-width:0}
+.pon{flex:none;display:inline-flex;align-items:center;gap:3px;padding:16px 8px 0 0;font-size:11px;color:var(--s10)}
+.ponin{width:1.6em;min-width:1.6em;height:18px;border:1px solid var(--s6)!important;border-radius:4px;font-weight:700;text-align:center}
+.polines{display:grid;grid-template-columns:44px repeat(5,max-content);column-gap:16px;min-width:0}
+.poln{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:21px}
+.poln>*{min-width:0}
+.poh0{min-height:15px;font-size:10.5px;line-height:15px;color:var(--s9);white-space:nowrap}
+.potr{position:relative;align-self:stretch;display:flex;align-items:center;padding-left:11px}
+.potr::before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--s7)}
+.poln.f>.potr::before{top:50%}
+.poln.l>.potr::before,.poln.tl>.potr::before{display:none}
+.poln.l:not(.f)>.potr::after{content:'';position:absolute;left:0;top:0;height:50%;border-left:1px solid var(--s7)}
+.poln.f.l>.potr{padding-left:0}
+.poln.f.l>.potr::before{display:none}
+.poln:not(.posub):not(.pow1):not(.f.l)>.potr>.trkn::before{content:'';position:absolute;left:0;top:50%;width:7px;border-top:1px solid var(--s7)}
+.poh0>:first-child{grid-column:1}
+.trkn{padding:0;border:0;background:none;font:inherit;font-size:11.5px;font-weight:700;color:var(--c-text);white-space:nowrap;cursor:pointer}
+.trkn:hover{text-decoration:underline;text-underline-offset:2px}
+.poln .trkc{display:flex;align-items:center;gap:3px;min-width:0;white-space:nowrap}
+.poh .trkin{max-width:none;height:18px;margin:0 -3px;font-size:12px;font-weight:500}
+.poh .pomq .trkin[data-f="model"]{font-weight:600}
+.poln.shipbad .trkc[data-f="pjShip"] .trkin{color:var(--red11);font-weight:700}
+.poln.closed{opacity:.55}
+.podest .trkro{font-size:11.5px;color:var(--c-text)}
+.poh .trkin.inh::placeholder{color:var(--s9)}
+.pohsp{margin-left:4px}
+.posub{min-height:19px}
+.posn{font-size:10.5px;color:var(--s9)}
+.posc{grid-column:2 / -1;display:flex;align-items:center;gap:6px;min-width:0}
+.posc .pjarr{color:var(--s8)}
+.pocut{flex:none;height:16px;padding:0 5px;border:1px solid var(--s6);border-radius:3px;background:#fff;font:inherit;font-size:10.5px;color:var(--c-text2);cursor:pointer;white-space:nowrap}
+.pocut:hover{border-color:var(--s8);color:var(--c-text)}
+.pow1{min-height:16px}
+.powm{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:0 12px;padding-bottom:2px}
+.pown{font-size:11px;line-height:15px;font-weight:600;white-space:nowrap}
+.pown::before{content:'!';display:inline-grid;place-items:center;width:11px;height:11px;margin-right:4px;border-radius:50%;font-size:8.5px;font-weight:800;color:#fff;vertical-align:1px}
+.pown.r{color:var(--red11)}
+.pown.r::before{background:var(--red9)}
+.pown.y{color:var(--amber11)}
+.pown.y::before{background:var(--amber9)}
+.pown.ok{font-weight:500;color:var(--s9)}
+.pown.ok::before{display:none}
+.pow{display:flex;flex-wrap:wrap;gap:0 14px;margin:3px 0 0 47px}
+
+/* Main Tool 띠: 장비마다 칩 "장비명 · Process · 공정" */
+.potools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
+.potl{display:inline-flex;align-items:center;gap:1px;height:20px;padding:0 3px;border:1px solid var(--s6);border-radius:4px;background:#fff}
+.potl.z{border-style:dashed}
+.pott{font-weight:600}
+.pob3 .pobc{gap:4px 6px}
+
+/* 좁은 창 · 폰: 이름표는 위로, 선적 표는 옆으로 밀어 봄 */
+@container apb (max-width: 900px){
+  .pob{grid-template-columns:minmax(0,1fr)}
+  .pobl{padding:3px 9px 2px;box-shadow:inset 0 -1px 0 var(--ap-line,#e3e4ea)}
+  .pob2>.pobc{overflow-x:auto}
+  .pohend{margin-left:0}
+}
+@container apb (max-width: 600px){   /* 폰: 항차 한 줄이 넘치면 칸마다 작은 이름표를 달고 다음 줄로(옆으로 밀지 않음) */
+  .pob2>.pobc{overflow-x:visible}
+  .polots{align-items:stretch}
+  .pon{padding-top:0;align-self:center}
+  .polines{display:block;flex:1 1 auto;min-width:0}
+  .poln.poh0{display:none}
+  .poln{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:1px 10px;padding:2px 0 2px 44px}
+  .poln>.potr{position:absolute;left:0;top:0;bottom:0;width:36px;align-items:flex-start;padding-top:3px}
+  .poln.f>.potr::before{top:11px}
+  .poln.l:not(.f)>.potr::after{height:11px}
+  .poln:not(.posub):not(.pow1):not(.f.l)>.potr>.trkn::before{top:11px}
+  .poln .trkc[data-f="pjShip"]::before,.poln .trkc[data-f="date"]::before,.poln .trkc[data-f="pjEta"]::before,.poln .trkc[data-f="dest"]::before{flex:none;font-size:10px;color:var(--s9)}
+  .poln .trkc[data-f="pjShip"]::before{content:'출하'}
+  .poln .trkc[data-f="date"]::before{content:'도착 희망'}
+  .poln .trkc[data-f="pjEta"]::before{content:'예정'}
+  .poln .trkc[data-f="dest"]::before{content:'도착지'}
+  .posc,.powm{flex:1 1 0;min-width:0;flex-wrap:wrap}
+  .pown{white-space:normal}
+  .pow{margin-left:0}
+}
+@media print{
+  .poadd,.pohx,.pocut,.pohsp,.poh .apxb{display:none!important}
+  .posp.z{display:none!important}
+  .pgi::placeholder,.poh .trkin::placeholder{color:#999}
 }
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */

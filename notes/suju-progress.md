@@ -228,3 +228,12 @@
 - 틀 화면: 카드마다 data-hh(수주는 바뀐 카드만 다시 그림, 쓰는 칸 그대로), 끝 여백 80px. 새 틀: 빨리 두 번 누르면 빈 틀 둘(focusout 타이머 · ui.newCase 경합) → 이름 안 쓴 새 틀 있으면 그 칸으로, 다시 그려진 같은 이름 칸이면 나간 걸로 안 봄, 이름이 비었거나 한글 낱자만이고 줄 0개면 버림(tplJunkName). 수주 안내 글 '예: PO 수취 완료'는 P\u004f로(묶을 때 건으로 바뀌던 것).
 - 확인: /tmp 프레임 검사(한글 조합 · Shift+Enter · Enter · 하위 · 맨 아래 칸) 옛 빌드 10px/2px → 새 빌드 0px, test.js 전부.
 
+## 수주 50 + 원래 앱 109 (12/19): P/O 머리 — 기본 · 선적 · Main Tool 세 띠 (사용자 손그림 세 장)
+- 새 파일 dev/src/55-pohead.js · css/65-pohead.css. 52-sjap.js apRowHtml = pohHtml(c) + .apg 다섯 칸(+ 펼친 판). apTrkHtml(항차 일정 표) 없앰, apC1 = 칠러 채널 · 온도 스펙 + Eval · Remarks만, apC2 = 진행 알약 + 메모. 열 머리 '사양 · 평가' · '진행'.
+- 새 저장 칸(더하기만): c.pjMods [{m, q, in, ch, u, x}](P/O 모델 · 수량 · 사양, 항차 없으면 c.model · c.qty와 맞춤, 스크러버 in/ch는 그 모델 항차들의 pjInlet/pjCh에 같이 씀 · 그쪽 값을 먼저 읽음), c.pjTools [{t, p, s}](c.pjTool · c.pjProc와 맞춤), c.pjCuT 'end'|'agent', c.pjEndU, c.pjFab, 항차 l.dest(도착지, 비면 P/O pjShipTo 흐리게), meta().pohLab(사양 칸 이름 바꾼 것).
+- 항차 줄 늘리기 CHG.pohLotN: 새 항차는 늘 맨 뒤(order = 지금 최대 + 1), 처음 나눌 때 1차가 P/O의 날짜 · 대금 · 도착지 · 옛 값 · 확인 딱지를 가져감. 줄이기는 날짜 · 도착지 · 할 일 · 배경이 없는 뒤 항차만(trashMark, Ctrl+Z), 아니면 띠 밑 빨간 까닭.
+- 요일: pohWd(t) = fmtYMD + (요일). 53-dates.js trkTxt가 정확한 날짜면 요일 붙여 보여 주고 trkLoose · trkNorm은 (요일)을 떼고 읽음. 펼친 카드 날짜 뒤 .trkwd(출하일 월 · 화 아니면 빨강).
+- 키: 머리 칸 input.pgi = SJ 캡처 keydown, Enter · Tab 다음 칸(pohNavList = 줄 안 보이는 쓰는 칸 순서, 머리 → 다섯 칸), Shift 앞 칸, ↑↓ 같은 data-pgr 줄, Esc 원래 값(pohVal), F2 글 끝. 항차 칸 .trkin은 53-dates 키(data-c pohLotSet · pjSetSet도).
+- 함정: 50-lines.css 전역 .pw가 있어 경고는 .pown. max-content 격자 안 .trkin은 max-width:none(안 그러면 날짜 잘림). .poln.poh0(폰 머리 줄 숨김)은 .poln보다 무겁게. 앱 문구 검사(root app.js)가 '건' 글자를 잡음 → 안내 글에 "빼는 건" 같은 말 금지.
+- 검사: '수주 관리표: P/O 머리(사용자 12/19 손그림) …'(옛 '항차 일정 표' 검사 대신), '한 줄' · 'Product' · '날짜 칸 연도' 검사 새 칸으로 고침.
+- 실제 자료(기밀, 저장소 밖 project-files excel9 mk-pohead-1219.js): 모델 둘 · Main Tool 둘 · End-user, 손그림 값(공정 · 현장)은 '확인' 딱지.

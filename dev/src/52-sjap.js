@@ -12,7 +12,7 @@ var AP_WHEN = ['즉시', 'P\u004f 전', '출하 전', '셋업 전', '회신 직�
 var AP_PILLS = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', 'Set-up'], ['eval', '평가']];
 var AP_MORE = [['run', '운영 중'], ['mass', '양산'], ['hold', '반품 · 보류']];
 var AP_CC = ['#2f62c9', '#d0433f', '#23915a', '#7b52c9', '#cf7a1f', '#1f8f9e'];
-var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: '궁극 목표' };
+var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: 'Fab', pjEndU: 'End-user', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: '궁극 목표' };
 var AP_LONG = { pjWhy: 1, pjProb: 1, pjGoal: 1, pjRmk: 1, pjPoNt: 1 };
 function apOn() { return SJ && !ui.sjf.apOff && sjTabNow() === 'board'; }
 /* 날짜: 올해면 12.17, 다른 해면 '27.01.30 (관리표 모양) */
@@ -60,7 +60,7 @@ function apLegendHtml() {
     '<span class="aplt">진행</span><span class="app s-done"><b class="appb">끝남</b></span><span class="app s-now"><b class="appb">진행 중</b></span><span class="app s-wait"><b class="appb">대기</b></span><span class="app s-todo"><b class="appb">아직</b></span></div>';
 }
 function apHeadHtml() {
-  return '<div class="colh aph0" aria-hidden="true"><span>고객 · PO</span><span>P\u004f · 진행</span><span>배경 · 경과</span><span>Action Plan<em>1번부터 순서대로 하기</em></span><span>궁극 목표</span></div>';
+  return '<div class="colh aph0" aria-hidden="true"><span>사양 · 평가</span><span>진행</span><span>배경 · 경과</span><span>Action Plan<em>1번부터 순서대로 하기</em></span><span>궁극 목표</span></div>';
 }
 function apCoBand(co, n, open, full) {
   return '<div class="apco" data-id="' + co.id + '">' + (full ? '' : pmBtn(open, 'coFold', co.id, '업체')) +
@@ -73,8 +73,8 @@ function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co,
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
   var open = apOpen(c), live = !c.closed, lots = apLots(c);
-  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '"><div class="apg">' +
-    apC1(c, lots, open) + apC2(c) + apC3(c, lots, open, live) + apC4(c, lots, open, live) + apC5(c) + '</div>' + apTrkHtml(c, lots, live) + (open ? apDetHtml(c) : '') + '</div>';
+  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg">' +   // 맨 위 = P\u004f 머리(55-pohead.js 세 띠)
+    apC1(c, lots, open) + apC2(c) + apC3(c, lots, open, live) + apC4(c, lots, open, live) + apC5(c) + '</div>' + (open ? apDetHtml(c) : '') + '</div>';
 }
 function apKV(lab, v, cls) { return '<div class="apkv' + (cls ? ' ' + cls : '') + '"><span class="apk">' + lab + '</span><span class="apv">' + v + '</span></div>'; }
 function apRo(v) { return v ? '<span class="apro">' + esc(v) + '</span>' : DASH; }
@@ -83,42 +83,21 @@ function apF(c, f, ph, cls) {
   var v = c[f] || '';
   return '<textarea rows="1" class="apf autoh' + (cls ? ' ' + cls : '') + (ph === '—' ? ' soft' : '') + '" data-fk="apf-' + c.id + '-' + f + '" data-id="' + c.id + '" data-f="' + f + '" data-c="apSet" data-e="apFEnter" data-nl="1" placeholder="' + esc(ph || '미확인') + '" aria-label="' + esc(AP_FL[f] || f) + '" spellcheck="false"' + (c.closed ? ' readonly' : '') + '>' + esc(v) + '</textarea>';
 }
+/* 사양 · 평가: 스펙(항차 · 채널 트리) · Eval. Period · Remarks. P\u004f 번호 · 제품 · 모델 · 수량 · 출하일 · 장소 · 담당자 · Main Tool은 위 P\u004f 머리로 옮김(12/19) */
 function apC1(c, lots, open) {
-  var src = lots.length ? lots : [c], kinds = [], models = [];
-  src.forEach(function (x) { if (x.pjKind && kinds.indexOf(x.pjKind) < 0) kinds.push(x.pjKind); var m = String(x.model || '').trim(); if (m && models.indexOf(m) < 0) models.push(m); });
-  var title = models.length ? models.join(' / ') : c.name || '';
-  var nMod = sjHeads(c.id, false).length, more = (lots.length ? '항차 ' + lots.length : '') + (lots.length && nMod ? ' · ' : '') + (nMod ? '모듈 ' + nMod : '');
-  var h = '<div class="apc1"><div class="apt">' + kinds.map(function (k) { return pjKindTag({ pjKind: k }); }).join('') + '<strong class="aptn">' + (title ? esc(title) : '<span class="iph unk">모델 미확인</span>') + '</strong>' + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) +
-    '<button type="button" class="apxb" data-a="apOpen" data-id="' + c.id + '" aria-expanded="' + open + '" title="' + (open ? '접기' : '펼치기: 이 아래에 항차 카드 · 모듈 흐름 · 채널 트리') + '">' + (open ? ICO.pmM : ICO.pmP) + '<span>' + (open ? '접기' : '펼치기') + '</span>' + (more ? '<small>' + more + '</small>' : '') + '</button></div>' +
-    '<div class="apsub">' + pjPoKindTag(c) + '<span class="apnm" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</span></div><div class="apkvs">';
-  h += apKV('Product', lots.length ? apRo(kinds.map(pjKindName).join(' / ')) : pjKindSeg(c));   // 장비 › 칠러 · 스크러버 / 파츠 (51-sjproj.js)
-  h += apKV('Main Tool', apF(c, 'pjTool')) + apKV('Process', apF(c, 'pjProc'));
-  if (lots.length) {
-    h += apKV('Qty.', apRo(orderQtyText(c) + ' (' + lots.map(function (l) { return apLotName(l) + ' ' + (qtyBare(l.qty) || '?'); }).join(' · ') + ')'));
-    h += apKV('Ship Date', apRo(lots.map(function (l) { var v = l.pjShip || l.date || ''; return apLotName(l) + ' ' + (v ? apDateTxt(v) : '미확인'); }).join(' · ')));
-  } else {
-    var q = qtyBare(c.qty);
-    h += apKV('Qty.', apF(c, 'qty') + (/^\d+$/.test(q) ? '<span class="apun">대</span>' : ''), 'apq1');
-    h += apKV('Ship Date', apF(c, 'pjShip'));
-  }
+  var src = lots.length ? lots : [c], h = '<div class="apc1"><div class="apkvs">';
+  var spec = lots.length ? lots.map(function (l) { var t = apSpecTxt(l); return t ? '<div class="aplsp"><b>' + esc(apLotName(l)) + '</b> ' + esc(t) + '</div>' : ''; }).join('') : (c.pjKind === 'chi' ? pjSpecBox(c) : '');
+  if (spec || src.some(function (x) { return x.pjKind === 'chi'; })) h += apKV('스펙', spec || DASH, 'apspec');   // 칠러 채널 · 온도만. 스크러버 Inlet · Channel, Qty., 도착지는 위 P\u004f 머리(같은 자료)
   h += apKV('Eval. Period', apF(c, 'pjEval', '—')) + apKV('Remarks', apF(c, 'pjRmk', '—'));
-  var spec = lots.length ? lots.map(function (l) { var t = apSpecTxt(l); return t ? '<div class="aplsp"><b>' + esc(apLotName(l)) + '</b> ' + esc(t) + '</div>' : ''; }).join('') : (pjSpecBox(c) + pjQtyBox(c) + (pjN(qtyBare(c.qty)) >= 2 ? pjSplitSeg(c) : ''));
-  if (spec || !src.every(function (x) { return x.pjKind === 'parts'; })) h += apKV('스펙', spec || DASH, 'apspec');   // 파츠는 채널 · Inlet 사양이 없음
-  h += apKV('Place', apF(c, 'pjPlace')) + apKV('담당자', apF(c, 'pjPpl'));
   return h + '</div></div>';
 }
-/* 항차 사양 한 줄 글(펼치지 않아도 보이게): 칠러 = 채널 수 + 채널별 온도, 스크러버 = Inlet · Channel */
+/* 항차 사양 한 줄 글(펼치지 않아도 보이게): 칠러 = 채널 수 + 채널별 온도 (스크러버 Inlet · Channel은 위 P\u004f 머리) */
 function apSpecTxt(l) {
   if (l.pjKind === 'chi' && l.pjCh) { var t = (l.pjChT || []).slice(0, pjChN(l)).map(function (v, i) { return v ? 'Ch' + (i + 1) + ' ' + v + '°C' : ''; }).filter(Boolean); return 'No. of Channel ' + l.pjCh + (t.length ? ' (' + t.join(' · ') + ')' : ''); }
-  if (l.pjKind === 'scr' && (l.pjInlet || l.pjCh)) return 'No. of Inlet ' + (l.pjInlet || '?') + ' · No. of Channel ' + (l.pjCh || '?');
   return '';
 }
-/* P\u004f · 진행: P\u004f No. 크게 · 날짜 · 메모 + 진행 알약(끝남 · 진행 중 · 대기 · 아직) */
-function apC2(c) {
-  var k = sjStageKey(c.stage), quote = !k || k === 'quote';
-  return '<div class="apc2"><div class="appo"><span class="apk">P\u004f No.</span>' + apF(c, 'pjPo', quote ? 'P\u004f 미발행' : '미입력', 'appon') + '</div>' +
-    apKV('날짜', apF(c, 'pjPoD', '미입력')) + apKV('메모', apF(c, 'pjPoNt', '—')) + apPills(c) + '</div>';
-}
+/* 진행: 진행 알약(끝남 · 진행 중 · 대기 · 아직) + P\u004f 메모 */
+function apC2(c) { return '<div class="apc2">' + apPills(c) + apKV('메모', apF(c, 'pjPoNt', '—')) + '</div>'; }   // P\u004f No. · 날짜는 위 P\u004f 머리로
 function apAutoNote(c, k) {
   if (k === 'won') return c.pjPoD ? apDateTxt(parseDateIn(c.pjPoD, now(), true) || c.pjPoD) : '';
   if (k === 'ship') { var v = c.pjShip, L = apLots(c); if (!v && L.length) { var ds = L.map(function (l) { return l.pjShip || l.date || ''; }).filter(Boolean); v = ds.length ? ds[0] + (ds.length > 1 ? ' ~' : '') : ''; } return v ? apDateTxt(String(v).replace(/ ~$/, '')) + (/ ~$/.test(v) ? ' ~' : '') : ''; }
@@ -251,11 +230,11 @@ function apDetHtml(c) {
   try { h = cardsHtml(arr, !!ui.co); } finally { AP_DET = ''; }
   return '<div class="apdet">' + sjColh() + h + '</div>';
 }
-/* 업체마다 맨 아래 빈 줄(관리표 "새 PO 입력용"): 모델 쓰고 Enter = 새 P\u004f 한 줄, 커서는 Main Tool로 */
+/* 업체마다 맨 아래 빈 줄(관리표 "새 PO 입력용"): 모델 쓰고 Enter = 새 P\u004f 한 줄(위에 P\u004f 머리), 커서는 수량으로 */
 function apNewRow(co) {
   return '<div class="apr apnew" data-co="' + co.id + '"><div class="apg"><div class="apc1"><span class="apnl">새 PO 입력용</span><textarea rows="1" class="qline autoh apnq" data-a="noop" data-fk="apn-' + co.id + '" data-co="' + co.id + '" data-e="apNew" data-nl="1" placeholder="모델 쓰고 Enter (예: Chiller ABC-10)" aria-label="새 PO: 모델 쓰기"></textarea>' +
-    '<div class="apghost">Product · Main Tool · Process · Qty. · Ship Date · Eval. Period · Remarks · 스펙 · Place · 담당자</div></div>' +
-    '<div class="apc2 apghost">P\u004f No. · 날짜 · 진행</div><div class="apc3 apghost">배경 (Goal)<br>경과 (Status)</div><div class="apc4 apghost">해결할 문제<br>1 누가 무엇을 하기 (언제)</div><div class="apc5 apghost">목표</div></div></div>';
+    '<div class="apghost">위에 P\u004f 머리(기본 · 선적 · Main Tool) · 스펙 · Eval. Period · Remarks</div></div>' +
+    '<div class="apc2 apghost">진행 · 메모</div><div class="apc3 apghost">배경 (Goal)<br>경과 (Status)</div><div class="apc4 apghost">해결할 문제<br>1 누가 무엇을 하기 (언제)</div><div class="apc5 apghost">목표</div></div></div>';
 }
 
 /* ── 줄에 붙는 것 (lineHtml → sjLnPre · sjLnPost가 o.ap일 때 부름) ── */
@@ -329,7 +308,7 @@ ENT.apNew = function (el) {
   var kind = /chiller|칠러/i.test(raw) ? 'chi' : /scrubber|스크러버/i.test(raw) ? 'scr' : /\bparts?\b|파츠|부품/i.test(raw) ? 'parts' : '', model = raw.replace(/\b(chiller|scrubber|parts?)\b|칠러|스크러버|파츠|부품/ig, '').replace(/\s+/g, ' ').trim();
   var k0 = 'voy', tops = casesOf(coId, false).filter(function (c) { return !isLot(c); }).sort(function (a, b) { return (b.c || 0) - (a.c || 0); }); if (tops[0]) k0 = tops[0].kind;
   change(function () { x = addTopCase(coId, k0, raw); x.model = model || raw; x.stage = 'quote'; if (kind) x.pjKind = kind; touch('cases', x); if (ui.coFold) delete ui.coFold[coId]; }, '새 PO 한 줄을 만들었어 (Ctrl+Z로 되돌리기)');
-  if (x && !window.__noFocus) { ui.focus = 'apf-' + x.id + '-pjTool'; render(); }
+  if (x && !window.__noFocus) { ui.focus = 'pohm-' + x.id + '-0-q'; render(); }   // 모델 다음 = 수량
 };
 CHG.apSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || !AP_FL[f] || c.closed) return;
@@ -339,7 +318,7 @@ CHG.apSet = function (el) {
   var sel = '[data-fk="apf-' + c.id + '-' + f + '"]';
   if ((c[f] || '') === v) { showSaved(sel, v); return; }
   change(function () {
-    c[f] = v;
+    c[f] = v; if (c.pjDq && c.pjDq[f]) { c.pjDq = Object.assign({}, c.pjDq); delete c.pjDq[f]; }   // 고쳐 쓰면 확인한 것으로
     if (f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { var pd = c.pjPoD && parseDateIn(c.pjPoD, now(), true); if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v + ' · ' + (pd || ymd(now())); }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 · 날짜
     touch('cases', c);
   });
@@ -347,7 +326,7 @@ CHG.apSet = function (el) {
 };
 /* Enter = 저장하고 같은 줄의 다음 칸 (마지막 칸이면 끝) */
 ENT.apFEnter = function (el) {
-  var nf = window.__noFocus, row = el.closest('.apr'), L = row ? [].slice.call(row.querySelectorAll('textarea.apf')) : [], nx = L[L.indexOf(el) + 1], nfk = nx ? nx.getAttribute('data-fk') : '';
+  var nf = window.__noFocus, row = el.closest('.apr'), L = row ? pohNavList(row) : [], nx = L[L.indexOf(el) + 1], nfk = nx ? nx.getAttribute('data-fk') : '';   // P\u004f 머리 칸(55-pohead)과 이어서
   CHG.apSet(el);
   if (nf) return;
   var q = nfk && document.querySelector('[data-fk="' + nfk + '"]');
@@ -362,7 +341,7 @@ function apTab(el, dir) {
   var a = document.activeElement; if (a && a.blur) a.blur();
   setTimeout(function () {
     var r2 = document.querySelector('.apr[data-id="' + rid + '"]'); if (!r2) return;
-    var L = [].filter.call(r2.querySelectorAll('textarea.apf, input.fx'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly; });
+    var L = pohNavList(r2);
     var cur = r2.querySelector(me), n = L[L.indexOf(cur) + dir]; if (!n) return;
     focusQuiet(n); if (n.tagName === 'INPUT') { try { n.select(); } catch (er) {} } else { var q = n.value.length; try { n.setSelectionRange(q, q); } catch (er) {} }
   }, 0);
