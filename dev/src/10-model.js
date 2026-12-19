@@ -70,7 +70,14 @@ function normDoc(d) {
   COLLS.forEach(function (c) { o[c] = Array.isArray(d && d[c]) ? d[c].filter(function (r) { return r && typeof r.id === 'string'; }) : []; });
   var out = mergeDocs(emptyDoc(), o);
   out.templates.forEach(function (t) { if (t.name === '항차 (장비 납품)' || t.name === '주문 (장비 납품)') t.name = '장비 납품 전체 (한 줄로)'; });
+  if (SJ) out.cases.forEach(sjNameFix);
   return out;
+}
+/* 수주 12/19 밤 사용자: "제목에 날짜는 지우고 P\u004f No.만" · "우측에 대수 있는데 왜 필요해? 지워" → 자동 이름에서 날짜 · n대를 뺌(사람이 붙인 이름은 그대로) */
+function sjNameFix(c) {
+  var nm = String(c.name || ''), m;
+  if (c.pjPo && (m = /^P\u004f (.+?) · \d[\d.\-\/ ]*$/.exec(nm)) && m[1] === String(c.pjPo).trim()) c.name = 'P\u004f ' + m[1];
+  else if ((m = /^(\d+\s*차(?: .+?)?) (\d+(?:\.\d+)?)대$/.exec(nm)) && String(c.qty || '').replace(/[^0-9.]/g, '') === m[2]) c.name = m[1];
 }
 /* 줄 단위로 합치기: 같은 id면 u가 큰 쪽. 같으면 a(이 기기) 것. */
 function mergeDocs(a, b) {

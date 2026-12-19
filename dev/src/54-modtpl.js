@@ -70,17 +70,24 @@ function tplTabBtn() {
   var n = tplList().length, hot = ui.tplHot && Date.now() - ui.tplHot < 1600;
   return '<button type="button" role="tab" class="sjtab tpltab' + (hot ? ' hot' : '') + '" data-a="mtView" aria-selected="' + !!ui.tplView + '" title="자주 쓰는 할 일 묶음(모듈 틀) 만들기 · 고치기">모듈 틀<small>' + n + '개</small></button>';
 }
-function tplTabsHtml() {   // 원래 앱: 판 | 모듈 틀 (수주 앱은 판 · 구상 · 보고 옆에, 44-sjboard.js sjBarHtml)
+function tplTabsHtml() {   // 원래 앱: 판 | 모듈 틀 (수주 앱은 판 위 크롬 탭 sjTabStrip)
   return '<div class="sjbar"><span class="sjtabs" role="tablist"><button type="button" role="tab" class="sjtab" data-a="mtBack" aria-selected="' + !ui.tplView + '">판<small>할 일</small></button>' + tplTabBtn() + '</span></div>';
+}
+/* 수주 12/19 밤 사용자: 판 위 단추 줄("쓸데없는 거 다 없애 · 모듈만 남겨") → "꼭 필요한 게 있다면 크롬처럼 탭으로". 판 | 모듈 틀 두 탭, 고른 탭은 아래 판과 한 바탕 */
+function sjTabStrip() {
+  var n = tplList().length, hot = ui.tplHot && Date.now() - ui.tplHot < 1600;
+  return '<div class="ctabs" role="tablist">' +
+    '<button type="button" role="tab" class="ctab" data-a="mtBack" aria-selected="' + !ui.tplView + '">판</button>' +
+    '<button type="button" role="tab" class="ctab tpltab' + (hot ? ' hot' : '') + '" data-a="mtView" aria-selected="' + !!ui.tplView + '" title="자주 쓰는 할 일 묶음(모듈 틀) 만들기 · 고치기">모듈 틀<small>' + n + '</small></button></div>';
 }
 function tplBoardHtml(cos) {
   var L = tplList();
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">모듈 틀</h2></div>' + (SJ ? sjBarHtml() : tplTabsHtml()) + '</div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">모듈 틀</h2></div>' + (SJ ? '' : tplTabsHtml()) + '</div>';
   var body = '<section class="mgw tgw"><div class="tgrid">' + L.map(tplCardHtml).join('') + '</div>' +
     '<div class="mnew"><button type="button" class="mnewb" data-a="mtNew"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 틀 만들기</button></div></section>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });   // 틀 화면에선 목록에 고른 표시 없음(업체가 골라진 것처럼 안 보이게)
   return '<main class="main board tplv' + (SJ ? sjMainCls() : '') + '">' + rail +
-    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
 }
 function tplCardHtml(c) {
   var n = itemsOf(c.id).filter(function (x) { return !x.ended; }).length, body = '';
@@ -105,12 +112,11 @@ function tplLeave() { var was = !!ui.tplView; ui.tplView = 0; return was; }
 ACT.mtView = function (el, e) {
   if (e) e.stopPropagation();
   closeFloat(); ui.tplView = 1; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0;
-  if (SJ && ui.sjf && ui.sjf.tab !== 'board') { ui.sjf.tab = 'board'; sjSaveUi(); }
   render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
 };
 ACT.mtBack = function (el, e) { if (e) e.stopPropagation(); if (!tplLeave()) return; closeFloat(); ui.editCase = ''; ui.cur = null; render(); };
 /* 탭 · 목록으로 다른 곳에 가면 틀 화면은 닫힘 */
-['goCo', 'goCase', 'goMini', 'sjTab', 'railMiniItem'].forEach(function (k) {
+['goCo', 'goCase', 'goMini', 'railMiniItem'].forEach(function (k) {
   var f = ACT[k]; if (!f) return;
   ACT[k] = function (el, e) { var was = tplLeave(); if (was) ui.cur = null; var r = f.apply(this, arguments); if (was && ui.tplView === 0 && document.querySelector('.main.tplv')) render(); return r; };
 });

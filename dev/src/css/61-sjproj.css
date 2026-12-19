@@ -84,7 +84,7 @@
 .main.sj .pjmc:hover{background:var(--s4)}
 .main.sj mark{background:#fff1a8;color:inherit;border-radius:2px}
 /* 좁은 창 · 폰 */
-.main.sj.nb .pjq{width:105px}
+.main.sj.nb .pjq{width:140px}
 .main.sj.ph .pjsep,.main.sj.ph .pjsp{display:none}
 .main.sj.ph .pjfind{flex:1 1 100%}
 .main.sj.ph .pjq{width:100%}

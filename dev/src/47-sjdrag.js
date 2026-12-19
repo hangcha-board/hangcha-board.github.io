@@ -157,7 +157,7 @@ function apDropAt(it, under, x, y) {
   var ln = under.closest('.apl .ln[data-id]'), t = ln && IX.item[ln.getAttribute('data-id')];
   if (t && (t.id === it.id || isUnder(t, it))) return null;
   if (sjIsHead(it)) {   // 모듈째: 놓은 줄이 속한 맨 윗줄 앞 · 뒤
-    if (!t) return under.closest('.apl:not(.apmir)') ? { mode: 'apend', cid: cid, sec: under.closest('.apl'), label: '이 P\u004f 맨 아래로' } : null;
+    if (!t) { var L0 = under.closest('.apl[data-case]'); return L0 ? { mode: 'apend', cid: L0.getAttribute('data-case'), sec: L0, label: '맨 아래로' } : null; }   // 항차 할 일 묶음(.aplot)이면 그 항차
     var top = t; while (parentOf2(top)) top = parentOf2(top);
     if (top.id === it.id) return null;
     var tl = row.querySelector('.apl .ln[data-id="' + top.id + '"]') || ln, rr0 = tl.getBoundingClientRect(), bf0 = y < rr0.top + rr0.height / 2;
@@ -170,8 +170,8 @@ function apDropAt(it, under, x, y) {
     var bf = f < 0.5;
     return { mode: bf ? 'before' : 'after', t: t, ln: ln, label: tr === 'seq' ? (bf ? '앞에 새 층으로' : '뒤에 새 층으로') : bf ? '이 줄 앞으로' : '이 줄 뒤로' };
   }
-  var L = under.closest('.apl:not(.apmir)'); if (!L) return null;
-  return { mode: 'apend', cid: cid, sec: L, label: '이 P\u004f 맨 아래로' };
+  var L = under.closest('.apl[data-case]'); if (!L) return null;
+  return { mode: 'apend', cid: L.getAttribute('data-case'), sec: L, label: '맨 아래로' };
 }
 /* 줄을 지금 자리에서 뗄 때: 바로 다음 줄이 이 줄과 '동시에'였으면 그 줄이 층 첫 줄이 됨 */
 function sjDetach(it) {
