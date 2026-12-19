@@ -85,9 +85,9 @@ function apF(c, f, ph, cls) {
 }
 /* 사양 · 평가: 스펙(항차 · 채널 트리) · Eval. Period · Remarks. P\u004f 번호 · 제품 · 모델 · 수량 · 출하일 · 장소 · 담당자 · Main Tool은 위 P\u004f 머리로 옮김(12/19) */
 function apC1(c, lots, open) {
-  var src = lots.length ? lots : [c], h = '<div class="apc1"><div class="apkvs">';
-  var spec = lots.length ? lots.map(function (l) { var t = apSpecTxt(l); return t ? '<div class="aplsp"><b>' + esc(apLotName(l)) + '</b> ' + esc(t) + '</div>' : ''; }).join('') : (c.pjKind === 'chi' ? pjSpecBox(c) : '');
-  if (spec || src.some(function (x) { return x.pjKind === 'chi'; })) h += apKV('스펙', spec || DASH, 'apspec');   // 칠러 채널 · 온도만. 스크러버 Inlet · Channel, Qty., 도착지는 위 P\u004f 머리(같은 자료)
+  var h = '<div class="apc1"><div class="apkvs">';
+  var spec = lots.length ? lots.map(function (l) { var t = apSpecTxt(l); return t ? '<div class="aplsp"><b>' + esc(apLotName(l)) + '</b> ' + esc(t) + '</div>' : ''; }).join('') : '';
+  if (spec) h += apKV('스펙', spec, 'apspec');   // 항차마다 적어 둔 칠러 채널 · 온도만(있을 때). P\u004f 칠러 채널 수 · 온도는 위 P\u004f 머리 Main Tool(12/19), 스크러버 Inlet · Channel · Qty. · 도착지도 머리(같은 자료)
   h += apKV('Eval. Period', apF(c, 'pjEval', '—')) + apKV('Remarks', apF(c, 'pjRmk', '—'));
   return h + '</div></div>';
 }

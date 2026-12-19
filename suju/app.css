@@ -2278,7 +2278,7 @@ span.apwh{cursor:inherit}
 .main.sj .poh textarea.apf::placeholder{color:var(--s8);font-weight:400}
 .main.sj .poh textarea.apf.popon{font-size:13px;font-weight:700;letter-spacing:-.01em}
 .pgi{flex:none;box-sizing:content-box;width:auto;field-sizing:content;min-width:1.6em;max-width:320px;height:18px;margin:0;padding:0 3px;border:0;border-radius:3px;background:transparent;font:inherit;font-size:12px;font-weight:500;color:var(--c-text);font-variant-numeric:tabular-nums}
-.pgi:hover:not([readonly]){background:var(--s2)}
+.pgi:hover:not([readonly]):not(:disabled){background:var(--s2)}
 .pgi:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
 .pgi::placeholder,.poh .trkin::placeholder{color:var(--s8);font-weight:400;opacity:1}
 .pgi[readonly]{cursor:default}
@@ -2361,8 +2361,26 @@ span.apwh{cursor:inherit}
 /* Main Tool 띠: 장비마다 칩 "장비명 · Process · 공정" */
 .potools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
 .potl{display:inline-flex;align-items:center;gap:1px;height:20px;padding:0 3px;border:1px solid var(--s6);border-radius:4px;background:#fff}
+.potl.poch{height:auto;min-height:20px;align-items:flex-start;flex-wrap:wrap;max-width:100%}   /* 칠러 채널 줄이 위아래로 쌓이면 칩도 같이 커짐, 앞 칸은 첫 줄에 */
+.potl.poch>.podot,.potl.poch>.pohx{line-height:18px;align-self:flex-start}
+.pochs{display:inline-grid;gap:2px;margin:0 0 2px 6px;padding-left:6px;border-left:1px solid var(--s5)}   /* 좁으면 아래 줄로 내려감 */
+.pochr{display:inline-flex;align-items:center;gap:3px;height:18px;white-space:nowrap}
+.pochl{min-width:3.4em;font-size:11px;color:var(--s9)}
+.poh .pgi.pochi{min-width:2.2em;height:14px;padding:0 3px;border:1px solid var(--s6);border-radius:3px;background:#fff;text-align:center}
+.potil,.pou{color:var(--s9);font-size:11px}
+/* 칠러 = 상자 n개(모듈) · 스크러버 = 상자 하나 + 입구 n개 */
+.pogl{display:inline-flex;align-items:center;gap:3px;height:18px;margin:0 3px 0 2px;color:var(--s9);flex:none}
+.pogl svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round}
+.pogl rect{fill:var(--s2)}
+.poglt{font-size:11px;white-space:nowrap}
 .potl.z{border-style:dashed}
 .pott{font-weight:600}
+/* Process = 고르는 칸(CVD · Etch): 글 칸과 같은 높이 · 글꼴, 오른쪽 작은 ⌄ */
+select.pgsel{appearance:none;-webkit-appearance:none;padding:0 14px 0 3px;cursor:pointer}
+.poh select.pgsel.pgi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23727B89' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 3px center}
+select.pgsel.z{color:var(--s8);font-weight:400}
+select.pgsel option{color:var(--c-text);font-weight:400}
+.poh select.pgsel.pgi:disabled{cursor:default;opacity:1;background-image:none;padding-right:3px}
 .pob3 .pobc{gap:4px 6px}
 
 /* 좁은 창 · 폰: 이름표는 위로, 선적 표는 옆으로 밀어 봄 */
