@@ -36,7 +36,7 @@ function apBodyHtml(list, full) {
     var MI = ui.only ? [] : tops.filter(isMini);   // 간단히 보기 P\u004f는 줄에서 빼고 작은 카드로(46-mini.js). 왼쪽 목록에서 누르면(ui.only) 원래 줄
     if (MI.length) tops = tops.filter(function (c) { return !isMini(c); });
     var shown = tops.filter(pjShow);
-    h += '<section class="apcog cog" data-co="' + co.id + '" style="--cc:' + apColor(co) + '">' + apCoBand(co, tops.length, open, full);
+    h += '<section class="apcog cog' + (full ? ' full' : '') + '" data-co="' + co.id + '" style="--cc:' + apColor(co) + '">' + apCoBand(co, tops.length, open, full);
     if (open) {
       h += apCoBg(co);
       shown.forEach(function (c) { h += apRowWrap(c); });
@@ -65,9 +65,9 @@ function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co,
 
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
-  var open = apOpen(c), live = !c.closed, lots = apLots(c);
-  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4">' +   // 맨 위 = P\u004f 머리(55-pohead.js 세 띠)
-    apTk4(c, lots, open, live) + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
+  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = apTk4(c, lots, open, live);
+  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4' + ((t4.match(/class="aptk k\d tkf"/g) || []).length > 1 ? ' tkm' : '') + '">' +   // 맨 위 = P\u004f 머리(55-pohead.js). tkm = 할 일 적힌 Task 칸이 둘 이상(좁은 창에선 2열로)
+    t4 + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
 }
 function apKV(lab, v, cls) { return '<div class="apkv' + (cls ? ' ' + cls : '') + '"><span class="apk">' + lab + '</span><span class="apv">' + v + '</span></div>'; }
 function apRo(v) { return v ? '<span class="apro">' + esc(v) + '</span>' : DASH; }
@@ -124,7 +124,7 @@ function apC3(c, lots, open, live) {
 }
 /* Task 칸 넷(사용자 12/19 "그 열을 한 네 개 만들자, 1행 4열, 헤딩은 Task1~Task4" · "당면한 거 색칠 색깔 다르게, 동시에 task 4열 다 써도 알아보게"):
  * 칸마다 해결할 문제(Task1 = pjProb, 2~4 = pjProb2~4) + 번호 할 일(맨 윗줄 it.tk) + 쓰는 줄. 지금 할 일 색 = Task1 주황 · 2 파랑 · 3 초록 · 4 보라. 항차 할 일 묶음은 Task1 */
-function apTk4(c, lots, open, live) { return TKS.map(function (tk, i) { return '<div class="aptk k' + (i + 1) + '" data-tk="' + tk + '"><span class="aptl">Task' + (i + 1) + '</span>' + apC4(c, i ? [] : lots, open, live, tk) + '</div>'; }).join(''); }
+function apTk4(c, lots, open, live) { return TKS.map(function (tk, i) { var h = apC4(c, i ? [] : lots, open, live, tk); return '<div class="aptk k' + (i + 1) + (/class="apu[ "]/.test(h) ? ' tkf' : '') + '" data-tk="' + tk + '"><span class="aptl">Task' + (i + 1) + '</span>' + h + '</div>'; }).join(''); }   // tkf = 할 일이 적힌 칸
 /* Action Plan: 해결할 문제 + 번호 붙은 할 일 + 맨 아래 쓰는 줄 */
 function apC4(c, lots, open, live, tk) {
   tk = tk || ''; var ek = c.id + ':ap' + tk, show = !!ui.sjf.endOpen[ek], R = apUnits(c, show, tk);

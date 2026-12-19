@@ -1,6 +1,7 @@
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
+if (SJ && typeof document !== 'undefined') document.documentElement.classList.add('sj');   // 수주 앱만의 디자인 체계(00-tokens.css html.sj) · 뜨는 것(메뉴 · 창)까지 같은 색
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
 var DAY = 86400000, HOUR = 3600000, MIN = 60000;
 var WD = '일월화수목금토';
