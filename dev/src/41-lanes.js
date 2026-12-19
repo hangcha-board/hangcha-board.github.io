@@ -129,7 +129,7 @@ function lanesHtml(c, ci, full) {
     var R = L.rest;
     h += '<div class="qrow' + (adding && !ui.add.parent ? ' adding' : '') + '" style="grid-row:' + L.tops[{ 'in': 0, me: 1, cu: 2 }[col]] + '">';   // 새 줄 입력칸 = 그 칸 마지막 블록 바로 아래 (칸마다 따로)
     if (adding && !ui.add.parent) h += addBoxHtml();
-    else if (live && !ui.linkFrom) h += '<span class="qlw"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="ql-' + c.id + '-' + col + '" data-case="' + c.id + '"' + WA + ' data-e="qlineSave" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="' + name + ' 바로 쓰기"></textarea>' + tplBtnHtml(c, 'ql-' + c.id + '-' + col) + '</span>';   // 모듈 틀 단추는 쓰는 칸 오른쪽 끝(옆 "끝난 것 n" 단추를 안 덮게 칸과 한 상자)
+    else if (live && !ui.linkFrom) h += '<span class="qlw"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="ql-' + c.id + '-' + col + '" data-case="' + c.id + '"' + WA + ' data-e="qlineSave" data-nl="1" placeholder="여기에 입력하세요" aria-label="' + name + ' 바로 쓰기"></textarea>' + tplBtnHtml(c, 'ql-' + c.id + '-' + col) + '</span>';   // 모듈 틀 단추는 쓰는 칸 오른쪽 끝(옆 "끝난 것 n" 단추를 안 덮게 칸과 한 상자)
     if (col === 'me' && R.all) h += '<button type="button" class="dmore" data-a="doneMore" data-k="' + c.id + '">' + (R.open ? '끝난 것 접기' : '끝난 것 ' + R.all) + '</button>';
     if (LF && LF.caseId === c.id && side !== colOf(LF)) h += '<button class="lnew" data-a="linkNew"' + WA + '>+ 다음 ' + name + ' 쓰고 바로 잇기</button>';
     h += '</div></div>';
@@ -167,7 +167,7 @@ function railNum(n) { n = n || 0; return '<span class="n' + (n ? '' : ' z') + '"
 function crowHtml(c, full) {
   if (SJ) return sjCrowHtml(c, full);   // 신규 수주: 머리 한 줄 + 이슈 묶음 (44-sjboard.js)
   var ci = caseItems(c.id), lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c), fs = folded ? sumOf([c].concat(kids)) : null;
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="' + (SJ ? '이름을 여기에 입력하고 Enter' : '이름을 여기에 입력하고 Enter (예: PO 2412)') + '"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="' + (SJ ? '이름을 여기에 입력하세요' : '이름을 여기에 입력하세요 (예: PO 2412)') + '"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +
@@ -369,12 +369,12 @@ function coInit(name) { var m = String(name || '').trim().match(/[0-9A-Za-z가-�
 var ICO_ALL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.3"/></svg>';
 function railHtml(cos) {
   var h = '<nav class="rail" data-sc="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
-  cos.forEach(function (co) {
+  cos.forEach(function (co, ci) {
     var OT = openTree(casesOf(co.id, false).filter(function (c) { return !inMini(c); })), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
     var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 PO는 위 "간단 버전 목록"에
     h += '<div class="rco' + (op ? ' op' : '') + (here ? ' here' : '') + '"><button type="button" class="rtw" data-a="railFold" data-id="' + co.id + '" aria-expanded="' + op + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' +
-      (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + rinHtml('co', co.id, co.name) + '</div></div>' :
-      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span><span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
+      (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + (SJ ? '<span class="rcon">' + (ci + 1) + '.</span>' : '') + rinHtml('co', co.id, co.name) + '</div></div>' :
+      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span>' + (SJ ? '<span class="rcon">' + (ci + 1) + '.</span>' : '') + '<span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
     if (kids.length) {   // 트리: 윗 항목 밑에 항차를 한 단계씩 더 들여서, 마지막 항목에서 └ 로 끊김
       var byPar = {}, ids = {}; kids.forEach(function (c) { ids[c.id] = 1; });
       kids.forEach(function (c) { var p = parentOf(c), k = p && ids[p.id] ? p.id : ''; (byPar[k] = byPar[k] || []).push(c); });
@@ -383,14 +383,15 @@ function railHtml(cos) {
         return '<div class="rkids d' + d + '">' + arr.map(function (c) {
           var sl = ui.sel && IX.cs[ui.sel], slp = sl && parentOf(sl);
           var on = here && ((ui.only === c.id && !(slp && slp.id === c.id)) || (ui.only && ui.sel === c.id && d > 1));   // 고른 줄 하나만 칠함 (하위를 고르면 윗 PO는 안 칠함)
-          return '<div class="rk">' + (railEd('case', c.id) ? '<div class="ri k redit' + (d > 1 ? ' k2' : '') + '"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>' :
-            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id, c.closed) || '<i class="rdot" aria-hidden="true"></i>') + (SJ ? pjKindTag(c) : '') + '<span class="tx">' + esc(SJ ? sjRailName(c) : c.name) + '</span>' + (d === 1 && !TOUCH && !c.closed ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 항차(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 항차 추가">' + ICO.plus + '</span>' : '') + (isPre(c) ? '<span class="pretag sm">PO 전</span>' : '') + (SJ ? pjRailQty(c, d === 1) + (d === 1 ? pjPoKindTag(c) : '') : railNum(OT.tot[c.id])) + '</button>') + tree(c.id, d + 1) + '</div>';   // 수주 앱(사용자 12/17): P\u004f 이름 옆 = 종류 딱지 + '총 n대'(아래 Qty 자동 합계), 항차 = 'n대'
+          return '<div class="rk">' + (railEd('case', c.id) ? (SJ && d === 1 ? '<div class="ri k redit sjpo"><span class="rlotn">P\u004f No.</span>' + rinHtml('po', c.id, sjPoNum(c)) + '</div>' : '<div class="ri k redit' + (d > 1 ? ' k2' : '') + '"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>') :
+            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id, c.closed) || (SJ ? '' : '<i class="rdot" aria-hidden="true"></i>')) + (SJ ? (d > 1 ? '<span class="rlotn' + pohLotTag(sjRailLot(c)) + '">' + sjRailLot(c) + '</span>' + pjKindTag(c) + '<span class="tx">' + esc(sjRailName(c)) + '</span>' : sjRailPo(c)) : '<span class="tx">' + esc(c.name) + '</span>') + (d === 1 && !TOUCH && !c.closed ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 항차(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 항차 추가">' + ICO.plus + '</span>' : '') + (isPre(c) && !SJ ? '<span class="pretag sm">PO 전</span>' : '') + (SJ ? '' : railNum(OT.tot[c.id])) + '</button>') + tree(c.id, d + 1) + '</div>';   // 수주 앱 = 원래 앱과 같은 모양(12/19 밤 사용자 "디자인은 원래 진행사항이 더 예뻐, 기능은 그대로"), 오른쪽 숫자 없음(사용자 "맨 우측 대수는 그냥 빼줘, 불필요해"). P\u004f 줄 = 가지 선 · 작은 회색 "P\u004f No." · 적은 P\u004f 번호만(비면 확인 필요), 두 번 누르면 P\u004f 번호 고치기(사용자 12/19). \ud56d\ucc28 줄 = 가지 선 · 작은 회색 "n\ud56d\ucc28"(하나면 테 두른 "단일") · CHI/SCR 딱지 · 모델(대수)(사용자 그림)
         }).join('') + '</div>';
       };
       h += tree('', 1);
     }
   });
-  return h + coAddHtml() + '</div>' + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
+  return h + coAddHtml() + '</div>'   // 수주 넓은 화면: 맨 아래 단추는 CSS로 숨김("본 버전 목록" 머리 옆 "+ 업체 추가하기"), 머리가 없는 좁은 화면은 그대로
+     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
 }
 /* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · PO · 항차를 7일 보관, "되살리기"로 원래 자리에 ─────────
  * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
@@ -451,12 +452,14 @@ function newOrderName(co) {
 function railEditStart(t) {
   var b = t.closest && t.closest('.rail .ri[data-id]'); if (!b || b.classList.contains('rall')) return false;
   var k = b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id = b.getAttribute('data-id'); if (!id) return false;
+  if (SJ && k === 'case' && isLot(IX.cs[id])) return false;   // 수주 \ud56d\ucc28 줄 = 모델(대수)라 고칠 이름 없음(모델 · 대수는 선적 띠에서)
   ui.railEdit = { k: k, id: id }; ui.focus = 'rin'; render();
   var el = document.querySelector('.rin'); if (el) el.select();
   return true;
 }
 CHG.nameSet = function (el) {
   if (el.getAttribute('data-esc')) return;
+  if (el.getAttribute('data-k') === 'po') { sjPoRailSet(el); return; }
   var k = el.getAttribute('data-k'), o = k === 'case' ? IX.cs[el.getAttribute('data-id')] : IX.company[el.getAttribute('data-id')];
   var v = keepLine(el.value), wasRail = el.classList.contains('rin');
   if (wasRail) ui.railEdit = null;

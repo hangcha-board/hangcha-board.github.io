@@ -21,7 +21,6 @@
 .trkin:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
 .trkin[readonly]{cursor:default}
 .trkin.bad,.lndin.bad{box-shadow:0 0 0 2px var(--red9)!important;background:var(--red3)}
-.trkold{flex:none;font-size:10.5px;color:var(--s9);text-decoration:line-through;text-decoration-color:var(--s9);white-space:nowrap;cursor:help}
 .trkb{flex:none;height:12px;padding:0 3px;border:0;border-radius:3px;font:inherit;font-size:10px;font-weight:600;line-height:12px;white-space:nowrap}
 .trkb.late{background:var(--red3);color:var(--red11)}
 .trkb.dd{background:var(--amber3);color:var(--amber11)}

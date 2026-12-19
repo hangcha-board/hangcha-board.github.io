@@ -18,7 +18,7 @@ var SJ_X0 = 13, SJ_XS = 11;   // 순서 기둥: 원 가운데 x, 만약 한 단�
 /* ── 카드 머리 한 줄 ── */
 function sjCrowHtml(c, full) {
   var lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c);
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="이름을 여기에 입력하고 Enter"') + ' aria-label="이름">' + esc(c.name) + '</textarea>'
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="이름을 여기에 입력하세요"') + ' aria-label="이름">' + esc(c.name) + '</textarea>'
     : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + (c.name ? esc(c.name) : '<span class="iph">—</span>') + '</strong>';
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
@@ -75,14 +75,14 @@ function sjBaseHtml(c, live) {
   var bgOn = sjCaseBgOn(c); if (!has && !bgOn) return '';
   var g = sjGridHtml({ owner: c, live: live, rows: rows, st: null, inputs: live && has, key: c.id, dia: '', endedN: R.endedN, endKey: c.id + ':l', noBg: !bgOn });
   /* 머리 없는 묶음(옛 줄)도 모듈 하나: 맨 위 머리 칸에 무슨 일이 벌어졌는지 쓰고 Enter → 그 줄들이 그 머리 아래 흐름(1층 · 2층…)이 됨 */
-  var hd = has && live ? '<div class="sjih sjih0" data-xcol="h"><span class="sjfb" aria-hidden="true"></span><span class="sjdm o" aria-hidden="true"></span><span class="sjlab">일어난 일</span><textarea rows="1" class="qline autoh sjwq" data-a="noop" data-fk="sw-' + c.id + '" data-case="' + c.id + '" data-e="sjWrap" data-nl="1" placeholder="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰고 Enter" aria-label="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰기"></textarea></div>' : '';
+  var hd = has && live ? '<div class="sjih sjih0" data-xcol="h"><span class="sjfb" aria-hidden="true"></span><span class="sjdm o" aria-hidden="true"></span><span class="sjlab">일어난 일</span><textarea rows="1" class="qline autoh sjwq" data-a="noop" data-fk="sw-' + c.id + '" data-case="' + c.id + '" data-e="sjWrap" data-nl="1" placeholder="여기에 입력하세요" aria-label="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰기"></textarea></div>' : '';
   return '<div class="sji sjbase' + (has ? ' sjmod0' : ' sjb0') + (bgOn && sjBg(c).length ? '' : ' sjbe') + (bgOn ? '' : ' sjnobg') + '" data-case="' + c.id + '">' + hd + g + '</div>';
 }
 /* 층별 보임 규칙(사용자 12/17): 업체 제목 · 업체 배경은 무엇을 고르든 판 맨 위에 늘 같은 모양.
  * PO(견적 포함) · 항차의 배경은 왼쪽 목록에서 그 PO(나 그 아래 항차)를 골랐을 때만. 업체 · 전체 화면에는 안 섞임 */
 function sjCaseBgOn(c) { if (AP_DET) return !(c && c.id === AP_DET); return !!ui.only; }   // 관리표 메인(12/17 밤): 펼친 아래 판은 항차 배경을 늘 보이고, 그 P\u004f 경과는 위 줄에만
 function sjCoBgHtml(co) {
-  var g = sjGridHtml({ owner: co, live: true, rows: [], st: null, inputs: false, key: co.id, dia: '', endedN: 0, endKey: co.id + ':l', bgLab: '업체 배경' });
+  var g = sjGridHtml({ owner: co, live: true, rows: [], st: null, inputs: false, key: co.id, dia: '', endedN: 0, endKey: co.id + ':l', bgLab: '목표' });
   return '<div class="sjcob" data-co="' + co.id + '"><div class="sjbody"><div class="sji sjbase sjb0 sjcoi' + (sjBg(co).length ? '' : ' sjbe') + '" data-co="' + co.id + '">' + g + '</div></div></div>';
 }
 function sjLooseRows(c) {
@@ -184,11 +184,11 @@ function sjGridHtml(o) {
   else if (ui.sjf.endOpen[o.endKey] && rows.some(function (r) { return (r.it && r.it.ended) || (r.cells && SJ_COLS.some(function (k) { return r.cells[k].some(function (x) { return x.ended; }); })); })) { h += '<div class="sjemore" style="grid-row:' + ri + '"><button type="button" class="dmore" data-a="sjEndMore" data-k="' + o.endKey + '">끝난 것 접기</button></div>'; ri++; extra++; }
   if (o.inputs) {
     (ph ? ['me'] : SJ_COLS).forEach(function (k) {
-      h += '<div class="sjqc" data-xcol="' + k + '" style="grid-row:' + ri + ';grid-column:' + (ph ? '5 / 10' : SJC[k]) + '"><textarea rows="1" class="qline autoh sjql" data-a="noop" data-fk="sq-' + o.key + '-' + k + '" data-case="' + (o.head ? o.head.caseId : o.owner.id) + '" data-h="' + (o.head ? o.head.id : '') + '" data-col="' + k + '" data-e="sjqAdd" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="' + SJ_SIDE[k] + ' 줄 쓰기"></textarea></div>';
+      h += '<div class="sjqc" data-xcol="' + k + '" style="grid-row:' + ri + ';grid-column:' + (ph ? '5 / 10' : SJC[k]) + '"><textarea rows="1" class="qline autoh sjql" data-a="noop" data-fk="sq-' + o.key + '-' + k + '" data-case="' + (o.head ? o.head.caseId : o.owner.id) + '" data-h="' + (o.head ? o.head.id : '') + '" data-col="' + k + '" data-e="sjqAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="' + SJ_SIDE[k] + ' 줄 쓰기"></textarea></div>';
     });
     ri++;
   }
-  if (o.dia) { h += '<div class="sjdia" data-xcol="h" style="grid-row:' + ri + '"><span class="sjdm o" aria-hidden="true"></span><textarea rows="1" class="qline autoh sjdq" data-a="noop" data-fk="sd-' + o.dia + '" data-case="' + o.dia + '" data-e="sjEvAdd" data-nl="1" placeholder="일어난 일 추가: 무슨 일이 생겼는지 쓰고 Enter" aria-label="일어난 일 추가: 무슨 일이 생겼는지 쓰기"></textarea></div>'; ri++; }
+  if (o.dia) { h += '<div class="sjdia" data-xcol="h" style="grid-row:' + ri + '"><span class="sjdm o" aria-hidden="true"></span><textarea rows="1" class="qline autoh sjdq" data-a="noop" data-fk="sd-' + o.dia + '" data-case="' + o.dia + '" data-e="sjEvAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="일어난 일 추가: 무슨 일이 생겼는지 쓰기"></textarea></div>'; ri++; }
   var nR = Math.max(1, ri - 1);
   if (lay !== 'w') return (o.noBg ? '' : '<div class="sjbgs" data-xcol="s">' + sjBgHtml(o.owner, o.live, true, o.bgLab) + '</div>') + '<div class="sjg" style="grid-template-rows:repeat(' + nR + ',auto)">' + h + '</div>';   // 1560 이하: 배경은 머리 밑 가로 띠
   return '<div class="sjg" style="grid-template-rows:repeat(' + nR + ',auto) minmax(0,1fr)">' +
@@ -295,11 +295,11 @@ function sjBgHtml(o, live, strip, lab, full) {
   if (strip) h += '<div class="sjsf">';   // 띠: '+ N줄 더'와 입력줄을 한 줄에
   if (hid) h += '<button type="button" class="sjmore" data-a="sjBgMore" data-id="' + id + '">+ ' + hid + '줄 더</button>';
   else if (ui.sjf.bgOpen[id] && !ui.sjf.bgAll && L.length > N) h += '<button type="button" class="sjmore" data-a="sjBgMore" data-id="' + id + '">' + N + '줄만</button>';
-  if (live) h += '<textarea rows="1" class="qline sjq autoh" data-fk="sjs-' + id + '-n" data-id="' + id + '" data-i="n" data-at="' + L.length + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="배경 새 줄" spellcheck="false"></textarea>' +
+  if (live) h += '<textarea rows="1" class="qline sjq autoh" data-fk="sjs-' + id + '-n" data-id="' + id + '" data-i="n" data-at="' + L.length + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하세요" aria-label="배경 새 줄" spellcheck="false"></textarea>' +
     (strip ? '' : '<div class="sjadd" data-a="sjsAdd" data-id="' + id + '" aria-hidden="true"></div>');
   return h + (strip ? '</div></div>' : '') + '</div>';
 }
-function sjNewBg(id, at, lv) { return '<textarea rows="1" class="sjsl sjnew autoh" data-fk="sjs-' + id + '-m" data-id="' + id + '" data-i="n" data-at="' + at + '" data-lv="' + lv + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="배경 새 줄" spellcheck="false"' + (lv ? ' style="margin-left:' + lv * 22 + 'px;width:calc(100% - ' + lv * 22 + 'px)"' : '') + '></textarea>'; }
+function sjNewBg(id, at, lv) { return '<textarea rows="1" class="sjsl sjnew autoh" data-fk="sjs-' + id + '-m" data-id="' + id + '" data-i="n" data-at="' + at + '" data-lv="' + lv + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하세요" aria-label="배경 새 줄" spellcheck="false"' + (lv ? ' style="margin-left:' + lv * 22 + 'px;width:calc(100% - ' + lv * 22 + 'px)"' : '') + '></textarea>'; }
 ACT.sjIfShow = function (el, e) { if (e) { e.stopPropagation(); e.preventDefault(); } ui.sjf.ifHide = false; sjSaveUi(); render(); };
 ACT.sjBgMore = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); if (ui.sjf.bgOpen[id]) delete ui.sjf.bgOpen[id]; else ui.sjf.bgOpen[id] = 1; render(); };
 ACT.sjFold = function (el, e) { if (e) e.stopPropagation(); window.__flip = true; var id = el.getAttribute('data-id'); if (ui.sjf.fold[id]) delete ui.sjf.fold[id]; else ui.sjf.fold[id] = 1; sjSaveUi(); render(); };

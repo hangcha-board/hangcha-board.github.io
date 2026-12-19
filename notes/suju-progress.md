@@ -304,3 +304,13 @@
 - 이름표: pohLotLab(l,i) = 'n항차'(55-pohead), 선적 띠 이름 단추 .trkn = goCase(그 항차), 왼쪽 목록 sjRailName(c)(41-lanes rail에서만).
 - 칠러 제어 A안: pohChSel(55-pohead) = 채널마다 chL(위치 POH_CHL) · chM(제어 POH_CHM) · chW(Switching POH_CHW) 배열 + chQ 메모(pjTools[]에 더함). 비면 .need 노랑 "확인 필요". 표 .pochs 격자 5칸(폰 apb ≤600 = 3칸). 실제 자료 mk-chictl-1219.js(excel9, 백업 before-60b).
 
+## 수주 61 + 원래 앱 119 (12/19 밤): 왼쪽 목록 원래 앱 모양
+- 41-lanes railHtml: SJ도 이름 · radd · .n(원래 앱 순서 · CSS 그대로). 항차 줄 = 빈 점 없이 .rlotn(작은 회색 sjRailLot) · pjKindTag · 모델(sjRailName = 이름 앞 n차 뺀 것), pjPoKindTag(c, true) = 고른 종류만(이름 바로 뒤), pjRailQty = 'n대'('총' 뺌). 61-sjproj.css 옛 '총 n대 · 종류' 자리 바꾸기 규칙(.radd order 9 등) · .rkd.none 지움.
+- pohLotLab(l, i) = 순서 번호(i + 1)항차(이름 숫자 안 봄).
+- 항차 줄 사용자 그림대로: 41-lanes = SJ k2면 빈 점 대신 .rlotn(sjRailLot) · pjKindTag · .tx = sjRailName(모델(대수), 55-pohead), 오른쪽 숫자 없음(pjRailQty 지움). 61-sjproj.css: k2 gap 4 · 급한 점 absolute(가지 선 끝) · u-0은 hover만, --rail-w 256.
+- 드롭다운: 55-pohead pohPick(o, f, v, opts, lab, live, noEmpty) + CHG.pohPick(k1 · k2 = 제품, pjCuT, pjSplit, pjPoKind). pohSel 빈 값 = `<option hidden selected>확인 필요` + .need(주황, 65-pohead .poh select.pgsel.need), 값 있으면 첫 줄 '비우기'. pohChSel은 '확인 필요'가 목록에도 보임(되돌리기). 옛 판(apOff) 칩은 그대로(화면에 안 나옴).
+- Agent: c.pjAgent(새, AP_FL), Agent 고를 때 pjEndU 비면 업체 이름. 물리는 Main Tool: CHG.pohModSet mt 새 이름 → pjTools에 카드(빈 이름 카드 먼저), CHG.pohToolSet t 바꾸면 pjMods[].mt 같이.
+
+- 12/19 밤 추가(같은 61): 빈 도착지 칸 = 예시만(사이트 물려 보기 .inh 지움) · 고친 흔적 안 보임(53-dates trkOldHtml = '', pjDh 기록만) · 목록 P/O 줄 = .rlotn "PO No." + sjPoNum(적은 번호, 앞 PO 글 뺌) / 비면 .tx.need "확인 필요", 두 번 누르면 rinHtml('po') → sjPoRailSet(머리 apSet과 같은 규칙, 이름도 'PO 번호'), 항차 줄은 이름 고치기 없음 · 항차 하나면 "단일"(pohLotLab, .one 테) · P/O 상자 한 행에 하나(62-sjap .apcog 1열, 64-modtpl --board-max 1640 늘) · 공정 드롭다운(POH_PRC, pohPrcCell, 칠러 · 그 밖) · 모델 줄 사양 = 칠러 채널 수(ch) · 스크러버 인렛 수(in) 드롭다운(pohModSpecV: 모델 → 물린 카드 옛 값 → 스크러버 4), 카드 채널 · 인렛 = 읽기만(pohToolSpecN), 모델 사양 바꾸면 물린 카드 ch · inl도 같이 · 선적 줄 = 운송(c.mode 해운 | 항공, pohPick 'mode') · D-n(pohShipLeft) 출하일 ─ +n일 → 도착 희망일(pohDaysCell 화살표) · 도착 예정 칸 · 왼쪽 색 막대 · 동일/상이 고르기 뺌 → 도착지 칸 오른쪽 "도착지가 두 곳 이상이신가요?" / "한 곳으로 합치기"(ACT.pohSplitTog) · 아래 줄 = Task 칸 하나(apRowHtml = .aptl + apC4, 사양 · 진행 · 배경 · 경과 · 목표 안 그림) · 엑셀 "고른 상태"(.pnav) 칸에선 Ctrl+Z = 앱 되돌리기(30-core).
+- 남은 것(62): Task 1~4 네 칸(아래 인수인계 suju61-handover.md).
+- 12/19 밤 막판(같은 61): 업체 배경 이름표 → "목표"(52-sjap apCoBg · 44-sjboard bgLab, 저장 칸 co.bgl 그대로). 새 줄 쓰는 칸 글 = 두 앱 모두 "여기에 입력하세요"(qline · sjq · sjnew 등, 예시 · "쓰고 Enter" 문구 뺌) + 96-qline.css = 안 누른 칸은 흐린 글 늘 보임 + 칸 폭 끝까지 가는 밑줄(inset box-shadow, 좁은 화면 + 아이콘 대신). 수주 왼쪽 목록: 업체 이름 앞 .rcon 번호 "1." "2."(목록 순서), "본 버전 목록" 머리 글 옆 .rcoadd "+ 업체 추가하기"(ACT.coAddOpen, 접혀 있으면 폄), 넓은 화면은 맨 아래 .coplus 숨김(CSS :has), 좁은 화면(머리 없음)은 맨 아래 그대로. test.js 이름 거르기 "가||나" 여러 개 됨.

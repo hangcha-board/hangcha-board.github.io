@@ -80,8 +80,9 @@
 .poln.shipbad .trkc[data-f="pjShip"] .trkin{color:var(--red11);font-weight:700}
 .poln.closed{opacity:.55}
 .podest .trkro{font-size:11.5px;color:var(--c-text)}
-.poh .trkin.inh::placeholder{color:var(--s9)}
-.pohsp{margin-left:4px}
+.pohsp{margin-left:6px}
+.poh .pohsplk{padding:0;border:0;background:none;font:inherit;font-size:11px;font-weight:500;color:var(--a11,#3451c7);white-space:nowrap;cursor:pointer}   /* 도착지 칸 오른쪽 작은 파란 글(사용자 12/19) */
+.poh .pohsplk:hover{text-decoration:underline;text-underline-offset:2px}
 .posub{min-height:19px}
 .posn{font-size:10.5px;color:var(--s9)}
 .posc{grid-column:2 / -1;display:flex;align-items:center;gap:6px;min-width:0}
@@ -277,16 +278,9 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 /* 고르기 상태 칸(키로 옴) = 엑셀 고른 칸처럼 두꺼운 테, 글 커서 숨김 */
 .poh .pnav:focus{border-color:var(--bc,#3451c7);box-shadow:0 0 0 2px var(--bc,#3451c7);caret-color:transparent}
 /* 소요일 칸 · 옛 값(취소선)은 칸 왼쪽에 따로 · P/O 배송지를 물려받은 도착지는 값처럼(진한 회색) */
-.poh .podays{font-size:14px;font-weight:700;color:var(--c-text);gap:4px}
-.poh .podays small{font-size:11.5px;font-weight:500;color:var(--c-text2)}
-.poh .podays.z{font-weight:400;color:#a3a7b3}
-.poh .podays.bad{color:var(--red11)}
-.poh .trkold{font-size:12px;margin-right:2px}
-.poh .podx.inh .trkin::placeholder{color:var(--c-text2)}
 .poh .podest{gap:4px}
 .poh .pok.sub{font-weight:600}
 .poh .poln.poh0 small{font-size:11.5px;font-weight:500;color:var(--c-text2)}
-@container apb (max-width: 600px){ .poln .trkc[data-f="days"]::before{content:'소요';flex:none;font-size:10px;color:var(--s9);font-weight:400} }
 .poh .pob2>.pobc{overflow-x:auto}
 .poh .podest .trkin{max-width:200px}
 .poh .polines{column-gap:12px}
@@ -313,7 +307,7 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 .poh .poln.sh-y{--sh:#e8a200;--shr:#fffbe6;--shc:#ffec99}
 .poh .poln.sh-r{--sh:#e03131;--shr:#fff3f3;--shc:#ffd8d8}
 .poh .poln.sh-p{--sh:#495057;--shr:#e9eaed;--shc:#ced2d8}
-.poh .poln[class*=" sh-"]{background:var(--shr);box-shadow:inset 4px 0 0 var(--sh);border-radius:3px}
+.poh .poln[class*=" sh-"]{background:var(--shr);border-radius:3px}   /* 왼쪽 색 막대 없음(사용자 12/19 "저기 선 색깔은 빼, 불필요해") */
 .poh .poln[class*=" sh-"] .trkc[data-f="pjShip"] .trkin{background:var(--shc);border-color:var(--sh);font-weight:700}
 .poh .poln.sh-p .trkc[data-f="pjShip"] .trkin{color:#212529}
 /* 좁은 창 · 폰: 사이트 세 칸은 줄어들지 말고 다음 줄로, 이름표 칸은 이름표 길이만큼 */
@@ -338,3 +332,26 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 /* 왼쪽 목록에서 고른 항차 = 선적 띠의 그 줄 테(12/19 밤, 아래 옛 판 없음) */
 .poh .poln.trkr.cur{outline:2px solid var(--bc,#0a6f80);outline-offset:1px;border-radius:3px}
 .poh .trkn{cursor:pointer}
+/* 고르는 칸 = 드롭다운(12/19 밤 사용자 "가로로 나오는 게 싫어 · 드롭다운"): 고른 값은 띠 색 굵게, 안 고른 칸은 위 .need(주황 "확인 필요") */
+.poh select.pohpk:not(.need):not(:disabled){font-weight:600;color:var(--bc,#3451c7)}
+.pob1 .pjkw{display:inline-flex;align-items:center;gap:4px}
+.pob1 .pjk2w{display:inline-flex;align-items:center;gap:4px}
+.poh .trkn.one{padding:0 5px;border:1.5px solid var(--bc,#8b8d98);border-radius:3px;font-size:12.5px;line-height:17px}   /* \ud56d\ucc28 하나 = 테 두른 "단일"(사용자 12/19) */
+.poh .podd{flex:none;margin-right:4px;font-size:11.5px;font-weight:700;color:var(--sh,var(--s10));font-variant-numeric:tabular-nums;white-space:nowrap}   /* 출하일 옆 D-n(줄 색과 같은 계열) */
+.poh .pomode .pgsel{min-width:3.2em}
+/* 소요일 화살표(출하일 ─ +42일 → 도착 희망일): 가는 회색 선 + 화살촉, 위에 작은 글 */
+.poh .podays{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:58px;padding:0 2px}
+.poh .podays .poarl{font-size:11px;font-weight:600;line-height:12px;color:var(--s11);font-variant-numeric:tabular-nums;white-space:nowrap}
+.poh .podays .poarw{position:relative;display:block;width:100%;height:7px}
+.poh .podays .poarw::before{content:'';position:absolute;left:0;right:3px;top:3px;border-top:1.5px solid var(--s8)}
+.poh .podays .poarw::after{content:'';position:absolute;right:0;top:0;border:3.5px solid transparent;border-left:5px solid var(--s8);border-right:0}
+.poh .podays.z .poarw::before{border-top-style:dashed;border-top-color:var(--s6)}
+.poh .podays.z .poarw::after{border-left-color:var(--s6)}
+.poh .podays.bad .poarl{color:var(--red11)}
+.poh .potro{font-size:12.5px;font-weight:600;color:var(--c-text);white-space:nowrap}   /* Main Tool 카드 채널 수 · 인렛 수 = 모델 줄 값(읽기만) */
+.poh .potro.need{color:#ab6400}
+/* Task 칸(사용자 12/19 "해결할 문제 있는 컬럼만 남기자, 헤딩은 Task"): 위 P/O 머리 띠와 같은 모양(왼쪽 이름표 + 내용) */
+.main.sj .apr>.apg{--bc:#5b3cc4;--bl:#f1edfd;--bb:#d6ccf6;grid-template-columns:96px minmax(0,1fr);border:1px solid var(--bb);border-left:4px solid var(--bc);background:#fff}
+.main.sj .apr>.apg>.aptl{padding:8px 0 0 10px;background:var(--bl);box-shadow:inset -1px 0 0 var(--bb);color:var(--bc);font-weight:800;font-size:14.5px;line-height:18px}
+.main.sj .apr>.apg>div+div,.main.sj .apr>.apg>.aptl+div{box-shadow:none}
+@container apb (max-width: 900px){ .main.sj .apr>.apg{grid-template-columns:minmax(0,1fr)} .main.sj .apr>.apg>.aptl{padding:3px 9px;box-shadow:inset 0 -1px 0 var(--bb)} }
