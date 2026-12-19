@@ -2373,6 +2373,9 @@ span.apwh{cursor:inherit}
 .pogl svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round}
 .pogl rect{fill:var(--s2)}
 .poglt{font-size:11px;white-space:nowrap}
+.pochk{display:inline-flex;align-items:center;gap:3px;height:18px;margin:0 3px 0 4px;font-size:11px;color:var(--s9);white-space:nowrap;cursor:pointer;flex:none}
+.pochk input{width:12px;height:12px;margin:0;cursor:pointer}
+.pochk.on{color:var(--c-text)}
 .potl.z{border-style:dashed}
 .pott{font-weight:600}
 /* Process = 고르는 칸(CVD · Etch): 글 칸과 같은 높이 · 글꼴, 오른쪽 작은 ⌄ */
