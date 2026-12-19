@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":70,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":71,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -7038,7 +7038,8 @@ CHG.trkSet = function (el) {
   var v = trkNorm(f, el.value), sel = '[data-fk="trk-' + c.id + '-' + f + '"]';
   if (v === null || !dateOk(el.value, true)) return dateBad(el, true);   // 날짜로 못 읽으면 저장 안 함, 커서 그대로(12/20)   // 약속일 · 승인은 날짜(예: 4/7 · 2027.4.7 · 5월)만
   if ((c[f] || '') === v) { showSaved(sel, trkTxt(v, f)); return false; }
-  change(function () { if (trkPut(c, f, v)) touch('cases', c); }, apLotName(c) + ' ' + TRK_LAB[f] + ': ' + (trkTxt(v, f) || '비움') + ' (Ctrl+Z로 되돌리기)');
+  var noY = !/\d{4}/.test(el.value) && /^\s*\d{1,2}\s*[.\/\-월]/.test(el.value);   // 연도 안 쓰고 적음 → 올해가 아닌 해로 읽었으면 칸 밑에 "연도 확인"(12/19 밤 사용자 "희망일 지났네")
+  change(function () { if (trkPut(c, f, v)) { var lo = trkLoose(v), y = lo && !lo.ap ? new Date(lo.t).getFullYear() : 0; c.pjDy = Object.assign({}, c.pjDy || {}); if (noY && y && y !== new Date(now()).getFullYear()) c.pjDy[f] = y; else delete c.pjDy[f]; touch('cases', c); } }, apLotName(c) + ' ' + TRK_LAB[f] + ': ' + (trkTxt(v, f) || '비움') + ' (Ctrl+Z로 되돌리기)');
   showSaved(sel, trkTxt(c[f], f));
   return true;
 };
@@ -8116,6 +8117,7 @@ function pohShipHtml(c, lots, live) {
     var cell = function (f) {
       var x = trkCell(l, f, lv, prom).replace('placeholder="미확인"', 'placeholder="' + POH_DEX[f] + '"').replace('class="trkin"', 'class="trkin' + (l[f] ? '' : ' z') + '"');
       if (f === 'pjShip') { x = x.replace(/<span class="trkb dd"[^>]*>[^<]*<\/span>/, '').replace('data-f="pjShip">', 'data-f="pjShip">' + pohShipLeft(l)); var wh = pohShipWarn(W); if (wh) x = x.replace(/<\/div>\s*$/, wh + '</div>').replace('class="trkc', 'class="trkc haswarn'); }   // 경고 = 출하일 칸 바로 아래(12/19 밤 사용자 "왜 빨간 글씨? 경고 문구를 바로 아래에")
+      if (f === 'date') { var nt = pohDateNote(l, f); if (nt) x = x.replace(/<span class="trkb late" title="약속일이 지났는데[^"]*">지남<\/span>/, '').replace(/<\/div>\s*$/, nt + '</div>').replace(/class="trkc(?! haswarn)/, 'class="trkc haswarn'); }
       return x;   // 출하일 앞 남은 날(D-n), 늘 하나만. 뒤는 소요일 화살표
     };
     var SH = l.closed ? null : pohShipTone(l);
@@ -8142,6 +8144,13 @@ function pohShipTone(l) {
   return null;
 }
 /* 소요일(사용자 12/19 "총 소요일 자동으로 우측에, 저 일정이면 소요일이 얼마인지") = 도착 희망일 − 출하일. 날짜를 못 읽으면 빈칸 */
+/* 도착 희망일 칸 밑 이유 글(12/19 밤 사용자 "희망일 지났네"): 이미 지난 날 = 빨간 "지난 날짜 D+n", 연도 안 쓰고 적어 다른 해로 읽었으면 노란 "연도 확인: 2027로 읽음" */
+function pohDateNote(l, f) {
+  var lo = trkLoose(l[f] || ''), h = '';
+  if (lo && !lo.ap) { var dd = dayDiff(lo.t, now()); if (dd < 0) h += '<span class="pown r" title="' + fmtYMD(lo.t) + ' = 오늘보다 ' + (-dd) + '일 전">지난 날짜 D+' + (-dd) + '</span>'; }
+  var y = l.pjDy && l.pjDy[f]; if (y && lo && !lo.ap && new Date(lo.t).getFullYear() === y) h += '<span class="pown y" title="연도 없이 적어서 ' + y + '년으로 읽었어. 다르면 연도까지 적어 줘 (예: ' + (y - 1) + '.' + (new Date(lo.t).getMonth() + 1) + '.' + new Date(lo.t).getDate() + ')">연도 확인: ' + y + '로 읽음</span>';
+  return h ? '<span class="powu" role="note">' + h + '</span>' : '';
+}
 function pohDayT(v, past) { if (!v) return 0; var dv = parseDateIn(String(v), now(), past), r = dv && parseRdd(dv); return r && !r.month ? r.t : 0; }
 function pohDays(l) {
   var s = pohDayT(l.pjShip, false), e = pohDayT(l.date, false), src = 'date';   // 도착 예정 칸 뺌(사용자 12/19) → 도착 희망일 − 출하일
