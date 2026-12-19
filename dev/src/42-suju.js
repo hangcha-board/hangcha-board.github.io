@@ -84,8 +84,9 @@ ACT.sjPar = function (el, e) {
 };
 /* 종류 바꾸기 (명세 5-2): 자료는 kind만 바뀌는 게 기본. 만약 ↔ 할 일은 붙는 자리(윗줄)도 바뀜 */
 function sjInsertAfter(it, newParentId, after) {
-  var p = newParentId ? IX.item[newParentId] : null, sib = (p ? sjKids(p) : sjTops(it.caseId)).filter(function (x) { return x.id !== it.id; }), i = after ? sib.indexOf(after) : -1;
+  var p = newParentId ? IX.item[newParentId] : null, sib = (p ? sjKids(p) : sjTops(it.caseId)).filter(function (x) { return x.id !== it.id; }), i = after ? sib.indexOf(after) : -1, tk0 = tkOf(it);
   it.parent = newParentId || '';
+  if (!p) tkSet(it, after ? tkOf(after) : tk0);   // 맨 윗줄로 올라오면 있던 Task 칸 그대로
   sib.splice(i < 0 ? sib.length : i + 1, 0, it); sjRenum(sib);
 }
 function sjSetKind(it, v) {
@@ -213,6 +214,7 @@ function sjRowAdd(it, dir) {
   }
   var col = colKey(it); if (col !== 'in' && col !== 'cu') col = 'me';
   nw = sjNew(it.caseId, col, '', { noParse: true, parent: pid });
+  if (!pid) tkSet(nw, tkOf(it));   // 위 · 아래 행 = 기준 줄의 Task 칸
   if (sjK(it) === 'if' && r === 'if') nw.kind = 'if';
   L.splice(at, 0, nw); sjRenum(L); touch('items', nw);
   return nw;
