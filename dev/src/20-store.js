@@ -51,7 +51,7 @@ function change(fn, label) {
   fn();
   reindex(); persist();
   if (label) toast(label, true);
-  render();
+  render(); udShow();   // 3초 "뒤로 · 앞으로" (32-undobar.js)
 }
 
 /* ───────── 구글 로그인: 팝업(Google Identity Services 토큰 창) ─────────

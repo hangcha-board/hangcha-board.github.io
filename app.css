@@ -461,6 +461,17 @@ body{letter-spacing:-.005em}
 .pcvbar button{min-height:0;height:auto;padding:.4em .6em;border:0;border-radius:4px;background:none;font:inherit;color:var(--s11);cursor:pointer}
 .pcvbar button.on{font-weight:700;color:var(--c-text)}
 @media print{.pcvbar{display:none}}
+/* 작업 뒤 3초 "뒤로 · 앞으로" (32-undobar.js). 화면 아래 가운데에 떠 있음, 자리를 밀지 않음 */
+.udbar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));z-index:65;display:none;align-items:stretch;transform:translate(-50%,0);font-size:13px;border-radius:6px;background:var(--s12);color:#fff;box-shadow:0 2px 10px rgba(16,24,40,.22);pointer-events:none}
+.udbar.on{display:flex}
+.udbar[style*="top"]{transform:translate(-50%,-100%)}
+.udbar.up{transform:translate(-50%,0)}   /* JS가 보이는 화면 아래 끝(top)에 맞추면 위로 자기 높이만큼 */
+.udbar button{display:inline-flex;align-items:center;gap:.35em;min-height:0;height:auto;padding:.6em 1em;border:0;border-radius:6px;background:none;font:inherit;font-weight:600;color:inherit;cursor:pointer;pointer-events:auto;white-space:nowrap}
+.udbar button:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.udbar button:disabled{color:rgba(255,255,255,.35);cursor:default}
+.udbar svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.udbar i{width:1px;margin:.5em 0;background:rgba(255,255,255,.22)}
+@media print{.udbar{display:none!important}}
 
 /* 왼쪽 목록 (사용자가 마음에 들어한 빌드 65 모양 그대로. 12/16 확정: 함부로 바꾸지 말 것) */
 

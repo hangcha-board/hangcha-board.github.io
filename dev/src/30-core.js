@@ -264,7 +264,7 @@ function dropBlankEdit() { var it = IX.item[ui.editItem], el = document.querySel
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (window.__lpAt && Date.now() - window.__lpAt < 450) { e.preventDefault(); e.stopPropagation(); return; }   // 길게 누른 뒤 따라오는 클릭은 무시
-  if (ui.menu || ui.pop) { if (!t.closest('.menu,.pop,.factin,.comemoin') && !t.closest('[data-a="menu"],[data-a="stepPop"],[data-a="logPop"],[data-a="efOpen"],[data-a="factOpen"],[data-a="newCaseOpen"],[data-a="coMemo"],#toast')) { closeFloat(); render(); return; } }
+  if (ui.menu || ui.pop) { if (!t.closest('.menu,.pop,.factin,.comemoin') && !t.closest('[data-a="menu"],[data-a="stepPop"],[data-a="logPop"],[data-a="efOpen"],[data-a="factOpen"],[data-a="newCaseOpen"],[data-a="coMemo"],#toast,#udbar')) { closeFloat(); render(); return; } }
   var wasEdit = false;
   if (ui.waitPick && !t.closest('.lwait')) { ui.waitPick = ''; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.mailIt && !t.closest('.mbox,.lmail')) { ui.mailIt = ''; if (!t.closest('[data-a]')) { render(); return; } }
@@ -373,7 +373,7 @@ document.addEventListener('keydown', function (e) {
     if (tg === 'INPUT' && el.type !== 'checkbox' || tg === 'TEXTAREA' || tg === 'SELECT') return;
     e.preventDefault();
     var isRedo = k === 'y' || e.shiftKey;
-    if (isRedo ? redo() : undo()) { render(); var tt = document.getElementById('toast'); if (tt) tt.innerHTML = ''; }   // 사용자: 단축키 땐 아무 알림도 띄우지 말 것
+    if (isRedo ? redo() : undo()) { render(); var tt = document.getElementById('toast'); if (tt) tt.innerHTML = ''; udSync(); }   // 사용자: 단축키 땐 아무 알림도 띄우지 말 것(떠 있는 뒤로 · 앞으로는 상태만 맞춤)
     return;
   }
   var isEnter = e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter';

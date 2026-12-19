@@ -2231,7 +2231,9 @@ T['폰: 길게 누른 뒤 움직이면 끌기 — 원래 앱 순서 · 칸 이�
   assert.deepEqual(h.errors, []); await h.close();
 };
 /* 빌드 67: 줄의 꼬리 단추는 줄 오른쪽 끝 "⋯"에 마우스가 가야 펼쳐짐 (사람처럼 줄 → ⋯ 순서로 감) */
-async function tailOn(l) { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(), pg = l.page(); await pg.mouse.move(b.x + b.width / 2, b.y + 14); await pg.mouse.move(b.x + b.width - 17, b.y + 17); await pg.waitForTimeout(30); }
+// 작업 뒤 3초 "뒤로 · 앞으로" 막대가 올릴 자리를 덮고 있으면 사람처럼 사라질 때까지 기다림
+async function udClear(pg, x, y) { await pg.waitForFunction(([x, y]) => { const d = document.querySelector('#udbar.on'); if (!d) return true; const r = d.getBoundingClientRect(); return !(x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2); }, [x, y], { timeout: 5000 }); }
+async function tailOn(l) { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(), pg = l.page(); await udClear(pg, b.x + b.width - 17, b.y + 17); await pg.mouse.move(b.x + b.width / 2, b.y + 14); await pg.mouse.move(b.x + b.width - 17, b.y + 17); await pg.waitForTimeout(30); }
 T['수주: 판 위 띠 — 표 탭 없음 · 소식 · 이력 띠 없음(자료는 그대로) · 챙길 것 · 찾기 · 상황 거르기 · 정보 칸'] = async () => {
   const seed = require('./seed')('sjp', new Date('2026-12-17T13:40:00+09:00').getTime());
   const h = await sjOpen({ seed: 'sjp', now: '2026-12-17T13:40:00+09:00' }), p = h.page; await p.waitForTimeout(300);
@@ -3467,6 +3469,33 @@ T['폰에서 PC 버전(사용자 12/19): 판 맨 아래 "모바일 버전 | PC �
   assert.equal(await q.locator('.pcvbar').count(), 1, 'hover가 된다고 해도 폰이면 맨 아래 줄');
   await q.locator('.pcvbar button', { hasText: 'PC 버전' }).click(); await q.waitForTimeout(700); assert.ok(Math.abs(await q.evaluate(() => innerWidth) - 1536) <= 2, 'PC 폭');
   assert.deepEqual(g.errors, []); await g.close();
+};
+
+T['작업 뒤 3초 "뒤로 · 앞으로"(사용자 12/19 "핸드폰이든 PC든 작업하고 나면 뒤로 가기 · 앞으로 버튼이 3초간") — 누르면 되돌리기 · 다시 하기, 누를 때마다 3초 다시, 단축키는 새로 안 띄움, 폰도'] = async () => {
+  for (const ph of [false, true]) {
+    const h = await H.open(Object.assign({ mode: 'local', seed: 'demo', now: NOW }, ph ? { viewport: { width: 390, height: 844 }, touch: true } : {})), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(500);
+    const bar = p.locator('#udbar.on'), done = async () => (await h.doc()).items.filter(x => x.side === 'done' && !x.del).length;
+    const press = (sel) => ph ? p.locator(sel).first().tap() : p.locator(sel).first().click();
+    assert.equal(await bar.count(), 0, '처음엔 없음');
+    const n0 = await done(); const cb = p.locator('.bd .ln:not(.done) > input[type=checkbox]').first(); await cb.scrollIntoViewIfNeeded(); ph ? await cb.tap() : await cb.click(); await Z();
+    assert.equal(await done(), n0 + 1, '체크함');
+    assert.equal(await bar.count(), 1, '작업 뒤 뜸'); assert.deepEqual(await bar.locator('button').allInnerTexts(), ['뒤로', '앞으로']);
+    assert.deepEqual(await bar.locator('button').evaluateAll(a => a.map(b => b.disabled)), [false, true], '앞으로는 아직 못 누름');
+    await press('#udbar [data-a="udUndo"]'); await Z(); assert.equal(await done(), n0, '뒤로 = 되돌리기');
+    assert.deepEqual(await bar.locator('button').evaluateAll(a => a.map(b => b.disabled)), [true, false], '더 되돌릴 게 없으면 뒤로 흐림, 앞으로 됨');
+    await p.waitForTimeout(2000); await press('#udbar [data-a="udRedo"]'); await Z(); assert.equal(await done(), n0 + 1, '앞으로 = 다시 하기');
+    await p.waitForTimeout(2000); assert.equal(await bar.count(), 1, '누르면 3초 다시 셈');
+    await p.waitForTimeout(1400); assert.equal(await bar.count(), 0, '3초 뒤 사라짐');
+    if (!ph) { await p.click('.hd'); await p.keyboard.press('Control+z'); await Z(); assert.equal(await done(), n0, 'Ctrl+Z'); assert.equal(await bar.count(), 0, '단축키는 안 띄움'); }
+    // 손댄 곳이 화면 맨 아래면 덮지 않게 위(머리 띠 밑)에
+    const lo = p.locator('.bd .ln:not(.done) > input[type=checkbox]').last(); await lo.evaluate(e => e.scrollIntoView({ block: 'end' })); await Z();
+    const r = await lo.boundingBox(), vh = await p.evaluate(() => visualViewport.height); assert.ok(r.y + r.height > vh - 60, '맨 아래 줄 ' + JSON.stringify(r));
+    ph ? await lo.tap() : await lo.click(); await Z(); assert.equal(await bar.count(), 1);
+    const br = await bar.boundingBox(), hb = await p.locator('.hd').boundingBox(); assert.ok(br.y + br.height < r.y, '맨 아래 줄을 안 덮음'); assert.ok(br.y >= hb.y + hb.height, '머리 띠 밑 ' + JSON.stringify([br, hb]));
+    await p.waitForTimeout(3200); assert.equal(await bar.count(), 0);
+    ph ? await cb.tap() : await cb.click(); await Z(); assert.ok((await bar.boundingBox()).y > vh / 2, '위에서 손대면 다시 아래');
+    assert.deepEqual(h.errors, []); await h.close();
+  }
 };
 
 T['두 앱: 모든 줄에 날짜 — 줄 ⋯ "+ 날짜" · 우클릭 "날짜 적기" → 그 자리 칸(12/20 · 2027.1.5, 연도 규칙) → 글 앞 날짜 딱지, 눌러서 고치기 · 비우면 빼기 · Esc, 못 읽으면 빨간 테, 관리표 하위 줄, 배경 · 경과 줄 "날짜" 단추'] = async () => {
