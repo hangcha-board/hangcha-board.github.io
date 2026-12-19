@@ -101,6 +101,7 @@ function render() {
   document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항';
   popFit();
   drawLinks();
+  if (typeof spellScan === 'function') spellScan(root);   // 표기 규칙(57-spell.js): 대소문자 틀린 낱말 빨간 테
   delMarkBtn = null; ctxMark();   // 우클릭 메뉴가 열려 있으면 그 대상에 테 (40-board.js)
   if (fl && flipPlay(root, fl)) setTimeout(drawLinks, 230);
 }

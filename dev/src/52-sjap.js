@@ -12,7 +12,7 @@ var AP_WHEN = ['즉시', 'P\u004f 전', '출하 전', '셋업 전', '회신 직�
 var AP_PILLS = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', 'Set-up'], ['eval', '평가']];
 var AP_MORE = [['run', '운영 중'], ['mass', '양산'], ['hold', '반품 · 보류']];
 var AP_CC = ['#2f62c9', '#d0433f', '#23915a', '#7b52c9', '#cf7a1f', '#1f8f9e'];
-var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: 'Agent사', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제', pjGoal: '궁극 목표' };
+var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: '수요처', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제', pjGoal: '궁극 목표' };
 var AP_LONG = { pjWhy: 1, pjProb: 1, pjProb2: 1, pjProb3: 1, pjProb4: 1, pjGoal: 1, pjRmk: 1, pjPoNt: 1 };
 function apOn() { return SJ && !ui.sjf.apOff; }
 /* 날짜: 올해면 12.17, 다른 해면 '27.01.30 (관리표 모양) */
@@ -29,7 +29,7 @@ function apLotName(l) { var m = /^\s*(\d+\s*차)/.exec(l.name || ''); return (m 
 
 /* ── 본문: 업체 띠 + 줄들 + 새 줄 ── */
 function apBodyHtml(list, full) {
-  var h = '<div class="apw"><div class="aptb">' + apLegendHtml(), after = '';   // 12/18 표(.aptb) = 칸 폭이 내용만큼(지금 폭이 최대) + 바깥 테. 칸 머리는 apFitHead가 같은 폭으로 맞춤
+  var h = '<div class="apw"><div class="aptb">', after = '';   // 12/18 표(.aptb) = 칸 폭이 내용만큼(지금 폭이 최대) + 바깥 테. 칸 머리는 apFitHead가 같은 폭으로 맞춤
   list.forEach(function (co) {
     var open = full || !(ui.coFold && ui.coFold[co.id]), tops = apTops(co, false);
     if (ui.only) tops = tops.filter(function (c) { return c.id === ui.only; });
@@ -52,10 +52,6 @@ function apBodyHtml(list, full) {
   return h + '</div>' + after + (ML.length ? miniGridHtml(ML, '', '간단히 보기') : '') + '</div>';
 }
 function apRowWrap(c) { var inner = apRowHtml(c); return inner.replace('<div class="apr', '<div data-hh="' + strHash(inner) + '" class="apr'); }   // 글 지문: 바뀐 줄만 다시 그림(30-core patchKeep)
-function apLegendHtml() {
-  return '<div class="apleg" aria-hidden="true"><span class="aplt">할 일 출처</span><span class="apsrc s-o">원문</span><span class="apll">엑셀에 있던 할 일</span><span class="apsrc s-p">제안</span><span class="apll">새로 넣은 할 일</span><span class="apsrc s-c">확인</span><span class="apll">맞는지 확인할 것</span>' +
-    '<span class="aplt">진행</span><span class="app s-done"><b class="appb">끝남</b></span><span class="app s-now"><b class="appb">진행 중</b></span><span class="app s-wait"><b class="appb">대기</b></span><span class="app s-todo"><b class="appb">아직</b></span></div>';
-}
 function apHeadHtml() {
   return '<div class="colh aph0" aria-hidden="true"><span>Task</span></div>';
 }
@@ -292,11 +288,12 @@ CHG.apSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || !AP_FL[f] || c.closed) return;
   var v = AP_LONG[f] ? keepText(el.value) : keepLine(el.value);
   if (f === 'qty') v = qtyBare(v);
+  if ((f === 'pjShip' || f === 'pjPoD') && v && !dateOk(v, f === 'pjShip')) return dateBad(el, true);   // 이상한 날짜는 저장 안 함(12/20)
   if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now(), f === 'pjPoD'), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17). 출하일 = 앞으로 올 날, PO 날짜 = 지난 날
   var sel = '[data-fk="apf-' + c.id + '-' + f + '"]';
   if ((c[f] || '') === v) { showSaved(sel, v); return; }
   change(function () {
-    c[f] = v; if (c.pjDq && c.pjDq[f]) { c.pjDq = Object.assign({}, c.pjDq); delete c.pjDq[f]; }   // 고쳐 쓰면 확인한 것으로
+    c[f] = v; if (f === 'pjEndU') c.pjEndUMe = '1'; if (c.pjDq && c.pjDq[f]) { c.pjDq = Object.assign({}, c.pjDq); delete c.pjDq[f]; }   // 고쳐 쓰면 확인한 것으로
     if (f === 'pjPo' && v && !isLot(c) && (/^P\u004f \S+$/.test(c.name || '') ? c.name !== 'P\u004f ' + v : String(c.name || '').indexOf(v) < 0)) { if (!c.pjItem && c.name && !/^P\u004f \S+$/.test(c.name)) c.pjItem = c.name; c.name = 'P\u004f ' + v; }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 (날짜는 P\u004f Date 칸에만, 12/19 밤 사용자)
     touch('cases', c);
   });

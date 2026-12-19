@@ -1,0 +1,32 @@
+/* 업무 분장 탭(56-duty.js): 두 열 표. 왼쪽 좁은 팀 열 = 색 다른 바탕, 오른쪽 넓은 내용 열 = 흰 바탕. 경계 분명, 사무용 */
+.dutyw{max-width:1100px}
+.dutyt{display:grid;grid-template-columns:180px minmax(0,1fr);border:1px solid var(--s7);border-radius:5px;overflow:clip;background:#fff}
+.dutyr{display:contents}
+.dutyc{display:flex;align-items:stretch;min-width:0;border-top:1px solid var(--s6)}
+.dutyr:first-child>.dutyc{border-top:0}
+.dutyc.k{background:#eef1f7;border-right:1px solid var(--s7)}
+.dutyin{display:block;width:100%;box-sizing:border-box;min-height:34px;margin:0;padding:7px 12px;border:0;border-radius:0;background:transparent;font:inherit;font-size:13px;line-height:20px;color:var(--c-text);resize:none;overflow:hidden;outline:0}
+.dutyin.dutyk{font-weight:650;color:#1d2433}
+.dutyin:focus{box-shadow:inset 0 0 0 2px var(--a9);background:#fff}
+.dutyc.k .dutyin:focus{background:#f7f9fc}
+/* 맨 아래 새 줄 = "여기에 입력하세요" + 칸 폭 끝까지 밑줄, 늘 보임 */
+.dutynew>.dutyc{border-top:1px solid var(--s6)}
+.dutyin.dutynewin{min-height:32px;padding:6px 12px 5px;background:transparent;border-bottom:1px solid var(--s8);background-clip:content-box}
+.dutyin.dutynewin::placeholder{color:var(--s9);font-weight:400}
+.dutyc.k .dutyin.dutynewin{font-weight:400}
+@media (max-width:600px){ .dutyt{grid-template-columns:minmax(92px,30%) minmax(0,1fr)} .dutyin{padding:7px 8px} }
+@media (max-width:700px){ .ctabs{padding-left:6px} .ctab{min-width:0;padding:0 12px} }   /* 탭 셋(판 · 모듈 틀 · 업무 분장)이 폰 폭 안에 */
+/* 표기 규칙(57-spell.js) */
+.spw{max-width:1100px;margin-top:26px}
+.sph{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--c-text)}
+.sph small{margin-left:8px;font-size:12px;font-weight:500;color:var(--c-text2)}
+.spt{display:flex;flex-direction:column;width:max-content;min-width:320px;border:1px solid var(--s7);border-radius:5px;overflow:clip;background:#fff}
+.spr+.spr{border-top:1px solid var(--s6)}
+.spin{display:block;width:100%;box-sizing:border-box;height:32px;margin:0;padding:0 12px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--c-text);outline:0}
+.spin:focus{box-shadow:inset 0 0 0 2px var(--a9)}
+.spin.spnewin{font-weight:400;border-bottom:1px solid var(--s8);background-clip:content-box}
+.spin.spnewin::placeholder{color:var(--s9)}
+/* 틀린 표기: 칸 빨간 테 · 목록 이름은 빨간 물결 밑줄, 쓰는 중엔 칸 아래 빨간 글 */
+input.spbad,textarea.spbad,select.spbad{box-shadow:0 0 0 2px var(--red9)!important}
+.rail .ri .tx.spbad,.pott.spbad{text-decoration:underline wavy var(--red9);text-underline-offset:3px}
+.spwarn{position:absolute;z-index:40;white-space:nowrap;font-size:11.5px;font-weight:600;line-height:1.35;color:var(--red11);background:#fff;padding:1px 5px;border:1px solid var(--red6);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.08);pointer-events:none}

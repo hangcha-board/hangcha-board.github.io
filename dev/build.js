@@ -1,13 +1,10 @@
 /* dev/src/ 의 조각을 한 칸 위(배포되는 폴더)로 묶음:  node build.js [빌드번호] */
 const fs = require('fs'), path = require('path');
-/* node build.js --suju [빌드번호] : 같은 소스를 '신규 수주 관리'(../suju/)로 묶음. 저장 키 · 드라이브 파일 · 낱말(PO → 건, 항차 → 장비)만 바꿈 */
+/* node build.js --suju [빌드번호] : 같은 소스를 '신규 수주 관리'(../suju/)로 묶음. 저장 키 · 드라이브 파일 · 앱 이름만 바꿈 */
 const SUJU = process.argv.includes('--suju'); if (SUJU) process.argv.splice(process.argv.indexOf('--suju'), 1);
 const SRC = path.join(__dirname, 'src'), OUT = SUJU ? path.join(__dirname, '..', 'suju') : path.join(__dirname, '..');
-function sjWords(t) {
-  return t.replace(/승훈스 진행사항/g, '신규 수주 관리')
-    .replace(/(?<![A-Za-z0-9_])PO를/g, '건을').replace(/(?<![A-Za-z0-9_])PO가/g, '건이').replace(/(?<![A-Za-z0-9_])PO는/g, '건은').replace(/(?<![A-Za-z0-9_])PO와/g, '건과')
-    .replace(/(?<![A-Za-z0-9_])PO로/g, '건으로').replace(/(?<![A-Za-z0-9_])PO야/g, '건이야').replace(/(?<![A-Za-z0-9_])PO처럼/g, '건처럼')
-    .replace(/(?<![A-Za-z0-9_])PO(?![A-Za-z0-9_])/g, '건').replace(/항차/g, '장비');
+function sjWords(t) {   // 12/19 밤 사용자 용어 = 업체 · PO · 항차(두 앱 같음). 예전 PO → 건 · 항차 → 장비 바꿈은 뺌("+ 건 추가" 같은 말이 남던 원인)
+  return t.replace(/승훈스 진행사항/g, '신규 수주 관리');
 }
 function sjJs(t) { return sjWords(t).replace(/'hc_/g, "'sj_").replace(/hangcha\.json/g, 'suju-board.json').replace(/'hangcha-'/g, "'suju-'").replace(/hcModels/g, 'sjModels'); }
 function sjPaths(t) { return t.replace(/fonts\/PretendardVariable/g, '../fonts/PretendardVariable').replace(/icons\/apple-touch-icon\.png/g, 'icon-192.png').replace(/icons\/icon-/g, 'icon-'); }

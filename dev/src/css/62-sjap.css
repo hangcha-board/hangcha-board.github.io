@@ -19,7 +19,6 @@
   .aptb>.apcog>.apr{min-width:0}
   .aptb .apg>.apc1{min-width:120px}.aptb .apg>.apc2{min-width:min-content}.aptb .apg>.apc3{min-width:110px}.aptb .apg>.apc5{min-width:80px}   /* 칸 머리 글자보다는 넓게 */
   .main.sj.ap .colh.aph0{display:none}
-  .aptb>.apleg{margin:0;padding:5px 9px;box-shadow:inset 0 -1px 0 var(--ap-line)}
   @supports (field-sizing:content){   /* 쓰는 칸은 글 길이만큼 칸 폭에 반영(없으면 기본 폭으로 계산돼 칸이 덜 줄어듦) · 높이도 글만큼 */
     .aptb .apg textarea.autoh{field-sizing:content;width:auto;min-width:100%;max-width:100%;height:auto !important}
     .aptb .apg textarea.apq,.aptb .apg textarea.apnq{width:0}   /* 입력 안내 글은 칸 폭을 늘리지 않음 */
@@ -42,11 +41,6 @@
 .aph0 em{font-style:normal;font-size:var(--f-xs);font-weight:400;color:rgba(255,255,255,.7)}
 
 /* 범례 */
-.apleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin:2px 0 0;padding:5px 2px;font-size:var(--f-xs);color:var(--c-text2)}
-.apleg .aplt{margin-left:8px;font-weight:600;color:var(--c-text)}
-.apleg .aplt:first-child{margin-left:0}
-.apleg .apll{margin-right:5px}
-.apleg .app{height:15px}
 
 /* 업체 띠 */
 .apcog{margin:0}
@@ -254,7 +248,6 @@ span.apwh{cursor:inherit}
   .main.sj.ap .bscroll::before{content:'프로젝트 관리표 · Action Plan';display:block;margin:0 0 5px;font-size:14px;font-weight:700;color:#16115e}
   .main.sj.ap textarea.autoh{field-sizing:content;height:auto !important;overflow:visible}   /* 종이 폭에서 줄이 더 접혀도 글이 잘리지 않게 */
   .main.sj.ap .apl .sjw.w-me,.main.sj.ap .apl .appic:not(.on),.main.sj.ap .apcobg:not(:has(.sjsr)){display:none}   /* 종이엔 '내 차례'는 빼고 내부 · 고객 대기만 */
-  .main.sj.ap .apleg{padding:0 0 5px}
   .main.sj.ap .apr{break-inside:avoid}
   .main.sj.ap .apco{break-after:avoid}
   .main.sj.ap *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -269,7 +262,7 @@ span.apwh{cursor:inherit}
  * 상자 사이 회색 틈 + 사방 테두리로 닫음, 머리 줄(P/O 번호 · 이름)은 옅은 회색 바닥 + 조금 큰 굵은 글. 칸 선은 그대로 한 격자(subgrid) */
 .main.sj.ap .aptb{border-color:transparent;background:transparent}
 .main.sj.ap .apcog{margin-top:14px}
-.main.sj.ap .apcog:first-of-type,.main.sj.ap .aptb>.apleg+.apcog{margin-top:6px}
+.main.sj.ap .apcog:first-of-type{margin-top:6px}
 .main.sj.ap .apco{border:1px solid color-mix(in srgb,var(--cc) 38%,#fff);border-left:5px solid var(--cc);border-radius:5px}
 .main.sj.ap .apco:has(+.apcobg){border-bottom:0;border-radius:5px 5px 0 0}
 .main.sj.ap .apcobg{border:1px solid var(--s6);border-top:0;border-radius:0 0 5px 5px}

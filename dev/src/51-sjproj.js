@@ -13,9 +13,7 @@ if (SJ) {
   if (!doc.hist) doc.hist = [];
   var reindex0 = reindex; reindex = function () { if (!doc.hist) doc.hist = []; reindex0(); pjIndex(); };
 }
-ui.pj = { hl: '', q: '', top: '', mo: {}, info: {}, ed: '' };
-(function () { var s = SJ && lsGet('hc_pjui', null); if (s && typeof s === 'object') ui.pj.top = s.top || ''; })();
-function pjSaveUi() { lsSet('hc_pjui', { top: ui.pj.top }); }
+ui.pj = { q: '', mo: {}, info: {}, ed: '' };
 
 /* ── 자료 ── */
 var PJ_TY = [['ship', '출하'], ['setup', '셋업'], ['eval', '평가'], ['meet', '미팅'], ['issue', '이슈'], ['contact', '연락'], ['quote', '견적'], ['po', 'P\u004f'], ['etc', '기타']];
@@ -229,13 +227,13 @@ function pjBlanks(c) {
 /* 제품 구분(사용자 12/18 "프로덕트는 칠러 스크러버가 아니고, 장비 또는 파츠로 나뉘어. 장비일 경우는 칠러, 스크러버고, 파츠는 그냥 파츠야"):
  * 1단 [장비 | 파츠] → 장비면 바로 옆 2단 [칠러 | 스크러버]. 관리표 Product · 장비 카드 제목 왼쪽 · 왼쪽 목록 딱지(CHI · SCR · PARTS) 모두 같음.
  * 자료 c.pjKind: 'chi' · 'scr'(= 장비, 옛 자료 그대로 장비로) · 'eq'(장비, 종류 아직) · 'parts' · ''. 칠러 = Ch(채널 수) · 스크러버 = Inlet 수, 파츠는 사양 트리 없음 */
-var PJ_KIND = [['chi', '장비 · 칠러', 'CHI'], ['scr', '장비 · 스크러버', 'SCR'], ['parts', '파츠', 'PARTS']];
+var PJ_KIND = [['chi', 'Equip. · 칠러', 'CHI'], ['scr', 'Equip. · 스크러버', 'SCR'], ['parts', 'Parts', 'PARTS']];   // 보이는 이름 Equip. · Parts(사용자 12/19 밤 "제품은 장비 말고 Equip. Parts"), 저장 값 그대로
 function pjIsEq(k) { return k === 'eq' || k === 'chi' || k === 'scr'; }
-function pjKindName(k) { return k === 'eq' ? '장비' : (PJ_KIND.filter(function (o) { return o[0] === k; })[0] || [0, ''])[1]; }
+function pjKindName(k) { return k === 'eq' ? 'Equip.' : (PJ_KIND.filter(function (o) { return o[0] === k; })[0] || [0, ''])[1]; }
 function pjKindSeg(c) {
   var cur = c.pjKind || '', eq = pjIsEq(cur);
   var b = function (v, t, on, tip) { return '<button type="button" class="pjsb k-' + v + (on ? ' on' : '') + '" data-a="pjKindSet" data-id="' + c.id + '" data-v="' + v + '" aria-pressed="' + on + '" title="' + tip + (on ? ' (다시 누르면 ' + (v === 'chi' || v === 'scr' ? '장비만 남김' : '비움') + ')' : '') + '">' + t + '</button>'; };
-  return '<span class="pjkw"><span class="pjseg pjkind" role="group" aria-label="제품 구분">' + b('eq', '장비', eq, '제품: 장비 (칠러 · 스크러버)') + b('parts', '파츠', cur === 'parts', '제품: 파츠') + '</span>' +
+  return '<span class="pjkw"><span class="pjseg pjkind" role="group" aria-label="제품 구분">' + b('eq', 'Equip.', eq, '제품: Equip. (칠러 · 스크러버)') + b('parts', 'Parts', cur === 'parts', '제품: Parts') + '</span>' +
     (eq ? '<span class="pjk2w"><span class="pjkar" aria-hidden="true">›</span><span class="pjseg pjkind pjk2" role="group" aria-label="장비 종류">' + b('chi', '칠러', cur === 'chi', '장비 종류: 칠러') + b('scr', '스크러버', cur === 'scr', '장비 종류: 스크러버') + '</span></span>' : '') + '</span>';   // 줄이 좁으면 › 째로 다음 줄
 }
 ACT.pjKindSet = function (el, e) {
@@ -457,61 +455,18 @@ function pjText(c) {
   pjLog(c).forEach(function (x) { a.push(x.tx); }); itemsOf(c.id).forEach(function (it) { a.push(it.text); }); (Array.isArray(c.bgl) ? c.bgl : []).forEach(function (b) { a.push(b && b.t); });
   return a.join('\n').toLowerCase();
 }
-function pjOne(c) { var q = pjQ(), co = IX.company[c.companyId]; return (!ui.pj.hl || pjHealth(c).v === ui.pj.hl) && (!q || pjText(c).indexOf(q) >= 0 || (co && co.name.toLowerCase().indexOf(q) >= 0)); }
-function pjShow(c) { if (!ui.pj.hl && !pjQ()) return true; if (pjOne(c)) return true; if (isLot(c)) { var p = parentOf(c); return !!(p && pjQ() && !ui.pj.hl && pjOne(p)); } return lotsOfOrder(c).some(function (l) { return !l.closed && pjOne(l); }); }
+function pjOne(c) { var q = pjQ(), co = IX.company[c.companyId]; return (!q || pjText(c).indexOf(q) >= 0 || (co && co.name.toLowerCase().indexOf(q) >= 0)); }
+function pjShow(c) { if (!pjQ()) return true; if (pjOne(c)) return true; if (isLot(c)) { var p = parentOf(c); return !!(p && pjQ() && pjOne(p)); } return lotsOfOrder(c).some(function (l) { return !l.closed && pjOne(l); }); }
 function pjScopeCases() {
   var cos = ui.co && IX.company[ui.co] ? [IX.company[ui.co]] : companies(), out = [];
   cos.forEach(function (co) { casesOf(co.id, false).forEach(function (c) { if (!ui.only || c.id === ui.only || c.parent === ui.only) out.push(c); }); });
   return out;
 }
-function pjWatch() {
-  var W = { lot: [], pay: [], diff: [], late: [], wait: [], quiet: [], sug: [], blank: [] }, N = { bad: 0, stop: 0, ok: 0 };
-  pjScopeCases().forEach(function (c) {
-    var leaf = pjLeaf(c); if (leaf) N[pjHealth(c).v]++;
-    var bl = pjBlanks(c); if (bl.length) W.blank.push({ c: c, f: bl[0][0], t: '빈 칸: ' + bl.map(function (x) { return x[1]; }).join(' · '), s: '눌러서 채우기' });
-    if (pjLotOfPo(c) && !c.closed) {   // 항차마다: 약속일 · 승인 기한 · 대금 · 일정 다름
-      var pd = pjDayOf(c.date), ad = pjDayOf(c.pjAcc), dd = pd ? dayDiff(pd, now()) : null, df = pjDateDiff(c);
-      if (dd != null && !pjDelivered(c) && dd <= PJ_SOON) W.lot.push({ c: c, t: '약속일 ' + fmtMD(pd) + (dd < 0 ? ' · ' + (-dd) + '일 지남' : ' · ' + dd + '일 남음'), s: (sjStageName(c.stage) || '단계 —') + ' · 아직 도착 전' });
-      if (ad && dayDiff(ad, now()) < 0 && !/^(run|mass)$/.test(sjStageKey(c.stage))) W.lot.push({ c: c, t: '승인 기한 ' + fmtMD(ad) + ' 지남', s: '고객 승인 아직' });
-      if (pjDelivered(c) && c.pjPay1 !== 'paid') W.pay.push({ c: c, t: '납품 대금 ' + PJ_PAY[c.pjPay1 || ''], s: '도착 · 셋업 단계인데 아직 못 받음' });
-      if ((/^(run|mass)$/.test(sjStageKey(c.stage)) || (ad && dayDiff(ad, now()) < 0)) && c.pjPay2 !== 'paid') W.pay.push({ c: c, t: '승인 대금 ' + PJ_PAY[c.pjPay2 || ''], s: '승인 뒤 대금 아직' });
-      if (df) W.diff.push({ c: c, t: 'P\u004f 약속일 ' + fmtMD(pjDayOf(c.date)) + ' ≠ 메일 일정 ' + fmtMD(pjDayOf(c.pjMail)), s: Math.abs(df) + '일 차이 · 어느 쪽인지 확인' });
-    }
-    pjOverdue(c).forEach(function (it) { W.late.push({ c: c, it: it, t: it.text, s: (-dayDiff(it.due, now())) + '일 지남' }); });
-    pjNoReply(c).forEach(function (it) { W.wait.push({ c: c, it: it, t: it.text, s: sjDayN(sjSince(it)) + '일째 ' + (colKey(it) === 'in' ? '내부' : '고객') + ' 답 없음' }); });
-    if (pjQuiet(c) && !pjNoReply(c).length) W.quiet.push({ c: c, t: (sjStageName(c.stage) || '') + ' 확인 필요 · ' + pjQuietD(c) + '일 넘게 조용함', s: '마지막 ' + fmtMD(pjLastT(c)) });
-    pjNews(c).forEach(function (r) { (r.sg || []).forEach(function (s, i) { if ((r.sgd || []).indexOf(i) < 0 && !pjHave(c.id, s)) W.sug.push({ c: c, t: s[0], s: '소식: ' + r.tx }); }); });
-    itemsOf(c.id).forEach(function (it) { if (sjK(it) !== 'ev' || it.ended) return; var g = pjEvSug(c, it); g.sg.forEach(function (o) { W.sug.push({ c: c, it: it, t: o.s[0], s: '◆ ' + it.text }); }); if (g.fx) W.sug.push({ c: c, it: it, t: '단계 → ' + sjStageName(g.fx), s: '◆ ' + it.text }); });
-  });
-  return { W: W, N: N };
-}
-var PJ_SOON = 45;   // 항차 약속일 45일 안(배로 가면 출하가 이미 급함)
-var PJ_W = [['lot', '납품 약속일'], ['diff', '일정 다름 · 확인'], ['pay', '대금'], ['late', '기한 지남'], ['wait', '답 기다림 3일+'], ['quiet', '조용함 · 확인 필요'], ['blank', '빈 칸 · 미확인']].concat(PJ_HIST_ON ? [['sug', '안 고른 후속 할 일']] : []);   // 제안 단추는 이력 띠에 있었음 → 띠를 없애며 같이 뺌
+/* 판 위 = 찾기만(사용자 12/19 밤 "뭐야 이딴 거 빼, 쓸데없는 거": 상황 합계 · 챙길 것 줄 코드째 뺌, 상황 · 빈 칸 자료는 그대로) */
 function pjTopHtml() {
-  var X = pjWatch(), W = X.W, N = X.N, tot = PJ_W.reduce(function (a, k) { return a + W[k[0]].length; }, 0);
-  var h = '<div class="pjtop"><div class="pjbar">' + PJ_HL.map(function (x) { return '<button type="button" class="pjsum s-' + x[0] + '" data-a="pjHl" data-v="' + x[0] + '" aria-pressed="' + (ui.pj.hl === x[0]) + '" title="이 상황인 프로젝트만 보기"><i></i>' + x[1] + '<b>' + N[x[0]] + '</b></button>'; }).join('') +
-    '<span class="pjsep" aria-hidden="true"></span><span class="pjwl">챙길 것</span>' + (tot ? PJ_W.map(function (k) { var n = W[k[0]].length; return n ? '<button type="button" class="pjw w-' + k[0] + '" data-a="pjTop" data-v="' + k[0] + '" aria-expanded="' + (ui.pj.top === k[0]) + '">' + k[1] + ' <b>' + n + '</b></button>' : ''; }).join('') : '<span class="pjw0">없음</span>') +
-    '<span class="pjsp"></span><label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="찾기 (줄 · 배경까지)" aria-label="찾기"></label></div>';
-  var L = ui.pj.top && W[ui.pj.top];
-  if (L && L.length) h += '<div class="pjwlist">' + L.map(function (x) { var p = parentOf(x.c), co = IX.company[x.c.companyId]; return '<button type="button" class="pjwi" data-a="pjGo" data-id="' + x.c.id + '"' + (x.it ? ' data-it="' + x.it.id + '"' : '') + (x.f ? ' data-f="' + x.f + '"' : '') + '><span class="pjwc">' + esc((co ? co.name + ' · ' : '') + (p ? p.name + ' · ' : '') + (x.c.name || '')) + '</span><span class="pjwt">' + esc(x.t) + '</span><small>' + esc(x.s) + '</small></button>'; }).join('') + '</div>';
-  return h + '</div>';
+  return '<div class="pjtop"><div class="pjbar"><span class="pjsp"></span><label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="찾기 (줄 · 배경까지)" aria-label="찾기"></label></div></div>';
 }
-ACT.pjHl = function (el, e) { if (e) e.stopPropagation(); var v = el.getAttribute('data-v'); ui.pj.hl = ui.pj.hl === v ? '' : v; render(); };
-ACT.pjTop = function (el, e) { if (e) e.stopPropagation(); var v = el.getAttribute('data-v'); ui.pj.top = ui.pj.top === v ? '' : v; pjSaveUi(); render(); };
 ACT.pjFind = function (el) { ui.pj.q = el.value; ui.focus = 'pjq'; render(); };
-/* 챙길 것 → 그 카드(줄이 있으면 그 줄)로 */
-ACT.pjGo = function (el, e) {
-  if (e) e.stopPropagation();
-  var c = IX.cs[el.getAttribute('data-id')], iid = el.getAttribute('data-it'); if (!c) return;
-  var p = parentOf(c); ui.pj.hl = '';
-  if (ui.fold) { if (p) delete ui.fold[p.id]; delete ui.fold[c.id]; }
-  if (ui.coFold) delete ui.coFold[c.companyId];
-  selectCase(c.id, false, true);
-  var t = (iid && document.querySelector('.bd .ln[data-id="' + iid + '"]')) || document.querySelector('.bd .crow[data-id="' + c.id + '"]');
-  if (t) { t.scrollIntoView({ block: 'center' }); if (iid && IX.item[iid] && typeof sjMarkCur === 'function') { ui.cur = { t: 'i', id: iid }; sjMarkCur(); } }
-  var f = el.getAttribute('data-f'), q = f && document.querySelector('.bd .crow[data-id="' + c.id + '"] > .sjhd .ifc[data-f="' + f + '"], .bd .crow[data-id="' + c.id + '"] > .pjdates .ifc[data-f="' + f + '"], .bd .crow[data-id="' + c.id + '"] > .pjtiles .ifc[data-f="' + f + '"]');   // 빈 칸: 그 칸에서 바로 쓰기
-  if (q) { var b = q.querySelector('input.fx, button'); if (b && b.tagName === 'INPUT') b.focus(); else if (b) b.click(); }
-};
 /* 칸(이름표 + 값) 어디를 눌러도 그 칸을 바로 씀: 값이 작게 보이는 빈 칸("미확인")도 칸 전체가 누르는 자리 (사용자 12/17: 빈 칸으로 두면 고치기 어려움) */
 if (SJ) document.addEventListener('click', function (e) {
   var t = e.target; if (!t.closest || t.closest('input,textarea,button,select')) return;
