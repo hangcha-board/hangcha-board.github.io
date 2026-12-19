@@ -68,8 +68,9 @@ var TRK_F = ['date', 'pjShip', 'pjEta', 'pjAcc'];
 var TRK_LAB = { date: 'P\u004f 약속일', pjShip: '공장 출하', pjEta: '도착', pjAcc: '30% 승인' };
 function trkIso(f) { return f === 'date' || f === 'pjAcc'; }
 /* 칸 글 → { t: 가장 이른 날, ap: 대략인지 } */
+var TRK_WD_RE = /(\d)\s*\(\s*[일월화수목금토]\s*\)/g;   // "2027.3.15(월)"의 요일은 읽을 때 뗌(요일은 그릴 때 자동으로 붙임)
 function trkLoose(v) {
-  v = String(v || '').trim(); if (!v) return null;
+  v = String(v || '').replace(TRK_WD_RE, '$1').trim(); if (!v) return null;
   var r = parseRdd(v); if (r) return r.month ? { t: new Date(new Date(r.t).getFullYear(), r.m - 1, 1).getTime(), ap: true } : { t: r.t, ap: false };
   var m = /^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/.exec(v); if (m) return { t: new Date(+m[1], +m[2] - 1, +m[3]).getTime(), ap: false };
   var s = parseDateIn(v.split(/[\s(]/)[0], now()); r = s && parseRdd(s); if (r && !r.month) return { t: r.t, ap: false };
@@ -80,10 +81,14 @@ function trkLoose(v) {
   var d = /^중/.test(m[3] || '') ? 11 : /^(말|하순)$/.test(m[3] || '') ? 21 : 1;
   return { t: new Date(y, mo - 1, d).getTime(), ap: true };
 }
-function trkTxt(v, f) { var r = trkIso(f) && parseRdd(v || ''); return r ? (r.month ? new Date(r.t).getFullYear() + '년 ' + r.m + '월' : fmtYMD(r.t)) : String(v || ''); }
+/* 보이는 글: 날짜면 요일까지 자동(사용자 12/19 "3/15(월)"), 달이면 '2027년 5월', 나머지("5월 초")는 친 그대로 */
+function trkTxt(v, f) {
+  var r = trkIso(f) && parseRdd(v || ''); if (r) return r.month ? new Date(r.t).getFullYear() + '년 ' + r.m + '월' : pohWd(r.t);
+  var m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(String(v || '').trim()); return m ? pohWd(new Date(+m[1], +m[2] - 1, +m[3]).getTime()) : String(v || '');
+}
 /* 저장할 값. 약속일 · 승인은 카드 날짜 칸과 같은 모양이어야 해서 날짜('2027-04-07')나 달('2027-05')만, 못 읽으면 null(저장 안 함) */
 function trkNorm(f, v) {
-  v = keepLine(v).trim(); if (!v) return '';
+  v = keepLine(v).replace(TRK_WD_RE, '$1').trim(); if (!v) return '';
   var s = parseDateIn(v, now()), r = s && parseRdd(s);
   if (r && !r.month) return trkIso(f) ? s : fmtYMD(r.t);   // 날짜만 쓰면: 약속일 · 승인 = 카드와 같은 2027-04-07, 출하 · 도착 = 2027.4.7
   if (!trkIso(f)) return v;   // "5월 초" · "12월 내 ASAP (항공)" 등은 친 그대로
@@ -106,8 +111,9 @@ function trkOldHtml(l, f) {
 }
 function trkDd(t) { var dd = dayDiff(t, now()); return dd >= 0 && dd <= 14 ? '<span class="trkb dd" title="' + fmtYMD(t) + '까지 ' + dd + '일">' + (dd === 0 ? 'D-day' : 'D-' + dd) + '</span>' : ''; }
 /* 칸 뒤 딱지: 약속일보다 늦음(+n일) · D-n · 지남 · 확인. 표와 펼친 판 항차 카드가 같이 씀 */
-function trkBadges(l, f, prom, dd) {
+function trkBadges(l, f, prom, dd, card) {
   var lo = trkLoose(l[f] || ''), late = 0, b = '';
+  if (card && lo && !lo.ap) { var wd = new Date(lo.t).getDay(); b += '<span class="trkwd' + (f === 'pjShip' && wd !== 1 && wd !== 2 ? ' bad' : '') + '"' + (f === 'pjShip' && wd !== 1 && wd !== 2 ? ' title="' + POH_SHIPW + '"' : '') + '>(' + WD[wd] + ')</span>'; }   // 펼친 카드: 날짜 뒤 요일(출하일이 월 · 화가 아니면 빨강)
   if ((f === 'pjShip' || f === 'pjEta') && prom && lo && lo.t > prom) late = dayDiff(lo.t, prom);
   if (late) b += '<span class="trkb late" title="P\u004f 약속일 ' + fmtYMD(prom) + '보다 ' + (lo.ap ? '적어도 ' : '') + late + '일 늦음">+' + (lo.ap ? '약 ' : '') + late + '일</span>';
   else if (dd && lo && !lo.ap) b += trkDd(lo.t);
@@ -125,18 +131,6 @@ function trkPay(l, f, live) {
   return '<span class="trkseg" role="group" aria-label="' + (f === 'pjPay1' ? '70% 납품 대금' : '30% 승인 대금') + '">' + PJ_PAY_O.map(function (o) {
     var on = cur === o[0]; return '<button type="button" class="' + (on ? 'on ' + (o[2] || 'pay-no') : '') + '" data-a="trkPay" data-id="' + l.id + '" data-f="' + f + '" data-v="' + o[0] + '" aria-pressed="' + on + '"' + (live ? '' : ' disabled') + '>' + o[1] + '</button>';
   }).join('') + '</span>';
-}
-function apTrkHtml(c, lots, live) {
-  if (!lots.length) return '';
-  var h = '<div class="trk" role="table" aria-label="\ud56d\ucc28 일정"><div class="trkr trkh" role="row"><span>\ud56d\ucc28 일정</span><span title="Supplier Commitment Date · 70% upon delivery">P\u004f 약속일</span><span title="Shipping Date">공장 출하</span><span>도착</span><span>70% 납품 대금</span><span title="30% upon acceptance">30% 승인 · 대금</span></div>';
-  lots.forEach(function (l) {
-    var prom = pjDayOf(l.date), q = qtyBare(l.qty);
-    h += '<div class="trkr" role="row" data-id="' + l.id + '"><button type="button" class="trkn" data-a="apOpen" data-id="' + c.id + '" title="펼쳐서 이 항차 카드 보기">' + esc(apLotName(l)) + (q ? ' <small>' + esc(q) + '대</small>' : '') + '</button>' +
-      trkCell(l, 'date', live, prom) + trkCell(l, 'pjShip', live, prom) + trkCell(l, 'pjEta', live, prom) +
-      '<div class="trkc pay">' + trkPay(l, 'pjPay1', live) + '</div>' +
-      '<div class="trkc pay2">' + trkCell(l, 'pjAcc', live, 0).replace(/^<div class="trkc[^"]*" data-f="pjAcc">/, '<span class="trkc2">').replace(/<\/div>$/, '</span>') + trkPay(l, 'pjPay2', live) + '</div></div>';
-  });
-  return h + '</div>';
 }
 CHG.trkSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || TRK_F.indexOf(f) < 0 || c.closed) return false;
@@ -165,10 +159,18 @@ document.addEventListener('mousedown', function (e) {
   var q = c.querySelector('input.trkin:not([readonly])'); if (!q) return;
   e.preventDefault(); focusQuiet(q); try { var n = q.value.length; q.setSelectionRange(n, n); } catch (x) {}
 });
+/* 칸의 저장된 값(Esc로 되돌릴 글): 날짜 칸 · 모델 · 수량 · 도착지 · 대별 도착지 */
+function trkVal(el) {
+  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c) return el.value;
+  if (f === 'qty') return qtyBare(c.qty);
+  if (f === 'model' || f === 'dest') return String(c[f] || '');
+  if (f === 'pjSets') { var x = (c.pjSets || [])[parseInt(el.getAttribute('data-k'), 10)] || {}; return x[el.getAttribute('data-g') === 'nt' ? 'nt' : 'to'] || ''; }
+  return trkTxt(c[f], f);
+}
 /* 엑셀처럼: 칸 사이 이동 */
 function trkGo(el, dr, dc) {
   var row = el.closest('.trkr'), tb = el.closest('.trk'); if (!row || !tb) return '';
-  var R = [].slice.call(tb.querySelectorAll('.trkr[data-id]')), cells = function (r) { return [].slice.call(r.querySelectorAll('input.trkin')); };
+  var R = [].slice.call(tb.querySelectorAll('.trkr[data-id]')), cells = function (r) { return [].filter.call(r.querySelectorAll('input.trkin'), function (x) { return !x.readOnly; }); };
   var ri = R.indexOf(row), ci = cells(row).indexOf(el);
   if (dc) { ci += dc; if (ci < 0) { ri--; ci = 99; } else if (ci >= cells(row).length) { ri++; ci = 0; } }
   else ri += dr;
@@ -178,13 +180,14 @@ function trkGo(el, dr, dc) {
 if (SJ) document.addEventListener('keydown', function (e) {
   var el = e.target; if (!el || !el.classList || !el.classList.contains('trkin') || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
   var k = e.key, dr = 0, dc = 0;
-  if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); var c = IX.cs[el.getAttribute('data-id')]; el.value = c ? trkTxt(c[el.getAttribute('data-f')], el.getAttribute('data-f')) : el.value; el.blur(); return; }
+  if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); el.value = trkVal(el); el.classList.remove('bad'); el.blur(); return; }
   if (k === 'F2') { e.preventDefault(); e.stopPropagation(); var n = el.value.length; el.setSelectionRange(n, n); return; }
   if (k === 'Enter') dr = e.shiftKey ? -1 : 1; else if (k === 'ArrowDown') dr = 1; else if (k === 'ArrowUp') dr = -1; else if (k === 'Tab') dc = e.shiftKey ? -1 : 1; else return;
   e.preventDefault(); e.stopPropagation();
   var to = trkGo(el, dr, dc);
-  if (trkNorm(el.getAttribute('data-f'), el.value) === null) { trkBad(el); return; }   // 날짜로 못 읽으면 그 칸에 그대로(빨간 테, Esc = 원래 값)
-  ui.focus = to; var did = CHG.trkSet(el); ui.focus = '';
+  var dc = el.getAttribute('data-c') || 'trkSet';
+  if (dc === 'trkSet' && trkNorm(el.getAttribute('data-f'), el.value) === null) { trkBad(el); return; }   // 날짜로 못 읽으면 그 칸에 그대로(빨간 테, Esc = 원래 값)
+  ui.focus = to; var did = CHG[dc] ? CHG[dc](el) : false; ui.focus = '';
   var q = to && document.querySelector('[data-fk="' + to + '"]');
   if (q) { focusQuiet(q); try { q.select(); } catch (x) {} } else if (!did || document.activeElement === el) el.blur();
 }, true);
