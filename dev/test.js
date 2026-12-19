@@ -3451,7 +3451,7 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await fk('poht-a2-0-inl').selectOption('6'); await Z(); assert.equal((await cs('a2')).pjTools[0].inl, '6');
   await fk('poht-a2-0-inl').selectOption('4'); await Z();
   /* 총 배기량 [ ] slm (사용자 12/19): 인렛 수 바로 뒤, 숫자만, 비워 둬도 됨 */
-  assert.equal(await R2.locator('.pob3 .potl').first().locator('.poslm').textContent(), '총 배기량slm', '총 배기량 [ ] slm');
+  assert.deepEqual(await R2.locator('.pob3 .potl').first().locator('.potk').allTextContents(), ['가스', '인렛', '총 배기량'], '카드 몸 = 이름표 | 값'); assert.equal(await R2.locator('.pob3 .potl').first().locator('.poslm').textContent(), 'slm', '총 배기량 [ ] slm');
   assert.equal((await cs('a2')).pjTools[0].slm, undefined, '비어 있음');
   await fk('poht-a2-0-slm').click(); await p.keyboard.type('1,500 slm'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal((await cs('a2')).pjTools[0].slm, '1,500', '숫자만'); assert.equal(await fk('poht-a2-0-slm').inputValue(), '1,500');
@@ -3478,8 +3478,19 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await p.keyboard.type('Tool B'); await p.keyboard.press('Enter'); await Z(); assert.equal(await act(), 'poht-a2-1-p', 'Enter → Process');
   await fk('poht-a2-1-p').selectOption('Etch'); await Z(); assert.equal((await cs('a2')).pjTools[1].inl, '4', '고치면 4도 저장');
   o = await cs('a2'); assert.deepEqual([o.pjTool, o.pjProc], ['Tool A · Tool B', 'Etch'], '같은 Process는 한 번');
-  await fk('poht-a2-1-p').focus(); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'poht-a2-0-p', '↑ = 윗줄 같은 칸');
-  await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await fk('poht-a2-0-p').inputValue(), 'Etch', '맨 윗줄 ↑에 값이 안 바뀜'); await p.keyboard.press('Escape');
+  /* 카드(사용자 12/19 "위아래로 섞어서"): ↑↓ = 카드 안 위 · 아래 줄 */
+  await fk('poht-a2-1-inl').focus(); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'poht-a2-1-s', '↑ = 카드 안 윗줄');
+  await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'poht-a2-1-t', '↑ = 카드 머리'); await p.keyboard.press('Escape'); await Z();
+  await fk('poht-a2-1-p').focus(); await p.keyboard.press('ArrowDown'); await Z(); assert.equal(await act(), 'poht-a2-1-s', '머리 ↓ = 몸 첫 줄'); await p.keyboard.press('Escape'); await Z();
+  await fk('poht-a2-1-p').focus(); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'poht-a2-1-p'); assert.equal(await fk('poht-a2-1-p').inputValue(), 'Etch', '맨 윗줄 ↑에 값이 안 바뀜'); await p.keyboard.press('Escape'); await Z();
+  /* 접기 · 펼치기: 기본은 펼침, 접으면 머리 한 줄 + 요약, 이 기기에 기억 */
+  const c0 = R2.locator('.pob3 .potl').first();
+  assert.equal(await c0.locator('.potcb').count(), 1, '기본은 펼침'); assert.equal(await c0.locator('.potfo').getAttribute('aria-expanded'), 'true');
+  await c0.locator('.potfo').click(); await Z();
+  assert.equal(await c0.locator('.potcb').count(), 0, '접으면 몸 없음'); assert.equal(await c0.locator('.potsum').innerText(), 'Ar · 4인렛', '요약 한 줄');
+  assert.ok(await c0.locator('[data-fk="poht-a2-0-t"]').count(), '접어도 장비명 · Process는 고침');
+  assert.equal((await p.evaluate(() => JSON.parse(localStorage.getItem('sj_sjui') || '{}').mtf || {}))['a2:0'], 1, '이 기기에 기억');
+  await c0.locator('.potsum').click(); await Z(); assert.equal(await c0.locator('.potcb').count(), 1, '요약 누르면 펼침');
   /* 다시 칠러: 채널은 그대로, 예전에 적은 가스는 글 칸으로 남음 */
   await R2.locator('.pob1 .pjkw .k-chi').click(); await Z();
   assert.deepEqual(await R2.locator('.pob3 .potl').first().locator('.pochl').allInnerTexts(), ['채널 1', '채널 2']);
