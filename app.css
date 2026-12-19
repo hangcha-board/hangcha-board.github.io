@@ -988,7 +988,8 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 /* 줄에 올리면 그 줄의 윗줄 · 하위 항목에 같은 테 (어느 줄에 딸린 일인지) */
 .ln.fam{--tile-edge:var(--s9)}
 /* 고치는 중 */
-.ln .tedit,.bd .ln .tedit.inp{flex:1 1 0;min-width:0;height:auto;min-height:21px;margin:-3px -5px;padding:3px 5px;border:0;border-radius:var(--r1);background:#fff;box-shadow:var(--e-focus);font:inherit;font-weight:500;line-height:18px;color:var(--c-text);resize:none;outline:0}
+/* 고치는 칸 = 보던 글과 같은 자리 · 같은 글꼴 · 같은 줄바꿈 · 같은 높이(12/19 "작성하고 있는데 화면이 위아래로"). autoH가 더하는 2px는 아래 여백을 줄여 상쇄 */
+.ln .tedit,.bd .ln .tedit.inp{flex:1 1 0;min-width:0;height:auto;min-height:0;margin:-3px -5px;padding:3px 5px 1px;border:0;border-radius:var(--r1);background:#fff;box-shadow:var(--e-focus);font:inherit;font-weight:500;letter-spacing:-.006em;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;color:var(--c-text);resize:none;outline:0}
 
 /* 딱지: 방식(메일 · 품의…) · 담당자 */
 .pw{display:flex;flex-wrap:wrap;align-items:center;gap:3px;flex:0 0 100%;min-width:0;margin-top:4px;padding-left:20px}
@@ -1073,13 +1074,12 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .addref{display:flex;align-items:center;gap:5px;min-width:0;font-size:var(--f-xs);color:var(--c-text2)}
 .addref .lk{flex:none;width:6px;height:6px;border-radius:50%}
 .addref .lnk{flex:none;font-size:var(--f-xs);text-decoration:none}
-.ln.subadd{min-height:27px;padding:3px 8px;background:#fff;box-shadow:var(--e-focus);cursor:text}
-.ln.subadd .subin{flex:1;min-width:0;height:23px;padding:0 5px;margin:0 -5px;border:0;background:transparent;font:inherit;font-size:var(--f-base);color:var(--c-text);outline:0}
-.ln.subadd .subin:focus{background:#fff;box-shadow:var(--e-focus);border-radius:var(--r1)}
+/* 하위 항목 쓰는 칸 = 줄을 고칠 때와 같은 모양 · 같은 높이의 한 줄(12/19 "큰 흰 상자로 떠서 튀어 보여 → 판처럼 작은 줄로") */
+.ln.subadd{min-height:0;background:transparent;box-shadow:none;cursor:text}
+.ln.subadd textarea.subin.autoh,.ln.subadd textarea.subin.autoh:focus{flex:1 1 0;width:auto;min-width:0;height:auto;min-height:0;margin:-3px -5px;padding:3px 5px 1px;border:0;border-radius:var(--r1);background:#fff;box-shadow:var(--e-focus);font:inherit;font-weight:500;letter-spacing:-.006em;color:var(--c-text);outline:0}
 
 /* 12/17 두 앱 공통 (사용자: 항차관리에서 정한 입력 규칙은 두 앱 모두): 줄 입력칸은 칸 폭에서 저절로 줄바꿈, Shift/Alt+Enter = 칸 안 줄바꿈 */
 textarea.qline,textarea.subin{display:block;height:auto;min-height:23px;padding:4px 8px;resize:none;overflow:hidden;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;font-family:inherit}
-.ln.subadd textarea.subin{height:auto;min-height:20px;padding:3px 5px;width:100%}
 /* 입력줄 안내 글은 마우스를 안 올려도 늘 희미하게 */
 .lanes .qline::placeholder{color:var(--c-faint)}
 /* 엑셀 칸처럼 '골라진' 칸: 고치는 중(흰 바탕 + 입체 테)과 구분되게 남색 테만 */
@@ -1220,7 +1220,7 @@ textarea.qline,textarea.subin{display:block;height:auto;min-height:23px;padding:
 .main.sj .ln.sjhx{flex:1 1 auto;min-width:0;min-height:21px;padding:2px 5px;margin-left:-2px;background:transparent;box-shadow:none;font-size:var(--f-base);border-radius:var(--r1)}
 .main.sj .ln.sjhx:hover{background:rgba(255,255,255,.6)}
 .main.sj .ln.sjhx .tx{font-weight:600;line-height:20px;color:var(--ink)}
-.main.sj .ln.sjhx .tedit{margin:-2px -5px}
+.main.sj .ln.sjhx .tedit{margin:-2px -5px;padding:2px 5px 0}
 .sjhr{display:flex;align-items:center;gap:9px;flex:none;margin-left:auto;padding-left:6px}
 .sjprog{display:inline-flex;align-items:center;gap:5px}
 .sjpb{display:inline-flex;gap:2px}
@@ -1874,6 +1874,8 @@ html:has(.main.sj){--rail-w:240px}
     .aptb .apg textarea.apq,.aptb .apg textarea.apnq{width:0}   /* 입력 안내 글은 칸 폭을 늘리지 않음 */
     .aptb .apg textarea.apq{min-width:0}
     .aptb .apkv.apq1 textarea.apf{min-width:0}
+    .aptb .apg .ln textarea.tedit,.aptb .apg .ln textarea.subin{min-width:0;margin-bottom:-1px}   /* 줄 고치기 · 하위 쓰는 칸: 보던 글 폭 · 높이 그대로(여기선 높이가 글만큼이라 autoH 2px 없음) */
+    .aptb .apg .ln.sjhx textarea.tedit{margin-bottom:0}
   }
   .aptb .apkvs{display:grid;grid-template-columns:max-content minmax(0,1fr);row-gap:1px}   /* 이름표 칸 = 가장 긴 이름표만큼 */
   .aptb .apkvs>*{grid-column:1 / -1;min-width:0}
@@ -2217,6 +2219,7 @@ span.apwh{cursor:inherit}
 .tcard .tcn{flex:none;font-size:var(--f-sm);color:var(--c-text3);font-variant-numeric:tabular-nums}
 .tcard .mhd>.tcn+.xdel{margin-left:auto}
 .tcard .mhd .mnm{cursor:text}
+.tplv .bend{height:80px}   /* 틀 화면은 카드 몇 개뿐: 판의 반 화면 끝 여백이 있으면 짧은 창에서 괜히 위아래로 밀림 */
 
 /* 할 일 쓰는 칸 오른쪽 "모듈 틀" 단추: 칸이 비었을 때 올리거나 쓰는 중에만 (글 위에 겹침, 칸 크기 그대로) */
 .apqw,.qlw,.mq{position:relative}

@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":107};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":108};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1473,7 +1473,9 @@ function lineHtml(it, where, o) {
   if (isNow && !(SJ && o && o.ap && o.ap.n)) h += '<i class="nowdot" title="지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : '') + '" aria-label="지금 할 일"></i>';   // 번호 줄은 번호가 주황
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
   // 하위 줄은 늘 윗줄 밑에 보이고, 끝난 하위는 끝난 줄 규칙대로 접힘 (숫자 딱지 없음)
-  if (ui.editItem === it.id) return h + '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea></div>';
+  /* 고치는 줄 = 글 자리만 쓰는 칸으로 바뀜. 앞뒤 딱지(번호 · PIC · 날짜 · 시점 · 사람)는 그대로 둬서 글 폭 · 줄바꿈 · 높이가 안 바뀜
+   * (12/19 사용자 "작성하고 있는데 화면이 위아래로 왔다갔다": 딱지가 빠지며 글 폭이 달라져 줄 수가 바뀌고, 아래 줄들이 들썩였음) */
+  if (ui.editItem === it.id) return h + (SJ ? sjLnPre(it, o) : '') + lnDateHtml(it, o) + '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea>' + (SJ ? sjLnPost(it, o) : '') + planbChip(it) + (SJ && o && o.ap ? '' : pwHtml(it)) + '</div>';
   if (s === 'wait' || (s === 'done' && it.prev === 'wait')) txt = txt.replace(/^\[답변대기\]\s*/, '');
   /* 누구 답인지 안 정한 옛 줄: 어림한 칸에 두고, 고객 / 내부 단추로 확정 */
   var wtag = '';   // 칸(왼쪽 내부 / 오른쪽 고객)이 곧 구분이라 따로 묻지 않음
@@ -2503,7 +2505,11 @@ document.addEventListener('focusout', function (e) {
   var el = e.target, fk = el.getAttribute && el.getAttribute('data-fk'), to = e.relatedTarget;
   if (fk === 'cedit' && ui.newCase && !(el.value || '').trim()) {   // 새 항차를 빈 채로 나가면 그 줄은 사라짐
     var nc = IX.cs[el.getAttribute('data-case')];
-    setTimeout(function () { if (document.activeElement === el) return; ui.editCase = ''; if (!dropNewCase(nc)) render(); }, 0);
+    setTimeout(function () {
+      var ae = document.activeElement;   // 같은 이름 칸이 다시 그려져 커서가 그대로 거기 있으면 나간 게 아님
+      if (ae === el || (ae && ae.getAttribute && ae.getAttribute('data-fk') === 'cedit' && ae.getAttribute('data-case') === el.getAttribute('data-case'))) return;
+      ui.editCase = ''; if (!dropNewCase(nc)) render();
+    }, 0);
     return;
   }
   if (fk === 'add' || fk === 'addAfter') {
@@ -3282,7 +3288,7 @@ var ICO_FOPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d=
 function coInit(name) { var m = String(name || '').trim().match(/[0-9A-Za-z가-힣]/); return m ? m[0].toUpperCase() : '·'; }
 var ICO_ALL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.3"/></svg>';
 function railHtml(cos) {
-  var h = '<nav class="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
+  var h = '<nav class="rail" data-sc="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
   cos.forEach(function (co) {
     var OT = openTree(casesOf(co.id, false).filter(function (c) { return !inMini(c); })), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
     var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 PO는 위 "간단 버전 목록"에
@@ -7602,12 +7608,14 @@ function tplCardHtml(c) {
   var n = itemsOf(c.id).filter(function (x) { return !x.ended; }).length, body = '';
   if (SJ) body = sjMiniList(c);
   else { body = miniLinesHtml(c, { n: 0 }); }
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter (예: PO 수취 완료)" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter (예: P\u004f 수취 완료)" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="mtRename" data-id="' + c.id + '" title="눌러서 이름 바꾸기">' + esc(c.name || '이름 없음') + '</button>';
-  return '<div class="mcard tcard" data-id="' + c.id + '" data-co="' + TPL_CO + '"><div class="mhd">' + nm + '<span class="tcn">' + n + '줄</span>' +
+  var inner = '<div class="mhd">' + nm + '<span class="tcn">' + n + '줄</span>' +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
-    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 틀에 할 일 쓰기"></textarea></div>') + '</div>';
+    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 틀에 할 일 쓰기"></textarea></div>');
+  /* 글 지문(data-hh): 판처럼 바뀐 카드만 다시 그림. 쓰고 있는 카드 · 칸은 그대로 남아 한글 조합 · 커서 · 높이가 안 흔들림 (12/19 "작성하고 있는데 화면이 위아래로") */
+  return '<div class="mcard tcard" data-id="' + c.id + '" data-co="' + TPL_CO + '" data-hh="' + strHash(inner) + '">' + inner + '</div>';
 }
 function tplPopHtml(p) {   // 틀 카드 우클릭
   var c = IX.cs[p.id]; if (!c) return '';
@@ -7632,6 +7640,11 @@ window.addEventListener('popstate', function () { if (tplLeave()) render(); });
 ACT.mtNew = function (el, e) {
   if (e) e.stopPropagation();
   closeFloat(); ui.editItem = '';
+  var pend = ui.newCase && IX.cs[ui.newCase];
+  if (pend && !pend.del && tplIsCase(pend.id) && tplJunkName(pend.name)) {   // 이름 안 쓴 새 틀이 이미 있으면 새로 안 만들고 그 이름 칸으로 (빨리 두 번 눌러 빈 틀이 둘 남던 것)
+    ui.editCase = pend.id; ui.focus = 'cedit'; render();
+    var q = document.querySelector('[data-fk="cedit"]'); if (q && q.scrollIntoView) q.scrollIntoView({ block: 'nearest' }); return;
+  }
   change(function () { tplEnsure(); var x = addTopCase(TPL_CO, 'misc', ''); ui.newCase = x.id; ui.editCase = x.id; ui.focus = 'cedit'; }, '새 틀을 만들었어');
   var inp = document.querySelector('[data-fk="cedit"]'); if (inp && inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest' });
 };
@@ -7640,6 +7653,14 @@ ACT.mtRename = function (el, e) {
   var c = IX.cs[el.getAttribute('data-id')]; ui.pop = null; if (!c) { render(); return; }
   ui.editCase = c.id; ui.focus = 'cedit'; render(); var q = document.querySelector('[data-fk="cedit"]'); if (q) q.select();
 };
+/* 틀 이름이 비었거나 한글 낱자(ㅇ · ㄱ…)만이면 이름이 아님: 막 만든 빈 틀을 이렇게 두고 나가면 그 틀은 사라짐
+ * (12/19 실제로 "ㅇ 0줄" 틀이 남음 = 이름 칸에 첫 글자만 치다 다른 곳을 누른 것. 조합 중인 낱자가 그대로 이름으로 저장됐음) */
+function tplJunkName(v) { return /^[\s\u3131-\u318E]*$/.test(String(v || '')); }
+(function () { var f = CHG.caseRename; CHG.caseRename = function (el) {
+  var c = IX.cs[el.getAttribute('data-case')];
+  if (c && ui.newCase === c.id && tplIsCase(c.id) && tplJunkName(el.value) && !itemsOf(c.id).length) el.value = '';
+  return f.apply(this, arguments);
+}; })();
 ENT.mtNameDone = function (el) {   // 이름 Enter = 저장하고 그 틀의 할 일 쓰는 칸으로
   var id = el.getAttribute('data-case'), nf = window.__noFocus; CHG.caseRename(el);
   if (!nf && IX.cs[id]) { ui.focus = (SJ ? 'apq-' : 'mq-') + id; render(); }

@@ -179,7 +179,9 @@ function lineHtml(it, where, o) {
   if (isNow && !(SJ && o && o.ap && o.ap.n)) h += '<i class="nowdot" title="지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : '') + '" aria-label="지금 할 일"></i>';   // 번호 줄은 번호가 주황
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
   // 하위 줄은 늘 윗줄 밑에 보이고, 끝난 하위는 끝난 줄 규칙대로 접힘 (숫자 딱지 없음)
-  if (ui.editItem === it.id) return h + '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea></div>';
+  /* 고치는 줄 = 글 자리만 쓰는 칸으로 바뀜. 앞뒤 딱지(번호 · PIC · 날짜 · 시점 · 사람)는 그대로 둬서 글 폭 · 줄바꿈 · 높이가 안 바뀜
+   * (12/19 사용자 "작성하고 있는데 화면이 위아래로 왔다갔다": 딱지가 빠지며 글 폭이 달라져 줄 수가 바뀌고, 아래 줄들이 들썩였음) */
+  if (ui.editItem === it.id) return h + (SJ ? sjLnPre(it, o) : '') + lnDateHtml(it, o) + '<textarea rows="1" class="inp tedit autoh" data-nl="1" data-fk="tedit" data-c="itemRename" data-e="teditDone" data-id="' + it.id + '" aria-label="안건 고치기">' + esc(it.text) + '</textarea>' + (SJ ? sjLnPost(it, o) : '') + planbChip(it) + (SJ && o && o.ap ? '' : pwHtml(it)) + '</div>';
   if (s === 'wait' || (s === 'done' && it.prev === 'wait')) txt = txt.replace(/^\[답변대기\]\s*/, '');
   /* 누구 답인지 안 정한 옛 줄: 어림한 칸에 두고, 고객 / 내부 단추로 확정 */
   var wtag = '';   // 칸(왼쪽 내부 / 오른쪽 고객)이 곧 구분이라 따로 묻지 않음
@@ -1209,7 +1211,11 @@ document.addEventListener('focusout', function (e) {
   var el = e.target, fk = el.getAttribute && el.getAttribute('data-fk'), to = e.relatedTarget;
   if (fk === 'cedit' && ui.newCase && !(el.value || '').trim()) {   // 새 항차를 빈 채로 나가면 그 줄은 사라짐
     var nc = IX.cs[el.getAttribute('data-case')];
-    setTimeout(function () { if (document.activeElement === el) return; ui.editCase = ''; if (!dropNewCase(nc)) render(); }, 0);
+    setTimeout(function () {
+      var ae = document.activeElement;   // 같은 이름 칸이 다시 그려져 커서가 그대로 거기 있으면 나간 게 아님
+      if (ae === el || (ae && ae.getAttribute && ae.getAttribute('data-fk') === 'cedit' && ae.getAttribute('data-case') === el.getAttribute('data-case'))) return;
+      ui.editCase = ''; if (!dropNewCase(nc)) render();
+    }, 0);
     return;
   }
   if (fk === 'add' || fk === 'addAfter') {

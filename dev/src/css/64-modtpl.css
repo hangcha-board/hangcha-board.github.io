@@ -17,6 +17,7 @@
 .tcard .tcn{flex:none;font-size:var(--f-sm);color:var(--c-text3);font-variant-numeric:tabular-nums}
 .tcard .mhd>.tcn+.xdel{margin-left:auto}
 .tcard .mhd .mnm{cursor:text}
+.tplv .bend{height:80px}   /* 틀 화면은 카드 몇 개뿐: 판의 반 화면 끝 여백이 있으면 짧은 창에서 괜히 위아래로 밀림 */
 
 /* 할 일 쓰는 칸 오른쪽 "모듈 틀" 단추: 칸이 비었을 때 올리거나 쓰는 중에만 (글 위에 겹침, 칸 크기 그대로) */
 .apqw,.qlw,.mq{position:relative}

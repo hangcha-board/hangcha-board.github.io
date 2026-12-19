@@ -122,7 +122,7 @@
 .main.sj .ln.sjhx{flex:1 1 auto;min-width:0;min-height:21px;padding:2px 5px;margin-left:-2px;background:transparent;box-shadow:none;font-size:var(--f-base);border-radius:var(--r1)}
 .main.sj .ln.sjhx:hover{background:rgba(255,255,255,.6)}
 .main.sj .ln.sjhx .tx{font-weight:600;line-height:20px;color:var(--ink)}
-.main.sj .ln.sjhx .tedit{margin:-2px -5px}
+.main.sj .ln.sjhx .tedit{margin:-2px -5px;padding:2px 5px 0}
 .sjhr{display:flex;align-items:center;gap:9px;flex:none;margin-left:auto;padding-left:6px}
 .sjprog{display:inline-flex;align-items:center;gap:5px}
 .sjpb{display:inline-flex;gap:2px}
