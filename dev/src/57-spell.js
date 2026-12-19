@@ -11,10 +11,10 @@ function spellHit(v, R) {
   return '';
 }
 function spellMsg(w) { return /[a-z]/.test(w) && w === w.toLowerCase() ? "'" + w + "'는 소문자입니다!" : "'" + w + "'로 적어 주세요"; }
-function spellWarnOff() { [].forEach.call(document.querySelectorAll('.spwarn'), function (x) { x.remove(); }); }
-function spellWarnAt(el, w) {
-  spellWarnOff(); if (!w || !document.contains(el)) return;
-  var s = document.createElement('span'); s.className = 'spwarn'; s.setAttribute('role', 'alert'); s.textContent = spellMsg(w);
+function spellWarnFor(el) {   // 빨간 칸 바로 밑에 이유 글, 늘 보임(12/19 밤 사용자 "경고 문구를 바로 아래에")
+  var n = el.nextElementSibling; if (n && n.classList.contains('spwarn')) n.remove();
+  var w = el.classList.contains('spbad') && el.getAttribute('data-spw'); if (!w || !document.contains(el)) return;
+  var s = document.createElement('span'); s.className = 'spwarn'; s.setAttribute('role', 'note'); s.textContent = spellMsg(w);
   el.insertAdjacentElement('afterend', s); s.style.left = el.offsetLeft + 'px'; s.style.top = (el.offsetTop + el.offsetHeight + 2) + 'px';
 }
 function spellMark(el, R) {
@@ -28,12 +28,11 @@ function spellMark(el, R) {
 function spellScan(root) {
   var R = spellRules(); if (!R.length && !document.querySelector('.spbad')) return;
   [].forEach.call((root || document).querySelectorAll('input:not([type]),input[type="text"],textarea,select,.rail .ri .tx,.pott'), function (el) { spellMark(el, R); });
-  var a = document.activeElement; if (a && a.classList && a.classList.contains('spbad')) spellWarnAt(a, a.getAttribute('data-spw')); else spellWarnOff();
+  [].forEach.call((root || document).querySelectorAll('.spwarn'), function (x) { var p = x.previousElementSibling; if (!p || !p.classList.contains('spbad')) x.remove(); });
+  [].forEach.call((root || document).querySelectorAll('.spbad'), spellWarnFor);
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('input', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || (el.type && !/^(text|search)$/.test(el.type))) return; var w = spellMark(el); if (w) spellWarnAt(el, w); else spellWarnOff(); }, true);
-  document.addEventListener('focusin', function (e) { var el = e.target; if (el && el.classList && el.classList.contains('spbad')) spellWarnAt(el, el.getAttribute('data-spw')); });
-  document.addEventListener('focusout', function (e) { var el = e.target; if (el && el.classList && el.classList.contains('spbad')) setTimeout(function () { if (document.activeElement !== el) spellWarnOff(); }, 0); });
+  document.addEventListener('input', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || (el.type && !/^(text|search)$/.test(el.type))) return; spellMark(el); spellWarnFor(el); }, true);
 }
 /* 규칙 칸(업무 분장 탭 아래): 한 줄 = 바른 표기 하나. Enter = 저장 + 다음 줄, 맨 아래 "여기에 입력하세요", 우클릭 삭제하기, Ctrl+Z */
 function spellBoxHtml() {
