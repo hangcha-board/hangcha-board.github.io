@@ -3307,7 +3307,8 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.deepEqual(await opts('pohq-a2-0--cn'), ['확인 필요', '같은 챔버', '같은 장비 다른 챔버', '다른 장비'], '채널 2개 이상 = 연결 고르기'); assert.equal(await fk('pohq-a2-0--cn').inputValue(), '', '비워 둬도 됨');
   await fk('pohq-a2-0--cn').selectOption('같은 장비 다른 챔버'); await Z(); assert.equal((await cs('a2')).pjMods[0].cn, '같은 장비 다른 챔버');
   assert.deepEqual(await R2.locator('.pob1 .pomch .pochl').allInnerTexts(), ['채널 1', '채널 2'], '채널 수 고르면 그 모델 줄 밑에 채널 줄');
-  const my = await R2.evaluate(e => [e.querySelector('.pomc').getBoundingClientRect().bottom, e.querySelector('.pomch').getBoundingClientRect().top]); assert.ok(my[1] >= my[0] - 1, '모델 줄 바로 밑');
+  const my = await R2.evaluate(e => { const a = e.querySelector('.pomc').getBoundingClientRect(), b = e.querySelector('.pomch').getBoundingClientRect(); return [a.right, a.top, b.left, b.top, e.querySelectorAll('.pomc')[1] ? e.querySelectorAll('.pomc')[1].getBoundingClientRect().top : 1e9, b.bottom]; });
+  assert.ok(my[2] > my[0] && Math.abs(my[3] - my[1]) < 3, '넓은 화면 = 모델 줄 오른쪽으로 가지(사용자 12/19 밤 "branch로 우측으로") ' + JSON.stringify(my));
   const cy = await R2.locator('.pomch .pochl').evaluateAll(a => a.map(e => e.getBoundingClientRect().y)); assert.ok(cy[1] > cy[0] + 10, '위아래로, 채널 1이 맨 위');
   await fk('pohq-a2-0-0-lo').click(); await p.keyboard.type('20'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohq-a2-0-0-hi', '[ ] ~ [ ]');
   await p.keyboard.type('70'); await p.keyboard.press('Enter'); await Z(); assert.equal(await act(), 'pohq-a2-0-0-chM', 'Enter → 같은 줄 다음 칸(제어)');
