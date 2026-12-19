@@ -2484,6 +2484,15 @@ T['수주 관리표: Task 칸 넷(1행 4열 Task1~4) — 칸마다 해결할 문
   assert.equal((await h.doc()).items.find(x => x.id === 'n2').tk, '4', '끌어 놓은 칸으로');
   assert.equal(await col(4).locator('.apl .ln[data-id="n2"]').count(), 1);
   await p.keyboard.press('Control+z'); await Z(); assert.ok(!(await h.doc()).items.find(x => x.id === 'n2').tk, 'Ctrl+Z');
+  /* 아직 안 한 번호 = 속 빈 연한 테(지금 할 일만 꽉 찬 색) */
+  assert.equal(await col(1).locator('.apnum:not(.n):not(.d):not(.q)').first().evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)', '아직 = 속 빈 동그라미');
+  /* 모듈 틀 = "/mod"(대소문자 상관없음), "/" 하나 · 날짜로는 안 열림 */
+  const q4 = col(4).locator('textarea.apq'); await q4.click();
+  await p.keyboard.type('/'); await Z(); assert.equal(await p.locator('#tplpk').count(), 0, '"/" 하나로는 안 열림');
+  await p.keyboard.type('MOD'); await Z(); assert.equal(await p.locator('#tplpk').count(), 1, '"/MOD" = 모듈 틀 목록');
+  await p.keyboard.press('Escape'); await Z(); assert.equal(await q4.inputValue(), '', 'Esc = 닫고 지움');
+  await q4.click(); await p.keyboard.type('3/15 회의'); await Z(); assert.equal(await p.locator('#tplpk').count(), 0, '날짜는 안 열림');
+  await q4.fill(''); await p.keyboard.press('Escape'); await Z();
   /* 좁은 폭 2열 · 폰 1열 */
   await p.setViewportSize({ width: 1100, height: 1000 }); await p.waitForTimeout(300);
   let b = await Promise.all([1, 2, 3].map(k => col(k).boundingBox())); assert.ok(Math.abs(b[0].y - b[1].y) < 2 && b[2].y > b[0].y + 10, '좁으면 2열');
@@ -3287,34 +3296,35 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.deepEqual(await opts('poht-a2-0-s'), ['확인 필요', 'Poly', 'Oxide', 'Nitride', 'Metal', 'Contact/Via', 'HARC', 'TEOS Oxide', 'SiN', 'W', 'TiN', 'ALD', '직접 입력'], '칠러 공정 = 드롭다운(사용자 12/19 "몇 개 추천해서 드롭다운"), Process 비면 Etch 먼저');
   assert.equal(await p.locator('.poh option').evaluateAll(a => a.filter(e => /^\s*예/.test(e.textContent)).length), 0, '드롭다운 목록에 "예:" 없음(사용자 12/19 "예 들어간 거 다 빼")');
   assert.equal(await fk('poht-a2-0-ch').count(), 0, '카드엔 채널 수 고르는 칸 없음(모델 줄을 따라감)');
-  assert.equal(await R2.locator('.pob3 .potl').first().locator('.potro').innerText(), '확인 필요', '물린 모델 없으면 확인 필요');
   await fk('poht-a2-0-t').click(); await p.keyboard.type('Tool A'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
   await fk('pohm-a2-0-mt').selectOption('Tool A'); await Z();
   assert.deepEqual(await opts('pohm-a2-0-ch'), ['확인 필요', '1채널', '2채널', '3채널', '4채널', '직접 입력']);
-  await fk('pohm-a2-0-ch').selectOption('1'); await Z(); assert.equal(await fk('poht-a2-0-cn').count(), 0, '채널 1개면 연결 칸 없음');
-  assert.equal(await R2.locator('.pob3 .potl').first().locator('.potro').innerText(), '1채널', '카드 채널 수 = 물린 모델 줄');
+  /* 칠러 채널 사양 = 칠러 모델 줄 바로 밑(사용자 12/19 밤 "온도 제어하는 건 메인툴이 아니라 칠러"), Main Tool 카드 = 장비명 · Process · 공정만 */
+  await fk('pohm-a2-0-ch').selectOption('1'); await Z(); assert.equal(await fk('pohq-a2-0--cn').count(), 0, '채널 1개면 연결 칸 없음');
+  assert.equal(await R2.locator('.pob3 .pochr, .pob3 .potro, .pob3 .potq, .pob3 [data-f="cn"]').count(), 0, 'Main Tool 카드엔 채널 · 연결 · 확인 필요 없음');
+  assert.deepEqual(await R2.locator('.pob3 .potl').first().locator('.potk').allInnerTexts(), ['공정']);
   await fk('pohm-a2-0-ch').selectOption('2'); await Z();
-  assert.deepEqual(await opts('poht-a2-0-cn'), ['확인 필요', '같은 챔버', '같은 장비 다른 챔버', '다른 장비'], '채널 2개 이상 = 연결 고르기'); assert.equal(await fk('poht-a2-0-cn').inputValue(), '', '비워 둬도 됨');
-  await fk('poht-a2-0-cn').selectOption('같은 장비 다른 챔버'); await Z(); assert.equal((await cs('a2')).pjTools[0].cn, '같은 장비 다른 챔버');
-  assert.deepEqual(await R2.locator('.pob3 .pochl').allInnerTexts(), ['채널 1', '채널 2'], '채널 수 고르면 옆에 채널 줄');
-  assert.deepEqual([await R2.locator('.pob3 .pogl rect').count(), await R2.locator('.pob3 .poglt').innerText()], [2, '모듈 ×2'], '칠러 = 채널마다 따로 상자(모듈)');
-  const cy = await R2.locator('.pob3 .pochl').evaluateAll(a => a.map(e => e.getBoundingClientRect().y)); assert.ok(cy[1] > cy[0] + 10, '위아래로, 채널 1이 맨 위');
-  await fk('pohc-a2-0-0-lo').click(); await p.keyboard.type('20'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohc-a2-0-0-hi', '[ ] ~ [ ]');
-  await p.keyboard.type('70'); await p.keyboard.press('Enter'); await Z(); assert.equal(await act(), 'pohc-a2-0-0-chM', 'Enter → 같은 줄 다음 칸(제어, 12/19 밤 A안)');
-  await fk('pohc-a2-0-1-lo').click(); await p.keyboard.type('-5'); await p.keyboard.press('Tab'); await p.keyboard.type('15℃'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  o = await cs('a2'); assert.deepEqual([o.pjTools[0].ch, o.pjTools[0].chT], ['2', ['20~70', '-5~15']]); assert.deepEqual([o.pjCh, o.pjChT], ['2', ['20~70', '-5~15']], '첫 장비 = P\u004f 칠러 채널 자료');
-  await fk('pohc-a2-0-1-hi').focus(); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'pohc-a2-0-0-hi', '↑ = 윗 채널'); await p.keyboard.press('Escape');
-  /* 채널별 위치 · 제어 · Switching(12/19 밤 사용자 A안, 모든 칠러): 비면 "확인 필요"(호박색), 고르면 저장, 카드 맨 아래 확인 필요 메모 */
-  assert.deepEqual((await R2.locator('.pob3 .pochh').first().innerText()).split(/\s+/).filter(Boolean), ['위치', '온도', '제어', 'Switching']);
-  assert.deepEqual(await opts('pohc-a2-0-0-chL'), ['확인 필요', 'Top', 'Bottom(ESC)', '직접 입력']);
-  assert.deepEqual(await opts('pohc-a2-0-0-chM'), ['확인 필요', 'Remote', 'Local']); assert.deepEqual(await opts('pohc-a2-0-1-chW'), ['확인 필요', '있음', '없음']);
-  await fk('pohc-a2-0-0-chL').selectOption('Top'); await Z(); await fk('pohc-a2-0-1-chL').selectOption('Bottom(ESC)'); await Z();
-  await fk('pohc-a2-0-0-chM').selectOption('Remote'); await Z(); await fk('pohc-a2-0-1-chW').selectOption('있음'); await Z();
-  o = await cs('a2'); assert.deepEqual([o.pjTools[0].chL, o.pjTools[0].chM, o.pjTools[0].chW], [['Top', 'Bottom(ESC)'], ['Remote'], ['', '있음']], '채널 자리마다 저장(더하기만)');
-  assert.deepEqual(await fk('pohc-a2-0-1-chM').evaluate(e => [e.classList.contains('need'), e.options[e.selectedIndex].text]), [true, '확인 필요'], '빈 칸 = 확인 필요(호박색)');
-  assert.deepEqual(await opts('pohc-a2-0-1-chW'), ['확인 필요', '있음', '없음'], '고른 뒤에도 맨 위 = 확인 필요(되돌리기)');
-  await fk('poht-a2-0-chQ').click(); await p.keyboard.type('전환 대상 확인'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  assert.equal((await cs('a2')).pjTools[0].chQ, '전환 대상 확인', '카드 맨 아래 확인 필요 메모');
+  assert.deepEqual(await opts('pohq-a2-0--cn'), ['확인 필요', '같은 챔버', '같은 장비 다른 챔버', '다른 장비'], '채널 2개 이상 = 연결 고르기'); assert.equal(await fk('pohq-a2-0--cn').inputValue(), '', '비워 둬도 됨');
+  await fk('pohq-a2-0--cn').selectOption('같은 장비 다른 챔버'); await Z(); assert.equal((await cs('a2')).pjMods[0].cn, '같은 장비 다른 챔버');
+  assert.deepEqual(await R2.locator('.pob1 .pomch .pochl').allInnerTexts(), ['채널 1', '채널 2'], '채널 수 고르면 그 모델 줄 밑에 채널 줄');
+  const my = await R2.evaluate(e => [e.querySelector('.pomc').getBoundingClientRect().bottom, e.querySelector('.pomch').getBoundingClientRect().top]); assert.ok(my[1] >= my[0] - 1, '모델 줄 바로 밑');
+  const cy = await R2.locator('.pomch .pochl').evaluateAll(a => a.map(e => e.getBoundingClientRect().y)); assert.ok(cy[1] > cy[0] + 10, '위아래로, 채널 1이 맨 위');
+  await fk('pohq-a2-0-0-lo').click(); await p.keyboard.type('20'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohq-a2-0-0-hi', '[ ] ~ [ ]');
+  await p.keyboard.type('70'); await p.keyboard.press('Enter'); await Z(); assert.equal(await act(), 'pohq-a2-0-0-chM', 'Enter → 같은 줄 다음 칸(제어)');
+  await fk('pohq-a2-0-1-lo').click(); await p.keyboard.type('-5'); await p.keyboard.press('Tab'); await p.keyboard.type('15℃'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  o = await cs('a2'); assert.deepEqual([o.pjMods[0].ch, o.pjMods[0].chT], ['2', ['20~70', '-5~15']], '모델 줄 자료');
+  await fk('pohq-a2-0-1-hi').focus(); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'pohq-a2-0-0-hi', '↑ = 윗 채널'); await p.keyboard.press('Escape');
+  /* 채널별 위치 · 제어 · Switching: 비면 "확인 필요"(호박색), 고르면 저장, 맨 아래 확인 필요 메모 */
+  assert.deepEqual((await R2.locator('.pomch .pochh').first().innerText()).split(/\s+/).filter(Boolean), ['위치', '온도', '제어', 'Switching']);
+  assert.deepEqual(await opts('pohq-a2-0-0-chL'), ['확인 필요', 'Top', 'Bottom(ESC)', '직접 입력']);
+  assert.deepEqual(await opts('pohq-a2-0-0-chM'), ['확인 필요', 'Remote', 'Local']); assert.deepEqual(await opts('pohq-a2-0-1-chW'), ['확인 필요', '있음', '없음']);
+  await fk('pohq-a2-0-0-chL').selectOption('Top'); await Z(); await fk('pohq-a2-0-1-chL').selectOption('Bottom(ESC)'); await Z();
+  await fk('pohq-a2-0-0-chM').selectOption('Remote'); await Z(); await fk('pohq-a2-0-1-chW').selectOption('있음'); await Z();
+  o = await cs('a2'); assert.deepEqual([o.pjMods[0].chL, o.pjMods[0].chM, o.pjMods[0].chW], [['Top', 'Bottom(ESC)'], ['Remote'], ['', '있음']], '채널 자리마다 저장(더하기만)');
+  assert.deepEqual(await fk('pohq-a2-0-1-chM').evaluate(e => [e.classList.contains('need'), e.options[e.selectedIndex].text]), [true, '확인 필요'], '빈 칸 = 확인 필요(호박색)');
+  assert.deepEqual(await opts('pohq-a2-0-1-chW'), ['확인 필요', '있음', '없음'], '고른 뒤에도 맨 위 = 확인 필요(되돌리기)');
+  await fk('pohq-a2-0--chQ').click(); await p.keyboard.type('전환 대상 확인'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.equal((await cs('a2')).pjMods[0].chQ, '전환 대상 확인', '맨 아래 확인 필요 메모');
   /* 스크러버: 가스 */
   await R2.locator('.pob1 [data-fk="pohp-a2-k2"]').selectOption('scr'); await Z();
   assert.deepEqual(await opts('poht-a2-0-p'), ['확인 필요', 'CVD', 'Etch'], '스크러버 = CVD 맨 위'); assert.equal(await fk('poht-a2-0-p').inputValue(), '');
@@ -3364,8 +3374,8 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.equal(await c0.locator('.potcb').count(), 1, '몸 늘 보임'); assert.equal(await R2.locator('.potfo, .potsum, .apxb').count(), 0, '접기 · 펼치기 단추 없음');
   /* 다시 칠러: 채널은 그대로, 예전에 적은 가스는 글 칸으로 남음 */
   await R2.locator('.pob1 [data-fk="pohp-a2-k2"]').selectOption('chi'); await Z();
-  assert.deepEqual(await R2.locator('.pob3 .potl').first().locator('.pochl').allInnerTexts(), ['채널 1', '채널 2']);
-  assert.equal(await fk('pohc-a2-0-1-lo').inputValue(), '-5'); assert.equal(await fk('poht-a2-0-s').evaluate(e => e.tagName + ':' + e.value), 'SELECT:Ar', '적힌 값 그대로(공정 드롭다운, 목록에 없는 값도 보임)');
+  assert.deepEqual(await R2.locator('.pob1 .pomch .pochl').allInnerTexts(), ['채널 1', '채널 2']);
+  assert.equal(await fk('pohq-a2-0-1-lo').inputValue(), '-5'); assert.equal(await fk('poht-a2-0-s').evaluate(e => e.tagName + ':' + e.value), 'SELECT:Ar', '적힌 값 그대로(공정 드롭다운, 목록에 없는 값도 보임)');
   /* 같은 날 출하인데 도착지가 다름 = 한 항차 안 "도착지 상이" → #1 · #2, 원하면 다른 항차로 떼기 */
   assert.equal(await R2.locator('.poh select[data-f="pjSplit"]').count(), 0, '동일 | 상이 고르는 칸 없음(사용자 12/19 "꼴 보기 싫다")');
   assert.equal(await R2.locator('.trkr.poln[data-id="a2l0"]:not(.posub) .pohsplk').innerText(), '도착지가 두 곳 이상이신가요?', '기본 = 동일, 칸 오른쪽 작은 파란 글');
@@ -3518,7 +3528,7 @@ T['수주 관리표: 12/19 밤 사용자 — 판 위 단추 줄 없음 · 크롬
   assert.match(await p.locator('.trkr.poln[data-id="a2l0"] .podd').innerText(), /^D-\d+$/, '출하일 옆 D-n');
   assert.equal(await p.locator('.trkr.poln[data-id="a2l0"] .trkb.dd').count(), 0, 'D-n은 하나만');
   /* 모델 줄 채널 수 = 파는 장비 사양(사용자 12/19), 물린 Main Tool 카드도 같은 수(카드에 예전에 적은 값이 있으면 그 값을 보여 줌) */
-  assert.equal(await p.locator('[data-fk="pohm-a2-0-ch"]').inputValue(), '2'); assert.equal(await p.locator('.apr[data-id="a2"] .pob3 .potro').innerText(), '2채널');
+  assert.equal(await p.locator('[data-fk="pohm-a2-0-ch"]').inputValue(), '2'); assert.equal(await p.locator('.apr[data-id="a2"] .pob1 .pomch .pochl').count(), 2, '채널 줄 = 모델 줄 밑(Main Tool 카드 아님)');
   /* + 누른 뒤 = 새 칸 "고른 상태"(글 쓰는 중 아님) → 바로 Ctrl+Z로 추가 취소(사용자 12/19 "누르자마자 Ctrl+Z 안 되잖아") */
   await p.locator('.apr[data-id="a2"] .pob3 .poadd').click(); await Z();
   assert.equal(await p.evaluate(() => document.activeElement.classList.contains('pnav') && document.activeElement.getAttribute('data-fk')), 'poht-a2-1-t', '새 카드 이름 칸 = 고른 상태');

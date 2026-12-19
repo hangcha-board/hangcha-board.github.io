@@ -357,11 +357,12 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 @container apb (max-width: 900px){ .main.sj .apr>.apg{grid-template-columns:minmax(0,1fr)} .main.sj .apr>.apg>.aptl{padding:3px 9px;box-shadow:inset 0 -1px 0 var(--bb)} }
 /* Task 칸 넷(사용자 12/19 "1행 4열, 헤딩은 Task1~Task4" · "당면한 거 색칠 색깔 다르게"): 칸마다 머리 띠 + 해결할 문제 + 번호 할 일.
  * 색 = Task1 주황 · 2 파랑 · 3 초록 · 4 보라(머리 글 · 해결할 문제 바닥 · 지금 할 일 번호 · 하위 줄 동그라미 같은 색). 넓으면 4열, 좁으면 2열, 폰 1열 */
-.aptk.k1,.apnum.n,.nowdot{--tkc:var(--coral,#ff653f);--tkl:#fff7ed;--tkb:#f9d9b8;--tkr:rgba(255,101,63,.2)}
-.aptk.k2,.apnum.n.tk2,.nowdot.tk2{--tkc:#1d64d8;--tkl:#eef4ff;--tkb:#c5d7f7;--tkr:rgba(29,100,216,.2)}
-.aptk.k3,.apnum.n.tk3,.nowdot.tk3{--tkc:#1a8a43;--tkl:#edf8f1;--tkb:#bfe3cb;--tkr:rgba(26,138,67,.2)}
-.aptk.k4,.apnum.n.tk4,.nowdot.tk4{--tkc:#7139d6;--tkl:#f3effd;--tkb:#d8cbf5;--tkr:rgba(113,57,214,.2)}
+.aptk.k1,.apnum,.nowdot{--tkc:var(--coral,#ff653f);--tkl:#fff7ed;--tkb:#f9d9b8;--tkr:rgba(255,101,63,.2)}
+.aptk.k2,.apnum.tk2,.nowdot.tk2{--tkc:#1d64d8;--tkl:#eef4ff;--tkb:#c5d7f7;--tkr:rgba(29,100,216,.2)}
+.aptk.k3,.apnum.tk3,.nowdot.tk3{--tkc:#1a8a43;--tkl:#edf8f1;--tkb:#bfe3cb;--tkr:rgba(26,138,67,.2)}
+.aptk.k4,.apnum.tk4,.nowdot.tk4{--tkc:#7139d6;--tkl:#f3effd;--tkb:#d8cbf5;--tkr:rgba(113,57,214,.2)}
 .apnum.n{background:var(--tkc);box-shadow:0 0 0 3px var(--tkr)}
+.main.sj .apnum:not(.n):not(.d):not(.f):not(.q){background:#fff;color:var(--tkc);box-shadow:inset 0 0 0 1.5px var(--tkb)}   /* 아직 안 한 줄 = 그 칸 색 연한 테 속 빈 동그라미(사용자 12/19 "아직 아닌 것들은 연하게 색 빈 걸로"), 지금 할 일만 꽉 찬 색 */
 .nowdot{background:var(--tkc);box-shadow:0 0 0 3px var(--tkr)}
 .main.sj .apr>.apg.tk4{grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--s6);border-left:1px solid var(--s6);background:#fff}
 .main.sj .apr>.apg.tk4>.aptk{display:flex;flex-direction:column;min-width:0;padding:0;box-shadow:none}
@@ -372,3 +373,15 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 .main.sj .apg.tk4 .approb .apl0{color:var(--tkc)}
 @container apb (max-width: 1100px){ .main.sj .apr>.apg.tk4{grid-template-columns:repeat(2,minmax(0,1fr))} .main.sj .apr>.apg.tk4>.aptk:nth-child(n+3){box-shadow:inset 0 1px 0 var(--s6)} .main.sj .apr>.apg.tk4>.aptk:nth-child(4){box-shadow:inset 1px 0 0 var(--s6),inset 0 1px 0 var(--s6)} }
 @container apb (max-width: 600px){ .main.sj .apr>.apg.tk4{grid-template-columns:minmax(0,1fr)} .main.sj .apr>.apg.tk4>.aptk+.aptk{box-shadow:inset 0 1px 0 var(--s6)} }
+/* 칠러 채널 사양 = 칠러 모델 줄 바로 밑(사용자 12/19 밤 "온도 제어는 메인툴이 아니라 칠러"): 왼쪽 가는 선으로 위 모델 줄에 딸린 것 표시 */
+.poh .pomch{grid-column:1 / -1;display:grid;grid-template-columns:max-content minmax(0,max-content);align-items:center;gap:3px 10px;margin:0 0 4px 10px;padding:3px 0 4px 10px;border-left:2px solid var(--s6)}
+.poh .pomck{font-size:13px;font-weight:700;line-height:24px;color:var(--c-text2);white-space:nowrap}
+.poh .pomck.top{align-self:start}
+.poh .pomcv{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 4px;min-width:0}
+.poh .pomch .pochs{display:grid;grid-template-columns:repeat(5,max-content);column-gap:6px;row-gap:3px;align-items:center}
+.poh .pomch .pochr,.poh .pomch .pochh{display:contents}
+.poh .pomch{contain:inline-size}   /* 칸 폭 계산에 안 들어감(위 모델 줄 칸이 늘어나지 않게) */
+.poh .pomch input.pgi.potq{min-width:20em;width:min(760px,56vw);max-width:none;box-sizing:border-box}
+@container apb (max-width: 600px){ .poh .pomch .pochs{grid-template-columns:repeat(3,max-content)} .poh .pomch .pochh>span:nth-child(4),.poh .pomch .pochr>select.pochchM,.poh .pomch .pochr>input.pochchM{grid-column:2} .poh .pomch{grid-template-columns:max-content minmax(0,1fr)} .poh .pomch input.pgi.potq{min-width:0;max-width:100%;width:100%;box-sizing:border-box} }
+/* 폰: 모델 줄이 화면 밖으로 넘치던 것(채널 수 · 인렛 수 칸) → 그 칸은 다음 줄(판매 수량 밑) */
+@container apb (max-width: 600px){ .poh .pomods{grid-template-columns:repeat(4,max-content)} .poh .pomc>.posp,.poh .pomh>.posph{grid-column:3 / span 2} .poh .pomh>.posph{grid-row:auto} }
