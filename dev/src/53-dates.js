@@ -133,7 +133,8 @@ CHG.trkSet = function (el) {
   var v = trkNorm(f, el.value), sel = '[data-fk="trk-' + c.id + '-' + f + '"]';
   if (v === null || !dateOk(el.value, true)) return dateBad(el, true);   // 날짜로 못 읽으면 저장 안 함, 커서 그대로(12/20)   // 약속일 · 승인은 날짜(예: 4/7 · 2027.4.7 · 5월)만
   if ((c[f] || '') === v) { showSaved(sel, trkTxt(v, f)); return false; }
-  change(function () { if (trkPut(c, f, v)) touch('cases', c); }, apLotName(c) + ' ' + TRK_LAB[f] + ': ' + (trkTxt(v, f) || '비움') + ' (Ctrl+Z로 되돌리기)');
+  var noY = !/\d{4}/.test(el.value) && /^\s*\d{1,2}\s*[.\/\-월]/.test(el.value);   // 연도 안 쓰고 적음 → 올해가 아닌 해로 읽었으면 칸 밑에 "연도 확인"(12/19 밤 사용자 "희망일 지났네")
+  change(function () { if (trkPut(c, f, v)) { var lo = trkLoose(v), y = lo && !lo.ap ? new Date(lo.t).getFullYear() : 0; c.pjDy = Object.assign({}, c.pjDy || {}); if (noY && y && y !== new Date(now()).getFullYear()) c.pjDy[f] = y; else delete c.pjDy[f]; touch('cases', c); } }, apLotName(c) + ' ' + TRK_LAB[f] + ': ' + (trkTxt(v, f) || '비움') + ' (Ctrl+Z로 되돌리기)');
   showSaved(sel, trkTxt(c[f], f));
   return true;
 };
