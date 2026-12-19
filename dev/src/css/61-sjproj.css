@@ -6,26 +6,10 @@
 /* 판 위 */
 .main.sj .pjtop{margin:0 0 9px}
 .main.sj .pjbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.main.sj .pjsum,.main.sj .pjw{display:inline-flex;align-items:center;gap:5px;height:23px;padding:0 8px;border:0;border-radius:6px;background:#fff;box-shadow:var(--e-tile);font:inherit;font-size:12.5px;color:var(--c-text2);cursor:pointer;white-space:nowrap}
-.main.sj .pjsum i{width:7px;height:7px;border-radius:50%;background:var(--hc)}
-.main.sj .pjsum b,.main.sj .pjw b{font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
-.main.sj .pjsum:hover,.main.sj .pjw:hover{box-shadow:var(--e-tile-h)}
-.main.sj .pjsum[aria-pressed="true"]{background:var(--hf);box-shadow:0 0 0 1.5px var(--hc);color:var(--c-text)}
-.main.sj .pjw.w-late b{color:var(--u-r)}
-.main.sj .pjw[aria-expanded="true"]{background:var(--c-text);color:#fff}
-.main.sj .pjw[aria-expanded="true"] b{color:#fff}
-.main.sj .pjsep{width:1px;height:14px;background:var(--s6);margin:0 3px}
-.main.sj .pjwl{font-size:12px;font-weight:600;color:var(--c-text2)}
-.main.sj .pjw0{font-size:12px;color:var(--c-text3)}
 .main.sj .pjsp{flex:1}
 .main.sj .pjfind{display:inline-flex;align-items:center;gap:5px;height:23px;padding:0 8px;border-radius:4px;background:#fff;box-shadow:var(--e-tile);color:var(--c-text3)}
 .main.sj .pjfind:focus-within{box-shadow:var(--e-focus)}
 .main.sj .pjq{width:150px;border:0;outline:0;background:transparent;font:inherit;font-size:12.5px;color:var(--c-text)}
-.main.sj .pjwlist{display:flex;flex-direction:column;margin-top:6px;padding:3px;background:#fff;border-radius:5px;box-shadow:var(--e-card);max-height:min(195px,30vh);overflow:auto}
-.main.sj .pjwi{display:grid;grid-template-columns:minmax(90px,195px) 1fr auto;gap:9px;align-items:baseline;padding:5px 8px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:12.5px;text-align:left;cursor:pointer;color:var(--c-text)}
-.main.sj .pjwi:hover{background:var(--s3)}
-.main.sj .pjwc{color:var(--c-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.main.sj .pjwi small{font-size:11px;color:var(--c-text3);white-space:nowrap}
 /* 카드 머리: 상황 */
 .main.sj .pjhlw{position:relative}
 .main.sj .pjhl{display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px;border:0;border-radius:5px;background:var(--hf);box-shadow:inset 0 0 0 1px var(--hc);font:inherit;font-size:12px;color:var(--c-text);cursor:pointer;white-space:nowrap}
@@ -85,10 +69,8 @@
 .main.sj mark{background:#fff1a8;color:inherit;border-radius:2px}
 /* 좁은 창 · 폰 */
 .main.sj.nb .pjq{width:140px}
-.main.sj.ph .pjsep,.main.sj.ph .pjsp{display:none}
 .main.sj.ph .pjfind{flex:1 1 100%}
 .main.sj.ph .pjq{width:100%}
-.main.sj.ph .pjwi{grid-template-columns:1fr;gap:2px}
 .main.sj.ph .pjhh{flex-direction:column;gap:3px}
 .main.sj.ph .pjhl0{line-height:15px}
 .main.sj.ph .pjmo{flex-direction:column;gap:2px}

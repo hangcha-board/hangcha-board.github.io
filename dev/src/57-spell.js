@@ -1,0 +1,75 @@
+/* ───────── 표기 규칙 (12/19 밤 사용자: 어떤 낱말은 늘 정한 표기로만, 대소문자가 하나라도 다르면 빨간 경고) ─────────
+ * 규칙 = 사용자 자료 meta().spell [{w: 바른 표기}] (코드엔 낱말을 안 넣음). 넣는 곳 = 위쪽 탭 "업무 분장" 아래 "표기 규칙" 칸.
+ * 검사 = 영문자 경계로 한데 붙은 낱말만(앞뒤가 영문자면 다른 낱말이라 안 봄, 한글 · 숫자 · 기호 옆은 잡음): 대소문자를 빼면 같은데 표기가 다르면
+ * 칸에 빨간 테 + (쓰는 중 · 그 칸에 있을 때) 칸 바로 아래 빨간 글 "'alpha'는 소문자입니다!"(소문자 규칙) · "'X'로 적어 주세요"(그 밖).
+ * 이미 저장된 글도 같은 빨간 테(그릴 때마다 훑음). 저절로 고치지는 않음, 저장도 막지 않음 */
+function spellRules() { var m = meta(); return (Array.isArray(m.spell) ? m.spell : []).map(function (x) { return String(x && x.w || '').trim(); }).filter(Boolean); }
+function spellRe(w) { return new RegExp('(^|[^A-Za-z])(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-z])', 'gi'); }
+function spellHit(v, R) {
+  v = String(v || ''); R = R || spellRules(); if (!v || !R.length) return '';
+  for (var i = 0; i < R.length; i++) { var re = spellRe(R[i]), m; while ((m = re.exec(v))) { if (m[2] !== R[i]) return R[i]; if (re.lastIndex === m.index) re.lastIndex++; } }
+  return '';
+}
+function spellMsg(w) { return /[a-z]/.test(w) && w === w.toLowerCase() ? "'" + w + "'는 소문자입니다!" : "'" + w + "'로 적어 주세요"; }
+function spellWarnOff() { [].forEach.call(document.querySelectorAll('.spwarn'), function (x) { x.remove(); }); }
+function spellWarnAt(el, w) {
+  spellWarnOff(); if (!w || !document.contains(el)) return;
+  var s = document.createElement('span'); s.className = 'spwarn'; s.setAttribute('role', 'alert'); s.textContent = spellMsg(w);
+  el.insertAdjacentElement('afterend', s); s.style.left = el.offsetLeft + 'px'; s.style.top = (el.offsetTop + el.offsetHeight + 2) + 'px';
+}
+function spellMark(el, R) {
+  var v = el.tagName === 'SELECT' ? (el.options[el.selectedIndex] || {}).text : el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el.value : el.textContent;
+  var w = el.classList.contains('spin') ? '' : spellHit(v, R);
+  if (w) { el.classList.add('spbad'); el.setAttribute('data-spw', w); if (!el.title || el.getAttribute('data-sptitle')) { el.title = spellMsg(w); el.setAttribute('data-sptitle', '1'); } }
+  else if (el.classList.contains('spbad')) { el.classList.remove('spbad'); el.removeAttribute('data-spw'); if (el.getAttribute('data-sptitle')) { el.removeAttribute('title'); el.removeAttribute('data-sptitle'); } }
+  return w;
+}
+/* 그릴 때마다: 글 칸 · 고르는 칸 · 목록 이름 */
+function spellScan(root) {
+  var R = spellRules(); if (!R.length && !document.querySelector('.spbad')) return;
+  [].forEach.call((root || document).querySelectorAll('input:not([type]),input[type="text"],textarea,select,.rail .ri .tx,.pott'), function (el) { spellMark(el, R); });
+  var a = document.activeElement; if (a && a.classList && a.classList.contains('spbad')) spellWarnAt(a, a.getAttribute('data-spw')); else spellWarnOff();
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('input', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || (el.type && !/^(text|search)$/.test(el.type))) return; var w = spellMark(el); if (w) spellWarnAt(el, w); else spellWarnOff(); }, true);
+  document.addEventListener('focusin', function (e) { var el = e.target; if (el && el.classList && el.classList.contains('spbad')) spellWarnAt(el, el.getAttribute('data-spw')); });
+  document.addEventListener('focusout', function (e) { var el = e.target; if (el && el.classList && el.classList.contains('spbad')) setTimeout(function () { if (document.activeElement !== el) spellWarnOff(); }, 0); });
+}
+/* 규칙 칸(업무 분장 탭 아래): 한 줄 = 바른 표기 하나. Enter = 저장 + 다음 줄, 맨 아래 "여기에 입력하세요", 우클릭 삭제하기, Ctrl+Z */
+function spellBoxHtml() {
+  var L = spellRules();
+  return '<section class="mgw spw"><h3 class="sph">표기 규칙 <small>여기 적은 낱말은 앱 어디서든 이 표기 그대로(대소문자가 다르면 빨간 경고)</small></h3><div class="spt" role="list" aria-label="표기 규칙">' +
+    L.map(function (w, i) { return '<div class="spr" role="listitem" data-i="' + i + '"><input class="spin" data-fk="spell-' + i + '" data-i="' + i + '" data-c="spellSet" data-e="spellEnt" value="' + esc(w) + '" spellcheck="false" autocomplete="off" aria-label="표기 규칙 ' + (i + 1) + '"></div>'; }).join('') +
+    '<div class="spr spnew"><input class="spin spnewin" data-fk="spell-new" data-e="spellNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 표기 규칙 (예: alpha)"></div></div></section>';
+}
+function spellPut(L) { var m = meta(); m.spell = L.filter(function (w) { return String(w || '').trim(); }).map(function (w) { return { w: String(w).trim() }; }); touch('meta', m); }
+function spellSave(el) {
+  var i = +el.getAttribute('data-i'), v = keepLine(el.value).trim(), L = spellRules();
+  if (L[i] == null || L[i] === v || (!document.contains(el) && L[i] !== el.defaultValue)) return false;
+  if (v) L[i] = v; else L.splice(i, 1);
+  change(function () { spellPut(L); }); return true;
+}
+CHG.spellSet = function (el) { spellSave(el); };
+ENT.spellEnt = function (el) {
+  var i = +el.getAttribute('data-i'), n = spellRules().length, to = i + 1 < n ? 'spell-' + (i + 1) : 'spell-new';
+  ui.focus = window.__noFocus ? '' : to; if (!spellSave(el) && !window.__noFocus) { render(); }
+};
+ENT.spellNew = function (el) {
+  var v = keepLine(el.value).trim(); if (!v) return; var L = spellRules(); if (L.indexOf(v) >= 0) { el.value = ''; return; }
+  L.push(v); el.value = ''; ui.focus = window.__noFocus ? '' : 'spell-new';
+  change(function () { spellPut(L); }, '표기 규칙: ' + v + ' (Ctrl+Z로 되돌리기)');
+};
+ACT.spellDel = function (el, e) {
+  if (e) e.stopPropagation(); var P = ui.pop; if (!P || P.type !== 'spell') return; var L = spellRules(); if (L[P.i] == null) return;
+  L.splice(P.i, 1); ui.pop = null; change(function () { spellPut(L); }, '표기 규칙을 뺐어 (Ctrl+Z로 되돌리기)');
+};
+function spellPopHtml(p) {
+  var w = spellRules()[p.i]; if (w == null) return '';
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(w) + '</div><button class="pdel" data-a="spellDel">삭제하기 <span class="mut">(Ctrl+Z)</span></button></div>';
+}
+if (typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
+  var r = e.target.closest && e.target.closest('.spr[data-i]'); if (!r || ui.modal) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'spell', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 100 * z)) };
+  render();
+}, true);

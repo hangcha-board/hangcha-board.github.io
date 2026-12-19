@@ -330,3 +330,10 @@
 
 ## 수주 64 + 원래 앱 122 (12/20 0시): 칠러 채널 사양 = 모델 줄 오른쪽 가지
 - 사용자 "우측에 공간 많잖아. branch로 우측으로 빼서 하자" → 넓으면(P/O 상자 >1100) 채널 사양 묶음을 그 모델 줄 오른쪽에(가는 가로선 + 세로선). 좁으면 예전처럼 모델 줄 밑.
+
+## 수주 65 + 원래 앱 123 (12/20 0시대): 사용자 막판 요구 묶음
+- 55-pohead: 인코텀즈(pohIncoOf, l.pjInco), 단가 pjMods[i].up · pohSub · pohAmtHtml. 모델 줄 두 묶음(g1 · g2 칸마다 위아래 테 + 처음/끝 옆 테, subgrid 그대로, .poar 화살표). 스크러버 사양 pohMScHtml(pjMods[i].gs · nf · slm, scs='1', 옛 값은 물린 카드 s · nf3 · slm에서 읽음). Main Tool 카드 이름 = 글자(.pott.pottro), 스크러버 카드 공정 = 새 칸 sp. 기본 띠에서 이름 고치면(직접 입력) 그 카드 이름도. 직접 입력 기억 meta().own[종류] (pohOwnRec · pohOwnOpts · 우클릭 pop type 'own'). 그림 함수 pohGly* 지움. field-sizing 없는 브라우저는 input 때 size 늘림.
+- 53-dates: dateOk · dateBad · dateClear · dateWarnHtml(.dwarn). 쓰는 곳 = P/O Date(pohPoD) · 선적 날짜(trkSet) · 원래 판 카드 날짜(cinfoSet) · apSet · 줄 날짜 · 일어난 날.
+- 56-duty.js + css/66-duty.css: 업무 분장(ui.tplView 2, meta().duty). 함정: 칸을 떠난 늦은 저장(commitPending)이 줄을 지운 뒤 다른 줄에 쓰던 것 → defaultValue로 자리 확인.
+- 51-sjproj: pjWatch · 상황 합계 · hc_pjui 지움, 52-sjap 범례 지움. 41-lanes/46-mini: 수주 목록 + 없음, 40-board blkPopHtml 업체 우클릭 첫 줄. build.js: PO→건 · 항차→장비 바꿈 뺌.
+- 검사: test.js '12/19 밤 사용자 — 업무 분장 …', '12/20 사용자 — 인코텀즈 …', PO 머리 검사 스크러버 부분 새로.

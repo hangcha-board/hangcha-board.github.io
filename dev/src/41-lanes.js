@@ -299,7 +299,8 @@ CHG.cinfoSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = keepText(el.value); if (!c) return;
   if (f === 'story') v = keepText(el.value);   // 지금 상황: 친 그대로
   if (f === 'leadSea' || f === 'leadAir') v = v.replace(/[^\d]/g, '');
-  if (f === 'ship' || f === 'date' || f === 'pjMail' || f === 'pjAcc') { var dv = parseDateIn(v, now()); if (dv === null) return; v = dv; }   // pj… = 신규 수주 항차 날짜   // 못 알아본 날짜는 그대로 둠
+  if (f === 'ship' || f === 'date' || f === 'pjMail' || f === 'pjAcc') { var dv = parseDateIn(v, now()); if (dv === null) return dateBad(el, true); v = dv; }   // 못 알아본 날짜 = 저장 안 함 + 칸 아래 빨간 글(12/20)
+  if ((f === 'pjShip' || f === 'pjEta') && v && !dateOk(v, true)) return dateBad(el, true);   // pj… = 신규 수주 항차 날짜   // 못 알아본 날짜는 그대로 둠
   if (f === 'qty') v = qtyBare(v);
   if (SJ && (f === 'pjShip' || f === 'pjEta')) { var sv = parseDateIn(v, now()); if (sv && parseRdd(sv) && !parseRdd(sv).month) v = fmtYMD(parseRdd(sv).t); }   // 출하일 칸에 날짜만 쓰면(1/30) 연도까지 붙여 둠(사용자 12/17). 글이 섞이면 그대로
   if (f === 'pjCh' || f === 'pjInlet') v = v.replace(/[^\d]/g, '');   // 수주: 채널 · Inlet 수 = 숫자만
@@ -320,7 +321,7 @@ CHG.cinfoSet = function (el) {
 };
 function coToolsHtml(co) {
   var memo = (co.memo || '').trim();
-  return '<button type="button" class="coadd" data-a="newCaseOpen" data-co="' + co.id + '" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + 'PO 추가</button>' +
+  return (SJ ? '' : '<button type="button" class="coadd" data-a="newCaseOpen" data-co="' + co.id + '" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + 'PO 추가</button>') +   // 수주: + 단추 없음(사용자 12/19 밤 "이거 빼"), 추가는 우클릭 "+ P\u004f 추가하기"
     '<button type="button" class="comemo' + (memo ? ' has' : '') + '" data-a="coMemo" data-id="' + co.id + '" title="' + esc(memo || '이 업체 메모') + '">메모' + (memo ? '<i class="nd"></i>' : '') + '</button>';
 }
 function coAddBtn(co) { return '<button type="button" class="coadd" data-a="newCaseOpen" data-co="' + co.id + '" title="' + esc(co.name) + '에 PO 추가">' + ICO.plus + 'PO 추가</button>'; }
@@ -374,7 +375,7 @@ function railHtml(cos) {
     var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 PO는 위 "간단 버전 목록"에
     h += '<div class="rco' + (op ? ' op' : '') + (here ? ' here' : '') + '"><button type="button" class="rtw" data-a="railFold" data-id="' + co.id + '" aria-expanded="' + op + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' +
       (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + (SJ ? '<span class="rcon">' + (ci + 1) + '.</span>' : '') + rinHtml('co', co.id, co.name) + '</div></div>' :
-      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span>' + (SJ ? '<span class="rcon">' + (ci + 1) + '.</span>' : '') + '<span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
+      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span>' + (SJ ? '<span class="rcon">' + (ci + 1) + '.</span>' : '') + '<span class="tx">' + esc(co.name) + '</span>' + (TOUCH || SJ ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
     if (kids.length) {   // 트리: 윗 항목 밑에 항차를 한 단계씩 더 들여서, 마지막 항목에서 └ 로 끊김
       var byPar = {}, ids = {}; kids.forEach(function (c) { ids[c.id] = 1; });
       kids.forEach(function (c) { var p = parentOf(c), k = p && ids[p.id] ? p.id : ''; (byPar[k] = byPar[k] || []).push(c); });
@@ -580,7 +581,7 @@ function boardHtml() {
   BAND_I = 0;
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
   if (!cos.length) ui.miniView = 0;
-  if (ui.tplView) return tplBoardHtml(cos);   // 위쪽 탭 "모듈 틀" (54-modtpl.js)
+  if (ui.tplView) return SJ && ui.tplView === 2 ? dutyBoardHtml(cos) : tplBoardHtml(cos);   // 2 = 업무 분장 (56-duty.js)   // 위쪽 탭 "모듈 틀" (54-modtpl.js)
   var full = !!ui.co, list = full ? [IX.company[ui.co]] : ui.miniView ? [] : cos, body = '', head, AP = SJ && cos.length && apOn();   // 신규 수주: 판 = 관리표 메인(52-sjap.js)
   (AP ? [] : list).forEach(function (co) {
     var cs = casesOf(co.id, false), coOpen = full || !(ui.coFold && ui.coFold[co.id]);

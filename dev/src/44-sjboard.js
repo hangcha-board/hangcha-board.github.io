@@ -361,8 +361,10 @@ ENT.sjWrap = function (el) {
 /* 날짜 칩: 누르면 그 자리에서 날짜 쓰기 (예: 3/21) */
 ACT.sjDateOpen = function (el, e) { if (e) { e.stopPropagation(); e.preventDefault(); } var id = el.getAttribute('data-id'); if (!IX.item[id]) return; ui.sjDate = id; ui.focus = 'sjd-' + id; render(); var q = document.querySelector('[data-fk="sjd-' + id + '"]'); if (q) q.select(); };
 CHG.sjDateSet = function (el) {
-  var it = IX.item[el.getAttribute('data-id')]; ui.sjDate = ''; if (!it) { render(); return; }
+  var it = IX.item[el.getAttribute('data-id')];
   var v = (el.value || '').trim(), s = v ? parseDateIn(v, now(), true) : null;   // 일어난 날 = 지난 날(12월에 1/15 → 올해 1월)
+  if (it && v && !s) return dateBad(el, true);   // 이상한 날짜 = 저장 안 함, 칸 그대로(12/20)
+  ui.sjDate = ''; if (!it) { render(); return; }
   if (!s || s === it.at) { render(); return; }
   change(function () { it.at = s; touch('items', it); }, '날짜: ' + fmtMD(parseRdd(s).t));
 };

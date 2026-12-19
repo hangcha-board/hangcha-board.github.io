@@ -27,7 +27,7 @@ ACT.lnDateOpen = function (el, e) {
 CHG.lnDateSet = function (el) {
   var id = el.getAttribute('data-id'), it = IX.item[id];
   var v = String(el.value || '').trim(), s = v ? parseDateIn(v, now()) : '', r = s && parseRdd(s);
-  if (it && v && !(r && !r.month) && document.activeElement === el) { trkBad(el); return; }   // Enter인데 날짜로 못 읽음: 칸 그대로 빨간 테 + 글 골라 둠(고쳐 쓰거나 Esc)
+  if (it && v && !(r && !r.month) && document.activeElement === el) { dateBad(el); return; }   // Enter인데 날짜로 못 읽음: 칸 그대로 빨간 테 + 글 골라 둠(고쳐 쓰거나 Esc)
   if (ui.lnDate === id) ui.lnDate = '';
   if (!it || (v && !(r && !r.month))) { render(); return; }   // 밖을 눌러 떠났는데 못 읽음 = 그대로 둠
   var due = r ? endOfDay(r.t) : 0;
@@ -120,7 +120,7 @@ function trkBadges(l, f, prom, dd, card) {
 function trkCell(l, f, live, prom) {
   var v = l[f] || '', bb = trkBadges(l, f, prom, true), late = bb.late, b = bb.h;
   return '<div class="trkc' + (late ? ' late' : '') + (v ? '' : ' empty') + '" data-f="' + f + '">' + trkOldHtml(l, f) +
-    '<input class="trkin" data-fk="trk-' + l.id + '-' + f + '" data-id="' + l.id + '" data-f="' + f + '" data-c="trkSet" value="' + esc(trkTxt(v, f)) + '" size="' + Math.max(4, trkTxt(v, f).length + 1) + '" placeholder="미확인" spellcheck="false" autocomplete="off" aria-label="' + esc(apLotName(l) + ' ' + TRK_LAB[f]) + '"' + (live ? '' : ' readonly') + '>' + b + '</div>';
+    '<input class="trkin" data-fk="trk-' + l.id + '-' + f + '" data-id="' + l.id + '" data-f="' + f + '" data-c="trkSet" value="' + esc(trkTxt(v, f)) + '" size="' + Math.max(4, trkTxt(v, f).length + 1) + '" placeholder="미확인" spellcheck="false" autocomplete="off" aria-label="' + esc(apLotName(l) + ' ' + TRK_LAB[f]) + '"' + (live ? '' : ' readonly') + (v && !dateOk(v, true) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(v && !dateOk(v, true)) + b + '</div>';
 }
 function trkPay(l, f, live) {
   var cur = l[f] || '';
@@ -131,7 +131,7 @@ function trkPay(l, f, live) {
 CHG.trkSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || TRK_F.indexOf(f) < 0 || c.closed) return false;
   var v = trkNorm(f, el.value), sel = '[data-fk="trk-' + c.id + '-' + f + '"]';
-  if (v === null) { if (document.activeElement === el) trkBad(el); else showSaved(sel, trkTxt(c[f], f)); return false; }   // 약속일 · 승인은 날짜(예: 4/7 · 2027.4.7 · 5월)만
+  if (v === null || !dateOk(el.value, true)) return dateBad(el, true);   // 날짜로 못 읽으면 저장 안 함, 커서 그대로(12/20)   // 약속일 · 승인은 날짜(예: 4/7 · 2027.4.7 · 5월)만
   if ((c[f] || '') === v) { showSaved(sel, trkTxt(v, f)); return false; }
   change(function () { if (trkPut(c, f, v)) touch('cases', c); }, apLotName(c) + ' ' + TRK_LAB[f] + ': ' + (trkTxt(v, f) || '비움') + ' (Ctrl+Z로 되돌리기)');
   showSaved(sel, trkTxt(c[f], f));
@@ -147,8 +147,35 @@ ACT.trkOk = function (el, e) {
   change(function () { c.pjDq = Object.assign({}, c.pjDq); delete c.pjDq[f]; touch('cases', c); }, '확인함 (Ctrl+Z로 되돌리기)');
 };
 /* 날짜로 못 읽은 칸: 빨간 테 + 글을 골라 둠. 다시 치면 테가 사라짐 (알림 창은 안 띄우는 규칙) */
-function trkBad(el) { el.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); el.title = '날짜로 못 읽었어 (예: 12/20 · 2027.1.5 · 5월)'; try { el.select(); } catch (x) {} }
-document.addEventListener('input', function (e) { var el = e.target; if (el && el.classList && el.classList.contains('bad')) { el.classList.remove('bad'); el.removeAttribute('aria-invalid'); el.removeAttribute('title'); } }, true);
+/* 12/20 사용자 "날짜 이상하면 입력 안 되게 해 · 경고창 · 경고 문구 아래에 빨갛게": 모든 날짜 칸 공통.
+ * 날짜로 못 읽는 값(21/11 · 2/31 · 글자 섞임)은 저장 안 함 → 칸에 빨간 테 + 칸 바로 아래 빨간 글(팝업 없음), 커서는 그 칸 그대로. Esc = 원래 값.
+ * 이미 저장된 이상한 값은 지우지 않고 빨간 테 + 같은 글(그릴 때 dateWarnHtml). approx = 출하 · 도착 칸처럼 "5월 초"도 받는 칸 */
+var DATE_BAD = '날짜를 확인하세요 (예: 3/15, 2026-03-15)';
+function dateOk(v, approx) {
+  v = String(v == null ? '' : v).replace(/(\d)\s*\(\s*[일월화수목금토]\s*\)/g, '$1').trim(); if (!v) return true;
+  if (parseDateIn(v, now())) return true;
+  var m = /^(\d{4})-(\d{1,2})$/.exec(v); if (m) return +m[2] >= 1 && +m[2] <= 12;
+  if (!approx || /\d\s*[.\/\-]\s*\d|\d\s*일/.test(v)) return false;
+  return !!trkLoose(v);
+}
+function dateWarnHtml(bad) { return bad ? '<span class="dwarn" role="alert">' + DATE_BAD + '</span>' : ''; }
+function dateClear(el) {
+  if (!el || !el.classList) return;
+  var n = el.nextElementSibling; if (n && n.classList.contains('dwarn')) n.remove();
+  if (el.classList.contains('bad') || el.getAttribute('aria-invalid')) { el.classList.remove('bad'); el.removeAttribute('aria-invalid'); if (el.title === DATE_BAD) el.removeAttribute('title'); }
+}
+function dateBad(el, back) {
+  if (!el || !document.contains(el)) return false;
+  dateClear(el); el.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); el.title = DATE_BAD;
+  var w = document.createElement('span'); w.className = 'dwarn'; w.setAttribute('role', 'alert'); w.textContent = DATE_BAD;
+  el.insertAdjacentElement('afterend', w);
+  w.style.left = el.offsetLeft + 'px'; w.style.top = (el.offsetTop + el.offsetHeight + 2) + 'px';
+  var sel = function () { try { el.select(); } catch (x) {} };
+  if (back && document.activeElement !== el) { pendingCommit = null; setTimeout(function () { if (document.contains(el)) { focusQuiet(el); sel(); } }, 0); } else sel();   // 다른 곳을 눌러 떠나도 커서는 그 칸에
+  return false;
+}
+function trkBad(el) { dateBad(el); }
+document.addEventListener('input', function (e) { var el = e.target; if (el && el.classList && (el.classList.contains('bad') || el.getAttribute('aria-invalid'))) dateClear(el); }, true);
 /* 칸의 빈 자리를 눌러도 그 칸에 쓰기 */
 document.addEventListener('mousedown', function (e) {
   var c = e.target && e.target.classList && (e.target.classList.contains('trkc') || e.target.classList.contains('trkc2')) ? e.target : null; if (!c) return;
@@ -176,13 +203,13 @@ function trkGo(el, dr, dc) {
 if (SJ) document.addEventListener('keydown', function (e) {
   var el = e.target; if (!el || !el.classList || !el.classList.contains('trkin') || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
   var k = e.key, dr = 0, dc = 0;
-  if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); el.value = trkVal(el); el.classList.remove('bad'); el.blur(); return; }
+  if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); el.value = trkVal(el); dateClear(el); el.blur(); return; }
   if (k === 'F2') { e.preventDefault(); e.stopPropagation(); var n = el.value.length; el.setSelectionRange(n, n); return; }
   if (k === 'Enter') dr = e.shiftKey ? -1 : 1; else if (k === 'ArrowDown') dr = 1; else if (k === 'ArrowUp') dr = -1; else if (k === 'Tab') dc = e.shiftKey ? -1 : 1; else return;
   e.preventDefault(); e.stopPropagation();
   var to = trkGo(el, dr, dc);
   var dc = el.getAttribute('data-c') || 'trkSet';
-  if (dc === 'trkSet' && trkNorm(el.getAttribute('data-f'), el.value) === null) { trkBad(el); return; }   // 날짜로 못 읽으면 그 칸에 그대로(빨간 테, Esc = 원래 값)
+  if (dc === 'trkSet' && (trkNorm(el.getAttribute('data-f'), el.value) === null || !dateOk(el.value, true))) { dateBad(el); return; }   // 날짜로 못 읽으면 그 칸에 그대로(빨간 테, Esc = 원래 값)
   ui.focus = to; var did = CHG[dc] ? CHG[dc](el) : false; ui.focus = '';
   var q = to && document.querySelector('[data-fk="' + to + '"]');
   if (q) { focusQuiet(q); try { q.select(); } catch (x) {} } else if (!did || document.activeElement === el) el.blur();
