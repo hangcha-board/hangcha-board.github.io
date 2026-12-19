@@ -3325,11 +3325,11 @@ T['수주 관리표: Product = [장비 | 파츠] → 장비면 [칠러 | 스크�
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1400 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
   const r1 = p.locator('.apr[data-id="a1"]'), pr = r1.locator('.poh .pob1 .pjkw');
   assert.deepEqual(await pr.locator('.pjsb.on').allTextContents(), ['장비', '칠러'], '옛 칠러 자료 = 장비 › 칠러');
-  assert.ok(await r1.locator('.apkv:has(> .apk:text-is("스펙"))').count() === 1, '칠러는 채널 스펙 줄');
+  assert.equal(await r1.locator('.apkv:has(> .apk:text-is("스펙"))').count(), 0, '칠러 채널은 위 P\u004f 머리 Main Tool(12/19, 스펙 줄 없음)'); assert.equal(await r1.locator('.pob3 select[data-f="ch"]').count(), 1, '칠러 = Main Tool 채널 수');
   await pr.locator('.k-parts').click(); await Z();
   assert.equal((await h.doc()).cases.find(x => x.id === 'a1').pjKind, 'parts');
   assert.deepEqual(await r1.locator('.poh .pob1 .pjkw .pjsb').allTextContents(), ['장비', '파츠'], '파츠는 칠러 · 스크러버 줄 없음');
-  assert.equal(await r1.locator('.apkv:has(> .apk:text-is("스펙"))').count(), 0, '파츠는 채널 · Inlet 스펙 줄 없음');
+  assert.equal(await r1.locator('.apkv:has(> .apk:text-is("스펙"))').count(), 0, '파츠는 채널 · Inlet 스펙 줄 없음'); assert.equal(await r1.locator('.pob3 [data-f="ch"]').count(), 0, '파츠는 채널 수 없음');
   assert.deepEqual(await r1.locator('.poh .pob1 .pjkw .pjsb.on').allTextContents(), ['파츠'], '머리에 파츠 켜짐');
   const r2 = p.locator('.apr[data-id="a2"]'); assert.deepEqual(await r2.locator('.poh .pob1 .pjkw .pjsb.on').allTextContents(), ['장비', '칠러'], '\ud56d\ucc28가 있으면 \ud56d\ucc28 것');
   await r2.locator('.poh .pob1 .pjkw .k-scr').click(); await Z();
@@ -3400,14 +3400,14 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.equal((await lotIds()).length, 3, '날짜가 적힌 항차는 안 빠짐'); assert.ok((await reds()).some(t => /3차.*못 줄였어/.test(t)), '빠지지 않은 까닭 빨강'); assert.equal(await fk('pohn-a2').inputValue(), '3');
   await put('pohn-a2', '4'); assert.equal((await lotIds()).length, 4);
   await put('pohn-a2', '3'); assert.equal((await lotIds()).length, 3, '빈 항차는 빠짐'); await p.keyboard.press('Escape'); await Z();
-  /* 사양: 스크러버 = No. of Inlet · No. of Channel · 기타 (펼친 카드 사양과 같은 자료), 칠러 = 모르겠다 수 · 기타. 칸 이름은 눌러서 바꿈(모든 P\u004f) */
+  /* 사양: 스크러버 = No. of Inlet · No. of Channel · 기타 (펼친 카드 사양과 같은 자료), 칠러 = 기타(채널 수는 Main Tool, 12/19). 칸 이름은 눌러서 바꿈(모든 P\u004f) */
   await R2.locator('.pob1 .pjkw .k-scr').click(); await Z();
   assert.deepEqual(await R2.locator('.pomc').first().locator('.pohlab').allTextContents(), ['No. of Inlet', 'No. of Channel', '기타']);
   await focus('pohm-a2-0-in'); await p.keyboard.type('2'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
   assert.deepEqual([(await cs('a2l0')).pjInlet, (await cs('a2l1')).pjInlet, (await cs(n3)).pjInlet || ''], ['2', '2', ''], '그 모델 항차들의 Inlet 수');
   assert.equal(await fk('pohm-a2-0-in').inputValue(), '2');
   await R2.locator('.pob1 .pjkw .k-chi').click(); await Z();
-  assert.deepEqual(await R2.locator('.pomc').first().locator('.pohlab').allTextContents(), ['모르겠다 수', '기타'], '칠러 사양');
+  assert.deepEqual(await R2.locator('.pomc').first().locator('.pohlab').allTextContents(), ['기타'], '칠러 사양 = 기타(채널 수는 Main Tool)');
   await focus('pohm-a2-0-x'); await p.keyboard.type('전면 액세스'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal((await cs('a2')).pjMods[0].x, '전면 액세스');
   await R2.locator('.pomc').first().locator('.pohlab[data-k="x"]').click(); await Z();
@@ -3421,25 +3421,36 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await p.keyboard.type('End Co'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z(); assert.equal((await cs('a2')).pjEndU, 'End Co');
   await R2.locator('.pohcut .pjsb', { hasText: 'End-user' }).click(); await Z();
   assert.equal((await cs('a2')).pjCuT, 'end'); assert.equal(await R2.locator('[data-fk="apf-a2-pjEndU"]').count(), 0);
-  /* Main Tool: 장비명 · Process(CVD | Etch 고르기) · 공정(고른 Process의 가스 고르기 + 직접 입력, 사용자 12/19), + = 한 줄 더 (펼친 카드 메인 장비 · 공정과 같은 자료) */
+  /* Main Tool(사용자 12/19): 장비명 · Process(CVD | Etch, 칠러는 Etch · 스크러버는 CVD 맨 위, 미리 안 고름) · 칠러 = 채널 수 → 채널 줄 [ ] ~ [ ] ℃ / 스크러버 = 가스(Process별 + 직접 입력), + = 한 줄 더 */
   const opts = async (k) => (await fk(k).locator('option').allTextContents()), CVD = ['TEOS', 'SiH4', 'DCS', 'WF6', 'TiCl4', 'TMA', 'NH3'], ETCH = ['CF4', 'C4F8', 'NF3', 'SF6', 'CHF3', 'Cl2', 'HBr', 'BCl3'];
   assert.deepEqual(await fk('poht-a2-0-p').evaluate(e => e.tagName), 'SELECT', 'Process = 고르는 칸');
   assert.deepEqual(await opts('poht-a2-0-p'), ['Process', 'Etch', 'CVD'], '칠러 = Etch 맨 위'); assert.equal(await fk('poht-a2-0-p').inputValue(), '', '미리 고르지 않음');
-  assert.deepEqual(await opts('poht-a2-0-s'), ['공정', ...ETCH, ...CVD, '직접 입력'], 'Process 비면 가스 둘 다');
+  assert.equal(await fk('poht-a2-0-s').count(), 0, '칠러엔 가스 칸 없음');
+  assert.deepEqual(await opts('poht-a2-0-ch'), ['채널 수', '1채널', '2채널', '3채널', '4채널', '직접 입력']);
+  await fk('poht-a2-0-ch').selectOption('2'); await Z();
+  assert.deepEqual(await R2.locator('.pob3 .pochl').allInnerTexts(), ['채널 1', '채널 2'], '채널 수 고르면 옆에 채널 줄');
+  const cy = await R2.locator('.pob3 .pochr').evaluateAll(a => a.map(e => e.getBoundingClientRect().y)); assert.ok(cy[1] > cy[0] + 10, '위아래로, 채널 1이 맨 위');
+  await fk('pohc-a2-0-0-lo').click(); await p.keyboard.type('20'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohc-a2-0-0-hi', '[ ] ~ [ ]');
+  await p.keyboard.type('70'); await p.keyboard.press('Enter'); await Z(); assert.equal(await act(), 'pohc-a2-0-1-lo', 'Enter → 채널 2');
+  await p.keyboard.type('-5'); await p.keyboard.press('Tab'); await p.keyboard.type('15℃'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  o = await cs('a2'); assert.deepEqual([o.pjTools[0].ch, o.pjTools[0].chT], ['2', ['20~70', '-5~15']]); assert.deepEqual([o.pjCh, o.pjChT], ['2', ['20~70', '-5~15']], '첫 장비 = P\u004f 칠러 채널 자료');
+  await fk('pohc-a2-0-1-hi').focus(); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'pohc-a2-0-0-hi', '↑ = 윗 채널'); await p.keyboard.press('Escape');
+  /* 스크러버: 가스 */
   await R2.locator('.pob1 .pjkw .k-scr').click(); await Z();
   assert.deepEqual(await opts('poht-a2-0-p'), ['Process', 'CVD', 'Etch'], '스크러버 = CVD 맨 위'); assert.equal(await fk('poht-a2-0-p').inputValue(), '');
-  await R2.locator('.pob1 .pjkw .k-chi').click(); await Z(); assert.equal((await cs('a2')).pjKind, 'chi');
+  assert.equal(await R2.locator('.pob3 [data-f="ch"], .pob3 .pochr').count(), 0, '스크러버엔 채널 줄 없음');
+  assert.deepEqual(await opts('poht-a2-0-s'), ['가스', ...CVD, ...ETCH, '직접 입력'], 'Process 비면 가스 둘 다');
   await fk('poht-a2-0-t').click(); await p.keyboard.type('Tool A'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'poht-a2-0-p', 'Tab → Process');
   await fk('poht-a2-0-p').selectOption('CVD'); await Z();
-  assert.deepEqual(await opts('poht-a2-0-s'), ['공정', ...CVD, '직접 입력'], 'CVD 가스 + 맨 끝 직접 입력');
+  assert.deepEqual(await opts('poht-a2-0-s'), ['가스', ...CVD, '직접 입력'], 'CVD 가스 + 맨 끝 직접 입력');
   await fk('poht-a2-0-s').selectOption('TEOS'); await Z();
-  o = await cs('a2'); assert.deepEqual(o.pjTools, [{ t: 'Tool A', p: 'CVD', s: 'TEOS' }]); assert.deepEqual([o.pjTool, o.pjProc], ['Tool A', 'CVD']);
+  o = await cs('a2'); assert.deepEqual([o.pjTools[0].t, o.pjTools[0].p, o.pjTools[0].s], ['Tool A', 'CVD', 'TEOS']); assert.deepEqual([o.pjTool, o.pjProc], ['Tool A', 'CVD']);
   await fk('poht-a2-0-p').selectOption('Etch'); await Z();
   assert.deepEqual(await opts('poht-a2-0-s'), ['비우기', ...ETCH, 'TEOS', '직접 입력'], 'Etch 가스, 이미 고른 값은 그대로'); assert.equal(await fk('poht-a2-0-s').inputValue(), 'TEOS');
   await fk('poht-a2-0-s').selectOption({ label: '직접 입력' }); await Z();
   assert.equal(await act(), 'poht-a2-0-s'); assert.equal(await p.evaluate(() => document.activeElement.tagName), 'INPUT', '직접 입력 = 그 자리 글 칸');
   await p.keyboard.type('Ar'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  o = await cs('a2'); assert.deepEqual(o.pjTools, [{ t: 'Tool A', p: 'Etch', s: 'Ar' }]);
+  o = await cs('a2'); assert.equal(o.pjTools[0].s, 'Ar');
   assert.equal(await fk('poht-a2-0-s').evaluate(e => e.tagName + ':' + e.value), 'SELECT:Ar', '다시 고르는 칸, 적은 값 보임');
   await fk('poht-a2-0-s').selectOption({ label: '직접 입력' }); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal(await fk('poht-a2-0-s').evaluate(e => e.tagName + ':' + e.value), 'SELECT:Ar', '직접 입력 고르고 Esc = 그대로');
@@ -3449,6 +3460,10 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   o = await cs('a2'); assert.deepEqual([o.pjTool, o.pjProc], ['Tool A · Tool B', 'Etch'], '같은 Process는 한 번');
   await fk('poht-a2-1-p').focus(); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'poht-a2-0-p', '↑ = 윗줄 같은 칸');
   await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await fk('poht-a2-0-p').inputValue(), 'Etch', '맨 윗줄 ↑에 값이 안 바뀜'); await p.keyboard.press('Escape');
+  /* 다시 칠러: 채널은 그대로, 예전에 적은 가스는 글 칸으로 남음 */
+  await R2.locator('.pob1 .pjkw .k-chi').click(); await Z();
+  assert.deepEqual(await R2.locator('.pob3 .potl').first().locator('.pochl').allInnerTexts(), ['채널 1', '채널 2']);
+  assert.equal(await fk('pohc-a2-0-1-lo').inputValue(), '-5'); assert.equal(await fk('poht-a2-0-s').evaluate(e => e.tagName + ':' + e.value), 'INPUT:Ar', '적힌 값 그대로');
   /* 같은 날 출하인데 도착지가 다름 = 한 항차 안 "도착지 상이" → #1 · #2, 원하면 다른 항차로 떼기 */
   await R2.locator('.trkr.poln[data-id="a2l0"]:not(.posub) .pohsp button', { hasText: '상이' }).click(); await Z();
   assert.equal((await cs('a2l0')).pjSplit, '1'); assert.equal(await R2.locator('.posub[data-id="a2l0"]').count(), 2, '대마다 #1 · #2');

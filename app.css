@@ -2361,6 +2361,13 @@ span.apwh{cursor:inherit}
 /* Main Tool 띠: 장비마다 칩 "장비명 · Process · 공정" */
 .potools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
 .potl{display:inline-flex;align-items:center;gap:1px;height:20px;padding:0 3px;border:1px solid var(--s6);border-radius:4px;background:#fff}
+.potl.poch{height:auto;min-height:20px;align-items:flex-start}   /* 칠러 채널 줄이 위아래로 쌓이면 칩도 같이 커짐, 앞 칸은 첫 줄에 */
+.potl.poch>.podot,.potl.poch>.pohx{line-height:18px;align-self:flex-start}
+.pochs{display:inline-grid;gap:2px;margin:0 0 2px 6px;padding-left:6px;border-left:1px solid var(--s5)}
+.pochr{display:inline-flex;align-items:center;gap:3px;height:18px;white-space:nowrap}
+.pochl{min-width:3.4em;font-size:11px;color:var(--s9)}
+.poh .pgi.pochi{min-width:2.2em;height:14px;padding:0 3px;border:1px solid var(--s6);border-radius:3px;background:#fff;text-align:center}
+.potil,.pou{color:var(--s9);font-size:11px}
 .potl.z{border-style:dashed}
 .pott{font-weight:600}
 /* Process = 고르는 칸(CVD · Etch): 글 칸과 같은 높이 · 글꼴, 오른쪽 작은 ⌄ */
