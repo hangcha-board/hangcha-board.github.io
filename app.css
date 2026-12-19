@@ -472,6 +472,12 @@ body{letter-spacing:-.005em}
 .udbar svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .udbar i{width:1px;margin:.5em 0;background:rgba(255,255,255,.22)}
 @media print{.udbar{display:none!important}}
+/* 업데이트 창 바뀐 내역(12/19 밤 사용자) */
+#upd .bx:has(.updn){width:420px}
+#upd .updn{max-height:46vh;overflow:auto;border:1px solid var(--s6,#dfe3ea);border-radius:5px;padding:6px 10px;background:#fafbfc;font-size:12.5px;line-height:1.45}
+#upd .updv+.updv{margin-top:6px;padding-top:6px;border-top:1px solid var(--s5,#eceff3)}
+#upd .updv b{font-size:11.5px;color:var(--s9,#6b7280);font-weight:600}
+#upd .updv ul{margin:2px 0 0;padding-left:16px}
 
 /* 왼쪽 목록 (사용자가 마음에 들어한 빌드 65 모양 그대로. 12/16 확정: 함부로 바꾸지 말 것) */
 
@@ -2572,6 +2578,15 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 .poh .podest.ro{white-space:nowrap}
 .poh .podest.ro .trkro{font-weight:500;color:var(--c-text)}
 .poh .podest .poneed{font-weight:600;color:#c2410c}
+/* 물리는 Main Tool 테두리 안 Process · 공정(Main Tool 띠 없앰, 12/19 밤) */
+.poh .pomt .pomtp{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.poh .pomt .pomtp.ro{color:var(--s9);font-size:12.5px}
+.poh .pomt{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}
+/* 왼쪽 목록 P/O 줄: 3자 무역이면 번호 뒤 "→ End-user"(줄 높이 그대로, 길면 …) */
+.rail .ri .rlteu{flex:0 1 auto;min-width:0;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--s9);margin-left:5px}
+/* 총액 = 단가 칸 한 칸 아래 작게(12/19 밤) */
+.poh .pomc>.popr{display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center}
+.poh .popr>.posub{min-width:0;padding:1px 2px 0;font-size:11.5px;font-weight:500;color:var(--s9);line-height:14px}
 
 /* 업무 분장 탭(56-duty.js): 두 열 표. 왼쪽 좁은 팀 열 = 색 다른 바탕, 오른쪽 넓은 내용 열 = 흰 바탕. 경계 분명, 사무용 */
 .dutyw{max-width:1100px}
