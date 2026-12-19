@@ -3425,8 +3425,8 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await R2.locator('.pob3 .poadd').click(); await Z(); assert.equal(await act(), 'poht-a2-1-t');
   await p.keyboard.type('Tool B'); await p.keyboard.press('Tab'); await p.keyboard.type('Etch'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
   o = await cs('a2'); assert.deepEqual([o.pjTool, o.pjProc], ['Tool A · Tool B', 'Etch'], '같은 Process는 한 번');
-  /* 같은 날 출하인데 도착지가 다름 = 한 항차 안 "대별로" → #1 · #2, 원하면 다른 항차로 떼기 */
-  await R2.locator('.trkr.poln[data-id="a2l0"]:not(.posub) .pohsp button', { hasText: '대별로' }).click(); await Z();
+  /* 같은 날 출하인데 도착지가 다름 = 한 항차 안 "개별로" → #1 · #2, 원하면 다른 항차로 떼기 */
+  await R2.locator('.trkr.poln[data-id="a2l0"]:not(.posub) .pohsp button', { hasText: '개별로' }).click(); await Z();
   assert.equal((await cs('a2l0')).pjSplit, '1'); assert.equal(await R2.locator('.posub[data-id="a2l0"]').count(), 2, '대마다 #1 · #2');
   for (const [i, v] of [[0, 'Site A'], [1, 'Site B']]) { await put('trk-a2l0-to' + i, v); await p.keyboard.press('Escape'); await Z(); }
   assert.deepEqual((await cs('a2l0')).pjSets.map(x => x.to), ['Site A', 'Site B']);
