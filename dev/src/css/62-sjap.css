@@ -11,13 +11,14 @@
  * 칸 폭을 정하는 건 다섯 칸 안 내용만: 업체 배경 · 펼친 판 · 항차 일정 표 · 새 줄 안내 글처럼 줄 전체에 걸친 것은 폭을 늘리지 않음(contain).
  * 칸 머리는 표 밖(업체 안에선 위 고정 띠)이라 52-sjap.js apFitHead가 표가 잡은 칸 폭을 그대로 넣음 */
 @container apb (min-width:1081px){
-  .aptb{display:grid;grid-template-columns:fit-content(16.4cqw) fit-content(12.2cqw) fit-content(21.6cqw) fit-content(calc(38.8cqw - 9px)) fit-content(11cqw);width:fit-content;max-width:100%;border:1px solid var(--ap-edge);border-top:0;background:#fff}
-  .aptb>*,.aptb>.apcog>*,.aptb .apcog>.apr>*{grid-column:1 / -1;min-width:0}
-  .aptb>.apcog,.aptb>.apcog>.apr,.aptb>.apcog>.apr>.apg{display:grid;grid-template-columns:subgrid}
-  .aptb>:not(.apcog),.aptb>.apcog>:not(.apr),.aptb>.apcog>.apr>:not(.apg),.apr.apnew .apghost{contain:inline-size}
-  .aptb .apg>.apc4{min-width:min(400px,30cqw)}   /* 할 일 칸: 입력 안내 글이 세 줄로 접히지 않을 만큼은 */
+  /* 12/19 사용자 "화면 우측은 텅 비었는데? 장난해?" · "건별로 별도 박스, 갭": 넓은 화면은 P/O 상자를 열로 나란히(상자 최소 880px, 남는 폭은 상자가 나눠 가짐).
+   * 1536 = 1열, 1920 = 1열(넓게), 3440 = 3열. 펼친 P/O(아래 원래 판)는 한 줄 전체. 칸 머리 띠는 상자마다 칸 안 이름표가 있어 숨김 */
+  .aptb{display:block;width:auto;max-width:100%;border:0;background:transparent}
+  .aptb>.apcog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,1150px),1fr));column-gap:10px;align-items:start}
+  .aptb>.apcog>:not(.apr),.aptb>.apcog>.apr.open{grid-column:1 / -1;min-width:0}
+  .aptb>.apcog>.apr{min-width:0}
   .aptb .apg>.apc1{min-width:120px}.aptb .apg>.apc2{min-width:min-content}.aptb .apg>.apc3{min-width:110px}.aptb .apg>.apc5{min-width:80px}   /* 칸 머리 글자보다는 넓게 */
-  .main.sj.ap .colh.aph0{box-sizing:border-box;border:solid var(--ink);border-width:0 1px}   /* 표 바깥 테와 같은 자리에서 칸이 시작 */
+  .main.sj.ap .colh.aph0{display:none}
   .aptb>.apleg{margin:0;padding:5px 9px;box-shadow:inset 0 -1px 0 var(--ap-line)}
   @supports (field-sizing:content){   /* 쓰는 칸은 글 길이만큼 칸 폭에 반영(없으면 기본 폭으로 계산돼 칸이 덜 줄어듦) · 높이도 글만큼 */
     .aptb .apg textarea.autoh{field-sizing:content;width:auto;min-width:100%;max-width:100%;height:auto !important}
@@ -141,11 +142,8 @@
 .main.sj.ap .aps .sjsr.sjsub::before{content:'└';position:absolute;left:-9px;top:2px;font-size:11px;color:var(--s8)}
 .main.sj.ap .aps .sjq{margin:0;width:100%;font-size:var(--f-sm)}
 .main.sj.ap .aps .sjadd{min-height:5px}
-.aplbg{margin-top:6px;padding-top:5px;box-shadow:inset 0 1px 0 var(--ap-line)}
-.aplbl{display:inline-block;margin:0 0 2px;padding:0 5px;border:0;border-radius:3px;background:var(--s3);font:inherit;font-size:10.5px;font-weight:600;line-height:15px;color:var(--c-text2);cursor:pointer}
-.aplbx{padding:1px 4px;font-size:var(--f-xs);line-height:15px;color:var(--c-text2);white-space:pre-wrap;overflow-wrap:anywhere}
-.aplbx.lv{padding-left:14px}
-.aplbx.u-r{color:var(--red11)}.aplbx.u-y{color:var(--amber11)}
+.aplbg,.aplot{margin-top:8px;padding-top:6px;box-shadow:inset 0 1px 0 var(--ap-line)}
+.main.sj.ap .aplbg .sjq,.main.sj.ap .aplbg .sjadd{display:none}   /* 항차 경과는 쓰는 빈 줄 없음(줄 Enter · 우클릭 행 추가) */   /* 항차에만 적힌 경과 · 할 일 묶음(12/19 밤 옛 판 없앤 뒤 여기서 고침) */
 
 /* 4칸: 해결할 문제 + 할 일 */
 .approb{margin:0 0 6px;padding:5px 6px 5px;border-radius:4px;background:#fff7ed;box-shadow:inset 0 0 0 1px #f9d9b8}
@@ -153,7 +151,7 @@
 .main.sj .approb textarea.apf{font-weight:600}
 .apl{position:relative;--tile:transparent;--tile-edge:transparent;--lnbg:#fff}
 .apl.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:11px}
-.apl.two>.apqw,.apl.two>.apmirn{grid-column:1 / -1}
+.apl.two>.apqw{grid-column:1 / -1}
 .apcol{display:flex;flex-direction:column;gap:1px;min-width:0}
 .apu{position:relative;min-width:0}
 .apu.apif{margin-left:calc(21px + 14px * (var(--ifd,1) - 1))}
@@ -211,30 +209,10 @@ span.apwh{cursor:inherit}
 .main.sj .apqw textarea.apq{flex:1 1 auto;min-height:21px;margin:0;padding:3px 5px;font-size:var(--f-sm)}
 .apl.sjdrop{outline:2px solid var(--a9);outline-offset:3px;border-radius:4px}
 .apend{margin:3px 0 0 5px}
-.aplots{margin-top:8px;padding-top:5px;box-shadow:inset 0 1px 0 var(--ap-line)}
-.aplr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;width:100%;padding:3px 4px;border:0;border-radius:3px;background:none;font:inherit;font-size:var(--f-xs);line-height:15px;text-align:left;color:var(--c-text2);cursor:pointer}
-.aplr:hover{background:var(--s2)}
-.aplr b{font-weight:600;color:var(--c-text)}
-.aplr .apld{color:var(--orange11);font-weight:600;font-variant-numeric:tabular-nums}
-/* 펼친 동안 그림 목록 */
-.apmir .apmirn{margin:0 0 3px;font-size:10.5px;color:var(--c-text3)}
-.apmir .apmc{columns:2;column-gap:12px}
-.apxr{display:flex;align-items:flex-start;gap:4px;padding:2px 3px;border-radius:3px;break-inside:avoid;font-size:var(--f-sm);line-height:16px;cursor:pointer}
-.apxr:hover{background:var(--s2)}
-.apxr.hd{font-weight:700;align-items:center}
-.apxr.dn .apxt{color:var(--s10)}
-.apxr.ck{background:#fffbea}
-.apxr.if{margin-left:20px}
-.apxr .apxt{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
-.apxr .apnum{order:0}
 /* 5칸: 목표 */
 .apgl i{font-style:normal}
 .main.sj textarea.apf.apgoal{font-size:var(--f-md);font-weight:700;line-height:17px;color:var(--ink)}
 
-/* 펼친 아래 = 원래 판 */
-.apdet{padding:6px 11px 14px 9px;background:var(--c-bg);box-shadow:inset 0 1px 0 var(--ap-line)}
-.main.sj.ap .apdet .colh.sjch{position:static;margin:2px 0 5px;padding:0 var(--card-pr,14px) 0 var(--card-px,14px);background:transparent}
-.apdet .cgrp:first-of-type{margin-top:0}
 
 /* 새 줄(빈 양식) */
 .apr.apnew{background:#fcfcfd}
@@ -264,7 +242,6 @@ span.apwh{cursor:inherit}
 @container apb (max-width:680px){
   .apg{grid-template-columns:minmax(0,1fr)}
   .apg>.apc2{box-shadow:inset 0 1px 0 var(--ap-line)}
-  .apmir .apmc{columns:1}
   .apco .coadd,.apco .comemo{margin-left:3px}
   .apco{flex-wrap:wrap}
 }
@@ -272,7 +249,7 @@ span.apwh{cursor:inherit}
 /* 인쇄: 관리표만 A3 가로 */
 @page apmain{size:A3 landscape;margin:8mm}
 @media print{
-  body:has(.main.sj.ap) .hd,.main.sj.ap .rail,.main.sj.ap .bhead,.main.sj.ap .pjtop,.main.sj.ap .linkbar,.main.sj.ap .bend,.main.sj.ap .apdet,.main.sj.ap .apqw,.main.sj.ap .apnew,.main.sj.ap .apxb,.main.sj.ap .apend,.main.sj.ap .apclosed,.main.sj.ap .apcobg .sjq,.main.sj.ap .aps .sjq,.main.sj.ap .sjadd,.main.sj.ap .tail,.main.sj.ap .sjlkw,.main.sj.ap .sjx,.main.sj.ap .apco .pm,.main.sj.ap .coadd,.main.sj.ap .comemo,.main.sj.ap .apmirn,.main.sj.ap .apwh.need,.main.sj.ap .apl .ln>input[type=checkbox],.pop,.menu,#toast{display:none !important}
+  body:has(.main.sj.ap) .hd,.main.sj.ap .rail,.main.sj.ap .bhead,.main.sj.ap .pjtop,.main.sj.ap .linkbar,.main.sj.ap .bend,.main.sj.ap .apqw,.main.sj.ap .apnew,.main.sj.ap .apxb,.main.sj.ap .apend,.main.sj.ap .apclosed,.main.sj.ap .apcobg .sjq,.main.sj.ap .aps .sjq,.main.sj.ap .sjadd,.main.sj.ap .tail,.main.sj.ap .sjlkw,.main.sj.ap .sjx,.main.sj.ap .apco .pm,.main.sj.ap .coadd,.main.sj.ap .comemo,.main.sj.ap .apwh.need,.main.sj.ap .apl .ln>input[type=checkbox],.pop,.menu,#toast{display:none !important}
   html:has(.main.sj.ap),body:has(.main.sj.ap),body:has(.main.sj.ap) #app,.main.sj.ap{page:apmain}
   html:has(.main.sj.ap),body:has(.main.sj.ap),body:has(.main.sj.ap) #app{height:auto !important;overflow:visible !important;background:#fff}
   .main.sj.ap,.main.sj.ap .bpane,.main.sj.ap .bscroll{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important;margin:0 !important;background:#fff}
@@ -290,5 +267,20 @@ span.apwh{cursor:inherit}
   .main.sj.ap .apg{grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr}
   .main.sj.ap .aptb .apg{grid-template-columns:subgrid}
   .main.sj.ap .apl.two{grid-template-columns:1fr 1fr}
-  .main.sj.ap .apmir .apmc{columns:2}
 }
+
+/* P/O마다 따로 상자(사용자 12/19 "건별로 다 칸 띄워 · 별도 박스로 만들어 갭 두고 · 모서리 아주 살짝 둥글게"):
+ * 상자 사이 회색 틈 + 사방 테두리로 닫음, 머리 줄(P/O 번호 · 이름)은 옅은 회색 바닥 + 조금 큰 굵은 글. 칸 선은 그대로 한 격자(subgrid) */
+.main.sj.ap .aptb{border-color:transparent;background:transparent}
+.main.sj.ap .apcog{margin-top:14px}
+.main.sj.ap .apcog:first-of-type,.main.sj.ap .aptb>.apleg+.apcog{margin-top:6px}
+.main.sj.ap .apco{border:1px solid color-mix(in srgb,var(--cc) 38%,#fff);border-left:5px solid var(--cc);border-radius:5px}
+.main.sj.ap .apco:has(+.apcobg){border-bottom:0;border-radius:5px 5px 0 0}
+.main.sj.ap .apcobg{border:1px solid var(--s6);border-top:0;border-radius:0 0 5px 5px}
+.main.sj.ap .apr{margin-top:8px;border:1px solid var(--s7);border-left:5px solid color-mix(in srgb,var(--cc) 60%,#fff);border-radius:5px;box-shadow:none;overflow:clip}
+.main.sj.ap .apr .poh .aptn{font-size:14px}
+.main.sj.ap .apr .poh textarea.apf.popon{font-size:14px}
+.main.sj.ap .apnone,.main.sj.ap .apclosed{margin-top:8px}
+@media print{.main.sj.ap .apr{break-inside:avoid}}
+@container apb (min-width:1081px){.main.sj.ap .colh.aph0{display:none}}   /* 넓은 화면 = 상자마다 칸 안 이름표(위 칸 머리 띠 없음) */
+.main.sj.ap .aptb .apl.two{grid-template-columns:minmax(0,1fr)}   /* 상자 안 할 일 = 한 단(상자 폭이 좁아 두 단이면 글이 세로로 쪼개짐) */

@@ -286,3 +286,21 @@
 - 접기: 기본 펼침, 접은 카드만 ui.sjf.mtf['P/O id:줄'] = 1(sj_sjui에 저장, 이 기기). 요약 누르거나 › 누르면 펼침. 카드 빼면 뒤 카드 기억 당김(pohFoldShift), 새 카드는 펼침. pohToolSum = 스크러버 "TEOS · NF3 세정 · 4인렛 · 1500 slm", 칠러 "2채널 · 같은 챔버 · 20~70 / 40~90℃".
 - 키: pohVert가 카드 안이면 [data-mr] 줄 위 · 아래(같은 칸 있으면 그 칸, 없으면 그 줄 첫 칸), 끝 줄이면 그대로(고르는 칸 값 안 바뀜). Enter · Tab은 그대로 DOM 순서(접힌 카드 몸은 없음).
 - 검사: 'P/O 머리' 카드 이름표 · ↑↓ 카드 안 · 접기(요약 'Ar · 4인렛', 접어도 장비명 고침, sj_sjui.mtf, 요약 누르면 펼침). 전후 그림(기밀) /mnt/project-files/new-orders/pdfmain/mt59/.
+
+
+## 수주 60 + 원래 앱 118 (12/19 저녁, 사용자 지적 연달아 · 코디 전달)
+- 52-sjap: 맨 아래 새 P/O 줄(apNewRow)과 "아직 P/O가 없어" 줄 안 그림(함수는 남김). apOpen(c) = ui.only === c.id(펼치기 단추 · ui.sjf.apOpen · apAll 안 씀, 툴바 "깊은 내용" 단추 뺌), ACT.apOpen = goCase. apSave(el) = data-c 저장 함수(Enter · Tab이 사이트 등 다른 저장도 타게). AP_FL pjPlant 더함.
+- 62-sjap: 넓은 관리표(1081+) = .apcog 격자 repeat(auto-fill, minmax(min(100%,1150px),1fr)), 펼친 줄 · 띠는 전체 폭, 칸 머리 .colh 숨김. P/O 상자(.apr 테 · 둥근 5px · 왼쪽 업체 색 막대), 업체 띠도 상자.
+- 55-pohead: 기본 띠 줄 셋(.pobr) = [이름 · PO No. · PO Date · 제품 · PO 종류] / [모델 표] / [고객사 · 담당 · 사이트 팹명 · 공장명 · 도시명 (+ Agent면 End-user 맨 끝)]. 모델 표 = .pomh 머리 줄 + .pomc 줄(subgrid, --pomn 칸 수 같게, 빈 칸 .posp.none) + .pomft [+] · 총 수량. pjMods[].mt = 물리는 Main Tool(pohSel, 직접 입력 = ui.pohOwn 'pohm-…-mt'), 항차 줄 .pomtt · 카드 .potln. 이름표 pohModLab(kind). 예시 글 POH_EX · POH_DEX · POH_SITE · POH_DEST. 사이트 = pjFab · pjPlant(새) · pjPlace, 항차 도착지 = destFab(새) · dest(공장명) · destCity(새), 비면 P/O 사이트 물려받아 진한 회색 자리 글. 소요일 pohDays(도착 예정 → 없으면 희망일). 제품 칩 파츠여도 .pjk2w.off(visibility) 자리 유지, ACT.pohCuT 초점 안 옮김. Main Tool 접기 없음(pohFoldOn = false). 엑셀 칸: pohEd(고치기 칸) · .pnav(고르기) · window keydown 캡처 pohGeo(화면 자리 기준, 모델 줄 · 카드는 pohVert 먼저).
+- 스태시였던 것 포함: 선적 줄 · #k 줄 우클릭 삭제하기(pohLotPop · ACT.pohLotDel), 항차 수 줄이면 뒤에서 trashMark, 경고 = 줄 끝 짧게(pohWarnCell, 좁으면 @container apb ≤1300 줄 밑).
+- 65-pohead 맨 끝 블록 '12/19 저녁 사용자: 구분이 확실하게'가 위 옛 모양을 덮음(띠 색 --bc/--bf/--bl/--bb, 칸 테 #a9adb9, 글 14px).
+- 함정: 고른 칩이 굵어지면 폭이 늘어 옆 칸이 다음 줄로 넘어감 → .on 굵기 그대로. 날짜 칸(trkCell) 자리 글은 '미확인' → 예시로 replace. .pomh가 .pomc 클래스를 같이 쓰면 검사 '.pomc' 첫째가 머리 줄이 됨 → 따로 둠.
+- 실제 자료(기밀, /mnt/project-files/new-orders/excel9/): mk-site-1219.js(사이트 3칸), mk-mt-1219.js(물리는 Main Tool), 백업 before-60.
+- 출하일 색(pohShipTone → 줄 sh-g · sh-y · sh-r · sh-p): 90~60 초록 · 60~30 노랑 · 30 미만 빨강 · 지남 회색, 줄 옅은 바탕 + 왼쪽 막대 + 출하일 칸 진하게. 모델명 불일치 경고 pohWarnHtml(짝 없는 항차 모델 ↔ 항차 없는 P/O 모델). 사양 x(기타 → 특이사양)는 12/19 밤 "일단 빼" → pohSpecKeys에서 뺌(scr = ch, chi = u 적힌 것 있을 때만), 자료 그대로.
+- 12/19 밤 (같은 배포): 판 위 단추 줄 지움 = 49-sjreport.js · 50-sjflow.js 파일째 삭제, sjBarHtml · sjTabNow · ui.sjf.tab · apPrint · sjBgAll · sjIfAll · 보고에 우클릭(sjRep · sjBgRep · SJ_REP) 지움, 60-suju.css 보고 · 구상 · .sjtg · .sjrpm 지움(ui.sjf.bgAll · ifHide는 저장값 그대로 씀, 단추만 없음). 판 | 모듈 틀 = sjTabStrip(54-modtpl, .ctabs .ctab, 64-modtpl.css 끝, .bpane 세로 flex). 원래 앱은 tplTabsHtml 그대로.
+- 가운데: 64-modtpl.css 끝 `.main.sj.ap:not(.tplv):not(:has(.apcog>.apr~.apr)) .bscroll.bd{--board-max:1640px}` (업체마다 P/O 상자 하나뿐이면 판 폭 = 상자 하나, 가운데).
+- 이름: sjNameFix(10-model normDoc, SJ만) = 'PO 번호 · 날짜'(번호 = pjPo일 때) → 'PO 번호', 'n차 모델 n대'(n = qty) → 'n차 모델'. pohLotAuto에서 대수 뺌(pohLotWasAuto가 옛 모양도 자동으로 봄), P/O 번호 적으면 이름 = 'PO 번호'(41-lanes · 52-sjap), PO Date 바꿔도 이름 안 바뀜.
+- 12/19 밤 2: 옛 판 없앰 = apOpen() 늘 false, apDetHtml · apMirror · ACT.apGo · ACT.apPrint · apLotNow(항차별 지금) 지움(62-sjap.css 그 꾸밈도). 항차에만 있는 할 일 = apC4 .aplot(apList(l, apUnits(l), live, noQ)), 경과 = apC3 .aplbg(sjBgHtml(l, …, full)). 끌기 apend = 그 .apl[data-case](47-sjdrag). 항차 고르기 = 선적 띠 .trkr.cur + goCase가 그 줄로 스크롤(40-board).
+- 이름표: pohLotLab(l,i) = 'n항차'(55-pohead), 선적 띠 이름 단추 .trkn = goCase(그 항차), 왼쪽 목록 sjRailName(c)(41-lanes rail에서만).
+- 칠러 제어 A안: pohChSel(55-pohead) = 채널마다 chL(위치 POH_CHL) · chM(제어 POH_CHM) · chW(Switching POH_CHW) 배열 + chQ 메모(pjTools[]에 더함). 비면 .need 노랑 "확인 필요". 표 .pochs 격자 5칸(폰 apb ≤600 = 3칸). 실제 자료 mk-chictl-1219.js(excel9, 백업 before-60b).
+

@@ -51,3 +51,19 @@
   .tgrid{grid-template-columns:minmax(0,1fr)}
   .main:not(.sj) .bhead .sjbar{position:static;justify-content:flex-end;margin:5px 0 2px}
 }
+
+/* ── 수주 12/19 밤 사용자: 판 위 단추 줄 없앰 → "꼭 필요한 게 있다면 크롬처럼 탭으로". 판 | 모듈 틀 = 판 맨 위 탭 띠, 고른 탭은 아래 판과 한 바탕(이음 곡선) ── */
+.main.sj .bpane{flex-direction:column}
+.main.sj .bpane>.bscroll{min-height:0}
+.ctabs{flex:none;display:flex;align-items:flex-end;gap:2px;height:35px;padding:0 0 0 14px;box-sizing:border-box;background:#d5d6db}
+.ctab{position:relative;display:flex;align-items:center;gap:7px;height:29px;min-width:128px;padding:0 16px;border:0;border-radius:8px 8px 0 0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:#4a4d55;text-align:left;cursor:pointer;white-space:nowrap}
+.ctab small{font-size:12px;font-weight:600;color:#7a7d86}
+.ctab:not([aria-selected="true"]):hover{background:#e3e4e8;color:var(--ink)}
+.ctab[aria-selected="true"]{z-index:1;background:var(--c-bg);color:#111216;cursor:default}
+.ctab[aria-selected="true"]::before,.ctab[aria-selected="true"]::after{content:'';position:absolute;bottom:0;width:8px;height:8px;pointer-events:none}
+.ctab[aria-selected="true"]::before{left:-8px;background:radial-gradient(circle at 0 0,transparent 7.5px,var(--c-bg) 8px)}
+.ctab[aria-selected="true"]::after{right:-8px;background:radial-gradient(circle at 100% 0,transparent 7.5px,var(--c-bg) 8px)}
+.ctab:focus-visible{outline:2px solid var(--a9);outline-offset:-3px}
+.ctab.tpltab.hot{animation:tplhot 1.6s ease-out}
+/* 가운데로(12/19 밤 사용자 "우측 빈 공간 없애고 가운데로 좀 옮겨라 전체적으로"): 한 업체에 P\u004f 상자가 하나뿐인 화면(P\u004f 고름 등)은 판 폭 = 상자 하나 폭으로 줄여 가운데. 둘 이상이면 넓게 여러 열(62-sjap) */
+.main.sj.ap:not(.tplv):not(:has(.apcog>.apr~.apr)) .bscroll.bd{--board-max:1640px}

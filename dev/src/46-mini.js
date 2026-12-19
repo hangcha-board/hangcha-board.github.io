@@ -151,7 +151,7 @@ function miniMenuBtn(c) {
  * 간단 버전 목록 = "카드로 모아 보기"(격자 화면) + 그 밑에 간단히 보기 PO들(업체 딱지), 본 버전 목록 = 원래 업체 폴더 트리(간단 버전 PO는 빠짐). 접힘은 이 기기에 기억 */
 ACT.goMini = function (el, e) {
   if (e) e.stopPropagation();
-  closeFloat(); ui.miniView = 1; ui.miniPick = 0; if (SJ && ui.sjf) ui.sjf.tab = 'board'; ui.co = ''; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
+  closeFloat(); ui.miniView = 1; ui.miniPick = 0; ui.co = ''; ui.only = ''; ui.sel = ''; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = '';
   try { history.pushState({ hcCo: '', hcMini: 1 }, ''); } catch (x) {}
   render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
 };

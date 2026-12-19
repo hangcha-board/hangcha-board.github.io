@@ -117,7 +117,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .ln .pbchip:hover{background:var(--a4)}
 .dghost2>.sjsr{position:relative;margin:0 0 3px;padding:0;border-radius:4px;background:#fbfbfc;box-shadow:0 0 0 1px var(--s5)}
 .dghost2>.sjsr textarea{display:block;width:100%;border:0;background:transparent;font:inherit;font-size:var(--f-md);line-height:16px;padding:5px 8px;resize:none;color:var(--c-text);overflow:hidden}
-.dghost2>.sjsr .sjx,.dghost2>.sjsr .sjrpm{display:none}
+.dghost2>.sjsr .sjx{display:none}
 
 /* PIC · 담당자 창: 딱지 옆. 1줄 이름 · 목록 · 2줄 색 · 저장 */
 .pop.picpop{width:240px;padding:5px 6px 6px}
