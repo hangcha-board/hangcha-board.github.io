@@ -12,7 +12,7 @@ var AP_WHEN = ['즉시', 'P\u004f 전', '출하 전', '셋업 전', '회신 직�
 var AP_PILLS = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', 'Set-up'], ['eval', '평가']];
 var AP_MORE = [['run', '운영 중'], ['mass', '양산'], ['hold', '반품 · 보류']];
 var AP_CC = ['#2f62c9', '#d0433f', '#23915a', '#7b52c9', '#cf7a1f', '#1f8f9e'];
-var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjPlant: '공장명', pjEndU: 'End-user', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: '궁극 목표' };
+var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: 'Agent사', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: '궁극 목표' };
 var AP_LONG = { pjWhy: 1, pjProb: 1, pjGoal: 1, pjRmk: 1, pjPoNt: 1 };
 function apOn() { return SJ && !ui.sjf.apOff; }
 /* 날짜: 올해면 12.17, 다른 해면 '27.01.30 (관리표 모양) */
@@ -57,7 +57,7 @@ function apLegendHtml() {
     '<span class="aplt">진행</span><span class="app s-done"><b class="appb">끝남</b></span><span class="app s-now"><b class="appb">진행 중</b></span><span class="app s-wait"><b class="appb">대기</b></span><span class="app s-todo"><b class="appb">아직</b></span></div>';
 }
 function apHeadHtml() {
-  return '<div class="colh aph0" aria-hidden="true"><span>사양 · 평가</span><span>진행</span><span>배경 · 경과</span><span>Action Plan<em>1번부터 순서대로 하기</em></span><span>궁극 목표</span></div>';
+  return '<div class="colh aph0" aria-hidden="true"><span>Task</span></div>';
 }
 function apCoBand(co, n, open, full) {
   return '<div class="apco" data-id="' + co.id + '">' + (full ? '' : pmBtn(open, 'coFold', co.id, '업체')) +
@@ -65,13 +65,13 @@ function apCoBand(co, n, open, full) {
     urgDot(urgOfCo(co), 'cod', 'co', co.id) + coToolsHtml(co) + '</div>';
 }
 /* 업체 배경(사용자 12/17: 무엇을 고르든 업체 맨 위에 같은 모양) = 띠 밑 한 줄 칸 */
-function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '업체 배경') + '</div>'; }
+function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '목표') + '</div>'; }
 
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
   var open = apOpen(c), live = !c.closed, lots = apLots(c);
   return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg">' +   // 맨 위 = P\u004f 머리(55-pohead.js 세 띠)
-    apC1(c, lots, open) + apC2(c) + apC3(c, lots, open, live) + apC4(c, lots, open, live) + apC5(c) + '</div>' + '</div>';
+    '<span class="aptl">Task</span>' + apC4(c, lots, open, live) + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
 }
 function apKV(lab, v, cls) { return '<div class="apkv' + (cls ? ' ' + cls : '') + '"><span class="apk">' + lab + '</span><span class="apv">' + v + '</span></div>'; }
 function apRo(v) { return v ? '<span class="apro">' + esc(v) + '</span>' : DASH; }
@@ -174,7 +174,7 @@ function apList(c, R, live, noQ) {   // noQ = 쓰는 줄 없음(항차 할 일 �
   var U = R.U, n = U.length, cut = apCut(U);
   var col = function (a, b, k) { var s = ''; for (var i = a; i < b; i++) s += apUnitHtml(U[i], live, R); return '<div class="apcol" data-xcol="a' + k + '">' + s + '</div>'; };
   var h = '<div class="apl' + (cut < n ? ' two' : '') + '" data-case="' + c.id + '">' + (n ? col(0, cut, 1) + (cut < n ? col(cut, n, 2) : '') : '');
-  if (live && !noQ) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="누가 무엇을 하기 (언제) 쓰고 Enter   예: 영업 고객에게 일정 확인 연락하기 (즉시)" aria-label="할 일 쓰기: 부서 · 할 일 · (언제)"></textarea>' + tplBtnHtml(c, 'apq-' + c.id) + '</div>';
+  if (live && !noQ) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="할 일 쓰기: 부서 · 할 일 · (언제)"></textarea>' + tplBtnHtml(c, 'apq-' + c.id) + '</div>';
   return h + '</div>';
 }
 function apUnitHtml(u, live, R) {
@@ -204,7 +204,7 @@ function apTile(x, ap, show) {
 }
 /* 업체마다 맨 아래 빈 줄(관리표 "새 PO 입력용"): 모델 쓰고 Enter = 새 P\u004f 한 줄(위에 P\u004f 머리), 커서는 수량으로 */
 function apNewRow(co) {
-  return '<div class="apr apnew" data-co="' + co.id + '"><div class="apg"><div class="apc1"><span class="apnl">새 PO 입력용</span><textarea rows="1" class="qline autoh apnq" data-a="noop" data-fk="apn-' + co.id + '" data-co="' + co.id + '" data-e="apNew" data-nl="1" placeholder="모델 쓰고 Enter (예: Chiller ABC-10)" aria-label="새 PO: 모델 쓰기"></textarea>' +
+  return '<div class="apr apnew" data-co="' + co.id + '"><div class="apg"><div class="apc1"><span class="apnl">새 PO 입력용</span><textarea rows="1" class="qline autoh apnq" data-a="noop" data-fk="apn-' + co.id + '" data-co="' + co.id + '" data-e="apNew" data-nl="1" placeholder="여기에 입력하세요" aria-label="새 PO: 모델 쓰기"></textarea>' +
     '<div class="apghost">위에 P\u004f 머리(기본 · 선적 · Main Tool) · 스펙 · Eval. Period · Remarks</div></div>' +
     '<div class="apc2 apghost">진행 · 메모</div><div class="apc3 apghost">배경 (Goal)<br>경과 (Status)</div><div class="apc4 apghost">해결할 문제<br>1 누가 무엇을 하기 (언제)</div><div class="apc5 apghost">목표</div></div></div>';
 }

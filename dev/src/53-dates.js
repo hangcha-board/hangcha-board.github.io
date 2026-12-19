@@ -61,7 +61,7 @@ var ICO_CAL = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="c
 /* ───────── 항차 일정 표 (사용자 12/18 손그림: "항차마다 출하 · 도착도 트래킹해야 한다는 걸 보여 주는 것", 신규 수주 관리표) ─────────
  * 관리표 P\u004f 줄 아래 전체 폭 작은 표: 행 = 항차(1차 · 2차 …, 모델 · Qty), 열 = P\u004f 약속일(Supplier Commitment = 70% 납품) · 공장 출하 · 도착 · 70% 납품 대금 · 30% 승인(날짜 · 대금).
  * 자료는 펼친 판 항차 카드와 같음: date(P\u004f 약속일 = 카드 '도착 희망일') · pjShip(출하일) · pjEta(도착, 새 칸) · pjAcc(승인 기한) · pjPay1 · pjPay2.
- * 날짜를 바꾸면 옛 값은 c.pjDh[f] = [{v, at}]에 남아 칸 앞에 취소선(올리면 바뀐 기록 전부). 확인 딱지 = c.pjDq[f](누르면 확인함).
+ * 날짜를 바꾸면 옛 값은 c.pjDh[f] = [{v, at}]에 기록만 남음(화면엔 안 보임, 사용자 12/19). 확인 딱지 = c.pjDq[f](누르면 확인함).
  * 칸 = 글처럼 보이는 쓰는 칸: Enter = 저장하고 아래 항차, Shift+Enter · ↑ = 위, ↓ = 아래, Tab · Shift+Tab = 옆 칸, Esc = 원래 값, F2 = 글 끝으로.
  * "5월 초"처럼 대략 쓴 값도 그대로(늦음은 가장 이른 날로 따짐). 빈 칸 = 빨간 "미확인". 약속일보다 늦으면 빨강 + 며칠, 14일 안이면 D-n */
 var TRK_F = ['date', 'pjShip', 'pjEta', 'pjAcc'];
@@ -104,11 +104,7 @@ function trkPut(c, f, v) {
   c[f] = v; if (f === 'pjShip') c.shipAuto = 0;
   return true;
 }
-function trkOldHtml(l, f) {
-  var H = (l.pjDh || {})[f] || []; if (!H.length) return '';
-  var tip = H.map(function (x) { return (trkTxt(x.v, f) || '빈 칸') + ' (' + fmtYMD(x.at) + ' 바꿈)'; }).join(' → ') + ' → 지금 ' + (trkTxt(l[f], f) || '미확인');
-  return '<s class="trkold" title="바뀐 기록: ' + esc(tip) + '">' + esc(trkTxt(H[H.length - 1].v, f) || '빈 칸') + '</s>';
-}
+function trkOldHtml(l, f) { return ''; }   // 옛 값 취소선 · 바뀐 기록은 화면 어디에도 안 보임(사용자 12/19 "지워진 표시 있는 이상한 거 그냥 다 없애" · "내가 실수 많은 인간이라고 홍보하냐"). 기록(c.pjDh)만 남음
 function trkDd(t) { var dd = dayDiff(t, now()); return dd >= 0 && dd <= 14 ? '<span class="trkb dd" title="' + fmtYMD(t) + '까지 ' + dd + '일">' + (dd === 0 ? 'D-day' : 'D-' + dd) + '</span>' : ''; }
 /* 칸 뒤 딱지: 약속일보다 늦음(+n일) · D-n · 지남 · 확인. 표와 펼친 판 항차 카드가 같이 씀 */
 function trkBadges(l, f, prom, dd, card) {

@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":118};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":119};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1209,7 +1209,7 @@ document.addEventListener('keydown', function (e) {
   var k = (e.key || '').toLowerCase();
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y') && mode && !ui.modal) {
     var tg = el && el.tagName;
-    if (tg === 'INPUT' && el.type !== 'checkbox' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+    if ((tg === 'INPUT' && el.type !== 'checkbox' || tg === 'TEXTAREA' || tg === 'SELECT') && !(el.classList && el.classList.contains('pnav'))) return;   // 엑셀식 "고른 상태" 칸(pnav, 글 안 치는 중)에선 앱 되돌리기(사용자 12/19 "+ 누르자마자 Ctrl+Z 안 되잖아")
     e.preventDefault();
     var isRedo = k === 'y' || e.shiftKey;
     if (isRedo ? redo() : undo()) { render(); var tt = document.getElementById('toast'); if (tt) tt.innerHTML = ''; udSync(); }   // 사용자: 단축키 땐 아무 알림도 띄우지 말 것(떠 있는 뒤로 · 앞으로는 상태만 맞춤)
@@ -1658,7 +1658,7 @@ function addBoxHtml() {
   var pa = a.parent && IX.item[a.parent];
   if (pa) h += '<div class="row addref"><span class="tx">└ ' + esc(itemText(pa)) + '의 하위로</span><button type="button" class="lnk" data-keep="1" data-a="addNoParent">따로 쓰기</button></div>';
   if (par) h += '<div class="row addref"><i class="lk" style="background:' + (linkColor(par) || LINK_COLORS[0]) + '"></i><span class="tx">↳ ' + esc(itemText(par)) + '에 이어서</span><button type="button" class="lnk" data-keep="1" data-a="addNoRef" aria-label="잇지 않기">✕</button></div>';
-  h += '<input type="text" data-fk="add" data-m="add.text" data-e="addSave" value="' + esc(a.text) + '" placeholder="여기에 입력하고 Enter" aria-label="' + (a.side === 'wait' ? '답 기다리는 것 쓰기' : '내 차례 쓰기') + '">';
+  h += '<input type="text" data-fk="add" data-m="add.text" data-e="addSave" value="' + esc(a.text) + '" placeholder="여기에 입력하세요" aria-label="' + (a.side === 'wait' ? '답 기다리는 것 쓰기' : '내 차례 쓰기') + '">';
   return h + '</div>';
 }
 /* 하위 항목 쓰는 칸: 상자 · 안내 없이 긴 밑줄 하나. Enter = 저장하고 다음 줄, 바깥 클릭 = 저장(빈 채면 사라짐), Esc = 취소 */
@@ -1757,7 +1757,7 @@ function itemCardHtml(it, c) {
   else h += B('itReopen', '다시 열기');
   if (s !== 'done') h += '<button class="btn md" data-a="linkStart" data-id="' + it.id + '">연결하기</button>';
   h += '<button class="btn md txt danger sp" data-a="itDelete" data-id="' + it.id + '">삭제하기</button></div>';
-  if (s !== 'done') h += logAddHtml('itLog', '이 안건의 메일 · 메모를 여기에 입력하고 Enter');
+  if (s !== 'done') h += logAddHtml('itLog', '여기에 입력하세요');
   return h + '</div>';
 }
 function dueInput(it) {
@@ -1807,7 +1807,7 @@ function doneTail(list, c) { return list.slice(0, 30).map(function (it) { return
 function itemsSecHtml(c, ci, lg) {
   var S = function (col, name, list, done, tip, first) {
     return '<div class="sh shc-' + col + '"' + (first ? '' : ' style="margin-top:8px"') + '><span>' + name + '</span><span class="n">' + list.length + '</span></div>' + sideListHtml(list, c) + doneTail(done, c) +
-      '<input type="text" class="qline' + (lg ? ' lg' : '') + '" data-fk="qa-' + col + '" data-m="qadd.' + col + '" data-e="quickAdd" data-col="' + col + '" value="' + esc(ui.qadd[col] || '') + '" placeholder="여기에 입력하고 Enter" title="' + tip + '을 쓰고 Enter" aria-label="' + name + ' 쓰기">';
+      '<input type="text" class="qline' + (lg ? ' lg' : '') + '" data-fk="qa-' + col + '" data-m="qadd.' + col + '" data-e="quickAdd" data-col="' + col + '" value="' + esc(ui.qadd[col] || '') + '" placeholder="여기에 입력하세요" title="' + tip + '을 쓰고 Enter" aria-label="' + name + ' 쓰기">';
   };
   return S('me', '내 차례', ci.me, ci.meDone, '내가 할 일', 1) + S('cu', '고객 회신 대기', ci.cu, ci.cuDone, '고객에게서 기다리는 답') + S('in', '내부 회신 대기', ci.inn, ci.inDone, '회사 내부에서 기다리는 답');
 }
@@ -1825,7 +1825,7 @@ function lotListHtml(o) {
   };
   if (o.kind !== 'voy') {   // 항차: PO처럼 메일 · 메모 · 단계를 따로 굴릴 것마다 한 줄
     return '<div class="sec" style="gap:2px"><div class="sh"><span>항차</span><span class="n">' + ks.length + '</span></div>' + ks.map(rowOf).join('') +
-      '<input type="text" class="qline" data-fk="sub-' + o.id + '" data-id="' + o.id + '" data-e="subAdd" placeholder="여기에 입력하고 Enter (예: 1차)" title="따로 챙길 항차마다 한 줄. 전체 판에서 이 PO 아래에 줄이 생겨" aria-label="항차 추가"></div>';
+      '<input type="text" class="qline" data-fk="sub-' + o.id + '" data-id="' + o.id + '" data-e="subAdd" placeholder="여기에 입력하세요" title="따로 챙길 항차마다 한 줄. 전체 판에서 이 PO 아래에 줄이 생겨" aria-label="항차 추가"></div>';
   }
   var h = '<div class="sec" style="gap:2px"><div class="row" style="margin-bottom:4px"><div class="sh"><span>납품 항차</span><span class="n">' + (o.qty ? '총 ' + esc(o.qty) + '대' + (sum && sum !== +o.qty ? ' · 항차 합 ' + sum + '대' : '') : ks.length ? '항차 합 ' + sum + '대' : '') + '</span></div><button class="btn sm sp" data-a="lotAdd" data-id="' + o.id + '">' + ICO.plus + '항차</button></div>';
   if (!ks.length) return h + '<span class="hint">한 번에 보내는 PO야. 나눠 보내게 되면 + 항차를 눌러. 누를 때마다 한 줄씩(1차, 2차 …) 생기고, 1차는 지금 날짜 · 대수를 그대로 가져가.</span></div>';
@@ -2425,7 +2425,7 @@ function blkTarget(t) {
   if ((b = t.closest('.rail .ri[data-id]:not(.rall)'))) return { k: b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id: b.getAttribute('data-id'), el: b, rail: 1 };
   if ((b = t.closest('.crow[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b.querySelector('.cs') || b };
   if ((b = t.closest('.bd .mcard[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b };   // 간단히 보기 카드(줄 밖 자리)
-  if (SJ && (b = t.closest('.apr[data-id]:not(.apnew)')) && t.closest('.apc1,.apc2,.poh') && !t.closest('button,.ln')) return { k: 'case', id: b.getAttribute('data-id'), el: b };   // 수주 관리표: P\u004f 한 줄의 머리 · 사양 · 진행 칸(간단히 보기로 보내기 · 삭제 등)
+  if (SJ && (b = t.closest('.apr[data-id]:not(.apnew)')) && t.closest('.poh') && !t.closest('button,.ln')) return { k: 'case', id: b.getAttribute('data-id'), el: b };   // 수주 관리표: P\u004f 한 줄의 머리 · 사양 · 진행 칸(간단히 보기로 보내기 · 삭제 등)
   if ((b = t.closest('.cohr[data-id]'))) return { k: 'co', id: b.getAttribute('data-id'), el: b };
   return null;
 }
@@ -2800,8 +2800,8 @@ function factsEditHtml(c, w) {
     return '<div class="fr"><input type="text" class="fki" ' + A(f, 'k') + ' value="' + esc(f.k || '') + '" placeholder="이름" aria-label="메모 이름"><input type="text" class="fvi" ' + A(f, 'v') + ' value="' + esc(f.v || '') + '" placeholder="내용" aria-label="' + esc(f.k || '메모') + ' 내용">' +
       '<button type="button" class="qi fdel" data-a="factDel" data-case="' + c.id + '" data-id="' + f.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button></div>';
   }).join('') +
-    (SJ ? '<textarea rows="1" class="qline autoh" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기"></textarea>' :
-    '<input type="text" class="qline" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하고 Enter (예: ETA: 1/18)" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기">') +
+    (SJ ? '<textarea rows="1" class="qline autoh" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하세요" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기"></textarea>' :
+    '<input type="text" class="qline" data-fk="' + fa + '" data-case="' + c.id + '" data-e="factAdd" placeholder="여기에 입력하세요" title="이름: 내용 으로 쓰고 Enter" aria-label="고정 메모 더하기">') +
     '<div class="flabs">' + factLabels().map(function (l) { return '<button type="button" class="fl" data-keep="1" data-a="factLabel" data-t="' + fa + '" data-v="' + esc(l) + '">' + esc(l) + '</button>'; }).join('') + '</div></div>';
 }
 function factsSecHtml(c) {
@@ -2908,10 +2908,11 @@ ENT.subAdd = function (el) {
 
 /* 업체 추가: 판 왼쪽 위(칸 머리의 건 칸)에서 바로. 누르면 그 자리가 입력칸이 되고 Enter로 맨 위에 업체가 생김 (창 없음) */
 function coAddHtml() {
-  if (ui.coAdd) return '<span class="coadd2"><input class="inp coinp" data-fk="coAddName" data-e="coAddSave" placeholder="업체 이름 입력하고 Enter" aria-label="새 업체 이름"></span>';
+  if (ui.coAdd) return '<span class="coadd2"><input class="inp coinp" data-fk="coAddName" data-e="coAddSave" placeholder="업체 이름을 입력하세요" aria-label="새 업체 이름"></span>';
   return '<button type="button" class="coplus" data-a="coAddOpen" title="업체 추가">' + ICO.plus + '업체</button>';
 }
-ACT.coAddOpen = function (el, e) { if (e) e.stopPropagation(); closeFloat(); ui.coAdd = true; ui.focus = 'coAddName'; render(); };
+ACT.coAddOpen = function (el, e) { if (e) e.stopPropagation(); closeFloat(); ui.coAdd = true; if (SJ && railSecOff('main')) { var so = lsGet('hc_railsec', null) || {}; delete so.main; lsSet('hc_railsec', so); }   // 접힌 본 버전 목록이면 펴서 이름 칸 보이게
+  ui.focus = 'coAddName'; render(); };
 ENT.coAddSave = function (el) {
   var name = keepLine(el.value);
   if (!name) { ui.coAdd = false; render(); return; }
@@ -2991,7 +2992,7 @@ function planbPopHtml() {
       '<button type="button" class="lnk pbto" data-a="planbToItem" data-id="' + it.id + '" data-i="' + i + '" title="이 대안을 이 줄의 하위 할 일로 바꾸기">할 일로</button>' +
       '<button type="button" class="xdel pbx" data-a="planbDel" data-id="' + it.id + '" data-i="' + i + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button></div>';
   });
-  return h + '</div><textarea rows="1" class="qline pbq autoh" data-fk="pb-n" data-id="' + it.id + '" data-e="planbAdd" data-nl="1" placeholder="만약 안 되면… 쓰고 Enter" aria-label="대안 쓰기"></textarea></div>';
+  return h + '</div><textarea rows="1" class="qline pbq autoh" data-fk="pb-n" data-id="' + it.id + '" data-e="planbAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="대안 쓰기"></textarea></div>';
 }
 ENT.planbAdd = function (el) {
   var it = IX.item[el.getAttribute('data-id')], v = lineText(el.value); if (!it || !v) return;
@@ -3145,7 +3146,7 @@ function lanesHtml(c, ci, full) {
     var R = L.rest;
     h += '<div class="qrow' + (adding && !ui.add.parent ? ' adding' : '') + '" style="grid-row:' + L.tops[{ 'in': 0, me: 1, cu: 2 }[col]] + '">';   // 새 줄 입력칸 = 그 칸 마지막 블록 바로 아래 (칸마다 따로)
     if (adding && !ui.add.parent) h += addBoxHtml();
-    else if (live && !ui.linkFrom) h += '<span class="qlw"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="ql-' + c.id + '-' + col + '" data-case="' + c.id + '"' + WA + ' data-e="qlineSave" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="' + name + ' 바로 쓰기"></textarea>' + tplBtnHtml(c, 'ql-' + c.id + '-' + col) + '</span>';   // 모듈 틀 단추는 쓰는 칸 오른쪽 끝(옆 "끝난 것 n" 단추를 안 덮게 칸과 한 상자)
+    else if (live && !ui.linkFrom) h += '<span class="qlw"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="ql-' + c.id + '-' + col + '" data-case="' + c.id + '"' + WA + ' data-e="qlineSave" data-nl="1" placeholder="여기에 입력하세요" aria-label="' + name + ' 바로 쓰기"></textarea>' + tplBtnHtml(c, 'ql-' + c.id + '-' + col) + '</span>';   // 모듈 틀 단추는 쓰는 칸 오른쪽 끝(옆 "끝난 것 n" 단추를 안 덮게 칸과 한 상자)
     if (col === 'me' && R.all) h += '<button type="button" class="dmore" data-a="doneMore" data-k="' + c.id + '">' + (R.open ? '끝난 것 접기' : '끝난 것 ' + R.all) + '</button>';
     if (LF && LF.caseId === c.id && side !== colOf(LF)) h += '<button class="lnew" data-a="linkNew"' + WA + '>+ 다음 ' + name + ' 쓰고 바로 잇기</button>';
     h += '</div></div>';
@@ -3183,7 +3184,7 @@ function railNum(n) { n = n || 0; return '<span class="n' + (n ? '' : ' z') + '"
 function crowHtml(c, full) {
   if (SJ) return sjCrowHtml(c, full);   // 신규 수주: 머리 한 줄 + 이슈 묶음 (44-sjboard.js)
   var ci = caseItems(c.id), lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c), fs = folded ? sumOf([c].concat(kids)) : null;
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="' + (SJ ? '이름을 여기에 입력하고 Enter' : '이름을 여기에 입력하고 Enter (예: PO 2412)') + '"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="' + (SJ ? '이름을 여기에 입력하세요' : '이름을 여기에 입력하세요 (예: PO 2412)') + '"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +
@@ -3385,12 +3386,12 @@ function coInit(name) { var m = String(name || '').trim().match(/[0-9A-Za-z가-�
 var ICO_ALL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.3"/></svg>';
 function railHtml(cos) {
   var h = '<nav class="rail" data-sc="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
-  cos.forEach(function (co) {
+  cos.forEach(function (co, ci) {
     var OT = openTree(casesOf(co.id, false).filter(function (c) { return !inMini(c); })), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
     var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 PO는 위 "간단 버전 목록"에
     h += '<div class="rco' + (op ? ' op' : '') + (here ? ' here' : '') + '"><button type="button" class="rtw" data-a="railFold" data-id="' + co.id + '" aria-expanded="' + op + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' +
-      (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + rinHtml('co', co.id, co.name) + '</div></div>' :
-      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span><span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
+      (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + (SJ ? '<span class="rcon">' + (ci + 1) + '.</span>' : '') + rinHtml('co', co.id, co.name) + '</div></div>' :
+      '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span>' + (SJ ? '<span class="rcon">' + (ci + 1) + '.</span>' : '') + '<span class="tx">' + esc(co.name) + '</span>' + (TOUCH ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
     if (kids.length) {   // 트리: 윗 항목 밑에 항차를 한 단계씩 더 들여서, 마지막 항목에서 └ 로 끊김
       var byPar = {}, ids = {}; kids.forEach(function (c) { ids[c.id] = 1; });
       kids.forEach(function (c) { var p = parentOf(c), k = p && ids[p.id] ? p.id : ''; (byPar[k] = byPar[k] || []).push(c); });
@@ -3399,14 +3400,15 @@ function railHtml(cos) {
         return '<div class="rkids d' + d + '">' + arr.map(function (c) {
           var sl = ui.sel && IX.cs[ui.sel], slp = sl && parentOf(sl);
           var on = here && ((ui.only === c.id && !(slp && slp.id === c.id)) || (ui.only && ui.sel === c.id && d > 1));   // 고른 줄 하나만 칠함 (하위를 고르면 윗 PO는 안 칠함)
-          return '<div class="rk">' + (railEd('case', c.id) ? '<div class="ri k redit' + (d > 1 ? ' k2' : '') + '"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>' :
-            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id, c.closed) || '<i class="rdot" aria-hidden="true"></i>') + (SJ ? pjKindTag(c) : '') + '<span class="tx">' + esc(SJ ? sjRailName(c) : c.name) + '</span>' + (d === 1 && !TOUCH && !c.closed ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 항차(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 항차 추가">' + ICO.plus + '</span>' : '') + (isPre(c) ? '<span class="pretag sm">PO 전</span>' : '') + (SJ ? pjRailQty(c, d === 1) + (d === 1 ? pjPoKindTag(c) : '') : railNum(OT.tot[c.id])) + '</button>') + tree(c.id, d + 1) + '</div>';   // 수주 앱(사용자 12/17): P\u004f 이름 옆 = 종류 딱지 + '총 n대'(아래 Qty 자동 합계), 항차 = 'n대'
+          return '<div class="rk">' + (railEd('case', c.id) ? (SJ && d === 1 ? '<div class="ri k redit sjpo"><span class="rlotn">P\u004f No.</span>' + rinHtml('po', c.id, sjPoNum(c)) + '</div>' : '<div class="ri k redit' + (d > 1 ? ' k2' : '') + '"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>') :
+            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id, c.closed) || (SJ ? '' : '<i class="rdot" aria-hidden="true"></i>')) + (SJ ? (d > 1 ? '<span class="rlotn' + pohLotTag(sjRailLot(c)) + '">' + sjRailLot(c) + '</span>' + pjKindTag(c) + '<span class="tx">' + esc(sjRailName(c)) + '</span>' : sjRailPo(c)) : '<span class="tx">' + esc(c.name) + '</span>') + (d === 1 && !TOUCH && !c.closed ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 항차(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 항차 추가">' + ICO.plus + '</span>' : '') + (isPre(c) && !SJ ? '<span class="pretag sm">PO 전</span>' : '') + (SJ ? '' : railNum(OT.tot[c.id])) + '</button>') + tree(c.id, d + 1) + '</div>';   // 수주 앱 = 원래 앱과 같은 모양(12/19 밤 사용자 "디자인은 원래 진행사항이 더 예뻐, 기능은 그대로"), 오른쪽 숫자 없음(사용자 "맨 우측 대수는 그냥 빼줘, 불필요해"). P\u004f 줄 = 가지 선 · 작은 회색 "P\u004f No." · 적은 P\u004f 번호만(비면 확인 필요), 두 번 누르면 P\u004f 번호 고치기(사용자 12/19). \ud56d\ucc28 줄 = 가지 선 · 작은 회색 "n\ud56d\ucc28"(하나면 테 두른 "단일") · CHI/SCR 딱지 · 모델(대수)(사용자 그림)
         }).join('') + '</div>';
       };
       h += tree('', 1);
     }
   });
-  return h + coAddHtml() + '</div>' + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
+  return h + coAddHtml() + '</div>'   // 수주 넓은 화면: 맨 아래 단추는 CSS로 숨김("본 버전 목록" 머리 옆 "+ 업체 추가하기"), 머리가 없는 좁은 화면은 그대로
+     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
 }
 /* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · PO · 항차를 7일 보관, "되살리기"로 원래 자리에 ─────────
  * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
@@ -3467,12 +3469,14 @@ function newOrderName(co) {
 function railEditStart(t) {
   var b = t.closest && t.closest('.rail .ri[data-id]'); if (!b || b.classList.contains('rall')) return false;
   var k = b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id = b.getAttribute('data-id'); if (!id) return false;
+  if (SJ && k === 'case' && isLot(IX.cs[id])) return false;   // 수주 \ud56d\ucc28 줄 = 모델(대수)라 고칠 이름 없음(모델 · 대수는 선적 띠에서)
   ui.railEdit = { k: k, id: id }; ui.focus = 'rin'; render();
   var el = document.querySelector('.rin'); if (el) el.select();
   return true;
 }
 CHG.nameSet = function (el) {
   if (el.getAttribute('data-esc')) return;
+  if (el.getAttribute('data-k') === 'po') { sjPoRailSet(el); return; }
   var k = el.getAttribute('data-k'), o = k === 'case' ? IX.cs[el.getAttribute('data-id')] : IX.company[el.getAttribute('data-id')];
   var v = keepLine(el.value), wasRail = el.classList.contains('rin');
   if (wasRail) ui.railEdit = null;
@@ -4494,7 +4498,7 @@ var SJ_X0 = 13, SJ_XS = 11;   // 순서 기둥: 원 가운데 x, 만약 한 단�
 /* ── 카드 머리 한 줄 ── */
 function sjCrowHtml(c, full) {
   var lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c);
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="이름을 여기에 입력하고 Enter"') + ' aria-label="이름">' + esc(c.name) + '</textarea>'
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="이름을 여기에 입력하세요"') + ' aria-label="이름">' + esc(c.name) + '</textarea>'
     : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + (c.name ? esc(c.name) : '<span class="iph">—</span>') + '</strong>';
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
@@ -4551,14 +4555,14 @@ function sjBaseHtml(c, live) {
   var bgOn = sjCaseBgOn(c); if (!has && !bgOn) return '';
   var g = sjGridHtml({ owner: c, live: live, rows: rows, st: null, inputs: live && has, key: c.id, dia: '', endedN: R.endedN, endKey: c.id + ':l', noBg: !bgOn });
   /* 머리 없는 묶음(옛 줄)도 모듈 하나: 맨 위 머리 칸에 무슨 일이 벌어졌는지 쓰고 Enter → 그 줄들이 그 머리 아래 흐름(1층 · 2층…)이 됨 */
-  var hd = has && live ? '<div class="sjih sjih0" data-xcol="h"><span class="sjfb" aria-hidden="true"></span><span class="sjdm o" aria-hidden="true"></span><span class="sjlab">일어난 일</span><textarea rows="1" class="qline autoh sjwq" data-a="noop" data-fk="sw-' + c.id + '" data-case="' + c.id + '" data-e="sjWrap" data-nl="1" placeholder="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰고 Enter" aria-label="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰기"></textarea></div>' : '';
+  var hd = has && live ? '<div class="sjih sjih0" data-xcol="h"><span class="sjfb" aria-hidden="true"></span><span class="sjdm o" aria-hidden="true"></span><span class="sjlab">일어난 일</span><textarea rows="1" class="qline autoh sjwq" data-a="noop" data-fk="sw-' + c.id + '" data-case="' + c.id + '" data-e="sjWrap" data-nl="1" placeholder="여기에 입력하세요" aria-label="이 모듈의 머리: 무슨 일이 벌어졌는지 쓰기"></textarea></div>' : '';
   return '<div class="sji sjbase' + (has ? ' sjmod0' : ' sjb0') + (bgOn && sjBg(c).length ? '' : ' sjbe') + (bgOn ? '' : ' sjnobg') + '" data-case="' + c.id + '">' + hd + g + '</div>';
 }
 /* 층별 보임 규칙(사용자 12/17): 업체 제목 · 업체 배경은 무엇을 고르든 판 맨 위에 늘 같은 모양.
  * PO(견적 포함) · 항차의 배경은 왼쪽 목록에서 그 PO(나 그 아래 항차)를 골랐을 때만. 업체 · 전체 화면에는 안 섞임 */
 function sjCaseBgOn(c) { if (AP_DET) return !(c && c.id === AP_DET); return !!ui.only; }   // 관리표 메인(12/17 밤): 펼친 아래 판은 항차 배경을 늘 보이고, 그 P\u004f 경과는 위 줄에만
 function sjCoBgHtml(co) {
-  var g = sjGridHtml({ owner: co, live: true, rows: [], st: null, inputs: false, key: co.id, dia: '', endedN: 0, endKey: co.id + ':l', bgLab: '업체 배경' });
+  var g = sjGridHtml({ owner: co, live: true, rows: [], st: null, inputs: false, key: co.id, dia: '', endedN: 0, endKey: co.id + ':l', bgLab: '목표' });
   return '<div class="sjcob" data-co="' + co.id + '"><div class="sjbody"><div class="sji sjbase sjb0 sjcoi' + (sjBg(co).length ? '' : ' sjbe') + '" data-co="' + co.id + '">' + g + '</div></div></div>';
 }
 function sjLooseRows(c) {
@@ -4660,11 +4664,11 @@ function sjGridHtml(o) {
   else if (ui.sjf.endOpen[o.endKey] && rows.some(function (r) { return (r.it && r.it.ended) || (r.cells && SJ_COLS.some(function (k) { return r.cells[k].some(function (x) { return x.ended; }); })); })) { h += '<div class="sjemore" style="grid-row:' + ri + '"><button type="button" class="dmore" data-a="sjEndMore" data-k="' + o.endKey + '">끝난 것 접기</button></div>'; ri++; extra++; }
   if (o.inputs) {
     (ph ? ['me'] : SJ_COLS).forEach(function (k) {
-      h += '<div class="sjqc" data-xcol="' + k + '" style="grid-row:' + ri + ';grid-column:' + (ph ? '5 / 10' : SJC[k]) + '"><textarea rows="1" class="qline autoh sjql" data-a="noop" data-fk="sq-' + o.key + '-' + k + '" data-case="' + (o.head ? o.head.caseId : o.owner.id) + '" data-h="' + (o.head ? o.head.id : '') + '" data-col="' + k + '" data-e="sjqAdd" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="' + SJ_SIDE[k] + ' 줄 쓰기"></textarea></div>';
+      h += '<div class="sjqc" data-xcol="' + k + '" style="grid-row:' + ri + ';grid-column:' + (ph ? '5 / 10' : SJC[k]) + '"><textarea rows="1" class="qline autoh sjql" data-a="noop" data-fk="sq-' + o.key + '-' + k + '" data-case="' + (o.head ? o.head.caseId : o.owner.id) + '" data-h="' + (o.head ? o.head.id : '') + '" data-col="' + k + '" data-e="sjqAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="' + SJ_SIDE[k] + ' 줄 쓰기"></textarea></div>';
     });
     ri++;
   }
-  if (o.dia) { h += '<div class="sjdia" data-xcol="h" style="grid-row:' + ri + '"><span class="sjdm o" aria-hidden="true"></span><textarea rows="1" class="qline autoh sjdq" data-a="noop" data-fk="sd-' + o.dia + '" data-case="' + o.dia + '" data-e="sjEvAdd" data-nl="1" placeholder="일어난 일 추가: 무슨 일이 생겼는지 쓰고 Enter" aria-label="일어난 일 추가: 무슨 일이 생겼는지 쓰기"></textarea></div>'; ri++; }
+  if (o.dia) { h += '<div class="sjdia" data-xcol="h" style="grid-row:' + ri + '"><span class="sjdm o" aria-hidden="true"></span><textarea rows="1" class="qline autoh sjdq" data-a="noop" data-fk="sd-' + o.dia + '" data-case="' + o.dia + '" data-e="sjEvAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="일어난 일 추가: 무슨 일이 생겼는지 쓰기"></textarea></div>'; ri++; }
   var nR = Math.max(1, ri - 1);
   if (lay !== 'w') return (o.noBg ? '' : '<div class="sjbgs" data-xcol="s">' + sjBgHtml(o.owner, o.live, true, o.bgLab) + '</div>') + '<div class="sjg" style="grid-template-rows:repeat(' + nR + ',auto)">' + h + '</div>';   // 1560 이하: 배경은 머리 밑 가로 띠
   return '<div class="sjg" style="grid-template-rows:repeat(' + nR + ',auto) minmax(0,1fr)">' +
@@ -4771,11 +4775,11 @@ function sjBgHtml(o, live, strip, lab, full) {
   if (strip) h += '<div class="sjsf">';   // 띠: '+ N줄 더'와 입력줄을 한 줄에
   if (hid) h += '<button type="button" class="sjmore" data-a="sjBgMore" data-id="' + id + '">+ ' + hid + '줄 더</button>';
   else if (ui.sjf.bgOpen[id] && !ui.sjf.bgAll && L.length > N) h += '<button type="button" class="sjmore" data-a="sjBgMore" data-id="' + id + '">' + N + '줄만</button>';
-  if (live) h += '<textarea rows="1" class="qline sjq autoh" data-fk="sjs-' + id + '-n" data-id="' + id + '" data-i="n" data-at="' + L.length + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="배경 새 줄" spellcheck="false"></textarea>' +
+  if (live) h += '<textarea rows="1" class="qline sjq autoh" data-fk="sjs-' + id + '-n" data-id="' + id + '" data-i="n" data-at="' + L.length + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하세요" aria-label="배경 새 줄" spellcheck="false"></textarea>' +
     (strip ? '' : '<div class="sjadd" data-a="sjsAdd" data-id="' + id + '" aria-hidden="true"></div>');
   return h + (strip ? '</div></div>' : '') + '</div>';
 }
-function sjNewBg(id, at, lv) { return '<textarea rows="1" class="sjsl sjnew autoh" data-fk="sjs-' + id + '-m" data-id="' + id + '" data-i="n" data-at="' + at + '" data-lv="' + lv + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하고 Enter" aria-label="배경 새 줄" spellcheck="false"' + (lv ? ' style="margin-left:' + lv * 22 + 'px;width:calc(100% - ' + lv * 22 + 'px)"' : '') + '></textarea>'; }
+function sjNewBg(id, at, lv) { return '<textarea rows="1" class="sjsl sjnew autoh" data-fk="sjs-' + id + '-m" data-id="' + id + '" data-i="n" data-at="' + at + '" data-lv="' + lv + '" data-e="sjsEnter" data-nl="1" placeholder="여기에 입력하세요" aria-label="배경 새 줄" spellcheck="false"' + (lv ? ' style="margin-left:' + lv * 22 + 'px;width:calc(100% - ' + lv * 22 + 'px)"' : '') + '></textarea>'; }
 ACT.sjIfShow = function (el, e) { if (e) { e.stopPropagation(); e.preventDefault(); } ui.sjf.ifHide = false; sjSaveUi(); render(); };
 ACT.sjBgMore = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); if (ui.sjf.bgOpen[id]) delete ui.sjf.bgOpen[id]; else ui.sjf.bgOpen[id] = 1; render(); };
 ACT.sjFold = function (el, e) { if (e) e.stopPropagation(); window.__flip = true; var id = el.getAttribute('data-id'); if (ui.sjf.fold[id]) delete ui.sjf.fold[id]; else ui.sjf.fold[id] = 1; sjSaveUi(); render(); };
@@ -5137,7 +5141,7 @@ function miniLinesHtml(g, no) {
 function sjMiniList(c) {
   var R = apUnits(c, false), live = !c.closed, s = R.U.map(function (u) { return apUnitHtml(u, live, R); }).join('');
   var h = '<div class="apl mapl" data-case="' + c.id + '">' + (s ? '<div class="apcol" data-xcol="a1">' + s + '</div>' : '');
-  if (live) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="할 일 쓰고 Enter" aria-label="할 일 쓰기"></textarea>' + tplBtnHtml(c, 'apq-' + c.id) + '</div>';
+  if (live) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="할 일 쓰기"></textarea>' + tplBtnHtml(c, 'apq-' + c.id) + '</div>';
   return h + '</div>';
 }
 function miniLotName(l) { return esc(l.name || '항차') + (l.model ? ' · ' + esc(l.model) : ''); }
@@ -5154,7 +5158,7 @@ function miniCardHtml(c) {
     '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<button type="button" class="mco" data-a="coMoveOpen" data-id="' + c.id + '" title="업체: ' + esc(co.name) + ' · 누르면 업체 바꾸기">' + esc(co.name) + '</button>' : '') +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
-    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea>' + tplBtnHtml(c, 'mq-' + c.id) + '</div>') +
+    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="여기에 입력하세요" aria-label="' + esc(c.name) + ' 할 일 쓰기"></textarea>' + tplBtnHtml(c, 'mq-' + c.id) + '</div>') +
     '</div>';
 }
 /* 격자 + 끝에 "+ 새 항목 추가하기".
@@ -5252,7 +5256,7 @@ function railSecOff(k) { var o = lsGet('hc_railsec', null); return !!(o && o[k])
 var ICO_SEC = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
 function railSecHead(k, label, cnt) {
   var off = railSecOff(k);
-  return '<button type="button" class="rsech' + (off ? ' off' : '') + '" data-a="railSec" data-k="' + k + '" aria-expanded="' + !off + '" title="' + label + (off ? ' 펴기' : ' 접기') + '">' + ICO_SEC + '<span class="tx">' + label + '</span>' + (k === 'mini' ? railMiniPlus() : '') + '<span class="rsecn">' + cnt + '</span></button>';
+  return '<button type="button" class="rsech' + (off ? ' off' : '') + '" data-a="railSec" data-k="' + k + '" aria-expanded="' + !off + '" title="' + label + (off ? ' 펴기' : ' 접기') + '">' + ICO_SEC + '<span class="tx">' + label + '</span>' + (k === 'mini' ? railMiniPlus() : SJ && k === 'main' ? '<span class="rcoadd" data-a="coAddOpen" role="button" title="새 업체 만들기">+ 업체 추가하기</span>' : '') + '<span class="rsecn">' + cnt + '</span></button>';
 }
 /* 12/18 사용자 "이거 왜 + 안뜨냐고": 간단 버전 목록도 본 버전(업체 줄 +)과 같게.
  * 머리 · "카드로 모아 보기" 줄 + = 새 카드(늘 업체를 고름: 있는 업체 단추 또는 새 업체 이름) → 목록 그 자리에서 이름 쓰기(비운 채 나가면 안 만듦).
@@ -6097,8 +6101,8 @@ ACT.pjSegSet = function (el, e) {
 var PJ_POKIND = [['demo', 'Demo'], ['mass', '양산'], ['add', '추가 발주'], ['spare', 'Spare'], ['free', '무상 교체']];
 function pjPoKindName(v) { for (var i = 0; i < PJ_POKIND.length; i++) if (PJ_POKIND[i][0] === v) return PJ_POKIND[i][1]; return ''; }
 function pjPoKindSeg(c) { return pjSeg(c, 'pjPoKind', '종류', PJ_POKIND.map(function (o) { return [o[0], o[1], 'kd-' + o[0]]; }), pjPoKindName(c.pjPoKind) ? c.pjPoKind : ''); }
-function pjPoKindTag(c) {   // 왼쪽 목록 딱지
-  var v = pjPoKindName(c.pjPoKind) ? c.pjPoKind : '';
+function pjPoKindTag(c, rail) {   // 왼쪽 목록 딱지(rail = 고른 종류만, 비면 안 그림) · P\u004f 머리 칸
+  var v = pjPoKindName(c.pjPoKind) ? c.pjPoKind : ''; if (rail && !v) return '';
   return '<span class="rkd' + (v ? ' kd-' + v : ' none') + '" data-a="pjPoKindPick" data-id="' + c.id + '" role="button" title="P\u004f 종류 고르기">' + (v ? pjPoKindName(v) : '종류') + '</span>';
 }
 ACT.pjPoKindPick = function (el, e) {
@@ -6115,10 +6119,6 @@ function pjPoKindPop() {
 }
 /* 총 Qty: 아래 항차 Qty를 저절로 더함(항차가 없으면 자기 Qty). 판 P\u004f 이름 바로 옆 · 왼쪽 목록 */
 function pjTotHtml(c) { var t = orderQtyText(c); return '<span class="pjtot' + (t ? '' : ' z') + '" title="아래 항차 Qty 합계 (자동)">총 <b>' + (t ? esc(t.replace(/대$/, '')) : '—') + '</b>' + (t ? '대' : '') + '</span>'; }
-function pjRailQty(c, top) {
-  var t = top ? orderQtyText(c) : (qtyBare(c.qty) ? qtyBare(c.qty) + '대' : '');
-  return '<span class="n rq' + (t ? '' : ' z') + '" title="' + (top ? '아래 항차 Qty 합계 (자동)' : 'Qty') + '">' + (t ? (top ? '총 ' : '') + esc(t) : '—') + '</span>';
-}
 /* 항차 카드의 P\u004f 번호 칸(사용자 12/17): 여기선 못 씀. 위 P\u004f 이름 칸에 쓰면 저절로 뜸. 누르면 위 칸으로 */
 function pjPoShow(o) { var po = String(o.pjPo || '').trim(), nm = String(o.name || '').trim(); if (/^새 PO( \(\d+\))?$/.test(nm)) nm = ''; return po && nm.indexOf(po) >= 0 ? po : nm || po; }
 /* PO 번호 칸 = "PO No." · 비면 빨간 "미입력"(사용자 12/17 현황표 요청: "신규" 말고 "PO No. 미입력") */
@@ -6459,7 +6459,7 @@ var AP_WHEN = ['즉시', 'P\u004f 전', '출하 전', '셋업 전', '회신 직�
 var AP_PILLS = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', 'Set-up'], ['eval', '평가']];
 var AP_MORE = [['run', '운영 중'], ['mass', '양산'], ['hold', '반품 · 보류']];
 var AP_CC = ['#2f62c9', '#d0433f', '#23915a', '#7b52c9', '#cf7a1f', '#1f8f9e'];
-var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjPlant: '공장명', pjEndU: 'End-user', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: '궁극 목표' };
+var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: 'Agent사', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: '궁극 목표' };
 var AP_LONG = { pjWhy: 1, pjProb: 1, pjGoal: 1, pjRmk: 1, pjPoNt: 1 };
 function apOn() { return SJ && !ui.sjf.apOff; }
 /* 날짜: 올해면 12.17, 다른 해면 '27.01.30 (관리표 모양) */
@@ -6504,7 +6504,7 @@ function apLegendHtml() {
     '<span class="aplt">진행</span><span class="app s-done"><b class="appb">끝남</b></span><span class="app s-now"><b class="appb">진행 중</b></span><span class="app s-wait"><b class="appb">대기</b></span><span class="app s-todo"><b class="appb">아직</b></span></div>';
 }
 function apHeadHtml() {
-  return '<div class="colh aph0" aria-hidden="true"><span>사양 · 평가</span><span>진행</span><span>배경 · 경과</span><span>Action Plan<em>1번부터 순서대로 하기</em></span><span>궁극 목표</span></div>';
+  return '<div class="colh aph0" aria-hidden="true"><span>Task</span></div>';
 }
 function apCoBand(co, n, open, full) {
   return '<div class="apco" data-id="' + co.id + '">' + (full ? '' : pmBtn(open, 'coFold', co.id, '업체')) +
@@ -6512,13 +6512,13 @@ function apCoBand(co, n, open, full) {
     urgDot(urgOfCo(co), 'cod', 'co', co.id) + coToolsHtml(co) + '</div>';
 }
 /* 업체 배경(사용자 12/17: 무엇을 고르든 업체 맨 위에 같은 모양) = 띠 밑 한 줄 칸 */
-function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '업체 배경') + '</div>'; }
+function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '목표') + '</div>'; }
 
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
   var open = apOpen(c), live = !c.closed, lots = apLots(c);
   return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg">' +   // 맨 위 = P\u004f 머리(55-pohead.js 세 띠)
-    apC1(c, lots, open) + apC2(c) + apC3(c, lots, open, live) + apC4(c, lots, open, live) + apC5(c) + '</div>' + '</div>';
+    '<span class="aptl">Task</span>' + apC4(c, lots, open, live) + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
 }
 function apKV(lab, v, cls) { return '<div class="apkv' + (cls ? ' ' + cls : '') + '"><span class="apk">' + lab + '</span><span class="apv">' + v + '</span></div>'; }
 function apRo(v) { return v ? '<span class="apro">' + esc(v) + '</span>' : DASH; }
@@ -6621,7 +6621,7 @@ function apList(c, R, live, noQ) {   // noQ = 쓰는 줄 없음(항차 할 일 �
   var U = R.U, n = U.length, cut = apCut(U);
   var col = function (a, b, k) { var s = ''; for (var i = a; i < b; i++) s += apUnitHtml(U[i], live, R); return '<div class="apcol" data-xcol="a' + k + '">' + s + '</div>'; };
   var h = '<div class="apl' + (cut < n ? ' two' : '') + '" data-case="' + c.id + '">' + (n ? col(0, cut, 1) + (cut < n ? col(cut, n, 2) : '') : '');
-  if (live && !noQ) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="누가 무엇을 하기 (언제) 쓰고 Enter   예: 영업 고객에게 일정 확인 연락하기 (즉시)" aria-label="할 일 쓰기: 부서 · 할 일 · (언제)"></textarea>' + tplBtnHtml(c, 'apq-' + c.id) + '</div>';
+  if (live && !noQ) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="할 일 쓰기: 부서 · 할 일 · (언제)"></textarea>' + tplBtnHtml(c, 'apq-' + c.id) + '</div>';
   return h + '</div>';
 }
 function apUnitHtml(u, live, R) {
@@ -6651,7 +6651,7 @@ function apTile(x, ap, show) {
 }
 /* 업체마다 맨 아래 빈 줄(관리표 "새 PO 입력용"): 모델 쓰고 Enter = 새 P\u004f 한 줄(위에 P\u004f 머리), 커서는 수량으로 */
 function apNewRow(co) {
-  return '<div class="apr apnew" data-co="' + co.id + '"><div class="apg"><div class="apc1"><span class="apnl">새 PO 입력용</span><textarea rows="1" class="qline autoh apnq" data-a="noop" data-fk="apn-' + co.id + '" data-co="' + co.id + '" data-e="apNew" data-nl="1" placeholder="모델 쓰고 Enter (예: Chiller ABC-10)" aria-label="새 PO: 모델 쓰기"></textarea>' +
+  return '<div class="apr apnew" data-co="' + co.id + '"><div class="apg"><div class="apc1"><span class="apnl">새 PO 입력용</span><textarea rows="1" class="qline autoh apnq" data-a="noop" data-fk="apn-' + co.id + '" data-co="' + co.id + '" data-e="apNew" data-nl="1" placeholder="여기에 입력하세요" aria-label="새 PO: 모델 쓰기"></textarea>' +
     '<div class="apghost">위에 P\u004f 머리(기본 · 선적 · Main Tool) · 스펙 · Eval. Period · Remarks</div></div>' +
     '<div class="apc2 apghost">진행 · 메모</div><div class="apc3 apghost">배경 (Goal)<br>경과 (Status)</div><div class="apc4 apghost">해결할 문제<br>1 누가 무엇을 하기 (언제)</div><div class="apc5 apghost">목표</div></div></div>';
 }
@@ -6936,7 +6936,7 @@ var ICO_CAL = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="c
 /* ───────── 항차 일정 표 (사용자 12/18 손그림: "항차마다 출하 · 도착도 트래킹해야 한다는 걸 보여 주는 것", 신규 수주 관리표) ─────────
  * 관리표 P\u004f 줄 아래 전체 폭 작은 표: 행 = 항차(1차 · 2차 …, 모델 · Qty), 열 = P\u004f 약속일(Supplier Commitment = 70% 납품) · 공장 출하 · 도착 · 70% 납품 대금 · 30% 승인(날짜 · 대금).
  * 자료는 펼친 판 항차 카드와 같음: date(P\u004f 약속일 = 카드 '도착 희망일') · pjShip(출하일) · pjEta(도착, 새 칸) · pjAcc(승인 기한) · pjPay1 · pjPay2.
- * 날짜를 바꾸면 옛 값은 c.pjDh[f] = [{v, at}]에 남아 칸 앞에 취소선(올리면 바뀐 기록 전부). 확인 딱지 = c.pjDq[f](누르면 확인함).
+ * 날짜를 바꾸면 옛 값은 c.pjDh[f] = [{v, at}]에 기록만 남음(화면엔 안 보임, 사용자 12/19). 확인 딱지 = c.pjDq[f](누르면 확인함).
  * 칸 = 글처럼 보이는 쓰는 칸: Enter = 저장하고 아래 항차, Shift+Enter · ↑ = 위, ↓ = 아래, Tab · Shift+Tab = 옆 칸, Esc = 원래 값, F2 = 글 끝으로.
  * "5월 초"처럼 대략 쓴 값도 그대로(늦음은 가장 이른 날로 따짐). 빈 칸 = 빨간 "미확인". 약속일보다 늦으면 빨강 + 며칠, 14일 안이면 D-n */
 var TRK_F = ['date', 'pjShip', 'pjEta', 'pjAcc'];
@@ -6979,11 +6979,7 @@ function trkPut(c, f, v) {
   c[f] = v; if (f === 'pjShip') c.shipAuto = 0;
   return true;
 }
-function trkOldHtml(l, f) {
-  var H = (l.pjDh || {})[f] || []; if (!H.length) return '';
-  var tip = H.map(function (x) { return (trkTxt(x.v, f) || '빈 칸') + ' (' + fmtYMD(x.at) + ' 바꿈)'; }).join(' → ') + ' → 지금 ' + (trkTxt(l[f], f) || '미확인');
-  return '<s class="trkold" title="바뀐 기록: ' + esc(tip) + '">' + esc(trkTxt(H[H.length - 1].v, f) || '빈 칸') + '</s>';
-}
+function trkOldHtml(l, f) { return ''; }   // 옛 값 취소선 · 바뀐 기록은 화면 어디에도 안 보임(사용자 12/19 "지워진 표시 있는 이상한 거 그냥 다 없애" · "내가 실수 많은 인간이라고 홍보하냐"). 기록(c.pjDh)만 남음
 function trkDd(t) { var dd = dayDiff(t, now()); return dd >= 0 && dd <= 14 ? '<span class="trkb dd" title="' + fmtYMD(t) + '까지 ' + dd + '일">' + (dd === 0 ? 'D-day' : 'D-' + dd) + '</span>' : ''; }
 /* 칸 뒤 딱지: 약속일보다 늦음(+n일) · D-n · 지남 · 확인. 표와 펼친 판 항차 카드가 같이 씀 */
 function trkBadges(l, f, prom, dd, card) {
@@ -7167,7 +7163,7 @@ function tplCardHtml(c) {
   var inner = '<div class="mhd">' + nm + '<span class="tcn">' + n + '줄</span>' +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
-    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="+ 할 일 쓰고 Enter" aria-label="' + esc(c.name) + ' 틀에 할 일 쓰기"></textarea></div>');
+    (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="여기에 입력하세요" aria-label="' + esc(c.name) + ' 틀에 할 일 쓰기"></textarea></div>');
   /* 글 지문(data-hh): 판처럼 바뀐 카드만 다시 그림. 쓰고 있는 카드 · 칸은 그대로 남아 한글 조합 · 커서 · 높이가 안 흔들림 (12/19 "작성하고 있는데 화면이 위아래로") */
   return '<div class="mcard tcard" data-id="' + c.id + '" data-co="' + TPL_CO + '" data-hh="' + strHash(inner) + '">' + inner + '</div>';
 }
@@ -7357,23 +7353,54 @@ if (ACT.sjModAdd) (function () { var f = ACT.sjModAdd; ACT.sjModAdd = function (
  *   → 몇 항차? [n] 항차 → 항차 줄(묶음 선) = 항차 · 모델 · Qty · 출하일 · 도착 희망일 · 도착지 · 도착 예정 · 70% · 30% 승인 · 대금
  *   날짜 = 요일까지 자동(2027.3.15(월)). 출하일은 월 · 화만(사용자 12/19) → 아니면 그 줄 밑 빨간 경고. 도착지가 대마다 다르면 항차 안에서 나눔(#1 → 도착지), 원하면 다른 항차로 떼기.
  *   맨 아래 경고: 빨강 = 모델별 항차 합 ≠ P\u004f 대수 · 항차 모델이 P\u004f에 없음, 노랑 = 출하 순서가 항차 순서와 뒤집힘
- * 자료(더하기만): P\u004f c.pjMods [{m, q, in, ch, u, x}] · c.pjFab · c.pjTools [{t, p, s}] · c.pjCuT('end'|'agent') · c.pjEndU, 항차 l.dest(도착지), 사양 이름 meta().pohLab.
+ * 자료(더하기만): P\u004f c.pjMods [{m, q, in, ch, u, x}] · c.pjFab · c.pjTools [{t, p, s}] · c.pjCuT('end'|'agent') · c.pjEndU · c.pjAgent(Agent사), 항차 l.dest(도착지), 사양 이름 meta().pohLab.
  *   항차가 없는 P\u004f = 자기 자신이 1차 한 줄. 모델을 고치면 c.model(이름 + 이름) · c.qty(합)도 같이. 항차가 있으면 c.pjMods(없으면 항차에서 모아 보여 줌).
  *   Main Tool 표를 고치면 c.pjTool · c.pjProc도 같이(펼친 카드 · 보고 그대로). 예전 칸(Product · Main Tool · Process · Qty. · Ship Date · Place · 담당자 · P\u004f No. · 날짜)은 여기로 옮김 */
 var POH_SHIPW = '매주 수·목만 선적 가능 (공휴일?)';
 var POH_LAB0 = { 'in': 'No. of Inlet', ch: 'No. of Channel', u: '모르겠다 수', x: '특이사양' };   // 12/19 밤 사용자 "이거 뭐냐고 기타" → 특이사양
 function pohLab(k) { var L = meta().pohLab || {}; return L[k] || POH_LAB0[k] || k; }
-function pohSpecKeys(kind) { return kind === 'scr' ? ['ch'] : kind === 'chi' ? ['u'] : []; }   // 특이사양(x)은 12/19 밤 사용자 "일단 빼" → 화면에서 뺌(저장 값 pjMods[].x는 그대로).   // 칠러 u("모르겠다 수")는 적힌 값이 있을 때만 보임(12/19 Main Tool 채널 수가 대신함). 스크러버 No. of Inlet은 Main Tool 인렛 수만(12/19 사용자, 저장 값 pjInlet은 그대로)
+function pohSpecKeys(kind) { return kind === 'chi' ? ['ch'] : kind === 'scr' ? ['in'] : []; }   // 모델 줄 사양 = 파는 장비 사양(12/19 사용자 "내가 파는 장비가 몇 채널인지 · 인렛 몇 개인지 안 나오잖아"): 칠러 채널 수 · 스크러버 인렛 수 드롭다운. Main Tool 카드는 물린 모델의 그 수를 따라감. 특이사양(x) · 모르겠다 수(u)는 뺌(저장 값 그대로)
+var POH_SPLAB = { ch: '채널 수', 'in': '인렛 수' };
+function pohToolOf(c, t) { t = String(t || '').trim(); return t ? pohTools(c).filter(function (y) { return String(y.t || '').trim() === t; })[0] || null : null; }
+/* 모델 줄 사양 값 = 모델(항차 pjCh · pjInlet와 같은 자료) → 없으면 물린 Main Tool 카드에 예전에 적은 값 → 스크러버는 처음 4 */
+function pohModSpecV(c, x, k) {
+  var v = String(x[k] || ''); if (!v) { var T = pohToolOf(c, x.mt); if (T) v = String(k === 'ch' ? T.ch || '' : T.inl != null ? T.inl : ''); }
+  return v || (k === 'in' ? POH_INL0 : '');
+}
+/* Main Tool 카드의 채널 수 · 인렛 수 = 그 카드에 물린 모델 줄 값(없으면 카드에 예전에 적은 값) */
+function pohToolSpecN(c, x, kd, MM) {
+  var k = kd === 'chi' ? 'ch' : 'in', t = String(x.t || '').trim(), v = '';
+  if (t) MM.forEach(function (m) { if (!v && String(m.mt || '').trim() === t && m[k]) v = String(m[k]); });
+  if (!v) v = String(kd === 'chi' ? x.ch || '' : x.inl != null ? x.inl : '');
+  return v || (kd === 'scr' ? POH_INL0 : '');
+}
 function pohSplit(v) { return String(v || '').split(/\s*(?:·|,|\n)\s*/).map(function (s) { return s.trim(); }).filter(Boolean); }
 function pohUniq(a) { var o = []; a.forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
 function pohKey(m) { return String(m || '').toUpperCase().replace(/[^0-9A-Z가-힣]/g, ''); }
 function pohLots(c) { return isLot(c) ? [] : lotsOfOrder(c); }
-function pohLotLab(l, i) { var m = /^\s*(\d+)\s*차/.exec(l.name || ''); return (m ? m[1] : i + 1) + '\ud56d\ucc28'; }   // "1\ud56d\ucc28 2\ud56d\ucc28"(12/19 밤 사용자 "이것도 \ud56d\ucc28로 바꿔")
+function pohLotLab(l, i) { var p = l && isLot(l) && IX.cs[l.parent]; return p && lotsOfOrder(p).length > 1 ? (i + 1) + '\ud56d\ucc28' : '단일'; }   // \ud56d\ucc28가 하나뿐이면 "단일" + 작은 테(사용자 12/19 "그냥 단일만 적자, 약간 테두리 하나 해주고")   // 순서대로 번호(이름에 같은 "1차"가 둘이어도 1\ud56d\ucc28 · 2\ud56d\ucc28, 머리 "몇 \ud56d\ucc28" 수와 같음)   // "1\ud56d\ucc28 2\ud56d\ucc28"(12/19 밤 사용자 "이것도 \ud56d\ucc28로 바꿔")
 function pohLotAuto(i, model) { return lotNo(i) + (model ? ' ' + model : ''); }   // 대수는 목록 오른쪽 숫자로 (12/19 밤 사용자: 오른쪽에 대수 있으니 지워)
 function pohLotWasAuto(nm, k, o) { return nm === pohLotAuto(k, o.model) || nm === pohLotAuto(k, o.model) + (o.qty ? ' ' + o.qty + '대' : ''); }
 /* 왼쪽 목록 이름(12/19 밤 사용자 "상위는 P\u004f No., 그 밑에는 1\ud56d\ucc28 2\ud56d\ucc28 3\ud56d\ucc28"): 보이는 글만, 저장 이름은 그대로(두 번 눌러 고치면 원래 이름) */
+function sjRailLot(c) { var p = parentOf(c); return pohLotLab(c, p ? lotsOfOrder(p).indexOf(c) : 0); }
+function pohLotTag(t) { return t === '단일' ? ' one' : ''; }   // "단일" = 작은 테 딱지   // 왼쪽 목록 항차 줄 앞 작은 회색 "1항차"(가지 선 바로 뒤, 사용자 12/19 밤 그림)
+function sjPoNum(c) { return String(c.pjPo || '').trim().replace(/^p\.?\s*o\.?\s*(?:no\.?)?\s*[:#.]?\s*/i, ''); }   // 적은 P\u004f 번호(앞에 "P\u004f" · "P\u004f No."를 붙여 적었으면 뺌)
+function sjRailPo(c) { var n = sjPoNum(c); return '<span class="rlotn">P\u004f No.</span>' + (n ? '<span class="tx">' + esc(n) + '</span>' : '<span class="tx need">확인 필요</span>'); }   // 왼쪽 목록 P\u004f 줄(사용자 12/19 "branch 바로 옆에 회색으로 P\u004f No. 자동, 내가 기입하는 번호가 숫자로만 리스트 내용으로")
+/* 목록 P\u004f 줄 두 번 눌러 고치기 = P\u004f 번호(머리 P\u004f No. 칸과 같은 자료, 이름도 따라감). 비우면 번호만 지움 */
+function sjPoRailSet(el) {
+  var c = IX.cs[el.getAttribute('data-id')]; ui.railEdit = null; if (!c || isLot(c)) { render(); return; }
+  var v = keepLine(el.value).replace(/^p\.?\s*o\.?\s*(?:no\.?)?\s*[:#.]?\s*/i, '');
+  if (!v && dropNewCase(c)) return;
+  if (ui.newCase === c.id) ui.newCase = '';
+  if (v === sjPoNum(c)) { render(); return; }
+  change(function () {
+    c.pjPo = v; if (c.pjDq && c.pjDq.pjPo) { c.pjDq = Object.assign({}, c.pjDq); delete c.pjDq.pjPo; }
+    if (v && (/^P\u004f \S+$/.test(c.name || '') ? c.name !== 'P\u004f ' + v : String(c.name || '').indexOf(v) < 0)) { if (!c.pjItem && c.name && !/^P\u004f \S+$/.test(c.name)) c.pjItem = c.name; c.name = 'P\u004f ' + v; }   // 머리 칸(apSet)과 같은 규칙
+    touch('cases', c);
+  });
+}
 function sjRailName(c) {
-  if (isLot(c)) { var p = parentOf(c); return pohLotLab(c, p ? lotsOfOrder(p).indexOf(c) : 0); }
+  if (isLot(c)) { var m = String(c.model || '').trim() || String(c.name || '').replace(/^\s*\d+\s*차\s*/, '').replace(/\s*\d+(?:\.\d+)?대$/, ''), q = qtyBare(c.qty); return m + (q ? '(' + q + '대)' : ''); }   // 모델(대수) = 사용자 12/19 밤 "CHI 다음에 M-10(4대)"
   var po = String(c.pjPo || '').trim(); return po ? 'P\u004f ' + po : c.name || '';
 }
 function pohWd(t) { return fmtYMD(t) + '(' + WD[new Date(t).getDay()] + ')'; }
@@ -7429,11 +7456,33 @@ function pohKindCur(c, lots) {
   var K = pohUniq(lots.map(function (l) { return l.pjKind || ''; }));
   return K.length === 1 ? K[0] : K.length ? 'mix' : c.pjKind || '';
 }
+/* 고르는 칸 = 드롭다운(사용자 12/19 밤 "가로로 나오는 게 싫어, 하나 고르면 다른 건 없어지고 다시 누르면 드롭다운"): 고른 값 하나만 보이고 누르면 세로 목록.
+ * 안 골랐으면 잘 보이는 색 "확인 필요"(목록 안엔 없음). noEmpty = 늘 값 하나(동일 | 상이). 저장 = CHG.pohPick */
+function pohPick(o, f, v, opts, lab, live, noEmpty) {
+  return '<select class="pgi pgsel pohpk' + (v || noEmpty ? '' : ' need') + '" data-fk="pohp-' + o.id + '-' + f + '" data-id="' + o.id + '" data-f="' + f + '" data-c="pohPick" aria-label="' + esc(lab) + '" title="' + esc(lab + ' 고르기') + '"' + (live ? '' : ' disabled tabindex="-1"') + '>' +
+    (noEmpty ? '' : v ? '<option value="">비우기</option>' : '<option value="" selected hidden>확인 필요</option>') +
+    opts.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>';
+}
+ACT.pohSplitTog = function (el) {
+  var l = IX.cs[el.getAttribute('data-id')], v = el.getAttribute('data-v') || ''; if (!l || l.closed || (l.pjSplit || '') === v) return;
+  change(function () { l.pjSplit = v; touch('cases', l); }, v ? '도착지 두 곳 이상' : '도착지 한 곳');
+};
+CHG.pohPick = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), v = el.value, fk = el.getAttribute('data-fk'); if (!c || c.closed) return false;
+  if (f === 'k1' || f === 'k2') {   // 제품: [장비 | 파츠] › [칠러 | 스크러버], \ud56d\ucc28까지 같이
+    var lots = pohLots(c), cur = pohKindCur(c, lots), n = f === 'k2' ? (v === 'chi' || v === 'scr' ? v : 'eq') : v === 'parts' ? 'parts' : v === 'eq' ? (pjIsEq(cur) || cur === 'mix' ? null : 'eq') : '';
+    if (n === null || n === cur) return false;
+    ui.focus = fk; change(function () { c.pjKind = n; touch('cases', c); lots.forEach(function (l) { if (!l.closed) { l.pjKind = n; touch('cases', l); } }); }, '제품: ' + (pjKindName(n) || '비움'));
+    return true;
+  }
+  if (!/^(pjCuT|pjSplit|pjPoKind|mode)$/.test(f) || (c[f] || '') === v) return false;   // mode = \ud56d\ucc28 운송 방식(해운 | 항공, 원래 앱과 같은 칸 c.mode)
+  ui.focus = fk; change(function () { c[f] = v; if (f === 'pjCuT' && v === 'agent' && !c.pjEndU) c.pjEndU = (IX.company[c.companyId] || {}).name || ''; touch('cases', c); });   // Agent = End-user 칸 기본값은 업체 이름(고칠 수 있음)
+  return true;
+};
 function pohKindSeg(c, cur, live) {
-  var eq = pjIsEq(cur) || cur === 'mix', dis = live ? '' : ' disabled';
-  var b = function (v, t, on, tip, hid) { return '<button type="button" class="pjsb k-' + v + (on ? ' on' : '') + '" data-a="pohKind" data-id="' + c.id + '" data-v="' + v + '" aria-pressed="' + on + '" title="' + tip + '"' + (hid ? ' disabled tabindex="-1"' : dis) + '>' + t + '</button>'; };
-  return '<span class="pjkw"><span class="pjseg pjkind" role="group" aria-label="제품 구분">' + b('eq', '장비', eq, '제품: 장비 (칠러 · 스크러버)') + b('parts', '파츠', cur === 'parts', '제품: 파츠') + '</span>' +
-    '<span class="pjk2w' + (eq ? '' : ' off') + '"' + (eq ? '' : ' aria-hidden="true"') + '><span class="pjkar" aria-hidden="true">›</span><span class="pjseg pjkind pjk2" role="group" aria-label="장비 종류">' + b('chi', '칠러', cur === 'chi', '장비 종류: 칠러', !eq) + b('scr', '스크러버', cur === 'scr', '장비 종류: 스크러버', !eq) + '</span>' + (cur === 'mix' ? '<small class="pohmix">\ud56d\ucc28마다 다름</small>' : '') + '</span></span>';   // 파츠여도 자리는 그대로(눌러도 옆 칸이 안 움직이게, 사용자 12/19)
+  var eq = pjIsEq(cur) || cur === 'mix';
+  return '<span class="pjkw">' + pohPick(c, 'k1', cur === 'parts' ? 'parts' : eq ? 'eq' : '', [['eq', '장비'], ['parts', '파츠']], '제품', live) +
+    '<span class="pjk2w' + (eq ? '' : ' off') + '"' + (eq ? '' : ' aria-hidden="true"') + '><span class="pjkar" aria-hidden="true">›</span>' + pohPick(c, 'k2', cur === 'chi' || cur === 'scr' ? cur : '', [['chi', '칠러'], ['scr', '스크러버']], '장비 종류', live && eq) + (cur === 'mix' ? '<small class="pohmix">\ud56d\ucc28마다 다름</small>' : '') + '</span></span>';   // 파츠여도 자리는 그대로(옆 칸이 안 움직이게, 사용자 12/19)
 }
 ACT.pohKind = function (el, e) {
   if (e) e.stopPropagation();
@@ -7452,6 +7501,10 @@ CHG.pohModSet = function (el) {
   change(function () {
     M[i][f] = v; pohModsPut(c, lots, M); touch('cases', c);
     if (POH_SPECF[f]) pohSpecSrc(c, lots, M, i).forEach(function (l) { if (l.closed && l !== c) return; l[POH_SPECF[f]] = v; touch('cases', l); });
+    if ((f === 'ch' || f === 'in') && M[i].mt) { var T1 = pohTools(c), t1 = String(M[i].mt).trim(); T1.forEach(function (x, j) { if (String(x.t || '').trim() === t1) { if (f === 'ch') { x.ch = v; if (j === 0 && pohKindOf(c) === 'chi') c.pjCh = v; } else x.inl = v; } }); pohToolsPut(c, T1); }   // 물린 Main Tool 카드도 같은 수(카드는 따라만 감)
+    if (f === 'mt' && v) {   // 물리는 Main Tool에 새 이름 = Main Tool 띠에 그 이름 카드가 저절로(사용자 12/19 밤 "기본에 적으면 아래에 안 적어도 되는 거 아니야?"). 이름 없는 카드가 있으면 그 칸에
+      var T = pohTools(c); if (!T.some(function (x) { return String(x.t || '').trim() === v; })) { var e0 = T.filter(function (x) { return !String(x.t || '').trim(); })[0]; if (e0) e0.t = v; else T.push({ t: v, p: '', s: '', ch: '' }); pohToolsPut(c, T); }
+    }
   });
   showSaved(sel, v); return true;
 };
@@ -7512,7 +7565,12 @@ CHG.pohToolSet = function (el) {
   if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; if (((T[i] || {})[f] || '') === v) { render(); return false; } }
   while (T.length <= i) T.push({ t: '', p: '', s: '', ch: '' });
   if ((T[i][f] || '') === v) { showSaved(sel, v); return false; }
-  change(function () { T[i][f] = v; pohToolsPut(c, T); if (f === 'ch' && i === 0 && pohKindOf(c) === 'chi') c.pjCh = v; touch('cases', c); });
+  var old = String(T[i][f] || '').trim();
+  change(function () {
+    T[i][f] = v; pohToolsPut(c, T); if (f === 'ch' && i === 0 && pohKindOf(c) === 'chi') c.pjCh = v;
+    if (f === 't' && old && v) { var lots = pohLots(c), M = pohMods(c, lots), hit = 0; M.forEach(function (m) { if (String(m.mt || '').trim() === old) { m.mt = v; hit = 1; } }); if (hit) pohModsPut(c, lots, M); }   // 장비명 = 한 자료: 카드에서 고치면 기본 띠 "→ 물리는 Main Tool"도 같이
+    touch('cases', c);
+  });
   showSaved(sel, v); return true;
 };
 /* 스크러버 CVD: "세정 가스(NF3) 포함" 체크(사용자 12/19, 가스는 하나만 고르고 세정 가스는 따로) = pjTools[i].nf3 '1' */
@@ -7528,7 +7586,7 @@ var POH_CHL = ['Top', 'Bottom(ESC)'], POH_CHM = ['Remote', 'Local'], POH_CHW = [
 function pohChSel(c, i, j, f, v, opts, lab, live, own) {
   var fk = 'pohc-' + c.id + '-' + i + '-' + j + '-' + f, need = !v || v === '확인 필요';
   if (own && live && ui.pohOwn === fk) return '<input class="pgi poch' + f + '" data-fk="' + fk + '" data-id="' + c.id + '" data-k="' + i + '" data-j="' + j + '" data-f="' + f + '" data-c="pohChSet" value="' + esc(v || '') + '" placeholder="예: Middle" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off">';
-  return pohSel(c, i, f, v, opts, '확인 필요', 'poch' + f + (need ? ' need' : ''), lab, 'pohChSet', 'pohc', live, own).replace('data-fk="pohc-' + c.id + '-' + i + '-' + f + '"', 'data-fk="' + fk + '" data-j="' + j + '"').replace('>비우기</option>', '>확인 필요</option>');   // 비우기 = 확인 필요로 되돌림
+  return pohSel(c, i, f, v, opts, '확인 필요', 'poch' + f + (need ? ' need' : ''), lab, 'pohChSet', 'pohc', live, own).replace('data-fk="pohc-' + c.id + '-' + i + '-' + f + '"', 'data-fk="' + fk + '" data-j="' + j + '"').replace('>비우기</option>', '>확인 필요</option>').replace('<option value="" selected hidden>확인 필요</option>', '<option value="" selected>확인 필요</option>');   // 비우기 = 확인 필요로 되돌림, 비면 닫힌 칸 = 확인 필요
 }
 CHG.pohChSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), j = parseInt(el.getAttribute('data-j'), 10), f = el.getAttribute('data-f');
@@ -7649,7 +7707,7 @@ ACT.pohLotCut = function (el, e) {
 };
 /* 항차 줄 밑 경고(사용자 12/19: 출하일은 월 · 화만 → 빨강. 도착 희망일엔 없음) + 날짜 순서 */
 function pohRowWarn(l, i, prevShip) {   // 짧게(사용자 12/19 "무슨 말이 많냐"), 자세한 건 올리면(title). [짧은 글, 자세한 글]
-  var sb = false, R = [], Y = [], s = trkLoose(l.pjShip), d = trkLoose(l.date), e = trkLoose(l.pjEta);
+  var sb = false, R = [], Y = [], s = trkLoose(l.pjShip), d = trkLoose(l.date), e = null;   // 도착 예정 칸은 화면에서 뺌(사용자 12/19 "빼") → 그 값으로 경고도 안 띄움
   if (s && !s.ap) {
     var wd = new Date(s.t).getDay(), off = dayOff(ymd(s.t));
     if (wd !== 1 && wd !== 2) { R.push([POH_SHIPW, '출하일은 월 · 화만 (배가 수 · 목에 떠남)']); sb = true; }   // 사용자 12/19: 배는 수 · 목에만 떠나서 공장 출하는 월 · 화(문구는 사용자가 정한 그대로)
@@ -7700,12 +7758,16 @@ function pohChSplit(v) { v = String(v || ''); var k = v.indexOf('~'); return k <
 function pohKindOf(c) { return c ? pohKindCur(c, pohLots(c)) : ''; }
 function pohProcOrd(c) { return pohKindOf(c) === 'chi' ? ['Etch', 'CVD'] : POH_PROC.slice(); }
 function pohGasEx(p, c) { return (POH_GAS[p] || POH_GAS[pohProcOrd(c)[0]])[0]; }
+/* 공정(사용자 12/19 "가장 많이 쓰이는 거 몇 개 추천해서 드롭다운"): Process별 흔한 공정 + 맨 끝 직접 입력. Process 비면 둘 다(그 P\u004f 제품 쪽 Process 먼저) */
+var POH_PRC = { Etch: ['Poly', 'Oxide', 'Nitride', 'Metal', 'Contact/Via', 'HARC'], CVD: ['TEOS Oxide', 'SiN', 'W', 'TiN', 'ALD'] };
+function pohPrcOpts(p, c) { return POH_PRC[p] ? POH_PRC[p].slice() : pohProcOrd(c).map(function (k) { return { g: k, o: POH_PRC[k] }; }); }
+function pohPrcCell(c, i, x, L, own, live) { return own('s') ? pohIn(c, i, 's', x.s, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : pohSel(c, i, 's', x.s, pohPrcOpts(x.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true); }
 function pohGasOpts(p, c) { return POH_GAS[p] ? POH_GAS[p].slice() : pohProcOrd(c).map(function (k) { return { g: k, o: POH_GAS[k] }; }); }
 function pohSel(c, i, f, v, opts, ph, cls, lab, dc, pre, live, own, show) {
   var flat = [], oh = function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(show ? show(x) : x) + '</option>'; };
   opts.forEach(function (x) { if (x && x.g) flat = flat.concat(x.o); else flat.push(x); });
-  return '<select class="pgi pgsel' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" aria-label="' + esc(lab) + '" title="' + esc(lab + ' 고르기') + '"' + (live ? '' : ' disabled') + '>' +
-    '<option value=""' + (v ? '' : ' selected') + '>' + (v ? '비우기' : esc(ph)) + '</option>' +
+  return '<select class="pgi pgsel' + (cls ? ' ' + cls : '') + (v ? '' : ' need') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" aria-label="' + esc(lab) + '" title="' + esc(lab + ' 고르기') + '"' + (live ? '' : ' disabled') + '>' +
+    (v ? '<option value="">비우기</option>' : '<option value="" selected hidden>확인 필요</option>') +   // 목록 안엔 "예:" 없음(사용자 12/19 밤 "왜 드롭다운에 예:가 있어?"), 안 골랐으면 닫힌 칸에만 잘 보이는 색 "확인 필요"("잘 보이는 색으로 확인 필요!")
     opts.map(function (x) { return x && x.g ? '<optgroup label="' + esc(x.g) + '">' + x.o.map(oh).join('') + '</optgroup>' : oh(x); }).join('') +
     (v && flat.indexOf(v) < 0 ? oh(v) : '') + (own ? '<option value="' + POH_OWN + '">직접 입력</option>' : '') + '</select>';
 }
@@ -7722,23 +7784,17 @@ function pohModLab(kind) { return kind === 'chi' ? 'GST 칠러 모델명' : kind
 var POH_EX = { m: '예: M-10', q: '예: 4', 'in': '예: 4', ch: '예: 4', u: '예: 2', x: '예: 전면 액세스' };
 function pohModsHtml(c, lots, kind, live) {
   var M = pohMods(c, lots), del = live && M.length > 1, TN = pohUniq(pohTools(c).map(function (x) { return String(x.t || '').trim(); }));   // 물리는 Main Tool 목록 = 아래 카드 장비명
-  var shown = function (k) { return !(kind === 'chi' && k === 'u' && !M.some(function (x) { return x.u; })); };   // 칠러 "모르겠다 수"는 적힌 모델이 있을 때만
-  var K = pohSpecKeys(kind).filter(shown);
+  var K = pohSpecKeys(kind);
   var h = '<span class="pomods" role="group" aria-label="GST 모델명 · 판매 수량" style="--pomn:' + (4 + K.length + (del ? 1 : 0)) + '">' +
     '<span class="pomh"><span class="pok">' + pohModLab(kind) + '</span><span></span><span class="pok">판매 수량</span><span class="pok" title="이 모델이 물리는 Main Tool (아래 Main Tool 카드 이름에서 고름)">→ 물리는 Main Tool</span>' +
-    K.map(function (k) {
-      if (!shown(k)) return '<span></span>';
-      var t = c.id + ':h', ed = ui.pohLab === k + '|' + t;
-      return ed ? '<input class="pohlabin" data-fk="pohlab" data-k="' + k + '" data-c="pohLabSet" data-e="blur" value="' + esc(pohLab(k)) + '" aria-label="칸 이름 바꾸기 (모든 P\u004f에 같이)" spellcheck="false" autocomplete="off">' : '<button type="button" class="pohlab pok" data-a="pohLabOpen" data-k="' + k + '" data-t="' + t + '" title="눌러서 칸 이름 바꾸기 (모든 P\u004f에 같이)" tabindex="-1">' + esc(pohLab(k)) + '</button>';
-    }).join('') + (del ? '<span></span>' : '') + '</span>';
+    K.map(function (k) { return '<span class="pok" title="파는 장비 사양 (아래 Main Tool 카드가 따라감)">' + POH_SPLAB[k] + '</span>'; }).join('') + (del ? '<span></span>' : '') + '</span>';
   M.forEach(function (x, i) {
     h += '<span class="pomc' + (x.m || x.q ? '' : ' z') + '" data-pgr="m">' + pohIn(c, i, 'm', x.m, POH_EX.m, 'pomm', 'GST 모델명 ' + (i + 1), 'pohModSet', 'pohm', live) +
       '<span class="pox" aria-hidden="true">×</span>' + pohIn(c, i, 'q', x.q, POH_EX.q, 'pomq', 'GST 모델명 ' + (i + 1) + ' 판매 수량', 'pohModSet', 'pohm', live) +
-      '<span class="pomt"><span class="pjarr" aria-hidden="true">→</span>' + (live && ui.pohOwn === 'pohm-' + c.id + '-' + i + '-mt' ? pohIn(c, i, 'mt', x.mt, '예: Tool A', 'pommt', 'GST 모델명 ' + (i + 1) + ' 물리는 Main Tool', 'pohModSet', 'pohm', live) : pohSel(c, i, 'mt', x.mt || '', TN, TN.length ? '예: ' + TN[0] : '아래 Main Tool에 장비명 먼저', 'pommt', 'GST 모델명 ' + (i + 1) + ' 물리는 Main Tool', 'pohModSet', 'pohm', live, true)) + '</span>' +
+      '<span class="pomt"><span class="pjarr" aria-hidden="true">→</span>' + (live && ui.pohOwn === 'pohm-' + c.id + '-' + i + '-mt' ? pohIn(c, i, 'mt', x.mt, '예: Tool A', 'pommt', 'GST 모델명 ' + (i + 1) + ' 물리는 Main Tool', 'pohModSet', 'pohm', live) : pohSel(c, i, 'mt', x.mt || '', TN, TN.length ? '예: ' + TN[0] : '예: Tool A (직접 입력)', 'pommt', 'GST 모델명 ' + (i + 1) + ' 물리는 Main Tool', 'pohModSet', 'pohm', live, true)) + '</span>' +
       K.map(function (k) {
-        if (!shown(k)) return '<span class="posp none" aria-hidden="true"></span>';   // 줄마다 칸 수를 같게(위아래 칸 맞춤)
-        var v = x[k] || '';
-        return '<span class="posp' + (v ? '' : ' z') + '">' + pohIn(c, i, k, v, POH_EX[k] || '', k === 'x' ? 'posx' : 'posn', 'GST 모델명 ' + (i + 1) + ' ' + pohLab(k), 'pohModSet', 'pohm', live) + '</span>';
+        var v = pohModSpecV(c, x, k), fk = 'pohm-' + c.id + '-' + i + '-' + k, lab = 'GST 모델명 ' + (i + 1) + ' ' + POH_SPLAB[k];
+        return '<span class="posp">' + (live && ui.pohOwn === fk ? pohIn(c, i, k, v, k === 'ch' ? '예: 2' : '예: 4', 'posn', lab, 'pohModSet', 'pohm', live) : pohSel(c, i, k, v, k === 'ch' ? POH_CHN : POH_INL, '', 'posn', lab, 'pohModSet', 'pohm', live, true, k === 'ch' ? pohChTxt : pohInlTxt)) + '</span>';
       }).join('') +
       (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="GST 모델명 ' + (i + 1) + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
   });
@@ -7749,8 +7805,8 @@ function pohModsHtml(c, lots, kind, live) {
 var POH_DEX = { pjShip: '예: 3/2', date: '예: 4/7', pjEta: '예: 4/20' };   // 선적 줄 날짜 칸 흐린 예시(사용자 12/19 "예: ~~~ 이런 식으로 연하게")
 function pohCust(c, live) {
   var co = IX.company[c.companyId] || {}, t = c.pjCuT || '', dis = live ? '' : ' disabled', ag = t === 'agent';
-  var seg = '<span class="pjseg pohcut" role="group" aria-label="고객 구분">' + POH_CUT.map(function (o) { var on = t === o[0]; return '<button type="button" class="pjsb' + (on ? ' on' : '') + '" data-a="pohCuT" data-id="' + c.id + '" data-v="' + o[0] + '" aria-pressed="' + on + '" title="' + o[2] + (on ? ' (다시 누르면 비움)' : '') + '"' + dis + '>' + o[1] + '</button>'; }).join('') + '</span>';
-  return '<span class="pobr" aria-hidden="true"></span><span class="pof pocu"><span class="pok">고객사</span>' + seg + '<b class="poco">' + esc(co.name || '') + '</b></span>' +
+  var seg = '<span class="pohcut">' + pohPick(c, 'pjCuT', t, POH_CUT, 'End-user / Agent', live) + '</span>';
+  return '<span class="pobr" aria-hidden="true"></span><span class="pof pocu"><span class="pok">고객사</span>' + seg + (ag ? apF(c, 'pjAgent', '예: 대리점 이름', 'poag') : '<b class="poco">' + esc(co.name || '') + '</b>') + '</span>' +   // Agent면 옆 = Agent사 이름 칸(업체 이름 아님, 사용자 12/19 밤 "Agent 고르면 옆에 (업체 이름)가 아니거든요?"), 업체 이름은 End-user 칸 기본값
     '<span class="pof popp"><span class="pok">담당</span>' + apF(c, 'pjPpl', '예: 홍길동') + '</span>' +
     '<span class="pof posite"><span class="pok">사이트</span>' + pohSite3(c) + pohChk(c, 'pjPlace') + pohChk(c, 'pjFab') + '</span>' +
     (ag ? '<span class="pof poeu"><span class="pok">End-user</span>' + apF(c, 'pjEndU', '예: 최종 고객사') + '</span>' : '');   // Agent일 때만, 줄 맨 끝(나타나도 다른 칸이 안 움직임)
@@ -7767,7 +7823,7 @@ function pohTop(c, lots, open, live) {
     '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '예: 4500012345', 'popon') + '</span>' +
     '<span class="pof popd"><span class="pok">P\u004f Date</span><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="예: 12/15" title="P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + '></span>' +
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +
-    '<span class="pohend"><span class="pok">P\u004f 종류</span>' + pjPoKindTag(c).replace('>종류</span>', '>고르기</span>') + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) + '</span>' +   // 펼치기 단추 없음(사용자 12/19 "없애 그냥")
+    '<span class="pohend"><span class="pok">P\u004f 종류</span>' + pohPick(c, 'pjPoKind', pjPoKindName(c.pjPoKind) ? c.pjPoKind : '', PJ_POKIND, 'P\u004f 종류', live) + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) + '</span>' +   // 펼치기 단추 없음(사용자 12/19 "없애 그냥")
     '<span class="pobr" aria-hidden="true"></span><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span>' + pohCust(c, live) + '</div></div>';   // 줄 셋: P\u004f · 제품 / 장비 모델명 / 고객사 · 담당 · 사이트 (칩을 눌러 칸이 늘어도 다른 줄로 안 넘어감)
 }
 CHG.pohPoD = function (el) {
@@ -7783,7 +7839,7 @@ CHG.pohPoD = function (el) {
   showSaved(sel, shown); return true;
 };
 
-/* 선적 띠: [n] 항차 ┬ 항차마다 한 줄 = 항차 · 모델 × 수량 · 출하일(요일) · 도착 희망일 · 도착 예정 · 도착지 */
+/* 선적 띠: [n] 항차 ┬ 항차마다 한 줄 = 항차 · 모델 × 수량 · 운송(해운 | 항공) · D-n 출하일(요일) ─ +소요일 → 도착 희망일 · 도착지 (도착 예정은 12/19 사용자 "빼", 저장 값 pjEta 그대로) */
 function pohLotCell(l, f, live, ph) {
   var v = f === 'qty' ? qtyBare(l.qty) : String(l[f] || '');
   return '<input class="trkin' + (v ? '' : ' z') + '" data-fk="trk-' + l.id + '-' + f + '" data-id="' + l.id + '" data-f="' + f + '" data-c="pohLotSet" value="' + esc(v) + '" size="' + Math.max(2, String(v || ph).length) + '" placeholder="' + esc(ph) + '" spellcheck="false" autocomplete="off" aria-label="' + esc(apLotName(l) + ' ' + ({ model: 'GST 모델명', qty: '수량', destFab: '도착지 팹명', dest: '도착지 공장명', destCity: '도착지 도시명' })[f]) + '"' + pohRO(live) + '>';
@@ -7796,16 +7852,14 @@ function pohMQ(l, live, self, M) {
 }
 function pohDestCell(l, c, live) {
   var q = pjN(qtyBare(l.qty)), split = l.pjSplit === '1' && q >= 2, dis = live ? '' : ' disabled';
-  var seg = q >= 2 ? '<span class="trkseg pohsp" role="group" aria-label="도착지">' + [['', '동일', '도착지 동일: 이 \ud56d\ucc28 ' + q + '대 도착지가 모두 같음'], ['1', '상이', '도착지 상이: 한 대씩 도착지가 다름 (아래에 #1 · #2 …)']].map(function (o) {
-    var on = (split ? '1' : '') === o[0]; return '<button type="button" class="' + (on ? 'on' : '') + '" data-a="pjSegSet" data-id="' + l.id + '" data-f="pjSplit" data-v="' + o[0] + '" aria-pressed="' + on + '" title="' + o[2] + '"' + dis + ' tabindex="-1">' + o[1] + '</button>'; }).join('') + '</span>' : '';
+  var seg = q >= 2 && live ? '<span class="pohsp"><button type="button" class="pohsplk" data-a="pohSplitTog" data-id="' + l.id + '" data-v="' + (split ? '' : '1') + '" tabindex="-1" title="' + (split ? '도착지를 한 곳으로 (대별 도착지는 지움 아님, 다시 누르면 그대로)' : '한 대씩 도착지가 다르면 누름 (아래에 #1 · #2)') + '">' + (split ? '한 곳으로 합치기' : '도착지가 두 곳 이상이신가요?') + '</button></span>' : '';   // 기본 = 도착지 동일, 다를 때만 누름(사용자 12/19 "동일 상이 꼴 보기 싫다, 칸 우측에 작게 파란 글씨로" · 문구 "도착지가 두 곳 이상이신가요?")
   if (split) {
     var S = l.pjSets || [], by = {}, ord = [];
     for (var i = 0; i < q; i++) { var k = ((S[i] || {}).to || '').trim() || '—'; if (!by[k]) { by[k] = 0; ord.push(k); } by[k]++; }
     return '<div class="trkc podest split" data-f="dest"><span class="trkro">' + ord.map(function (k) { return (k === '—' ? '<span class="z">미정</span>' : esc(k)) + ' <span class="pox">×</span>' + by[k]; }).join(' · ') + '</span>' + seg + '</div>';
   }
   return '<div class="trkc podest" data-f="dest">' + POH_DEST.map(function (x) {
-    var own = String(l[x[0]] || '').trim(), up = own ? '' : String(c[x[1]] || (x[0] === 'dest' ? c.pjShipTo : '') || '').trim();   // 비면 P\u004f 사이트(공장명이 없으면 P\u004f 배송지) 그대로
-    return '<span class="podx' + (up ? ' inh' : '') + '"' + (up ? ' title="P\u004f 사이트 그대로 (다르면 적기)"' : '') + '>' + pohLotCell(l, x[0], live, up || x[2]) + '</span>';
+    return '<span class="podx">' + pohLotCell(l, x[0], live, x[2]) + '</span>';   // 빈 칸 = 예시만(위 사이트 값을 흐리게 물려 보여 주지 않음, 사용자 12/19 "예시야 니가 적은 거야")
   }).join('') + seg + '</div>';
 }
 function pohSplitRows(l, live, tail) {
@@ -7823,20 +7877,28 @@ function pohSplitRows(l, live, tail) {
 function pohShipHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, prev = null, M = pohMods(c, lots), n = Math.max(1, lots.length);
   var h = '<div class="pob pob2"><span class="pobl">선적</span><div class="pobc"><div class="polots"><span class="pon"><input class="pgi ponin" data-fk="pohn-' + c.id + '" data-id="' + c.id + '" data-c="pohLotN" value="' + n + '" inputmode="numeric" maxlength="2" aria-label="몇 \ud56d\ucc28 (숫자를 바꾸면 \ud56d\ucc28 줄이 생기거나 빠짐)" title="몇 \ud56d\ucc28? 숫자를 바꾸면 아래 \ud56d\ucc28 줄이 생기거나 뒤에서부터 빠짐 (빠진 \ud56d\ucc28는 삭제한 것에 7일 보관)" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span>\ud56d\ucc28</span></span>' +
-    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' × 수량</span><span title="Shipping Date · 공장 출하">출하일</span><span title="P\u004f 약속일 · Supplier Commitment Date">도착 희망일</span><span>도착 예정</span><span title="출하일부터 도착까지 (도착 예정이 있으면 그 날, 없으면 도착 희망일)">소요일</span><span>도착지 <small>팹명 · 공장명 · 도시명</small></span></div>';
+    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' × 수량</span><span title="해운 | 항공 (사용자 12/19 \ud56d\ucc28별로 고름)">운송</span><span title="Shipping Date · 공장 출하">출하일</span><span title="출하일부터 도착 희망일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">도착 희망일</span><span>도착지 <small>팹명 · 공장명 · 도시명</small></span></div>';
   rows.forEach(function (l, i) {
     var prom = pjDayOf(l.date), lv = live && !l.closed, W = pohRowWarn(l, i, prev), last = i === rows.length - 1, tail = last ? ' tl' : ''; prev = W.s;
-    var cell = function (f) { return trkCell(l, f, lv, prom).replace('placeholder="미확인"', 'placeholder="' + POH_DEX[f] + '"').replace('class="trkin"', 'class="trkin' + (l[f] ? '' : ' z') + '"'); };
+    var cell = function (f) {
+      var x = trkCell(l, f, lv, prom).replace('placeholder="미확인"', 'placeholder="' + POH_DEX[f] + '"').replace('class="trkin"', 'class="trkin' + (l[f] ? '' : ' z') + '"');
+      return f === 'pjShip' ? x.replace(/<span class="trkb dd"[^>]*>[^<]*<\/span>/, '').replace('data-f="pjShip">', 'data-f="pjShip">' + pohShipLeft(l)) : x;   // 출하일 앞 남은 날(D-n), 늘 하나만. 뒤는 소요일 화살표
+    };
     var SH = l.closed ? null : pohShipTone(l);
     h += '<div class="trkr poln' + (i === 0 ? ' f' : '') + (last ? ' l' : '') + (l.closed && !c.closed ? ' closed' : '') + (W.sb ? ' shipbad' : '') + (SH ? ' sh-' + SH.k : '') + (ui.sel === l.id ? ' cur' : '') + '" role="row" data-id="' + l.id + '"' + (SH ? ' title="' + SH.t + '"' : '') + '>' +
-      '<span class="potr"><button type="button" class="trkn" data-a="goCase" data-id="' + (self ? c.id : l.id) + '" title="' + (self ? '\ud56d\ucc28를 나누지 않은 P\u004f (한 번에 출하)' : '이 \ud56d\ucc28 고르기 (왼쪽 목록과 같음)') + '" tabindex="-1">' + esc(self ? '1\ud56d\ucc28' : pohLotLab(l, i)) + '</button></span>' +
-      pohMQ(l, lv, self, M) + cell('pjShip') + cell('date') + cell('pjEta') + pohDaysCell(l) + pohDestCell(l, c, lv) + pohWarnCell(W) + '</div>' +
+      '<span class="potr"><button type="button" class="trkn' + pohLotTag(self ? '단일' : pohLotLab(l, i)) + '" data-a="goCase" data-id="' + (self ? c.id : l.id) + '" title="' + (self ? '\ud56d\ucc28를 나누지 않은 P\u004f (한 번에 출하)' : '이 \ud56d\ucc28 고르기 (왼쪽 목록과 같음)') + '" tabindex="-1">' + esc(self ? '단일' : pohLotLab(l, i)) + '</button></span>' +
+      pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + '</div>' + cell('pjShip') + pohDaysCell(l) + cell('date') + pohDestCell(l, c, lv) + pohWarnCell(W) + '</div>' +
       pohSplitRows(l, lv, tail);
   });
   return h + '</div></div>' + pohWarnHtml(c, lots) + '</div></div>';
 }
 /* 출하일 남은 날 → 항차 행 색(사용자 12/19 "90~60일 초록, 60~30일 노랑, 30일 미만 빨강, 지나면 짙은 회색" · "그 행을 전부"):
  * 행 전체 아주 옅게 + 출하일 칸 한 단계 진하게 + 행 왼쪽 막대. 90일 넘게 남았거나 날짜를 못 읽으면 색 없음 */
+/* 출하일까지 남은 기간(사용자 12/19 "출하일까지 남은 기간 어떻게 나타내 보자") = 출하일 바로 앞 "D-73"(오늘 기준, 당일 D-day, 지나면 D+5). 색 = 줄 색(90 · 60 · 30일)과 같은 계열 */
+function pohShipLeft(l) {
+  var t = pohDayT(l.pjShip, false); if (!t || l.closed) return ''; var d = dayDiff(t, now());
+  return '<span class="podd" title="' + (d < 0 ? '출하일 ' + (-d) + '일 지남' : '출하까지 ' + d + '일') + '">' + (d > 0 ? 'D-' + d : d === 0 ? 'D-day' : 'D+' + (-d)) + '</span>';
+}
 function pohShipTone(l) {
   var t = pohDayT(l.pjShip, false); if (!t) return null; var d = dayDiff(t, now());
   if (d < 0) return { k: 'p', t: '출하일 지남 (' + (-d) + '일 전)' };
@@ -7845,16 +7907,16 @@ function pohShipTone(l) {
   if (d <= 90) return { k: 'g', t: '출하까지 ' + d + '일 (90~60일)' };
   return null;
 }
-/* 소요일(사용자 12/19 "총 소요일 자동으로 우측에, 저 일정이면 소요일이 얼마인지") = 도착(도착 예정, 없으면 도착 희망일) − 출하일. 날짜를 못 읽으면 빈칸 */
+/* 소요일(사용자 12/19 "총 소요일 자동으로 우측에, 저 일정이면 소요일이 얼마인지") = 도착 희망일 − 출하일. 날짜를 못 읽으면 빈칸 */
 function pohDayT(v, past) { if (!v) return 0; var dv = parseDateIn(String(v), now(), past), r = dv && parseRdd(dv); return r && !r.month ? r.t : 0; }
 function pohDays(l) {
-  var s = pohDayT(l.pjShip, false), e = pohDayT(l.pjEta, false), src = 'eta'; if (!e) { e = pohDayT(l.date, false); src = 'date'; }
+  var s = pohDayT(l.pjShip, false), e = pohDayT(l.date, false), src = 'date';   // 도착 예정 칸 뺌(사용자 12/19) → 도착 희망일 − 출하일
   if (!s || !e) return null; return { n: dayDiff(e, s), src: src };
 }
+/* 소요일 = 출하일 칸과 도착 희망일 칸 사이 가는 화살표 위 작은 "+42일"(사용자 12/19 "저따구로 적지 말고 예쁘게, 사이에 화살표 그어서 작게 +42일"). 날짜 없으면 화살표만 흐리게 */
 function pohDaysCell(l) {
   var D = pohDays(l);
-  if (!D) return '<div class="trkc podays z" data-f="days" title="출하일과 도착일을 날짜로 적으면 자동">—</div>';
-  return '<div class="trkc podays' + (D.n < 0 ? ' bad' : '') + '" data-f="days" title="출하일 → ' + (D.src === 'eta' ? '도착 예정' : '도착 희망일') + '">' + D.n + '일</div>';
+  return '<div class="trkc podays' + (D ? (D.n < 0 ? ' bad' : '') : ' z') + '" data-f="days" title="' + (D ? '출하일 → 도착 희망일 ' + D.n + '일' : '출하일과 도착 희망일을 날짜로 적으면 자동') + '"><span class="poarl">' + (D ? (D.n >= 0 ? '+' : '') + D.n + '일' : '') + '</span><span class="poarw" aria-hidden="true"></span></div>';
 }
 /* P\u004f 전체 경고(선적 띠 아래): 모델별 항차 합 ≠ P\u004f 수량 · 항차 모델이 P\u004f에 없음(빨강), 맞으면 흐린 ✓ */
 function pohWarnHtml(c, lots) {
@@ -7917,8 +7979,9 @@ function pohToolsHtml(c, live) {
     var L = function (n) { return 'Main Tool ' + (i + 1) + ' ' + n; }, own = function (f) { return live && ui.pohOwn === 'poht-' + c.id + '-' + i + '-' + f; };
     var fold = pohFoldOn(c, i), B = [], row = function (k, v, top) { B.push('<span class="potk' + (top ? ' top' : '') + '">' + k + '</span><span class="potv"' + (top ? '' : ' data-mr') + '>' + v + '</span>'); };
     if (kd === 'chi') {   // 칠러: 채널 수 → (2개 이상) 연결 → 채널 줄 위아래 [ ] ~ [ ] ℃ (사용자 12/19, 채널 수가 옛 "모르겠다 수" 칸을 대신함)
-      var nC = Math.min(parseInt(x.ch, 10) || 0, 12), A = x.chT || [], st = '';
-      row('채널', (own('ch') ? pohIn(c, i, 'ch', x.ch, '예: 2', 'potch', L('채널 수'), 'pohToolSet', 'poht', live) : pohSel(c, i, 'ch', x.ch, POH_CHN, '예: 2채널', 'potch', L('채널 수'), 'pohToolSet', 'poht', live, true, pohChTxt)) + pohGlyChi(nC));
+      var nS = pohToolSpecN(c, x, 'chi', MM), nC = Math.min(parseInt(nS, 10) || 0, 12), A = x.chT || [], st = '';
+      row('공정', pohPrcCell(c, i, x, L, own, live));   // Process → 공정 → 채널
+      row('채널', '<span class="potro' + (nS ? '' : ' need') + '" title="위 기본 띠 모델 줄 채널 수를 따라감 (거기서 고름)">' + (nS ? esc(pohChTxt(nS)) : '확인 필요') + '</span>' + pohGlyChi(nC));   // 채널 수 = 물린 모델 줄(12/19 사용자 "내가 파는 장비가 몇 채널인지")
       if (nC >= 2) row('연결', pohSel(c, i, 'cn', x.cn || '', POH_CN, '예: ' + POH_CN[0], 'potcn', L('채널 연결'), 'pohToolSet', 'poht', live));
       for (var j = 0; j < nC; j++) {   // 채널 줄 = 채널 n · 위치 · 온도 · 제어 · Switching (12/19 밤 A안, 모든 칠러 공통)
         var lh = pohChSplit(A[j]), LJ = function (n) { return L('채널 ' + (j + 1) + ' ' + n); };
@@ -7927,15 +7990,14 @@ function pohToolsHtml(c, live) {
           pohChSel(c, i, j, 'chM', (x.chM || [])[j] || '', POH_CHM, LJ('제어'), live) + pohChSel(c, i, j, 'chW', (x.chW || [])[j] || '', POH_CHW, LJ('Switching'), live) + '</span>';
       }
       if (st) row('채널별', '<span class="pochs" role="group" aria-label="' + esc(L('채널별 위치 · 온도 · 제어 · Switching')) + '"><span class="pochh" aria-hidden="true"><span></span><span>위치</span><span>온도</span><span>제어</span><span>Switching</span></span>' + st + '</span>', true);
-      if (x.s) row('공정', pohIn(c, i, 's', x.s, '예: TEOS', 'pots', L('공정'), 'pohToolSet', 'poht', live));   // 예전에 적은 공정만
       row('확인 필요', pohIn(c, i, 'chQ', x.chQ || '', '예: 전환 대상(온도 설정 / 물길) 기술팀 확인', 'potq', L('확인 필요'), 'pohToolSet', 'poht', live));   // 칠러 카드 맨 아래 메모 한 줄(12/19 밤 A안)
     } else if (kd === 'scr') {   // 스크러버: 가스(+ CVD면 세정 가스 체크) → 인렛 수(1~6, 처음 4) → 총 배기량 slm
       row('가스', (own('s') ? pohIn(c, i, 's', x.s, '예: ' + pohGasEx(x.p, c), 'pots', L('가스'), 'pohToolSet', 'poht', live) : pohSel(c, i, 's', x.s, pohGasOpts(x.p, c), '예: ' + pohGasEx(x.p, c), 'pots', L('가스'), 'pohToolSet', 'poht', live, true)) +
         (x.p === 'CVD' ? '<label class="pochk' + (x.nf3 ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="poht-' + c.id + '-' + i + '-nf3" data-id="' + c.id + '" data-k="' + i + '" data-f="nf3" data-c="pohToolChk"' + (x.nf3 ? ' checked' : '') + (live ? '' : ' disabled') + '>세정 가스(NF3) 포함</label>' : ''));
-      var inl = x.inl == null ? POH_INL0 : x.inl;
-      row('인렛', (own('inl') ? pohIn(c, i, 'inl', inl, '예: 4', 'potin', L('인렛 수'), 'pohToolSet', 'poht', live) : pohSel(c, i, 'inl', inl, POH_INL, '인렛 수', 'potin', L('인렛 수'), 'pohToolSet', 'poht', live, true, pohInlTxt)) + pohGlyScr(parseInt(inl, 10) || 0));
+      var inl = pohToolSpecN(c, x, 'scr', MM);
+      row('인렛', '<span class="potro" title="위 기본 띠 모델 줄 인렛 수를 따라감 (거기서 고름)">' + esc(pohInlTxt(inl)) + '</span>' + pohGlyScr(parseInt(inl, 10) || 0));   // 인렛 수 = 물린 모델 줄
       row('총 배기량', '<span class="poslm">' + pohIn(c, i, 'slm', x.slm || '', '예: 300', 'potslm', L('총 배기량 (slm)'), 'pohToolSet', 'poht', live) + '<span class="pou">slm</span></span>');   // 숫자만, 비워 둬도 됨
-    } else row('공정', pohIn(c, i, 's', x.s, '예: TEOS', 'pots', L('공정'), 'pohToolSet', 'poht', live));
+    } else row('공정', pohPrcCell(c, i, x, L, own, live));
     var sum = fold ? pohToolSum(x, kd) : '', empty = !(x.t || x.p || x.s || (kd === 'chi' && x.ch) || x.slm);
     h += '<div class="potl' + (empty ? ' z' : '') + (fold ? ' fold' : '') + '" role="listitem" aria-label="' + esc(x.t || 'Main Tool ' + (i + 1)) + '">' +
       '<div class="potch" data-mr>' +

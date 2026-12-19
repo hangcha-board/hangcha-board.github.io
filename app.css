@@ -1648,17 +1648,21 @@ html.railanim .main.board>.rail{overflow:hidden}
 .kd-free{--kf:#fff0e3;--kl:#f76b15;--kt:#a84600}
 .main.sj .pjsb[class*="kd-"]{color:var(--kt)}
 .main.sj .pjsb.on[class*="kd-"]{background:var(--kf);color:var(--kt);box-shadow:0 0 0 1px var(--kl)}
-.rail .ri .rkd{flex:none;margin-left:-3px;height:14px;padding:0 5px;border-radius:5px;background:var(--kf);color:var(--kt);box-shadow:inset 0 0 0 1px var(--kl);font-size:10.5px;font-weight:600;line-height:14px;white-space:nowrap;cursor:pointer}
-.rail .ri .rkd.none{padding:0 4px;background:transparent;color:#a0a3ad;box-shadow:none;outline:1px dashed #c4c6ce;outline-offset:-1px;font-size:10px;font-weight:500}
+.rail .ri .rkd{flex:none;margin-left:2px;height:14px;padding:0 4px;border-radius:3px;background:var(--kf);color:var(--kt);font-size:10px;font-weight:600;line-height:14px;white-space:nowrap;cursor:pointer}   /* 목록엔 고른 종류만(테 없이 옅은 바탕) */
 .rail .ri .rkd:hover{filter:brightness(.96)}
-.rail .ri .rkd.none:hover{color:#3730aa;outline-color:#3730aa}
-.rail .rco .ri .n.rq{min-width:0;padding:0 5px;white-space:nowrap}
-.rail .rco .ri.k.k2 .n.rq:not(.z){color:#43464f}
-.rail .ri.k .radd:has(+.n.rq){order:9;margin-left:auto;margin-right:-5px}   /* 이름 바로 옆 = 총 n대 · 종류, + 단추는 맨 끝 */
-.rail .ri.k:has(.radd) .radd+.n.rq{margin-left:-2px}
-.rail .ri.k:hover .radd+.n.rq,.rail .ri.k:focus-visible .radd+.n.rq{visibility:visible}   /* + 단추는 이름과 딱지 사이 틈에만(딱지를 안 가림) */
-/* 수주 앱 왼쪽 목록: 딱지 둘(종류 · 총 n대)이 더 들어가서 기본 폭을 조금 넓힘(끌어서 바꾼 폭이 있으면 그 폭) */
-html:has(.main.sj){--rail-w:240px}
+.rail .ri.k .rlotn{flex:none;font-size:10.5px;font-weight:400;color:#8b8d98;font-variant-numeric:tabular-nums}
+html:has(.main.sj) .rail .ri.k{position:relative;gap:4px;padding-left:6px}   /* 항차 줄은 글(모델(대수))에 자리를 다 줌 */
+html:has(.main.sj) .rail .ri.k .pjktag{margin-right:0}
+html:has(.main.sj) .rail .ri.k>.ud{position:absolute;left:-6px;top:50%;margin-top:-3px}   /* 급한 점 = 가지 선 끝 위(자리 안 차지), 표시 없으면 올렸을 때만 */
+html:has(.main.sj) .rail .ri.k>.ud.u-0{visibility:hidden}
+html:has(.main.sj) .rail .ri.k:hover>.ud.u-0,html:has(.main.sj) .rail .ri.k:focus-visible>.ud.u-0{visibility:visible}   /* 항차 줄: 가지 선 바로 뒤 작은 회색 "1항차" → CHI → 모델 */
+.rail .ri.k.cur .rlotn{color:#60646c}
+.rail .ri.k .rlotn.one{padding:0 3px;border:1px solid #c9cbd3;border-radius:3px;line-height:14px}   /* \ud56d\ucc28 하나 = 테 두른 "단일"(사용자 12/19) */
+.rail .ri.k .tx.need{color:#ab6400;font-weight:600}   /* P\u004f 번호 비면 "확인 필요"(눈에 띄는 색) */
+.rail .ri.k.redit.sjpo{gap:4px;padding-left:6px}
+.rail .ri.k.redit.sjpo .rin{margin-left:0;padding:0 2px}   /* P\u004f 번호 고치기 = "P\u004f No." 뒤 줄 폭 전부 */
+/* 수주 앱 왼쪽 목록: 항차 줄 글(n항차 · 딱지 · 모델(대수))이 길어 기본 폭을 조금 넓힘(끌어서 바꾼 폭이 있으면 그 폭) */
+html:has(.main.sj){--rail-w:256px}
 @media (max-width:1280px){html:has(.main.sj){--rail-w:186px}}
 .pop.pjkpop .pseg{flex-wrap:wrap;max-width:225px}
 .pop.pjkpop .pseg button{flex:0 0 auto;color:var(--kt,inherit)}
@@ -1703,7 +1707,7 @@ html:has(.main.sj){--rail-w:240px}
 /* ───────── 신규 수주 메인 = 프로젝트 관리표 · Action Plan (52-sjap.js, .main.sj.ap 안에서만) ─────────
  * 사용자 12/17 관리표 양식 그대로: 짙은 남색 칸 머리 · 업체 색 띠 · P/O 한 줄 다섯 칸(고객 · 사양 / P/O · 진행 / 배경 · 경과 / Action Plan / 궁극 목표).
  * 칸 사이 가는 세로줄, 줄 사이 가는 가로줄 = 표처럼. 값은 자르지 않고 줄바꿈. 좁으면 칸을 위아래로 쌓음. 인쇄하면 A3 가로 관리표 */
-.main.sj.ap{--ap-cols:minmax(173px,1.08fr) minmax(132px,.8fr) minmax(188px,1.42fr) minmax(278px,2.55fr) minmax(105px,.72fr);--ap-line:#e3e4ea;--ap-edge:var(--s8)}
+.main.sj.ap{--ap-cols:96px minmax(0,1fr);--ap-line:#e3e4ea;--ap-edge:var(--s8)}
 .main.sj.ap .bscroll{container:apb / inline-size}
 .apw{padding:0 0 21px}
 
@@ -1713,10 +1717,10 @@ html:has(.main.sj){--rail-w:240px}
  * 칸 폭을 정하는 건 다섯 칸 안 내용만: 업체 배경 · 펼친 판 · 항차 일정 표 · 새 줄 안내 글처럼 줄 전체에 걸친 것은 폭을 늘리지 않음(contain).
  * 칸 머리는 표 밖(업체 안에선 위 고정 띠)이라 52-sjap.js apFitHead가 표가 잡은 칸 폭을 그대로 넣음 */
 @container apb (min-width:1081px){
-  /* 12/19 사용자 "화면 우측은 텅 비었는데? 장난해?" · "건별로 별도 박스, 갭": 넓은 화면은 P/O 상자를 열로 나란히(상자 최소 880px, 남는 폭은 상자가 나눠 가짐).
-   * 1536 = 1열, 1920 = 1열(넓게), 3440 = 3열. 펼친 P/O(아래 원래 판)는 한 줄 전체. 칸 머리 띠는 상자마다 칸 안 이름표가 있어 숨김 */
+  /* 12/19 사용자 "건별로 별도 박스, 갭" + "한 P/O당 한 행을 써야지. 공유하지 말고": P/O 상자 = 한 행에 하나(옆에 나란히 두지 않음).
+   * 넓은 화면의 빈 공간은 판을 가운데로 모아 해결(64-modtpl --board-max). 칸 머리 띠는 상자마다 칸 안 이름표가 있어 숨김 */
   .aptb{display:block;width:auto;max-width:100%;border:0;background:transparent}
-  .aptb>.apcog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,1150px),1fr));column-gap:10px;align-items:start}
+  .aptb>.apcog{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
   .aptb>.apcog>:not(.apr),.aptb>.apcog>.apr.open{grid-column:1 / -1;min-width:0}
   .aptb>.apcog>.apr{min-width:0}
   .aptb .apg>.apc1{min-width:120px}.aptb .apg>.apc2{min-width:min-content}.aptb .apg>.apc3{min-width:110px}.aptb .apg>.apc5{min-width:80px}   /* 칸 머리 글자보다는 넓게 */
@@ -1935,15 +1939,11 @@ span.apwh{cursor:inherit}
 @container apb (max-width:2160px){.apl.two{grid-template-columns:minmax(0,1fr)}}   /* 12/18 글씨가 작아져 표가 더 좁은 데서도 펼쳐짐. 할 일 두 단은 단마다 글이 넉넉할 때만(3440 등) */
 @container apb (max-width:1080px){
   .main.sj.ap .colh.aph0{display:none}
-  .apg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .apg>.apc3,.apg>.apc4{grid-column:1 / -1}
+  .apg{grid-template-columns:minmax(0,1fr)}
   .apg>div+div{box-shadow:inset 0 1px 0 var(--ap-line)}
-  .apg>.apc2{box-shadow:inset 1px 0 0 var(--ap-line)}
   .apr.apnew .apg>.apghost{display:none}
 }
 @container apb (max-width:680px){
-  .apg{grid-template-columns:minmax(0,1fr)}
-  .apg>.apc2{box-shadow:inset 0 1px 0 var(--ap-line)}
   .apco .coadd,.apco .comemo{margin-left:3px}
   .apco{flex-wrap:wrap}
 }
@@ -1956,7 +1956,7 @@ span.apwh{cursor:inherit}
   html:has(.main.sj.ap),body:has(.main.sj.ap),body:has(.main.sj.ap) #app{height:auto !important;overflow:visible !important;background:#fff}
   .main.sj.ap,.main.sj.ap .bpane,.main.sj.ap .bscroll{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important;margin:0 !important;background:#fff}
   .main.sj.ap .bstick{position:static;margin:0;padding:0;background:#fff}
-  .main.sj.ap .colh.aph0{position:static;width:auto !important;margin:0;border-radius:0;box-shadow:none;grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr !important}   /* 화면에서 맞춘 칸 폭(apFitHead) 대신 종이 폭 비율 */
+  .main.sj.ap .colh.aph0{position:static;width:auto !important;margin:0;border-radius:0;box-shadow:none;grid-template-columns:96px 1fr !important}   /* 화면에서 맞춘 칸 폭(apFitHead) 대신 종이 폭 비율 */
   .main.sj.ap .bscroll::before{content:'프로젝트 관리표 · Action Plan';display:block;margin:0 0 5px;font-size:14px;font-weight:700;color:#16115e}
   .main.sj.ap textarea.autoh{field-sizing:content;height:auto !important;overflow:visible}   /* 종이 폭에서 줄이 더 접혀도 글이 잘리지 않게 */
   .main.sj.ap .apl .sjw.w-me,.main.sj.ap .apl .appic:not(.on),.main.sj.ap .apcobg:not(:has(.sjsr)){display:none}   /* 종이엔 '내 차례'는 빼고 내부 · 고객 대기만 */
@@ -1965,8 +1965,8 @@ span.apwh{cursor:inherit}
   .main.sj.ap .apco{break-after:avoid}
   .main.sj.ap *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .main.sj.ap textarea.apf::placeholder{color:#ce2c31}
-  .main.sj.ap .aptb{width:auto;grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr}
-  .main.sj.ap .apg{grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr}
+  .main.sj.ap .aptb{width:auto;grid-template-columns:96px 1fr}
+  .main.sj.ap .apg{grid-template-columns:96px 1fr}
   .main.sj.ap .aptb .apg{grid-template-columns:subgrid}
   .main.sj.ap .apl.two{grid-template-columns:1fr 1fr}
 }
@@ -2010,7 +2010,6 @@ span.apwh{cursor:inherit}
 .trkin:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
 .trkin[readonly]{cursor:default}
 .trkin.bad,.lndin.bad{box-shadow:0 0 0 2px var(--red9)!important;background:var(--red3)}
-.trkold{flex:none;font-size:10.5px;color:var(--s9);text-decoration:line-through;text-decoration-color:var(--s9);white-space:nowrap;cursor:help}
 .trkb{flex:none;height:12px;padding:0 3px;border:0;border-radius:3px;font:inherit;font-size:10px;font-weight:600;line-height:12px;white-space:nowrap}
 .trkb.late{background:var(--red3);color:var(--red11)}
 .trkb.dd{background:var(--amber3);color:var(--amber11)}
@@ -2098,8 +2097,8 @@ span.apwh{cursor:inherit}
 .ctab[aria-selected="true"]::after{right:-8px;background:radial-gradient(circle at 100% 0,transparent 7.5px,var(--c-bg) 8px)}
 .ctab:focus-visible{outline:2px solid var(--a9);outline-offset:-3px}
 .ctab.tpltab.hot{animation:tplhot 1.6s ease-out}
-/* 가운데로(12/19 밤 사용자 "우측 빈 공간 없애고 가운데로 좀 옮겨라 전체적으로"): 한 업체에 P\u004f 상자가 하나뿐인 화면(P\u004f 고름 등)은 판 폭 = 상자 하나 폭으로 줄여 가운데. 둘 이상이면 넓게 여러 열(62-sjap) */
-.main.sj.ap:not(.tplv):not(:has(.apcog>.apr~.apr)) .bscroll.bd{--board-max:1640px}
+/* 가운데로(12/19 밤 사용자 "우측 빈 공간 없애고 가운데로 좀 옮겨라 전체적으로" + "한 P\u004f당 한 행"): 판 폭 = 상자 하나 폭, 가운데. P\u004f가 여럿이어도 위아래로 한 행씩 */
+.main.sj.ap:not(.tplv) .bscroll.bd{--board-max:1640px}
 
 /* ───────── P/O 머리 (55-pohead.js): 세 띠 = 기본 · 선적 · Main Tool ─────────
  * 사용자 12/19: 한눈에, 컴팩트. 띠마다 왼쪽 작은 회색 이름표 + 바탕 살짝 다르게. 값은 칩 · 한 줄("M-10 ×4"), 빈 칸은 흐리게, 색은 경고만 */
@@ -2183,8 +2182,9 @@ span.apwh{cursor:inherit}
 .poln.shipbad .trkc[data-f="pjShip"] .trkin{color:var(--red11);font-weight:700}
 .poln.closed{opacity:.55}
 .podest .trkro{font-size:11.5px;color:var(--c-text)}
-.poh .trkin.inh::placeholder{color:var(--s9)}
-.pohsp{margin-left:4px}
+.pohsp{margin-left:6px}
+.poh .pohsplk{padding:0;border:0;background:none;font:inherit;font-size:11px;font-weight:500;color:var(--a11,#3451c7);white-space:nowrap;cursor:pointer}   /* 도착지 칸 오른쪽 작은 파란 글(사용자 12/19) */
+.poh .pohsplk:hover{text-decoration:underline;text-underline-offset:2px}
 .posub{min-height:19px}
 .posn{font-size:10.5px;color:var(--s9)}
 .posc{grid-column:2 / -1;display:flex;align-items:center;gap:6px;min-width:0}
@@ -2380,16 +2380,9 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 /* 고르기 상태 칸(키로 옴) = 엑셀 고른 칸처럼 두꺼운 테, 글 커서 숨김 */
 .poh .pnav:focus{border-color:var(--bc,#3451c7);box-shadow:0 0 0 2px var(--bc,#3451c7);caret-color:transparent}
 /* 소요일 칸 · 옛 값(취소선)은 칸 왼쪽에 따로 · P/O 배송지를 물려받은 도착지는 값처럼(진한 회색) */
-.poh .podays{font-size:14px;font-weight:700;color:var(--c-text);gap:4px}
-.poh .podays small{font-size:11.5px;font-weight:500;color:var(--c-text2)}
-.poh .podays.z{font-weight:400;color:#a3a7b3}
-.poh .podays.bad{color:var(--red11)}
-.poh .trkold{font-size:12px;margin-right:2px}
-.poh .podx.inh .trkin::placeholder{color:var(--c-text2)}
 .poh .podest{gap:4px}
 .poh .pok.sub{font-weight:600}
 .poh .poln.poh0 small{font-size:11.5px;font-weight:500;color:var(--c-text2)}
-@container apb (max-width: 600px){ .poln .trkc[data-f="days"]::before{content:'소요';flex:none;font-size:10px;color:var(--s9);font-weight:400} }
 .poh .pob2>.pobc{overflow-x:auto}
 .poh .podest .trkin{max-width:200px}
 .poh .polines{column-gap:12px}
@@ -2416,7 +2409,7 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 .poh .poln.sh-y{--sh:#e8a200;--shr:#fffbe6;--shc:#ffec99}
 .poh .poln.sh-r{--sh:#e03131;--shr:#fff3f3;--shc:#ffd8d8}
 .poh .poln.sh-p{--sh:#495057;--shr:#e9eaed;--shc:#ced2d8}
-.poh .poln[class*=" sh-"]{background:var(--shr);box-shadow:inset 4px 0 0 var(--sh);border-radius:3px}
+.poh .poln[class*=" sh-"]{background:var(--shr);border-radius:3px}   /* 왼쪽 색 막대 없음(사용자 12/19 "저기 선 색깔은 빼, 불필요해") */
 .poh .poln[class*=" sh-"] .trkc[data-f="pjShip"] .trkin{background:var(--shc);border-color:var(--sh);font-weight:700}
 .poh .poln.sh-p .trkc[data-f="pjShip"] .trkin{color:#212529}
 /* 좁은 창 · 폰: 사이트 세 칸은 줄어들지 말고 다음 줄로, 이름표 칸은 이름표 길이만큼 */
@@ -2441,6 +2434,29 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 /* 왼쪽 목록에서 고른 항차 = 선적 띠의 그 줄 테(12/19 밤, 아래 옛 판 없음) */
 .poh .poln.trkr.cur{outline:2px solid var(--bc,#0a6f80);outline-offset:1px;border-radius:3px}
 .poh .trkn{cursor:pointer}
+/* 고르는 칸 = 드롭다운(12/19 밤 사용자 "가로로 나오는 게 싫어 · 드롭다운"): 고른 값은 띠 색 굵게, 안 고른 칸은 위 .need(주황 "확인 필요") */
+.poh select.pohpk:not(.need):not(:disabled){font-weight:600;color:var(--bc,#3451c7)}
+.pob1 .pjkw{display:inline-flex;align-items:center;gap:4px}
+.pob1 .pjk2w{display:inline-flex;align-items:center;gap:4px}
+.poh .trkn.one{padding:0 5px;border:1.5px solid var(--bc,#8b8d98);border-radius:3px;font-size:12.5px;line-height:17px}   /* \ud56d\ucc28 하나 = 테 두른 "단일"(사용자 12/19) */
+.poh .podd{flex:none;margin-right:4px;font-size:11.5px;font-weight:700;color:var(--sh,var(--s10));font-variant-numeric:tabular-nums;white-space:nowrap}   /* 출하일 옆 D-n(줄 색과 같은 계열) */
+.poh .pomode .pgsel{min-width:3.2em}
+/* 소요일 화살표(출하일 ─ +42일 → 도착 희망일): 가는 회색 선 + 화살촉, 위에 작은 글 */
+.poh .podays{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:58px;padding:0 2px}
+.poh .podays .poarl{font-size:11px;font-weight:600;line-height:12px;color:var(--s11);font-variant-numeric:tabular-nums;white-space:nowrap}
+.poh .podays .poarw{position:relative;display:block;width:100%;height:7px}
+.poh .podays .poarw::before{content:'';position:absolute;left:0;right:3px;top:3px;border-top:1.5px solid var(--s8)}
+.poh .podays .poarw::after{content:'';position:absolute;right:0;top:0;border:3.5px solid transparent;border-left:5px solid var(--s8);border-right:0}
+.poh .podays.z .poarw::before{border-top-style:dashed;border-top-color:var(--s6)}
+.poh .podays.z .poarw::after{border-left-color:var(--s6)}
+.poh .podays.bad .poarl{color:var(--red11)}
+.poh .potro{font-size:12.5px;font-weight:600;color:var(--c-text);white-space:nowrap}   /* Main Tool 카드 채널 수 · 인렛 수 = 모델 줄 값(읽기만) */
+.poh .potro.need{color:#ab6400}
+/* Task 칸(사용자 12/19 "해결할 문제 있는 컬럼만 남기자, 헤딩은 Task"): 위 P/O 머리 띠와 같은 모양(왼쪽 이름표 + 내용) */
+.main.sj .apr>.apg{--bc:#5b3cc4;--bl:#f1edfd;--bb:#d6ccf6;grid-template-columns:96px minmax(0,1fr);border:1px solid var(--bb);border-left:4px solid var(--bc);background:#fff}
+.main.sj .apr>.apg>.aptl{padding:8px 0 0 10px;background:var(--bl);box-shadow:inset -1px 0 0 var(--bb);color:var(--bc);font-weight:800;font-size:14.5px;line-height:18px}
+.main.sj .apr>.apg>div+div,.main.sj .apr>.apg>.aptl+div{box-shadow:none}
+@container apb (max-width: 900px){ .main.sj .apr>.apg{grid-template-columns:minmax(0,1fr)} .main.sj .apr>.apg>.aptl{padding:3px 9px;box-shadow:inset 0 -1px 0 var(--bb)} }
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */
@@ -2871,3 +2887,17 @@ button.mco:hover{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--ac
 .mcard .apqw:focus-within textarea.apq{background:#fff;box-shadow:var(--e-focus)}
 /* 같은 이름 업체 구분 딱지(① · PO n개) */
 .mnk{margin-left:5px;font-size:var(--f-xs);font-weight:500;color:var(--c-text3);font-variant-numeric:tabular-nums}
+/* 수주: 업체 더하기 = "본 버전 목록" 머리 글 바로 옆 작은 파란 "+ 업체 추가하기"(12/19 사용자 "+업체 추가하기 저 위치에 달아"). 머리가 없는 좁은 화면은 맨 아래 단추 그대로 */
+.rail .rsech .rcoadd{flex:none;margin:0 auto 0 4px;padding:1px 5px;border-radius:3px;color:var(--accent);font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer}
+.rail .rsech .rcoadd:hover{background:var(--accent-bg)}
+.rail .rsech:has(.rcoadd) .tx{flex:0 1 auto}
+@media (min-width:901px){.rail:has(.rcoadd) .coplus{display:none}}
+/* 수주: 업체 번호(12/19 사용자 "업체는 넘버링 달아주고") = 목록 순서 1. 2. 작은 회색 */
+.rail .ri .rcon{flex:none;margin-right:-1px;color:var(--c-text3);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* 새 줄 쓰는 칸(12/19 사용자 "'여기에 입력하세요'는 항상 처음부터 끝까지 길게 밑줄 · 어디든간에"):
+ * 두 앱 모든 쓰는 칸 = 흐린 글 "여기에 입력하세요" 늘 보임 + 칸 폭 끝까지 가는 밑줄. 누르면 원래대로 흰 칸 + 파란 테 */
+.qline.qline.qline:not(:focus),.sjsl.sjnew.sjnew:not(:focus){border-radius:0;background-color:transparent;background-image:none;box-shadow:inset 0 -1px 0 var(--s8)}
+.qline.qline.qline:not(:focus)::placeholder,.sjsl.sjnew.sjnew:not(:focus)::placeholder{color:var(--c-faint)}
+.qline.qline.qline:not(:focus):hover{box-shadow:inset 0 -1px 0 var(--s9)}
+.qline.qline.qline:not(:focus):hover::placeholder{color:var(--c-text3)}

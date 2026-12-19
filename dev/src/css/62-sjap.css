@@ -1,7 +1,7 @@
 /* ───────── 신규 수주 메인 = 프로젝트 관리표 · Action Plan (52-sjap.js, .main.sj.ap 안에서만) ─────────
  * 사용자 12/17 관리표 양식 그대로: 짙은 남색 칸 머리 · 업체 색 띠 · P/O 한 줄 다섯 칸(고객 · 사양 / P/O · 진행 / 배경 · 경과 / Action Plan / 궁극 목표).
  * 칸 사이 가는 세로줄, 줄 사이 가는 가로줄 = 표처럼. 값은 자르지 않고 줄바꿈. 좁으면 칸을 위아래로 쌓음. 인쇄하면 A3 가로 관리표 */
-.main.sj.ap{--ap-cols:minmax(173px,1.08fr) minmax(132px,.8fr) minmax(188px,1.42fr) minmax(278px,2.55fr) minmax(105px,.72fr);--ap-line:#e3e4ea;--ap-edge:var(--s8)}
+.main.sj.ap{--ap-cols:96px minmax(0,1fr);--ap-line:#e3e4ea;--ap-edge:var(--s8)}
 .main.sj.ap .bscroll{container:apb / inline-size}
 .apw{padding:0 0 21px}
 
@@ -11,10 +11,10 @@
  * 칸 폭을 정하는 건 다섯 칸 안 내용만: 업체 배경 · 펼친 판 · 항차 일정 표 · 새 줄 안내 글처럼 줄 전체에 걸친 것은 폭을 늘리지 않음(contain).
  * 칸 머리는 표 밖(업체 안에선 위 고정 띠)이라 52-sjap.js apFitHead가 표가 잡은 칸 폭을 그대로 넣음 */
 @container apb (min-width:1081px){
-  /* 12/19 사용자 "화면 우측은 텅 비었는데? 장난해?" · "건별로 별도 박스, 갭": 넓은 화면은 P/O 상자를 열로 나란히(상자 최소 880px, 남는 폭은 상자가 나눠 가짐).
-   * 1536 = 1열, 1920 = 1열(넓게), 3440 = 3열. 펼친 P/O(아래 원래 판)는 한 줄 전체. 칸 머리 띠는 상자마다 칸 안 이름표가 있어 숨김 */
+  /* 12/19 사용자 "건별로 별도 박스, 갭" + "한 P/O당 한 행을 써야지. 공유하지 말고": P/O 상자 = 한 행에 하나(옆에 나란히 두지 않음).
+   * 넓은 화면의 빈 공간은 판을 가운데로 모아 해결(64-modtpl --board-max). 칸 머리 띠는 상자마다 칸 안 이름표가 있어 숨김 */
   .aptb{display:block;width:auto;max-width:100%;border:0;background:transparent}
-  .aptb>.apcog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,1150px),1fr));column-gap:10px;align-items:start}
+  .aptb>.apcog{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
   .aptb>.apcog>:not(.apr),.aptb>.apcog>.apr.open{grid-column:1 / -1;min-width:0}
   .aptb>.apcog>.apr{min-width:0}
   .aptb .apg>.apc1{min-width:120px}.aptb .apg>.apc2{min-width:min-content}.aptb .apg>.apc3{min-width:110px}.aptb .apg>.apc5{min-width:80px}   /* 칸 머리 글자보다는 넓게 */
@@ -233,15 +233,11 @@ span.apwh{cursor:inherit}
 @container apb (max-width:2160px){.apl.two{grid-template-columns:minmax(0,1fr)}}   /* 12/18 글씨가 작아져 표가 더 좁은 데서도 펼쳐짐. 할 일 두 단은 단마다 글이 넉넉할 때만(3440 등) */
 @container apb (max-width:1080px){
   .main.sj.ap .colh.aph0{display:none}
-  .apg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .apg>.apc3,.apg>.apc4{grid-column:1 / -1}
+  .apg{grid-template-columns:minmax(0,1fr)}
   .apg>div+div{box-shadow:inset 0 1px 0 var(--ap-line)}
-  .apg>.apc2{box-shadow:inset 1px 0 0 var(--ap-line)}
   .apr.apnew .apg>.apghost{display:none}
 }
 @container apb (max-width:680px){
-  .apg{grid-template-columns:minmax(0,1fr)}
-  .apg>.apc2{box-shadow:inset 0 1px 0 var(--ap-line)}
   .apco .coadd,.apco .comemo{margin-left:3px}
   .apco{flex-wrap:wrap}
 }
@@ -254,7 +250,7 @@ span.apwh{cursor:inherit}
   html:has(.main.sj.ap),body:has(.main.sj.ap),body:has(.main.sj.ap) #app{height:auto !important;overflow:visible !important;background:#fff}
   .main.sj.ap,.main.sj.ap .bpane,.main.sj.ap .bscroll{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important;margin:0 !important;background:#fff}
   .main.sj.ap .bstick{position:static;margin:0;padding:0;background:#fff}
-  .main.sj.ap .colh.aph0{position:static;width:auto !important;margin:0;border-radius:0;box-shadow:none;grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr !important}   /* 화면에서 맞춘 칸 폭(apFitHead) 대신 종이 폭 비율 */
+  .main.sj.ap .colh.aph0{position:static;width:auto !important;margin:0;border-radius:0;box-shadow:none;grid-template-columns:96px 1fr !important}   /* 화면에서 맞춘 칸 폭(apFitHead) 대신 종이 폭 비율 */
   .main.sj.ap .bscroll::before{content:'프로젝트 관리표 · Action Plan';display:block;margin:0 0 5px;font-size:14px;font-weight:700;color:#16115e}
   .main.sj.ap textarea.autoh{field-sizing:content;height:auto !important;overflow:visible}   /* 종이 폭에서 줄이 더 접혀도 글이 잘리지 않게 */
   .main.sj.ap .apl .sjw.w-me,.main.sj.ap .apl .appic:not(.on),.main.sj.ap .apcobg:not(:has(.sjsr)){display:none}   /* 종이엔 '내 차례'는 빼고 내부 · 고객 대기만 */
@@ -263,8 +259,8 @@ span.apwh{cursor:inherit}
   .main.sj.ap .apco{break-after:avoid}
   .main.sj.ap *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .main.sj.ap textarea.apf::placeholder{color:#ce2c31}
-  .main.sj.ap .aptb{width:auto;grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr}
-  .main.sj.ap .apg{grid-template-columns:1.05fr .8fr 1.45fr 2.6fr .72fr}
+  .main.sj.ap .aptb{width:auto;grid-template-columns:96px 1fr}
+  .main.sj.ap .apg{grid-template-columns:96px 1fr}
   .main.sj.ap .aptb .apg{grid-template-columns:subgrid}
   .main.sj.ap .apl.two{grid-template-columns:1fr 1fr}
 }

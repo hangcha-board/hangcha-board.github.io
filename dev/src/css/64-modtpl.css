@@ -65,5 +65,5 @@
 .ctab[aria-selected="true"]::after{right:-8px;background:radial-gradient(circle at 100% 0,transparent 7.5px,var(--c-bg) 8px)}
 .ctab:focus-visible{outline:2px solid var(--a9);outline-offset:-3px}
 .ctab.tpltab.hot{animation:tplhot 1.6s ease-out}
-/* 가운데로(12/19 밤 사용자 "우측 빈 공간 없애고 가운데로 좀 옮겨라 전체적으로"): 한 업체에 P\u004f 상자가 하나뿐인 화면(P\u004f 고름 등)은 판 폭 = 상자 하나 폭으로 줄여 가운데. 둘 이상이면 넓게 여러 열(62-sjap) */
-.main.sj.ap:not(.tplv):not(:has(.apcog>.apr~.apr)) .bscroll.bd{--board-max:1640px}
+/* 가운데로(12/19 밤 사용자 "우측 빈 공간 없애고 가운데로 좀 옮겨라 전체적으로" + "한 P\u004f당 한 행"): 판 폭 = 상자 하나 폭, 가운데. P\u004f가 여럿이어도 위아래로 한 행씩 */
+.main.sj.ap:not(.tplv) .bscroll.bd{--board-max:1640px}

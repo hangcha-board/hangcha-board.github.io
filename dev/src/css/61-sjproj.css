@@ -242,17 +242,21 @@
 .kd-free{--kf:#fff0e3;--kl:#f76b15;--kt:#a84600}
 .main.sj .pjsb[class*="kd-"]{color:var(--kt)}
 .main.sj .pjsb.on[class*="kd-"]{background:var(--kf);color:var(--kt);box-shadow:0 0 0 1px var(--kl)}
-.rail .ri .rkd{flex:none;margin-left:-3px;height:14px;padding:0 5px;border-radius:5px;background:var(--kf);color:var(--kt);box-shadow:inset 0 0 0 1px var(--kl);font-size:10.5px;font-weight:600;line-height:14px;white-space:nowrap;cursor:pointer}
-.rail .ri .rkd.none{padding:0 4px;background:transparent;color:#a0a3ad;box-shadow:none;outline:1px dashed #c4c6ce;outline-offset:-1px;font-size:10px;font-weight:500}
+.rail .ri .rkd{flex:none;margin-left:2px;height:14px;padding:0 4px;border-radius:3px;background:var(--kf);color:var(--kt);font-size:10px;font-weight:600;line-height:14px;white-space:nowrap;cursor:pointer}   /* 목록엔 고른 종류만(테 없이 옅은 바탕) */
 .rail .ri .rkd:hover{filter:brightness(.96)}
-.rail .ri .rkd.none:hover{color:#3730aa;outline-color:#3730aa}
-.rail .rco .ri .n.rq{min-width:0;padding:0 5px;white-space:nowrap}
-.rail .rco .ri.k.k2 .n.rq:not(.z){color:#43464f}
-.rail .ri.k .radd:has(+.n.rq){order:9;margin-left:auto;margin-right:-5px}   /* 이름 바로 옆 = 총 n대 · 종류, + 단추는 맨 끝 */
-.rail .ri.k:has(.radd) .radd+.n.rq{margin-left:-2px}
-.rail .ri.k:hover .radd+.n.rq,.rail .ri.k:focus-visible .radd+.n.rq{visibility:visible}   /* + 단추는 이름과 딱지 사이 틈에만(딱지를 안 가림) */
-/* 수주 앱 왼쪽 목록: 딱지 둘(종류 · 총 n대)이 더 들어가서 기본 폭을 조금 넓힘(끌어서 바꾼 폭이 있으면 그 폭) */
-html:has(.main.sj){--rail-w:240px}
+.rail .ri.k .rlotn{flex:none;font-size:10.5px;font-weight:400;color:#8b8d98;font-variant-numeric:tabular-nums}
+html:has(.main.sj) .rail .ri.k{position:relative;gap:4px;padding-left:6px}   /* 항차 줄은 글(모델(대수))에 자리를 다 줌 */
+html:has(.main.sj) .rail .ri.k .pjktag{margin-right:0}
+html:has(.main.sj) .rail .ri.k>.ud{position:absolute;left:-6px;top:50%;margin-top:-3px}   /* 급한 점 = 가지 선 끝 위(자리 안 차지), 표시 없으면 올렸을 때만 */
+html:has(.main.sj) .rail .ri.k>.ud.u-0{visibility:hidden}
+html:has(.main.sj) .rail .ri.k:hover>.ud.u-0,html:has(.main.sj) .rail .ri.k:focus-visible>.ud.u-0{visibility:visible}   /* 항차 줄: 가지 선 바로 뒤 작은 회색 "1항차" → CHI → 모델 */
+.rail .ri.k.cur .rlotn{color:#60646c}
+.rail .ri.k .rlotn.one{padding:0 3px;border:1px solid #c9cbd3;border-radius:3px;line-height:14px}   /* \ud56d\ucc28 하나 = 테 두른 "단일"(사용자 12/19) */
+.rail .ri.k .tx.need{color:#ab6400;font-weight:600}   /* P\u004f 번호 비면 "확인 필요"(눈에 띄는 색) */
+.rail .ri.k.redit.sjpo{gap:4px;padding-left:6px}
+.rail .ri.k.redit.sjpo .rin{margin-left:0;padding:0 2px}   /* P\u004f 번호 고치기 = "P\u004f No." 뒤 줄 폭 전부 */
+/* 수주 앱 왼쪽 목록: 항차 줄 글(n항차 · 딱지 · 모델(대수))이 길어 기본 폭을 조금 넓힘(끌어서 바꾼 폭이 있으면 그 폭) */
+html:has(.main.sj){--rail-w:256px}
 @media (max-width:1280px){html:has(.main.sj){--rail-w:186px}}
 .pop.pjkpop .pseg{flex-wrap:wrap;max-width:225px}
 .pop.pjkpop .pseg button{flex:0 0 auto;color:var(--kt,inherit)}

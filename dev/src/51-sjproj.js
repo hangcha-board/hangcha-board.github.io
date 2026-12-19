@@ -181,8 +181,8 @@ ACT.pjSegSet = function (el, e) {
 var PJ_POKIND = [['demo', 'Demo'], ['mass', '양산'], ['add', '추가 발주'], ['spare', 'Spare'], ['free', '무상 교체']];
 function pjPoKindName(v) { for (var i = 0; i < PJ_POKIND.length; i++) if (PJ_POKIND[i][0] === v) return PJ_POKIND[i][1]; return ''; }
 function pjPoKindSeg(c) { return pjSeg(c, 'pjPoKind', '종류', PJ_POKIND.map(function (o) { return [o[0], o[1], 'kd-' + o[0]]; }), pjPoKindName(c.pjPoKind) ? c.pjPoKind : ''); }
-function pjPoKindTag(c) {   // 왼쪽 목록 딱지
-  var v = pjPoKindName(c.pjPoKind) ? c.pjPoKind : '';
+function pjPoKindTag(c, rail) {   // 왼쪽 목록 딱지(rail = 고른 종류만, 비면 안 그림) · P\u004f 머리 칸
+  var v = pjPoKindName(c.pjPoKind) ? c.pjPoKind : ''; if (rail && !v) return '';
   return '<span class="rkd' + (v ? ' kd-' + v : ' none') + '" data-a="pjPoKindPick" data-id="' + c.id + '" role="button" title="P\u004f 종류 고르기">' + (v ? pjPoKindName(v) : '종류') + '</span>';
 }
 ACT.pjPoKindPick = function (el, e) {
@@ -199,10 +199,6 @@ function pjPoKindPop() {
 }
 /* 총 Qty: 아래 항차 Qty를 저절로 더함(항차가 없으면 자기 Qty). 판 P\u004f 이름 바로 옆 · 왼쪽 목록 */
 function pjTotHtml(c) { var t = orderQtyText(c); return '<span class="pjtot' + (t ? '' : ' z') + '" title="아래 항차 Qty 합계 (자동)">총 <b>' + (t ? esc(t.replace(/대$/, '')) : '—') + '</b>' + (t ? '대' : '') + '</span>'; }
-function pjRailQty(c, top) {
-  var t = top ? orderQtyText(c) : (qtyBare(c.qty) ? qtyBare(c.qty) + '대' : '');
-  return '<span class="n rq' + (t ? '' : ' z') + '" title="' + (top ? '아래 항차 Qty 합계 (자동)' : 'Qty') + '">' + (t ? (top ? '총 ' : '') + esc(t) : '—') + '</span>';
-}
 /* 항차 카드의 P\u004f 번호 칸(사용자 12/17): 여기선 못 씀. 위 P\u004f 이름 칸에 쓰면 저절로 뜸. 누르면 위 칸으로 */
 function pjPoShow(o) { var po = String(o.pjPo || '').trim(), nm = String(o.name || '').trim(); if (/^새 PO( \(\d+\))?$/.test(nm)) nm = ''; return po && nm.indexOf(po) >= 0 ? po : nm || po; }
 /* PO 번호 칸 = "PO No." · 비면 빨간 "미입력"(사용자 12/17 현황표 요청: "신규" 말고 "PO No. 미입력") */

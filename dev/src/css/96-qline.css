@@ -1,0 +1,6 @@
+/* 새 줄 쓰는 칸(12/19 사용자 "'여기에 입력하세요'는 항상 처음부터 끝까지 길게 밑줄 · 어디든간에"):
+ * 두 앱 모든 쓰는 칸 = 흐린 글 "여기에 입력하세요" 늘 보임 + 칸 폭 끝까지 가는 밑줄. 누르면 원래대로 흰 칸 + 파란 테 */
+.qline.qline.qline:not(:focus),.sjsl.sjnew.sjnew:not(:focus){border-radius:0;background-color:transparent;background-image:none;box-shadow:inset 0 -1px 0 var(--s8)}
+.qline.qline.qline:not(:focus)::placeholder,.sjsl.sjnew.sjnew:not(:focus)::placeholder{color:var(--c-faint)}
+.qline.qline.qline:not(:focus):hover{box-shadow:inset 0 -1px 0 var(--s9)}
+.qline.qline.qline:not(:focus):hover::placeholder{color:var(--c-text3)}
