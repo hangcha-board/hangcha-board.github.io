@@ -279,3 +279,10 @@
 - 스크러버 Main Tool 인렛 수 바로 뒤 "총 배기량 [ ] slm" = pjTools[i].slm(숫자 · 쉼표 · 점만, 'slm' 꼬리 지움, 비워 둬도 됨, 빈 값은 저장 안 함). .poslm / .potslm.
 - .potl = flex-wrap + max-width:100%(폰처럼 좁으면 칩 안 칸이 다음 줄로, 잘림 없음).
 - 검사: 'P/O 머리' 사양 부분(스크러버 = No. of Channel · 기타, 모델 줄 인렛 칸 0개, 저장된 pjInlet 그대로) · 스크러버 순서 t p s inl slm · slm '1,500 slm' → '1,500', 'abc' → 비움.
+
+## 수주 59 + 원래 앱 117 (12/19): Main Tool = 장비마다 작은 카드
+- 사용자 12/19(음성, 코디 전달): "한 줄로 쭉 늘어놓으면 한눈에 안 들어와 · 위아래로 섞어서 · 열 땐 열고 접을 땐 접게, 늘 접혀 있는 건 싫어 · 화면 끝까지 길게 X · 디자이너처럼". 레퍼런스: Radix Data List(이름표 | 값 두 열), Linear 속성 한 줄 요약.
+- pohToolsHtml: .potools(flex-wrap) 안에 카드 .potl(폭 = 내용, 최소 190) = 머리 .potch[data-mr](접기 단추 .potfo › · 장비명 · Process · 접으면 요약 .potsum · ✕) + 몸 .potcb(grid 이름표 .potk | 값 .potv[data-mr]). 스크러버 = 가스(+ CVD면 NF3 체크) · 인렛(+ 모양) · 총 배기량 slm, 칠러 = 채널(+ 모듈 모양) · 연결(2개 이상) · 온도(채널 줄 .pochr[data-mr] 위아래) · (예전 공정 값만) 공정, 그 밖 = 공정. + 단추 · 확인 딱지는 카드 줄 끝.
+- 접기: 기본 펼침, 접은 카드만 ui.sjf.mtf['P/O id:줄'] = 1(sj_sjui에 저장, 이 기기). 요약 누르거나 › 누르면 펼침. 카드 빼면 뒤 카드 기억 당김(pohFoldShift), 새 카드는 펼침. pohToolSum = 스크러버 "TEOS · NF3 세정 · 4인렛 · 1500 slm", 칠러 "2채널 · 같은 챔버 · 20~70 / 40~90℃".
+- 키: pohVert가 카드 안이면 [data-mr] 줄 위 · 아래(같은 칸 있으면 그 칸, 없으면 그 줄 첫 칸), 끝 줄이면 그대로(고르는 칸 값 안 바뀜). Enter · Tab은 그대로 DOM 순서(접힌 카드 몸은 없음).
+- 검사: 'P/O 머리' 카드 이름표 · ↑↓ 카드 안 · 접기(요약 'Ar · 4인렛', 접어도 장비명 고침, sj_sjui.mtf, 요약 누르면 펼침). 전후 그림(기밀) /mnt/project-files/new-orders/pdfmain/mt59/.

@@ -4,9 +4,9 @@
  * 이슈 묶음 = 옅은 홈 하나: 머리(◆ 일어난 일 · 날짜 · 글 · 진행 막대 · 지금 누구 차례) + 왼쪽 이슈 배경 + 가운데 순서 기둥 + 오른쪽 세 칸.
  * 한 층 = 격자 한 줄, 줄은 자기 칸(누구 차례)에. 만약 = 기둥에서 점선 가지 + 마름모, 그 아래 줄 */
 ui.sjf = { fold: {}, bgAll: false, ifHide: false, tab: 'pan', endOpen: {}, bgOpen: {} };
-if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'object') { ui.sjf.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.sjf.bgAll = !!s.bgAll; ui.sjf.ifHide = !!s.ifHide; ui.sjf.more = s.more && typeof s.more === 'object' ? s.more : {}; ui.sjf.tab = s.tab === 'flow' || s.tab === 'rep' ? s.tab : 'pan'; ui.sjf.apAll = !!s.apAll; ui.sjf.apOpen = s.apOpen && typeof s.apOpen === 'object' ? s.apOpen : {}; ui.sjf.apOff = !!s.apOff; } })();
+if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'object') { ui.sjf.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.sjf.bgAll = !!s.bgAll; ui.sjf.ifHide = !!s.ifHide; ui.sjf.more = s.more && typeof s.more === 'object' ? s.more : {}; ui.sjf.tab = s.tab === 'flow' || s.tab === 'rep' ? s.tab : 'pan'; ui.sjf.apAll = !!s.apAll; ui.sjf.apOpen = s.apOpen && typeof s.apOpen === 'object' ? s.apOpen : {}; ui.sjf.apOff = !!s.apOff; ui.sjf.mtf = s.mtf && typeof s.mtf === 'object' ? s.mtf : {}; } })();
 function sjTabNow() { var t = ui.sjf.tab; return t === 'rep' || t === 'flow' ? t : 'board'; }
-function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, tab: ui.sjf.tab, more: ui.sjf.more || {}, apAll: !!ui.sjf.apAll, apOpen: ui.sjf.apOpen || {}, apOff: !!ui.sjf.apOff, pv: 1 }); }
+function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, tab: ui.sjf.tab, more: ui.sjf.more || {}, apAll: !!ui.sjf.apAll, apOpen: ui.sjf.apOpen || {}, apOff: !!ui.sjf.apOff, mtf: ui.sjf.mtf || {}, pv: 1 }); }
 var SJC = { 'in': 5, me: 7, cu: 9 }, SJ_COLS = ['in', 'me', 'cu'];
 /* 창 폭에 따른 판 모양 (명세 5-7): w = 넓음(배경 = 왼쪽 칸) · nb = 1560 이하(배경 = 이슈 머리 밑 가로 띠) · ph = 폰 700 이하(한 줄로 세우기) */
 function sjLay() { var w = window.innerWidth; return w <= 700 ? 'ph' : w / curZoom() <= 1560 ? 'nb' : 'w'; }
