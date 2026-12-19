@@ -3342,7 +3342,7 @@ T['수주 관리표: Product = [장비 | 파츠] → 장비면 [칠러 | 스크�
 /* 12/19 사용자 손그림: 관리표 P/O 줄 맨 위 P/O 머리(기본 · 선적 · Main Tool) = 펼친 판 항차 카드와 같은 자료 */
 function trkDoc() {
   const d = apDoc(), at = new Date(SJNOW).getTime() - 864e5, a2 = d.cases.find(c => c.id === 'a2');
-  Object.assign(d.cases.find(c => c.id === 'a2l0'), { date: '2027-02-20', pjShip: '2027.1.30', pjEta: '' });
+  Object.assign(d.cases.find(c => c.id === 'a2l0'), { date: '2027-02-20', pjShip: '2027.1.30', pjEta: '', pjInlet: '2' });
   d.cases.push({ id: 'a2l1', u: 1, companyId: 'ca', kind: 'lot', tplId: 'tpl-lot', parent: 'a2', name: '2차 M-10 1대', model: 'M-10', qty: '1', date: '2026-12-25', pjShip: '2026.12.20', pjEta: '1월 초', pjAcc: '2027-02-28',
     pjDh: { pjEta: [{ v: '2026.12.22', at }] }, pjDq: { pjShip: 1 }, desc: '', ref: '', order: 4, closed: false, steps: [] });
   return d;
@@ -3400,12 +3400,13 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.equal((await lotIds()).length, 3, '날짜가 적힌 항차는 안 빠짐'); assert.ok((await reds()).some(t => /3차.*못 줄였어/.test(t)), '빠지지 않은 까닭 빨강'); assert.equal(await fk('pohn-a2').inputValue(), '3');
   await put('pohn-a2', '4'); assert.equal((await lotIds()).length, 4);
   await put('pohn-a2', '3'); assert.equal((await lotIds()).length, 3, '빈 항차는 빠짐'); await p.keyboard.press('Escape'); await Z();
-  /* 사양: 스크러버 = No. of Inlet · No. of Channel · 기타 (펼친 카드 사양과 같은 자료), 칠러 = 기타(채널 수는 Main Tool, 12/19). 칸 이름은 눌러서 바꿈(모든 P\u004f) */
+  /* 사양: 스크러버 = No. of Channel · 기타 (펼친 카드 사양과 같은 자료, 인렛 수는 Main Tool에만 = 12/19 사용자), 칠러 = 기타(채널 수는 Main Tool, 12/19). 칸 이름은 눌러서 바꿈(모든 P\u004f) */
   await R2.locator('.pob1 .pjkw .k-scr').click(); await Z();
-  assert.deepEqual(await R2.locator('.pomc').first().locator('.pohlab').allTextContents(), ['No. of Inlet', 'No. of Channel', '기타']);
-  await focus('pohm-a2-0-in'); await p.keyboard.type('2'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
-  assert.deepEqual([(await cs('a2l0')).pjInlet, (await cs('a2l1')).pjInlet, (await cs(n3)).pjInlet || ''], ['2', '2', ''], '그 모델 항차들의 Inlet 수');
-  assert.equal(await fk('pohm-a2-0-in').inputValue(), '2');
+  assert.deepEqual(await R2.locator('.pomc').first().locator('.pohlab').allTextContents(), ['No. of Channel', '기타']);
+  assert.equal(await R2.locator('[data-fk^="pohm-a2-"][data-fk$="-in"]').count(), 0, '모델 줄에 인렛 수 없음');
+  await focus('pohm-a2-0-ch'); await p.keyboard.type('2'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
+  assert.deepEqual([(await cs('a2l0')).pjCh, (await cs('a2l1')).pjCh, (await cs(n3)).pjCh || ''], ['2', '2', ''], '그 모델 항차들의 Channel 수');
+  assert.equal(await fk('pohm-a2-0-ch').inputValue(), '2'); assert.equal((await cs('a2l0')).pjInlet, '2', '저장된 Inlet 수는 그대로');
   await R2.locator('.pob1 .pjkw .k-chi').click(); await Z();
   assert.deepEqual(await R2.locator('.pomc').first().locator('.pohlab').allTextContents(), ['기타'], '칠러 사양 = 기타(채널 수는 Main Tool)');
   await focus('pohm-a2-0-x'); await p.keyboard.type('전면 액세스'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
@@ -3444,11 +3445,18 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.deepEqual(await opts('poht-a2-0-p'), ['Process', 'CVD', 'Etch'], '스크러버 = CVD 맨 위'); assert.equal(await fk('poht-a2-0-p').inputValue(), '');
   assert.equal(await R2.locator('.pob3 [data-f="ch"], .pob3 .pochr').count(), 0, '스크러버엔 채널 줄 없음');
   assert.deepEqual(await opts('poht-a2-0-s'), ['가스', ...CVD, ...ETCH, '직접 입력'], 'Process 비면 가스 둘 다');
-  assert.deepEqual(await R2.locator('.pob3 .potl').first().locator('.pgi').evaluateAll(a => a.map(e => e.dataset.f)), ['t', 'p', 's', 'inl'], '스크러버 순서: Process → 가스 → 인렛 수');
+  assert.deepEqual(await R2.locator('.pob3 .potl').first().locator('.pgi').evaluateAll(a => a.map(e => e.dataset.f)), ['t', 'p', 's', 'inl', 'slm'], '스크러버 순서: Process → 가스 → 인렛 수 → 총 배기량');
   assert.deepEqual(await opts('poht-a2-0-inl'), ['비우기', '1인렛', '2인렛', '3인렛', '4인렛', '5인렛', '6인렛', '직접 입력'], '인렛 수 1~6'); assert.equal(await fk('poht-a2-0-inl').inputValue(), '4', '처음 값 4');
   assert.deepEqual([await R2.locator('.pob3 .potl').first().locator('.pogl rect').count(), await R2.locator('.pob3 .potl').first().locator('.pogl path').count(), await R2.locator('.pob3 .potl').first().locator('.poglt').count()], [1, 4, 0], '스크러버 = 상자 하나 + 입구 4개');
   await fk('poht-a2-0-inl').selectOption('6'); await Z(); assert.equal((await cs('a2')).pjTools[0].inl, '6');
   await fk('poht-a2-0-inl').selectOption('4'); await Z();
+  /* 총 배기량 [ ] slm (사용자 12/19): 인렛 수 바로 뒤, 숫자만, 비워 둬도 됨 */
+  assert.equal(await R2.locator('.pob3 .potl').first().locator('.poslm').textContent(), '총 배기량slm', '총 배기량 [ ] slm');
+  assert.equal((await cs('a2')).pjTools[0].slm, undefined, '비어 있음');
+  await fk('poht-a2-0-slm').click(); await p.keyboard.type('1,500 slm'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.equal((await cs('a2')).pjTools[0].slm, '1,500', '숫자만'); assert.equal(await fk('poht-a2-0-slm').inputValue(), '1,500');
+  await fk('poht-a2-0-slm').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('abc'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.equal((await cs('a2')).pjTools[0].slm, undefined, '숫자 아니면 비움');
   await fk('poht-a2-0-t').click(); await p.keyboard.type('Tool A'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'poht-a2-0-p', 'Tab → Process');
   await fk('poht-a2-0-p').selectOption('CVD'); await Z();
   const nf = R2.locator('.pob3 .potl').first().locator('.pochk'); assert.equal(await nf.innerText(), '세정 가스(NF3) 포함', 'CVD면 가스 옆에 체크 하나');

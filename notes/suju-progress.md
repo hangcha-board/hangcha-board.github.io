@@ -273,3 +273,9 @@
 ## 수주 57 + 원래 앱 116 (12/19): 스크러버 CVD "세정 가스(NF3) 포함"
 - 사용자 12/19(코디 전달 "그러자"): 스크러버 Process가 CVD일 때만 가스 칸 옆에 체크 하나. 가스는 하나만 고름. pjTools[i].nf3 '1'(CHG.pohToolChk, 체크 칸 input.pgchk는 pohNavList에 들어가고 키는 브라우저 기본). Etch로 바꾸면 체크는 안 보이고 자료는 그대로.
 
+
+## 수주 58 + 원래 앱 116 그대로(소스만) (12/19): 모델 줄 인렛 빼기 · 총 배기량 slm · 좁은 화면 줄바꿈
+- 사용자 12/19(코디 전달): 기본 띠 모델 칩 사양에서 No. of Inlet 뺌(pohSpecKeys scr = ['ch','x']). 저장 값(항차 pjInlet · pjMods in)은 그대로, 펼친 항차 카드 사양 트리도 그대로. 인렛 수는 Main Tool(pjTools[i].inl)에만. 인렛 배치(2×2) 칸은 넣지 않음.
+- 스크러버 Main Tool 인렛 수 바로 뒤 "총 배기량 [ ] slm" = pjTools[i].slm(숫자 · 쉼표 · 점만, 'slm' 꼬리 지움, 비워 둬도 됨, 빈 값은 저장 안 함). .poslm / .potslm.
+- .potl = flex-wrap + max-width:100%(폰처럼 좁으면 칩 안 칸이 다음 줄로, 잘림 없음).
+- 검사: 'P/O 머리' 사양 부분(스크러버 = No. of Channel · 기타, 모델 줄 인렛 칸 0개, 저장된 pjInlet 그대로) · 스크러버 순서 t p s inl slm · slm '1,500 slm' → '1,500', 'abc' → 비움.

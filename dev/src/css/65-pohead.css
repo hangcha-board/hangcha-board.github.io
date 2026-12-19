@@ -101,8 +101,8 @@
 
 /* Main Tool 띠: 장비마다 칩 "장비명 · Process · 공정" */
 .potools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
-.potl{display:inline-flex;align-items:center;gap:1px;height:20px;padding:0 3px;border:1px solid var(--s6);border-radius:4px;background:#fff}
-.potl.poch{height:auto;min-height:20px;align-items:flex-start;flex-wrap:wrap;max-width:100%}   /* 칠러 채널 줄이 위아래로 쌓이면 칩도 같이 커짐, 앞 칸은 첫 줄에 */
+.potl{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 1px;max-width:100%;min-height:20px;padding:0 3px;border:1px solid var(--s6);border-radius:4px;background:#fff}   /* 폰처럼 좁으면 칸이 다음 줄로(잘림 없음) */
+.potl.poch{align-items:flex-start}   /* 칠러 채널 줄이 위아래로 쌓이면 칩도 같이 커짐, 앞 칸은 첫 줄에 */
 .potl.poch>.podot,.potl.poch>.pohx{line-height:18px;align-self:flex-start}
 .pochs{display:inline-grid;gap:2px;margin:0 0 2px 6px;padding-left:6px;border-left:1px solid var(--s5)}   /* 좁으면 아래 줄로 내려감 */
 .pochr{display:inline-flex;align-items:center;gap:3px;height:18px;white-space:nowrap}
@@ -159,3 +159,7 @@ select.pgsel option{color:var(--c-text);font-weight:400}
   .posp.z{display:none!important}
   .pgi::placeholder,.poh .trkin::placeholder{color:#999}
 }
+/* 스크러버 총 배기량 [ ] slm (사용자 12/19, 숫자만 · 비워 둬도 됨) */
+.poslm{display:inline-flex;align-items:center;gap:3px;flex:none}
+.poslm .pochl{min-width:0}
+.poh .pgi.potslm{min-width:3.6em;height:14px;padding:0 3px;border:1px solid var(--s6);border-radius:3px;background:#fff;text-align:right}
