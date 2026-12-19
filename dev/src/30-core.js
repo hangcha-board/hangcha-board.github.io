@@ -232,7 +232,7 @@ function menuHtml() {
     '<button data-a="companies">업체 관리</button>' +
     '<hr><button data-a="export">파일로 내보내기 <span class="mut">' + (ex ? '마지막 ' + fmtMD(ex) : '내보낸 적 없음') + '</span></button>' +
     '<button data-a="import">파일에서 가져오기</button>' +
-    '<button data-a="install">앱으로 설치 <span class="mut">주소창 없이 열기</span></button>' +
+    '<button data-a="install">앱으로 설치 <span class="mut">주소창 없이 열기</span></button>' + pcvMenu() +
     (mode === 'google' ? '<hr><button data-a="syncRetry">지금 드라이브와 맞추기</button><button data-a="logout">로그아웃</button>' : '') +
     '<hr><div class="mi"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a> · 문의 ' + esc(CFG.contact || '') + '<br>버전 ' + esc(CFG.build) + '</div></div>';
 }
