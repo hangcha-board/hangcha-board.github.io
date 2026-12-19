@@ -2537,7 +2537,7 @@ T['수주: 제품 스펙 탭(12/19 밤 사용자 "엑셀 백데이터처럼 … 
   await p.keyboard.press('Control+z'); await Z(); assert.equal((await meta()).spec.length, 2, 'Ctrl+Z'); await p.keyboard.press('Control+z'); await Z(); assert.equal((await meta()).spec.length, 1);
   /* 메인: 스크러버 PO에서 모델명 SC-20 → 방식 · 인렛 수 · 용량 · 비고가 스펙 값으로 */
   await p.locator('.ctab', { hasText: '판' }).first().click(); await Z();
-  await R.locator('.pob1 [data-fk="pohp-a2-k2"]').selectOption('scr'); await Z();
+  await R.locator('.pohd [data-fk="pohp-a2-k2"]').selectOption('scr'); await Z();
   await fk('pohm-a2-0-m').click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await Z();
   assert.ok((await p.locator('.remlist .remv').allInnerTexts()).includes('SC-20'), '모델명 목록에 스펙 탭 모델');
   await p.keyboard.type('SC-20'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
@@ -2561,8 +2561,8 @@ T['수주: 12/19 밤 사용자 — 업무 분장 탭(팀 | 내용 두 열, Enter
   const pd = R.locator('input.podin'), old = (await cs('a2')).pjPoD || '';
   await pd.click(); await p.keyboard.press('Control+a'); await p.keyboard.type('21/11'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await cs('a2')).pjPoD || '', old, '저장 안 함'); assert.equal(await act(), 'pohd-a2', '커서 그대로');
-  assert.equal(await pd.getAttribute('aria-invalid'), 'true'); assert.equal(await R.locator('.pob1 .dwarn').innerText(), '날짜를 확인하세요 (예: 3/15, 2026-03-15)', '칸 아래 빨간 글(창 없음)');
-  const wb = await R.locator('.pob1 .dwarn').boundingBox(), ib = await pd.boundingBox(); assert.ok(wb.y >= ib.y + ib.height - 1, '칸 바로 아래');
+  assert.equal(await pd.getAttribute('aria-invalid'), 'true'); assert.equal(await R.locator('.pohd .dwarn').innerText(), '날짜를 확인하세요 (예: 3/15, 2026-03-15)', '칸 아래 빨간 글(창 없음)');
+  const wb = await R.locator('.pohd .dwarn').boundingBox(), ib = await pd.boundingBox(); assert.ok(wb.y >= ib.y + ib.height - 1, '칸 바로 아래');
   await p.keyboard.press('Control+a'); await p.keyboard.type('2026-12-15'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await cs('a2')).pjPoD, '2026.12.15', '바른 날짜는 저장'); assert.equal(await R.locator('.dwarn').count(), 0, '경고 사라짐');
   await R.locator('[data-fk="trk-a2l0-pjShip"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('2/31'); await p.keyboard.press('Enter'); await Z();
@@ -2571,7 +2571,7 @@ T['수주: 12/19 밤 사용자 — 업무 분장 탭(팀 | 내용 두 열, Enter
   assert.equal((await cs('a2l0')).pjShip, '5월 초', '대략 쓴 달은 그대로 받음');
   /* 이미 저장된 이상한 값은 안 지우고 빨간 테 + 같은 글 */
   await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('sj_doc:local')); d.cases.find(c => c.id === 'a2').pjPoD = '21/11'; localStorage.setItem('sj_doc:local', JSON.stringify(d)); }); await p.reload(); await p.waitForTimeout(500);
-  assert.equal(await p.locator('.apr[data-id="a2"] input.podin').inputValue(), '21/11', '지우지 않음'); assert.equal(await p.locator('.apr[data-id="a2"] input.podin').getAttribute('aria-invalid'), 'true'); assert.equal(await p.locator('.apr[data-id="a2"] .pob1 .dwarn').count(), 1);
+  assert.equal(await p.locator('.apr[data-id="a2"] input.podin').inputValue(), '21/11', '지우지 않음'); assert.equal(await p.locator('.apr[data-id="a2"] input.podin').getAttribute('aria-invalid'), 'true'); assert.equal(await p.locator('.apr[data-id="a2"] .pohd .dwarn').count(), 1);
   /* 업무 분장 탭 */
   assert.deepEqual(await p.locator('.ctabs .ctab').allTextContents(), ['판', '모듈 틀0', '업무 분장', '제품 스펙']);
   await p.click('.ctab[data-a="dtView"]'); await Z();
@@ -2780,7 +2780,7 @@ T['수주 관리표: PIC(담당자) = 무채색 딱지 — 누르면 옆에 작�
   const doc = apDoc(); doc.items.find(x => x.id === 'n3').side = 'wait'; doc.items.find(x => x.id === 'n3').who = 'cu';
   doc.items.push({ id: 's1', u: 1, caseId: 'a1', stepId: '', parent: 'n2', text: '하위 가', side: 'me', who: '', due: 0, day: 0, wk: '', after: '', c: 1, m: 1, sjo: 20 });
   const h = await sjOpen({ doc, ap: true, viewport: { width: 1920, height: 1600 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
-  const gray = (cs) => cs.every(c => { const m = c.match(/\d+(\.\d+)?/g); if (!m || (m.length > 3 && +m[3] === 0)) return true; const [r, g, b] = m.map(Number); return Math.max(r, g, b) - Math.min(r, g, b) <= 16; });
+  const gray = (cs) => cs.every(c => { const m = c.match(/\d+(\.\d+)?/g); if (!m || (m.length > 3 && +m[3] === 0)) return true; const [r, g, b] = m.map(Number); return Math.max(r, g, b) - Math.min(r, g, b) <= 28; });   // 12/20 새 체계 회색 = 찬 회색(푸른 기 20 안팎). 사람 색 딱지는 60 넘게 벌어짐
   const chipCol = (id) => apLn(p, id).locator('.appic').evaluate(e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor]; });
   /* 모든 할 일 줄(하위 포함)에 같은 자리 PIC, ◆ 머리엔 없음 */
   for (const id of ['n1', 'n2', 'n3', 's1']) assert.equal(await apLn(p, id).locator('.appic').count(), 1, id + ' PIC 칸');
@@ -3123,7 +3123,7 @@ T['간단히 보기 · 수주: 관리표 P\u004f 우클릭 → 작은 카드(할
   assert.deepEqual((await apIds(h, 'a1')).slice(0, 3), ['n3', 'n1', 'n2'], '놓은 자리로');
   /* 구역 접기 · 펴기(이 기기에 기억) */
   await p.click('.rail .rsech[data-k="mini"]'); await Z(); assert.equal(await p.locator('.rail .rminis').isVisible(), false, '간단 버전 접힘');
-  await p.click('.rail .rsech[data-k="main"]'); await Z(); assert.equal(await p.locator('.rail .rco').first().isVisible(), false, '본 버전 접힘');
+  await p.click('.rail .rsech[data-k="main"] .tx'); await Z(); assert.equal(await p.locator('.rail .rco').first().isVisible(), false, '본 버전 접힘');   // 머리 글을 누름(가운데는 "+ 업체 추가하기" 자리일 수 있음)
   await p.reload(); await p.waitForSelector('.bd'); await p.waitForTimeout(400);
   assert.equal(await p.locator('.rail .rco').first().isVisible(), false, '다시 열어도 접힌 채');
   await p.click('.rail .rsech[data-k="mini"]'); await p.click('.rail .rsech[data-k="main"]'); await Z();
@@ -3251,17 +3251,17 @@ T['간단 버전 목록 +: 머리 · 카드로 모아 보기 줄 · 맨 아래 "
 
 T['수주 관리표: Product = [장비 | 파츠] → 장비면 [칠러 | 스크러버] (P\u004f 머리) · 옛 칠러 자료는 장비로 · 파츠면 스펙 줄 없음 · 새 줄 "파츠"'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1400 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
-  const r1 = p.locator('.apr[data-id="a1"]'), pr = r1.locator('.poh .pob1 .pjkw');
-  const kv = (r) => r.locator('.poh .pob1 .pjkw select.pohpk:not(:disabled)').evaluateAll(a => a.map(e => e.selectedOptions[0].textContent));   // 드롭다운(12/19 밤 사용자 "가로로 나오는 게 싫어 · 드롭다운")
+  const r1 = p.locator('.apr[data-id="a1"]'), pr = r1.locator('.poh .pohd .pjkw');
+  const kv = (r) => r.locator('.poh .pohd .pjkw select.pohpk:not(:disabled)').evaluateAll(a => a.map(e => e.selectedOptions[0].textContent));   // 드롭다운(12/19 밤 사용자 "가로로 나오는 게 싫어 · 드롭다운")
   assert.deepEqual(await kv(r1), ['Equip.', '칠러'], '옛 칠러 자료 = 장비 › 칠러'); assert.equal(await pr.locator('.pjsb').count(), 0, '가로 칩 없음');
   assert.equal(await r1.locator('.apkv:has(> .apk:text-is("스펙"))').count(), 0, '칠러 채널은 위 P\u004f 머리 Main Tool(12/19, 스펙 줄 없음)'); assert.equal(await r1.locator('[data-fk="pohm-a1-0-ch"]').count(), 1, '칠러 = 모델 줄 채널 수(12/19 사용자 "내가 파는 장비가 몇 채널인지")'); assert.equal(await r1.locator('.pob3 select[data-f="ch"]').count(), 0, 'Main Tool 카드는 따라만 감');
   await pr.locator('select[data-f="k1"]').selectOption('parts'); await Z();
   assert.equal((await h.doc()).cases.find(x => x.id === 'a1').pjKind, 'parts');
-  assert.deepEqual(await kv(r1), ['Parts'], '파츠는 칠러 · 스크러버 못 고름'); assert.equal(await r1.locator('.poh .pob1 .pjk2w.off').count(), 1, '자리는 그대로(숨김) = 옆 칸 안 움직임');
+  assert.deepEqual(await kv(r1), ['Parts'], '파츠는 칠러 · 스크러버 못 고름'); assert.equal(await r1.locator('.poh .pohd .pjk2w.off').count(), 1, '자리는 그대로(숨김) = 옆 칸 안 움직임');
   assert.equal(await r1.locator('.apkv:has(> .apk:text-is("스펙"))').count(), 0, '파츠는 채널 · Inlet 스펙 줄 없음'); assert.equal(await r1.locator('.pob3 [data-f="ch"]').count(), 0, '파츠는 채널 수 없음');
   const r2 = p.locator('.apr[data-id="a2"]'); assert.deepEqual(await kv(r2), ['Equip.', '칠러'], '\ud56d\ucc28가 있으면 \ud56d\ucc28 것');
-  assert.deepEqual(await r2.locator('.pob1 select[data-f="k2"] option').allTextContents(), ['비우기', '칠러', '스크러버'], '세로 목록(드롭다운), "예:" 없음');
-  await r2.locator('.poh .pob1 select[data-f="k2"]').selectOption('scr'); await Z();
+  assert.deepEqual(await r2.locator('.pohd select[data-f="k2"] option').allTextContents(), ['비우기', '칠러', '스크러버'], '세로 목록(드롭다운), "예:" 없음');
+  await r2.locator('.poh .pohd select[data-f="k2"]').selectOption('scr'); await Z();
   assert.equal((await h.doc()).cases.find(x => x.id === 'a2l0').pjKind, 'scr', 'P\u004f 머리에서 바꾸면 \ud56d\ucc28도');
   assert.deepEqual(h.errors, []); await h.close();
 };
@@ -3280,10 +3280,10 @@ T['수주 관리표: 12/19 저녁 사용자 — 이름표(PO No. · PO Date · G
   const cs = async (id) => (await h.doc()).cases.find(c => c.id === id);
   assert.equal(await p.locator('.trkold, s').count(), 0, '고친 흔적(옛 값 취소선) 화면에 없음(사용자 12/19 "지워진 표시 다 없애")');
   /* 이름표 · 예시 */
-  const labs = await R2.locator('.pob1 .pok').allInnerTexts();
+  const labs = await R2.locator('.pohd .pok, .pob1 .pok').allInnerTexts();
   for (const t of ['P\u004f No.', 'P\u004f Date', '제품', 'GST 칠러 모델명', '판매 수량', '수요처', 'End-user', 'Deliver to', '국가명', '팹명', '공장명', '도시명']) assert.ok(labs.includes(t), '이름표 ' + t);
   assert.ok(!labs.includes('고객'), '"고객" → "고객사"');
-  const phs = await R2.locator('.pob1 [placeholder]').evaluateAll(a => a.map(e => e.getAttribute('placeholder')));
+  const phs = await R2.locator('.pohd [placeholder], .pob1 [placeholder]').evaluateAll(a => a.map(e => e.getAttribute('placeholder')));
   assert.ok(phs.length >= 6 && phs.every(x => /^예: /.test(x)), '빈 칸 흐린 글 = 모두 "예: …" ' + JSON.stringify(phs));
   assert.equal(await R2.locator('.pob2 .poh0').innerText().then(t => /GST 칠러 모델명 × 수량/.test(t) && !/소요일|도착 예정/.test(t) && /도착지/.test(t)), true, '선적 표 머리(소요일 · 도착 예정 열 없음)');
   assert.equal(await p.locator('.apxb, .potfo, [data-a="apAll"]').count(), 0, '펼치기 · 접기 단추 없음');
@@ -3314,11 +3314,11 @@ T['수주 관리표: 12/19 저녁 사용자 — 이름표(PO No. · PO Date · G
   o = await cs('a2'); assert.equal(o.pjTools[ti].t, 'Tool X2'); assert.equal(o.pjMods[0].mt, 'Tool X2', '장비명 = 한 자료(기본 띠에서만 고치고 카드는 따라감)'); assert.equal(o.pjTools.filter(x => x.t === 'Tool New').length, 0, '옛 이름 카드 안 남음');
   await p.keyboard.press('Control+z'); await Z(); await p.keyboard.press('Control+z'); await Z();
 
-  const pos = () => R2.locator('.pob1 .pof').evaluateAll(a => a.map(e => { const b = e.getBoundingClientRect(); return Math.round(b.left) + ',' + Math.round(b.top); }).join(' '));
+  const pos = () => R2.locator('.pohd .pof, .pob1 .pof').evaluateAll(a => a.map(e => { const b = e.getBoundingClientRect(); return Math.round(b.left) + ',' + Math.round(b.top); }).join(' '));
   const tops = async () => (await pos()).split(' ').map(x => x.split(',')[1]);
   assert.equal(await R2.locator('[data-fk="pohp-a2-pjCuT"]').count(), 0, 'End-user | Agent 드롭다운 없음(수요처 · End-user 두 칸 + 일치 표시로)'); assert.equal(await R2.locator('.poco').count(), 0, '업체 이름 저절로 안 붙음');
   for (const [k, v] of [['k1', 'parts'], ['k1', 'eq'], ['k2', 'scr'], ['k2', 'chi']]) { const top = async () => (await pos()).split(' ').slice(0, 4).join(' '), a = await top(); await R2.locator('[data-fk="pohp-a2-' + k + '"]').selectOption(v); await Z(); assert.equal(await top(), a, '제품 ' + v + ' 골라도 윗줄 · 모델 줄 자리 안 움직임(스크러버 사양 가지가 생기면 아래 줄만 내려감)'); }
-  assert.equal(await R2.locator('[data-fk="pohp-a2-k2"]').evaluate(e => getComputedStyle(e).fontWeight), '600', '고른 값 = 띠 색 굵게');
+  assert.equal(await R2.locator('[data-fk="pohp-a2-k2"]').evaluate(e => getComputedStyle(e).fontWeight), '500', '고른 값 = 다른 값과 같은 굵기 500(12/20 새 체계: 값은 모두 진한 글 500, 안 고른 칸만 주황 면)');
   assert.equal(await R2.locator('[data-fk="pohp-a2-pjPoKind"]').evaluate(e => e.classList.contains('need') && e.selectedOptions[0].textContent), '확인 필요', '안 고른 칸 = 잘 보이는 색 "확인 필요"(12/19 밤)');
   assert.equal(await R2.locator('[data-fk="pohp-a2-pjPoKind"] option:not([hidden])').count(), 5, '목록 안엔 "확인 필요" · "예:" 없음');
   /* 엑셀 칸: 누르면 고치기(방향키 = 글 안), Enter = 저장 + 다음 칸 고르기, 고르기에선 ←→↑↓ = 옆 · 위아래 칸, 치면 바뀜, F2 = 고치기, Esc = 되돌리고 고르기 */
@@ -3395,11 +3395,11 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await put('pohn-a2', '4'); assert.equal((await lotIds()).length, 4);
   await put('pohn-a2', '3'); assert.equal((await lotIds()).length, 3, '빈 항차도 빠짐'); await p.keyboard.press('Escape'); await Z();
   /* 사양 = 파는 장비 사양(12/19 사용자 "내가 파는 장비가 몇 채널인지 · 인렛 몇 개인지 안 나오잖아"): 모델 줄 드롭다운(칠러 채널 수 · 스크러버 인렛 수), Main Tool 카드는 따라감. 특이사양 · 모르겠다 수 뺌(저장 값 그대로) */
-  await R2.locator('.pob1 [data-fk="pohp-a2-k2"]').selectOption('scr'); await Z();
+  await R2.locator('.pohd [data-fk="pohp-a2-k2"]').selectOption('scr'); await Z();
   assert.ok((await R2.locator('.pomh .pok').allInnerTexts()).includes('인렛 수'));
   assert.equal(await fk('pohm-a2-0-in').evaluate(e => e.tagName), 'SELECT', '스크러버 모델 줄 = 인렛 수 드롭다운');
   assert.equal(await R2.locator('[data-fk^="pohm-a2-"][data-fk$="-ch"], [data-fk^="pohm-a2-"][data-fk$="-u"]').count(), 0, '스크러버 모델 줄에 채널 없음'); assert.equal(await R2.locator('[data-fk="pohm-a2-0-x"]').getAttribute('placeholder'), '예: 전면 Access Type', '비고 = 인렛 수 다음(12/19 밤 사용자, 예전 특이사양 칸 x)');
-  await R2.locator('.pob1 [data-fk="pohp-a2-k2"]').selectOption('chi'); await Z();
+  await R2.locator('.pohd [data-fk="pohp-a2-k2"]').selectOption('chi'); await Z();
   assert.ok((await R2.locator('.pomh .pok').allInnerTexts()).includes('채널 수'));
   assert.equal(await fk('pohm-a2-0-ch').evaluate(e => e.tagName), 'SELECT', '칠러 모델 줄 = 채널 수 드롭다운'); assert.equal(await R2.locator('[data-fk^="pohm-a2-"][data-fk$="-in"]').count(), 0);
   /* 고객사 박스 = 수요처 · End-user (12/19 밤 사용자 "수요처랑 엔드유저 일치하면 일치, 다르면 3자 무역"), 저절로 채우지 않음 */
@@ -3467,7 +3467,7 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await fk('pohq-a2-0--chQ').click(); await p.keyboard.type('전환 대상 확인'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal((await cs('a2')).pjMods[0].chQ, '전환 대상 확인', '맨 아래 확인 필요 메모');
   /* 스크러버: 가스 */
-  await R2.locator('.pob1 [data-fk="pohp-a2-k2"]').selectOption('scr'); await Z();
+  await R2.locator('.pohd [data-fk="pohp-a2-k2"]').selectOption('scr'); await Z();
   assert.deepEqual(await opts('poht-a2-0-p'), ['확인 필요', 'CVD', 'Etch'], '스크러버 = CVD 맨 위'); assert.equal(await fk('poht-a2-0-p').inputValue(), '');
   assert.equal(await R2.locator('.pob3 [data-f="ch"], .pob3 .pochr').count(), 0, '스크러버엔 채널 줄 없음');
   /* 12/19 밤 사용자 "인렛은 스크러버에 있는 거 아님?" · "메인툴에 인렛이 있어?" · "그림이 영 아니다": Main Tool 카드 = 장비명(읽기만) · Process · 공정만, 인렛 · 그림 없음 */
@@ -3504,7 +3504,7 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await fk('pohm-a2-0-cap').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('1200'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal(await R2.locator('.pocap .dwarn').count(), 0, '20% 여유면 경고 없음');
   /* 다시 칠러: 채널은 그대로, 예전에 적은 가스는 글 칸으로 남음 */
-  await R2.locator('.pob1 [data-fk="pohp-a2-k2"]').selectOption('chi'); await Z();
+  await R2.locator('.pohd [data-fk="pohp-a2-k2"]').selectOption('chi'); await Z();
   assert.deepEqual(await R2.locator('.pob1 .pomch .pochl').allInnerTexts(), ['채널 1', '채널 2']);
   assert.equal(await fk('pohq-a2-0-1-lo').inputValue(), '-5'); assert.equal((await cs('a2')).pjMods[0].gs, 'Ar', '스크러버 처리 가스 자료 그대로');
   assert.equal(await R2.locator('.poh .pohsplk, .poh .poln.posub').count(), 0, '"도착지가 두 곳 이상" · 대별 도착지 줄 없음(도착지 = Deliver to 하나)');
@@ -3677,6 +3677,18 @@ T['수주 관리표: 12/19 밤 사용자 — 판 위 단추 줄 없음 · 크롬
   assert.equal(await p.locator('.rail .ri.k[data-id="a2"] .tx').innerText(), '4500200');
   assert.equal((await h.doc()).cases.find(c => c.id === 'a2l1').name, '2차 M-10', '\ud56d\ucc28 이름에 n대 없음(읽을 때 고친 것, 다음 저장 때 같이 저장) · 오른쪽 숫자로 충분');
   assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주 앱은 폰에서 늘 PC 버전(사용자 12/20 "폰 버전은 만들 필요 없어 · 모바일 웹도 그냥 PC 버전으로만"): 폭 1536 화면을 폰 폭에 맞춤 · "모바일 버전 | PC 버전" 줄 · 더보기 전환 없음 · PC는 그대로'] = async () => {
+  const h = await sjOpen({ seed: 'sjp', ap: true, viewport: { width: 390, height: 844 }, touch: true, pcv: true }), p = h.page; await p.waitForTimeout(600);
+  const s = await p.evaluate(() => ({ w: innerWidth, z: visualViewport.scale, bar: document.querySelectorAll('.pcvbar').length, ph: document.querySelectorAll('.main.ph').length, k: localStorage.getItem('hcpcv') }));
+  assert.equal(s.w, 1536, 'PC 폭 배치'); assert.ok(s.z < 0.3, '폰 폭에 다 들어오게 ' + s.z); assert.deepEqual([s.bar, s.ph, s.k], [0, 0, null], '전환 줄 없음 · 폰 배치 아님 · 기억 값 안 씀');
+  assert.equal(await p.locator('.rail').isVisible(), true, 'PC처럼 왼쪽 목록'); assert.equal(await p.locator('.poh').first().isVisible(), true, 'P\u004f 카드');
+  await p.locator('.hd button').last().tap(); await p.waitForTimeout(300);
+  assert.equal(await p.locator('[data-a="pcvSet"]').count(), 0, '더보기에도 전환 없음');
+  assert.deepEqual(h.errors, []); await h.close();
+  const d = await sjOpen({ seed: 'sjp', ap: true }); await d.page.waitForTimeout(400);
+  assert.equal(await d.page.evaluate(() => innerWidth), 1920, 'PC는 그대로'); assert.equal(await d.page.locator('.pcvbar').count(), 0); assert.deepEqual(d.errors, []); await d.close();
 };
 
 (async () => {

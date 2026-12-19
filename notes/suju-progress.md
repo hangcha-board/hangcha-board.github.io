@@ -372,3 +372,13 @@
 
 ## 수주 71 · 원래 앱 129 (12/19 밤)
 - 도착 희망일 칸 밑(pohDateNote): 지난 날 = 빨간 "지난 날짜 D+n"(옛 "지남" 딱지 대신), 연도 없이 적어 올해 아닌 해로 읽으면 노란 "연도 확인: YYYY로 읽음"(c.pjDy[f] = 해, CHG.trkSet에서 적을 때만). 이미 저장된 옛 값엔 표시 없음(언제 어떻게 적었는지 모름).
+
+## 수주 72 · 원래 앱 130 (12/20 새벽) — 디자인 전면 다시
+- 왜: 사용자 "다 붙어 있고 더럽고 유치해 · 한눈에" + "테두리 묶음보다 좋은 방법이 있으면 네 방식 우선". 규칙 = notes/user-rules.md 맨 끝 절.
+- 어디: html.sj(10-model.js가 수주 앱에서만 붙임) 아래 토큰 00-tokens.css `--sj-*` / P/O 카드 65-pohead.css **통째로 다시 씀** / 업체 머리 · P/O 묶음 · Task 카드 = 62-sjap.css 맨 끝 "12/20" 블록(그 위 옛 다섯 칸 표 규칙은 대부분 안 쓰는 화면용) / 머리줄 · 목록 · 탭 · 줄 딱지 · 다른 탭 = 67-sjskin.css(전부 html.sj로 시작 → 원래 앱에 안 걸림).
+- DOM 바뀐 것: pohTop 첫 줄이 `.pohd`(카드 머리)로 나감 → P/O No. · P/O Date · 제품 · PO 종류는 `.pohd` 안, `.pob1`("기본")은 모델 표 · 수요처 · Deliver to만. `.pobr` 줄바꿈 span 없앰. 업체 화면은 `.apcog.full`(띠 숨김).
+- Task 네 칸 = flex(적힌 칸 flex-grow 2), 1100 이하는 격자 2열.
+- 폰: 31-pcv.js PCV = SJ면 폰일 때 늘 true(hcpcv '0'은 검사용), pcvBar · pcvMenu는 SJ에서 빈 글. harness: suju + touch 검사는 hcpcv '0'(옛 폰 배치), `pcv: true`면 실제처럼.
+- 65-pohead.css에서 뺀 죽은 규칙: Main Tool 카드(.potl*), 머리 칩(.pjsb · .pjseg), #k 도착지 줄(.posc · .posn), .pohlab, .pohsp, .pocm, 폰 전용 줄. JS 쪽 pohToolsHtml · pohSplitRows 몸통은 그대로 남음(안 불림).
+- 확인: 아래 "확인" 줄은 배포 보고(스레드)와 같게 적을 것.
+

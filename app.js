@@ -1,10 +1,11 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":129};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":130};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
+if (SJ && typeof document !== 'undefined') document.documentElement.classList.add('sj');   // 수주 앱만의 디자인 체계(00-tokens.css html.sj) · 뜨는 것(메뉴 · 창)까지 같은 색
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
 var DAY = 86400000, HOUR = 3600000, MIN = 60000;
 var WD = '일월화수목금토';
@@ -1047,7 +1048,9 @@ function syncHtml() {
   return '<button class="sync ' + cls + '" data-a="menu" title="' + esc(SY.msg || auth.email || '') + '"><i></i>' + tx + '</button>';
 }
 function paintSync() { var el = document.getElementById('sync'); if (el) el.innerHTML = syncHtml(); }
-var LOGO = '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16115E"/><circle cx="150" cy="176" r="54" fill="#fff"/><circle cx="362" cy="336" r="54" fill="#FF653F"/><path d="M204 176 C270 176 270 336 276 336" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M244 300 L284 336 L244 372" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* 수주 앱 그림(12/20 새로): 남보라 바탕 + 할 일 세 줄, 맨 위 = 지금 할 일 주황 점 (아이콘 파일은 dev/icons.js가 같은 그림으로 만듦) */
+var LOGO = SJ ? '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#3730AA"/><circle cx="138" cy="164" r="36" fill="#FF7A45"/><rect x="206" y="140" width="204" height="48" rx="24" fill="#fff"/><circle cx="138" cy="256" r="27" fill="none" stroke="#fff" stroke-width="14" opacity=".78"/><rect x="206" y="232" width="158" height="48" rx="24" fill="#fff" opacity=".78"/><circle cx="138" cy="348" r="27" fill="none" stroke="#fff" stroke-width="14" opacity=".5"/><rect x="206" y="324" width="112" height="48" rx="24" fill="#fff" opacity=".5"/></svg>'
+  : '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16115E"/><circle cx="150" cy="176" r="54" fill="#fff"/><circle cx="362" cy="336" r="54" fill="#FF653F"/><path d="M204 176 C270 176 270 336 276 336" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M244 300 L284 336 L244 372" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function headerHtml() {
   var n = new Date(now());
   return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="승훈스 진행사항, 처음 화면으로">' + LOGO + '<h1>승훈스 진행사항</h1></button>' + (SJ ? railTogHtml() : '') +
@@ -1283,7 +1286,7 @@ ACT.home = function () {
 var ZOOMS = [1.5, 1.25, 1.1, 1, 0.9, 0.8, 0.75, 0.67];
 function autoZoom() { return 1; }
 function curZoom() { return window.innerWidth <= 900 ? 1 : (ui.zoom || autoZoom()); }
-function applyZoom() { var z = curZoom(), d = document.documentElement; if (String(d.style.zoom || '1') !== String(z)) d.style.zoom = z === 1 ? '' : z; window.ZM = z; }
+function applyZoom() { var z = curZoom(), d = document.documentElement; if (String(d.style.zoom || '1') !== String(z)) { d.style.zoom = z === 1 ? '' : z; d.style.setProperty('--zm', z); } window.ZM = z; }   // --zm = 화면 배율(뜨는 메뉴 최대 높이 계산용)
 function zoomCtl() {
   if (window.innerWidth <= 900) return '';
   var z = curZoom();
@@ -1306,7 +1309,9 @@ window.addEventListener('resize', function () { applyZoom(); if (mode && ui.tab 
  * 이 기기에 기억(두 앱 같이, 키 hcpcv). 켜면 화면 폭을 PC 폭(1536 = FHD 125%, 회사 PC와 같은 배치)으로 잡음 → 처음엔 화면에 다 들어오게 작게, 손가락으로 벌려 키움.
  * 손가락 화면 조작(길게 누르기 · 늘 보이는 줄 단추)은 그대로 둠(마우스 올리기가 없으니). 끄면 원래 폰 화면 */
 var PCV_W = 1536;
-var PCV = (function () { try { return localStorage.getItem('hcpcv') === '1'; } catch (e) { return false; } })();
+/* 수주 앱(12/20 사용자 "폰 버전은 만들 필요 없어 · 모바일 웹도 그냥 PC 버전으로만 나타나게"): 폰이면 늘 PC 버전, 전환 줄 · 메뉴 없음.
+ * hcpcv = '0'은 자동 검사가 옛 폰 배치(원래 앱과 같이 쓰는 코드)를 볼 때만 씀 — 화면 어디에도 이 값을 넣는 단추는 없음 */
+var PCV = (function () { try { var v = localStorage.getItem('hcpcv'); return SJ ? v !== '0' && pcvPhone() : v === '1'; } catch (e) { return false; } })();
 /* 폰 · 폴드 · 작은 태블릿 = 손가락으로 누르는 기기 + 지금 좁은 화면(모바일 배치, 1100 이하)이거나 기기 화면 짧은 쪽이 900 이하.
  * 손가락 기기 판단은 (hover: none)만 믿지 않음: 삼성 인터넷 · S펜 기기는 hover가 된다고 답하는 경우가 있어 터치 점 수 · 굵은 포인터도 봄(사용자 12/19 "왜 안 보이냐, PC 버튼이") */
 function pcvTouch() { return TOUCH || (navigator.maxTouchPoints || 0) > 0 || !!(window.matchMedia && matchMedia('(any-pointer: coarse)').matches); }
@@ -1319,12 +1324,12 @@ function pcvMeta() {
 if (PCV) pcvMeta();
 /* 판 맨 아래 "모바일 버전 | PC 버전". PC 버전일 땐 화면이 작게 보이니 이 줄만 그만큼 키워 손가락으로 누를 수 있게 */
 function pcvBar() {
-  if (!PCV && !pcvPhone()) return '';
+  if (SJ || (!PCV && !pcvPhone())) return '';
   var sw = Math.max(320, (window.screen || {}).width || 400), k = PCV ? Math.max(1, window.innerWidth / sw) : 1;
   var b = function (v, t) { var on = (v === '1') === PCV; return '<button type="button"' + (on ? ' class="on"' : '') + ' data-a="pcvSet" data-v="' + v + '" aria-pressed="' + on + '">' + t + '</button>'; };
   return '<div class="pcvbar"' + (k > 1 ? ' style="font-size:' + Math.round(13 * k) + 'px"' : '') + '>' + b('0', '모바일 버전') + '<span aria-hidden="true">|</span>' + b('1', 'PC 버전') + '</div>';
 }
-function pcvMenu() { return PCV || pcvPhone() ? '<button data-a="pcvSet" data-v="' + (PCV ? '0' : '1') + '">' + (PCV ? '모바일 버전으로 보기' : 'PC 버전으로 보기') + ' <span class="mut">이 기기에 기억</span></button>' : ''; }
+function pcvMenu() { return !SJ && (PCV || pcvPhone()) ? '<button data-a="pcvSet" data-v="' + (PCV ? '0' : '1') + '">' + (PCV ? '모바일 버전으로 보기' : 'PC 버전으로 보기') + ' <span class="mut">이 기기에 기억</span></button>' : ''; }
 ACT.pcvSet = function (el) {
   var v = el.getAttribute('data-v') === '1'; if (v === PCV) return;
   try { if (v) localStorage.setItem('hcpcv', '1'); else localStorage.removeItem('hcpcv'); } catch (e) {}
@@ -6492,7 +6497,7 @@ function apBodyHtml(list, full) {
     var MI = ui.only ? [] : tops.filter(isMini);   // 간단히 보기 P\u004f는 줄에서 빼고 작은 카드로(46-mini.js). 왼쪽 목록에서 누르면(ui.only) 원래 줄
     if (MI.length) tops = tops.filter(function (c) { return !isMini(c); });
     var shown = tops.filter(pjShow);
-    h += '<section class="apcog cog" data-co="' + co.id + '" style="--cc:' + apColor(co) + '">' + apCoBand(co, tops.length, open, full);
+    h += '<section class="apcog cog' + (full ? ' full' : '') + '" data-co="' + co.id + '" style="--cc:' + apColor(co) + '">' + apCoBand(co, tops.length, open, full);
     if (open) {
       h += apCoBg(co);
       shown.forEach(function (c) { h += apRowWrap(c); });
@@ -6521,9 +6526,9 @@ function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co,
 
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
-  var open = apOpen(c), live = !c.closed, lots = apLots(c);
-  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4">' +   // 맨 위 = P\u004f 머리(55-pohead.js 세 띠)
-    apTk4(c, lots, open, live) + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
+  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = apTk4(c, lots, open, live);
+  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4' + ((t4.match(/class="aptk k\d tkf"/g) || []).length > 1 ? ' tkm' : '') + '">' +   // 맨 위 = P\u004f 머리(55-pohead.js). tkm = 할 일 적힌 Task 칸이 둘 이상(좁은 창에선 2열로)
+    t4 + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
 }
 function apKV(lab, v, cls) { return '<div class="apkv' + (cls ? ' ' + cls : '') + '"><span class="apk">' + lab + '</span><span class="apv">' + v + '</span></div>'; }
 function apRo(v) { return v ? '<span class="apro">' + esc(v) + '</span>' : DASH; }
@@ -6580,7 +6585,7 @@ function apC3(c, lots, open, live) {
 }
 /* Task 칸 넷(사용자 12/19 "그 열을 한 네 개 만들자, 1행 4열, 헤딩은 Task1~Task4" · "당면한 거 색칠 색깔 다르게, 동시에 task 4열 다 써도 알아보게"):
  * 칸마다 해결할 문제(Task1 = pjProb, 2~4 = pjProb2~4) + 번호 할 일(맨 윗줄 it.tk) + 쓰는 줄. 지금 할 일 색 = Task1 주황 · 2 파랑 · 3 초록 · 4 보라. 항차 할 일 묶음은 Task1 */
-function apTk4(c, lots, open, live) { return TKS.map(function (tk, i) { return '<div class="aptk k' + (i + 1) + '" data-tk="' + tk + '"><span class="aptl">Task' + (i + 1) + '</span>' + apC4(c, i ? [] : lots, open, live, tk) + '</div>'; }).join(''); }
+function apTk4(c, lots, open, live) { return TKS.map(function (tk, i) { var h = apC4(c, i ? [] : lots, open, live, tk); return '<div class="aptk k' + (i + 1) + (/class="apu[ "]/.test(h) ? ' tkf' : '') + '" data-tk="' + tk + '"><span class="aptl">Task' + (i + 1) + '</span>' + h + '</div>'; }).join(''); }   // tkf = 할 일이 적힌 칸
 /* Action Plan: 해결할 문제 + 번호 붙은 할 일 + 맨 아래 쓰는 줄 */
 function apC4(c, lots, open, live, tk) {
   tk = tk || ''; var ek = c.id + ':ap' + tk, show = !!ui.sjf.endOpen[ek], R = apUnits(c, show, tk);
@@ -8045,7 +8050,7 @@ function pohCust(c, live) {
   var sub = function (t) { return '<span class="pok sub">' + t + '</span>'; }, A = String(c.pjAgent || '').trim(), E = String(c.pjEndU || '').trim();
   var same = A && E && A.toLowerCase() === E.toLowerCase(), tri = A && E && !same, lab = same ? '수요처 직접 구매' : tri ? '3자 무역' : '';
   var mk = '<span class="pocar' + (same ? ' same' : tri ? ' tri' : ' z') + '" title="' + (same ? '수요처 = End-user' : tri ? '수요처와 End-user가 다름' : '수요처 · End-user를 적으면 직접 구매 / 3자 무역') + '"><span class="poarl">' + lab + '</span>' + (same ? '<span class="poeq" aria-hidden="true">=</span>' : '<span class="poarw" aria-hidden="true"></span>') + '</span>';   // 같으면 "=" 위 "수요처 직접 구매", 다르면 → 위 "3자 무역"(12/19 밤 사용자)
-  return '<span class="pobr" aria-hidden="true"></span><span class="pof pocu pobx" role="group" aria-label="수요처 · End-user">' +   // 12/19 밤 사용자 "고객사도 바운더리" · "수요처랑 엔드유저 일치하면 일치, 다르면 3자 무역". [End-user | Agent] 드롭다운(c.pjCuT)은 이 표시로 대신(값은 그대로 보관)
+  return '<span class="pof pocu pobx" role="group" aria-label="수요처 · End-user">' +   // 12/19 밤 사용자 "고객사도 바운더리" · "수요처랑 엔드유저 일치하면 일치, 다르면 3자 무역". [End-user | Agent] 드롭다운(c.pjCuT)은 이 표시로 대신(값은 그대로 보관)
     sub('수요처') + apF(c, 'pjAgent', '예: P\u004f 낸 회사', 'poag') + mk + sub('End-user') + apF(c, 'pjEndU', '예: 최종 사용처') + '</span>' +
     '<span class="pof posite pobx"><span class="pok">Deliver to</span>' + pohSite3(c) + pohChk(c, 'pjPlace') + '</span>';   // 12/19 밤 사용자 "Deliver to 박스 … 도시명 · 공장명 · 팹명 순서"
 }
@@ -8057,12 +8062,13 @@ function pohSite3(c) { return POH_SITE.map(function (x) { return '<span class="p
 function pohTop(c, lots, open, live) {
   var showNm = !c.pjPo || String(c.name || '').indexOf(c.pjPo) < 0, kind = pohKindCur(c, lots);
   var pd = parseDateIn(c.pjPoD || '', now(), true), pod = pd && parseRdd(pd), podTxt = pod && !pod.month ? pohWd(pod.t) : c.pjPoD || '';
-  return '<div class="pob pob1"><span class="pobl">기본</span><div class="pobc">' + (showNm ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
+  /* 카드 머리(12/20 디자인 다시): P\u004f 이름 · No. · Date · 제품 · 종류 = 이 카드가 무엇인지. 그 아래 "기본"(모델 표 · 수요처 · Deliver to) */
+  return '<div class="pohd">' + (showNm ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
     '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '예: 4500012345', 'popon') + '</span>' +
     '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="예: 12/15" title="P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' +
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +
     '<span class="pohend"><span class="pok">P\u004f 종류</span>' + pohPick(c, 'pjPoKind', pjPoKindName(c.pjPoKind) ? c.pjPoKind : '', PJ_POKIND, 'P\u004f 종류', live) + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) + '</span>' +   // 펼치기 단추 없음(사용자 12/19 "없애 그냥")
-    '<span class="pobr" aria-hidden="true"></span><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span>' + pohCust(c, live) + '</div></div>';   // 줄 셋: P\u004f · 제품 / 장비 모델명 / 고객사 · 담당 · 사이트 (칩을 눌러 칸이 늘어도 다른 줄로 안 넘어감)
+    '</div><div class="pob pob1"><span class="pobl">기본</span><div class="pobc"><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span>' + pohCust(c, live) + '</div></div>';   // 줄 셋: P\u004f · 제품 / 장비 모델명 / 고객사 · 담당 · 사이트 (칩을 눌러 칸이 늘어도 다른 줄로 안 넘어감)
 }
 CHG.pohPoD = function (el) {
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed) return false;

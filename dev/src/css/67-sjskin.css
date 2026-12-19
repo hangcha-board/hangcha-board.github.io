@@ -1,0 +1,119 @@
+/* ═════════ 수주 앱 겉면 (12/20 전면 다시) — html.sj 안에서만. 원래 앱은 이 파일의 어떤 줄에도 안 걸림 ═════════
+ * 머리줄 · 왼쪽 목록 · 탭 · 판 제목 · 할 일 줄 딱지 · 뜨는 것(메뉴 · 창).  체계 = 00-tokens.css html.sj
+ * 왼쪽 목록은 구조 그대로(폴더 · 가지 선 · 숫자 딱지 · 고른 줄 칠, 사용자 12/16 "마음에 든다") — 색만 무채색으로, 구역 상자 테 · 색 띠만 뺌 */
+
+/* ── 머리줄 ── */
+html.sj .hd{background:#fff;border-bottom:1px solid var(--sj-line2)}
+html.sj .hd h1{font-size:13.5px;font-weight:600;letter-spacing:-.015em;color:var(--sj-ink)}
+html.sj .hd .btn{color:var(--sj-ink2)}
+
+/* ── 왼쪽 목록 ── */
+html.sj .rail{padding:12px 8px 20px;background:#f8f9fb;border-right:1px solid var(--sj-line2)}
+html.sj .rail .ri{color:var(--sj-ink2)}
+html.sj .rail .ri:hover{background:var(--sj-fill)}
+html.sj .rail .rall{min-height:30px;margin-bottom:10px;font-weight:600;color:var(--sj-ink)}
+html.sj .rail .rsec{margin:0 0 16px;padding:0;border:0;border-radius:0;background:transparent}
+html.sj .rail .rsech{height:24px;margin:0 0 2px;padding:0 6px;border-radius:5px;box-shadow:none;color:var(--sj-ink3);font-size:11.5px;font-weight:600;letter-spacing:0}
+html.sj .rail .rsech::before{display:none}
+html.sj .rail .rsech .tx{flex:none}   /* 좁은 목록: 구역 이름은 안 잘림. 개수가 먼저 줄고, 그다음 '+ 업체 추가하기' */
+html.sj .rail .rsech .rcoadd{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.sj .rail .rsech .rsecn{flex:0 1000 auto;min-width:0;overflow:hidden}
+html.sj .rail .rsech:hover{background:var(--sj-fill)}
+html.sj .rail .rsecn{color:var(--sj-ink4);opacity:1}
+html.sj .rail .rsec .ri:hover{background:var(--sj-fill)}
+html.sj .rail .rsech .rcoadd,html.sj .rail .rmnew,html.sj .rail .coplus{color:var(--sj-accent)}
+html.sj .rail .rmnew{border-color:var(--sj-line2)}
+html.sj .rail .rco>.ri .tx{color:var(--sj-ink);font-size:13px;font-weight:600}
+html.sj .rail .ri .rcon{color:var(--sj-ink4)}
+html.sj .rail .ri.on,html.sj .rail .ri.on:hover,html.sj .rail .ri.k.cur,html.sj .rail .ri.k.cur:hover{background:#e3e6ee;box-shadow:none;color:var(--sj-ink)}
+html.sj .rail .rco>.ri.on .tx{color:var(--sj-ink)}
+html.sj .rail .ri.k.cur::before{background:var(--sj-ink3)}
+html.sj .rail .ri.on .rfold .fb,html.sj .rail .ri.par .rfold .fb{fill:#8e95a3}
+html.sj .rail .ri.on .rfold .ff,html.sj .rail .ri.par .rfold .ff{fill:#c3c8d2}
+html.sj .rail .rco>.ri .n:not(.z){background:#dde1e8;color:var(--sj-ink2);font-weight:600}
+html.sj .rail .rco>.ri.on .n:not(.z){background:var(--sj-ink2);color:#fff}
+html.sj .rail .ri.k:not(.k2) .n:not(.z){background:transparent;color:var(--sj-ink3)}
+html.sj .rail .ri.k:not(.k2),html.sj .rail .ri.k:not(.k2):hover,html.sj .rail .ri.k.cur:not(.k2){color:var(--sj-ink)}
+html.sj .rail .ri.k.k2,html.sj .rail .ri.k.k2:hover,html.sj .rail .ri.k.k2.cur{color:var(--sj-ink2)}
+html.sj .rail .ri.k.k2 .rdot{box-shadow:inset 0 0 0 1.5px var(--sj-ink4)}
+html.sj .rail .ri .rkd{background:#e3e6ee;color:var(--sj-ink2);font-weight:600}   /* CHI · SCR · PARTS = 글자로 구분(색 없음) */
+html.sj .rail .ri.k .rlotn{color:var(--sj-ink4)}
+html.sj .rail .ri.k .rlotn.one{border-color:var(--sj-line2)}
+html.sj .rail .ri.k .tx.need{color:var(--sj-need-ink);font-weight:600}
+html.sj .rail .ri .rlteu{flex:0 1 auto;min-width:0;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:5px;font-size:11px;color:var(--sj-ink4)}
+html.sj .rail .rco .ri .radd,html.sj .rail .ri.k .radd{background:var(--sj-fill);color:var(--sj-accent)}
+html.sj .rail .ri.on .radd,html.sj .rail .ri.k.cur .radd{background:#e3e6ee}
+html.sj .rail .rin,html.sj .rail .rin:focus{border-bottom-color:var(--sj-accent);caret-color:var(--sj-accent)}
+html.sj .rail .rall .rtog.rin2{color:var(--sj-ink3)}
+html.sj .rsz:hover::after,html.sj .resizing .rsz::after{background:var(--sj-ink4)}
+
+/* ── 탭(크롬 탭 모양 그대로, 색만 차분하게) ── */
+html.sj .ctabs{height:36px;padding-left:12px;background:#dadde4}
+html.sj .ctab{height:30px;min-width:116px;padding:0 16px;font-size:13px;font-weight:500;color:var(--sj-ink2)}
+html.sj .ctab small{font-size:11.5px;font-weight:500;color:var(--sj-ink3)}
+html.sj .ctab:not([aria-selected="true"]):hover{background:#e6e8ed;color:var(--sj-ink)}
+html.sj .ctab[aria-selected="true"]{font-weight:600;color:var(--sj-ink)}
+html.sj .ctab:focus-visible{outline-color:var(--sj-accent)}
+@media (max-width:700px){ html.sj .ctabs{padding-left:6px} html.sj .ctab{min-width:0;padding:0 12px} }   /* 좁은 창: 탭 넷이 창 폭 안에 */
+
+/* ── 판 제목 · 찾기 ── */
+html.sj .bhead{padding:18px 2px 0}
+html.sj .bhead .big{font-size:20px;font-weight:600;letter-spacing:-.025em;line-height:30px;color:var(--sj-ink)}
+html.sj .btitle{min-height:30px}
+html.sj .main.sj.ap:not(.ph) .pjtop{position:relative;z-index:7;height:0;margin:0;pointer-events:none}   /* 찾기 칸 = 제목 줄 오른쪽 끝(따로 한 줄 안 씀) */
+html.sj .main.sj.ap:not(.ph) .pjtop>.pjbar{position:absolute;right:0;bottom:1px;pointer-events:auto}
+html.sj .main.sj.ap:not(.ph) .bstick:has(.bcrumb)>.pjtop{position:static}   /* 업체 · PO 화면: 제목 밑에 딸린 칸(정식 이름 · 메모)이 더 있어 머리 높이가 달라짐 → 붙박이 머리(.bstick) 위쪽 기준으로 제목 줄에 맞춤(안 여백 18 + 경로 19 + 1) */
+html.sj .main.sj.ap:not(.ph) .bstick:has(.bcrumb)>.pjtop>.pjbar{z-index:7;right:9px;top:38px;bottom:auto}
+html.sj .main.sj .pjfind{height:28px;padding:0 10px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px var(--sj-line2);color:var(--sj-ink3)}
+html.sj .main.sj .pjfind:focus-within{box-shadow:0 0 0 1px var(--sj-accent),0 0 0 3px var(--sj-ring)}
+html.sj .main.sj .pjq{width:170px;font-size:13px;color:var(--sj-ink)}
+html.sj .main.sj .pjq::placeholder{color:var(--sj-ink4)}
+html.sj .bstick{background:var(--sj-bg)}
+
+/* ── 새 줄 쓰는 칸: "여기에 입력하세요" + 폭 끝까지 밑줄(사용자 12/19) — 밑줄 · 글 색만 새 체계로 ── */
+html.sj .qline.qline.qline:not(:focus),html.sj .sjsl.sjnew.sjnew:not(:focus){box-shadow:inset 0 -1px 0 var(--sj-line2)}
+html.sj .qline.qline.qline:not(:focus)::placeholder,html.sj .sjsl.sjnew.sjnew:not(:focus)::placeholder{color:var(--sj-ink4)}
+html.sj .qline.qline.qline:not(:focus):hover{box-shadow:inset 0 -1px 0 var(--sj-ink4)}
+html.sj .qline.qline.qline:not(:focus):hover::placeholder{color:var(--sj-ink3)}
+html.sj .main.sj .qline:focus,html.sj .main.sj textarea.apf:focus{background:#fff;box-shadow:var(--e-focus)}
+
+/* ── 할 일 줄 딱지: 높이 16 · 무채색. 색 = 누구 차례(내부 · 고객 대기) · 늦음 · 확인 · 만약 ── */
+html.sj .main.sj.ap .apl .sjw{min-width:0;font-weight:600}
+html.sj .sjw.w-in{background:#e6eeec;color:#2c5f57}
+html.sj .sjw.w-cu{background:#eceaf4;color:#4c4686}
+html.sj .sjw.w-me{background:transparent;box-shadow:inset 0 0 0 1px var(--sj-line2);color:var(--sj-ink3)}
+html.sj .main.sj.ap .apl :is(.sjfl,.sjdn,.sjdue,.sjifn,.sjifc){height:16px;margin-top:0;padding:0 5px;border-radius:4px;font-size:11px;line-height:16px}
+html.sj .sjdn,html.sj .sjdue{background:var(--sj-fill);color:var(--sj-ink3)}
+html.sj .sjdn.am{color:var(--sj-need-ink);font-weight:600}
+html.sj .sjdue.td{background:var(--sj-need);color:var(--sj-need-ink);font-weight:600}
+html.sj .sjdue.late{background:var(--sj-bad-bg);color:var(--sj-bad);font-weight:600}
+html.sj .sjifc,html.sj .sjifn{background:transparent;box-shadow:inset 0 0 0 1px var(--sj-line2);color:var(--sj-ink2);font-weight:600}   /* 만약 = 종류 이름(상태 아님) → 무채색. 줄 왼쪽 노란 선이 '만약 줄'을 말함 */
+html.sj .main.sj .ln.sjif{outline:0;box-shadow:inset 2px 0 0 #e9c46a}   /* 만약 줄 = 왼쪽 가는 노란 선(점선 상자 대신) */
+html.sj .main.sj .ln.sjif:hover{outline:0}
+html.sj .main.sj .ln.sjif.if-live{--tile:#fff8e6;--lnbg:#fff8e6;outline:0;box-shadow:inset 2px 0 0 #d9a100}
+html.sj .main.sj .ln.sjif.sjfail{--tile:var(--sj-fill);--lnbg:var(--sj-fill);box-shadow:none}
+html.sj .sjdm{background:var(--sj-ink2)}
+html.sj .sjdate{height:16px;border-radius:4px;background:var(--sj-fill-h);color:var(--sj-ink2);font-weight:600;line-height:16px}
+html.sj .sjdate:hover{box-shadow:0 0 0 1px var(--sj-ink4)}
+html.sj .ln.done .tx{color:#a0a6b2}
+html.sj .ln.done:hover .tx{color:var(--sj-ink3)}
+
+/* ── 뜨는 것: 메뉴 · 작은 창 · 큰 창 = 흰 면 + 가는 테 + 그림자 하나 ── */
+html.sj .pop:is(.ipop,.blkpop){max-height:calc(100vh / var(--zm,1) - 16px);overflow-y:auto;overscroll-behavior:contain}   /* 낮은 창(노트북 740)에서 긴 우클릭 메뉴 아래쪽이 잘리지 않게 — 안에서 굴림 */
+html.sj .pop:is(.ipop,.blkpop)>*{flex-shrink:0}
+html.sj{--e-pop:0 0 0 1px rgba(24,27,34,.14),0 8px 24px -8px rgba(24,27,34,.22);--sh-dlg:0 0 0 1px rgba(24,27,34,.14),0 16px 40px -10px rgba(24,27,34,.3)}
+
+/* ── 업무 분장 · 표기 규칙 · 제품 스펙 탭: 표 머리 · 이름 열 = 옅은 회색 면, 테 = 카드 테 ── */
+html.sj .dutyt,html.sj .spt,html.sj .spect{border-color:var(--sj-edge);border-radius:6px}
+html.sj .dutyc{border-top-color:var(--sj-line)}
+html.sj .dutyc.k{background:var(--sj-head);border-right-color:var(--sj-line)}
+html.sj .dutyin.dutyk{font-weight:600;color:var(--sj-ink)}
+html.sj .dutyin:focus,html.sj .spin:focus{box-shadow:inset 0 0 0 2px var(--sj-accent)}
+html.sj .sph{font-size:15px;font-weight:600}
+html.sj .spr+.spr{border-top-color:var(--sj-line)}
+html.sj .specc{border-color:var(--sj-line)}
+html.sj .spech .specc{background:var(--sj-head);color:var(--sj-ink2)}
+html.sj .specr .specc.c-k{background:#fff}
+html.sj .specin:focus{border-color:var(--sj-accent)}
+html.sj .specin.need{color:var(--sj-need-ink)}
+html.sj .dutyin.dutynewin,html.sj .spin.spnewin,html.sj .specnewin{border-bottom-color:var(--sj-line2)}

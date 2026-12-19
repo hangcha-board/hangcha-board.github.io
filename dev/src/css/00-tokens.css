@@ -88,3 +88,42 @@
 }
 @media (max-width:1919px){:root{--case-w:380px;--cN:26px;--cE:66px;--cB:74px;--cC:86px;--cg:5px;--pad:14px;--lane-gap:20px;--tp:6px}}
 @media (max-width:1280px){:root{--rail-w:196px;--pad:12px;--lane-gap:18px;--tp:5px}}
+
+/* ═════════ 신규 수주 앱 디자인 체계 (12/20 전면 다시. html.sj = 수주 앱에서만, 10-model.js가 붙임) ═════════
+ * 사용자 12/20: "모든 게 다 붙어 있고 더럽고 유치해 · 컬러풀할 필요 없다 · 모든 게 딱 뭐다, 한눈에" · "테두리로 묶는 것보다 좋은 방법이 있으면 네 방식 우선"
+ * 문법  1) 선은 세 군데에만: 카드 테 · 구역 사이 가는 선 · 가지/화살표. 선과 선이 나란히 붙지 않게 함
+ *       2) 적는 칸 = 옅은 회색 면(테 없음, 높이 26). 적힌 값 = 진한 글 500, 빈 칸 = 옅은 "예: ~". 쓰는 동안만 흰 바탕 + 강조색 테
+ *       3) 묶음 = 표 머리 이름표 + 칸 맞춤 + 간격. 상자 안에 상자를 넣지 않음
+ *       4) 색 = 상태에만: 주황 면(확인 필요) · 초록/노랑/빨강 면(출하일 남은 날) · 빨강 글(오류 · 늦음) · Task 칸 색(지금 할 일 번호)
+ *       5) 글씨 3단: 제목(15~18 · 600) / 이름표(12.5 · 600 진한 회색) / 값(13~14 · 500 검정). 굵기는 600까지
+ * 참고: Linear(이름표는 작은 회색 · 고른 줄은 옅은 면) · Notion · Airtable(값이 칩으로 놓인 표) · Stripe 대시보드(카드 테 한 줄 + 머리 옅은 면) */
+html.sj{
+  --sj-bg:#eceef2;            /* 바닥 */
+  --sj-card:#fff;             /* 카드 */
+  --sj-edge:#c3c8d2;          /* 카드 테 */
+  --sj-head:#f4f5f8;          /* 카드 머리 · 표 머리 면 */
+  --sj-line:#e2e5eb;          /* 구역 사이 가는 선 */
+  --sj-line2:#d5d9e1;         /* 머리 면 위 칸 테 · 가지 선 */
+  --sj-fill:#eaedf2;          /* 적는 칸 면 */
+  --sj-fill-h:#dfe3ea;        /* 올렸을 때 */
+  --sj-ink:#181b22;           /* 값 · 제목 */
+  --sj-ink2:#3f4653;          /* 이름표 */
+  --sj-ink3:#687080;          /* 딸린 이름표 · 덜 중요한 글 */
+  --sj-ink4:#8e95a3;          /* 빈 칸 예시 */
+  --sj-accent:#3730aa;        /* 강조 한 색 (고른 것 · 초점) */
+  --sj-ring:rgba(55,48,170,.2);
+  --sj-need:#fff0d0; --sj-need-h:#ffe6b3; --sj-need-ink:#8a4b00;      /* 확인 필요 */
+  --sj-bad:#c9302c; --sj-bad-bg:#fdeceb;                              /* 오류 · 늦음 */
+  --sj-ok:#1f7a3d;
+  /* 출하일 남은 날: 줄 옅은 면 · 출하일 칸 진한 면 · 글 */
+  --sj-g-row:#f1f8f2; --sj-g-chip:#cdebd3; --sj-g-ink:#1f7a3d;
+  --sj-y-row:#fff9e4; --sj-y-chip:#ffe58f; --sj-y-ink:#8a5a00;
+  --sj-r-row:#fff2f1; --sj-r-chip:#ffd0cc; --sj-r-ink:#c0261f;
+  --sj-p-row:#edeff2; --sj-p-chip:#cdd2da; --sj-p-ink:#39414e;
+  /* 같이 쓰는 부품(머리 띠 · 목록 · 메뉴)이 읽는 값도 이 체계로 */
+  --c-bg:var(--sj-bg);
+  --e-card:0 0 0 1px var(--sj-edge);
+  --c-text:var(--sj-ink);
+  --ink:#20242c;              /* 짙은 남색 잉크 → 무채색 */
+  --e-focus:0 0 0 1px var(--sj-accent),0 0 0 3px var(--sj-ring);   /* 쓰는 칸 초점 = 강조색 가는 테 + 옅은 번짐(어디서나 같음) */
+}
