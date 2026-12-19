@@ -105,7 +105,7 @@ html.sj{
   --sj-line:#e2e5eb;          /* 구역 사이 가는 선 */
   --sj-line2:#d5d9e1;         /* 머리 면 위 칸 테 · 가지 선 */
   --sj-fill:#eaedf2;          /* 적는 칸 면 */
-  --sj-fill-h:#dfe3ea;        /* 올렸을 때 */
+  --sj-fill-h:#dfe3ea;--sj-hover:#f3f5f8;        /* 올렸을 때 */
   --sj-ink:#181b22;           /* 값 · 제목 */
   --sj-ink2:#3f4653;          /* 이름표 */
   --sj-ink3:#687080;          /* 딸린 이름표 · 덜 중요한 글 */

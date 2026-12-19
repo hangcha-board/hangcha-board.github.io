@@ -377,8 +377,10 @@
 - 왜: 사용자 "다 붙어 있고 더럽고 유치해 · 한눈에" + "테두리 묶음보다 좋은 방법이 있으면 네 방식 우선". 규칙 = notes/user-rules.md 맨 끝 절.
 - 어디: html.sj(10-model.js가 수주 앱에서만 붙임) 아래 토큰 00-tokens.css `--sj-*` / P/O 카드 65-pohead.css **통째로 다시 씀** / 업체 머리 · P/O 묶음 · Task 카드 = 62-sjap.css 맨 끝 "12/20" 블록(그 위 옛 다섯 칸 표 규칙은 대부분 안 쓰는 화면용) / 머리줄 · 목록 · 탭 · 줄 딱지 · 다른 탭 = 67-sjskin.css(전부 html.sj로 시작 → 원래 앱에 안 걸림).
 - DOM 바뀐 것: pohTop 첫 줄이 `.pohd`(카드 머리)로 나감 → P/O No. · P/O Date · 제품 · PO 종류는 `.pohd` 안, `.pob1`("기본")은 모델 표 · 수요처 · Deliver to만. `.pobr` 줄바꿈 span 없앰. 업체 화면은 `.apcog.full`(띠 숨김).
-- Task 네 칸 = flex(적힌 칸 flex-grow 2), 1100 이하는 격자 2열.
+- Task 네 칸 = flex(적힌 칸 .tkf flex-grow 2, 판 폭 1300 밑 3). 52-sjap.js apTk4가 .tkf(할 일 있는 칸) · apRowHtml이 .tkm(그런 칸 둘 이상)을 붙임 → 1100 밑 .tkm만 2열, 960 밑 늘 2열, 600 밑 1열(@container apb).
+- 독립 검수 2회(그림만 보는 다른 Claude) 지적 반영: 번호 · 딱지 · 열 맞춤 · 오류 모양 · 구역 기둥 · Main Tool 쌍(.pomtq, 55-pohead.js) · 메뉴 최대 높이(30-core.js applyZoom이 --zm을 html에 적음) · 탭 줄 가운데 맞춤. 규칙은 user-rules.md 맨 끝 절.
+- 안 한 것(다음에): 긴 Task 카드를 굴릴 때 어느 PO인지 안 보임(P/O 이름을 붙박이로 띄우는 것) · 단일 항차 줄의 모델 × 수량이 글(다른 카드는 칸) · 뜨는 창 안 칸은 흰 칸 + 테 그대로.
 - 폰: 31-pcv.js PCV = SJ면 폰일 때 늘 true(hcpcv '0'은 검사용), pcvBar · pcvMenu는 SJ에서 빈 글. harness: suju + touch 검사는 hcpcv '0'(옛 폰 배치), `pcv: true`면 실제처럼.
 - 65-pohead.css에서 뺀 죽은 규칙: Main Tool 카드(.potl*), 머리 칩(.pjsb · .pjseg), #k 도착지 줄(.posc · .posn), .pohlab, .pohsp, .pocm, 폰 전용 줄. JS 쪽 pohToolsHtml · pohSplitRows 몸통은 그대로 남음(안 불림).
-- 확인: 아래 "확인" 줄은 배포 보고(스레드)와 같게 적을 것.
+- 확인: node test.js 128개 모두 통과(12/20 새벽, 마지막 묶음 기준) · 실제 자료 화면을 1280 · 1536 · 1920 · 3440 폭 그림으로 확인 · 그림만 보는 독립 검수 2회(1차 15개 중 13개, 2차 12개 중 10개 반영) · 폰은 흉내(390 × 844 터치)로 PC 화면이 뜨는 것만 확인. 못 한 것: 실제 폰 · 회사 PC에서 직접 보기.
 

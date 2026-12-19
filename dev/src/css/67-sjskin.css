@@ -48,7 +48,8 @@ html.sj .rail .rall .rtog.rin2{color:var(--sj-ink3)}
 html.sj .rsz:hover::after,html.sj .resizing .rsz::after{background:var(--sj-ink4)}
 
 /* ── 탭(크롬 탭 모양 그대로, 색만 차분하게) ── */
-html.sj .ctabs{height:36px;padding-left:12px;background:#dadde4}
+html.sj .ctabs{height:36px;padding-left:max(12px,calc((100% - 1640px) / 2 - 6px));background:#dadde4}   /* 넓은 모니터(3440): 탭이 가운데 놓인 판(1640)의 왼쪽 끝에서 시작(탭만 화면 왼쪽 끝에 떨어져 있었음) */
+html.sj .main.sj .bscroll.bd{--board-max:1640px}   /* 업무 분장 · 제품 스펙 · 모듈 틀 탭도 같은 가운데 폭 → 탭을 바꿔도 내용 왼쪽 끝이 같은 자리 */
 html.sj .ctab{height:30px;min-width:116px;padding:0 16px;font-size:13px;font-weight:500;color:var(--sj-ink2)}
 html.sj .ctab small{font-size:11.5px;font-weight:500;color:var(--sj-ink3)}
 html.sj .ctab:not([aria-selected="true"]):hover{background:#e6e8ed;color:var(--sj-ink)}
@@ -92,6 +93,7 @@ html.sj .main.sj .ln.sjif{outline:0;box-shadow:inset 2px 0 0 #e9c46a}   /* 만�
 html.sj .main.sj .ln.sjif:hover{outline:0}
 html.sj .main.sj .ln.sjif.if-live{--tile:#fff8e6;--lnbg:#fff8e6;outline:0;box-shadow:inset 2px 0 0 #d9a100}
 html.sj .main.sj .ln.sjif.sjfail{--tile:var(--sj-fill);--lnbg:var(--sj-fill);box-shadow:none}
+html.sj .main.sj .ln>.sjlkw{right:23px}   /* 줄에 올리면 뜨는 [연결] 단추를 ⋯ 자리에 딱 붙임(1px 틈으로 밑의 딱지 글이 비쳤음) */
 html.sj .sjdm{background:var(--sj-ink2)}
 html.sj .sjdate{height:16px;border-radius:4px;background:var(--sj-fill-h);color:var(--sj-ink2);font-weight:600;line-height:16px}
 html.sj .sjdate:hover{box-shadow:0 0 0 1px var(--sj-ink4)}
@@ -99,8 +101,9 @@ html.sj .ln.done .tx{color:#a0a6b2}
 html.sj .ln.done:hover .tx{color:var(--sj-ink3)}
 
 /* ── 뜨는 것: 메뉴 · 작은 창 · 큰 창 = 흰 면 + 가는 테 + 그림자 하나 ── */
-html.sj .pop:is(.ipop,.blkpop){max-height:calc(100vh / var(--zm,1) - 16px);overflow-y:auto;overscroll-behavior:contain}   /* 낮은 창(노트북 740)에서 긴 우클릭 메뉴 아래쪽이 잘리지 않게 — 안에서 굴림 */
+html.sj .pop:is(.ipop,.blkpop){max-height:calc(100vh / var(--zm,1) - 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sj-ink4) transparent}   /* 낮은 창(노트북 740)에서 긴 우클릭 메뉴 아래쪽이 잘리지 않게 — 안에서 굴림 */
 html.sj .pop:is(.ipop,.blkpop)>*{flex-shrink:0}
+html.sj .pop:is(.ipop,.blkpop,.sjpop)>.ph+.psub{margin-top:0;padding-top:0;border-top:0}   /* 머리글을 뺐으니 첫 묶음 위 구분선도 없음 */
 html.sj{--e-pop:0 0 0 1px rgba(24,27,34,.14),0 8px 24px -8px rgba(24,27,34,.22);--sh-dlg:0 0 0 1px rgba(24,27,34,.14),0 16px 40px -10px rgba(24,27,34,.3)}
 
 /* ── 업무 분장 · 표기 규칙 · 제품 스펙 탭: 표 머리 · 이름 열 = 옅은 회색 면, 테 = 카드 테 ── */
@@ -108,6 +111,7 @@ html.sj .dutyt,html.sj .spt,html.sj .spect{border-color:var(--sj-edge);border-ra
 html.sj .dutyc{border-top-color:var(--sj-line)}
 html.sj .dutyc.k{background:var(--sj-head);border-right-color:var(--sj-line)}
 html.sj .dutyin.dutyk{font-weight:600;color:var(--sj-ink)}
+html.sj textarea.dutyin{padding-top:9px;padding-bottom:9px;line-height:18px}   /* 칸 가운데 높이에 글(공용 textarea.autoh의 위아래 1px 때문에 글이 칸 위에 붙어 있었음) */
 html.sj .dutyin:focus,html.sj .spin:focus{box-shadow:inset 0 0 0 2px var(--sj-accent)}
 html.sj .sph{font-size:15px;font-weight:600}
 html.sj .spr+.spr{border-top-color:var(--sj-line)}
