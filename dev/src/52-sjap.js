@@ -244,7 +244,7 @@ function apDoneHtml(it) { return sjDone(it) && it.doneAt ? '<span class="apdd" t
 function apSrcHtml(it) { for (var i = 0; i < AP_SRC.length; i++) if (AP_SRC[i][0] === it.src) return '<span class="apsrc s-' + it.src + '">' + AP_SRC[i][1] + '</span>'; return ''; }
 function apPre(it, ap) {
   if (!ap || ap.n == null || ap.n === '') return '';
-  var dn = sjDone(it), cls = dn ? ' d' : sjFailed(it) ? ' f' : ap.now ? ' n' + (tkOf(it) ? ' tk' + tkOf(it) : '') : '';
+  var dn = sjDone(it), tk = tkOf(it), cls = (dn ? ' d' : sjFailed(it) ? ' f' : ap.now ? ' n' : '') + (tk ? ' tk' + tk : '');   // tk = Task 칸 색(지금 할 일 꽉 찬 색, 아직 = 연한 테)
   return '<b class="apnum' + cls + '" aria-label="' + ap.n + '번">' + ap.n + '</b>';
 }
 function apPost(it, ap) { return apWhenHtml(it, ap) + apDoneHtml(it) + apSrcHtml(it); }

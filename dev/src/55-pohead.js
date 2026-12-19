@@ -432,6 +432,62 @@ if (typeof document !== 'undefined') document.addEventListener('focusout', funct
  * 작은 표 = 머리 줄(이름표: GST 모델명 · 판매 수량 · 사양 이름, 사양 이름은 눌러서 바꿈) + 모델마다 한 줄(위아래, 칸 맞춤 subgrid) + 맨 아래 [+] · 총 수량
  * 사양: 기타 = 모델별 사양 메모(예: 전면 액세스) */
 /* 모델 이름표 = 위에서 고른 제품 따라(사용자 12/19 "GST 칠러 모델명, GST 스크러버 모델명 이렇게") */
+/* 칠러 채널 사양 = 칠러 모델 줄 밑(사용자 12/19 밤 "엄밀히 따지면 온도 제어하는 건 메인툴이 아니라 칠러 아님?"):
+ * 연결 · 채널별 위치 · 온도 · 제어 · Switching · 확인 필요 = pjMods[i].cn · chT · chL · chM · chW · chQ (chs '1' = 모델 줄에 적은 적 있음).
+ * 옛 자료(Main Tool 카드 pjTools[k]에 적던 것)는 그 모델이 물린 카드(없고 모델 하나면 첫 카드)에서 읽음. 옛 칸은 지우지 않음 */
+var POH_MCH = ['cn', 'chT', 'chL', 'chM', 'chW', 'chQ'];
+function pohMChOf(c, M, i) {
+  var x = M[i] || {}; if (x.chs) return x;
+  var T = pohToolOf(c, x.mt) || (M.length === 1 && !String(x.mt || '').trim() ? pohTools(c)[0] : null), o = {};
+  if (T) POH_MCH.forEach(function (f) { if (T[f] != null && T[f] !== '') o[f] = Array.isArray(T[f]) ? T[f].slice() : T[f]; });
+  return o;
+}
+function pohMChTake(c, M, i) {   // 고치기 전: 옛 자리 값을 모델 줄로 옮겨 놓음
+  var x = M[i], S = pohMChOf(c, M, i); if (x.chs) return x;
+  POH_MCH.forEach(function (f) { if (S[f] != null) x[f] = Array.isArray(S[f]) ? S[f].slice() : S[f]; }); x.chs = '1'; return x;
+}
+function pohMChSave(c, el, f, j, v) {
+  var lots = pohLots(c), M = pohMods(c, lots), i = parseInt(el.getAttribute('data-k'), 10); if (!M[i]) return false;
+  var S = pohMChOf(c, M, i), cur = j == null ? String(S[f] || '') : String((S[f] || [])[j] || '');
+  if (f === 'chT') { var lh = pohChSplit(cur), k = el.getAttribute('data-f'); if (lh[k] === v) return false; lh[k] = v; v = lh.lo || lh.hi ? lh.lo + '~' + lh.hi : ''; }
+  if (cur === v) return false;
+  change(function () { var x = pohMChTake(c, M, i); if (j == null) x[f] = v; else { var A = (x[f] || []).slice(); while (A.length <= j) A.push(''); A[j] = v; x[f] = A; } pohModsPut(c, lots, M); touch('cases', c); });
+  return true;
+}
+CHG.pohMChSet = function (el) {   // 연결(cn) · 확인 필요(chQ) · 채널 위치(chL) · 제어(chM) · Switching(chW)
+  var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), jj = el.getAttribute('data-j'), j = jj == null ? null : parseInt(jj, 10); if (!c || c.closed || !/^(cn|chQ|chL|chM|chW)$/.test(f)) return false;
+  var fk = el.getAttribute('data-fk'), sel = '[data-fk="' + fk + '"]', v = keepLine(el.value).trim();
+  if (el.value === POH_OWN) { ui.pohOwn = fk; ui.focus = fk; render(); var q = document.querySelector(sel); if (q && q.select) q.select(); return false; }
+  if (ui.pohOwn === fk && el.tagName === 'INPUT') ui.pohOwn = '';
+  var ok = pohMChSave(c, el, f, j, v); if (!ok && ui.pohOwn === '' && el.tagName === 'INPUT') render(); showSaved(sel, v); return ok;
+};
+CHG.pohMChTSet = function (el) {   // 채널 온도 [lo] ~ [hi] ℃
+  var c = IX.cs[el.getAttribute('data-id')], j = parseInt(el.getAttribute('data-j'), 10); if (!c || c.closed || !(j >= 0) || !/^(lo|hi)$/.test(el.getAttribute('data-f'))) return false;
+  var v = keepLine(el.value).trim().replace(/\s*(℃|°C|°|도)$/i, ''), ok = pohMChSave(c, el, 'chT', j, v); showSaved('[data-fk="' + el.getAttribute('data-fk') + '"]', v); return ok;
+};
+function pohMSel(c, i, j, f, v, opts, ph, lab, live, own) {   // 모델 줄 채널 고르는 칸(비면 "확인 필요")
+  var fk = 'pohq-' + c.id + '-' + i + '-' + (j == null ? '' : j) + '-' + f;
+  if (own && live && ui.pohOwn === fk) return '<input class="pgi poch' + f + '" data-fk="' + fk + '" data-id="' + c.id + '" data-k="' + i + '"' + (j == null ? '' : ' data-j="' + j + '"') + ' data-f="' + f + '" data-c="pohMChSet" value="' + esc(v || '') + '" placeholder="예: Middle" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off">';
+  return pohSel(c, i, f, v, opts, ph, 'poch' + f, lab, 'pohMChSet', 'pohq', live, own).replace('data-fk="pohq-' + c.id + '-' + i + '-' + f + '"', 'data-fk="' + fk + '"' + (j == null ? '' : ' data-j="' + j + '"')).replace('>비우기</option>', '>확인 필요</option>').replace('<option value="" selected hidden>확인 필요</option>', '<option value="" selected>확인 필요</option>');
+}
+function pohMIn(c, i, j, f, v, live) {
+  return '<input class="pgi pochi' + (v ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '-' + j + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-j="' + j + '" data-f="' + f + '" data-c="pohMChTSet" value="' + esc(v || '') + '" size="2" inputmode="decimal" aria-label="GST 모델명 ' + (i + 1) + ' 채널 ' + (j + 1) + (f === 'lo' ? ' 낮은' : ' 높은') + ' 온도" spellcheck="false" autocomplete="off"' + pohRO(live) + '>';
+}
+/* 모델 줄 바로 밑: (2채널 이상) 연결 → 채널 줄 위아래 · 맨 아래 확인 필요. 채널 수를 안 골랐으면 안 그림 */
+function pohMChHtml(c, M, i, live) {
+  var x = M[i], nC = Math.min(parseInt(pohModSpecV(c, x, 'ch'), 10) || 0, 12); if (!nC) return '';
+  var S = pohMChOf(c, M, i), A = S.chT || [], L = function (n) { return 'GST 모델명 ' + (i + 1) + ' ' + n; }, st = '', h = '';
+  if (nC >= 2) h += '<span class="pomck">연결</span><span class="pomcv" data-mr>' + pohMSel(c, i, null, 'cn', S.cn || '', POH_CN, '', L('채널 연결'), live) + '</span>';
+  for (var j = 0; j < nC; j++) {
+    var lh = pohChSplit(A[j]), LJ = function (n) { return L('채널 ' + (j + 1) + ' ' + n); };
+    st += '<span class="pochr" data-mr><span class="pochl">채널 ' + (j + 1) + '</span>' + pohMSel(c, i, j, 'chL', (S.chL || [])[j] || '', POH_CHL, '확인 필요', LJ('위치'), live, true) +
+      '<span class="pocht">' + pohMIn(c, i, j, 'lo', lh.lo, live) + '<span class="potil" aria-hidden="true">~</span>' + pohMIn(c, i, j, 'hi', lh.hi, live) + '<span class="pou">℃</span></span>' +
+      pohMSel(c, i, j, 'chM', (S.chM || [])[j] || '', POH_CHM, '확인 필요', LJ('제어'), live) + pohMSel(c, i, j, 'chW', (S.chW || [])[j] || '', POH_CHW, '확인 필요', LJ('Switching'), live) + '</span>';
+  }
+  h += '<span class="pomck top">채널별</span><span class="pomcv"><span class="pochs" role="group" aria-label="' + esc(L('채널별 위치 · 온도 · 제어 · Switching')) + '"><span class="pochh" aria-hidden="true"><span></span><span>위치</span><span>온도</span><span>제어</span><span>Switching</span></span>' + st + '</span></span>';
+  h += '<span class="pomck">확인 필요</span><span class="pomcv" data-mr><input class="pgi potq' + (S.chQ ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '--chQ" data-id="' + c.id + '" data-k="' + i + '" data-f="chQ" data-c="pohMChSet" value="' + esc(S.chQ || '') + '" placeholder="예: 전환 대상(온도 설정 / 물길) 기술팀 확인" aria-label="' + esc(L('확인 필요')) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '></span>';
+  return '<span class="pomch" role="group" aria-label="' + esc((x.m || L('')) + ' 채널 사양') + '">' + h + '</span>';
+}
 function pohModLab(kind) { return kind === 'chi' ? 'GST 칠러 모델명' : kind === 'scr' ? 'GST 스크러버 모델명' : kind === 'parts' ? 'GST 파츠명' : 'GST 모델명'; }
 var POH_EX = { m: '예: M-10', q: '예: 4', 'in': '예: 4', ch: '예: 4', u: '예: 2', x: '예: 전면 액세스' };
 function pohModsHtml(c, lots, kind, live) {
@@ -439,7 +495,7 @@ function pohModsHtml(c, lots, kind, live) {
   var K = pohSpecKeys(kind);
   var h = '<span class="pomods" role="group" aria-label="GST 모델명 · 판매 수량" style="--pomn:' + (4 + K.length + (del ? 1 : 0)) + '">' +
     '<span class="pomh"><span class="pok">' + pohModLab(kind) + '</span><span></span><span class="pok">판매 수량</span><span class="pok" title="이 모델이 물리는 Main Tool (아래 Main Tool 카드 이름에서 고름)">→ 물리는 Main Tool</span>' +
-    K.map(function (k) { return '<span class="pok" title="파는 장비 사양 (아래 Main Tool 카드가 따라감)">' + POH_SPLAB[k] + '</span>'; }).join('') + (del ? '<span></span>' : '') + '</span>';
+    K.map(function (k) { return '<span class="pok posph" title="파는 장비 사양">' + POH_SPLAB[k] + '</span>'; }).join('') + (del ? '<span></span>' : '') + '</span>';
   M.forEach(function (x, i) {
     h += '<span class="pomc' + (x.m || x.q ? '' : ' z') + '" data-pgr="m">' + pohIn(c, i, 'm', x.m, POH_EX.m, 'pomm', 'GST 모델명 ' + (i + 1), 'pohModSet', 'pohm', live) +
       '<span class="pox" aria-hidden="true">×</span>' + pohIn(c, i, 'q', x.q, POH_EX.q, 'pomq', 'GST 모델명 ' + (i + 1) + ' 판매 수량', 'pohModSet', 'pohm', live) +
@@ -448,7 +504,8 @@ function pohModsHtml(c, lots, kind, live) {
         var v = pohModSpecV(c, x, k), fk = 'pohm-' + c.id + '-' + i + '-' + k, lab = 'GST 모델명 ' + (i + 1) + ' ' + POH_SPLAB[k];
         return '<span class="posp">' + (live && ui.pohOwn === fk ? pohIn(c, i, k, v, k === 'ch' ? '예: 2' : '예: 4', 'posn', lab, 'pohModSet', 'pohm', live) : pohSel(c, i, k, v, k === 'ch' ? POH_CHN : POH_INL, '', 'posn', lab, 'pohModSet', 'pohm', live, true, k === 'ch' ? pohChTxt : pohInlTxt)) + '</span>';
       }).join('') +
-      (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="GST 모델명 ' + (i + 1) + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
+      (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="GST 모델명 ' + (i + 1) + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>' +
+      (kind === 'chi' ? pohMChHtml(c, M, i, live) : '');   // 칠러 채널 사양 = 그 모델 줄 바로 밑
   });
   var tot = pohTotal(M), ft = (live ? '<button type="button" class="poadd" data-a="pohModAdd" data-id="' + c.id + '" title="GST 모델 하나 더 (아래 줄에)" aria-label="GST 모델 더하기">+</button>' : '') + (tot && M.length > 1 ? '<span class="potot">총 수량 <b>' + tot + '</b></span>' : '') + pohChk(c, 'pjMods');
   return h + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '</span>';
@@ -619,7 +676,7 @@ function pohToolSum(x, kd) {
   if (kd === 'scr') { var inl = x.inl == null ? POH_INL0 : x.inl; if (x.s) a.push(x.s); if (x.nf3 && x.p === 'CVD') a.push('NF3 세정'); if (inl) a.push(pohInlTxt(inl)); if (x.slm) a.push(x.slm + ' slm'); }
   else if (kd === 'chi') {
     var n = parseInt(x.ch, 10) || 0, T = (x.chT || []).slice(0, n || 12).filter(Boolean).map(function (v) { var lh = pohChSplit(v); return (lh.lo || '?') + '~' + (lh.hi || '?'); });
-    if (x.ch) a.push(pohChTxt(x.ch)); if (x.cn && n >= 2) a.push(x.cn); if (T.length) a.push(T.join(' / ') + '℃'); if (x.s) a.push(x.s);
+    if (x.s) a.push(x.s);   // 채널 사양은 칠러 모델 줄로 옮김
   } else if (x.s) a.push(x.s);
   return a.join(' · ');
 }
@@ -630,19 +687,8 @@ function pohToolsHtml(c, live) {
   rows.forEach(function (x, i) {
     var L = function (n) { return 'Main Tool ' + (i + 1) + ' ' + n; }, own = function (f) { return live && ui.pohOwn === 'poht-' + c.id + '-' + i + '-' + f; };
     var fold = pohFoldOn(c, i), B = [], row = function (k, v, top) { B.push('<span class="potk' + (top ? ' top' : '') + '">' + k + '</span><span class="potv"' + (top ? '' : ' data-mr') + '>' + v + '</span>'); };
-    if (kd === 'chi') {   // 칠러: 채널 수 → (2개 이상) 연결 → 채널 줄 위아래 [ ] ~ [ ] ℃ (사용자 12/19, 채널 수가 옛 "모르겠다 수" 칸을 대신함)
-      var nS = pohToolSpecN(c, x, 'chi', MM), nC = Math.min(parseInt(nS, 10) || 0, 12), A = x.chT || [], st = '';
-      row('공정', pohPrcCell(c, i, x, L, own, live));   // Process → 공정 → 채널
-      row('채널', '<span class="potro' + (nS ? '' : ' need') + '" title="위 기본 띠 모델 줄 채널 수를 따라감 (거기서 고름)">' + (nS ? esc(pohChTxt(nS)) : '확인 필요') + '</span>' + pohGlyChi(nC));   // 채널 수 = 물린 모델 줄(12/19 사용자 "내가 파는 장비가 몇 채널인지")
-      if (nC >= 2) row('연결', pohSel(c, i, 'cn', x.cn || '', POH_CN, '예: ' + POH_CN[0], 'potcn', L('채널 연결'), 'pohToolSet', 'poht', live));
-      for (var j = 0; j < nC; j++) {   // 채널 줄 = 채널 n · 위치 · 온도 · 제어 · Switching (12/19 밤 A안, 모든 칠러 공통)
-        var lh = pohChSplit(A[j]), LJ = function (n) { return L('채널 ' + (j + 1) + ' ' + n); };
-        st += '<span class="pochr" data-mr><span class="pochl">채널 ' + (j + 1) + '</span>' + pohChSel(c, i, j, 'chL', (x.chL || [])[j] || '', POH_CHL, LJ('위치'), live, true) +
-          '<span class="pocht">' + pohChIn(c, i, j, 'lo', lh.lo, live) + '<span class="potil" aria-hidden="true">~</span>' + pohChIn(c, i, j, 'hi', lh.hi, live) + '<span class="pou">℃</span></span>' +
-          pohChSel(c, i, j, 'chM', (x.chM || [])[j] || '', POH_CHM, LJ('제어'), live) + pohChSel(c, i, j, 'chW', (x.chW || [])[j] || '', POH_CHW, LJ('Switching'), live) + '</span>';
-      }
-      if (st) row('채널별', '<span class="pochs" role="group" aria-label="' + esc(L('채널별 위치 · 온도 · 제어 · Switching')) + '"><span class="pochh" aria-hidden="true"><span></span><span>위치</span><span>온도</span><span>제어</span><span>Switching</span></span>' + st + '</span>', true);
-      row('확인 필요', pohIn(c, i, 'chQ', x.chQ || '', '예: 전환 대상(온도 설정 / 물길) 기술팀 확인', 'potq', L('확인 필요'), 'pohToolSet', 'poht', live));   // 칠러 카드 맨 아래 메모 한 줄(12/19 밤 A안)
+    if (kd === 'chi') {   // 칠러: Main Tool 카드 = 장비명 · Process · 공정만. 채널 수 · 연결 · 채널별 위치 · 온도 · 제어 · Switching · 확인 필요는 기본 띠 칠러 모델 줄 밑(사용자 12/19 밤 "온도 제어는 메인툴이 아니라 칠러")
+      row('공정', pohPrcCell(c, i, x, L, own, live));
     } else if (kd === 'scr') {   // 스크러버: 가스(+ CVD면 세정 가스 체크) → 인렛 수(1~6, 처음 4) → 총 배기량 slm
       row('가스', (own('s') ? pohIn(c, i, 's', x.s, '예: ' + pohGasEx(x.p, c), 'pots', L('가스'), 'pohToolSet', 'poht', live) : pohSel(c, i, 's', x.s, pohGasOpts(x.p, c), '예: ' + pohGasEx(x.p, c), 'pots', L('가스'), 'pohToolSet', 'poht', live, true)) +
         (x.p === 'CVD' ? '<label class="pochk' + (x.nf3 ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="poht-' + c.id + '-' + i + '-nf3" data-id="' + c.id + '" data-k="' + i + '" data-f="nf3" data-c="pohToolChk"' + (x.nf3 ? ' checked' : '') + (live ? '' : ' disabled') + '>세정 가스(NF3) 포함</label>' : ''));
@@ -680,7 +726,7 @@ function pohVal(el) {
   return el.defaultValue;
 }
 function pohVert(el, d) {
-  var card = el.closest('.potl'), f = el.getAttribute('data-f');
+  var card = el.closest('.potl') || el.closest('.pomch'), f = el.getAttribute('data-f');
   if (card) {   // Main Tool 카드: 카드 안 위 · 아래 줄(같은 칸이 있으면 그 칸, 없으면 그 줄 첫 칸)
     var m = el.closest('[data-mr]'), M = [].slice.call(card.querySelectorAll('[data-mr]')), nm = m && M[M.indexOf(m) + d], qm = nm && (nm.querySelector('.pgi[data-f="' + f + '"]') || nm.querySelector('.pgi'));
     return qm ? qm.getAttribute('data-fk') : '';

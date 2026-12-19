@@ -3,7 +3,7 @@
  * 자료: 숨은 업체 TPL_CO(hid = 1) 안의 PO 한 줄 = 틀 하나, 그 안의 줄 = 진짜 줄. 그래서 틀 카드 안 줄 조작은 판과 똑같음
  *   (Enter 다음 칸 · 방향키 · F2 · Delete · 하위 · PIC · 부서 · 시점 · 끌기 반투명 + 밀려남 · 우클릭 위 · 아래 행 추가 · 복제 · Ctrl+Z).
  *   숨은 업체는 companies()가 빼므로 왼쪽 목록 · 판 · 관리표 · 보고 · 찾기 · 챙길 것 어디에도 안 나옴. 다른 기기와는 원래 자료처럼 같이 저장 · 합쳐짐.
- * 넣기: 할 일 쓰는 칸에서 "/"(뒤에 글을 치면 이름으로 좁힘) · 칸 오른쪽 "모듈 틀" 단추 · (수주 판) "+ 모듈 추가" 밑 틀 목록.
+ * 넣기: 할 일 쓰는 칸에서 "/mod"(뒤에 글을 치면 이름으로 좁힘) · 칸 오른쪽 "모듈 틀" 단추 · (수주 판) "+ 모듈 추가" 밑 틀 목록.
  *   고르면 그 PO(항차) 할 일 맨 아래에 통째로 복사. 체크 · 끝낸 날 · 날짜 · 급한 색 · 끝 · 안 됨 · 연결 같은 '그 건 값'은 비움. 일어난 일(◆) 날짜 = 넣은 날.
  * 저장: 판의 줄 우클릭 "모듈 틀로 저장" = 그 줄 + 딸린 줄 전부를 새 틀로(그 건 값은 비움, PIC · 부서 · 시점 · 누구 차례 · 순서는 그대로).
  * 틀을 고쳐도 이미 깐 것은 안 바뀜(복사본). 지운 틀은 "삭제한 것"에 7일 */
@@ -159,16 +159,20 @@ ACT.mtSave = function (el, e) {
   setTimeout(function () { if (ui.tplHot && Date.now() - ui.tplHot >= 1600) { ui.tplHot = 0; var t = document.querySelector('.tpltab.hot'); if (t) t.classList.remove('hot'); } }, 1700);
 };
 /* 할 일 쓰는 칸 오른쪽 "모듈 틀" 단추 (칸이 비었을 때 올리거나 쓰는 중에만 보임) */
-function tplBtnHtml(c, fk) { return c && !tplIsCase(c) && !c.closed ? '<button type="button" class="tplb" data-keep="1" data-a="mtPickBtn" data-for="' + fk + '" tabindex="-1" title="모듈 틀 넣기 (칸에 / 를 쳐도 돼)">모듈 틀<kbd>/</kbd></button>' : ''; }
+/* 모듈 틀 여는 말 = "/mod"(사용자 12/19 밤 "/PO가 아니라 /MOD 이렇게 해서 모듈들 딱 드롭다운으로"), 대소문자 상관없음(한글 자판은 안 봄, 사용자 "대소문자만"). 뒤 글 = 틀 이름 찾기. "/" 하나 · 날짜 "3/15"로는 안 열림 */
+var TP_CMD = /^\/mod(?![a-z])\s*/i;
+function tpCmd(v) { return TP_CMD.test(String(v || '')) && String(v).indexOf('\n') < 0; }
+function tpQ(v) { return String(v || '').replace(TP_CMD, ''); }
+function tplBtnHtml(c, fk) { return c && !tplIsCase(c) && !c.closed ? '<button type="button" class="tplb" data-keep="1" data-a="mtPickBtn" data-for="' + fk + '" tabindex="-1" title="모듈 틀 넣기 (칸에 /mod 를 쳐도 돼)">모듈 틀<kbd>/mod</kbd></button>' : ''; }
 ACT.mtPickBtn = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var t = document.querySelector('[data-fk="' + el.getAttribute('data-for') + '"]'); if (!t) return;
-  t.focus({ preventScroll: true }); t.value = '/'; var m = t.getAttribute('data-m'); if (m) setPath(m, '/'); autoH(t);
-  try { t.setSelectionRange(1, 1); } catch (x) {}
+  t.focus({ preventScroll: true }); t.value = '/mod '; var m = t.getAttribute('data-m'); if (m) setPath(m, '/mod '); autoH(t);
+  try { t.setSelectionRange(5, 5); } catch (x) {}
   tpOpen(t, false);
 };
 
-/* ── 틀 고르기 창: 칸 바로 밑에 뜸. ↑↓ = 고르기, Enter = 넣기, Esc = 닫고 "/" 지움. 마우스로 눌러도 됨 ── */
+/* ── 틀 고르기 창: 칸 바로 밑에 뜸. ↑↓ = 고르기, Enter = 넣기, Esc = 닫고 "/mod" 지움. 마우스로 눌러도 됨 ── */
 var TP = null;   // { el, fk, q, i, passive }
 function tpTarget(el) {
   if (!el || !el.getAttribute) return null;
@@ -212,14 +216,14 @@ function tpPlace() {
 }
 function tpOpen(el, passive) {
   if (!el || !tpTarget(el)) return;
-  TP = { el: el, fk: el.getAttribute('data-fk') || '', q: passive ? '' : String(el.value || '').replace(/^\//, ''), i: 0, passive: !!passive };
+  TP = { el: el, fk: el.getAttribute('data-fk') || '', q: passive ? '' : tpQ(el.value), i: 0, passive: !!passive };
   tpDraw();
 }
 function tpClose(clear) {
   if (!TP) return;
   var el = TP.el; TP = null;
   var box = document.getElementById('tplpk'); if (box) box.remove();
-  if (clear && el && /^\//.test(el.value || '')) { el.value = ''; var m = el.getAttribute('data-m'); if (m) setPath(m, ''); autoH(el); }
+  if (clear && el && tpCmd(el.value)) { el.value = ''; var m = el.getAttribute('data-m'); if (m) setPath(m, ''); autoH(el); }
 }
 function tpPick(i) {
   if (!TP) return;
@@ -239,7 +243,7 @@ function tpPick(i) {
 function tpSync() {
   if (!TP) return;
   var el = TP.fk ? document.querySelector('[data-fk="' + TP.fk + '"]') : null;
-  if (!el || (!TP.passive && !/^\//.test(el.value || '')) || !tpTarget(el)) { tpClose(false); return; }
+  if (!el || (!TP.passive && !tpCmd(el.value)) || !tpTarget(el)) { tpClose(false); return; }
   TP.el = el; tpDraw();
 }
 (function () { var r0 = render; render = function () { r0.apply(this, arguments); tpSync(); }; })();
@@ -248,7 +252,7 @@ window.addEventListener('input', function (e) {
   var ok = el.matches(TPL_IN) || (TP && TP.passive && el === TP.el);
   if (!ok) return;
   var v = el.value || '';
-  if (/^\//.test(v) && v.indexOf('\n') < 0) { if (!TP || TP.el !== el || TP.passive) tpOpen(el, false); else { TP.q = v.slice(1); TP.i = 0; tpDraw(); } }
+  if (tpCmd(v)) { if (!TP || TP.el !== el || TP.passive) tpOpen(el, false); else { TP.q = tpQ(v); TP.i = 0; tpDraw(); } }
   else if (TP && TP.el === el) tpClose(false);
 }, true);
 window.addEventListener('keydown', function (e) {
