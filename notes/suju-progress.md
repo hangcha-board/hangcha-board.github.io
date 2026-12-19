@@ -253,3 +253,8 @@
 - 사용자 12/19 "이상하네, 왜 안 보이냐 PC 버튼이". 추정 원인(사용자 기기에서 직접 확인 못 함): 손가락 기기 판단을 (hover: none)만 봤는데 삼성 인터넷 · S펜 기기는 hover가 된다고 답하는 경우가 있음. → pcvTouch = TOUCH || maxTouchPoints > 0 || (any-pointer: coarse), pcvPhone = 손가락 기기 && (지금 폭 ≤ 1100 || 화면 짧은 쪽 ≤ 900). 글 13px, 색 한 단계 진하게.
 - 검사: 같은 검사에 matchMedia가 hover 됨이라고 답하는 폰 흉내 추가(addInitScript).
 
+## 수주 55 + 원래 앱 114 (12/19): 작업 뒤 3초 "뒤로 · 앞으로" (두 앱)
+- 사용자 12/19 "핸드폰이든 PC든 작업하고 나면 뒤로 가기 · 앞으로 버튼이 3초간 뜨게" · "되돌리기". 새 파일 dev/src/32-undobar.js: change()(20-store.js) 끝에서 udShow() — 손으로 한 일(4초 안 pointerdown · keydown · touchstart) 뒤에만, 불러오기 · 맞추기 같은 저절로 된 변경엔 안 뜸. ACT.udUndo · udRedo = undo() · redo() + render + 3초 다시. Ctrl+Z · Y는 udSync()로 떠 있을 때 단추 상태만 맞춤(새로 안 띄움). 단추 data-keep(쓰던 칸 커서 유지), 떠 있는 창 닫는 클릭 허용 목록에 #udbar.
+- 자리: udPlace = visualViewport 기준(폰에서 SJ 폰 배치가 가로로 넘쳐 레이아웃 화면이 더 길어 아래 고정이 화면 밖으로 나갔음), 글 크기 13px ÷ 확대 배율. udBusyLow = 마지막 누른 자리 · 쓰는 칸이 보이는 화면 맨 아래 84px 안이면 .up(머리 띠 .hd 밑 8px).
+- 검사: '작업 뒤 3초 "뒤로 · 앞으로" …'(PC · 폰, 맨 아래 줄 손대면 위). test.js tailOn은 막대가 올릴 자리를 덮으면 사라질 때까지 기다림(udClear) — '사람 목록' 검사가 화면 맨 아래 줄에 바로 올려 막대에 걸렸음.
+
