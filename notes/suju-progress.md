@@ -352,3 +352,12 @@
 - 항차 도착지 = Deliver to 값 읽기 전용(비면 "확인 필요"). l.dest 등 · 대별 도착지 pjSplit/pjSets는 저장만, 화면 · "두 곳 이상" 링크 뺌. 팹명 비어도 경고 없음.
 - 수주 67 · 원래 앱 125: 모델 줄 '금액' → '총액'(사용자), 아래 P/O 전체 = 'PO 합계'.
 - 수주 68 · 원래 앱 126: 아래 Main Tool 띠(pohToolsHtml) 화면에서 뺌 → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안(pohMtPrc, 같은 pjTools[k] 자료, 카드 자료 없으면 data-mt로 그 이름 카드 만듦). 왼쪽 목록 P/O 줄 3자 무역이면 "→ End-user"(sjRailPo .rlteu). 업데이트 창 바뀐 내역(changes.json → version.json notes → verNotes).
+
+## 수주 69 · 원래 앱 127 (12/19 밤)
+- 제품 스펙 탭(59-spec.js, meta().spec [{k,m,w,n,cap,x}], tplView 3): 엑셀식 칸, 첫 열 칠러 | 스크러버, 처음엔 빈 줄. 메인 모델명이 스펙에 있으면 빈 칸(방식 · 인렛/채널 · 최대 처리 용량 · 비고)이 스펙 값을 따라감(specVal), P\u004f에서 고치면 파란 점(specDot), 없는 모델 = "스펙 탭에 추가".
+- 스크러버 모델명 옆 작은 "(방식 ▾)" = pjMods[i].w. Esc는 보이던 값(스펙 따라온 값 포함, pohVal)으로.
+- Deliver to = 국가명(pjCountry) · 도시명 · 공장명 · 팹명, 선적 줄 도착지도 같은 순서. 옛 값 쪼개지 않음.
+- 왼쪽 목록 P\u004f 줄: 맨 앞 CHI/SCR(sjRailKinds, \ud56d\ucc28 줄 딱지는 뺌) · 끝에 End-user(도시명), 3자 무역이면 →.
+- Process(CVD | Etch)는 [물리는 Main Tool] 테두리 한 곳에서만. 공정 · 처리 가스는 그 값의 목록만(섞인 optgroup 없앰), 안 골랐고 값도 없으면 흐린 "Process 먼저"(.powaitp).
+- 글 칸 size = 한글 두 칸으로 계산 + 쓰는 동안 늘림(field-sizing 못 쓰는 브라우저에서 앞 글 잘리던 것).
+- 30-core render 끝: [selected] 붙은 option이 안 골라져 있으면 골라 줌.

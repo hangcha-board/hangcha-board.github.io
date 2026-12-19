@@ -500,3 +500,6 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 /* 총액 = 단가 칸 한 칸 아래 작게(12/19 밤) */
 .poh .pomc>.popr{display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center}
 .poh .popr>.posub{min-width:0;padding:1px 2px 0;font-size:11.5px;font-weight:500;color:var(--s9);line-height:14px}
+.rail .ri .rlteu.tri{color:#b54708}
+/* Process 안 고르면 공정 · 처리 가스 자리 = 흐린 "Process 먼저"(12/19 밤 사용자 "CVD 에칭 고르고 그다음 선택") */
+.poh .powaitp{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px dashed var(--s6);border-radius:3px;color:var(--s8);font-size:12px;white-space:nowrap;cursor:default}
