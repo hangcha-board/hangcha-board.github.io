@@ -2587,6 +2587,9 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 /* 총액 = 단가 칸 한 칸 아래 작게(12/19 밤) */
 .poh .pomc>.popr{display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center}
 .poh .popr>.posub{min-width:0;padding:1px 2px 0;font-size:11.5px;font-weight:500;color:var(--s9);line-height:14px}
+.rail .ri .rlteu.tri{color:#b54708}
+/* Process 안 고르면 공정 · 처리 가스 자리 = 흐린 "Process 먼저"(12/19 밤 사용자 "CVD 에칭 고르고 그다음 선택") */
+.poh .powaitp{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px dashed var(--s6);border-radius:3px;color:var(--s8);font-size:12px;white-space:nowrap;cursor:default}
 
 /* 업무 분장 탭(56-duty.js): 두 열 표. 왼쪽 좁은 팀 열 = 색 다른 바탕, 오른쪽 넓은 내용 열 = 흰 바탕. 경계 분명, 사무용 */
 .dutyw{max-width:1100px}
@@ -2620,6 +2623,31 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 input.spbad,textarea.spbad,select.spbad{box-shadow:0 0 0 2px var(--red9)!important}
 .rail .ri .tx.spbad,.pott.spbad{text-decoration:underline wavy var(--red9);text-underline-offset:3px}
 .spwarn{position:absolute;z-index:40;white-space:nowrap;font-size:11.5px;font-weight:600;line-height:1.35;color:var(--red11);background:#fff;padding:1px 5px;border:1px solid var(--red6);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.08);pointer-events:none}
+/* 제품 스펙 탭(59-spec.js): 엑셀 같은 표 */
+.specw{max-width:1100px}
+.spechint{margin:0 0 8px;font-size:12px;color:var(--s9,#6b7280)}
+.spect{display:grid;grid-template-columns:120px minmax(160px,1.2fr) 140px 110px 150px minmax(180px,2fr);border:1px solid var(--s7,#c9ced8);border-radius:4px;overflow:hidden;background:#fff}
+.specr{display:contents}
+.specc{border-right:1px solid var(--s6,#dfe3ea);border-bottom:1px solid var(--s6,#dfe3ea);padding:2px 4px;min-width:0;display:flex;align-items:center}
+.specc:nth-child(6n){border-right:0}
+.spech .specc{background:#eef1f7;font-size:12px;font-weight:600;color:var(--c-text2,#3b4150);padding:5px 8px}
+.specr .specc.c-k{background:#f7f8fb}
+.specnew .specc{border-bottom:0}
+.specnew .specrest{grid-column:3 / -1;border-right:0}
+.specin{width:100%;min-width:0;border:1px solid transparent;border-radius:3px;background:transparent;font:inherit;font-size:13px;padding:3px 5px;color:var(--c-text)}
+.specin:focus{outline:none;border-color:var(--blue8,#5b8def);background:#fff}
+.specin.need{color:#9a4d00;font-weight:600}
+.specin.z{color:var(--s8,#9aa0ab)}
+.specnewin{border-bottom:1px solid var(--s7,#c9ced8);border-radius:0}
+.specna{color:var(--s7,#c9ced8);padding-left:6px}
+/* 메인 모델 줄: 방식 (▾) · 스펙과 다르게 고친 점 · 스펙 탭에 추가 */
+.poh .pomw{display:inline-flex;align-items:center;font-size:11.5px;color:var(--s9);margin-left:4px;white-space:nowrap}
+.poh .pomw select.pomwsel{font-size:11.5px;padding:0 14px 0 3px;height:20px;border-color:transparent;background-color:transparent;color:var(--c-text2)}
+.poh .pomw.z select.pomwsel{color:var(--s8)}
+.poh .pomw input.pomwin{font-size:11.5px;width:7em}
+.specdot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#2563eb;margin-left:3px;vertical-align:middle;flex:none}
+.poh .specadd{border:0;background:none;padding:0 0 0 6px;font-size:11px;color:#2563eb;cursor:pointer;white-space:nowrap}
+.poh .specadd:hover{text-decoration:underline}
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */
