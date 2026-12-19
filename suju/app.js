@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":55,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":56,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -8006,7 +8006,9 @@ function pohToolsPut(c, T) {
 }
 CHG.pohToolSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), f = el.getAttribute('data-f'); if (!c || c.closed || !(i >= 0) || !/^[tps]$/.test(f)) return false;
-  var T = pohTools(c), v = keepLine(el.value).trim(), sel = '[data-fk="poht-' + c.id + '-' + i + '-' + f + '"]';
+  var T = pohTools(c), v = keepLine(el.value).trim(), fk = 'poht-' + c.id + '-' + i + '-' + f, sel = '[data-fk="' + fk + '"]';
+  if (el.value === POH_OWN) { ui.pohOwn = fk; ui.focus = fk; render(); var q = document.querySelector(sel); if (q && q.select) q.select(); return false; }   // 직접 입력 → 그 자리 글 칸(적힌 값 골라 둠 = 치면 바뀜)
+  if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; if (((T[i] || {})[f] || '') === v) { render(); return false; } }
   while (T.length <= i) T.push({ t: '', p: '', s: '' });
   if ((T[i][f] || '') === v) { showSaved(sel, v); return false; }
   change(function () { T[i][f] = v; pohToolsPut(c, T); touch('cases', c); });
@@ -8121,6 +8123,27 @@ function pohRowWarn(l, i, prevShip) {
 function pohIn(c, i, f, v, ph, cls, lab, dc, pre, live) {
   return '<input class="pgi' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" value="' + esc(v || '') + '" size="' + Math.max(2, String(v || ph).length) + '" placeholder="' + esc(ph) + '" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>';
 }
+/* 고르는 칸(사용자 12/19 "Main Tool Process는 드롭다운, CVD · Etch" · "공정도 드롭다운, 고른 Process에 따라 가스 목록"):
+ * 목록 밖 값이 이미 적혀 있으면 그 값도 목록에 넣어 그대로 보여 줌(바꾸지 않음). 비었을 땐 이름(흐리게), 골라 둔 뒤엔 맨 위가 "비우기".
+ * 공정 목록 = Process에 따라(CVD · Etch, 비었거나 다른 Process면 둘 다 묶어서), 맨 끝 "직접 입력" = 그 자리 글 칸으로 바뀌어 적음.
+ * 엑셀 목록 칸처럼 ↑↓ = 위 · 아래 줄, Enter · Tab = 다음 칸, 펼치기 = 누르기 · Space · Alt+↓ */
+var POH_PROC = ['CVD', 'Etch'], POH_GAS = { CVD: ['TEOS', 'SiH4', 'DCS', 'WF6', 'TiCl4', 'TMA', 'NH3'], Etch: ['CF4', 'C4F8', 'NF3', 'SF6', 'CHF3', 'Cl2', 'HBr', 'BCl3'] }, POH_OWN = '\u0001own';
+/* Process 순서 = 제품 따라(사용자 12/19): 칠러는 Etch 맨 위(주로 식각), 스크러버는 CVD 맨 위. 미리 골라 두지는 않음 */
+function pohProcOrd(c) { return c && c.pjKind === 'chi' ? ['Etch', 'CVD'] : POH_PROC.slice(); }
+function pohGasOpts(p, c) { return POH_GAS[p] ? POH_GAS[p].slice() : pohProcOrd(c).map(function (k) { return { g: k, o: POH_GAS[k] }; }); }
+function pohSel(c, i, f, v, opts, ph, cls, lab, dc, pre, live, own) {
+  var flat = [], oh = function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; };
+  opts.forEach(function (x) { if (x && x.g) flat = flat.concat(x.o); else flat.push(x); });
+  return '<select class="pgi pgsel' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" aria-label="' + esc(lab) + '" title="' + esc(lab + ' 고르기') + '"' + (live ? '' : ' disabled') + '>' +
+    '<option value=""' + (v ? '' : ' selected') + '>' + (v ? '비우기' : esc(ph)) + '</option>' +
+    opts.map(function (x) { return x && x.g ? '<optgroup label="' + esc(x.g) + '">' + x.o.map(oh).join('') + '</optgroup>' : oh(x); }).join('') +
+    (v && flat.indexOf(v) < 0 ? oh(v) : '') + (own ? '<option value="' + POH_OWN + '">직접 입력</option>' : '') + '</select>';
+}
+/* "직접 입력"을 고른 칸 = 그 자리 글 칸(ui.pohOwn). 저장하거나 나가면 다시 고르는 칸(적은 값은 목록에 보임) */
+if (typeof document !== 'undefined') document.addEventListener('focusout', function (e) {
+  var el = e.target; if (rendering || !ui.pohOwn || !el.getAttribute || el.getAttribute('data-fk') !== ui.pohOwn) return;
+  setTimeout(function () { var q = document.querySelector('[data-fk="' + ui.pohOwn + '"]'); if (!ui.pohOwn || (q && document.activeElement === q)) return; if (q && q.tagName === 'INPUT' && CHG.pohToolSet(q)) return; ui.pohOwn = ''; render(); }, 0);
+});
 /* 모델 칩: "M-10 ×4" + 사양(빈 칸은 흐리게) */
 function pohModsHtml(c, lots, kind, live) {
   var M = pohMods(c, lots), K = pohSpecKeys(kind), h = '<span class="pomods" role="group" aria-label="모델 · 수량">';
@@ -8246,7 +8269,8 @@ function pohToolsHtml(c, live) {
   var h = '<div class="pob pob3"><span class="pobl">Main Tool</span><div class="pobc"><span class="potools" role="table" aria-label="Main Tool 정보">';
   rows.forEach(function (x, i) {
     h += '<span class="potl' + (x.t || x.p || x.s ? '' : ' z') + '" role="row" data-pgr="t">' + F.map(function (f, j) {
-      return (j ? '<span class="podot" aria-hidden="true">·</span>' : '') + pohIn(c, i, f[0], x[f[0]], f[1], 'pot' + f[0], 'Main Tool ' + (i + 1) + ' ' + f[1], 'pohToolSet', 'poht', live);
+      return (j ? '<span class="podot" aria-hidden="true">·</span>' : '') + (f[0] === 'p' ? pohSel(c, i, 'p', x.p, pohProcOrd(c), f[1], 'potp', 'Main Tool ' + (i + 1) + ' ' + f[1], 'pohToolSet', 'poht', live) :
+        f[0] === 's' && !(live && ui.pohOwn === 'poht-' + c.id + '-' + i + '-s') ? pohSel(c, i, 's', x.s, pohGasOpts(x.p, c), f[1], 'pots', 'Main Tool ' + (i + 1) + ' ' + f[1], 'pohToolSet', 'poht', live, true) : pohIn(c, i, f[0], x[f[0]], f[1], 'pot' + f[0], 'Main Tool ' + (i + 1) + ' ' + f[1], 'pohToolSet', 'poht', live));
     }).join('') + (live && T.length ? '<button type="button" class="pohx" data-a="pohToolDel" data-id="' + c.id + '" data-k="' + i + '" title="이 장비 빼기" aria-label="Main Tool ' + (i + 1) + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
   });
   return h + '</span>' + (live ? '<button type="button" class="poadd" data-a="pohToolAdd" data-id="' + c.id + '" title="Main Tool 한 줄 더" aria-label="Main Tool 더하기">+</button>' : '') + pohChk(c, 'pjTools') + '</div></div>';
@@ -8257,7 +8281,7 @@ function pohHtml(c, open, live) {
 }
 
 /* ── 키: 머리 안 칸(.pgi) = Enter · Tab 다음 칸, Shift = 앞 칸, ↑↓ = 같은 표 위 · 아래 줄, Esc = 원래 값. 순서 = 머리 → 줄 칸(textarea.apf)과 이어짐 ── */
-function pohNavList(row) { return [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); }
+function pohNavList(row) { return [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, select.pgi, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); }
 function pohKeyOf(x) { return x.getAttribute('data-fk') ? '[data-fk="' + x.getAttribute('data-fk') + '"]' : sjFxKey(x); }
 function pohVal(el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), dc = el.getAttribute('data-c'); if (!c) return el.value;
@@ -8269,14 +8293,16 @@ function pohVal(el) {
 }
 function pohVert(el, d) {
   var r = el.closest('[data-pgr]'), f = el.getAttribute('data-f'); if (!r) return '';
-  var R = [].slice.call(r.parentNode.querySelectorAll('[data-pgr="' + r.getAttribute('data-pgr') + '"]')), n = R[R.indexOf(r) + d], q = n && n.querySelector('input.pgi[data-f="' + f + '"]');
+  var R = [].slice.call(r.parentNode.querySelectorAll('[data-pgr="' + r.getAttribute('data-pgr') + '"]')), n = R[R.indexOf(r) + d], q = n && n.querySelector('.pgi[data-f="' + f + '"]');
   return q ? q.getAttribute('data-fk') : '';
 }
 if (SJ) document.addEventListener('keydown', function (e) {
   var el = e.target; if (!el || !el.classList || !el.classList.contains('pgi') || e.isComposing || e.keyCode === 229) return;
   var k = e.key;
+  var isSel = el.tagName === 'SELECT';
   if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); el.value = pohVal(el); el.classList.remove('bad'); el.blur(); return; }
-  if (k === 'F2') { e.preventDefault(); var n0 = el.value.length; try { el.setSelectionRange(n0, n0); } catch (x) {} return; }
+  if (isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.altKey && !pohVert(el, k === 'ArrowUp' ? -1 : 1)) { e.preventDefault(); return; }   // 끝 줄에서 값이 몰래 바뀌지 않게
+  if (k === 'F2') { if (isSel) return; e.preventDefault(); var n0 = el.value.length; try { el.setSelectionRange(n0, n0); } catch (x) {} return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   var row = el.closest('.apr'), to = '', go = 0;
   if (k === 'Enter' || k === 'Tab') go = e.shiftKey ? -1 : 1;

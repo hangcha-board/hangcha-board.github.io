@@ -258,3 +258,10 @@
 - 자리: udPlace = visualViewport 기준(폰에서 SJ 폰 배치가 가로로 넘쳐 레이아웃 화면이 더 길어 아래 고정이 화면 밖으로 나갔음), 글 크기 13px ÷ 확대 배율. udBusyLow = 마지막 누른 자리 · 쓰는 칸이 보이는 화면 맨 아래 84px 안이면 .up(머리 띠 .hd 밑 8px).
 - 검사: '작업 뒤 3초 "뒤로 · 앞으로" …'(PC · 폰, 맨 아래 줄 손대면 위). test.js tailOn은 막대가 올릴 자리를 덮으면 사라질 때까지 기다림(udClear) — '사람 목록' 검사가 화면 맨 아래 줄에 바로 올려 막대에 걸렸음.
 
+## 수주 56 + 원래 앱 115 (12/19): Main Tool Process · 공정 고르는 칸
+- 사용자 12/19(음성, 코디 전달) "Process 드롭다운, CVD · Etch" → "공정도 드롭다운, Process에 따라 가스" → 가스는 영문 짧은 이름 · Etch 목록 늘림 → 칠러 Etch 맨 위 · 스크러버 CVD 맨 위(미리 고르지 않음).
+- 55-pohead.js: POH_PROC · POH_GAS · pohProcOrd(c.pjKind) · pohGasOpts · pohSel(select.pgi.pgsel, 비었을 땐 이름 흐리게 · 골랐으면 맨 위 "비우기", 목록 밖 값은 목록에 더해 그대로, own = "직접 입력"). 직접 입력 = ui.pohOwn(그 칸만 글 칸, 적힌 값 골라 둠) → 저장 · Esc · 나가면 다시 고르는 칸(focusout). 키: pohNavList · pohVert가 select도, 고르는 칸 ↑↓는 끝 줄에서도 값이 몰래 안 바뀌게 막음, F2 없음. 저장 자료 그대로(c.pjTools[i].p · .s).
+- CSS: .pgi:hover 배경 줄이 background 줄임말이라 ⌄ 그림을 지움 → 그림은 .poh select.pgsel.pgi(더 무겁게), 잠긴 칸은 hover 없음.
+- 펼친 카드 '장비 상세'의 Process 글 칸(c.pjProc, 여러 장비면 "CVD · Etch"로 합친 값)은 그대로 둠.
+- 검사: 'P/O 머리' 검사 Main Tool 부분을 고르는 칸으로 바꿈(칠러 · 스크러버 순서, CVD → TEOS, Etch로 바꿔도 TEOS 남음, 직접 입력 Ar, Esc, Enter → Process, ↑).
+
