@@ -313,7 +313,7 @@ function pohMQ(l, live, self, M) {
 }
 function pohDestCell(l, c, live) {
   var q = pjN(qtyBare(l.qty)), split = l.pjSplit === '1' && q >= 2, dis = live ? '' : ' disabled', inh = !l.dest && c.pjShipTo ? c.pjShipTo : '';
-  var seg = q >= 2 ? '<span class="trkseg pohsp" role="group" aria-label="도착지">' + [['', '같음', '이 \ud56d\ucc28 ' + q + '대 도착지가 모두 같음'], ['1', '대별로', '대마다 도착지가 다름 (아래에 #1 · #2 …)']].map(function (o) {
+  var seg = q >= 2 ? '<span class="trkseg pohsp" role="group" aria-label="도착지">' + [['', '같음', '이 \ud56d\ucc28 ' + q + '대 도착지가 모두 같음'], ['1', '개별로', '한 대씩 도착지가 다름 (아래에 #1 · #2 …)']].map(function (o) {
     var on = (split ? '1' : '') === o[0]; return '<button type="button" class="' + (on ? 'on' : '') + '" data-a="pjSegSet" data-id="' + l.id + '" data-f="pjSplit" data-v="' + o[0] + '" aria-pressed="' + on + '" title="' + o[2] + '"' + dis + ' tabindex="-1">' + o[1] + '</button>'; }).join('') + '</span>' : '';
   if (split) {
     var S = l.pjSets || [], by = {}, ord = [];
