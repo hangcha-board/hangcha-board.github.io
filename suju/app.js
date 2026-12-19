@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":52,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":53,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1064,7 +1064,7 @@ function menuHtml() {
     '<button data-a="companies">업체 관리</button>' +
     '<hr><button data-a="export">파일로 내보내기 <span class="mut">' + (ex ? '마지막 ' + fmtMD(ex) : '내보낸 적 없음') + '</span></button>' +
     '<button data-a="import">파일에서 가져오기</button>' +
-    '<button data-a="install">앱으로 설치 <span class="mut">주소창 없이 열기</span></button>' +
+    '<button data-a="install">앱으로 설치 <span class="mut">주소창 없이 열기</span></button>' + pcvMenu() +
     (mode === 'google' ? '<hr><button data-a="syncRetry">지금 드라이브와 맞추기</button><button data-a="logout">로그아웃</button>' : '') +
     '<hr><div class="mi"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a> · 문의 ' + esc(CFG.contact || '') + '<br>버전 ' + esc(CFG.build) + '</div></div>';
 }
@@ -1291,6 +1291,33 @@ function boardCols() {
 }
 var lastCols = 0;
 window.addEventListener('resize', function () { applyZoom(); if (mode && ui.tab === 'board' && boardCols() !== lastCols) { if (typing()) pendingRender = true; else render(); } });
+
+/* ───────── 폰에서 PC 버전으로 보기 (사용자 12/19 "모바일로 볼 때 맨 아래 PC 버전 누르는 거 · PC랑 완전히 똑같은 화면으로") ─────────
+ * 이 기기에 기억(두 앱 같이, 키 hcpcv). 켜면 화면 폭을 PC 폭(1536 = FHD 125%, 회사 PC와 같은 배치)으로 잡음 → 처음엔 화면에 다 들어오게 작게, 손가락으로 벌려 키움.
+ * 손가락 화면 조작(길게 누르기 · 늘 보이는 줄 단추)은 그대로 둠(마우스 올리기가 없으니). 끄면 원래 폰 화면 */
+var PCV_W = 1536;
+var PCV = (function () { try { return localStorage.getItem('hcpcv') === '1'; } catch (e) { return false; } })();
+function pcvPhone() { var s = window.screen || {}; return TOUCH && Math.min(s.width || 9999, s.height || 9999) <= 900; }   // 폰 · 폴드 · 작은 태블릿(손가락 화면이고 짧은 쪽이 900 이하)
+function pcvMeta() {
+  var m = typeof document !== 'undefined' && document.querySelector('meta[name="viewport"]'); if (!m) return;
+  var sw = Math.max(320, (window.screen || {}).width || 400), z = Math.min(1, Math.round(sw / PCV_W * 1000) / 1000);
+  m.setAttribute('content', PCV ? 'width=' + PCV_W + ', initial-scale=' + z + ', minimum-scale=' + z : 'width=device-width, initial-scale=1');   // PC 버전: 처음엔 PC 화면 전체가 폰 폭에 들어오게(벌려서 키움)
+}
+if (PCV) pcvMeta();
+/* 판 맨 아래 "모바일 버전 | PC 버전". PC 버전일 땐 화면이 작게 보이니 이 줄만 그만큼 키워 손가락으로 누를 수 있게 */
+function pcvBar() {
+  if (!PCV && !pcvPhone()) return '';
+  var sw = Math.max(320, (window.screen || {}).width || 400), k = PCV ? Math.max(1, window.innerWidth / sw) : 1;
+  var b = function (v, t) { var on = (v === '1') === PCV; return '<button type="button"' + (on ? ' class="on"' : '') + ' data-a="pcvSet" data-v="' + v + '" aria-pressed="' + on + '">' + t + '</button>'; };
+  return '<div class="pcvbar"' + (k > 1 ? ' style="font-size:' + Math.round(12 * k) + 'px"' : '') + '>' + b('0', '모바일 버전') + '<span aria-hidden="true">|</span>' + b('1', 'PC 버전') + '</div>';
+}
+function pcvMenu() { return PCV || pcvPhone() ? '<button data-a="pcvSet" data-v="' + (PCV ? '0' : '1') + '">' + (PCV ? '모바일 버전으로 보기' : 'PC 버전으로 보기') + ' <span class="mut">이 기기에 기억</span></button>' : ''; }
+ACT.pcvSet = function (el) {
+  var v = el.getAttribute('data-v') === '1'; if (v === PCV) return;
+  try { if (v) localStorage.setItem('hcpcv', '1'); else localStorage.removeItem('hcpcv'); } catch (e) {}
+  PCV = v; closeFloat(); pcvMeta(); window.scrollTo(0, 0);   // 새로 고침은 안 씀(브라우저가 옛 확대 배율을 되살려 PC 화면이 안 줄어듦)
+  setTimeout(function () { applyZoom(); render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0; }, 60);
+};
 
 /* ───────── 전체 판 (처음 E안) ───────── */
 function caseBadge(c, ci) {
@@ -3551,7 +3578,7 @@ function boardHtml() {
   lastCols = 1;
   return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + '">' + railHtml(cos) +
     '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
-    '<div class="bend" aria-hidden="true"></div></div></section>' +
+    pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section>' +
     '<datalist id="sjModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';
 }
 var ICO_GO = '<svg class="cgo" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
@@ -7584,7 +7611,7 @@ function tplBoardHtml(cos) {
     '<div class="mnew"><button type="button" class="mnewb" data-a="mtNew"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 틀 만들기</button></div></section>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });   // 틀 화면에선 목록에 고른 표시 없음(업체가 골라진 것처럼 안 보이게)
   return '<main class="main board tplv' + (SJ ? sjMainCls() : '') + '">' + rail +
-    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + head + body + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
 }
 function tplCardHtml(c) {
   var n = itemsOf(c.id).filter(function (x) { return !x.ended; }).length, body = '';

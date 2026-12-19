@@ -80,7 +80,7 @@ function tplBoardHtml(cos) {
     '<div class="mnew"><button type="button" class="mnewb" data-a="mtNew"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 틀 만들기</button></div></section>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });   // 틀 화면에선 목록에 고른 표시 없음(업체가 골라진 것처럼 안 보이게)
   return '<main class="main board tplv' + (SJ ? sjMainCls() : '') + '">' + rail +
-    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + head + body + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+    '<section class="bpane"><div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
 }
 function tplCardHtml(c) {
   var n = itemsOf(c.id).filter(function (x) { return !x.ended; }).length, body = '';

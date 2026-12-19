@@ -3444,6 +3444,23 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.equal(await p.locator('.crow[data-id="a2l0"] .pjdates .trkwd').first().innerText(), '(월)');
   assert.deepEqual(h.errors, []); await h.close();
 };
+T['폰에서 PC 버전(사용자 12/19): 판 맨 아래 "모바일 버전 | PC 버전" · 누르면 PC 폭(1536) 화면을 폰 폭에 맞춰 보여 줌 · 이 기기에 기억(두 앱 같이) · 다시 모바일 버전 · PC에선 안 보임'] = async () => {
+  const h = await H.open({ mode: 'local', seed: 'demo', now: NOW, viewport: { width: 390, height: 844 }, touch: true }), p = h.page, Z = () => p.waitForTimeout(700); await p.waitForTimeout(500);
+  const st = () => p.evaluate(() => ({ w: innerWidth, z: Math.round(visualViewport.scale * 100) / 100, k: localStorage.getItem('hcpcv'), on: (document.querySelector('.pcvbar .on') || {}).textContent }));
+  assert.equal(await p.locator('.pcvbar').count(), 1, '폰: 맨 아래 줄'); assert.equal((await st()).on, '모바일 버전');
+  await p.locator('.pcvbar button', { hasText: 'PC 버전' }).tap(); await Z();
+  let s = await st(); assert.equal(s.w, 1536, 'PC 폭 배치'); assert.ok(s.z < 0.3, '폰 폭에 다 들어오게 ' + s.z); assert.deepEqual([s.k, s.on], ['1', 'PC 버전']);
+  assert.equal(await p.locator('.rail').isVisible(), true, 'PC처럼 왼쪽 목록');
+  await p.reload(); await Z(); assert.equal((await st()).w, 1536, '다시 열어도 PC 버전');
+  await p.goto(h.base + 'suju/'); await Z(); assert.equal((await st()).w, 1536, '수주 앱도 같이');
+  await p.goto(h.base); await Z();
+  await p.locator('.pcvbar button', { hasText: '모바일 버전' }).tap(); await Z();
+  s = await st(); assert.ok(s.w < 500, '모바일 버전 ' + s.w); assert.deepEqual([s.z, s.k, s.on], [1, null, '모바일 버전']);
+  assert.deepEqual(h.errors, []); await h.close();
+  const d = await H.open({ mode: 'local', seed: 'demo', now: NOW }); await d.page.waitForTimeout(400);
+  assert.equal(await d.page.locator('.pcvbar').count(), 0, 'PC(마우스)에선 안 보임'); await d.close();
+};
+
 T['두 앱: 모든 줄에 날짜 — 줄 ⋯ "+ 날짜" · 우클릭 "날짜 적기" → 그 자리 칸(12/20 · 2027.1.5, 연도 규칙) → 글 앞 날짜 딱지, 눌러서 고치기 · 비우면 빼기 · Esc, 못 읽으면 빨간 테, 관리표 하위 줄, 배경 · 경과 줄 "날짜" 단추'] = async () => {
   const tail = async (p, l) => { const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 12); await p.mouse.move(b.x + b.width - 14, b.y + 16, { steps: 3 }); await p.waitForTimeout(150); };
   const D = apDoc(); D.items.push({ id: 's1', u: 1, caseId: 'a1', stepId: '', parent: 'n2', text: '하위 일', side: 'me', who: '', due: 0, day: 0, wk: '', after: '', c: 1, m: 1, sjo: 3 });
