@@ -457,8 +457,8 @@ body{letter-spacing:-.005em}
 .toast button:hover{background:rgba(255,255,255,.26)}
 .login .bx{border:0;border-radius:8px;box-shadow:var(--e-card);word-break:keep-all;overflow-wrap:break-word}
 /* 폰 판 맨 아래 "모바일 버전 | PC 버전" (31-pcv.js). PC 버전일 땐 글 크기를 JS가 키움 */
-.pcvbar{display:flex;justify-content:center;align-items:center;gap:.4em;padding:2em 0 .5em;font-size:12px;color:var(--s8)}
-.pcvbar button{min-height:0;height:auto;padding:.4em .6em;border:0;border-radius:4px;background:none;font:inherit;color:var(--s10);cursor:pointer}
+.pcvbar{display:flex;justify-content:center;align-items:center;gap:.4em;padding:2em 0 .5em;font-size:13px;color:var(--s8)}
+.pcvbar button{min-height:0;height:auto;padding:.4em .6em;border:0;border-radius:4px;background:none;font:inherit;color:var(--s11);cursor:pointer}
 .pcvbar button.on{font-weight:700;color:var(--c-text)}
 @media print{.pcvbar{display:none}}
 

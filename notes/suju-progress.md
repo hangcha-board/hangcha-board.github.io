@@ -249,3 +249,7 @@
 - 함정: location.reload()로 바꾸면 크롬이 옛 확대 배율(1)을 되살려 PC 화면이 안 줄어듦 → 새로 고침 없이 meta만 바꾸고 다시 그림. 처음 열 때는 스크립트에서 meta를 바꿔도 initial-scale이 먹음.
 - 검사: '폰에서 PC 버전(사용자 12/19) …'.
 
+## 수주 54 + 원래 앱 113 (12/19): PC 버전 줄이 안 보이던 것
+- 사용자 12/19 "이상하네, 왜 안 보이냐 PC 버튼이". 추정 원인(사용자 기기에서 직접 확인 못 함): 손가락 기기 판단을 (hover: none)만 봤는데 삼성 인터넷 · S펜 기기는 hover가 된다고 답하는 경우가 있음. → pcvTouch = TOUCH || maxTouchPoints > 0 || (any-pointer: coarse), pcvPhone = 손가락 기기 && (지금 폭 ≤ 1100 || 화면 짧은 쪽 ≤ 900). 글 13px, 색 한 단계 진하게.
+- 검사: 같은 검사에 matchMedia가 hover 됨이라고 답하는 폰 흉내 추가(addInitScript).
+

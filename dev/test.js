@@ -3459,6 +3459,14 @@ T['폰에서 PC 버전(사용자 12/19): 판 맨 아래 "모바일 버전 | PC �
   assert.deepEqual(h.errors, []); await h.close();
   const d = await H.open({ mode: 'local', seed: 'demo', now: NOW }); await d.page.waitForTimeout(400);
   assert.equal(await d.page.locator('.pcvbar').count(), 0, 'PC(마우스)에선 안 보임'); await d.close();
+  /* 삼성 인터넷 · S펜 폰처럼 hover가 된다고 답해도(손가락 기기) 보임 (사용자 12/19 "왜 안 보이냐, PC 버튼이") */
+  const g = await H.open({ mode: 'local', seed: 'demo', now: NOW, viewport: { width: 412, height: 900 }, touch: true }), q = g.page;
+  await q.addInitScript(() => { const mm = window.matchMedia.bind(window); window.matchMedia = (t) => /hover:\s*none|pointer:\s*coarse/.test(t) ? mm('(min-width: 99999px)') : mm(t); });   // 그 브라우저처럼 hover 됨 · 굵은 포인터 아님이라고 답함
+  await q.reload(); await q.waitForTimeout(600);
+  assert.equal(await q.evaluate(() => matchMedia('(hover: none)').matches), false, '흉내: hover 됨');
+  assert.equal(await q.locator('.pcvbar').count(), 1, 'hover가 된다고 해도 폰이면 맨 아래 줄');
+  await q.locator('.pcvbar button', { hasText: 'PC 버전' }).click(); await q.waitForTimeout(700); assert.ok(Math.abs(await q.evaluate(() => innerWidth) - 1536) <= 2, 'PC 폭');
+  assert.deepEqual(g.errors, []); await g.close();
 };
 
 T['두 앱: 모든 줄에 날짜 — 줄 ⋯ "+ 날짜" · 우클릭 "날짜 적기" → 그 자리 칸(12/20 · 2027.1.5, 연도 규칙) → 글 앞 날짜 딱지, 눌러서 고치기 · 비우면 빼기 · Esc, 못 읽으면 빨간 테, 관리표 하위 줄, 배경 · 경과 줄 "날짜" 단추'] = async () => {
