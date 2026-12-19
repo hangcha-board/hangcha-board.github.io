@@ -463,3 +463,31 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 .poh .pocm{flex:none;font-size:11px;line-height:16px;padding:0 6px;border-radius:3px;white-space:nowrap}
 .poh .pocm.same{color:var(--s9);background:#f1f3f6}
 .poh .pocm.tri{color:#b54708;background:#fff4e5;border:1px solid #f5c57a;font-weight:600}
+/* 출하일 칸 바로 밑 경고 글(12/19 밤 사용자 "경고 문구를 바로 아래에") */
+.poln .trkc.haswarn{flex-wrap:wrap;row-gap:1px}
+.poln .trkc .powu{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 8px;white-space:normal}
+.poh .poln .trkc .powu .pown{font-size:11.5px;line-height:15px}
+.poh .poln .trkc .powu .pown::before{width:11px;height:11px;font-size:8.5px}
+/* 단가 · 금액 = GST 테두리 안(12/19 밤) */
+.poh .pomc>.popr.g1,.poh .pomh>.popr.g1{margin-left:0;padding-left:10px}
+.poh .pomc>.posub.g1,.poh .pomh>.posub.g1{padding-right:10px}
+/* 날짜 경고 = 그 날짜 칸 바로 아래, 글 흐름 안(다른 칸 위에 겹쳐 뜨지 않게, 12/19 밤) */
+.dcol{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:top}
+.dcol>.dwarn,.poln .trkc>.dwarn{position:static;box-shadow:none;margin-top:2px;width:max-content}
+.poln .trkc:has(>.dwarn){flex-wrap:wrap}
+.poln .trkc>.dwarn{flex-basis:100%}
+.poh .pocar{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:60px;padding:0 2px;align-self:center}
+.poh .pocar .poarl{font-size:11px;font-weight:600;line-height:12px;color:var(--s9);white-space:nowrap;min-height:12px}
+.poh .pocar.tri .poarl{color:#b54708}
+.poh .pocar .poarw{position:relative;display:block;width:100%;height:7px}
+.poh .pocar .poarw::before{content:'';position:absolute;left:0;right:3px;top:3px;border-top:1.5px solid var(--s8)}
+.poh .pocar .poarw::after{content:'';position:absolute;right:0;top:0;border:3.5px solid transparent;border-left:5px solid var(--s8);border-right:0}
+.poh .pocar.tri .poarw::before{border-top-color:#d97706}.poh .pocar.tri .poarw::after{border-left-color:#d97706}
+.poh .pocar.z .poarw::before{border-top-style:dashed;border-top-color:var(--s6)}.poh .pocar.z .poarw::after{border-left-color:var(--s6)}
+.poh .pocar .poeq{font-size:15px;line-height:12px;font-weight:600;color:var(--s9)}
+/* 항차 도착지 빈 칸 = 위 Deliver to 값을 진짜 값처럼(12/19 밤) */
+.poh input.trkin.inh::placeholder{color:var(--c-text);opacity:1}
+.poh input.trkin.inh{background:#fff}
+.poh .podest.ro{white-space:nowrap}
+.poh .podest.ro .trkro{font-weight:500;color:var(--c-text)}
+.poh .podest .poneed{font-weight:600;color:#c2410c}
