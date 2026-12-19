@@ -381,3 +381,9 @@ body{letter-spacing:-.005em}
 .udbar svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .udbar i{width:1px;margin:.5em 0;background:rgba(255,255,255,.22)}
 @media print{.udbar{display:none!important}}
+/* 업데이트 창 바뀐 내역(12/19 밤 사용자) */
+#upd .bx:has(.updn){width:420px}
+#upd .updn{max-height:46vh;overflow:auto;border:1px solid var(--s6,#dfe3ea);border-radius:5px;padding:6px 10px;background:#fafbfc;font-size:12.5px;line-height:1.45}
+#upd .updv+.updv{margin-top:6px;padding-top:6px;border-top:1px solid var(--s5,#eceff3)}
+#upd .updv b{font-size:11.5px;color:var(--s9,#6b7280);font-weight:600}
+#upd .updv ul{margin:2px 0 0;padding-left:16px}

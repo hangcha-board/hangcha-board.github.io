@@ -25,7 +25,11 @@ const css = fs.readdirSync(CSSD).filter(f => /^\d\d-.*\.css$/.test(f)).sort().ma
 W('app.css', SUJU ? sjPaths(css) : css);
 const T = (t) => { t = t.replace(/__BUILD__/g, cfg.build); return SUJU ? sjPaths(sjWords(t)).replace(/hc-shell-/g, 'sj-shell-') : t; };
 W('index.html', T(R('index.html')));
-W('version.json', JSON.stringify({ build: cfg.build }) + '\n');
+/* 바뀐 내역(사용자 12/19 밤 "업데이트 창 뜰 때 뭐가 바뀌었는지 명시해"): changes.json → version.json notes(최근 20개 빌드). 실제 고객사 · 모델 · PO 번호 금지(공개 저장소) */
+const CH = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'changes.json'), 'utf8'))[SUJU ? 'suju' : 'root'] || {}; } catch (e) { return {}; } })();
+const notes = {}; Object.keys(CH).map(Number).filter(n => n <= cfg.build).sort((a, b) => b - a).slice(0, 20).forEach(n => { notes[n] = CH[n]; });
+if (!CH[cfg.build]) console.warn('! changes.json에 빌드 ' + cfg.build + ' 내역이 없어');
+W('version.json', JSON.stringify({ build: cfg.build, notes }) + '\n');
 W('sw.js', SUJU ? T(R('sw.js')).replace("k.indexOf('sj-shell-') === 0", "(k.indexOf('sj-shell-') === 0 || k.indexOf('suju-shell-') === 0)") : T(R('sw.js')));   // suju: 예전(따로 만든) 앱의 저장분도 치움
 for (const f of ['manifest.webmanifest', 'privacy.html', 'terms.html']) W(f, SUJU ? T(R(f)) : R(f));
 console.log(SUJU ? 'suju build' : 'build', cfg.build, 'app.js', fs.statSync(path.join(OUT, 'app.js')).size);

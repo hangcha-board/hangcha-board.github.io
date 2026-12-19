@@ -351,3 +351,4 @@
 - 고객사: 같으면 "=" 위 "수요처 직접 구매", 다르면 → 위 "3자 무역"(.pocar).
 - 항차 도착지 = Deliver to 값 읽기 전용(비면 "확인 필요"). l.dest 등 · 대별 도착지 pjSplit/pjSets는 저장만, 화면 · "두 곳 이상" 링크 뺌. 팹명 비어도 경고 없음.
 - 수주 67 · 원래 앱 125: 모델 줄 '금액' → '총액'(사용자), 아래 P/O 전체 = 'PO 합계'.
+- 수주 68 · 원래 앱 126: 아래 Main Tool 띠(pohToolsHtml) 화면에서 뺌 → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안(pohMtPrc, 같은 pjTools[k] 자료, 카드 자료 없으면 data-mt로 그 이름 카드 만듦). 왼쪽 목록 P/O 줄 3자 무역이면 "→ End-user"(sjRailPo .rlteu). 업데이트 창 바뀐 내역(changes.json → version.json notes → verNotes).
