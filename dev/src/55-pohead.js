@@ -130,6 +130,7 @@ function pohTools(c) {
     else if (procs.length === 1) rows.forEach(function (x) { x.p = procs[0]; });
     else if (!rows.length && procs.length) rows = [{ t: '', p: procs.join(' · '), s: '', ch: '' }];
   }
+  if (pohKindOf(c) === 'scr') rows.forEach(function (x) { if (x.inl == null) x.inl = POH_INL0; });
   if ((c.pjCh || (c.pjChT || []).some(Boolean)) && pohKindOf(c) === 'chi') {   // 칠러: 첫 장비 줄 채널 = P\u004f pjCh · pjChT
     if (!rows.length) rows = [{ t: '', p: '', s: '', ch: '' }];
     if (!rows[0].ch && !(rows[0].chT || []).some(Boolean)) { rows[0].ch = c.pjCh || ''; rows[0].chT = (c.pjChT || []).slice(); }
@@ -137,15 +138,16 @@ function pohTools(c) {
   return rows;
 }
 function pohToolsPut(c, T) {
-  T = T.map(function (x) { var o = { t: keepLine(x.t || '').trim(), p: keepLine(x.p || '').trim(), s: keepLine(x.s || '').trim() }, ch = keepLine(x.ch || '').trim(); if (ch) o.ch = ch; if ((x.chT || []).some(Boolean)) o.chT = x.chT.slice(); return o; });
+  T = T.map(function (x) { var o = { t: keepLine(x.t || '').trim(), p: keepLine(x.p || '').trim(), s: keepLine(x.s || '').trim() }, ch = keepLine(x.ch || '').trim(); if (ch) o.ch = ch; if ((x.chT || []).some(Boolean)) o.chT = x.chT.slice(); if (x.inl != null) o.inl = keepLine(String(x.inl)).trim(); return o; });
   c.pjTools = T; c.pjTool = T.map(function (x) { return x.t; }).filter(Boolean).join(' · '); c.pjProc = pohUniq(T.map(function (x) { return x.p; })).join(' · ');
   pohDqOff(c, 'pjTools');
 }
 CHG.pohToolSet = function (el) {
-  var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), f = el.getAttribute('data-f'); if (!c || c.closed || !(i >= 0) || !/^(t|p|s|ch)$/.test(f)) return false;
+  var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), f = el.getAttribute('data-f'); if (!c || c.closed || !(i >= 0) || !/^(t|p|s|ch|inl)$/.test(f)) return false;
   var T = pohTools(c), v = keepLine(el.value).trim(), fk = 'poht-' + c.id + '-' + i + '-' + f, sel = '[data-fk="' + fk + '"]';
   if (el.value === POH_OWN) { ui.pohOwn = fk; ui.focus = fk; render(); var q = document.querySelector(sel); if (q && q.select) q.select(); return false; }   // 직접 입력 → 그 자리 글 칸(적힌 값 골라 둠 = 치면 바뀜)
   if (f === 'ch') v = v.replace(/\s*(ch|채널|개)$/i, '');
+  if (f === 'inl') v = v.replace(/\s*(inlet|인렛|개)$/i, '');
   if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; if (((T[i] || {})[f] || '') === v) { render(); return false; } }
   while (T.length <= i) T.push({ t: '', p: '', s: '', ch: '' });
   if ((T[i][f] || '') === v) { showSaved(sel, v); return false; }
@@ -284,9 +286,10 @@ var POH_PROC = ['CVD', 'Etch'], POH_GAS = { CVD: ['TEOS', 'SiH4', 'DCS', 'WF6', 
 /* Process 순서 = 제품 따라(사용자 12/19): 칠러는 Etch 맨 위(주로 식각), 스크러버는 CVD 맨 위. 미리 골라 두지는 않음.
  * Process 다음 = 칠러는 채널 수(1~4 + 직접 입력) → 바로 옆에 "채널 1" "채널 2" … 줄이 위아래로, 줄마다 [ ] ~ [ ] ℃ (사용자가 적음).
  *   채널 수 = pjTools[i].ch, 온도 = pjTools[i].chT ['20~70', …](펼친 카드 칠러 채널 온도와 같은 꼴). 첫 장비 줄은 P\u004f의 pjCh · pjChT(예전 '스펙' 칸)와 같은 자료.
- * 스크러버는 가스(위 목록 + 직접 입력), 그 밖(장비만 · 파츠 · 안 고름)은 공정 글 칸. 가스 · 공정 = pjTools[i].s — 제품을 바꿔도 적힌 값은 그대로(목록 밖 값으로 보임, 칠러에선 적힌 값이 있을 때만 글 칸) */
-var POH_CHN = ['1', '2', '3', '4'];
+ * 스크러버는 가스(위 목록 + 직접 입력) → 인렛 수(1~6, 처음 4 = pjTools[i].inl, 안 적은 줄은 4로 보고 그 P\u004f Main Tool을 고칠 때 같이 저장, 비우면 ''), 그 밖(장비만 · 파츠 · 안 고름)은 공정 글 칸. 가스 · 공정 = pjTools[i].s — 제품을 바꿔도 적힌 값은 그대로(목록 밖 값으로 보임, 칠러에선 적힌 값이 있을 때만 글 칸) */
+var POH_CHN = ['1', '2', '3', '4'], POH_INL = ['1', '2', '3', '4', '5', '6'], POH_INL0 = '4';   // 스크러버 인렛 수: 처음 값 4(우리 스크러버 기본, 사용자 12/19)
 function pohChTxt(v) { return /^\d+$/.test(v) ? v + '채널' : v; }
+function pohInlTxt(v) { return /^\d+$/.test(v) ? v + '인렛' : v; }
 function pohChSplit(v) { v = String(v || ''); var k = v.indexOf('~'); return k < 0 ? { lo: v.trim(), hi: '' } : { lo: v.slice(0, k).trim(), hi: v.slice(k + 1).trim() }; }
 function pohKindOf(c) { return c ? pohKindCur(c, pohLots(c)) : ''; }
 function pohProcOrd(c) { return pohKindOf(c) === 'chi' ? ['Etch', 'CVD'] : POH_PROC.slice(); }
@@ -436,7 +439,11 @@ function pohToolsHtml(c, live) {
       for (var j = 0; j < nC; j++) { var lh = pohChSplit(A[j]); st += '<span class="pochr" data-pgr="ch' + i + '"><span class="pochl">채널 ' + (j + 1) + '</span>' + pohChIn(c, i, j, 'lo', lh.lo, live) + '<span class="potil" aria-hidden="true">~</span>' + pohChIn(c, i, j, 'hi', lh.hi, live) + '<span class="pou">℃</span></span>'; }
       cells.push((own('ch') ? pohIn(c, i, 'ch', x.ch, '채널 수', 'potch', L('채널 수'), 'pohToolSet', 'poht', live) : pohSel(c, i, 'ch', x.ch, POH_CHN, '채널 수', 'potch', L('채널 수'), 'pohToolSet', 'poht', live, true, pohChTxt)) +
         (st ? '<span class="pochs" role="group" aria-label="' + esc(L('채널별 온도')) + '">' + st + '</span>' : ''));
-    } else if (kd === 'scr') cells.push(own('s') ? pohIn(c, i, 's', x.s, '가스', 'pots', L('가스'), 'pohToolSet', 'poht', live) : pohSel(c, i, 's', x.s, pohGasOpts(x.p, c), '가스', 'pots', L('가스'), 'pohToolSet', 'poht', live, true));
+    } else if (kd === 'scr') {   // 스크러버: 가스 → 인렛 수(1~6, 처음 4)
+      cells.push(own('s') ? pohIn(c, i, 's', x.s, '가스', 'pots', L('가스'), 'pohToolSet', 'poht', live) : pohSel(c, i, 's', x.s, pohGasOpts(x.p, c), '가스', 'pots', L('가스'), 'pohToolSet', 'poht', live, true));
+      var inl = x.inl == null ? POH_INL0 : x.inl;
+      cells.push(own('inl') ? pohIn(c, i, 'inl', inl, '인렛 수', 'potin', L('인렛 수'), 'pohToolSet', 'poht', live) : pohSel(c, i, 'inl', inl, POH_INL, '인렛 수', 'potin', L('인렛 수'), 'pohToolSet', 'poht', live, true, pohInlTxt));
+    }
     else cells.push(pohIn(c, i, 's', x.s, '공정', 'pots', L('공정'), 'pohToolSet', 'poht', live));
     h += '<span class="potl' + (x.t || x.p || x.s || (kd === 'chi' && x.ch) ? '' : ' z') + (kd === 'chi' && parseInt(x.ch, 10) > 0 ? ' poch' : '') + '" role="row" data-pgr="t">' + cells.join('<span class="podot" aria-hidden="true">·</span>') +
       (live && T.length ? '<button type="button" class="pohx" data-a="pohToolDel" data-id="' + c.id + '" data-k="' + i + '" title="이 장비 빼기" aria-label="Main Tool ' + (i + 1) + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';

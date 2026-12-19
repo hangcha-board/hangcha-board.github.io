@@ -3440,6 +3440,10 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.deepEqual(await opts('poht-a2-0-p'), ['Process', 'CVD', 'Etch'], '스크러버 = CVD 맨 위'); assert.equal(await fk('poht-a2-0-p').inputValue(), '');
   assert.equal(await R2.locator('.pob3 [data-f="ch"], .pob3 .pochr').count(), 0, '스크러버엔 채널 줄 없음');
   assert.deepEqual(await opts('poht-a2-0-s'), ['가스', ...CVD, ...ETCH, '직접 입력'], 'Process 비면 가스 둘 다');
+  assert.deepEqual(await R2.locator('.pob3 .potl').first().locator('.pgi').evaluateAll(a => a.map(e => e.dataset.f)), ['t', 'p', 's', 'inl'], '스크러버 순서: Process → 가스 → 인렛 수');
+  assert.deepEqual(await opts('poht-a2-0-inl'), ['비우기', '1인렛', '2인렛', '3인렛', '4인렛', '5인렛', '6인렛', '직접 입력'], '인렛 수 1~6'); assert.equal(await fk('poht-a2-0-inl').inputValue(), '4', '처음 값 4');
+  await fk('poht-a2-0-inl').selectOption('6'); await Z(); assert.equal((await cs('a2')).pjTools[0].inl, '6');
+  await fk('poht-a2-0-inl').selectOption('4'); await Z();
   await fk('poht-a2-0-t').click(); await p.keyboard.type('Tool A'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'poht-a2-0-p', 'Tab → Process');
   await fk('poht-a2-0-p').selectOption('CVD'); await Z();
   assert.deepEqual(await opts('poht-a2-0-s'), ['가스', ...CVD, '직접 입력'], 'CVD 가스 + 맨 끝 직접 입력');
@@ -3454,9 +3458,9 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.equal(await fk('poht-a2-0-s').evaluate(e => e.tagName + ':' + e.value), 'SELECT:Ar', '다시 고르는 칸, 적은 값 보임');
   await fk('poht-a2-0-s').selectOption({ label: '직접 입력' }); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal(await fk('poht-a2-0-s').evaluate(e => e.tagName + ':' + e.value), 'SELECT:Ar', '직접 입력 고르고 Esc = 그대로');
-  await R2.locator('.pob3 .poadd').click(); await Z(); assert.equal(await act(), 'poht-a2-1-t');
+  await R2.locator('.pob3 .poadd').click(); await Z(); assert.equal(await act(), 'poht-a2-1-t'); assert.equal(await fk('poht-a2-1-inl').inputValue(), '4', '새 줄도 4');
   await p.keyboard.type('Tool B'); await p.keyboard.press('Enter'); await Z(); assert.equal(await act(), 'poht-a2-1-p', 'Enter → Process');
-  await fk('poht-a2-1-p').selectOption('Etch'); await Z();
+  await fk('poht-a2-1-p').selectOption('Etch'); await Z(); assert.equal((await cs('a2')).pjTools[1].inl, '4', '고치면 4도 저장');
   o = await cs('a2'); assert.deepEqual([o.pjTool, o.pjProc], ['Tool A · Tool B', 'Etch'], '같은 Process는 한 번');
   await fk('poht-a2-1-p').focus(); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await act(), 'poht-a2-0-p', '↑ = 윗줄 같은 칸');
   await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await fk('poht-a2-0-p').inputValue(), 'Etch', '맨 윗줄 ↑에 값이 안 바뀜'); await p.keyboard.press('Escape');
