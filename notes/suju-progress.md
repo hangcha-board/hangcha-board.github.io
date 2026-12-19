@@ -269,3 +269,7 @@
 - 키: pohNavList · pohVert가 select도, 고르는 칸 ↑↓는 끝 줄에서도 값이 몰래 안 바뀌게 막음, F2 없음.
 - CSS: .pgi:hover 배경 줄이 background 줄임말이라 ⌄ 그림을 지움 → 그림은 .poh select.pgsel.pgi(더 무겁게), 잠긴 칸은 hover 없음.
 - 검사: 'P/O 머리' Main Tool 부분(칠러 순서 · 채널 2 → 채널 줄 위아래 · 20~70 · -5~15 · P/O pjCh 같이 · ↑, 스크러버 순서 · 가스 · Etch로 바꿔도 TEOS 남음 · 직접 입력 Ar · Esc · ↑, 다시 칠러면 채널 그대로 · Ar 글 칸), 'Product' 검사(칠러 스펙 줄 → Main Tool 채널 수).
+
+## 수주 57 + 원래 앱 116 (12/19): 스크러버 CVD "세정 가스(NF3) 포함"
+- 사용자 12/19(코디 전달 "그러자"): 스크러버 Process가 CVD일 때만 가스 칸 옆에 체크 하나. 가스는 하나만 고름. pjTools[i].nf3 '1'(CHG.pohToolChk, 체크 칸 input.pgchk는 pohNavList에 들어가고 키는 브라우저 기본). Etch로 바꾸면 체크는 안 보이고 자료는 그대로.
+

@@ -3451,10 +3451,13 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await fk('poht-a2-0-inl').selectOption('4'); await Z();
   await fk('poht-a2-0-t').click(); await p.keyboard.type('Tool A'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'poht-a2-0-p', 'Tab → Process');
   await fk('poht-a2-0-p').selectOption('CVD'); await Z();
+  const nf = R2.locator('.pob3 .potl').first().locator('.pochk'); assert.equal(await nf.innerText(), '세정 가스(NF3) 포함', 'CVD면 가스 옆에 체크 하나');
+  await nf.locator('input').click(); await Z(); assert.equal((await cs('a2')).pjTools[0].nf3, '1'); assert.equal(await nf.locator('input').isChecked(), true);
   assert.deepEqual(await opts('poht-a2-0-s'), ['가스', ...CVD, '직접 입력'], 'CVD 가스 + 맨 끝 직접 입력');
   await fk('poht-a2-0-s').selectOption('TEOS'); await Z();
   o = await cs('a2'); assert.deepEqual([o.pjTools[0].t, o.pjTools[0].p, o.pjTools[0].s], ['Tool A', 'CVD', 'TEOS']); assert.deepEqual([o.pjTool, o.pjProc], ['Tool A', 'CVD']);
   await fk('poht-a2-0-p').selectOption('Etch'); await Z();
+  assert.equal(await R2.locator('.pob3 .potl').first().locator('.pochk').count(), 0, 'Etch면 세정 가스 체크 없음'); assert.equal((await cs('a2')).pjTools[0].nf3, '1', '자료는 그대로');
   assert.deepEqual(await opts('poht-a2-0-s'), ['비우기', ...ETCH, 'TEOS', '직접 입력'], 'Etch 가스, 이미 고른 값은 그대로'); assert.equal(await fk('poht-a2-0-s').inputValue(), 'TEOS');
   await fk('poht-a2-0-s').selectOption({ label: '직접 입력' }); await Z();
   assert.equal(await act(), 'poht-a2-0-s'); assert.equal(await p.evaluate(() => document.activeElement.tagName), 'INPUT', '직접 입력 = 그 자리 글 칸');
