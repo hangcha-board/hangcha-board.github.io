@@ -2368,6 +2368,11 @@ span.apwh{cursor:inherit}
 .pochl{min-width:3.4em;font-size:11px;color:var(--s9)}
 .poh .pgi.pochi{min-width:2.2em;height:14px;padding:0 3px;border:1px solid var(--s6);border-radius:3px;background:#fff;text-align:center}
 .potil,.pou{color:var(--s9);font-size:11px}
+/* 칠러 = 상자 n개(모듈) · 스크러버 = 상자 하나 + 입구 n개 */
+.pogl{display:inline-flex;align-items:center;gap:3px;height:18px;margin:0 3px 0 2px;color:var(--s9);flex:none}
+.pogl svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round}
+.pogl rect{fill:var(--s2)}
+.poglt{font-size:11px;white-space:nowrap}
 .potl.z{border-style:dashed}
 .pott{font-weight:600}
 /* Process = 고르는 칸(CVD · Etch): 글 칸과 같은 높이 · 글꼴, 오른쪽 작은 ⌄ */

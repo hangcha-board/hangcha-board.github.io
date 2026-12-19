@@ -264,6 +264,7 @@
 - 칠러 채널: pjTools[i].ch(숫자) · .chT ['20~70', '-5~15'](펼친 카드 pjChT와 같은 꼴), 첫 장비 줄은 P/O c.pjCh · c.pjChT를 읽고(pohTools) 쓰면 같이 씀(CHG.pohToolSet ch · CHG.pohChTSet). 칸 .pochi data-fk pohc-<id>-<i>-<j>-lo|hi, 줄 .pochr data-pgr ch<i>(↑↓ = 위 · 아래 채널). 칩 .potl.poch = 높이 자동 · 위 맞춤.
 - 칠러 모델 칩 사양 = 기타만(옛 u 값이 있으면 그 모델만 보임). 칠러 Main Tool에 예전 가스(s) 값이 있으면 공정 글 칸으로만 보임. 52-sjap.js apC1: P/O 칠러 스펙 상자(pjSpecBox) 뺌 = 머리로 옮김, 항차에 적어 둔 칠러 채널 글만 있을 때 '스펙' 줄.
 - 칠러 연결(사용자 12/19 "그렇게 넣어줘"): 채널 2개 이상일 때만 pohSel 'cn' = 같은 챔버 / 같은 장비 다른 챔버 / 다른 장비(POH_CN, 직접 입력 없음, 비워 둬도 됨) = pjTools[i].cn. 폰처럼 좁으면 칩 안 채널 줄이 아래로 내려감(.potl.poch flex-wrap).
+- 모양(사용자 12/19 "칠러 채널 · 스크러버 인렛 차이 한눈에, 글 말고 모양"): pohGlyChi(n) = 채널 수 칸 옆 작은 상자 n개 + '모듈 ×n', pohGlyScr(n) = 인렛 수 칸 옆 상자 하나 + 위로 입구 n개(svg, 8개까지 그림), 설명은 title(올렸을 때만). .pogl.
 - 스크러버 인렛 수(사용자 12/19 "Process → 가스 → 인렛 수, 1~6, 처음 4"): pjTools[i].inl, POH_INL · POH_INL0 '4'. 안 적은 줄(inl 없음)은 pohTools가 4로 읽고 그 P/O Main Tool을 고칠 때 같이 저장, 비우기 = ''. 모델 칩 No. of Inlet(pjMods in ↔ 항차 pjInlet)은 따로 그대로(겹침, 사용자 확인 전).
 - 키: pohNavList · pohVert가 select도, 고르는 칸 ↑↓는 끝 줄에서도 값이 몰래 안 바뀌게 막음, F2 없음.
 - CSS: .pgi:hover 배경 줄이 background 줄임말이라 ⌄ 그림을 지움 → 그림은 .poh select.pgsel.pgi(더 무겁게), 잠긴 칸은 hover 없음.

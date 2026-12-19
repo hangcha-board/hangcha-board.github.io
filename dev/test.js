@@ -3432,6 +3432,7 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.deepEqual(await opts('poht-a2-0-cn'), ['연결', '같은 챔버', '같은 장비 다른 챔버', '다른 장비'], '채널 2개 이상 = 연결 고르기'); assert.equal(await fk('poht-a2-0-cn').inputValue(), '', '비워 둬도 됨');
   await fk('poht-a2-0-cn').selectOption('같은 장비 다른 챔버'); await Z(); assert.equal((await cs('a2')).pjTools[0].cn, '같은 장비 다른 챔버');
   assert.deepEqual(await R2.locator('.pob3 .pochl').allInnerTexts(), ['채널 1', '채널 2'], '채널 수 고르면 옆에 채널 줄');
+  assert.deepEqual([await R2.locator('.pob3 .pogl rect').count(), await R2.locator('.pob3 .poglt').innerText()], [2, '모듈 ×2'], '칠러 = 채널마다 따로 상자(모듈)');
   const cy = await R2.locator('.pob3 .pochr').evaluateAll(a => a.map(e => e.getBoundingClientRect().y)); assert.ok(cy[1] > cy[0] + 10, '위아래로, 채널 1이 맨 위');
   await fk('pohc-a2-0-0-lo').click(); await p.keyboard.type('20'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohc-a2-0-0-hi', '[ ] ~ [ ]');
   await p.keyboard.type('70'); await p.keyboard.press('Enter'); await Z(); assert.equal(await act(), 'pohc-a2-0-1-lo', 'Enter → 채널 2');
@@ -3445,6 +3446,7 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.deepEqual(await opts('poht-a2-0-s'), ['가스', ...CVD, ...ETCH, '직접 입력'], 'Process 비면 가스 둘 다');
   assert.deepEqual(await R2.locator('.pob3 .potl').first().locator('.pgi').evaluateAll(a => a.map(e => e.dataset.f)), ['t', 'p', 's', 'inl'], '스크러버 순서: Process → 가스 → 인렛 수');
   assert.deepEqual(await opts('poht-a2-0-inl'), ['비우기', '1인렛', '2인렛', '3인렛', '4인렛', '5인렛', '6인렛', '직접 입력'], '인렛 수 1~6'); assert.equal(await fk('poht-a2-0-inl').inputValue(), '4', '처음 값 4');
+  assert.deepEqual([await R2.locator('.pob3 .potl').first().locator('.pogl rect').count(), await R2.locator('.pob3 .potl').first().locator('.pogl path').count(), await R2.locator('.pob3 .potl').first().locator('.poglt').count()], [1, 4, 0], '스크러버 = 상자 하나 + 입구 4개');
   await fk('poht-a2-0-inl').selectOption('6'); await Z(); assert.equal((await cs('a2')).pjTools[0].inl, '6');
   await fk('poht-a2-0-inl').selectOption('4'); await Z();
   await fk('poht-a2-0-t').click(); await p.keyboard.type('Tool A'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'poht-a2-0-p', 'Tab → Process');
