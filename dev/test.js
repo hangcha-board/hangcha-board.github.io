@@ -3427,7 +3427,10 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.deepEqual(await opts('poht-a2-0-p'), ['Process', 'Etch', 'CVD'], '칠러 = Etch 맨 위'); assert.equal(await fk('poht-a2-0-p').inputValue(), '', '미리 고르지 않음');
   assert.equal(await fk('poht-a2-0-s').count(), 0, '칠러엔 가스 칸 없음');
   assert.deepEqual(await opts('poht-a2-0-ch'), ['채널 수', '1채널', '2채널', '3채널', '4채널', '직접 입력']);
+  await fk('poht-a2-0-ch').selectOption('1'); await Z(); assert.equal(await fk('poht-a2-0-cn').count(), 0, '채널 1개면 연결 칸 없음');
   await fk('poht-a2-0-ch').selectOption('2'); await Z();
+  assert.deepEqual(await opts('poht-a2-0-cn'), ['연결', '같은 챔버', '같은 장비 다른 챔버', '다른 장비'], '채널 2개 이상 = 연결 고르기'); assert.equal(await fk('poht-a2-0-cn').inputValue(), '', '비워 둬도 됨');
+  await fk('poht-a2-0-cn').selectOption('같은 장비 다른 챔버'); await Z(); assert.equal((await cs('a2')).pjTools[0].cn, '같은 장비 다른 챔버');
   assert.deepEqual(await R2.locator('.pob3 .pochl').allInnerTexts(), ['채널 1', '채널 2'], '채널 수 고르면 옆에 채널 줄');
   const cy = await R2.locator('.pob3 .pochr').evaluateAll(a => a.map(e => e.getBoundingClientRect().y)); assert.ok(cy[1] > cy[0] + 10, '위아래로, 채널 1이 맨 위');
   await fk('pohc-a2-0-0-lo').click(); await p.keyboard.type('20'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohc-a2-0-0-hi', '[ ] ~ [ ]');

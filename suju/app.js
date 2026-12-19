@@ -8005,12 +8005,12 @@ function pohTools(c) {
   return rows;
 }
 function pohToolsPut(c, T) {
-  T = T.map(function (x) { var o = { t: keepLine(x.t || '').trim(), p: keepLine(x.p || '').trim(), s: keepLine(x.s || '').trim() }, ch = keepLine(x.ch || '').trim(); if (ch) o.ch = ch; if ((x.chT || []).some(Boolean)) o.chT = x.chT.slice(); if (x.inl != null) o.inl = keepLine(String(x.inl)).trim(); return o; });
+  T = T.map(function (x) { var o = { t: keepLine(x.t || '').trim(), p: keepLine(x.p || '').trim(), s: keepLine(x.s || '').trim() }, ch = keepLine(x.ch || '').trim(); if (ch) o.ch = ch; if ((x.chT || []).some(Boolean)) o.chT = x.chT.slice(); if (x.inl != null) o.inl = keepLine(String(x.inl)).trim(); if (x.cn) o.cn = keepLine(x.cn).trim(); return o; });
   c.pjTools = T; c.pjTool = T.map(function (x) { return x.t; }).filter(Boolean).join(' · '); c.pjProc = pohUniq(T.map(function (x) { return x.p; })).join(' · ');
   pohDqOff(c, 'pjTools');
 }
 CHG.pohToolSet = function (el) {
-  var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), f = el.getAttribute('data-f'); if (!c || c.closed || !(i >= 0) || !/^(t|p|s|ch|inl)$/.test(f)) return false;
+  var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), f = el.getAttribute('data-f'); if (!c || c.closed || !(i >= 0) || !/^(t|p|s|ch|inl|cn)$/.test(f)) return false;
   var T = pohTools(c), v = keepLine(el.value).trim(), fk = 'poht-' + c.id + '-' + i + '-' + f, sel = '[data-fk="' + fk + '"]';
   if (el.value === POH_OWN) { ui.pohOwn = fk; ui.focus = fk; render(); var q = document.querySelector(sel); if (q && q.select) q.select(); return false; }   // 직접 입력 → 그 자리 글 칸(적힌 값 골라 둠 = 치면 바뀜)
   if (f === 'ch') v = v.replace(/\s*(ch|채널|개)$/i, '');
@@ -8151,9 +8151,10 @@ function pohIn(c, i, f, v, ph, cls, lab, dc, pre, live) {
  * 엑셀 목록 칸처럼 ↑↓ = 위 · 아래 줄, Enter · Tab = 다음 칸, 펼치기 = 누르기 · Space · Alt+↓ */
 var POH_PROC = ['CVD', 'Etch'], POH_GAS = { CVD: ['TEOS', 'SiH4', 'DCS', 'WF6', 'TiCl4', 'TMA', 'NH3'], Etch: ['CF4', 'C4F8', 'NF3', 'SF6', 'CHF3', 'Cl2', 'HBr', 'BCl3'] }, POH_OWN = '\u0001own';
 /* Process 순서 = 제품 따라(사용자 12/19): 칠러는 Etch 맨 위(주로 식각), 스크러버는 CVD 맨 위. 미리 골라 두지는 않음.
- * Process 다음 = 칠러는 채널 수(1~4 + 직접 입력) → 바로 옆에 "채널 1" "채널 2" … 줄이 위아래로, 줄마다 [ ] ~ [ ] ℃ (사용자가 적음).
+ * Process 다음 = 칠러는 채널 수(1~4 + 직접 입력) → 2개 이상이면 연결(같은 챔버 / 같은 장비 다른 챔버 / 다른 장비, 비워 둬도 됨) → 바로 옆에 "채널 1" "채널 2" … 줄이 위아래로, 줄마다 [ ] ~ [ ] ℃ (사용자가 적음).
  *   채널 수 = pjTools[i].ch, 온도 = pjTools[i].chT ['20~70', …](펼친 카드 칠러 채널 온도와 같은 꼴). 첫 장비 줄은 P\u004f의 pjCh · pjChT(예전 '스펙' 칸)와 같은 자료.
  * 스크러버는 가스(위 목록 + 직접 입력) → 인렛 수(1~6, 처음 4 = pjTools[i].inl, 안 적은 줄은 4로 보고 그 P\u004f Main Tool을 고칠 때 같이 저장, 비우면 ''), 그 밖(장비만 · 파츠 · 안 고름)은 공정 글 칸. 가스 · 공정 = pjTools[i].s — 제품을 바꿔도 적힌 값은 그대로(목록 밖 값으로 보임, 칠러에선 적힌 값이 있을 때만 글 칸) */
+var POH_CN = ['같은 챔버', '같은 장비 다른 챔버', '다른 장비'];   // 칠러 채널 2개 이상일 때만 "연결"(비워 둬도 됨, 사용자 12/19) = pjTools[i].cn
 var POH_CHN = ['1', '2', '3', '4'], POH_INL = ['1', '2', '3', '4', '5', '6'], POH_INL0 = '4';   // 스크러버 인렛 수: 처음 값 4(우리 스크러버 기본, 사용자 12/19)
 function pohChTxt(v) { return /^\d+$/.test(v) ? v + '채널' : v; }
 function pohInlTxt(v) { return /^\d+$/.test(v) ? v + '인렛' : v; }
@@ -8305,6 +8306,7 @@ function pohToolsHtml(c, live) {
       var nC = Math.min(parseInt(x.ch, 10) || 0, 12), A = x.chT || [], st = '';
       for (var j = 0; j < nC; j++) { var lh = pohChSplit(A[j]); st += '<span class="pochr" data-pgr="ch' + i + '"><span class="pochl">채널 ' + (j + 1) + '</span>' + pohChIn(c, i, j, 'lo', lh.lo, live) + '<span class="potil" aria-hidden="true">~</span>' + pohChIn(c, i, j, 'hi', lh.hi, live) + '<span class="pou">℃</span></span>'; }
       cells.push((own('ch') ? pohIn(c, i, 'ch', x.ch, '채널 수', 'potch', L('채널 수'), 'pohToolSet', 'poht', live) : pohSel(c, i, 'ch', x.ch, POH_CHN, '채널 수', 'potch', L('채널 수'), 'pohToolSet', 'poht', live, true, pohChTxt)) +
+        (nC >= 2 ? '<span class="podot" aria-hidden="true">·</span>' + pohSel(c, i, 'cn', x.cn || '', POH_CN, '연결', 'potcn', L('채널 연결'), 'pohToolSet', 'poht', live) : '') +
         (st ? '<span class="pochs" role="group" aria-label="' + esc(L('채널별 온도')) + '">' + st + '</span>' : ''));
     } else if (kd === 'scr') {   // 스크러버: 가스 → 인렛 수(1~6, 처음 4)
       cells.push(own('s') ? pohIn(c, i, 's', x.s, '가스', 'pots', L('가스'), 'pohToolSet', 'poht', live) : pohSel(c, i, 's', x.s, pohGasOpts(x.p, c), '가스', 'pots', L('가스'), 'pohToolSet', 'poht', live, true));
