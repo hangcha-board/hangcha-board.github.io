@@ -337,3 +337,10 @@
 - 56-duty.js + css/66-duty.css: 업무 분장(ui.tplView 2, meta().duty). 함정: 칸을 떠난 늦은 저장(commitPending)이 줄을 지운 뒤 다른 줄에 쓰던 것 → defaultValue로 자리 확인.
 - 51-sjproj: pjWatch · 상황 합계 · hc_pjui 지움, 52-sjap 범례 지움. 41-lanes/46-mini: 수주 목록 + 없음, 40-board blkPopHtml 업체 우클릭 첫 줄. build.js: PO→건 · 항차→장비 바꿈 뺌.
 - 검사: test.js '12/19 밤 사용자 — 업무 분장 …', '12/20 사용자 — 인코텀즈 …', PO 머리 검사 스크러버 부분 새로.
+
+## 수주 65 덧붙임 (12/19 밤 막판)
+- 제품 라벨 Equip. / Parts · 모델 줄 비고(pjMods[i].x) · 표기 규칙(meta().spell, 57-spell.js) · 기본 띠 담당 칸 뺌 · 고객사 옆 업체 이름 자동 글 뺌.
+- End-user 자동 값 없앰: Agent 고를 때 업체 이름을 End-user에 넣던 코드 지움. 읽을 때(normDoc) End-user = 업체 이름이고 직접 적은 표시(pjEndUMe) 없으면 비움.
+- 고객사 테두리 = 수요처(pjAgent) · End-user(pjEndU), 둘 다 있으면 "= 일치" / "≠ 3자 무역". [End-user | Agent] 드롭다운(pjCuT)은 화면에서 뺌(값 보관).
+- Deliver to 테두리 = 도시명 → 공장명 → 팹명(항차 도착지도 같은 순서).
+- 58-remember.js: 이름 칸(수요처 · End-user · 도시/공장/팹 · 모델명 · 비고)에 사용자가 적은 값 기억(meta().own[cust|city|plant|fab|model|note]) → 칸 누르면 목록, 글로 걸러짐, ↓ Enter · 클릭으로 고름, 자동으로 안 채움.
