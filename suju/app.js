@@ -1,7 +1,7 @@
 /* 신규 수주 관리 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":61,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":62,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1509,12 +1509,22 @@ var ICO_L = '<svg class="harr" viewBox="0 0 16 16" aria-hidden="true"><path d="M
  * 순서 = 화면 순서(윗줄 → 그 하위 → 다음 윗줄, 모듈은 층 순서, 만약 · 끝낸 · 안 됨 줄은 건너뜀). 체크 안 된 첫 줄이 지금.
  * 틀리면 우클릭 "지금 할 일로 지정"(c.nowIt, 그 줄을 체크하면 저절로 풀림) · "자동으로 되돌리기". 표시 = 주황 동그라미(번호 줄은 번호가 주황) */
 var NOWC = {};
-function nowOrder(cid) {
+/* Task 칸(수주 관리표 Task1~4, 사용자 12/19 "1행 4열 Task1~Task4"): 맨 윗줄의 it.tk('' = Task1 · '2' · '3' · '4'), 하위 · 모듈 층은 맨 윗줄을 따라감 */
+var TKS = ['', '2', '3', '4'];
+function tkOf(it) { var t = it, n = 0; while (t && parentOf2(t) && n++ < 40) t = parentOf2(t); return (t && t.tk) || ''; }
+function tkSet(it, tk) { if (tk && tk !== '1') it.tk = String(tk); else delete it.tk; }
+function nowPin(c, tk) { return !c ? '' : tk ? (c.nowItTk && c.nowItTk[tk]) || '' : c.nowIt || ''; }
+function nowPinSet(c, tk, id) {
+  if (!tk) { if (id) c.nowIt = id; else delete c.nowIt; return; }
+  var m = c.nowItTk || {}; if (id) m[tk] = id; else delete m[tk];
+  if (Object.keys(m).length) c.nowItTk = m; else delete c.nowItTk;
+}
+function nowOrder(cid, tk) {
   var out = [];
   if (SJ) {
     var walk = function (x) { if (x.ended || sjK(x) === 'ev') return; out.push(x); sjSubs(x).forEach(walk); };
     sjTops(cid).forEach(function (t) {
-      if (t.ended) return;
+      if (t.ended || (t.tk || '') !== (tk || '')) return;
       if (!sjIsHead(t)) { walk(t); return; }
       sjLayers(t).forEach(function (ly) { if (ly.items) ly.items.forEach(walk); });
     });
@@ -1525,29 +1535,31 @@ function nowOrder(cid) {
   return out;
 }
 function nowOpen(x) { return x && !x.del && !x.ended && showSide(x) !== 'done' && !(SJ && (sjDone(x) || x.fail || sjRole(x) === 'if')); }
-function nowLineId(cid) {
+function nowLineId(cid, tk) {   // Task 칸마다 하나(tk), 원래 앱은 늘 ''
   if (!cid || tplIsCase(cid)) return '';   // 모듈 틀(54-modtpl.js) 안은 '지금 할 일' 칠하지 않음
-  if (NOWC[cid] != null) return NOWC[cid];
-  var c = IX.cs[cid], pin = c && c.nowIt && IX.item[c.nowIt], id = '';
-  if (pin && pin.caseId === cid && nowOpen(pin)) id = pin.id;
-  else { var L = nowOrder(cid); for (var i = 0; i < L.length; i++) if (nowOpen(L[i])) { id = L[i].id; break; } }
-  return (NOWC[cid] = id);
+  tk = SJ ? tk || '' : ''; var key = cid + '|' + tk;
+  if (NOWC[key] != null) return NOWC[key];
+  var c = IX.cs[cid], pid = nowPin(c, tk), pin = pid && IX.item[pid], id = '';
+  if (pin && pin.caseId === cid && nowOpen(pin) && (!SJ || tkOf(pin) === tk)) id = pin.id;
+  else { var L = nowOrder(cid, tk); for (var i = 0; i < L.length; i++) if (nowOpen(L[i])) { id = L[i].id; break; } }
+  return (NOWC[key] = id);
 }
-function nowPinned(it) { var c = it && IX.cs[it.caseId]; return !!(c && c.nowIt === it.id && nowOpen(it)); }
+function nowTk(it) { return SJ ? tkOf(it) : ''; }
+function nowPinned(it) { var c = it && IX.cs[it.caseId]; return !!(c && nowPin(c, nowTk(it)) === it.id && nowOpen(it)); }
 ACT.nowSet = function (el, e) {
   if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], c = it && IX.cs[it.caseId]; ui.pop = null; if (!it || !c || !nowOpen(it)) { render(); return; }
-  change(function () { c.nowIt = it.id; touch('cases', c); }, '지금 할 일로 지정했어 (Ctrl+Z로 되돌리기)');
+  change(function () { nowPinSet(c, nowTk(it), it.id); touch('cases', c); }, '지금 할 일로 지정했어 (Ctrl+Z로 되돌리기)');
 };
 ACT.nowAuto = function (el, e) {
-  if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], c = it && IX.cs[it.caseId]; ui.pop = null; if (!c || !c.nowIt) { render(); return; }
-  change(function () { delete c.nowIt; touch('cases', c); }, '지금 할 일을 자동으로 되돌렸어');
+  if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], c = it && IX.cs[it.caseId]; ui.pop = null; if (!c || !nowPin(c, nowTk(it))) { render(); return; }
+  change(function () { nowPinSet(c, nowTk(it), ''); touch('cases', c); }, '지금 할 일을 자동으로 되돌렸어');
 };
 function nowMenuHtml(it) {
   if (!nowOpen(it)) return '';
-  var c = IX.cs[it.caseId], on = nowLineId(it.caseId) === it.id;
+  var c = IX.cs[it.caseId], on = nowLineId(it.caseId, nowTk(it)) === it.id;
   return '<div class="psub"><span class="psl">지금 할 일</span><span class="pseg">' +
     '<button type="button" data-a="nowSet" data-id="' + it.id + '"' + (on ? ' class="on" aria-pressed="true"' : '') + '>' + (on ? '지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : ' (자동)') : '이 줄을 지금 할 일로 지정') + '</button>' +
-    (c && c.nowIt ? '<button type="button" data-a="nowAuto" data-id="' + it.id + '">자동으로 되돌리기</button>' : '') + '</span></div>';
+    (c && nowPin(c, nowTk(it)) ? '<button type="button" data-a="nowAuto" data-id="' + it.id + '">자동으로 되돌리기</button>' : '') + '</span></div>';
 }
 function lineHtml(it, where, o) {
   var s = showSide(it), late = isLate(it), open = ui.openItem === it.id && where === 'board';
@@ -1559,11 +1571,11 @@ function lineHtml(it, where, o) {
   var past = where === 'board' && (IX.kids[it.id] || []).some(function (k) { var x = IX.item[k]; return x && !x.del; });
   var lcc = SJ ? '' : linkColor(it), ht = lcc ? chainHeight(it) : 0;
   var sty = (lcc ? '--lc:' + lcc + ';' : '') + (nestD > 1 ? '--sd:' + Math.min(nestD, 3) + ';' : '');
-  var isNow = where === 'board' && nowLineId(it.caseId) === it.id;
+  var nTk = where === 'board' ? nowTk(it) : '', isNow = where === 'board' && nowLineId(it.caseId, nTk) === it.id;
   var h = '<div class="ln' + (isNow ? ' isnow' : '') + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (!(SJ && o && o.ap) && pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
   if (tie) h += suprHtml(tie);   // 다른 칸에 있는 윗줄 이름 (하위 항목이라는 표시)
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
-  if (isNow && !(SJ && o && o.ap && o.ap.n)) h += '<i class="nowdot" title="지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : '') + '" aria-label="지금 할 일"></i>';   // 번호 줄은 번호가 주황
+  if (isNow && !(SJ && o && o.ap && o.ap.n)) h += '<i class="nowdot' + (nTk ? ' tk' + nTk : '') + '" title="지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : '') + '" aria-label="지금 할 일"></i>';   // 번호 줄은 번호가 주황
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
   // 하위 줄은 늘 윗줄 밑에 보이고, 끝난 하위는 끝난 줄 규칙대로 접힘 (숫자 딱지 없음)
   /* 고치는 줄 = 글 자리만 쓰는 칸으로 바뀜. 앞뒤 딱지(번호 · PIC · 날짜 · 시점 · 사람)는 그대로 둬서 글 폭 · 줄바꿈 · 높이가 안 바뀜
@@ -1926,7 +1938,7 @@ ACT.itemClose = function () { ui.openItem = ''; render(); };
 function itemLog(it, text) { put('logs', { id: uid(), caseId: it.caseId, stepId: it.stepId || '', itemId: it.id, t: now(), from: 'sys', text: text }); }
 function setSide(it, side, note) {
   it.prev = it.side === 'done' ? it.prev : showSide(it); it.side = side; it.m = now(); delete it.stay; delete it.ended;
-  if (side === 'done') { it.doneAt = now(); var nc = IX.cs[it.caseId]; if (nc && nc.nowIt === it.id) { delete nc.nowIt; touch('cases', nc); } }   // 지금 할 일로 직접 지정한 줄을 끝내면 다시 자동
+  if (side === 'done') { it.doneAt = now(); var nc = IX.cs[it.caseId], ntk = nowTk(it); if (nc && nowPin(nc, ntk) === it.id) { nowPinSet(nc, ntk, ''); touch('cases', nc); } }   // 지금 할 일로 직접 지정한 줄을 끝내면 다시 자동
   if (note) itemLog(it, note);
   touch('items', it);
 }
@@ -2444,7 +2456,8 @@ function blkPopHtml(p) {
   if (p.k === 'co') { var co = IX.company[p.id]; if (!co) return ''; name = co.name; what = '업체'; urg = urgRowHtml('co', co.id, urgOwn(co)); }
   else if (p.k === 'case') { var c = IX.cs[p.id]; if (!c) return ''; name = c.name; what = isLot(c) ? '장비' : '건'; urg = urgRowHtml('case', c.id, urgOwn(c)); }
   else { var n = bandLines(p.id).length; if (!n) return ''; name = '흐름 띠 (줄 ' + n + '개)'; what = '흐름'; }
-  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' + urg +
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' +
+    (SJ && p.rail && p.k === 'case' && !isLot(IX.cs[p.id]) && !IX.cs[p.id].closed ? '<button data-a="railAddSub" data-id="' + p.id + '">+ \ud56d\ucc28 추가하기</button>' : '') + urg +   // 수주 목록 P\u004f 줄(사용자 12/19 "+ 없애자 · 우클릭하면 첫 번째를 + 장비 추가하기")
     (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') + (p.k === 'case' ? miniMenuBtn(IX.cs[p.id]) + coMoveHtml(p) : '') + (p.k !== 'band' ? '<button data-a="blkDup">복제 <span class="mut">Ctrl+D</span></button>' : '') +
     (SJ && !p.rail && p.k !== 'band' ? '' : '<button class="pdel" data-a="blkDel">삭제하기 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button>') + '</div>';   // 수주 앱(사용자 12/17): 판의 머리(업체 · 건 · 장비 헤딩)는 못 지움. 지우기는 왼쪽 목록에서
 }
@@ -3401,7 +3414,7 @@ function railHtml(cos) {
           var sl = ui.sel && IX.cs[ui.sel], slp = sl && parentOf(sl);
           var on = here && ((ui.only === c.id && !(slp && slp.id === c.id)) || (ui.only && ui.sel === c.id && d > 1));   // 고른 줄 하나만 칠함 (하위를 고르면 윗 건은 안 칠함)
           return '<div class="rk">' + (railEd('case', c.id) ? (SJ && d === 1 ? '<div class="ri k redit sjpo"><span class="rlotn">P\u004f No.</span>' + rinHtml('po', c.id, sjPoNum(c)) + '</div>' : '<div class="ri k redit' + (d > 1 ? ' k2' : '') + '"><i class="rdot" aria-hidden="true"></i>' + rinHtml('case', c.id, c.name) + '</div>') :
-            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id, c.closed) || (SJ ? '' : '<i class="rdot" aria-hidden="true"></i>')) + (SJ ? (d > 1 ? '<span class="rlotn' + pohLotTag(sjRailLot(c)) + '">' + sjRailLot(c) + '</span>' + pjKindTag(c) + '<span class="tx">' + esc(sjRailName(c)) + '</span>' : sjRailPo(c)) : '<span class="tx">' + esc(c.name) + '</span>') + (d === 1 && !TOUCH && !c.closed ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 장비(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 장비 추가">' + ICO.plus + '</span>' : '') + (isPre(c) && !SJ ? '<span class="pretag sm">건 전</span>' : '') + (SJ ? '' : railNum(OT.tot[c.id])) + '</button>') + tree(c.id, d + 1) + '</div>';   // 수주 앱 = 원래 앱과 같은 모양(12/19 밤 사용자 "디자인은 원래 진행사항이 더 예뻐, 기능은 그대로"), 오른쪽 숫자 없음(사용자 "맨 우측 대수는 그냥 빼줘, 불필요해"). P\u004f 줄 = 가지 선 · 작은 회색 "P\u004f No." · 적은 P\u004f 번호만(비면 확인 필요), 두 번 누르면 P\u004f 번호 고치기(사용자 12/19). \ud56d\ucc28 줄 = 가지 선 · 작은 회색 "n\ud56d\ucc28"(하나면 테 두른 "단일") · CHI/SCR 딱지 · 모델(대수)(사용자 그림)
+            '<button type="button" class="ri k' + (d > 1 ? ' k2' : '') + (on ? ' cur' : '') + (etaPast(c, now()) ? ' eta' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + (etaPast(c, now()) ? ' · ETA ' + etaOf(c, now()) + ' 지남' : '') + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)">' + (urgDot(urgOfCase(c), 'rdot', TOUCH ? '' : 'case', c.id, c.closed) || (SJ ? '' : '<i class="rdot" aria-hidden="true"></i>')) + (SJ ? (d > 1 ? '<span class="rlotn' + pohLotTag(sjRailLot(c)) + '">' + sjRailLot(c) + '</span>' + pjKindTag(c) + '<span class="tx">' + esc(sjRailName(c)) + '</span>' : sjRailPo(c)) : '<span class="tx">' + esc(c.name) + '</span>') + (d === 1 && !TOUCH && !c.closed && !SJ ? '<span class="radd" data-a="railAddSub" data-id="' + c.id + '" role="button" title="' + esc(c.name) + ' 아래에 장비(1차 · 2차) 추가" aria-label="' + esc(c.name) + ' 아래에 장비 추가">' + ICO.plus + '</span>' : '') + (isPre(c) && !SJ ? '<span class="pretag sm">건 전</span>' : '') + (SJ ? '' : railNum(OT.tot[c.id])) + '</button>') + tree(c.id, d + 1) + '</div>';   // 수주 앱 = 원래 앱과 같은 모양(12/19 밤 사용자 "디자인은 원래 진행사항이 더 예뻐, 기능은 그대로"), 오른쪽 숫자 없음(사용자 "맨 우측 대수는 그냥 빼줘, 불필요해"). P\u004f 줄 = 가지 선 · 작은 회색 "P\u004f No." · 적은 P\u004f 번호만(비면 확인 필요), 두 번 누르면 P\u004f 번호 고치기(사용자 12/19). \ud56d\ucc28 줄 = 가지 선 · 작은 회색 "n\ud56d\ucc28"(하나면 테 두른 "단일") · CHI/SCR 딱지 · 모델(대수)(사용자 그림)
         }).join('') + '</div>';
       };
       h += tree('', 1);
@@ -3860,8 +3873,9 @@ ACT.sjPar = function (el, e) {
 };
 /* 종류 바꾸기 (명세 5-2): 자료는 kind만 바뀌는 게 기본. 만약 ↔ 할 일은 붙는 자리(윗줄)도 바뀜 */
 function sjInsertAfter(it, newParentId, after) {
-  var p = newParentId ? IX.item[newParentId] : null, sib = (p ? sjKids(p) : sjTops(it.caseId)).filter(function (x) { return x.id !== it.id; }), i = after ? sib.indexOf(after) : -1;
+  var p = newParentId ? IX.item[newParentId] : null, sib = (p ? sjKids(p) : sjTops(it.caseId)).filter(function (x) { return x.id !== it.id; }), i = after ? sib.indexOf(after) : -1, tk0 = tkOf(it);
   it.parent = newParentId || '';
+  if (!p) tkSet(it, after ? tkOf(after) : tk0);   // 맨 윗줄로 올라오면 있던 Task 칸 그대로
   sib.splice(i < 0 ? sib.length : i + 1, 0, it); sjRenum(sib);
 }
 function sjSetKind(it, v) {
@@ -3989,6 +4003,7 @@ function sjRowAdd(it, dir) {
   }
   var col = colKey(it); if (col !== 'in' && col !== 'cu') col = 'me';
   nw = sjNew(it.caseId, col, '', { noParse: true, parent: pid });
+  if (!pid) tkSet(nw, tkOf(it));   // 위 · 아래 행 = 기준 줄의 Task 칸
   if (sjK(it) === 'if' && r === 'if') nw.kind = 'if';
   L.splice(at, 0, nw); sjRenum(L); touch('items', nw);
   return nw;
@@ -5513,7 +5528,10 @@ function sjDropAt(it, x, y) {
   return null;
 }
 /* 관리표 할 일 목록 위: 줄 위 · 아래 가장자리 = 그 앞 · 뒤, 한가운데 = 하위로, 목록 빈 곳 · 쓰는 줄 = 맨 아래. ◆ 머리(모듈째)는 다른 할 일 단위 앞 · 뒤로 */
-function apDropAt(it, under, x, y) {
+function apDropAt(it, under, x, y) {   // 관리표 Task 칸: 놓은 칸의 tk(at.tk)를 맨 윗줄로 놓일 때 씀(sjDrop)
+  var r = apDropAt0(it, under, x, y), L = r && under.closest('.apl[data-tk]'); if (r && L) r.tk = L.getAttribute('data-tk') || ''; return r;
+}
+function apDropAt0(it, under, x, y) {
   var row = under.closest('.apr[data-id]') || under.closest('.mcard[data-id]'), cid = row && row.getAttribute('data-id'), c = cid && IX.cs[cid]; if (!c || c.closed) return null;
   var ln = under.closest('.apl .ln[data-id]'), t = ln && IX.item[ln.getAttribute('data-id')];
   if (t && (t.id === it.id || isUnder(t, it))) return null;
@@ -5557,6 +5575,12 @@ function sjGroup(t) {
 function sjDrop(it, at) {
   var msg = '옮겼어';
   change(function () {
+    sjDrop0(it, at); if (at.tk != null && !parentOf2(it)) { tkSet(it, at.tk); touch('items', it); }   // 다른 Task 칸에 놓으면 그 칸으로
+  }, msg);
+}
+function sjDrop0(it, at) {
+  var msg = '';
+  (function () {
     sjDetach(it);
     var m = at.mode;
     if (m === 'ibefore' || m === 'iafter') {   // 이슈째 순서
@@ -5566,7 +5590,7 @@ function sjDrop(it, at) {
     }
     if (m === 'apend') {   // 관리표 맨 아래: 마지막이 모듈이면 그 모듈 맨 아래 층, 아니면 머리 없는 줄 맨 끝 (쓰는 줄과 같은 규칙)
       sjMoveCase(it, at.cid); delete it.par; if (sjK(it) === 'if') delete it.kind; it.parent = ''; reindex();
-      var tq = sjTops(at.cid).filter(function (x) { return x.id !== it.id && !x.ended; }), lq = tq[tq.length - 1], hq = lq && sjIsHead(lq) && !sjIsHead(it) ? lq : null;
+      var tq = sjTops(at.cid).filter(function (x) { return x.id !== it.id && !x.ended && (at.tk == null || (x.tk || '') === at.tk); }), lq = tq[tq.length - 1], hq = lq && sjIsHead(lq) && !sjIsHead(it) ? lq : null;
       if (hq) { it.parent = hq.id; reindex(); }
       var sq = (hq ? sjKids(hq) : sjTops(at.cid)).filter(function (x) { return x.id !== it.id; }); sq.push(it); sjRenum(sq); msg = '맨 아래로 옮겼어'; return;
     }
@@ -5606,7 +5630,7 @@ function sjDrop(it, at) {
       var sib = (p ? sjKids(p) : sjTops(t.caseId)).filter(function (x) { return x.id !== it.id; }), k2 = sib.indexOf(anchor);
       sib.splice(k2 < 0 ? sib.length : after ? k2 + 1 : k2, 0, it); sjRenum(sib); msg = '순서를 바꿨어';
     }
-  }, msg);
+  })();
 }
 
 /* ───────── 배경 줄 끌기 (사용자 12/17 "모든 블록 잡고 끌기 · 반투명 · 밀어내기") ─────────
@@ -6459,8 +6483,8 @@ var AP_WHEN = ['즉시', 'P\u004f 전', '출하 전', '셋업 전', '회신 직�
 var AP_PILLS = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', 'Set-up'], ['eval', '평가']];
 var AP_MORE = [['run', '운영 중'], ['mass', '양산'], ['hold', '반품 · 보류']];
 var AP_CC = ['#2f62c9', '#d0433f', '#23915a', '#7b52c9', '#cf7a1f', '#1f8f9e'];
-var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: 'Agent사', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: '궁극 목표' };
-var AP_LONG = { pjWhy: 1, pjProb: 1, pjGoal: 1, pjRmk: 1, pjPoNt: 1 };
+var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: 'Agent사', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제', pjGoal: '궁극 목표' };
+var AP_LONG = { pjWhy: 1, pjProb: 1, pjProb2: 1, pjProb3: 1, pjProb4: 1, pjGoal: 1, pjRmk: 1, pjPoNt: 1 };
 function apOn() { return SJ && !ui.sjf.apOff; }
 /* 날짜: 올해면 12.17, 다른 해면 '27.01.30 (관리표 모양) */
 function apMD(t) { return fmtYMD(t); }   // 날짜는 어디서나 연도까지 2026.12.17 (사용자 규칙 12/17: 같은 종류는 같은 규칙)
@@ -6517,8 +6541,8 @@ function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co,
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
   var open = apOpen(c), live = !c.closed, lots = apLots(c);
-  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg">' +   // 맨 위 = P\u004f 머리(55-pohead.js 세 띠)
-    '<span class="aptl">Task</span>' + apC4(c, lots, open, live) + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
+  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4">' +   // 맨 위 = P\u004f 머리(55-pohead.js 세 띠)
+    apTk4(c, lots, open, live) + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
 }
 function apKV(lab, v, cls) { return '<div class="apkv' + (cls ? ' ' + cls : '') + '"><span class="apk">' + lab + '</span><span class="apv">' + v + '</span></div>'; }
 function apRo(v) { return v ? '<span class="apro">' + esc(v) + '</span>' : DASH; }
@@ -6573,11 +6597,14 @@ function apC3(c, lots, open, live) {
   });
   return h + '</div>';
 }
-/* Action Plan: 해결할 문제 + 번호 붙은 할 일(두 단) + 맨 아래 쓰는 줄 */
-function apC4(c, lots, open, live) {
-  var show = !!ui.sjf.endOpen[c.id + ':ap'], R = apUnits(c, show);
-  var h = '<div class="apc4"><div class="approb"><span class="apl0">해결할 문제</span>' + apF(c, 'pjProb') + '</div>' + apList(c, R, live);
-  if (R.endedN || show) h += '<button type="button" class="dmore apend" data-a="sjEndMore" data-k="' + c.id + ':ap">' + (show ? '끝난 것 접기' : '끝난 것 ' + R.endedN) + '</button>';
+/* Task 칸 넷(사용자 12/19 "그 열을 한 네 개 만들자, 1행 4열, 헤딩은 Task1~Task4" · "당면한 거 색칠 색깔 다르게, 동시에 task 4열 다 써도 알아보게"):
+ * 칸마다 해결할 문제(Task1 = pjProb, 2~4 = pjProb2~4) + 번호 할 일(맨 윗줄 it.tk) + 쓰는 줄. 지금 할 일 색 = Task1 주황 · 2 파랑 · 3 초록 · 4 보라. 장비 할 일 묶음은 Task1 */
+function apTk4(c, lots, open, live) { return TKS.map(function (tk, i) { return '<div class="aptk k' + (i + 1) + '" data-tk="' + tk + '"><span class="aptl">Task' + (i + 1) + '</span>' + apC4(c, i ? [] : lots, open, live, tk) + '</div>'; }).join(''); }
+/* Action Plan: 해결할 문제 + 번호 붙은 할 일 + 맨 아래 쓰는 줄 */
+function apC4(c, lots, open, live, tk) {
+  tk = tk || ''; var ek = c.id + ':ap' + tk, show = !!ui.sjf.endOpen[ek], R = apUnits(c, show, tk);
+  var h = '<div class="apc4"><div class="approb"><span class="apl0">해결할 문제</span>' + apF(c, 'pjProb' + tk) + '</div>' + apList(c, R, live, false, tk);
+  if (R.endedN || show) h += '<button type="button" class="dmore apend" data-a="sjEndMore" data-k="' + ek + '">' + (show ? '끝난 것 접기' : '끝난 것 ' + R.endedN) + '</button>';
   lots.forEach(function (l, i) {   // 장비에만 있는 할 일 · 모듈(옛 판에서만 고치던 것) = 건 할 일 밑에 "n장비" 묶음으로, 판 줄과 같은 조작. 없는 장비는 안 그림
     if (!sjTops(l.id).length) return;
     var sh = !!ui.sjf.endOpen[l.id + ':ap'], Q = apUnits(l, sh);
@@ -6590,10 +6617,11 @@ function apC4(c, lots, open, live) {
 function apC5(c) { return '<div class="apc5"><span class="apl0 apgl">목표</span>' + apF(c, 'pjGoal', '미확인', 'apgoal') + '</div>'; }
 
 /* 할 일 단위: 머리 없는 줄(번호) · 모듈 머리(◆) · 모듈 층(번호, 동시에는 같은 번호) · 중간에 일어난 일 · 만약 */
-function apUnits(c, show) {
-  var U = [], n = 0, endedN = 0;
+function apUnits(c, show, tk) {   // tk = Task 칸('' · '2' · '3' · '4'), 안 주면 다(간단히 보기 카드)
+  var U = [], n = 0, endedN = 0, all = tk == null;
   var ifs = function (x, d) { sjIfs(x).forEach(function (y) { if (y.ended && !show) { endedN++; return; } U.push({ t: 'if', it: y, d: d }); ifs(y, d + 1); }); };
   sjTops(c.id).forEach(function (t) {
+    if (!all && (t.tk || '') !== tk) return;
     if (t.ended && !show) { endedN++; return; }
     if (!sjIsHead(t)) { n++; U.push({ t: 'it', it: t, n: n }); ifs(t, 1); return; }
     U.push({ t: 'hd', it: t });
@@ -6605,7 +6633,7 @@ function apUnits(c, show) {
     });
   });
   /* 지금 할 일 = 체크 안 된 줄 중 제일 위(하위 포함, 우클릭으로 직접 지정 가능) — 40-board.js nowLineId. 번호 줄이면 번호가 주황, 하위면 그 줄 앞 주황 동그라미 */
-  var ns = {}, nid = nowLineId(c.id); if (nid) ns[nid] = 1;
+  var ns = {}; (all ? TKS : [tk]).forEach(function (k) { var nid = nowLineId(c.id, k); if (nid) ns[nid] = 1; });
   return { U: U, endedN: endedN, ns: ns, n: n };
 }
 /* 두 단으로 나눌 자리: 글 길이로 반쯤. 만약 · 동시에 줄로 오른쪽 단을 시작하지 않고, 왼쪽 단을 ◆ 머리로 끝내지 않음 */
@@ -6617,11 +6645,12 @@ function apCut(U) {
   while (k > 0 && k < U.length && U[k - 1].t === 'hd') k--;
   return k <= 0 ? U.length : k;
 }
-function apList(c, R, live, noQ) {   // noQ = 쓰는 줄 없음(장비 할 일 묶음: 줄 우클릭 · Ctrl+Enter로 행 추가, 칸마다 빈 쓰는 줄이 쌓이지 않게)
-  var U = R.U, n = U.length, cut = apCut(U);
+function apList(c, R, live, noQ, tk) {   // noQ = 쓰는 줄 없음(장비 할 일 묶음: 줄 우클릭 · Ctrl+Enter로 행 추가, 칸마다 빈 쓰는 줄이 쌓이지 않게). tk = Task 칸(있으면 두 단으로 안 나눔: 칸이 좁음)
+  var U = R.U, n = U.length, cut = tk != null ? n : apCut(U), fk = 'apq-' + c.id + (tk ? '-' + tk : '');
   var col = function (a, b, k) { var s = ''; for (var i = a; i < b; i++) s += apUnitHtml(U[i], live, R); return '<div class="apcol" data-xcol="a' + k + '">' + s + '</div>'; };
-  var h = '<div class="apl' + (cut < n ? ' two' : '') + '" data-case="' + c.id + '">' + (n ? col(0, cut, 1) + (cut < n ? col(cut, n, 2) : '') : '');
-  if (live && !noQ) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="apq-' + c.id + '" data-case="' + c.id + '" data-e="apAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="할 일 쓰기: 부서 · 할 일 · (언제)"></textarea>' + tplBtnHtml(c, 'apq-' + c.id) + '</div>';
+  var tka = tk != null ? ' data-tk="' + tk + '"' : '';
+  var h = '<div class="apl' + (cut < n ? ' two' : '') + '" data-case="' + c.id + '"' + tka + '>' + (n ? col(0, cut, 1) + (cut < n ? col(cut, n, 2) : '') : '');
+  if (live && !noQ) h += '<div class="apqw" data-xcol="ah"><span class="apnum q" aria-hidden="true">' + (R.n + 1) + '</span><textarea rows="1" class="qline autoh apq" data-a="noop" data-fk="' + fk + '" data-case="' + c.id + '"' + tka + ' data-e="apAdd" data-nl="1" placeholder="여기에 입력하세요" aria-label="할 일 쓰기: 부서 · 할 일 · (언제)"></textarea>' + tplBtnHtml(c, fk) + '</div>';
   return h + '</div>';
 }
 function apUnitHtml(u, live, R) {
@@ -6635,7 +6664,7 @@ function apUnitHtml(u, live, R) {
   }
   if (u.t === 'mid') return '<div class="apu apmid" data-id="' + id + '">' + sjEvHtml(it, live) + '</div>';
   var ap = { n: u.t === 'if' ? '' : u.n, now: !!R.ns[id] };
-  return '<div class="apu' + (u.t === 'if' ? ' apif' : '') + (u.par ? ' appar' : '') + '" data-id="' + id + '"' + (u.t === 'if' && u.d > 1 ? ' style="--ifd:' + Math.min(u.d, 3) + '"' : '') + '>' + apTile(it, ap, !!ui.sjf.endOpen[it.caseId + ':ap']) + '</div>';
+  return '<div class="apu' + (u.t === 'if' ? ' apif' : '') + (u.par ? ' appar' : '') + '" data-id="' + id + '"' + (u.t === 'if' && u.d > 1 ? ' style="--ifd:' + Math.min(u.d, 3) + '"' : '') + '>' + apTile(it, ap, !!ui.sjf.endOpen[it.caseId + ':ap' + tkOf(it)]) + '</div>';
 }
 function apTile(x, ap, show) {
   var t = lineHtml(x, 'board', { d: 0, ap: ap });
@@ -6686,7 +6715,7 @@ function apDoneHtml(it) { return sjDone(it) && it.doneAt ? '<span class="apdd" t
 function apSrcHtml(it) { for (var i = 0; i < AP_SRC.length; i++) if (AP_SRC[i][0] === it.src) return '<span class="apsrc s-' + it.src + '">' + AP_SRC[i][1] + '</span>'; return ''; }
 function apPre(it, ap) {
   if (!ap || ap.n == null || ap.n === '') return '';
-  var dn = sjDone(it), cls = dn ? ' d' : sjFailed(it) ? ' f' : ap.now ? ' n' : '';
+  var dn = sjDone(it), cls = dn ? ' d' : sjFailed(it) ? ' f' : ap.now ? ' n' + (tkOf(it) ? ' tk' + tkOf(it) : '') : '';
   return '<b class="apnum' + cls + '" aria-label="' + ap.n + '번">' + ap.n + '</b>';
 }
 function apPost(it, ap) { return apWhenHtml(it, ap) + apDoneHtml(it) + apSrcHtml(it); }
@@ -6709,11 +6738,12 @@ function apWhenTo(o, v) {   // 날짜면 기한(늦으면 빨강), 아니면 시
   o.when = v;
 }
 ENT.apAdd = function (el) {
-  var cid = el.getAttribute('data-case'), c = IX.cs[cid], raw = lineText(el.value); if (!raw || !c || c.closed) return;
+  var cid = el.getAttribute('data-case'), c = IX.cs[cid], raw = lineText(el.value), tk = el.getAttribute('data-tk') || ''; if (!raw || !c || c.closed) return;
   var P = apParse(raw); el.value = ''; ui.focus = window.__noFocus ? '' : el.getAttribute('data-fk');
   change(function () {
-    var tops = sjTops(cid).filter(function (x) { return !x.ended; }), last = tops[tops.length - 1], h = last && sjIsHead(last) ? last : null;
+    var tops = sjTops(cid).filter(function (x) { return !x.ended && (x.tk || '') === tk; }), last = tops[tops.length - 1], h = last && sjIsHead(last) ? last : null;   // 그 Task 칸 안에서만
     var sibs = h ? sjKids(h).slice() : sjTops(cid).slice(), it = sjNew(cid, 'me', P.text, { parent: h ? h.id : '', noParse: true });
+    if (!h) tkSet(it, tk);
     if (P.dept) it.dept = P.dept; if (P.when) it.when = P.when; if (P.due) it.due = P.due;
     sjAppendO(it, sibs.concat([it])); touch('items', it);
   });
@@ -7121,7 +7151,7 @@ function tplApply(tc, tg) {
   N.forEach(function (r) { if (r.kind === 'ev') r.at = today; });
   if (SJ) {
     var gone = tg.replace && IX.item[tg.replace], L = sjTops(tg.caseId).filter(function (x) { return !gone || x.id !== gone.id; }), at = gone ? sjTops(tg.caseId).indexOf(gone) : -1;
-    var srt = tops.slice().sort(sjCmp); srt.forEach(function (r) { delete r.par; });
+    var srt = tops.slice().sort(sjCmp); srt.forEach(function (r) { delete r.par; tkSet(r, tg.tk); });   // 넣은 Task 칸으로
     if (at < 0 || at > L.length) at = L.length;
     L.splice.apply(L, [at, 0].concat(srt));
     N.forEach(function (r) { put('items', r); }); sjRenum(L);
@@ -7237,9 +7267,9 @@ ACT.mtPickBtn = function (el, e) {
 var TP = null;   // { el, fk, q, i, passive }
 function tpTarget(el) {
   if (!el || !el.getAttribute) return null;
-  if (el.classList.contains('tedit')) { var h = IX.item[ui.editItem]; return h && !String(h.text || '').trim() && sjK(h) === 'ev' && !parentOf2(h) ? { caseId: h.caseId, replace: h.id } : null; }
+  if (el.classList.contains('tedit')) { var h = IX.item[ui.editItem]; return h && !String(h.text || '').trim() && sjK(h) === 'ev' && !parentOf2(h) ? { caseId: h.caseId, replace: h.id, tk: h.tk || '' } : null; }
   var cid = el.getAttribute('data-e') === 'addSave' ? ui.add && ui.add.caseId : el.getAttribute('data-case'), c = IX.cs[cid];
-  return c && !c.closed ? { caseId: c.id } : null;
+  return c && !c.closed ? { caseId: c.id, tk: el.getAttribute('data-tk') || '' } : null;   // tk = 관리표 Task 칸
 }
 function tpItems() {
   var tg = TP && tpTarget(TP.el), q = TP ? String(TP.q || '').trim().toLowerCase() : '';

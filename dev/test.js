@@ -2296,7 +2296,13 @@ T['수주: 12/17 밤 규칙 — 업체 제목 · 업체 배경은 무엇을 골�
   await p.keyboard.press('Control+a'); await p.keyboard.type('7'); await p.keyboard.press('Enter'); await Z();
   assert.equal(await p.locator('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="qty"] input').inputValue() + await p.locator('.crow[data-id="a1l0"] > .sjhd .ifc[data-f="qty"] .u').innerText(), '7대', '숫자만 쓰면 n대');
   assert.match(await rq('a1l0'), /\(7대\)$/, '목록 모델(대수)도 바로'); assert.equal((await p.locator('.crow[data-id="a1"] > .sjhd .pjtot').innerText()).replace(/\s+/g, ''), '총9대');
-  assert.equal(await p.locator('.rail .ri.k[data-id="a1"] .tx + .radd').count(), 1, '원래 앱 모양: 번호 · (+)');
+  assert.equal(await p.locator('.rail .ri.k[data-id="a1"] .radd').count(), 0, 'P\u004f 줄 + 없음(사용자 12/19 "+ 없애자")');
+  await p.locator('.rail .ri.k[data-id="a1"]').click({ button: 'right' }); await Z();
+  assert.equal((await p.locator('.blkpop > button').first().innerText()).trim(), '+ \ud56d\ucc28 추가하기', '우클릭 첫 줄 = + 항차 추가하기');
+  const nL0 = (await h.doc()).cases.filter(x => x.parent === 'a1' && !x.del).length;
+  await p.locator('.blkpop > button').first().click(); await Z(); await p.keyboard.press('Enter'); await Z();
+  assert.equal((await h.doc()).cases.filter(x => x.parent === 'a1' && !x.del).length, nL0 + 1, '항차 하나 더');
+  await p.keyboard.press('Control+z'); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal(await p.locator('.rail .ri.k[data-id="a1"] .rkd').count(), 0, '빈 종류는 목록에 안 보임(점선 "종류" 없음, 12/19 밤)');
   /* ③ 종류: 판 띠에서 고르면 목록에 딱지 · 목록 딱지 눌러 바꾸기(값 전부 펼쳐 보임) · 같은 자료 · Ctrl+Z */
   await p.click('.crow[data-id="a1"] > .sjhd .pjsb[data-f="pjPoKind"][data-v="demo"]'); await Z();
@@ -2409,7 +2415,7 @@ T['수주 관리표: 한 줄 = P\u004f(세 칸) · 번호 할 일 · 부서 · �
   assert.equal(await p.locator('.main.sj.ap').count(), 1, '관리표가 메인');
   assert.deepEqual(await p.$$eval('.colh.aph0 > *', a => a.map(e => e.textContent.trim().split(/\s+/)[0])), ['Task'], '아래 줄 = Task 칸 하나(사용자 12/19)');
   assert.equal(await p.locator('.apr .apc1, .apr .apc2, .apr .apc3, .apr .apc5, .apr .appb, .apr [data-f="pjEval"], .apr [data-f="pjRmk"], .apr [data-f="pjPoNt"], .apr [data-f="pjWhy"], .apr [data-f="pjGoal"], .apr .aps').count(), 0, 'Eval. Period · Remarks · 진행 알약 · 메모 · 배경 · 경과 · 목표 없음');
-  assert.equal(await p.locator('.apr[data-id="a1"] .apg > .aptl').innerText(), 'Task', '머리 = Task');
+  assert.deepEqual(await p.$$eval('.apr[data-id="a1"] .apg > .aptk > .aptl', a => a.map(e => e.innerText)), ['Task1', 'Task2', 'Task3', 'Task4'], '머리 = Task1~Task4(사용자 12/19 "1행 4열")');
   assert.equal(await p.locator('.apr[data-id] .poh').count(), 2, 'P\u004f마다 맨 위 P\u004f 머리');
   assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a1', 'a2'], 'P\u004f마다 한 줄(항차는 줄 안)');
   assert.equal(await p.locator('.apco').count(), 1); assert.equal(await p.locator('.apr.apnew, .apnq').count(), 0, '맨 아래 "새 입력용" 줄 없음(사용자 12/19 "헷갈려, 지워")');
@@ -2441,6 +2447,48 @@ T['수주 관리표: 한 줄 = P\u004f(세 칸) · 번호 할 일 · 부서 · �
   await r2.locator('.aplot .ln[data-id="L1"] > input[type=checkbox]').click(); await Z();
   assert.equal((await h.doc()).items.find(x => x.id === 'L1').side, 'done', '항차 할 일 바로 체크');
   assert.equal(await p.locator('[data-a="apPrint"], .sjtg, .sjtab').count(), 0, '인쇄 · 배경 · 만약 줄 · 구상 · 보고 단추 없음(12/19 밤)');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 관리표: Task 칸 넷(1행 4열 Task1~4) — 칸마다 해결할 문제 · 번호 할 일 · 쓰는 줄, 지금 할 일 색 칸마다 다름 · 행 추가 · 끌기 · 지정 칸 따라감'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1400 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
+  const r1 = p.locator('.apr[data-id="a1"]'), col = (k) => r1.locator('.aptk.k' + k);
+  const bx = await Promise.all([1, 2, 3, 4].map(k => col(k).boundingBox()));
+  assert.ok(bx.every(b => Math.abs(b.y - bx[0].y) < 2) && bx[0].x < bx[1].x && bx[1].x < bx[2].x && bx[2].x < bx[3].x, '1행 4열');
+  assert.equal(await col(1).locator('.apl .ln[data-id]').count() >= 3, true, '옛 할 일 = Task1');
+  assert.equal(await col(2).locator('.apl .ln[data-id]').count(), 0);
+  /* Task2에 쓰기 → it.tk '2', 번호 1, 지금 할 일 파랑 */
+  await col(2).locator('textarea.apq').click(); await p.keyboard.type('둘째 칸 할 일'); await p.keyboard.press('Enter'); await Z();
+  await p.keyboard.type('둘째 칸 다음'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  let d = await h.doc(); const t2 = d.items.find(x => x.text === '둘째 칸 할 일'), t2b = d.items.find(x => x.text === '둘째 칸 다음');
+  assert.equal(t2.tk, '2'); assert.equal(t2b.tk, '2');
+  assert.equal(await col(2).locator('.apnum').first().innerText(), '1', '칸마다 번호 1부터');
+  const c1 = await col(1).locator('.apnum.n').evaluate(e => getComputedStyle(e).backgroundColor), c2 = await col(2).locator('.apnum.n').evaluate(e => getComputedStyle(e).backgroundColor);
+  assert.notEqual(c1, c2, '지금 할 일 색 칸마다 다름 ' + c1 + ' ' + c2);
+  assert.equal(await p.locator('.apr[data-id="a1"] .apnum.n').count(), 2, '칸마다 지금 할 일 하나');
+  /* Task3 해결할 문제 = pjProb3 */
+  await col(3).locator('textarea[data-f="pjProb3"]').click(); await p.keyboard.type('셋째 문제'); await p.keyboard.press('Enter'); await Z();
+  assert.equal((await h.doc()).cases.find(x => x.id === 'a1').pjProb3, '셋째 문제');
+  /* 아래 행 추가 = 같은 칸 */
+  await apLn(p, t2.id).click({ button: 'right' }); await Z(); await p.click('.sjpop [data-a="sjRowAdd"][data-v="1"]'); await Z();
+  await p.keyboard.type('행 추가 줄'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.equal((await h.doc()).items.find(x => x.text === '행 추가 줄').tk, '2', '행 추가 = 기준 줄 칸');
+  /* 우클릭 지정 = 그 칸만 */
+  await apLn(p, t2b.id).click({ button: 'right' }); await Z(); await p.click('.pop [data-a="nowSet"]'); await Z();
+  d = await h.doc(); const a1 = d.cases.find(x => x.id === 'a1'); assert.equal(a1.nowItTk['2'], t2b.id); assert.ok(!a1.nowIt, 'Task1 지정은 그대로');
+  assert.equal(await col(1).locator('.apnum.n').count(), 1);
+  /* 끌기: Task1 n2 → Task4 쓰는 줄 위(맨 아래로) */
+  await p.evaluate(() => document.activeElement && document.activeElement.blur());
+  const A = await apLn(p, 'n2').locator('.tx').boundingBox(), B = await col(4).locator('.approb').boundingBox();
+  await p.mouse.move(A.x + 20, A.y + A.height / 2); await p.mouse.down(); await p.mouse.move(A.x + 20, A.y - 10, { steps: 3 }); await p.mouse.move(B.x + 40, B.y + B.height + 14, { steps: 10 }); await Z();
+  await p.mouse.up(); await p.waitForTimeout(420);
+  assert.equal((await h.doc()).items.find(x => x.id === 'n2').tk, '4', '끌어 놓은 칸으로');
+  assert.equal(await col(4).locator('.apl .ln[data-id="n2"]').count(), 1);
+  await p.keyboard.press('Control+z'); await Z(); assert.ok(!(await h.doc()).items.find(x => x.id === 'n2').tk, 'Ctrl+Z');
+  /* 좁은 폭 2열 · 폰 1열 */
+  await p.setViewportSize({ width: 1100, height: 1000 }); await p.waitForTimeout(300);
+  let b = await Promise.all([1, 2, 3].map(k => col(k).boundingBox())); assert.ok(Math.abs(b[0].y - b[1].y) < 2 && b[2].y > b[0].y + 10, '좁으면 2열');
+  await p.setViewportSize({ width: 412, height: 900 }); await p.waitForTimeout(300);
+  b = await Promise.all([1, 2].map(k => col(k).boundingBox())); assert.ok(b[1].y > b[0].y + 10, '폰 1열');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주 관리표: 할 일 = 원래 판 조작 — 쓰고 Enter(부서 · 시점 알아들음) · 방향키 · F2 · Delete · 체크 ✓ 날짜 · 우클릭(하위 항목 · 부서 · 시점 · 출처) · 끌기(반투명 + 밀려남 · 가운데 = 하위) · 경과 날짜'] = async () => {
@@ -2492,7 +2540,7 @@ T['수주 관리표: 할 일 = 원래 판 조작 — 쓰고 Enter(부서 · 시�
   let A = await box('n3'), B = await box('n1');
   await p.mouse.move(A.x + 20, A.y + A.height / 2); await p.mouse.down(); await p.mouse.move(A.x + 20, A.y - 10, { steps: 3 }); await p.mouse.move(B.x + 20, B.y + 2, { steps: 8 }); await Z();
   const mid = await p.evaluate(() => ({ push: document.querySelectorAll('.apu.sjpush').length, ghost: !!document.getElementById('dghost'), src: document.querySelectorAll('.apl .dsrc').length }));
-  assert.ok(mid.push > 0 && mid.ghost && mid.src === 1, '반투명 따라옴 + 밀려남 ' + JSON.stringify(mid));
+  assert.ok(mid.push > 0 && mid.ghost && mid.src >= 1, '반투명 따라옴 + 밀려남 ' + JSON.stringify(mid));   // Task 칸이 한 단이라 잡은 줄도 열린 자리로 옮겨 그림(.apu · .ln 둘 다 dsrc)
   await p.mouse.up(); await p.waitForTimeout(420);
   assert.deepEqual((await apIds(h, 'a1')).slice(0, 3), ['n3', 'n1', 'n2'], '놓은 자리로');
   /* 가운데에 놓으면 하위로 */

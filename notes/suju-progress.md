@@ -314,3 +314,10 @@
 - 12/19 밤 추가(같은 61): 빈 도착지 칸 = 예시만(사이트 물려 보기 .inh 지움) · 고친 흔적 안 보임(53-dates trkOldHtml = '', pjDh 기록만) · 목록 P/O 줄 = .rlotn "PO No." + sjPoNum(적은 번호, 앞 PO 글 뺌) / 비면 .tx.need "확인 필요", 두 번 누르면 rinHtml('po') → sjPoRailSet(머리 apSet과 같은 규칙, 이름도 'PO 번호'), 항차 줄은 이름 고치기 없음 · 항차 하나면 "단일"(pohLotLab, .one 테) · P/O 상자 한 행에 하나(62-sjap .apcog 1열, 64-modtpl --board-max 1640 늘) · 공정 드롭다운(POH_PRC, pohPrcCell, 칠러 · 그 밖) · 모델 줄 사양 = 칠러 채널 수(ch) · 스크러버 인렛 수(in) 드롭다운(pohModSpecV: 모델 → 물린 카드 옛 값 → 스크러버 4), 카드 채널 · 인렛 = 읽기만(pohToolSpecN), 모델 사양 바꾸면 물린 카드 ch · inl도 같이 · 선적 줄 = 운송(c.mode 해운 | 항공, pohPick 'mode') · D-n(pohShipLeft) 출하일 ─ +n일 → 도착 희망일(pohDaysCell 화살표) · 도착 예정 칸 · 왼쪽 색 막대 · 동일/상이 고르기 뺌 → 도착지 칸 오른쪽 "도착지가 두 곳 이상이신가요?" / "한 곳으로 합치기"(ACT.pohSplitTog) · 아래 줄 = Task 칸 하나(apRowHtml = .aptl + apC4, 사양 · 진행 · 배경 · 경과 · 목표 안 그림) · 엑셀 "고른 상태"(.pnav) 칸에선 Ctrl+Z = 앱 되돌리기(30-core).
 - 남은 것(62): Task 1~4 네 칸(아래 인수인계 suju61-handover.md).
 - 12/19 밤 막판(같은 61): 업체 배경 이름표 → "목표"(52-sjap apCoBg · 44-sjboard bgLab, 저장 칸 co.bgl 그대로). 새 줄 쓰는 칸 글 = 두 앱 모두 "여기에 입력하세요"(qline · sjq · sjnew 등, 예시 · "쓰고 Enter" 문구 뺌) + 96-qline.css = 안 누른 칸은 흐린 글 늘 보임 + 칸 폭 끝까지 가는 밑줄(inset box-shadow, 좁은 화면 + 아이콘 대신). 수주 왼쪽 목록: 업체 이름 앞 .rcon 번호 "1." "2."(목록 순서), "본 버전 목록" 머리 글 옆 .rcoadd "+ 업체 추가하기"(ACT.coAddOpen, 접혀 있으면 폄), 넓은 화면은 맨 아래 .coplus 숨김(CSS :has), 좁은 화면(머리 없음)은 맨 아래 그대로. test.js 이름 거르기 "가||나" 여러 개 됨.
+
+## 수주 62 + 원래 앱 120 (12/19 밤): Task 칸 넷 · 목록 P/O 줄 + 없앰
+- 사용자 "그 열을 한 네 개 만들자, 1행 4열, 헤딩은 Task1~Task4" · "당면한 거 색칠 색깔 다르게, 동시에 task 4열 다 써도 알아보게".
+- 관리표 P/O 아래 = Task1~4 칸(apTk4). 맨 윗줄 it.tk('' = Task1 · '2' · '3' · '4'), 하위 · 모듈 층은 맨 윗줄 따라감(tkOf). 해결할 문제 = pjProb · pjProb2~4.
+- 지금 할 일 = 칸마다 하나(nowLineId(cid, tk)), 직접 지정 Task1 = c.nowIt, 2~4 = c.nowItTk[tk]. 색 Task1 주황 · 2 파랑 · 3 초록 · 4 보라(번호 · 하위 동그라미 · 머리 · 해결할 문제 바닥).
+- 쓰는 줄 · 위/아래 행 추가 · 끌어 놓기 · 모듈 틀 넣기 = 그 칸으로. 항차 할 일 묶음은 Task1. 넓으면 4열 · ≤1100 2열 · ≤600 1열.
+- 목록 P/O 줄 오른쪽 + 없앰(수주만) → 우클릭 메뉴 첫 줄 "+ 항차 추가하기"(사용자 "+ 없애자 · 우클릭하면 첫 번째를 + 항차 추가하기").
