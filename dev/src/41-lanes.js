@@ -392,7 +392,7 @@ function railHtml(cos) {
     }
   });
   return h + coAddHtml() + '</div>'   // 수주 넓은 화면: 맨 아래 단추는 CSS로 숨김("본 버전 목록" 머리 옆 "+ 업체 추가하기"), 머리가 없는 좁은 화면은 그대로
-     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 (두 번 누르면 원래대로)" aria-hidden="true"></div></nav>';
+     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 · 누르면 글이 안 겹치는 가장 좁은 폭" aria-hidden="true"></div></nav>';
 }
 /* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · PO · 항차를 7일 보관, "되살리기"로 원래 자리에 ─────────
  * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
@@ -755,5 +755,23 @@ applyRailW();
 var rsz = null;
 document.addEventListener('mousedown', function (e) { if (e.button !== 0 || !e.target.closest || !e.target.closest('.rsz')) return; e.preventDefault(); var r = document.querySelector('.rail').getBoundingClientRect(); rsz = { x: e.clientX, w: r.width / (window.ZM || 1) }; document.documentElement.classList.add('resizing'); });
 document.addEventListener('mousemove', function (e) { if (!rsz) return; e.preventDefault(); var w = Math.round(Math.max(160, Math.min(480, rsz.w + (e.clientX - rsz.x) / (window.ZM || 1)))); rsz.cur = w; document.documentElement.style.setProperty('--rail-w', w + 'px'); });
-document.addEventListener('mouseup', function () { if (!rsz) return; if (rsz.cur) lsSet('hc_railw', rsz.cur); rsz = null; document.documentElement.classList.remove('resizing'); railJustDragged = Date.now(); });
-document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.rsz')) { lsDel('hc_railw'); applyRailW(); } });
+document.addEventListener('mouseup', function () { if (!rsz) return; var moved = rsz.cur; if (moved) lsSet('hc_railw', rsz.cur); rsz = null; document.documentElement.classList.remove('resizing'); railJustDragged = Date.now(); if (!moved) railFitW(); });
+/* 목록 오른쪽 경계를 누르면(끌지 않고) = 글이 안 겹치고 안 잘리는 가장 좁은 폭(엑셀 열 경계 두 번 누르기처럼, 12/19 밤 사용자 "딱 안 겹치는 최소 크기로").
+ * 잴 때만 줄 안 칸을 안 줄이고 오른쪽 몰기(margin auto)를 풀어 글 본래 길이를 잼 → 가장 긴 줄 + 오른쪽 숫자 자리 */
+function railFitW() {
+  var rail = document.querySelector('.rail'); if (!rail) return;
+  var Z = window.ZM || 1; rail.classList.add('rmeas');
+  var R = rail.getBoundingClientRect(), need = 0;
+  [].forEach.call(rail.querySelectorAll('.ri, .rsech, .rhd'), function (ri) {
+    if (!ri.offsetWidth) return;
+    var b = ri.getBoundingClientRect(), cs = getComputedStyle(ri), last = 0;
+    [].forEach.call(ri.children, function (ch) { if (!ch.offsetWidth || getComputedStyle(ch).position === 'absolute') return; var r = ch.getBoundingClientRect(); last = Math.max(last, r.left + Math.max(r.width, ch.scrollWidth * Z)); });
+    if (!last) return;
+    need = Math.max(need, (last - R.left) + (parseFloat(cs.paddingRight) || 0) * Z + (R.right - b.right) + 6 * Z);
+  });
+  rail.classList.remove('rmeas');
+  if (!need) return;
+  var w = Math.round(Math.max(160, Math.min(480, need / Z)));
+  lsSet('hc_railw', w); document.documentElement.style.setProperty('--rail-w', w + 'px');
+}
+document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.rsz')) railFitW(); });

@@ -153,7 +153,7 @@ ACT.sideSet = function (el, e) {
  * data-id = 배경 주인(PO · 항차 id 또는 이슈 머리줄 id) */
 ENT.sjsEnter = function (el) {
   var o = sjOwner(el.getAttribute('data-id')); if (!o) return;
-  var i = el.getAttribute('data-i'), v = leadDate(sjOut(el.value), true), L = sjBg(o), nf = window.__noFocus;   // 맨 앞 날짜는 연도까지(경과 = 지난 날, 12/18)
+  var i = el.getAttribute('data-i'), v = leadDate(sjOut(el.value), true), L = sjBg(o), nf = window.__noFocus || el.hasAttribute('data-one');   // 한 줄 칸(목표) = 다음 줄로 안 감   // 맨 앞 날짜는 연도까지(경과 = 지난 날, 12/18)
   if (i === 'n') {
     var mid = el.classList.contains('sjnew'), at = Math.min(+el.getAttribute('data-at') || 0, L.length);
     if (!v) { if (mid) { ui.sjNew = null; ui.focus = ''; render(); } return; }   // 빈 칸 Enter: 끼운 칸은 사라짐, 맨 아래 입력줄은 그대로

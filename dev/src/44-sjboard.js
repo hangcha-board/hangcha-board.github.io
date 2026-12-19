@@ -279,7 +279,8 @@ function sjLnPost(it, o) {
 }
 
 /* ── 배경 칸 (PO · 항차 · 이슈 같은 모양): 한 줄씩 테두리 칸. 3줄 + '+ N줄 더'. 색 · 보고 표시한 줄은 늘 보임 ── */
-function sjBgHtml(o, live, strip, lab, full) {
+function sjBgHtml(o, live, strip, lab, full, one) {   // one = 한 줄 칸(업체 목표, 12/19 밤 사용자 "1줄만"): 적힌 줄이 있으면 새 줄 칸 없음, Enter = 저장만
+  if (one) { var hx = sjBgHtml(o, live, strip, lab, true); if (sjBg(o).length) hx = hx.replace(/<textarea rows="1" class="qline[^]*?<\/textarea>/, ''); return hx.replace(/data-e="sjsEnter"/g, 'data-one="1" data-e="sjsEnter"'); }
   var L = sjBg(o), id = o.id, nw = ui.sjNew && ui.sjNew.cid === id ? ui.sjNew.at : -1, nlv = nw >= 0 ? ui.sjNew.lv || 0 : 0, N = strip ? 1 : 3;
   var all = full || ui.sjf.bgAll || !!ui.sjf.bgOpen[id], hid = 0;   // full = 관리표 경과(다 보임)
   var vis = L.map(function (x, i) { var v = all || i < N || !!x.urg; if (!v) hid++; return v; });
