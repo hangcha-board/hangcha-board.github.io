@@ -542,7 +542,7 @@ function pohMoney(v) { var n = pohNum(v); return n == null ? '' : n.toLocaleStri
 function pohSub(x) { var u = pohNum(x.up), q = qtyBare(x.q); return u == null || !/^\d+$/.test(q) ? null : u * +q; }
 function pohAmtHtml(M) {
   var any = 0, sum = 0, miss = 0; M.forEach(function (x) { var v = pohSub(x); if (v == null) { if (x.m || x.q) miss++; } else { any = 1; sum += v; } });
-  return any ? '<span class="poamt" title="모델마다 단가 × 판매 수량을 더한 값">총액 <b>USD ' + pohMoney(sum) + '</b>' + (miss ? '<small class="poamtm">단가 · 수량 빈 모델 ' + miss + '개 빠짐</small>' : '') + '</span>' : '';
+  return any ? '<span class="poamt" title="모델마다 단가 × 판매 수량을 더한 값">P\u004f 합계 <b>USD ' + pohMoney(sum) + '</b>' + (miss ? '<small class="poamtm">단가 · 수량 빈 모델 ' + miss + '개 빠짐</small>' : '') + '</span>' : '';
 }
 function pohModLab(kind) { return kind === 'chi' ? 'GST 칠러 모델명' : kind === 'scr' ? 'GST 스크러버 모델명' : kind === 'parts' ? 'GST 파츠명' : 'GST 모델명'; }
 var POH_EX = { m: '예: M-10', q: '예: 4', 'in': '예: 4', ch: '예: 4', u: '예: 2', x: '예: 전면 액세스' };
@@ -553,7 +553,7 @@ function pohModsHtml(c, lots, kind, live) {
   var M = pohMods(c, lots), del = live && M.length > 1, TN = pohUniq(pohTools(c).map(function (x) { return String(x.t || '').trim(); }));   // 물리는 Main Tool 목록 = 아래 카드 장비명
   var K = pohSpecKeys(kind), g1 = function (j, n) { return ' g1' + (j === 0 ? ' gs' : '') + (j === n - 1 ? ' ge' : ''); }, n1 = 6 + K.length;   // 왼쪽 GST 테두리 = 모델명 × 판매 수량 · 단가 · 금액 · 사양 · 비고(12/19 밤 "메인툴 단가야?" → 단가 · 금액은 GST 쪽)
   var h = '<span class="pomods' + (kind === 'chi' ? ' chi br' : kind === 'scr' ? ' scr br' : '') + '" role="group" aria-label="GST 모델명 · 판매 수량" style="--pomn:' + (8 + K.length + (del ? 1 : 0)) + '">' +
-    '<span class="pomh"><span class="pok' + g1(0, n1) + '">' + pohModLab(kind) + '</span><span class="' + g1(1, n1) + '"></span><span class="pok' + g1(2, n1) + '">판매 수량</span>' + '<span class="pok popr' + g1(3, n1) + '" title="GST 모델 한 대 값 (USD)">단가 (USD)</span><span class="pok posub' + g1(4, n1) + '" title="판매 수량 × 단가 (자동)">금액</span>' +
+    '<span class="pomh"><span class="pok' + g1(0, n1) + '">' + pohModLab(kind) + '</span><span class="' + g1(1, n1) + '"></span><span class="pok' + g1(2, n1) + '">판매 수량</span>' + '<span class="pok popr' + g1(3, n1) + '" title="GST 모델 한 대 값 (USD)">단가 (USD)</span><span class="pok posub' + g1(4, n1) + '" title="판매 수량 × 단가 (자동)">총액</span>' +
     K.map(function (k, j) { return '<span class="pok posph' + g1(5 + j, n1) + '" title="파는 장비 사양">' + POH_SPLAB[k] + '</span>'; }).join('') + '<span class="pok' + g1(n1 - 1, n1) + '" title="모델별 메모 (예: 전면 Access Type)">비고</span>' +
     '<span class="poar"></span><span class="pok g2 gs ge" title="이 모델이 물리는 Main Tool (아래 Main Tool 카드 이름에서 고름)">물리는 Main Tool</span>' +
     (del ? '<span></span>' : '') + '</span>';

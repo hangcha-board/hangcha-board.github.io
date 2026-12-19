@@ -2550,7 +2550,7 @@ T['수주 관리표: 12/20 사용자 — 인코텀즈(운송 옆 DAP | FCA) · �
   assert.equal((await cs('a2')).pjMods[0].up, '12500', '단가 = 숫자만 저장');
   assert.equal(await fk('pohm-a2-0-up').inputValue(), '12,500', '천 단위 쉼표');
   assert.equal(await R.locator('.pomc .posub').first().innerText(), '$25,000', '금액 = 단가 × 판매 수량(2)');
-  assert.match(await R.locator('.poamt').innerText(), /총액\s*USD 25,000/);
+  assert.match(await R.locator('.poamt').innerText(), /P\u004f 합계\s*USD 25,000/);
   const a = await R.evaluate(e => [e.querySelector('.poh').getBoundingClientRect().bottom, e.querySelector('.apg.tk4').getBoundingClientRect().top]);
   assert.ok(a[1] - a[0] >= 12, 'Task 상자 = P/O 상자 밖, 간격 ' + JSON.stringify(a));
   assert.deepEqual(h.errors, []); await h.close();
