@@ -503,3 +503,23 @@ select.pgsel option{color:var(--c-text);font-weight:400}
 .rail .ri .rlteu.tri{color:#b54708}
 /* Process 안 고르면 공정 · 처리 가스 자리 = 흐린 "Process 먼저"(12/19 밤 사용자 "CVD 에칭 고르고 그다음 선택") */
 .poh .powaitp{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px dashed var(--s6);border-radius:3px;color:var(--s8);font-size:12px;white-space:nowrap;cursor:default}
+/* 좁은 화면: [물리는 Main Tool] 테두리 안에서 줄바꿈(pohBrFit이 남은 폭을 줌, 12/19 밤 사용자 "안 잘리게") */
+.poh .pomc>.pomt.wrap{flex-wrap:wrap;row-gap:4px;height:auto}
+.poh .pomc>.pomt.wrap>.pomtp{margin-left:0}
+/* 선적 줄이 상자보다 넓어 오른쪽이 잘리던 것(12/19 밤 사용자 "안 잘리게 해"): 도착지 · 경고 칸은 남는 폭만 쓰고 그 안에서 줄바꿈 */
+.poh .polines{grid-template-columns:44px repeat(5,max-content) minmax(110px,1fr) minmax(0,max-content)}
+@container apb (max-width: 1300px){ .poh .polines{grid-template-columns:44px repeat(5,max-content) minmax(110px,1fr)} }
+.poh .podest .trkro,.poh .powc .pown{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.poh .poln>*{min-width:0}
+/* 출하일 밑 경고 글이 칸을 넓혀 선적 줄이 상자 밖으로 나가던 것: 경고는 칸 폭 안에서 줄바꿈(칸 폭 계산엔 안 들어감) */
+.poln .trkc>.dwarn,.poln .trkc>.powu{contain:inline-size;width:100%;min-width:0;white-space:normal;box-sizing:border-box}
+@container apb (min-width: 1500px){ .poln .trkc>.dwarn,.poln .trkc>.powu{min-width:15em} }
+.poh .pomc>.pomt.wrap .pomtp{flex-wrap:wrap;row-gap:3px}
+/* 좁은 화면: 선적 줄 모델 × 수량 칸(→ 물리는 Main Tool 글)도 남는 폭만큼, 모자라면 그 칸 안에서 줄바꿈 */
+.poh .polines{grid-template-columns:44px minmax(0,max-content) repeat(4,max-content) minmax(110px,1fr) minmax(0,max-content)}
+@container apb (max-width: 1300px){ .poh .polines{grid-template-columns:44px minmax(0,max-content) repeat(4,max-content) minmax(110px,1fr)} }
+.poh .poln>.trkc:nth-child(2){flex-wrap:wrap;row-gap:2px}
+.poh .poln .pomtt{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.poh .pomc:has(>.pomt.wrap)>.g1,.poh .pomc:has(>.pomt.wrap)>.pox{align-self:start;min-height:32px}
+/* 우클릭 메뉴 = 머리글(업체 · PO · 줄 이름) 없이 항목만(12/19 밤 사용자 "누가 업체명 넣으래?") */
+html:has(.main.sj) .pop:is(.ipop,.blkpop,.sjpop)>.ph{display:none}

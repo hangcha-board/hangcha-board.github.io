@@ -207,3 +207,6 @@
 .rfold>.ud[data-a]{position:absolute}
 .rfold>.ud.u-0{background:#fff}
 .rail .ri:hover .rfold>.ud.u-0,.rail .ri:focus-visible .rfold>.ud.u-0{visibility:visible}
+/* 폭 맞추기 잴 때만(railFitW): 줄 안 칸 안 줄이고 오른쪽 몰기 풂 */
+.rail.rmeas .ri>*,.rail.rmeas .rsech>*,.rail.rmeas .rhd>*{flex:none!important;max-width:none!important;margin:0 0 0 4px!important}
+.rail.rmeas .ri .tx,.rail.rmeas .rsech .tx{overflow:visible!important;text-overflow:clip!important;width:auto!important;flex:none!important}

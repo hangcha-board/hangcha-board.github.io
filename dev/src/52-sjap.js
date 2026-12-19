@@ -61,7 +61,7 @@ function apCoBand(co, n, open, full) {
     urgDot(urgOfCo(co), 'cod', 'co', co.id) + coToolsHtml(co) + '</div>';
 }
 /* 업체 배경(사용자 12/17: 무엇을 고르든 업체 맨 위에 같은 모양) = 띠 밑 한 줄 칸 */
-function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '목표') + '</div>'; }
+function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '목표', true, true) + '</div>'; }
 
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
@@ -407,8 +407,26 @@ function apStamp(o, v, lv) { return SJ && !lv && o && IX.cs[o.id] === o && v && 
  * 표(.aptb)는 칸마다 fit-content(지금 비율 폭)라 내용이 짧으면 칸이 좁아지고 표 전체도 줄어듦. 칸 머리는 표 밖(업체 안에선 위 고정 띠)에 있어서
  * 표가 실제로 잡은 칸 폭을 읽어 그대로 씀. 다시 그릴 때 · 창 폭 · 표 폭이 바뀔 때(칸에 글을 쓰다 칸이 넓어질 때) 다시 맞춤 */
 var apRO = null, apROel = null;
+/* 모델 줄 오른쪽 가지(칠러 채널 · 스크러버 처리 가스)가 P\u004f 상자 밖으로 넘치면 가지를 모델 줄 밑으로(12/19 밤 사용자 "안 잘리게 해") */
+function pohBrFit() {
+  var limOf = function (el) { var box = el.closest('.pobc'); return box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) : 1e9; };
+  /* [물리는 Main Tool] 테두리가 상자 오른쪽 밖으로 나가면 그 테두리 폭을 남은 자리로 줄이고 안에서 줄바꿈(Process · 공정 · 총 배기량 묶음째) */
+  [].forEach.call(document.querySelectorAll('.poh .pomc>.pomt'), function (t) {
+    t.style.maxWidth = ''; t.classList.remove('wrap');
+    var tail = 0, n = t.nextElementSibling; while (n) { if (n.offsetWidth) tail += n.getBoundingClientRect().width + 6; n = n.nextElementSibling; }
+    var lim = limOf(t) - tail, R = t.getBoundingClientRect();
+    if (R.right > lim + 1) { t.classList.add('wrap'); t.style.maxWidth = Math.max(120, Math.floor(lim - R.left)) + 'px'; }
+  });
+  /* 모델 줄 오른쪽 가지(칠러 채널 · 스크러버 처리 가스)가 P\u004f 상자 밖으로 넘치면 가지를 모델 줄 밑으로(12/19 밤 사용자 "안 잘리게 해") */
+  [].forEach.call(document.querySelectorAll('.poh .pomods.chi, .poh .pomods.scr'), function (m) {
+    m.classList.add('br'); var lim = limOf(m) + 1, over = false;
+    [].forEach.call(m.children, function (ch) { if (ch.getBoundingClientRect().right > lim) over = true; });
+    if (over) m.classList.remove('br');
+  });
+}
 function apFitHead() {
   if (!SJ || typeof document === 'undefined') return;
+  pohBrFit();
   var hd = document.querySelector('.main.sj.ap .colh.aph0'), t = document.querySelector('.main.sj.ap .aptb');
   if (t && typeof ResizeObserver === 'function' && apROel !== t) { if (!apRO) apRO = new ResizeObserver(function () { apFitHead(); }); if (apROel) apRO.unobserve(apROel); apRO.observe(t); apROel = t; }
   if (!hd) return;

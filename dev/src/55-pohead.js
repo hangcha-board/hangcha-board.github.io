@@ -610,11 +610,11 @@ function pohModsHtml(c, lots, kind, live) {
   M.forEach(function (x, i) {
     var L = 'GST 모델명 ' + (i + 1), mfk = 'pohm-' + c.id + '-' + i + '-mt';
     h += '<span class="pomc' + (x.m || x.q ? '' : ' z') + '" data-pgr="m">' +
-      '<span class="pomcl' + g1(0, n1) + '">' + pohIn(c, i, 'm', x.m, POH_EX.m, 'pomm', L, 'pohModSet', 'pohm', live) + (kind === 'scr' ? pohWSel(c, i, x, L, live) : '') + (live && x.m && !specFor(x) && (kind === 'chi' || kind === 'scr') ? '<button type="button" class="specadd" data-a="specAddFrom" data-id="' + c.id + '" data-k="' + i + '" tabindex="-1" title="이 모델을 제품 스펙 탭에 한 줄로 넣음">스펙 탭에 추가</button>' : '') + '</span>' +
+      '<span class="pomcl' + g1(0, n1) + '">' + pohIn(c, i, 'm', x.m, POH_EX.m, 'pomm', L, 'pohModSet', 'pohm', live) + (kind === 'scr' ? pohWSel(c, i, x, L, live) : '') + '' + '</span>' +
       '<span class="pox' + g1(1, n1) + '" aria-hidden="true">×</span>' +
       '<span class="pomcl' + g1(2, n1) + '">' + pohIn(c, i, 'q', x.q, POH_EX.q, 'pomq', L + ' 판매 수량', 'pohModSet', 'pohm', live) + '</span>' +
       '<span class="popr' + g1(3, n1) + '"><small class="pomlb">단가 (USD)</small>' + pohIn(c, i, 'up', pohMoney(x.up), TOUCH ? '단가 USD' : '예: 25,000', 'pomup', L + ' 단가 (USD)', 'pohModSet', 'pohm', live) +
-        (pohSub(x) != null && +qtyBare(x.q) > 1 ? '<span class="posub" title="판매 수량 × 단가">= $' + pohMoney(pohSub(x)) + '</span>' : '') + '</span>' +   // 총액 = 단가 칸 한 칸 아래 작게(12/19 밤 사용자 "한 칸 아랫줄"), 수량 1이면 안 보임
+        (pohSub(x) != null ? '<span class="posub" title="판매 수량 × 단가">= $' + pohMoney(pohSub(x)) + '</span>' : '') + '</span>' +   // 총액 = 단가 칸 한 칸 아래 작게(12/19 밤 사용자 "한 칸 아랫줄"), 수량 1이어도 늘 보임(12/19 밤 사용자 "단가 밑으로 빼라 했을 텐데")
       K.map(function (k, j) {
         var v = pohModSpecV(c, x, k), fk = 'pohm-' + c.id + '-' + i + '-' + k, lab = L + ' ' + POH_SPLAB[k];
         return '<span class="posp' + g1(4 + j, n1) + '"><small class="pomlb">' + POH_SPLAB[k] + '</small>' + (live && ui.pohOwn === fk ? pohIn(c, i, k, v, k === 'ch' ? '예: 2' : '예: 4', 'posn', lab, 'pohModSet', 'pohm', live) : pohSel(c, i, k, v, k === 'ch' ? POH_CHN : POH_INL, '', 'posn', lab, 'pohModSet', 'pohm', live, true, k === 'ch' ? pohChTxt : pohInlTxt)) + specDot(x, k) + '</span>';   // 그림 없음(사용자 12/19 밤 "그림이 영 아니다, 케이크 같아"), 숫자만
@@ -635,8 +635,8 @@ function pohCust(c, live) {
   var sub = function (t) { return '<span class="pok sub">' + t + '</span>'; }, A = String(c.pjAgent || '').trim(), E = String(c.pjEndU || '').trim();
   var same = A && E && A.toLowerCase() === E.toLowerCase(), tri = A && E && !same, lab = same ? '수요처 직접 구매' : tri ? '3자 무역' : '';
   var mk = '<span class="pocar' + (same ? ' same' : tri ? ' tri' : ' z') + '" title="' + (same ? '수요처 = End-user' : tri ? '수요처와 End-user가 다름' : '수요처 · End-user를 적으면 직접 구매 / 3자 무역') + '"><span class="poarl">' + lab + '</span>' + (same ? '<span class="poeq" aria-hidden="true">=</span>' : '<span class="poarw" aria-hidden="true"></span>') + '</span>';   // 같으면 "=" 위 "수요처 직접 구매", 다르면 → 위 "3자 무역"(12/19 밤 사용자)
-  return '<span class="pobr" aria-hidden="true"></span><span class="pof pocu pobx"><span class="pok">고객사</span>' +   // 12/19 밤 사용자 "고객사도 바운더리" · "수요처랑 엔드유저 일치하면 일치, 다르면 3자 무역". [End-user | Agent] 드롭다운(c.pjCuT)은 이 표시로 대신(값은 그대로 보관)
-    sub('수요처') + apF(c, 'pjAgent', '예: P\u004f 낸 회사', 'poag') + mk + sub('End-user') + apF(c, 'pjEndU', '예: 최종 고객사') + '</span>' +
+  return '<span class="pobr" aria-hidden="true"></span><span class="pof pocu pobx" role="group" aria-label="수요처 · End-user">' +   // 12/19 밤 사용자 "고객사도 바운더리" · "수요처랑 엔드유저 일치하면 일치, 다르면 3자 무역". [End-user | Agent] 드롭다운(c.pjCuT)은 이 표시로 대신(값은 그대로 보관)
+    sub('수요처') + apF(c, 'pjAgent', '예: P\u004f 낸 회사', 'poag') + mk + sub('End-user') + apF(c, 'pjEndU', '예: 최종 사용처') + '</span>' +
     '<span class="pof posite pobx"><span class="pok">Deliver to</span>' + pohSite3(c) + pohChk(c, 'pjPlace') + '</span>';   // 12/19 밤 사용자 "Deliver to 박스 … 도시명 · 공장명 · 팹명 순서"
 }
 /* 사이트 · 도착지 = 팹명 → 공장명 → 도시명 세 칸(사용자 12/19 "처음에 팹명, 그다음 공장명, 그다음 도시명 이렇게 적을 수 있게").
@@ -957,6 +957,14 @@ if (SJ && typeof window !== 'undefined') {
     if (e.key === 'F2' && el.tagName !== 'SELECT') { e.preventDefault(); e.stopPropagation(); pohEdit(el); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (x) {} return; }   // F2 = 고치기(글 끝에 커서)
     if (e.key === 'Escape' && el === pohEd && el.tagName !== 'SELECT') {   // 고치다 Esc = 쓰던 것 버리고 그 칸 고르기 상태로(엑셀처럼). 고르기 상태에서 Esc = 칸에서 나감
       e.preventDefault(); e.stopPropagation(); el.value = el.defaultValue; el.classList.remove('bad'); pohEd = null; el.classList.add('pnav'); try { el.select(); } catch (x) {} return;
+    }
+    /* "직접 입력"이 있는 고르는 칸에서 글자를 치면 = 그 글자부터 바로 글 칸(엑셀처럼, 첫 글자가 사라지지 않게) */
+    if (el.tagName === 'SELECT' && e.key && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && el.querySelector('option[value="' + POH_OWN + '"]')) {
+      e.preventDefault(); e.stopPropagation(); var ch = e.key, fk = el.getAttribute('data-fk');
+      el.value = POH_OWN; el.dispatchEvent(new Event('change', { bubbles: true }));
+      var q = document.querySelector('[data-fk="' + fk + '"]');
+      if (q && q.tagName === 'INPUT') { q.value = ch; pohEdit(q); try { q.setSelectionRange(1, 1); } catch (x) {} q.dispatchEvent(new Event('input', { bubbles: true })); }
+      return;
     }
     if (el === pohEd || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     var d = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' }[e.key]; if (!d) return;

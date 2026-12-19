@@ -361,3 +361,11 @@
 - Process(CVD | Etch)는 [물리는 Main Tool] 테두리 한 곳에서만. 공정 · 처리 가스는 그 값의 목록만(섞인 optgroup 없앰), 안 골랐고 값도 없으면 흐린 "Process 먼저"(.powaitp).
 - 글 칸 size = 한글 두 칸으로 계산 + 쓰는 동안 늘림(field-sizing 못 쓰는 브라우저에서 앞 글 잘리던 것).
 - 30-core render 끝: [selected] 붙은 option이 안 골라져 있으면 골라 줌.
+
+## 수주 70 · 원래 앱 128 (12/19 밤)
+- 목록 오른쪽 경계(.rsz) 누르기(끌지 않음) · 두 번 누르기 = railFitW(41-lanes.js): .rail.rmeas로 줄 안 칸 안 줄이고 margin auto 풀어 가장 긴 줄 폭을 잼 → --rail-w(160~480), 이 기기에 기억. 예전 "두 번 누르면 원래대로"는 없앰.
+- 단가 밑 "= $총액" 수량 1이어도 늘. "스펙 탭에 추가" 단추 없앰(ACT.specAddFrom은 남음).
+- 업체 목표 = sjBgHtml(..., one): 적힌 줄 있으면 새 줄 칸 없음, Enter = 저장만(data-one).
+- 안 잘리게(pohBrFit, apFitHead에서 · 크기 바뀔 때): [물리는 Main Tool] 테두리가 상자 밖이면 남은 폭으로 줄이고 안에서 줄바꿈(.pomt.wrap), 오른쪽 가지(처리 가스 · 채널)가 밖이면 모델 줄 밑으로(br 뺌). 선적 줄: 모델 칸 · 도착지 · 경고 칸 minmax, 출하일 밑 경고는 contain:inline-size로 칸 폭 안 줄바꿈.
+- 확인 = 1280 · 1536 · 1920 · 2560 · 3440 폭에서 .poh .pob 밖으로 나간 칸 0.
+- 70 추가: SJ 우클릭 메뉴(.ipop · .blkpop · .sjpop) 머리글 .ph 숨김(CSS). 기본 띠 고객사 이름표 뺌. "직접 입력" 있는 고르는 칸에서 글자 = 그 글자부터 글 칸(첫 글자 안 사라짐).
