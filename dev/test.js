@@ -4375,7 +4375,7 @@ T['수주: 금주 변경사항 — 모델 줄 단가(사용자 예 36,600 → 40
   assert.ok(/「둘째 할 일 고침」 내용/.test(t) && /\(빈 칸\) → \$36,600 [^→]+ → \$40,000 /.test(t), '화면 ' + t);
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['수주: Memo 탭(12/20 사용자 "아무거나 적을 수 있게 한줄한줄") — 새 줄 Enter 연달아 · 번호 · 쓴 날짜 · 시간 · 고치면 날짜 그대로 · 우클릭 삭제하기 · Ctrl+Z'] = async () => {
+T['수주: Memo 탭(12/20 사용자 "아무거나 적을 수 있게 한줄한줄") — 새 줄 Enter 연달아 · 번호 · 쓴 날짜 · 시간 · 고치면 마지막 업데이트 시각 + 수정 딱지 · 우클릭 삭제하기 · Ctrl+Z'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
   const M = async () => ((await h.doc()).meta.find(x => x.id === 'memo') || { L: [] }).L;
   await p.click('.ctab[data-tab="memo"]'); await Z();
@@ -4386,9 +4386,12 @@ T['수주: Memo 탭(12/20 사용자 "아무거나 적을 수 있게 한줄한줄
   let L = await M(); assert.deepEqual(L.map(x => x.t), ['첫 메모', '둘째 메모']); assert.ok(L[1].at - L[0].at >= 3 * 60000, '쓴 시각');
   assert.deepEqual(await p.$$eval('.memor[data-i] .memoc.n', a => a.map(e => e.textContent)), ['1', '2'], '번호');
   const ds = await p.$$eval('.memod', a => a.map(e => e.textContent)); assert.ok(ds.every(x => /^2026\.12\.16\(수\) \d\d:\d\d$/.test(x)), '날짜 · 시간 ' + ds);
+  await p.click('.memonewin'); await p.keyboard.type('Enter 없이 다른 데 누름'); await p.locator('.bhead').click(); await Z(); assert.equal((await M()).length, 3, '새 줄 칸 글은 Enter 없이 떠나도 줄로 남음'); await p.click('.memor[data-i="2"] .memoc.n', { button: 'right' }); await Z(); await p.click('.pop [data-a="memoDel"]'); await Z();
   const at0 = L[0].at;
   await p.click('[data-fk="memo-0"]'); await p.keyboard.press('End'); await p.keyboard.type(' 고침'); await p.keyboard.press('Enter'); await Z();
-  L = await M(); assert.equal(L[0].t, '첫 메모 고침'); assert.equal(L[0].at, at0, '고쳐도 쓴 날짜 그대로');
+  L = await M(); assert.equal(L[0].t, '첫 메모 고침'); assert.equal(L[0].at, at0, '처음 쓴 시각은 그대로 남음'); assert.ok(L[0].ed >= L[1].at, '고친 시각 기록');
+  assert.ok(/^수정2026\.12\.16\(수\) \d\d:\d\d$/.test(await p.locator('.memor[data-i="0"] .memod').innerText()), '시각 칸 = 마지막 업데이트 시각 + "수정"(12/20 사용자 "수정하면 최근 수정시각으로 떠야지")');
+  assert.deepEqual(await p.$$eval('.memoh .memoc', a => a.map(e => e.textContent)), ['No.', '메모', '마지막 업데이트 시각'], '표 머리 = 번호 | 메모 | 마지막 업데이트 시각(사용자)');
   await p.keyboard.press('Escape'); await p.locator('.bhead').click(); await Z();
   await p.click('.memor[data-i="1"] .memoc.n', { button: 'right' }); await Z();
   const del = p.locator('.pop [data-a="memoDel"]'); assert.equal((await del.innerText()).split(/\s/)[0], '삭제하기');
