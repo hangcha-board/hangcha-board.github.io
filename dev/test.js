@@ -4314,7 +4314,7 @@ T['수주 관리표: 12/19 밤 사용자 — 판 위 단추 줄 없음 · 크롬
   const kids = (sel) => p.locator(sel).evaluateAll(a => a.map(e => [...e.children].filter(x => !x.matches('.radd') && !/dot|\bud\b/.test(x.className)).map(x => x.className + ':' + x.textContent)));
   assert.equal(await p.locator('.rail .ri.k:not(.k2)[data-id] .rlotn').count(), 0, '(수주 114, 사용자 "글씨가 너무 많아") P\u004f 줄에 "P\u004f No." 이름표 없음 — 번호만');
   assert.deepEqual(await p.locator('.rail .ri.k:not(.k2)[data-id] .tx').allInnerTexts(), ['확인 필요', '4500099'], '적은 번호만(비면 빨간 느낌표 + 확인 필요)');
-  assert.deepEqual(await p.locator('.rail .ri.k:not(.k2)[data-id]').evaluateAll(a => a.map(e => [...e.children].filter(x => !x.matches('.radd') && !/dot|\bud\b|pjktag/.test(x.className)).map(x => x.className.split(' ')[0]))), [['rlpo'], ['tx']], '번호 줄 오른쪽엔 다른 글 없음 · 항차 줄 있는 P\u004f는 밑 줄 없음');
+  assert.deepEqual(await p.locator('.rail .ri.k:not(.k2)[data-id]').evaluateAll(a => a.map(e => [...e.children].filter(x => !x.matches('.radd') && !/dot|\bud\b|pjktag/.test(x.className)).map(x => x.className.split(' ')[0]))), [['rlpo'], ['rlpo']], '번호 줄 오른쪽엔 다른 글 없음 · 항차 줄 있는 P\u004f도 밑 줄(도착만, 수주 119)');
   /* 업체 번호 · "+ 업체 추가하기" = 본 버전 목록 머리 옆(사용자 12/19 늦게) */
   const ncos = (await h.doc()).companies.filter(c => !c.hid && !c.del).length;
   assert.deepEqual(await p.locator('.rail .rco .ri .rcon').allInnerTexts(), Array.from({ length: ncos }, (_, i) => (i + 1) + '.'), '업체 번호 1. 2. (목록 순서)');
@@ -4447,13 +4447,13 @@ T['수주 111: Set-up(12/20 사용자 "1월 초에 출장 셋업 있다잖아, �
   assert.equal(await g.page.locator('.apr[data-id="a2"] .pobsu').evaluate(e => e.checkVisibility()), false, '빈 Set-up = 프레젠테이션에서 뺌'); assert.deepEqual(g.errors, []); await g.close();
 };
 T['수주 114: 목록 P\u004f 줄 = 번호만 · 밑 한 줄 "모델 ×n → 도착(도시)"(12/20 "너무 지저분하고 너무 글씨가 많은데") · 수주 112: 번호 밑 작은 글(12/20 사용자 "어디로 가는지 띄운 거를 PO 번호 밑으로 · 조금 작은 글씨로 모델명 적어 주고") · 오른쪽 글 없음'] = async () => {
-  for (const [ag, eu, city, want] of [['BETA', '', 'Austin', 'M-20 → BETA(Austin)'], ['', '', 'Austin', 'M-20 → Austin'], ['alpha (austin)', '', 'Austin', 'M-20 → Austin'], ['BETA', 'End Co', 'Austin', 'M-20 → End Co(Austin)'], ['', '', '', 'M-20']]) {
+  for (const [ag, eu, city, want] of [['BETA', '', 'Austin', 'M-20 → BETA(Austin)'], ['', '', 'Austin', 'M-20 → Austin'], ['alpha (austin)', '', 'Austin', 'M-20 → Austin'], ['BETA', 'End Co', 'Austin', 'M-20 → End Co(Austin)'], ['', '', '', 'M-20 → 도착지 확인 필요']]) {
     const d = apDoc(); Object.assign(d.cases.find(c => c.id === 'a1'), { pjAgent: ag, pjEndU: eu, pjEuSame: eu ? '' : '1', pjPlace: city });
     const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page; await p.waitForTimeout(300);
     await p.locator('.rail .ri[data-id="ca"]').first().click(); await p.waitForTimeout(200);
     const r = p.locator('.rail .ri[data-id="a1"]').first();
     assert.deepEqual(await r.locator('.rlmd').allInnerTexts(), [want], '번호 밑 한 줄 ' + JSON.stringify([ag, eu, city]) + ' (업체 이름과 같은 고객사 = 도시만, 3자 무역 = 최종 받는 곳만)');
-    assert.equal(await p.locator('.rail .ri[data-id="a2"] .rlmd').count(), 0, '항차 줄이 있는 P\u004f = 밑 줄 없음(모델은 항차 줄에)');
+    const a2 = await p.locator('.rail .ri[data-id="a2"] .rlmd').allInnerTexts(); assert.ok(a2.length === 1 && /^→ /.test(a2[0]) && !/M-10/.test(a2[0]), '(수주 119, 사용자 "어디로 파는지 왜 안 적어") 항차 줄이 있는 P\u004f = 밑 줄에 도착만, 모델은 항차 줄에 ' + a2);
     assert.equal(await r.locator('.rlteu').count(), 0, '오른쪽 글 없음');
     const g = await r.evaluate(e => { const n = e.querySelector('.rlpo1').getBoundingClientRect(), m = e.querySelector('.rlmd'), mr = m.getBoundingClientRect(), t = e.querySelector('.rlpo1 .tx'); return [mr.top >= n.bottom - 1, parseFloat(getComputedStyle(m).fontSize) < parseFloat(getComputedStyle(t).fontSize), Math.abs(mr.left - n.left) < 2, getComputedStyle(m).color]; });
     assert.deepEqual(g.slice(0, 3), [true, true, true], '번호 밑 · 작은 글 · 번호 줄과 같은 왼쪽'); assert.equal(g[3], 'rgb(142, 149, 163)', '한 단계 연한 회색(ink4)');
@@ -4909,6 +4909,14 @@ T['수주 117: Set-up 고객 회신(12/20 사용자 "그것도 여튼 회신이 
   await p.click('.ctpres'); await Z(); assert.ok(await fx.evaluate(e => e.checkVisibility({ visibilityProperty: true })), '프레젠테이션에도 확정 날짜'); await p.keyboard.press('Escape'); await Z();
   await p.keyboard.press('Control+z'); await Z(); assert.equal((await lot()).suFix1, undefined, 'Ctrl+Z');
   assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 119: 목록 — 항차 있는 P\u004f도 도착(12/20 사용자 "이건 뭐야 어디로 파는지 왜 안 적어") · 비면 "→ 도착지 확인 필요" · 항차마다 다르면 항차 줄 끝'] = async () => {
+  const run = async (f) => { const d = apDoc(); f(d); const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1280, height: 900 } }), p = h.page; await p.waitForTimeout(300); await p.locator('.rail .ri[data-id="ca"]').first().click(); await p.waitForTimeout(200); const o = [await p.locator('.rail .ri[data-id="a2"] .rlmd').allInnerTexts(), await p.locator('.rail .ri.k2 .rldst').allInnerTexts()]; assert.deepEqual(h.errors, []); await h.close(); return o; };
+  const lot2 = (d, pl) => { const l = JSON.parse(JSON.stringify(d.cases.find(c => c.id === 'a2l0'))); Object.assign(l, { id: 'a2l1', name: '2차', pjPlace: pl, order: 4 }); d.cases.push(l); };
+  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: 'Austin, TX' }); }), [['→ Austin, TX'], []], '업체 이름과 같은 고객사 = 도시만');
+  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: 'BETA', pjPlace: 'Austin, TX' }); }), [['→ BETA(Austin, TX)'], []], '다른 고객사 = 고객사(도시)');
+  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: '' }); }), [['→ 도착지 확인 필요'], []], '비면 확인 필요');
+  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: 'Austin, TX' }); lot2(d, 'Dallas'); }), [[], ['→ Austin, TX', '→ Dallas']], '항차마다 다르면 P\u004f 밑 대신 항차 줄 끝');
 };
 (async () => {
   const only = process.argv[2]; let fail = 0;
