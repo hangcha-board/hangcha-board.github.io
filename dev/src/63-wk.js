@@ -284,11 +284,13 @@ function memoTab() { return '<button type="button" role="tab" class="ctab memota
 function memoBoardHtml(cos) {
   var L = memoList();
   var rows = L.map(function (x, i) {
-    return '<div class="memor" role="row" data-i="' + i + '"><div class="memoc n" role="rowheader">' + (i + 1) + '</div><div class="memoc memodc" role="cell"><time class="memod">' + (x.at ? wkWhen(x.at) : '') + '</time></div>' +
-      '<div class="memoc" role="cell"><textarea class="memoin autoh" rows="1" data-fk="memo-' + i + '" data-i="' + i + '" data-c="memoSet" data-e="memoEnt" data-nl="1" spellcheck="false" aria-label="' + (i + 1) + '번 메모">' + esc(x.t) + '</textarea></div></div>';
+    return '<div class="memor" role="row" data-i="' + i + '"><div class="memoc n" role="rowheader">' + (i + 1) + '</div>' +
+      '<div class="memoc" role="cell"><textarea class="memoin autoh" rows="1" data-fk="memo-' + i + '" data-i="' + i + '" data-c="memoSet" data-e="memoEnt" data-nl="1" spellcheck="false" aria-label="' + (i + 1) + '번 메모">' + esc(x.t) + '</textarea></div>' +
+      '<div class="memoc memodc" role="cell"><time class="memod">' + (x.at ? wkWhen(x.at) : '') + '</time></div></div>';   // 쓴 시각 = 맨 뒤 작은 회색 글(12/20 사용자 "헷갈리자나 날짜 열 뭔데 · 뒤로 보내")
   }).join('');
-  var body = '<section class="mgw memow"><div class="memot" role="table" aria-label="' + esc(tabLab('memo', 'Memo')) + '">' + rows +
-    '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="memoc memodc" aria-hidden="true"></div><div class="memoc" role="cell"><input class="memoin memonewin" data-fk="memo-new" data-e="memoNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 메모 줄"></div></div></div></section>';
+  var body = '<section class="mgw memow"><div class="memot" role="table" aria-label="' + esc(tabLab('memo', 'Memo')) + '">' +
+    '<div class="memor memoh" role="row"><div class="memoc n" role="columnheader">No.</div><div class="memoc memohc" role="columnheader">메모</div><div class="memoc memodc memohc" role="columnheader">쓴 시각</div></div>' + rows +
+    '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="memoc memonc" role="cell"><input class="memoin memonewin" data-fk="memo-new" data-e="memoNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 메모 줄"></div></div></div></section>';
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('memo', 'Memo')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
   return '<main class="main board tplv memov' + (SJ ? sjMainCls() : '') + '">' + rail +

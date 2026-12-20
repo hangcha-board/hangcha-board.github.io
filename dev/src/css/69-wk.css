@@ -39,14 +39,19 @@
 .wkev.wk-del{color:var(--sj-ink3,#687080)}
 
 /* Memo 탭 (63-wk.js) — 업무 분장 표와 같은 꼴: 번호 | 쓴 날짜 · 시간 | 글, 맨 아래 "여기에 입력하세요" */
-.memot{display:grid;grid-template-columns:38px 150px minmax(0,1fr);max-width:1240px;border:1px solid var(--s7);border-radius:5px;overflow:clip;background:#fff}
+.memot{display:grid;grid-template-columns:38px minmax(0,1fr) 150px;max-width:1240px;border:1px solid var(--s7);border-radius:5px;overflow:clip;background:#fff}
 .memor{display:contents}
 .memoc{display:flex;align-items:stretch;min-width:0;border-top:1px solid var(--s6)}
 .memor:first-child>.memoc{border-top:0}
 .memoc.n{justify-content:center;align-items:center;font-size:12px;font-weight:500;color:var(--sj-ink3,#687080);font-variant-numeric:tabular-nums;background:var(--sj-head,#f4f5f8);border-right:1px solid var(--sj-line,#e2e5eb);user-select:none}
 .memoc.n.z{color:var(--sj-ink4,#8e95a3);font-weight:400}
-.memoc.memodc{align-items:flex-start;padding:7px 8px 0;border-right:1px solid var(--sj-line,#e2e5eb)}
-.memod{padding:0 6px;border-radius:3px;background:#e3e7f3;font-size:11.5px;line-height:20px;color:#2b3a66;font-variant-numeric:tabular-nums;white-space:nowrap}
+.memoc.memodc{align-items:flex-start;padding:7px 10px 0;border-left:1px solid var(--sj-line,#e2e5eb)}
+.memoc.memonc{grid-column:2 / span 2}   /* 새 줄 행 = 쓴 시각 칸 없이 글 칸이 끝까지 */
+.memoh>.memoc{min-height:28px;align-items:center;padding:0 12px;background:var(--sj-head,#f4f5f8);border-bottom:1px solid var(--s7);font-size:12px;font-weight:500;color:var(--sj-ink3,#687080)}
+.memoh>.memoc.n{padding:0;justify-content:center}
+.memoh>.memoc.memodc{padding:0 10px}
+.memor.memoh+.memor>.memoc{border-top:0}
+.memod{font-size:11.5px;line-height:20px;color:var(--sj-ink4,#8e95a3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .memot .memoin{display:block;width:100%;box-sizing:border-box;min-height:34px;margin:0;padding:7px 12px;border:0;border-radius:0;background:transparent;font:inherit;font-size:13px;line-height:20px;color:var(--c-text);resize:none;overflow:hidden;outline:0}
 .memot .memoin:focus{box-shadow:inset 0 0 0 2px var(--a9);background:#fff}
 .memonew>.memoc{border-top:1px solid var(--s6)}
