@@ -75,15 +75,15 @@ function init() {
   // 새 빌드 확인: 깃허브가 옛 index.html 을 몇 분 붙잡아 두므로, 주소 뒤에 ?v=빌드 를 붙여 새 파일로 다시 엶
   if (/[?&]v=\d+/.test(location.search) && !location.hash) history.replaceState(null, '', location.pathname);
   // 새 빌드가 있으면 화면 전체를 막고 '업데이트' 버튼만 보여줌. 눌러야 넘어감
-  function verNotes(N, b) {   // 건너뛴 버전까지 버전별로(새 것 위)
+  function verNotes(N, b, A) {   // 건너뛴 버전까지 버전별로(새 것 위)
     var K = Object.keys(N || {}).map(Number).filter(function (n) { return n > CFG.build && n <= b; }).sort(function (x, y) { return y - x; });
     if (!K.length) return '';
-    return '<div class="updn" aria-label="바뀐 내역">' + K.map(function (n) { var L = Array.isArray(N[n]) ? N[n] : []; return '<div class="updv"><b>' + n + '</b><ul>' + L.map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>';
+    return '<div class="updn" aria-label="바뀐 내역">' + K.map(function (n) { var L = Array.isArray(N[n]) ? N[n] : []; return '<div class="updv"><b>' + n + (A && A[n] ? '<small class="updat">' + esc(chlogAtTx(A[n])) + '</small>' : '') + '</b><ol>' + L.map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ol></div>'; }).join('') + '</div>';
   }
-  function verGate(b, N) {
+  function verGate(b, N, A) {
     if (document.getElementById('upd')) return;
     var d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + verNotes(N, b) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">지금 ' + CFG.build + ' → 새 ' + b + '</span></div>';
+    d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + verNotes(N, b, A) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">지금 ' + CFG.build + ' → 새 ' + b + '</span></div>';
     document.body.appendChild(d);
     // 손가락으로 확대해 둔 화면(아이패드 · 폰 PC 버전)에서도 지금 보이는 곳 한가운데에 뜨게: 보이는 영역(visualViewport)에 맞춤 (12/20 사용자 "아이패드에서는 업데이트 창도 안 뜨고")
     var vv = window.visualViewport;
@@ -98,7 +98,7 @@ function init() {
   function checkVer() {
     if (location.protocol !== 'https:' && location.hostname !== '127.0.0.1') return;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
-      if (v && v.build > CFG.build) verGate(v.build, v.notes);
+      if (v && v.build > CFG.build) verGate(v.build, v.notes, v.notesAt);
     }).catch(function () {});
   }
   checkVer(); setInterval(checkVer, 2 * MIN); window.addEventListener('focus', checkVer); window.addEventListener('pageshow', checkVer);

@@ -210,3 +210,7 @@
 /* 폭 맞추기 잴 때만(railFitW): 줄 안 칸 안 줄이고 오른쪽 몰기 풂 */
 .rail.rmeas .ri>*,.rail.rmeas .rsech>*,.rail.rmeas .rhd>*{flex:none!important;max-width:none!important;margin:0 0 0 4px!important}
 .rail.rmeas .ri .tx,.rail.rmeas .rsech .tx{overflow:visible!important;text-overflow:clip!important;width:auto!important;flex:none!important}
+/* 12/20 사용자 상시 "일잘러는 웬만한 건 시간 · 날짜, 넘버링은 기본": 삭제한 것 = 번호 + 지운 날짜 · 시간 */
+.rte{padding-left:3px}
+.rtno{flex:0 0 16px;align-self:flex-start;padding-top:1px;font-size:11px;line-height:15px;text-align:right;color:var(--t4);font-variant-numeric:tabular-nums}
+.rtat{font-size:11px;line-height:12px;color:var(--t3);font-variant-numeric:tabular-nums;white-space:nowrap}

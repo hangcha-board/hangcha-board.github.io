@@ -2,14 +2,19 @@
  * 위쪽 크롬 탭(ui.tplView 5). 늘 맨 오른쪽 고정 · 끌어 옮기는 탭 아님 · 다른 탭과 다른 색(12/20 사용자 "항상 제일 오른쪽 탭으로 고정하고 색깔은 다른 색으로"). 자료 = 빌드 때 dev/changes.json 에서 이 앱 몫을 그대로 묶어 넣은 HC_CHANGES(읽기만, 저장 X).
  * 최신 버전부터, 버전마다 바뀐 것을 번호 줄로(사용자 "웬만하면 넘버링"). 지금 쓰는 버전엔 작은 "지금 버전" 딱지. */
 function chlogTab() { return '<button type="button" role="tab" class="ctab chlogtab" data-a="clView" aria-selected="' + (ui.tplView === 5) + '" title="버전마다 바뀐 것">업데이트 내역</button>'; }
+/* 버전 배포 날짜 · 시간(KST) "2026.12.20 13:23" → "2026.12.20(일) 13:23" (12/20 사용자 "업데이트 내역에 시간도 써, 날짜랑") */
+function chlogAtTx(v) {
+  var m = /^(\d{4})\.(\d{1,2})\.(\d{1,2}) (\d{1,2}:\d{2})$/.exec(String(v || '')); if (!m) return '';
+  return m[1] + '.' + (+m[2]) + '.' + (+m[3]) + '(' + WD[new Date(+m[1], +m[2] - 1, +m[3]).getDay()] + ') ' + m[4];
+}
 function chlogList() {
   var C = (typeof HC_CHANGES === 'object' && HC_CHANGES) || {}, cur = (window.HC_CONFIG && HC_CONFIG.build) || 0;
-  return Object.keys(C).map(Number).filter(function (n) { return n && n <= cur && Array.isArray(C[n]); }).sort(function (a, b) { return b - a; }).map(function (n) { return { n: n, L: C[n].map(String) }; });
+  return Object.keys(C).map(Number).filter(function (n) { return n && n <= cur && Array.isArray(C[n]); }).sort(function (a, b) { return b - a; }).map(function (n) { return { n: n, L: C[n].map(String), at: chlogAtTx(typeof HC_CHANGES_AT === 'object' && HC_CHANGES_AT ? HC_CHANGES_AT[n] : '') }; });
 }
 function chlogBoardHtml(cos) {
   var V = chlogList(), cur = (window.HC_CONFIG && HC_CONFIG.build) || 0;
   var body = '<section class="mgw chlogw">' + (V.length ? V.map(function (v) {
-    return '<div class="chlogv"><div class="chlogn">버전 ' + v.n + (v.n === cur ? '<span class="chlogcur">지금 버전</span>' : '') + '</div><ol class="chlogl">' +
+    return '<div class="chlogv"><div class="chlogn">버전 ' + v.n + (v.at ? '<time class="chlogat">' + esc(v.at) + '</time>' : '') + (v.n === cur ? '<span class="chlogcur">지금 버전</span>' : '') + '</div><ol class="chlogl">' +
       v.L.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>';
   }).join('') : '<p class="chlogz">아직 적힌 내역이 없어요.</p>') + '</section>';
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">업데이트 내역</h2></div></div>';

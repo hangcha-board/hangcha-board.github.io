@@ -767,6 +767,17 @@ function pohMtOf(M, model) { var k = pohKey(model), x = k && M.filter(function (
 function pohMtTag(t) { return t ? '<span class="pomtt" title="물리는 Main Tool (기본 띠에서 고름)"><span class="pjarr" aria-hidden="true">→</span>' + esc(t) + '</span>' : ''; }
 /* 소요일(비행기/배 +n일 + 화살표) = 출하일 글 끝 ~ 도착 희망일 사이 한가운데(12/20 사용자 "이걸 중간으로").
  * 출하일 열은 카드끼리 세로줄을 맞추려고 최소 폭이 있어 글 뒤가 비는데, 그 빈 곳까지 화살표 칸을 왼쪽으로 늘림(줄마다 잼) */
+/* 수주 103 (12/20 사용자 "왜 이리 띄우는 거야? 이유 없어"): 운송 · 인코텀즈 고른 값 = 글 길이만큼만(드롭다운은 원래 가장 긴 보기 "확인 필요" 폭을 차지함) → "해운 · DAP" 한 덩어리. ▾는 마우스 올림 · 고를 때 글 바로 옆에 겹쳐 나옴(옆 글은 안 움직임, 69-chlog.css) */
+var POH_MCV;
+function pohModeFit() {
+  var A = document.querySelectorAll('.poh .pomode select.pgsel'); if (!A.length) return;
+  var x = POH_MCV || (POH_MCV = document.createElement('canvas').getContext('2d'));
+  for (var i = 0; i < A.length; i++) {
+    var el = A[i]; if (el.classList.contains('need')) { el.style.removeProperty('--pmw'); continue; }
+    var cs = getComputedStyle(el), o = el.options[el.selectedIndex]; x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    el.style.setProperty('--pmw', Math.ceil(x.measureText(o ? o.text : '').width + 6 + 2 + 1) + 'px');   // 좌우 여백 3 + 3(69-chlog.css) · 테 1 + 1
+  }
+}
 function pohDaysFit() {
   [].forEach.call(document.querySelectorAll('.poh .poln .podays'), function (d) {
     d.style.marginLeft = ''; d.style.width = '';
@@ -818,7 +829,7 @@ function pohShipHtml(c, lots, live) {
     var SH = l.closed ? null : pohShipTone(l);
     h += '<div class="trkr poln' + (i === 0 ? ' f' : '') + (last ? ' l' : '') + (l.closed && !c.closed ? ' closed' : '') + (W.sb ? ' shipbad' : '') + (SH ? ' sh-' + SH.k : '') + (ui.sel === l.id ? ' cur' : '') + '" role="row" data-id="' + l.id + '"' + (SH ? ' title="' + SH.t + '"' : '') + '>' +
       '<span class="potr"><button type="button" class="trkn' + pohLotTag(self ? '단일' : pohLotLab(l, i)) + '" data-a="goCase" data-id="' + (self ? c.id : l.id) + '" title="' + (self ? '\ud56d\ucc28를 나누지 않은 P\u004f (한 번에 출하)' : '이 \ud56d\ucc28 고르기 (왼쪽 목록과 같음)') + '" tabindex="-1">' + esc(self ? '단일' : pohLotLab(l, i)) + '</button></span>' +
-      pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + pohPick(l, 'pjInco', pohIncoOf(l, c), POH_INCO, (self ? '' : pohLotLab(l, i) + ' ') + '인코텀즈', lv) + '</div>' + cell('pjShip') + pohDaysCell(l) + cell('date') + pohDestCell(l, c, lv) + '<span class="powc"></span></div>' +
+      pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + '<span class="pomsep" aria-hidden="true">·</span>' + pohPick(l, 'pjInco', pohIncoOf(l, c), POH_INCO, (self ? '' : pohLotLab(l, i) + ' ') + '인코텀즈', lv) + '</div>' + cell('pjShip') + pohDaysCell(l) + cell('date') + pohDestCell(l, c, lv) + '<span class="powc"></span></div>' +
       pohSplitRows(l, lv, tail);
   });
   return h + '</div></div>' + pohWarnHtml(c, lots) + pohCust(c, live) + '</div></div>';   // 맨 아래 = 판매 구도 | Deliver to (12/20 사용자 "선적 제일 아랫부분에")
