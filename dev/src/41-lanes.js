@@ -402,11 +402,12 @@ function trashHtml() {
   var op = !!ui.trashOpen, hot = ui.trashHot && Date.now() - ui.trashHot < 1500;
   var h = '<div class="rtrash' + (op ? ' op' : '') + (hot ? ' hot' : '') + '"><button type="button" class="rth" data-a="trashToggle" aria-expanded="' + op + '" title="지운 업체 · PO · 항차. 7일 동안 되살릴 수 있어">' +
     '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg><span class="tx">삭제한 것</span><span class="tn">' + rs.length + '</span></button>';
-  if (op) h += '<div class="rtl" role="list"><div class="rtlh"><strong>삭제한 것</strong><button type="button" class="btn txt sm" data-a="trashToggle">닫기</button></div>' + rs.map(function (x) {
+  if (op) h += '<div class="rtl" role="list"><div class="rtlh"><strong>삭제한 것</strong><button type="button" class="btn txt sm" data-a="trashToggle">닫기</button></div>' + rs.map(function (x, xi) {
     var r = x.r, lot = x.k === 'case' && r.kind === 'lot';
     /* 종류 · 남은 날 · 어디 있던 것인지 (좁으면 맨 뒤 '어디'부터 잘림) */
     var meta = x.k === 'case' && x.co.id === TPL_CO ? '모듈 틀 · ' + trashLeft(r) : (x.k === 'co' ? '업체' + (x.n ? ' · PO ' + x.n + '개' : '') : lot ? '항차' : 'PO' + (x.n ? ' · 항차 ' + x.n + '개' : '')) + ' · ' + trashLeft(r) + (x.k === 'co' ? '' : ' · ' + x.co.name + (lot ? ' › ' + x.p.name : ''));
-    return '<div class="rte" role="listitem" data-id="' + r.id + '"><div class="rtx"><span class="rtn" title="' + esc(r.name) + '">' + esc(r.name || '(이름 없음)') + '</span><span class="rtm" title="' + esc(meta) + '">' + esc(meta) + '</span></div>' +
+    var at = r.delAt ? (SJ ? fmtYMD(r.delAt) : fmtMD(r.delAt)) + ' ' + fmtHM(r.delAt) : '';   // 지운 날짜 · 시간(12/20 사용자 상시 "웬만한 건 시간 · 날짜, 넘버링은 기본")
+    return '<div class="rte" role="listitem" data-id="' + r.id + '"><span class="rtno" aria-hidden="true">' + (xi + 1) + '</span><div class="rtx"><span class="rtn" title="' + esc(r.name) + '">' + esc(r.name || '(이름 없음)') + '</span>' + (at ? '<span class="rtat" title="지운 때">' + esc(at) + ' 삭제</span>' : '') + '<span class="rtm" title="' + esc(meta) + '">' + esc(meta) + '</span></div>' +
       '<button type="button" class="rtb" data-a="trashRestore" data-k="' + x.k + '" data-id="' + r.id + '" title="원래 자리로 되살리기" aria-label="' + esc(r.name) + ' 되살리기">되살리기</button></div>';
   }).join('') + '<div class="rtnote">지운 지 7일이 지나면 여기서 사라져.</div></div>';
   return h + '</div>';

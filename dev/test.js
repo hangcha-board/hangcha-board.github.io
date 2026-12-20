@@ -2830,6 +2830,13 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
     assert.deepEqual(g.out, [], vw + ' 폭: 카드 밖으로 나간 칸 없음'); assert.ok(g.hs <= 0, vw + ' 폭: 가로 스크롤 없음 ' + g.hs); assert.ok(g.wmax <= 1642, vw + ' 폭: 카드 폭 1640 이하 ' + g.wmax);
     assert.deepEqual(await scan(), [], vw + ' 폭: 글 · 꾸밈 규칙 그대로');
   }
+  /* 12/20 사용자 "왜 이리 띄우는 거야": 운송 · 인코텀즈 고른 값 = 글 길이만큼(가장 긴 보기 폭 X) */
+  const pm = await p.$$eval('.poh .pomode select.pgsel:not(.need)', a => a.map(e => { const c = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(e); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; return Math.round(e.getBoundingClientRect().width - c.measureText(e.options[e.selectedIndex].text).width); }));
+  pm.forEach(d => assert.ok(d <= 12, '운송 · 인코텀즈 칸이 글보다 ' + d + 'px 넓음'));
+  /* 12/20 상시 "일잘러는 웬만한 건 시간 · 날짜, 넘버링은 기본": 업데이트 내역 = 버전마다 날짜 · 시간 + 번호 줄 */
+  await p.click('.chlogtab'); await Z();
+  const cv = await p.$$eval('.chlogw .chlogv', a => a.map(e => [!!e.querySelector('.chlogat'), !!e.querySelector('ol.chlogl')]));
+  assert.ok(cv.length > 0 && cv.every(x => x[0] && x[1]), '업데이트 내역 버전마다 날짜 · 시간 + 번호 줄');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주: 지우고 Ctrl+Z → 그대로 되살아남 · Ctrl+Y → 다시 지워짐 · 아래 "뒤로 · 앞으로" 단추도 같게 (12/20 사용자 "삭제하고 항상 잘 되살려지는지 확인부터 해 · ctrl z, ctrl y") — 업체 · PO · 항차 · Task 줄 · 하위 줄 · 모델 줄 · 칸 값 · 제품 스펙 · 업무 분장 · 표기 규칙'] = async () => {
