@@ -41,7 +41,7 @@ function pwBoxHtml(it) {
   if (ui.pPick !== it.id) return '';
   var side = whoOf(it), c = IX.cs[it.caseId], co = c && IX.company[c.companyId];
   return '<div class="pbox" data-a="noop">' +
-    '<input class="inp pq" data-fk="pq" data-i="pFilter" data-e="pEnter" data-id="' + it.id + '" autocomplete="off" placeholder="이름 직급 / 팀" title="여러 명은 쉼표로 (예: 김철수 과장 / 구매팀, 이영희)" aria-label="담당자 이름">' +
+    '<input class="inp pq" data-fk="pq" data-i="pFilter" data-e="pEnter" data-id="' + it.id + '" autocomplete="off" placeholder="이름 직급 / 팀" title="여러 명은 쉼표로 (이름 직급 / 팀, 이름 …)" aria-label="담당자 이름">' +
     '<div class="plist" id="plist">' + pListHtml(it, '') + '</div>' +
     (pidsOf(it).length ? '<div class="prow"><button type="button" class="btn sm" data-a="pClear" data-id="' + it.id + '">담당자 모두 빼기</button></div>' : '') + '</div>';
 }

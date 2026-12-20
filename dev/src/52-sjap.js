@@ -82,7 +82,7 @@ function apC1(c, lots, open) {
   var h = '<div class="apc1"><div class="apkvs">';
   var spec = lots.length ? lots.map(function (l) { var t = apSpecTxt(l); return t ? '<div class="aplsp"><b>' + esc(apLotName(l)) + '</b> ' + esc(t) + '</div>' : ''; }).join('') : '';
   if (spec) h += apKV('스펙', spec, 'apspec');   // 항차마다 적어 둔 칠러 채널 · 온도만(있을 때). P\u004f 칠러 채널 수 · 온도는 위 P\u004f 머리 Main Tool(12/19), 스크러버 Inlet · Channel · Qty. · 도착지도 머리(같은 자료)
-  h += apKV('Eval. Period', apF(c, 'pjEval', '예: 3개월')) + apKV('Remarks', apF(c, 'pjRmk', '예: 데모 후 구매 결정'));
+  h += apKV('Eval. Period', apF(c, 'pjEval', '확인 필요')) + apKV('Remarks', apF(c, 'pjRmk', '확인 필요'));
   return h + '</div></div>';
 }
 /* 항차 사양 한 줄 글(펼치지 않아도 보이게): 칠러 = 채널 수 + 채널별 온도 (스크러버 Inlet · Channel은 위 P\u004f 머리) */
@@ -91,7 +91,7 @@ function apSpecTxt(l) {
   return '';
 }
 /* 진행: 진행 알약(끝남 · 진행 중 · 대기 · 아직) + P\u004f 메모 */
-function apC2(c) { return '<div class="apc2">' + apPills(c) + apKV('메모', apF(c, 'pjPoNt', '예: 분할 출하 가능')) + '</div>'; }   // P\u004f No. · 날짜는 위 P\u004f 머리로
+function apC2(c) { return '<div class="apc2">' + apPills(c) + apKV('메모', apF(c, 'pjPoNt', '확인 필요')) + '</div>'; }   // P\u004f No. · 날짜는 위 P\u004f 머리로
 function apAutoNote(c, k) {
   if (k === 'won') return c.pjPoD ? apDateTxt(parseDateIn(c.pjPoD, now(), true) || c.pjPoD) : '';
   if (k === 'ship') { var v = c.pjShip, L = apLots(c); if (!v && L.length) { var ds = L.map(function (l) { return l.pjShip || l.date || ''; }).filter(Boolean); v = ds.length ? ds[0] + (ds.length > 1 ? ' ~' : '') : ''; } return v ? apDateTxt(String(v).replace(/ ~$/, '')) + (/ ~$/.test(v) ? ' ~' : '') : ''; }

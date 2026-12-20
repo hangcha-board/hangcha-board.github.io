@@ -259,7 +259,7 @@ function pjSpecBox(c) {
     head = fnum(c, 'pjCh', 'No. of Channel', '', c.pjCh || '');
     n = pjChN(c); var t = c.pjChT || [];
     for (i = 0; i < n; i++) { var v = t[i] || '';
-      rows += pjTrRow('Ch' + (i + 1), '<span class="ifv' + (v ? '' : ' empty') + '"><input class="fx n unk" data-c="pjChTSet" data-id="' + c.id + '" data-f="pjChT" data-k="' + i + '" value="' + esc(v) + '" placeholder="미확인" aria-label="Ch' + (i + 1) + ' 온도 범위 (예: 20 70)" title="온도 범위: 숫자 둘 (예: 20 70 → 20~70°C)" spellcheck="false" autocomplete="off"><span class="u">°C</span></span>'); }
+      rows += pjTrRow('Ch' + (i + 1), '<span class="ifv' + (v ? '' : ' empty') + '"><input class="fx n unk" data-c="pjChTSet" data-id="' + c.id + '" data-f="pjChT" data-k="' + i + '" value="' + esc(v) + '" placeholder="미확인" aria-label="Ch' + (i + 1) + ' 온도 범위" title="온도 범위: 숫자 둘 (20 70 = 20~70°C)" spellcheck="false" autocomplete="off"><span class="u">°C</span></span>'); }
   } else {
     head = fnum(c, 'pjInlet', 'No. of Inlet', '', c.pjInlet || '') + '<span class="pjsl" aria-hidden="true">/</span>' + fnum(c, 'pjCh', 'No. of Channel', '', c.pjCh || '');
     var ni = pjN(c.pjInlet), nc = pjChN(c); n = Math.max(ni, nc);
@@ -348,7 +348,7 @@ function pjHistHtml(c) {
   var L = pjLog(c), cur = ymd(now()).slice(0, 7), prev = ymd(new Date(+cur.slice(0, 4), +cur.slice(5, 7) - 2, 1).getTime()).slice(0, 7), G = [], gm = {};
   L.forEach(function (x) { var m = x.at.slice(0, 7); if (m > cur) m = cur; if (!gm[m]) { gm[m] = { m: m, L: [] }; G.push(gm[m]); } gm[m].L.push(x); });
   var h = '<div class="pjhb" data-id="' + c.id + '"><div class="pjhh"><span class="pjhl0">소식 · 이력</span>' +
-    '<textarea rows="1" class="pjnin autoh" data-fk="pjn-' + c.id + '" data-id="' + c.id + '" data-e="pjNews" data-nl="1" placeholder="' + (sjLay() === 'ph' ? '새 소식 + Enter' : '소식 한 줄 + Enter (예: 견적 제출 (12/10) · 고객 회신 없음 · 담당자 변경)') + '" aria-label="새 소식" spellcheck="false"></textarea></div>';
+    '<textarea rows="1" class="pjnin autoh" data-fk="pjn-' + c.id + '" data-id="' + c.id + '" data-e="pjNews" data-nl="1" placeholder="' + (sjLay() === 'ph' ? '새 소식 + Enter' : '소식 한 줄 + Enter') + '" aria-label="새 소식" spellcheck="false"></textarea></div>';
   var old = [];
   G.forEach(function (g) {
     var open = g.m >= prev || ui.pj.mo[c.id + g.m] || g === G[0];   // 가장 최근 달은 늘 펼침(오래 조용한 카드도 마지막 소식이 보이게)
