@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":170};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":171};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1426,6 +1426,51 @@ function udHide() { clearTimeout(udTimer); var d = document.getElementById('udba
 function udSync() { var d = document.getElementById('udbar'); if (d && d.classList.contains('on')) d.innerHTML = udHtml(); }
 ACT.udUndo = function () { closeFloat(); if (undo()) render(); udShow(true); };
 ACT.udRedo = function () { closeFloat(); if (redo()) render(); udShow(true); };
+
+/* 떠 있는 창 공통(수주 113, 12/20 사용자 공정 설명 창 그림 "이거 대가리 잡고 움직일 수 있어야지. esc로 꺼지는 건 좋고. 최대화도 돼야 하고"):
+ * 창 = .pop[data-win="열쇠"] + 제목 줄 .prch. 창을 여는 html에 winAttr(열쇠, x, y) · 제목 줄 닫기 단추 앞에 winBtns(열쇠)만 넣으면 됨(공정 설명 · 고객사 관리).
+ * - 제목 줄 잡고 끌기 = 옮기기(제목 줄이 화면 밖으로 안 나감)
+ * - □ 단추 · 제목 줄 두 번 누르기 = 최대화 ↔ 원래 크기
+ * - 오른쪽 아래 모서리 끌기 = 크기(css resize)
+ * - 자리 · 크기 · 최대화 = 이 기기에 기억(localStorage hc_win, 창 종류마다). Esc · × 닫기는 그대로 */
+var WIN_K = 'hc_win';
+function winAll() { try { return JSON.parse(localStorage.getItem(WIN_K) || '{}') || {}; } catch (x) { return {}; } }
+function winGet(k) { return winAll()[k] || {}; }
+function winPut(k, o) { var A = winAll(); A[k] = Object.assign({}, A[k] || {}, o); try { localStorage.setItem(WIN_K, JSON.stringify(A)); } catch (x) {} }
+function winClamp(x, y, w) { var W = window.innerWidth, H = window.innerHeight; return [Math.round(Math.max(0, Math.min(x, W - Math.min(w, W)))), Math.round(Math.max(0, Math.min(y, H - 40)))]; }   // 화면 좌표(보이는 px)
+function winAttr(k, x, y) {
+  var S = winGet(k), z = window.ZM || 1;
+  if (S.max) return ' data-win="' + k + '" data-max="1" style="left:' + zx(8) + 'px;top:' + zx(8) + 'px;width:' + zx(window.innerWidth - 16) + 'px;height:' + zx(window.innerHeight - 16) + 'px;max-width:none;max-height:none"';
+  var p = S.x != null ? winClamp(S.x, S.y, (S.w || 300) * z) : [x, y];
+  return ' data-win="' + k + '" style="left:' + zx(p[0]) + 'px;top:' + zx(p[1]) + 'px' + (S.w ? ';width:' + S.w + 'px' : '') + (S.h ? ';height:' + S.h + 'px;max-height:none' : '') + '"';
+}
+function winBtns(k) { var m = winGet(k).max; return '<button type="button" class="winmax" data-a="winMax" data-win="' + k + '" aria-label="' + (m ? '원래 크기로' : '최대화') + '" title="' + (m ? '원래 크기로' : '최대화') + ' (제목 줄을 두 번 눌러도 돼)">' + (m ? '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 1.5h7v7M1.5 3.5h7v7h-7z"/></svg>' : '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5h9v9h-9z"/></svg>') + '</button>'; }
+function winTog(k) { winPut(k, { max: !winGet(k).max }); render(); }
+ACT.winMax = function (el, e) { if (e) e.stopPropagation(); winTog(el.getAttribute('data-win')); };
+if (typeof document !== 'undefined') {
+  var winDrag = null, winEat = 0;
+  document.addEventListener('pointerdown', function (e) {
+    var w = e.target && e.target.closest && e.target.closest('.pop[data-win]'); if (!w || e.button !== 0) return;
+    var r = w.getBoundingClientRect(), k = w.getAttribute('data-win');
+    if (r.right - e.clientX < 18 && r.bottom - e.clientY < 18 && !w.hasAttribute('data-max')) { winDrag = { k: k, el: w, rs: [w.offsetWidth, w.offsetHeight] }; return; }   // 모서리 = 크기 바꾸기(브라우저가 함, 끝나면 기억)
+    if (!e.target.closest('.prch') || e.target.closest('button, a, input, select, textarea') || w.hasAttribute('data-max')) return;
+    e.preventDefault(); winDrag = { k: k, el: w, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width }; w.classList.add('windrag');
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    var D = winDrag; if (!D || D.rs) return; var p = winClamp(e.clientX - D.dx, e.clientY - D.dy, D.w); D.p = p;
+    D.el.style.left = zx(p[0]) + 'px'; D.el.style.top = zx(p[1]) + 'px';
+  }, true);
+  document.addEventListener('pointerup', function () {
+    var D = winDrag; winDrag = null; if (!D) return; D.el.classList.remove('windrag');
+    if (D.rs) { if (D.el.offsetWidth !== D.rs[0] || D.el.offsetHeight !== D.rs[1]) { var r = D.el.getBoundingClientRect(); winPut(D.k, { w: D.el.offsetWidth, h: D.el.offsetHeight, x: Math.round(r.left), y: Math.round(r.top) }); } return; }
+    if (D.p) { winPut(D.k, { x: D.p[0], y: D.p[1] }); winEat = 1; setTimeout(function () { winEat = 0; }, 0); }   // 끈 뒤 마우스를 창 밖에서 놓으면 생기는 click = 창 밖 누르기로 닫히지 않게 한 번 먹음
+  }, true);
+  document.addEventListener('click', function (e) { if (winEat) { winEat = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('dblclick', function (e) {
+    var h = e.target && e.target.closest && e.target.closest('.pop[data-win] .prch'); if (!h || e.target.closest('button, a, input, select, textarea')) return;
+    e.preventDefault(); winTog(h.closest('.pop[data-win]').getAttribute('data-win'));
+  }, true);
+}
 
 /* ───────── 전체 판 (처음 E안) ───────── */
 function caseBadge(c, ci) {
@@ -8004,15 +8049,16 @@ function pohGasEx(p, c) { return (POH_GAS[p] || POH_GAS[pohProcOrd(c)[0]])[0]; }
  * 처음 보는 사람 기준 쉬운 말 = [한 줄로] [어디에 쓰나] [배기 · 우리 장비] + 웨이퍼 단면 그림(전 → 후, 직접 그림) + 실제 사진 2장(위키미디어 공용, 공개 라이선스, 출처 · 라이선스 글).
  * 일반적인 반도체 공정 지식만(회사 · 고객 자료 아님). 사진 파일 = suju/prc/*.jpg (원본에서 줄임). 처리 가스 = 그 공정에서 스크러버가 받는 대표 원료 가스(POH_PRC_GAS) */
 var POH_PRC_FAM = {
-  CVD: { t: 'CVD (증착) = 막을 "쌓는" 공정', d: '가스를 밀폐된 방(챔버)에 넣으면 가스끼리 반응해 생긴 고체가 웨이퍼 위에 눈처럼 얇게 내려앉음. 반응하고 남은 가스 · 가루는 배기관으로 나감.', pics: ['wafer', 'cvd-tube', 'cvd-plasma'] },
-  Etch: { t: 'Etch (식각) = 막을 "깎는" 공정', d: '남길 곳은 감광막(마스크)으로 가리고, 플라즈마(전기로 쪼갠 가스)로 드러난 곳만 깎아 원하는 모양을 만듦. 깎는 데 쓴 가스와 깎여 나온 찌꺼기는 배기관으로 나감.', pics: ['wafer', 'etch-tool'] }
+  CVD: { t: 'CVD (증착) = 막을 "쌓는" 공정', d: '가스를 밀폐된 방(챔버)에 넣으면 가스끼리 반응해 생긴 고체가 웨이퍼 위에 눈처럼 얇게 내려앉음. 반응하고 남은 가스 · 가루는 배기관으로 나감.' },
+  Etch: { t: 'Etch (식각) = 막을 "깎는" 공정', d: '남길 곳은 감광막(마스크)으로 가리고, 플라즈마(전기로 쪼갠 가스)로 드러난 곳만 깎아 원하는 모양을 만듦. 깎는 데 쓴 가스와 깎여 나온 찌꺼기는 배기관으로 나감.' }
 };
 var POH_PRC_PIC = {
-  wafer: { f: 'wafer.jpg', c: '웨이퍼: 칩 수백 개를 한꺼번에 만드는 둥근 실리콘 판(지름 300mm). 이 위에 막을 쌓고(CVD) 깎기(Etch)를 수백 번 되풀이함', s: 'Peellden, CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:12-inch_silicon_wafer.jpg' },
-  'cvd-tube': { f: 'cvd-tube.jpg', c: 'CVD 장비(연구용 예): 유리관(챔버)을 빨갛게 달구고 가스를 흘려 안에 둔 판 위에 막을 쌓음. 공장 장비는 같은 원리의 닫힌 큰 상자', s: 'NASA, 퍼블릭 도메인', u: 'https://commons.wikimedia.org/wiki/File:CVD_Reaction_Chamber_-_GPN-2000-001466.jpg' },
-  'cvd-plasma': { f: 'cvd-plasma.jpg', c: '플라즈마 CVD 챔버 안: 왼쪽 = 아르곤만 넣은 플라즈마, 오른쪽 = 실레인(SiH4)을 넣어 실리콘 막을 쌓는 중', s: 'Barzandr, CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:LEPECVD_plasma.png' },
-  'etch-tool': { f: 'etch-tool.jpg', c: '식각 장비(연구실 예): 가운데 둥근 통이 챔버. 안에서 플라즈마로 웨이퍼를 깎고, 뒤쪽 배관으로 배기가 나감', s: 'AlabamaUSA, CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Reactive_Ion_Etcher.JPG' }
+  'cvd-tube': { f: 'cvd-tube.jpg', c: '열 CVD 장비(연구용 예): 유리관(챔버)을 뜨겁게 달구고 원료 가스를 흘려 막을 쌓음. TEOS 산화막을 이런 관(로)에서 열로 쌓는 방식(LPCVD)도 있음', s: 'NASA, 퍼블릭 도메인', u: 'https://commons.wikimedia.org/wiki/File:CVD_Reaction_Chamber_-_GPN-2000-001466.jpg' },
+  'cvd-plasma': { f: 'cvd-plasma.jpg', c: '플라즈마 CVD 챔버 안(연구용): 오른쪽 = 실레인(SiH4)을 플라즈마로 쪼개 막을 쌓는 중. SiN도 같은 방식으로 SiH4 + NH3를 플라즈마로 반응시켜 쌓음 (사진 속 막은 실리콘)', s: 'Barzandr, CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:LEPECVD_plasma.png' },
+  'etch-tool': { f: 'etch-tool.jpg', c: '반응성 이온 식각(RIE) 장비(연구실 예): 가운데 둥근 통이 챔버. 산화막 식각이 이런 장비에서 불소 가스(CF4 등) 플라즈마로 깎는 대표 공정', s: 'AlabamaUSA, CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Reactive_Ion_Etcher.JPG' }
 };
+/* 사진 = 공정마다 그 공정을 보여 주는 것 하나(12/20 사용자 "사진이 지금 다 똑같아도 되는 거야? 공정마다?"). 같은 사진을 두 공정에 쓰지 않음, 맞는 공개 사진이 없으면 그림만(검사 "수주 113: 공정 사진") */
+var POH_PRC_PICOF = { 'TEOS Oxide': 'cvd-tube', SiN: 'cvd-plasma', Oxide: 'etch-tool' };
 /* g = 그림 종류(웨이퍼 단면 전 → 후), one = 한 줄로, use = 어디에 쓰나, ex = 배기에 나오는 것(우리 스크러버가 처리할 것) */
 var POH_PRC_INFO = {
   'TEOS Oxide': { f: 'CVD', g: 'gap', one: 'TEOS라는 액체 원료를 기체로 바꿔 넣고 산소 · 오존과 반응시켜, 유리 같은 산화막(SiO2)을 쌓음', use: '배선과 배선 사이에 넣어 전기가 새지 않게 막는 절연막, 좁은 틈을 메울 때', ex: '남은 TEOS와 흰 SiO2 가루가 나옴 → 가루가 배관에 쌓이기 쉬움' },
@@ -8054,9 +8100,9 @@ function pohPrcPopHtml(p) {
   var I = POH_PRC_INFO[p.v]; if (!I) return ''; var F = POH_PRC_FAM[I.f] || {};
   var row = function (n, k, t) { return '<li><b class="prcn">' + n + '</b><span class="prck">' + k + '</span><span class="prct">' + esc(t) + '</span></li>'; };
   var leg = (POH_PRC_LEG[I.g] || []).map(function (x) { return '<span><i style="background:' + x[0] + '"></i>' + esc(x[1]) + '</span>'; }).join('');
-  var pics = (F.pics || []).map(function (k, i) { var P = POH_PRC_PIC[k]; return '<figure class="prcfig"><img src="prc/' + P.f + '" alt="' + esc(P.c) + '" loading="lazy" decoding="async"><figcaption><b>사진 ' + (i + 1) + '.</b> ' + esc(P.c) + '<small>출처: <a href="' + P.u + '" target="_blank" rel="noopener">위키미디어 공용</a> · ' + esc(P.s) + '</small></figcaption></figure>'; }).join('');
-  return '<div class="pop prcpop" role="dialog" aria-label="' + esc(p.v) + ' 공정이란?" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px">' +
-    '<div class="prch"><b>' + esc(p.v) + ' 공정이란?</b><button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></div>' +
+  var pics = (POH_PRC_PICOF[p.v] ? [POH_PRC_PICOF[p.v]] : []).map(function (k, i) { var P = POH_PRC_PIC[k]; return '<figure class="prcfig"><img src="prc/' + P.f + '" alt="' + esc(P.c) + '" loading="lazy" decoding="async"><figcaption><b>사진 ' + (i + 1) + '.</b> ' + esc(P.c) + '<small>출처: <a href="' + P.u + '" target="_blank" rel="noopener">위키미디어 공용</a> · ' + esc(P.s) + '</small></figcaption></figure>'; }).join('');
+  return '<div class="pop prcpop" role="dialog" aria-label="' + esc(p.v) + ' 공정이란?"' + winAttr('prc', p.x, p.y) + '>' +   // 옮기기 · 최대화 · 크기 = 33-win.js
+    '<div class="prch"><b>' + esc(p.v) + ' 공정이란?</b><span class="winbs">' + winBtns('prc') + '<button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></span></div>' +
     '<div class="prcb"><p class="prcfam"><b>' + esc(F.t || I.f) + '</b>' + esc(F.d || '') + '</p>' +
     '<ol class="prcl">' + row(1, '한 줄로', I.one) + row(2, '어디에 쓰나', I.use) + row(3, '배기 (스크러버)', I.ex + (POH_PRC_GAS[p.v] ? ' · 대표 가스 ' + POH_PRC_GAS[p.v] : '')) + '</ol>' +
     '<figure class="prcfig prcdg">' + pohPrcSvg(I.g) + '<figcaption><b>그림.</b> 웨이퍼 단면 (자른 면) — 왼쪽 = 공정 전, 오른쪽 = 공정 후<span class="prcleg"><span><i style="background:#c4c9d4"></i>실리콘 웨이퍼</span>' + leg + '</span></figcaption></figure>' +
@@ -8392,7 +8438,7 @@ CHG.pohAg = function (el) {
 };
 function pohAgMgrHtml(p) {
   var L = pohAgList();
-  return '<div class="pop agmgr" role="dialog" aria-label="고객사 관리" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="prch"><b>⚙ 고객사 관리</b><button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></div>' +
+  return '<div class="pop agmgr" role="dialog" aria-label="고객사 관리"' + winAttr('agmgr', p.x, p.y) + '><div class="prch"><b>⚙ 고객사 관리</b><span class="winbs">' + winBtns('agmgr') + '<button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></span></div>' +
     '<div class="agl" role="list">' + L.map(function (x, i) { return '<div class="agr" role="listitem"><span class="agno">' + (i + 1) + '</span><span class="agn" title="' + esc(x) + '">' + esc(x) + '</span><button type="button" class="agdel" data-a="pohAgDel" data-v="' + esc(x) + '" title="목록에서만 빠짐 (이미 적힌 P\u004f는 그대로)">삭제하기</button></div>'; }).join('') + '</div>' +
     (L.length ? '' : '<p class="agz">아직 없어. 아래에 더해.</p>') +
     '<div class="agadd"><input class="agin" data-fk="agadd" data-e="pohAgAdd" placeholder="새 고객사 이름" spellcheck="false" autocomplete="off" aria-label="새 고객사 이름"><button type="button" class="btn sm" data-a="pohAgAddBtn">더하기</button></div></div>';
@@ -8578,7 +8624,7 @@ function pohShipHtml(c, lots, live) {
     h += '<div class="trkr poln' + (i === 0 ? ' f' : '') + (last ? ' l' : '') + (l.closed && !c.closed ? ' closed' : '') + (W.sb && !l.pjShipDone ? ' shipbad' : '') + (l.pjShipDone ? ' shipdone' : '') + (SH ? ' sh-' + SH.k : '') + (ui.sel === l.id ? ' cur' : '') + '" role="row" data-id="' + l.id + '"' + (SH ? ' title="' + SH.t + '"' : '') + '>' +
       '<span class="potr"><button type="button" class="trkn' + pohLotTag(self ? '단일' : pohLotLab(l, i)) + '" data-a="goCase" data-id="' + (self ? c.id : l.id) + '" title="' + (self ? '\ud56d\ucc28를 나누지 않은 P\u004f (한 번에 출하)' : '이 \ud56d\ucc28 고르기 (왼쪽 목록과 같음)') + '" tabindex="-1">' + esc(self ? '단일' : pohLotLab(l, i)) + '</button></span>' +
       pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + '<span class="pomsep" aria-hidden="true">·</span>' + pohPick(l, 'pjInco', pohIncoOf(l, c), POH_INCO, (self ? '' : pohLotLab(l, i) + ' ') + '인코텀즈', lv) + '</div>' + cell('pjShip') + pohDaysCell(l) + cell('date') + pohDestCell(l, c, lv) + '<span class="powc"></span></div>' +
-      pohSplitRows(l, lv, tail);
+      (l.pjShipDone ? pohTkRow(l, lv, self ? '' : pohLotLab(l, i) + ' ') : '') + pohSplitRows(l, lv, tail);   // 출하 완료 = 바로 밑 하위 줄 "운송장"(수주 113)
   });
   return h + '</div></div>' + pohWarnHtml(c, lots) + pohCust(c, live) + '</div></div>' + pohSetupHtml(c, lots, live);   // Set-up = 3번 판(수주 110). 맨 아래 = 판매 구도 | Deliver to (12/20 사용자 "선적 제일 아랫부분에")
 }
@@ -8871,12 +8917,13 @@ document.addEventListener('input', function (e) {
 var POH_DONE = { pjShip: ['pjShipDone', '출하 완료'], date: ['pjArrDone', '도착 완료'] };
 function pohDoneChip(f) { var D = POH_DONE[f]; return '<span class="podone" title="' + D[1] + ' (우클릭 → 예상으로 되돌리기)"><i aria-hidden="true">✓</i>' + D[1] + '</span>'; }
 function pohDoneCtx(t) {
+  var tk = t && t.closest && t.closest('.poh .powb[data-id]'); if (tk) { var ok = IX.cs[tk.getAttribute('data-id')]; return ok && !ok.del ? { id: ok.id, f: 'trk', on: false } : null; }   // 운송장 줄 = "트래킹 안내 복사"(수주 113)
   var cell = t && t.closest && t.closest('.poh .poln[data-id]:not(.poh0) .trkc[data-f="pjShip"], .poh .poln[data-id]:not(.poh0) .trkc[data-f="date"]'); if (!cell) return null;
   var r = cell.closest('.poln[data-id]'), o = r && IX.cs[r.getAttribute('data-id')], f = cell.getAttribute('data-f'); if (!o || o.closed || o.del) return null;
   var on = !!o[POH_DONE[f][0]]; if (!on && !String(o[f] || '').trim()) return null;   // 날짜가 비면 완료 표시 안 띄움(빈 칸 = 느낌표 메뉴만)
   return { id: o.id, f: f, on: on };
 }
-function pohDoneBtn(D) { var L = POH_DONE[D.f]; return '<button type="button" class="pdone' + (D.on ? '' : ' on') + '" data-a="pohDone" data-id="' + esc(D.id) + '" data-f="' + D.f + '" data-v="' + (D.on ? '0' : '1') + '">' + (D.on ? '예상으로 되돌리기' : '<i aria-hidden="true">✓</i>' + L[1] + '로 표시') + '</button>'; }
+function pohDoneBtn(D) { if (D.f === 'trk') return '<button type="button" class="pdone tkcp" data-a="pohTkCopy" data-id="' + esc(D.id) + '">트래킹 안내 복사</button>'; var L = POH_DONE[D.f]; return '<button type="button" class="pdone' + (D.on ? '' : ' on') + '" data-a="pohDone" data-id="' + esc(D.id) + '" data-f="' + D.f + '" data-v="' + (D.on ? '0' : '1') + '">' + (D.on ? '예상으로 되돌리기' : '<i aria-hidden="true">✓</i>' + L[1] + '로 표시') + '</button>'; }
 function pohDoneInject(h, P) { return h ? h.replace(/^(<div class="pop[^>]*>)(<div class="ph[^>]*>[\s\S]*?<\/div>)?/, function (m) { return m + pohDoneBtn(P.done); }) : '<div class="pop blkpop donepop" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px">' + pohDoneBtn(P.done) + '</div>'; }
 function pohDoneMenu(e, D) {   // 50-bang 우클릭(빈 칸 느낌표)이 먼저 봄 → 날짜가 적힌 칸은 여기로. 항차 줄이면 그 줄 삭제하기 메뉴 맨 위에 한 줄
   e.preventDefault(); e.stopImmediatePropagation();
@@ -8910,6 +8957,60 @@ function pohSetupHtml(c, lots, live) {
   });
   return h + '</div></div></div>';
 }
+/* ── 운송장 · 트래킹(수주 113, 12/20 사용자 "확정되면 트래킹 번호 공유해야 되나 봐 · 어디다 적지", 고객 메일 그림 = MAWB · HAWB · 추적 링크) ──
+ * 출하 완료로 표시한 항차 바로 밑 하위 줄(가지 선 · 한 단계 작은 글씨). 항공 = 운송사 · MAWB · HAWB, 해운 = 선사 · B/L 번호. 운송 방식을 안 골랐으면 안내 글만.
+ * 번호를 적으면 옆에 "추적 ↗"(운송사별 주소 틀 POH_TRK, 틀이 없는 운송사는 검색), "안내 복사" = 메일에 붙일 글(우클릭에도). 빈 칸 = 빨간 느낌표(50-bang 그대로).
+ * 저장 = 항차(단일이면 P\u004f) l.pjCarr · pjMawb · pjHawb · pjBl (더하기만). 금주 변경사항 = 63-wk WK_CASE */
+var POH_CARR = { air: ['DHL', 'FedEx', 'UPS'], sea: ['Maersk', 'MSC'] };
+var POH_TRK = {   // 운송사 이름 → 추적 주소 틀({n} = 번호). 회사 · 고객 이름은 넣지 않음
+  dhl: 'https://www.dhl.com/kr-ko/home/tracking.html?tracking-id={n}&submit=1',
+  fedex: 'https://www.fedex.com/fedextrack/?trknbr={n}',
+  ups: 'https://www.ups.com/track?tracknum={n}',
+  maersk: 'https://www.maersk.com/tracking/{n}',
+  msc: 'https://www.msc.com/en/track-a-shipment?trackingNumber={n}'
+};
+function pohTkInfo(l) {   // { mode, carr, no(추적에 쓸 번호), url, known(틀 있음), lines(안내 글) }
+  var md = l.mode === 'sea' || l.mode === 'air' ? l.mode : '', carr = String(l.pjCarr || '').trim(), m = String(l.pjMawb || '').trim(), hb = String(l.pjHawb || '').trim(), bl = String(l.pjBl || '').trim();
+  var no = md === 'sea' ? bl : (hb || m), t = POH_TRK[carr.toLowerCase().replace(/[^a-z]/g, '')];
+  var url = !no ? '' : t ? t.replace('{n}', encodeURIComponent(no.replace(/\s+/g, ''))) : 'https://www.google.com/search?q=' + encodeURIComponent((carr ? carr + ' ' : '') + 'tracking ' + no);
+  var L = [];
+  if (md === 'air' && (m || hb)) L.push((m ? 'MAWB ' + m : '') + (hb ? (m ? ' (HAWB ' + hb + ')' : 'HAWB ' + hb) : ''));
+  if (md === 'sea' && bl) L.push('B/L ' + bl);
+  if (L.length && t) L.push('추적 - ' + carr + ': ' + url);
+  return { mode: md, carr: carr, no: no, url: url, known: !!t, lines: L };
+}
+function pohTkRow(l, live, pre) {
+  var md = l.mode === 'sea' || l.mode === 'air' ? l.mode : '', I = pohTkInfo(l), L = function (n) { return pre + n; };
+  var cell = function (lab, html) { return '<span class="potkf"><span class="potkl">' + lab + '</span>' + html + '</span>'; };
+  var h = '<div class="trkr poln powb" role="row" data-id="' + l.id + '"><span class="potr"></span><div class="powbc"><span class="powbt">운송장</span>';
+  if (!md) h += '<span class="powbh">운송 방식(해운 | 항공)을 먼저 고르세요 ↑</span>';
+  else {
+    var cl = md === 'air' ? '운송사' : '선사';
+    h += cell(cl, pohSel(l, 0, 'pjCarr', I.carr, POH_CARR[md], '', 'potkc', L(cl), 'pohTkSet', 'potk', live, true));
+    if (md === 'air') h += cell('MAWB', pohIn(l, 0, 'pjMawb', l.pjMawb || '', '예: 000-00000000', 'potkn', L('MAWB'), 'pohTkSet', 'potk', live)) + cell('HAWB', pohIn(l, 0, 'pjHawb', l.pjHawb || '', '예: A000000', 'potkn', L('HAWB'), 'pohTkSet', 'potk', live));
+    else h += cell('B/L 번호', pohIn(l, 0, 'pjBl', l.pjBl || '', '예: ABCD0000000', 'potkn', L('B/L 번호'), 'pohTkSet', 'potk', live));
+    if (I.no) h += '<a class="potrk" href="' + esc(I.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(I.known ? I.carr + ' 추적 페이지 (새 창)' : '이 운송사 추적 주소는 앱에 없어서 검색으로 (새 창)') + '">추적' + (I.known ? '' : '(검색)') + ' ↗</a>' +
+      '<button type="button" class="potkcp" data-a="pohTkCopy" data-id="' + l.id + '" title="메일에 붙일 글로 복사 (번호 · 추적 링크). 우클릭에도 있음" tabindex="-1">안내 복사</button>';
+  }
+  return h + '</div></div>';
+}
+CHG.pohTkSet = function (el) {
+  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(pjCarr|pjMawb|pjHawb|pjBl)$/.test(f)) return false;
+  if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }
+  var v = keepLine(el.value).trim();
+  var wasOwn = ui.pohOwn === fk && el.tagName !== 'SELECT'; if (wasOwn) { ui.pohOwn = ''; if (v) pohOwnRec(f, v); }
+  if (String(o[f] || '') === v) { if (wasOwn) render(); showSaved('[data-fk="' + fk + '"]', v); return false; }
+  change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });
+  showSaved('[data-fk="' + fk + '"]', v); return true;
+};
+ACT.pohTkCopy = function (el, e) {
+  if (e) e.stopPropagation(); ui.pop = null;
+  var o = IX.cs[el.getAttribute('data-id')]; if (!o) { render(); return; }
+  var I = pohTkInfo(o); if (!I.lines.length) { render(); toast(I.mode ? '운송장 번호를 먼저 적어 줘' : '운송 방식(해운 | 항공)을 먼저 골라 줘'); return; }
+  var t = 'Tracking 은 아래 URL에서 확인하실 수 있습니다.\n' + I.lines.join('\n'), ok = function () { toast('트래킹 안내를 복사했어 (메일에 붙여 넣기)'); };
+  render();
+  try { navigator.clipboard.writeText(t).then(ok, function () { wkCopyOld(t); ok(); }); } catch (x) { wkCopyOld(t); ok(); }
+};
 CHG.pohSuSet = function (el) {
   var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(suWhen|suTeam|suPpl|suSt)$/.test(f)) return false;
   if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }
@@ -10384,7 +10485,8 @@ var WK_CASE = {
   pjGoal: '궁극 목표', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제',
   pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
   stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모',
-  pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태'   // 수주 110
+  pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태',   // 수주 110
+  pjCarr: '운송사(선사)', pjMawb: 'MAWB', pjHawb: 'HAWB', pjBl: 'B/L 번호'   // 수주 113 운송장
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
 var WK_CO = { name: '업체 이름', memo: '업체 메모' };

@@ -3053,6 +3053,34 @@ html.sj .poh .pomdt.pombr textarea.pgi.pota{box-sizing:border-box;min-height:24p
 .poh .pochw .pochl::before{content:'';position:absolute;left:0;top:-4px;bottom:-4px;border-left:1.5px solid var(--sj-line2,#c9ced8)}
 .poh .pochw .pochr:last-child .pochl::before{bottom:50%}
 .poh .pochw .pochl::after{content:'';position:absolute;left:0;top:50%;width:12px;border-top:1.5px solid var(--sj-line2,#c9ced8)}
+/* 수주 113: 운송장 줄 = 출하 완료 항차 바로 밑 하위 줄(가지 선 └ · 한 단계 작은 글씨, 상시 "하위는 밑에놈답게") */
+.poh .poln.powb{min-height:0;margin:-2px 0 4px}
+.poh .powb>.powbc{grid-column:2 / -1;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-width:0;padding-left:22px}
+.poh .powb>.powbc::before{content:'';position:absolute;left:6px;top:-6px;width:11px;height:18px;border-left:1px solid var(--sj-line2,#c9ced8);border-bottom:1px solid var(--sj-line2,#c9ced8);border-bottom-left-radius:3px}
+.poh .powbt{font-size:12px;font-weight:600;color:var(--sj-ink2,#3f4653);white-space:nowrap}
+.poh .potkf{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.poh .potkl{font-size:11.5px;font-weight:500;color:var(--sj-ink3,#687080)}
+html.sj .poh .powb .pgi{height:22px;min-height:22px;font-size:13px;font-weight:500;line-height:22px}
+html.sj .poh .powb select.pgi{padding-top:0;padding-bottom:0}
+.poh .powbh{font-size:12px;color:var(--sj-ink3,#687080);white-space:nowrap}
+.poh .potrk{font-size:12px;font-weight:600;color:#0a5cff;text-decoration:none;white-space:nowrap}
+.poh .potrk:hover{text-decoration:underline}
+.poh .potkcp{height:22px;padding:0 8px;border:1px solid var(--sj-line2,#c9ced8);border-radius:4px;background:#fff;font:inherit;font-size:12px;color:var(--sj-ink2,#3f4653);cursor:pointer;white-space:nowrap}
+.poh .potkcp:hover{border-color:#0a5cff;color:#0a5cff}
+/* 수주 113: 떠 있는 창 공통(33-win.js) = 제목 줄 잡고 옮기기 · □ 최대화 · 오른쪽 아래 모서리 크기 */
+.pop[data-win]{resize:both;overflow:hidden;min-width:240px;min-height:120px;max-width:calc(100vw - 16px)}
+.pop[data-win][data-max]{resize:none;border-radius:4px}
+.pop[data-win]>.prch{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+.pop[data-win].windrag{box-shadow:0 10px 30px rgba(20,25,40,.22);opacity:.97}
+.pop[data-win] .winbs{display:inline-flex;align-items:center;gap:2px;flex:none}
+.pop[data-win] .winmax{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;padding:0;border:0;border-radius:4px;background:none;color:var(--sj-ink3);cursor:pointer}
+.pop[data-win] .winmax:hover,.agmgr .prcx:hover{background:var(--sj-hover)}
+.pop[data-win] .winmax svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.3}
+.pop[data-win] .prcb{flex:1 1 auto;min-height:0}
+.agmgr[data-win]{display:flex;flex-direction:column}
+.agmgr[data-win] .agl{flex:1 1 auto;min-height:0}
+.agmgr[data-win][style*="height"] .agl{max-height:none}
+.prcpop[data-max] .prcfig img{height:min(42vh,420px)}
 
 /* ───────── 프레젠테이션 (수주 78, 61-pres.js) ─────────
  * 탭 줄 맨 오른쪽 탭 = 다른 탭과 떨어져 오른쪽 끝, 끌어서 옮기지 않음.
