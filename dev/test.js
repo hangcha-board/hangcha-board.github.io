@@ -4429,7 +4429,7 @@ T['수주 111: Set-up(12/20 사용자 "1월 초에 출장 셋업 있다잖아, �
   const fk = (k) => p.locator('[data-fk="' + k + '"]'), lot = async () => (await h.doc()).cases.find(c => c.id === 'a2l0');
   const B = p.locator('.apr[data-id="a2"] .pobsu');
   assert.ok(/^3\s*Set-up/.test(await B.locator('.pobl').innerText()), '3번 판 Set-up');
-  assert.deepEqual((await B.locator('.posuh span').allInnerTexts()).filter(Boolean), ['시기', '인원', '상태'], '머리 줄(수주 116: 지원 팀은 상세일정 창 안, 사용자 "시기 인원 상태만")');
+  assert.deepEqual((await B.locator('.posuh span').allInnerTexts()).filter(Boolean), ['시기', '인원', '상태', '고객 회신'], '머리 줄(수주 116: 지원 팀은 상세일정 창 안, 사용자 "시기 인원 상태만")');
   assert.equal(await B.locator('.posur[data-id]').count(), 1, '항차마다 한 줄');
   assert.equal(await B.locator('.posur[data-id] .bang').count(), 3, '빈 칸 3개 = 느낌표 3개');
   await fk('posu-a2l0-0-suWhen').click(); await p.keyboard.type('1월 초'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
@@ -4440,7 +4440,7 @@ T['수주 111: Set-up(12/20 사용자 "1월 초에 출장 셋업 있다잖아, �
   assert.equal(over, 0, '1280에서 카드 밖으로 안 넘침');
   await p.click('.ctpres'); await Z();
   const pv = await p.evaluate(() => { const r = document.querySelector('.apr[data-id="a2"] .pobsu .posur[data-id]'); return [document.querySelector('.apr[data-id="a2"] .pobsu').checkVisibility(), [...r.children].map(c => c.checkVisibility({ visibilityProperty: true }))]; });
-  assert.deepEqual(pv, [true, [true, true, false, true, false]], JSON.stringify(pv) + '프레젠테이션 = 빈 인원 칸만 자리 비움(열 안 어긋남)');
+  assert.deepEqual(pv, [true, [true, true, false, true, false, false]], JSON.stringify(pv) + '프레젠테이션 = 빈 인원 칸만 자리 비움(열 안 어긋남)');
   assert.deepEqual(h.errors, []); await h.close();
   /* Set-up이 다 비면 프레젠테이션에서 판째 뺌 */
   const g = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1100 } }); await g.page.waitForTimeout(300); await g.page.click('.ctpres'); await g.page.waitForTimeout(200);
@@ -4772,7 +4772,7 @@ T['수주 115: Set-up 상세일정(12/20 사용자 "이 내용 다 적어야 하
   const B = p.locator('.apr[data-id="a2"] .pobsu');
   const link = B.locator('.posur[data-id="a2l0"] .posud'); assert.equal(await link.innerText(), '상세일정', '판 줄 끝 작은 글씨 "상세일정"');
   assert.ok(parseFloat(await link.evaluate(e => getComputedStyle(e).fontSize)) <= 12.5, '작은 글씨');
-  assert.equal(await B.locator('.posuh > span').count(), 5, '머리 줄 열 = 줄 칸 수'); assert.equal(await B.locator('.posur[data-id="a2l0"] [data-f="suTeam"]').count(), 0, '판에 지원 팀 칸 없음(수주 116, 상세일정 창 안)');
+  assert.equal(await B.locator('.posuh > span').count(), 6, '머리 줄 열 = 줄 칸 수'); assert.equal(await B.locator('.posur[data-id="a2l0"] [data-f="suTeam"]').count(), 0, '판에 지원 팀 칸 없음(수주 116, 상세일정 창 안)');
   await link.click(); await Z();
   assert.equal(await p.locator(W).count(), 1, '창이 뜸'); if (process.env.SHOT) await p.locator(W).screenshot({ path: process.env.SHOT + '/first-win.png' }); assert.equal(await p.locator(W + ' .prch .winmax').count(), 1, '공통 창(옮기기 · 최대화)');
   assert.deepEqual((await p.locator(W + ' .sudh').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()), ['1 출장 일정', '2 출장 인원', '3 현장 대응 계획'], '세 덩어리 번호');
@@ -4856,6 +4856,45 @@ T['수주 115: Set-up 상세일정(12/20 사용자 "이 내용 다 적어야 하
   assert.deepEqual(await p.locator('.pop button').allInnerTexts(), ['상세일정 열기', 'Set-up 안내 복사'], '판 Set-up 줄 우클릭 메뉴');
   await p.evaluate(() => { window.__clip = ''; }); await p.locator('.pop [data-a="sudCopy"]').click(); await Z(); assert.ok((await p.evaluate(() => window.__clip)).startsWith('설치 대응 인력 준비'), '우클릭으로도 복사');
   if (process.env.SHOT) { for (const vw of [1280, 1536, 1920, 3440]) { await p.setViewportSize({ width: vw, height: 1000 }); await Z(); await B.scrollIntoViewIfNeeded(); await B.screenshot({ path: process.env.SHOT + '/board-' + vw + '.png' }); await link.click(); await Z(); await p.locator(W + ' .sudplan .sudgrp').first().locator('.sudr').first().hover(); await Z(); await p.screenshot({ path: process.env.SHOT + '/sud-' + vw + '.png' }); await p.keyboard.press('Escape'); await Z(); } }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 117: Set-up 고객 회신(12/20 사용자 "그것도 여튼 회신이 필요한 사항인거야" · "거기 공간도 많으니까" · "이럴까?") — 판 줄 고객 회신 칸 = 창과 같은 값 · 대기 = 주황 "대기 · D+n"(느낌표 X) · 받음 = "받음 · 날짜" + 확정 일정 시작~끝 · 시기 칸 = 확정 날짜 + 초록 ✓ 확정 · 옛 시기 보존 · 금주 변경사항 · Ctrl+Z'] = async () => {
+  const d = apDoc(); Object.assign(d.cases.find(c => c.id === 'a2l0'), { suWhen: '1월 초', suPpl: '5' });
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1280, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
+  const fk = (k) => p.locator('[data-fk="' + k + '"]'), lot = async () => (await h.doc()).cases.find(c => c.id === 'a2l0'), W = '.sudpop[data-win]', B = p.locator('.apr[data-id="a2"] .pobsu');
+  const rep = fk('posu-a2l0-0-suRep'); assert.equal(await rep.evaluate(e => e.options[e.selectedIndex].text), '선택', '안 고름 = 회색 "선택"'); assert.equal(await rep.evaluate(e => e.classList.contains('bang')), false, '느낌표 없음');
+  await rep.selectOption('wait'); await Z();
+  assert.equal((await lot()).suRep, 'wait'); assert.equal(await rep.evaluate(e => e.options[e.selectedIndex].text), '대기 · D+0', '대기 · D+n');
+  assert.equal(await rep.evaluate(e => getComputedStyle(e).color), 'rgb(180, 83, 9)', '대기 = 주황 글'); assert.equal(await rep.evaluate(e => e.classList.contains('bang')), false, '회신 칸 느낌표 없음');
+  await p.clock.fastForward(3 * 864e5); await p.click('.ctab[data-tab="chg"]'); await Z(); await p.click('.ctab[data-tab="board"]'); await Z();
+  assert.equal(await fk('posu-a2l0-0-suRep').evaluate(e => e.options[e.selectedIndex].text), '대기 · D+3', '날이 지나면 D+n');
+  if (process.env.SHOT) { await B.scrollIntoViewIfNeeded(); await B.screenshot({ path: process.env.SHOT + '/rep-wait-1280.png' }); }
+  /* 창 = 같은 값 */
+  await B.locator('.posud').click(); await Z();
+  assert.equal(await fk('sud-a2l0-0-suRep').inputValue(), 'wait', '창 회신 칸 = 판과 같은 값');
+  await fk('sud-a2l0-0-suRep').selectOption('got'); await Z();
+  assert.equal((await lot()).suRep, 'got'); await p.keyboard.press('Escape'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.equal(await fk('posu-a2l0-0-suRep').inputValue(), 'got', '창에서 바꾸면 판도');
+  assert.ok(/^받음 · \d+\/\d+$/.test(await fk('posu-a2l0-0-suRep').evaluate(e => e.options[e.selectedIndex].text)), '받음 · 받은 날짜');
+  /* 확정 일정 */
+  assert.equal(await fk('posu-a2l0-0-suFix0').count(), 1, '받음 = 확정 일정 칸이 바로 뜸');
+  if (process.env.SHOT) { await B.scrollIntoViewIfNeeded(); await B.screenshot({ path: process.env.SHOT + '/rep-got-1280.png' }); }
+  await fk('posu-a2l0-0-suFix0').click(); await p.keyboard.type('1/5'); await p.keyboard.press('Enter'); await Z();
+  await fk('posu-a2l0-0-suFix1').click(); await p.keyboard.type('1/9'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  const L = await lot(); assert.deepEqual([L.suFix0, L.suFix1, L.suWhen], ['2027-01-05', '2027-01-09', '1월 초'], '확정 일정 저장 · 옛 시기 그대로');
+  const fx = B.locator('.posur[data-id="a2l0"] .sudfixed'); assert.equal(await fx.count(), 1, '시기 칸 = 확정 날짜');
+  assert.equal((await fx.innerText()).replace(/\s+/g, ''), '✓확정2027.1.5(화)~1.9(토)', '확정 글 ' + await fx.innerText());
+  assert.ok(await fx.evaluate(e => e.getBoundingClientRect().height < 26), '확정 글 한 줄');
+  if (process.env.SHOT) { for (const vw of [1280, 1536, 1920, 3440]) { await p.setViewportSize({ width: vw, height: 1000 }); await Z(); await B.scrollIntoViewIfNeeded(); await B.screenshot({ path: process.env.SHOT + '/rep-fixed-' + vw + '.png' }); } await p.setViewportSize({ width: 1280, height: 1000 }); await Z(); }
+  assert.equal(await fk('posu-a2l0-0-suWhen').count(), 0, '확정되면 판 시기 글 칸 대신 확정 날짜');
+  assert.equal(await fk('posu-a2l0-0-suFix0').count(), 0, '시작 · 끝 다 적으면 판 확정 칸 숨김(시기 칸이 보여 줌)');
+  const W2 = (await h.doc()).meta.filter(x => x.id.startsWith('wk:') && !x.del).map(x => x.p); assert.ok(['suRep', 'suFix0', 'suFix1'].every(k => W2.includes(k)), '금주 변경사항 ' + W2);
+  await fx.click(); await Z(); assert.equal(await p.locator(W).count(), 1, '확정 날짜 누르면 상세일정'); assert.equal(await p.locator(W + ' .sudfixed').count(), 1, '창에도 확정'); assert.equal(await p.locator(W + ' small .sudsec, ' + W + ' small .sudr1, ' + W + ' .sudsec .sudsec').count(), 0, '창 태그 안 깨짐(확정 줄 small 닫힘)'); assert.equal(await fk('sud-a2l0-0-suFix1').inputValue(), '2027.1.9(토)', '창 확정 칸 = 요일까지'); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/rep-win-1280.png' }); assert.equal(await fk('sud-a2l0-0-suWhen').inputValue(), '1월 초', '창 "처음 적은 시기" = 옛 값');
+  await p.evaluate(() => { window.__clip = ''; navigator.clipboard.writeText = (t) => { window.__clip = t; return Promise.resolve(); }; }); await p.locator(W + ' [data-a="sudCopy"]').click(); await Z();
+  assert.ok((await p.evaluate(() => window.__clip)).includes('출장 일정 : 2027.1.5(화) ~ 1.9(토) Set-up 일정에 맞춰 대응 예정\n'), '안내 글 = 확정 날짜(회신 요청 문장 없음)');
+  await p.keyboard.press('Escape'); await Z();
+  await p.click('.ctpres'); await Z(); assert.ok(await fx.evaluate(e => e.checkVisibility({ visibilityProperty: true })), '프레젠테이션에도 확정 날짜'); await p.keyboard.press('Escape'); await Z();
+  await p.keyboard.press('Control+z'); await Z(); assert.equal((await lot()).suFix1, undefined, 'Ctrl+Z');
   assert.deepEqual(h.errors, []); await h.close();
 };
 (async () => {
