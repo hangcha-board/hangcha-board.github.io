@@ -3182,7 +3182,7 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
   /* 왼쪽 목록 접기 · 펴기(사용자 "좌측 리스트도 프레젠테이션 화면에서 접었다 폈다"): 띠 단추 · Ctrl+\ · 업체 ▸ */
   { const rw = () => p.evaluate(() => [document.querySelector('.main > .rail').getBoundingClientRect().width, document.querySelector('.bscroll').getBoundingClientRect().left]);
     const [w0, l0] = await rw(); await p.click('.presrl'); await p.waitForTimeout(400); const [w1, l1] = await rw();
-    assert.ok(w0 > 100 && w1 < 2 && l1 < l0 - 100, '접으면 목록 사라지고 종이가 넓어짐 ' + [w0, l0, w1, l1]); assert.equal(await p.locator('.presrl').innerText(), '목록 펴기');
+    assert.ok(w0 > 100 && w1 < 2 && l1 < l0 - 100, '접으면 목록 사라지고 종이가 넓어짐 ' + [w0, l0, w1, l1]); assert.equal(await p.locator('.presrl').innerText(), '목록 펼치기');
     assert.equal(await p.evaluate(() => document.documentElement.classList.contains('pres')), true, '프레젠테이션 그대로');
     await p.keyboard.press('Control+Backslash'); await p.waitForTimeout(400); assert.ok((await rw())[0] > 100, 'Ctrl+\\ = 다시 펴기'); assert.equal(await p.locator('.presrl').innerText(), '목록 접기');
     const tw = p.locator('.rail .rco .rtw').first(), ex0 = await tw.getAttribute('aria-expanded'); await tw.click(); await Z();
@@ -3531,7 +3531,7 @@ T['수주: 왼쪽 목록 접기 · 펴기 — "전체" 줄 오른쪽 단추(접�
   const rb = await p.locator('.rail .rall .rtog').boundingBox(), rr = await p.locator('.rail .rall:not(.rmini)').boundingBox(); assert.ok(rb.x > rr.x + rr.width / 2, '전체 줄 오른쪽'); assert.ok(a.w >= 240, '처음엔 펴짐');
   await apLn(p, 'n1').locator('.tx').click(); await p.waitForTimeout(150); await p.keyboard.type('ㄱ');   // 쓰는 중에 Ctrl+\ = 쓰던 칸 · 글 그대로
   await p.keyboard.press('Control+Backslash'); await Z();
-  let b = await st(); assert.deepEqual([b.w, b.vis, b.t], [0, 'hidden', '목록 펴기'], '접힘'); assert.ok(b.bp >= a.bp + a.w - 2, '표가 그만큼 넓어짐');
+  let b = await st(); assert.deepEqual([b.w, b.vis, b.t], [0, 'hidden', '목록 펼치기'], '접힘'); assert.ok(b.bp >= a.bp + a.w - 2, '표가 그만큼 넓어짐');
   assert.ok(await p.evaluate(() => document.activeElement.classList.contains('tedit') && /ㄱ$/.test(document.activeElement.value)), '고치던 칸 · 글 그대로'); await p.keyboard.press('Escape');
   await p.click('.hd .rtog:not(.hdph)'); await Z(); assert.equal((await st()).t, '목록 접기', '단추로 펴기'); assert.equal((await st()).hd, 0);
   await p.click('.rail .rall .rtog'); await Z(); assert.equal((await st()).w, 0, '단추로 접기'); assert.equal(await p.evaluate(() => !!document.querySelector('.rail .rall.on')), true, '전체로 가지 않음(그 줄 눌림 아님)');
