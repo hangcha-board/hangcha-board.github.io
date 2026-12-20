@@ -366,6 +366,7 @@ document.addEventListener('keydown', function (e) {
     if (ui.mailIt) { ui.mailIt = ''; render(); return; }
     if (ui.waitPick) { ui.waitPick = ''; render(); return; }
     if (ui.linkFrom) { ui.linkFrom = ''; render(); return; }
+    if (ui.pop && ui.pop.menu) { delete ui.pop.menu; render(); return; }   // 창 위 작은 메뉴(Set-up 상세일정 창 안 느낌표 메뉴)만 먼저
     if (closeFloat()) { render(); return; }
     if (ui.modal) { if (ui.modal.type !== 'tpl' && ui.modal.type !== 'mail') { ui.modal = null; render(); } return; }
     if (ui.add) { ui.add = null; render(); return; }

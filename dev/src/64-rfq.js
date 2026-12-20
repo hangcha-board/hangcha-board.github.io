@@ -13,7 +13,7 @@ function rfqLeft(c) {   // P\u004f와 아직 대조 안 한 RFQ 값 수(P\u004f 
   if (!c || isLot(c) || rfqIs(c)) return 0;
   return rfqOwners(c).reduce(function (n, o) { var m = o.pjRfq || {}; return n + Object.keys(m).filter(function (k) { return m[k] === 2; }).length; }, 0);
 }
-function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에서 셈) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin'); }
+function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에서 셈) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin') || !!el.closest('.sudet'); }
 function rfqVal(el, live) { if (el.tagName === 'SELECT' && !live) {   /* 그린 직후엔 selected 표시가 맞고, 막 고른 칸(live)은 지금 값 */ var o = el.querySelector('option[selected]'); return o ? o.value : el.value; } return String(el.value || '').trim(); }
 /* 지금 이 P\u004f 카드에 적혀 있는 칸들 = [{o, k}] (접힌 카드도 그려서 셈) */
 function rfqFilled(c) {

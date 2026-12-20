@@ -927,7 +927,9 @@ function popHtml0() {
   if (ui.pop.type === 'pjt') return pjtPopHtml(ui.pop);   // Major PJT 표 우클릭 (59-pjt.js)
   if (ui.pop.type === 'own') return pohOwnPopHtml(ui.pop);
   if (ui.pop.type === 'prc') return pohPrcPopHtml(ui.pop);
-  if (ui.pop.type === 'agmgr') return pohAgMgrHtml(ui.pop);   // 고객사 관리(55-pohead.js, 수주 105)   // 공정 설명(55-pohead.js, 수주 105)
+  if (ui.pop.type === 'agmgr') return pohAgMgrHtml(ui.pop);
+  if (ui.pop.type === 'sud') return sudPopHtml(ui.pop);   // Set-up 상세일정(65-sud.js, 수주 114)
+  if (ui.pop.type === 'sudctx') return sudCtxHtml(ui.pop);   // 고객사 관리(55-pohead.js, 수주 105)   // 공정 설명(55-pohead.js, 수주 105)
   if (ui.pop.type === 'spell') return spellPopHtml(ui.pop);   // 표기 규칙 줄(57-spell.js)   // 직접 입력한 값 목록(55-pohead.js)   // 업무 분장 줄 우클릭 (56-duty.js)
   if (ui.pop.type === 'sjs') return sjsPop();
   if (ui.pop.type === 'pjpokind') return pjPoKindPop();
