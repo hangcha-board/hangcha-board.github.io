@@ -2050,7 +2050,7 @@ T['수주: 판 위 띠 — 표 탭 없음 · 소식 · 이력 띠 없음(자료�
   const h = await sjOpen({ seed: 'sjp', now: '2026-12-17T13:40:00+09:00' }), p = h.page; await p.waitForTimeout(300);
   const D = async () => { await p.waitForTimeout(400); return p.evaluate(() => JSON.parse(localStorage.getItem('sj_doc:local'))); };
   assert.equal(await p.locator('.sjtab, .sjtg, .sjbar').count(), 0, '판 위 단추 줄 없음(12/19 밤 사용자 "쓸데없는 거 다 없애")');
-  assert.deepEqual(await p.locator('.ctabs .ctab').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT'], '크롬 탭 판 | 모듈 틀 | 업무 분장 | 제품 스펙 | Major PJT'); assert.equal(await p.locator('.ctab[aria-selected="true"]').innerText(), 'Dashboard');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT'], '크롬 탭 판 | 모듈 틀 | 업무 분장 | 제품 스펙 | Major PJT'); assert.equal(await p.locator('.ctab[aria-selected="true"]').innerText(), 'Dashboard');
   assert.equal(await p.locator('.pjtop .pjsum, .pjw, .apleg').count(), 0, '상황 합계 · 챙길 것 · 범례 없음(12/19 밤 사용자 "이딴 거 빼 쓸데없는 거")');
   assert.equal(await p.locator('.pjhb, .pjnin, [data-a="pjSugAdd"], [data-a="pjEvFx"]').count(), 0, '소식 · 이력 띠 없음');
   let d = await D(); assert.ok((seed.hist || []).length > 0); assert.equal((d.hist || []).length, (seed.hist || []).length, '이력 자료는 그대로 둠');
@@ -2574,7 +2574,7 @@ T['수주: 12/19 밤 사용자 — 업무 분장 탭(팀 | 내용 두 열, Enter
   await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('sj_doc:local')); d.cases.find(c => c.id === 'a2').pjPoD = '21/11'; localStorage.setItem('sj_doc:local', JSON.stringify(d)); }); await p.reload(); await p.waitForTimeout(500);
   assert.equal(await p.locator('.apr[data-id="a2"] input.podin').inputValue(), '21/11', '지우지 않음'); assert.equal(await p.locator('.apr[data-id="a2"] input.podin').getAttribute('aria-invalid'), 'true'); assert.equal(await p.locator('.apr[data-id="a2"] .pohd .dwarn').count(), 1);
   /* 업무 분장 탭 */
-  assert.deepEqual(await p.locator('.ctabs .ctab').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT']);
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT']);
   await p.click('.ctab[data-a="dtView"]'); await Z();
   const rows = () => p.locator('.dutyr[data-i]').evaluateAll(a => a.map(r => [...r.querySelectorAll('textarea')].map(t => t.value)));
   assert.deepEqual(await rows(), [['개발 1팀', '시스템'], ['개발 2팀', '피지컬(몸통 · 장비)'], ['개발 3팀', '전장']], '기본 세 줄');
@@ -2759,6 +2759,37 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
     assert.deepEqual(g.out, [], vw + ' 폭: 카드 밖으로 나간 칸 없음'); assert.ok(g.hs <= 0, vw + ' 폭: 가로 스크롤 없음 ' + g.hs); assert.ok(g.wmax <= 1642, vw + ' 폭: 카드 폭 1640 이하 ' + g.wmax);
     assert.deepEqual(await scan(), [], vw + ' 폭: 글 · 꾸밈 규칙 그대로');
   }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트하게 · 수정 불가 · 다른 창 느낌 · 탭 제일 우측 · 정보 없는 칸은 다 빼고") — 탭 줄 맨 오른쪽 · 덮개 + 읽기 전용 띠 · 아무것도 못 고침 · 빈 칸 · 단추 숨김 · Esc로 닫기'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
+  const tabs = await p.$$eval('.ctabs > .ctab', a => a.map(e => [e.textContent.trim(), e.hasAttribute('data-tab')]));
+  assert.deepEqual(tabs[tabs.length - 1], ['프레젠테이션', false], '맨 오른쪽 · 끌어 옮기는 탭 아님');
+  const r = await p.evaluate(() => { const L = [...document.querySelectorAll('.ctabs > .ctab')], a = L[L.length - 2].getBoundingClientRect(), b = L[L.length - 1].getBoundingClientRect(), bar = document.querySelector('.ctabs').getBoundingClientRect(); return [b.left - a.right, bar.right - b.right]; });
+  assert.ok(r[0] > 40 && r[1] < 30, '다른 탭과 떨어져 오른쪽 끝 ' + r);
+  const before = JSON.stringify((await h.doc()).cases);
+  await p.click('.ctpres'); await Z();
+  const v = await p.evaluate(() => { const bp = document.querySelector('.bpane').getBoundingClientRect(), sh = (q) => [...document.querySelectorAll(q)].filter(e => e.checkVisibility({ visibilityProperty: true })).length;
+    return { cls: document.documentElement.classList.contains('pres'), cover: [bp.left, bp.top, Math.round(bp.width) === innerWidth, getComputedStyle(document.querySelector('.bpane')).backgroundColor], bar: document.querySelector('.presbar') && document.querySelector('.presbar').innerText.replace(/\s+/g, ' ').trim(), tabs: sh('.ctabs'), rail: document.querySelector('.rail') ? document.querySelector('.rail').getBoundingClientRect().width > 0 && document.elementFromPoint(40, 300).closest('.rail') !== null : false,
+      deco: sh('.bscroll .bang, .bscroll .qline, .bscroll .poadd, .bscroll .pohx, .bscroll .comemo, .bscroll .appic:not(.on), .bscroll .apwh.need'), empty: [...document.querySelectorAll('.bscroll input, .bscroll textarea, .bscroll select')].filter(e => e.offsetWidth && !e.closest('.trkc') && !e.closest('.apg') && (e.type === 'checkbox' ? !e.checked : !String(e.value || '').trim())).map(e => e.dataset.fk || e.className),
+      fill: [...document.querySelectorAll('.bscroll .pgi')].filter(e => e.offsetWidth).map(e => getComputedStyle(e).backgroundColor).filter(c => c !== 'rgba(0, 0, 0, 0)').length,
+      shown: (() => { const e = document.querySelector('[data-fk="apf-a2-pjPo"]'); return !!e && e.value === '123' && e.checkVisibility({ visibilityProperty: true }); })() }; });
+  assert.equal(v.cls, true); assert.deepEqual(v.cover.slice(0, 3), [0, 0, true], '판 전체를 덮음'); assert.notEqual(v.cover[3], 'rgba(0, 0, 0, 0)', '어두운 덮개');
+  assert.match(v.bar, /^프레젠테이션 읽기 전용 · 고칠 수 없음 닫기 Esc$/, '위 띠 문구 ' + v.bar); assert.equal(v.tabs, 0, '탭 줄 대신 띠'); assert.equal(v.rail, false, '왼쪽 목록 안 보임');
+  assert.equal(v.deco, 0, '느낌표 · 새 줄 칸 · + · ✕ · 메모 · 안 정한 PIC · 언제? 없음'); assert.deepEqual(v.empty, [], '빈 칸은 이름표까지 숨김'); assert.equal(v.fill, 0, '적는 칸 회색 면 없음'); assert.ok(v.shown, '적힌 정보는 보임');
+  /* 아무것도 못 고침: 누르기 · 쓰기 · 우클릭 · 붙여 넣기 · Delete */
+  const box = await p.locator('.bscroll .poh').first().boundingBox();
+  await p.mouse.click(box.x + 200, box.y + 120); await p.keyboard.type('zz'); await p.keyboard.press('Delete'); await p.keyboard.press('Control+v');
+  await p.mouse.click(box.x + 200, box.y + 120, { button: 'right' }); await p.mouse.dblclick(box.x + 300, box.y + 40); await Z();
+  assert.equal(await p.locator('.pop, .sjpop, .remlist:visible').count(), 0, '메뉴 · 목록 안 뜸'); assert.equal(await p.evaluate(() => document.activeElement === document.body), true, '칸에 안 들어감');
+  await p.waitForTimeout(500); assert.equal(JSON.stringify((await h.doc()).cases), before, '자료 그대로');
+  /* 굴리기는 됨 */
+  await p.mouse.move(box.x + 300, box.y + 100); await p.mouse.wheel(0, 400); await Z(); assert.ok(await p.evaluate(() => document.querySelector('.bscroll').scrollTop) > 0, '굴리기 됨');
+  /* Esc = 닫고 원래 판(칸 모양 · 느낌표 · 예시 글 그대로) */
+  await p.keyboard.press('Escape'); await Z();
+  const back = await p.evaluate(() => [document.documentElement.classList.contains('pres'), !!document.querySelector('.ctabs .ctpres'), document.querySelectorAll('.poh .bang').length > 5, document.querySelector('[data-fk="apf-a2-pjFab"]').getAttribute('placeholder'), document.querySelector('[data-fk="apf-a2-pjFab"]').readOnly]);
+  assert.deepEqual(back, [false, true, true, '예: FAB2', false], 'Esc = 원래 판 그대로 ' + JSON.stringify(back));
+  await p.click('.ctpres'); await Z(); await p.click('.presx'); await Z(); assert.equal(await p.evaluate(() => document.documentElement.classList.contains('pres')), false, '닫기 단추');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주 관리표: 할 일 = 원래 판 조작 — 쓰고 Enter(부서 · 시점 알아들음) · 방향키 · F2 · Delete · 체크 ✓ 날짜 · 우클릭(하위 항목 · 부서 · 시점 · 출처) · 끌기(반투명 + 밀려남 · 가운데 = 하위) · 경과 날짜'] = async () => {
@@ -3807,10 +3838,10 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   /* 탭 끌기 */
   const t = await p.locator('.ctab[data-tab="pjt"]').boundingBox(), t0 = await p.locator('.ctab[data-tab="board"]').boundingBox();
   await p.mouse.move(t.x + 20, t.y + 10); await p.mouse.down(); await p.mouse.move(t.x - 60, t.y + 10, { steps: 4 }); await p.mouse.move(t0.x + 2, t.y + 10, { steps: 6 }); await p.mouse.up(); await Z();
-  assert.deepEqual(await p.locator('.ctabs .ctab').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙'], '끌어 놓은 자리로');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙'], '끌어 놓은 자리로');
   assert.equal(await p.locator('.mpjv').count(), 1, '끌고 놓아도 그 탭이 눌리지 않음(화면 그대로)');
   assert.deepEqual((await h.doc()).meta.find(x => x.id === 'meta').tabs, ['pjt', 'board', 'tpl', 'duty', 'spec'], '순서 저장');
-  await p.reload(); await p.waitForTimeout(500); assert.deepEqual(await p.locator('.ctabs .ctab').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙'], '새로 고쳐도 기억');
+  await p.reload(); await p.waitForTimeout(500); assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙'], '새로 고쳐도 기억');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주: 목록 PO 줄 — PO No.를 Po로 시작하는 글로 적어도 앞 글자가 안 잘림(12/20 사용자 "왜 잘리는데 글씨")'] = async () => {
@@ -3826,7 +3857,7 @@ T['수주 관리표: 12/19 밤 사용자 — 판 위 단추 줄 없음 · 크롬
   a2.pjTools = [{ t: 'Tool A', p: 'Etch', s: '', ch: '2' }]; a2.pjTool = 'Tool A'; a2.pjProc = 'Etch'; a2.pjMods = [{ m: 'M-10', q: '3', mt: 'Tool A' }];
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 3440, height: 1300 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(400);
   assert.equal(await p.locator('.sjtg, .sjtab, [data-a="apPrint"], [data-a="sjBgAll"], [data-a="sjIfAll"]').count(), 0, '인쇄 · 배경 · 만약 줄 · 구상 · 보고 없음');
-  assert.deepEqual(await p.locator('.ctabs .ctab').evaluateAll(a => a.map(e => e.textContent + ':' + e.getAttribute('aria-selected'))), ['Dashboard:true', '모듈 틀0:false', '업무 분장:false', '제품 스펙:false', 'Major PJT:false'], '크롬 탭 다섯(판 | 모듈 틀 | 업무 분장 | 제품 스펙)');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').evaluateAll(a => a.map(e => e.textContent + ':' + e.getAttribute('aria-selected'))), ['Dashboard:true', '모듈 틀0:false', '업무 분장:false', '제품 스펙:false', 'Major PJT:false'], '크롬 탭 다섯(판 | 모듈 틀 | 업무 분장 | 제품 스펙)');
   /* 이름: 자동 이름에서 날짜 · n대 뺌(자료 읽을 때), 사람이 지은 이름은 그대로 */
   await p.locator('.rail [data-a="goCo"][data-id="ca"]').first().click(); await Z();
   const rail = await p.locator('.rail').innerText();

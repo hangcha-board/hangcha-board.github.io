@@ -102,7 +102,9 @@ function render() {
   popFit();
   drawLinks();
   if (typeof spellScan === 'function') spellScan(root);
-  if (typeof bangScan === 'function') bangScan(root);   // 안 적은 칸 빨간 느낌표(50-bang.js)   // 표기 규칙(57-spell.js): 대소문자 틀린 낱말 빨간 테
+  if (typeof presPaint === 'function' && !presOn()) presPaint(root);   // 프레젠테이션을 닫았으면 칸을 먼저 되돌림(읽기 전용이 남으면 느낌표가 안 붙음)
+  if (typeof bangScan === 'function') bangScan(root);
+  if (typeof presPaint === 'function') presPaint(root);   // 프레젠테이션(61-pres.js): 읽기 전용 · 빈 칸 숨김
   [].forEach.call(root.querySelectorAll('select'), function (s) { var o = s.querySelector('option[selected]'); if (o && !o.selected) o.selected = true; });   // 다시 그린 고르는 칸이 옛 선택을 붙잡고 있으면 그린 값으로(새 값이 안 보이던 것)
   delMarkBtn = null; ctxMark();   // 우클릭 메뉴가 열려 있으면 그 대상에 테 (40-board.js)
   if (fl && flipPlay(root, fl)) setTimeout(drawLinks, 230);

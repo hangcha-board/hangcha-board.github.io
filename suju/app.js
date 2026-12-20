@@ -1,7 +1,7 @@
 /* 수주 보드 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":78,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":79,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -943,7 +943,9 @@ function render() {
   popFit();
   drawLinks();
   if (typeof spellScan === 'function') spellScan(root);
-  if (typeof bangScan === 'function') bangScan(root);   // 안 적은 칸 빨간 느낌표(50-bang.js)   // 표기 규칙(57-spell.js): 대소문자 틀린 낱말 빨간 테
+  if (typeof presPaint === 'function' && !presOn()) presPaint(root);   // 프레젠테이션을 닫았으면 칸을 먼저 되돌림(읽기 전용이 남으면 느낌표가 안 붙음)
+  if (typeof bangScan === 'function') bangScan(root);
+  if (typeof presPaint === 'function') presPaint(root);   // 프레젠테이션(61-pres.js): 읽기 전용 · 빈 칸 숨김
   [].forEach.call(root.querySelectorAll('select'), function (s) { var o = s.querySelector('option[selected]'); if (o && !o.selected) o.selected = true; });   // 다시 그린 고르는 칸이 옛 선택을 붙잡고 있으면 그린 값으로(새 값이 안 보이던 것)
   delMarkBtn = null; ctxMark();   // 우클릭 메뉴가 열려 있으면 그 대상에 테 (40-board.js)
   if (fl && flipPlay(root, fl)) setTimeout(drawLinks, 230);
@@ -7269,7 +7271,8 @@ function sjTabStrip() {
     board: '<button type="button" role="tab" class="ctab" data-a="mtBack" data-tab="board" aria-selected="' + !ui.tplView + '">Dashboard</button>',
     tpl: '<button type="button" role="tab" class="ctab tpltab' + (hot ? ' hot' : '') + '" data-a="mtView" data-tab="tpl" aria-selected="' + (ui.tplView === 1) + '" title="자주 쓰는 할 일 묶음(모듈 틀) 만들기 · 고치기">모듈 틀<small>' + n + '</small></button>',
     duty: dutyTab(), spec: specTab(), pjt: pjtTab() };
-  return '<div class="ctabs" role="tablist">' + tabOrder().map(function (k) { return T[k] || ''; }).join('') + '</div>';
+  if (typeof presOn === 'function' && presOn()) return presBar();   // 프레젠테이션(61-pres.js): 탭 줄 대신 읽기 전용 띠
+  return '<div class="ctabs" role="tablist">' + tabOrder().map(function (k) { return T[k] || ''; }).join('') + (typeof presTab === 'function' ? presTab() : '') + '</div>';   // 맨 오른쪽 = 프레젠테이션(끌어 옮기는 탭 아님)
 }
 function tplBoardHtml(cos) {
   var L = tplList();
@@ -9689,6 +9692,83 @@ ACT.coNewSave = ENT.coNewSave = function () {
   change(function () { put('companies', { id: uid(), name: name, full: full, contact: contact, order: companies().length + 1, domains: domains }); }, '업체를 만들었어: ' + name);
   setTimeout(function () { var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = b.scrollHeight; }, 50);
 };
+
+/* ───────── 프레젠테이션 (수주 78, 12/20 사용자) ─────────
+ * "발표할 때는 딱 한눈에 컴팩트하게 · 수정 불가하게 · 딱 수정 불가입니다 다른 창입니다 느낌 나게 커버를" · "탭 제일 우측에" · "프레젠테이션이라고"
+ * 탭 줄 맨 오른쪽(끌어서 옮기는 탭 아님) "프레젠테이션" → 판(Dashboard)을 화면 전체를 덮는 어두운 틀 안 흰 종이로 띄움.
+ * 위 띠 = "프레젠테이션 · 읽기 전용" + 닫기(Esc). 안에서는 아무것도 못 고침: 누르기 · 쓰기 · 우클릭 · 끌기 · 붙여 넣기 막음(굴리기는 됨).
+ * 적는 칸 테 · 회색 면 · 느낌표 · 고르는 칸 화살표 · "여기에 입력하세요" 줄 · + 단추 · ✕ 숨김, 빈 칸 = 흐린 "—". 자료는 그대로(화면만). */
+function presTab() { return SJ ? '<button type="button" class="ctab ctpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)">프레젠테이션</button>' : ''; }
+function presBar() {
+  return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +
+    '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>';
+}
+ACT.presOn = function (el, e) {
+  if (e) e.stopPropagation(); closeFloat(); tplLeave(); ui.pop = null; ui.menu = false; ui.editCase = ''; ui.editItem = ''; ui.add = null; ui.linkFrom = ''; ui.cur = null; ui.pres = 1;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (typeof remHide === 'function') remHide();
+  render(); var b = document.querySelector('.bscroll'); if (b) b.scrollTop = 0;
+};
+ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; render(); };
+function presOn() { return !!(SJ && ui.pres && !ui.tplView); }
+/* 그린 뒤(30-core render): 칸 모양만 바꿈. 끄면 다음 그리기에서 원래대로 */
+function presPaint(root) {
+  var on = presOn(); document.documentElement.classList.toggle('pres', on);
+  [].forEach.call((root || document).querySelectorAll('.bscroll input, .bscroll textarea, .bscroll select'), function (x) {
+    if (on) {
+      if (x.tagName === 'SELECT') { if (!x.value) { var op = x.querySelector('option[value=""]'); if (op) { if (!op.hasAttribute('data-t')) op.setAttribute('data-t', op.textContent); op.textContent = '—'; } } }
+      else { if (!x.hasAttribute('data-ph0')) x.setAttribute('data-ph0', x.getAttribute('placeholder') || ''); x.setAttribute('placeholder', '—'); }
+      x.setAttribute('tabindex', '-1'); x.readOnly = true;
+    } else if (x.hasAttribute('data-ph0')) { x.setAttribute('placeholder', x.getAttribute('data-ph0')); x.removeAttribute('data-ph0'); x.removeAttribute('tabindex'); x.readOnly = false; }
+  });
+  if (on) presTrim(root || document);
+  if (!on) [].forEach.call((root || document).querySelectorAll('.bscroll option[data-t]'), function (op) { if (op.textContent === '—' && !(op.parentNode.classList.contains('nb'))) op.textContent = op.getAttribute('data-t'); });
+}
+/* 막기: 띠(닫기) 밖은 누르기 · 쓰기 · 우클릭 · 끌기 · 붙여 넣기 모두 무시. 굴리기(휠 · 스크롤 막대 · 방향키 · PgUp/PgDn · Space)는 됨 */
+if (typeof document !== 'undefined') {
+  var presBlock = function (e) {
+    if (!presOn() || (e.target && e.target.closest && e.target.closest('.presbar'))) return;
+    if (e.type === 'mousedown' || e.type === 'pointerdown') { var sc = e.target && e.target.closest && e.target.closest('.bscroll'); if (sc && e.target === sc && e.offsetX > sc.clientWidth) return; }   // 스크롤 막대 잡기
+    e.preventDefault(); e.stopImmediatePropagation();
+  };
+  ['mousedown', 'pointerdown', 'click', 'dblclick', 'contextmenu', 'dragstart', 'drop', 'paste', 'cut', 'beforeinput', 'input', 'change', 'touchstart'].forEach(function (t) { document.addEventListener(t, presBlock, { capture: true, passive: false }); });
+  document.addEventListener('focusin', function (e) { if (presOn() && !(e.target.closest && e.target.closest('.presbar')) && e.target.blur) e.target.blur(); }, true);
+  window.addEventListener('keydown', function (e) {
+    if (!presOn()) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ACT.presOff(); return; }
+    var nav = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey;
+    if (nav) { var b = document.querySelector('.bscroll'); if (b) { e.preventDefault(); var h = b.clientHeight * .9, d = { ArrowUp: -60, ArrowDown: 60, PageUp: -h, PageDown: h, ' ': e.shiftKey ? -h : h }[e.key]; if (e.key === 'Home') b.scrollTop = 0; else if (e.key === 'End') b.scrollTop = b.scrollHeight; else b.scrollTop += d; } }
+    else if (!(e.target.closest && e.target.closest('.presbar') && (e.key === 'Enter' || e.key === 'Tab'))) { e.preventDefault(); }
+    e.stopImmediatePropagation();
+  }, true);
+}
+/* 빈 칸 빼기(사용자 "정보 없는 불필요한 칸들은 다 빼고" · "컴팩트하고 불필요한 건 제외"): 값이 없는 칸은 이름표까지 통째로 숨김.
+ * 선적 줄 칸은 열을 맞추려고 자리만 비움. 칸이 다 빈 묶음 · 줄 · Task 칸도 숨김 */
+var PRES_F = 'input, textarea, select', PRES_CELL = '.poc, .pomdp, .pof, .pomhl, .pomdt, .pomc, .pob, .apgr, .aptk';
+function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
+function presEmpty(x) { return x.type === 'checkbox' ? !x.checked : x.tagName === 'SELECT' ? !x.value : !String(x.value || '').trim(); }   // 안 고른 체크 칸 = 빈 칸
+function presTrim(root) {
+  var sc = root.querySelector ? (root.querySelector('.bscroll') || root) : root; if (!sc || !sc.querySelectorAll) return;
+  var hide = function (e) { if (e) e.classList.add('presh'); };
+  [].forEach.call(sc.querySelectorAll(PRES_F), function (x) {
+    if (!presEmpty(x) || x.closest('.apg')) return;   // Task 카드 안은 줄 단위로만(아래)
+    if (x.closest('.trkc')) { var tc = x.closest('.trkc'); if (![].some.call(tc.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); }) && !tc.querySelector('.trkro')) tc.classList.add('presv'); return; }   // 선적 줄 = 열 자리는 둠
+    var u = x; while (u.parentNode && !u.parentNode.matches(PRES_CELL + ', .pobc, .pocv, .pocu, .posite, .pohd') && u.parentNode.querySelectorAll(PRES_F).length === 1) u = u.parentNode;
+    hide(u); var k = u.previousElementSibling; if (k && k.classList.contains('pok')) hide(k);
+  });
+  /* 안에 칸이 있는데 보이는 값이 하나도 없는 묶음 = 통째로 */
+  [].slice.call(sc.querySelectorAll(PRES_CELL + ', .pocu, .posite')).reverse().forEach(function (g) {
+    var F = g.querySelectorAll(PRES_F); if (!F.length) return;
+    if (![].some.call(F, function (y) { return !presEmpty(y); }) && !g.querySelector('.trkro, .ln, .pomno')) hide(g);
+  });
+  /* 수요처 → End-user: 한쪽이 비면 사이 표시도 뺌 */
+  [].forEach.call(sc.querySelectorAll('.pocu'), function (g) { if (g.querySelector('.presh')) [].forEach.call(g.children, function (ch) { if (!ch.matches(PRES_F + ', .pok') && !ch.querySelector(PRES_F)) hide(ch); }); });
+  /* 글이 하나도 안 남은 줄 · 묶음(모델 표 아래 합계 줄 등) */
+  [].forEach.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { if (!g.classList.contains('presh') && !String(g.innerText || '').trim()) hide(g); });
+  /* Task: 할 일 줄도 해결할 문제도 없는 칸은 뺌 */
+  [].forEach.call(sc.querySelectorAll('.aplot'), function (g) { if (!presLn(g)) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
+  [].forEach.call(sc.querySelectorAll('.aptk'), function (t) { var ln = presLn(t), pr = [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); if (!ln && !pr) hide(t); });
+  [].forEach.call(sc.querySelectorAll('.apg'), function (g) { if (!g.querySelector('.aptk:not(.presh)')) hide(g); });   // Task 칸이 다 비면 Task 카드째
+}
 
 /* ───────── 시작 ───────── */
 function finishLogin(interactive) {

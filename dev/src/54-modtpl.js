@@ -80,7 +80,8 @@ function sjTabStrip() {
     board: '<button type="button" role="tab" class="ctab" data-a="mtBack" data-tab="board" aria-selected="' + !ui.tplView + '">Dashboard</button>',
     tpl: '<button type="button" role="tab" class="ctab tpltab' + (hot ? ' hot' : '') + '" data-a="mtView" data-tab="tpl" aria-selected="' + (ui.tplView === 1) + '" title="자주 쓰는 할 일 묶음(모듈 틀) 만들기 · 고치기">모듈 틀<small>' + n + '</small></button>',
     duty: dutyTab(), spec: specTab(), pjt: pjtTab() };
-  return '<div class="ctabs" role="tablist">' + tabOrder().map(function (k) { return T[k] || ''; }).join('') + '</div>';
+  if (typeof presOn === 'function' && presOn()) return presBar();   // 프레젠테이션(61-pres.js): 탭 줄 대신 읽기 전용 띠
+  return '<div class="ctabs" role="tablist">' + tabOrder().map(function (k) { return T[k] || ''; }).join('') + (typeof presTab === 'function' ? presTab() : '') + '</div>';   // 맨 오른쪽 = 프레젠테이션(끌어 옮기는 탭 아님)
 }
 function tplBoardHtml(cos) {
   var L = tplList();
