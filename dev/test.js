@@ -3781,11 +3781,12 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   assert.equal(await p.locator('.ctab[aria-selected="true"]').textContent(), 'Major PJT');
   assert.deepEqual(await p.locator('.mpj thead .mpjin').evaluateAll(a => a.map(e => e.value)), ['Name', 'Kind', 'Note'], '머리 줄 = 열 이름');
   assert.equal(await p.locator('.mpj tbody tr').count(), 3, '두 행 + 맨 아래 새 행');
-  /* 칸 = 줄 목록 + 맨 아래 "여기에 입력하세요" 새 줄 칸(칸마다 늘 보임, 칸 폭 끝까지 밑줄) */
+  /* 칸 = 줄 목록. 새 줄 칸 = 글 · 밑줄 없음(12/20 사용자 "pjt에 한해서 여기에 입력하세요 숨기자. 너무 구분 안 된다 선들이"): 줄 있는 칸에선 접힘, 빈 칸은 칸 전체 */
   assert.deepEqual(await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"] textarea').evaluateAll(a => a.map(e => e.value)), ['- first', ': sub', '- second'], '줄마다 따로(글 그대로)');
   assert.deepEqual(await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"] .mpjl').evaluateAll(a => a.map(e => e.className)), ['mpjl', 'mpjl sub', 'mpjl', 'mpjl mpjnl'], '":" 줄 = 하위 줄');
-  const nl = await p.locator('.mpj tbody .mpjnewin').evaluateAll(a => a.map(e => [e.placeholder, /inset/.test(getComputedStyle(e).boxShadow), Math.round(e.getBoundingClientRect().width / e.closest('td').getBoundingClientRect().width * 100)]));
-  assert.ok(nl.length === 9 && nl.every(x => x[0] === '여기에 입력하세요' && x[1] && x[2] >= 98), '칸마다 새 줄 칸 · 밑줄 · 폭 끝까지 ' + JSON.stringify(nl.slice(0, 3)));
+  const nl = await p.locator('.mpj tbody .mpjnewin').evaluateAll(a => a.map(e => [e.placeholder, getComputedStyle(e).boxShadow, Math.round(e.closest('.mpjl').getBoundingClientRect().height), e.closest('.mpjls').children.length]));
+  assert.ok(nl.length === 9 && nl.every(x => !x[0] && x[1] === 'none' && (x[3] > 1 ? x[2] === 0 : x[2] >= 26)), '새 줄 칸 = 글 · 밑줄 없음, 줄 있는 칸은 접힘 ' + JSON.stringify(nl.slice(0, 4)));
+  assert.equal(await p.locator('.mpj .mpjl').evaluateAll(a => a.filter(e => getComputedStyle(e).borderTopStyle !== 'none').length), 0, '줄 사이 선 없음');
   /* 고르기 · 위아래 줄 */
   await ln(0, 2, 0).click(); await Z(); assert.ok(await ln(0, 2, 0).evaluate(e => e.classList.contains('pnav')), '누르면 고른 상태');
   await p.keyboard.press('ArrowDown'); assert.equal(await act(), 'pjt-0-2-1', '↓ = 아래 줄');
@@ -3793,7 +3794,8 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   await p.keyboard.press('ArrowDown'); assert.equal(await act(), 'pjt-1-2-0', '그다음 = 아래 행');
   await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowLeft'); assert.equal(await act(), 'pjt-0-1-0', '← = 옆 칸');
   /* 새 줄 칸: 쓰고 Enter = 줄 더하고 그 자리 연달아 */
-  await ln(0, 2, 3).click(); await p.keyboard.type('- third'); await p.keyboard.press('Enter'); await Z();
+  await ln(0, 2, 2).click(); await p.keyboard.press('ArrowDown'); assert.ok(await ln(0, 2, 3).evaluate(e => e.closest('.mpjl').getBoundingClientRect().height >= 26), '마지막 줄에서 ↓ = 새 줄 칸 펼침');
+  await p.keyboard.type('- third'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await D()).rows[0][2], '- first\n: sub\n- second\n- third', '새 줄 칸 Enter = 줄 더함'); assert.equal(await act(), 'pjt-0-2-4', '바로 다음 새 줄 칸');
   assert.ok(!(await ln(0, 2, 4).evaluate(e => e.classList.contains('pnav'))), '이어서 쓰는 중');
   await p.keyboard.type(': more'); await p.keyboard.press('Enter'); await Z();
