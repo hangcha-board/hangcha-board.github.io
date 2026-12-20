@@ -1,7 +1,7 @@
 /* 수주 보드 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":74,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":75,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -911,7 +911,7 @@ function render() {
   var fsel = !fk && a && root.contains(a) ? focusSel(a) : '';
   if (fk || fsel) { val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }
   var sc = {};
-  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { sc[el.getAttribute('data-sc')] = el.scrollTop; });
+  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { sc[el.getAttribute('data-sc')] = el.scrollTop; if (el.scrollLeft) sc['<' + el.getAttribute('data-sc')] = el.scrollLeft; });
   if (ui.sel && !IX.cs[ui.sel]) ui.sel = '';
   if (ui.openItem && !IX.item[ui.openItem]) ui.openItem = '';
   applyZoom();
@@ -924,7 +924,7 @@ function render() {
   if (!SJ && typeof laneFit === 'function') laneFit();   // 원래 앱 세 칸 폭 = 내용만큼 (41-lanes.js). 칸 높이 재기 전에(폭이 바뀌면 줄바꿈도 바뀜)
   autoHAll(root, kept);   // 12/17 버벅임: 칸마다 재고 쓰기를 번갈아 하면 칸 수만큼 화면 배치를 다시 계산함 → 한 번에 재고 한 번에 씀
   if (SJ && typeof apFitHead === 'function') apFitHead();   // 관리표 칸 머리 폭 = 표 칸 폭 (스크롤 되돌리기 전에)
-  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; });
+  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; if (sc['<' + k]) el.scrollLeft = sc['<' + k]; });   // 가로 = Major PJT 표
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
     var el = root.querySelector('[data-fk="' + want + '"]');
@@ -2309,6 +2309,7 @@ function popHtml() {
   if (ui.pop.type === 'blk') return blkPopHtml(ui.pop);
   if (ui.pop.type === 'duty') return dutyPopHtml(ui.pop);
   if (ui.pop.type === 'spec') return specPopHtml(ui.pop);
+  if (ui.pop.type === 'pjt') return pjtPopHtml(ui.pop);   // Major PJT 표 우클릭 (59-pjt.js)
   if (ui.pop.type === 'own') return pohOwnPopHtml(ui.pop);
   if (ui.pop.type === 'spell') return spellPopHtml(ui.pop);   // 표기 규칙 줄(57-spell.js)   // 직접 입력한 값 목록(55-pohead.js)   // 업무 분장 줄 우클릭 (56-duty.js)
   if (ui.pop.type === 'sjs') return sjsPop();
@@ -3624,7 +3625,7 @@ function boardHtml() {
   BAND_I = 0;
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
   if (!cos.length) ui.miniView = 0;
-  if (ui.tplView) return SJ && ui.tplView === 2 ? dutyBoardHtml(cos) : SJ && ui.tplView === 3 ? specBoardHtml(cos) : tplBoardHtml(cos);   // 2 = 업무 분장 (56-duty.js)   // 위쪽 탭 "모듈 틀" (54-modtpl.js)
+  if (ui.tplView) return SJ && ui.tplView === 2 ? dutyBoardHtml(cos) : SJ && ui.tplView === 3 ? specBoardHtml(cos) : SJ && ui.tplView === 4 ? pjtBoardHtml(cos) : tplBoardHtml(cos);   // 2 = 업무 분장 (56-duty.js)   // 위쪽 탭 "모듈 틀" (54-modtpl.js)
   var full = !!ui.co, list = full ? [IX.company[ui.co]] : ui.miniView ? [] : cos, body = '', head, AP = SJ && cos.length && apOn();   // 신규 수주: 판 = 관리표 메인(52-sjap.js)
   (AP ? [] : list).forEach(function (co) {
     var cs = casesOf(co.id, false), coOpen = full || !(ui.coFold && ui.coFold[co.id]);
@@ -7196,9 +7197,11 @@ function tplTabsHtml() {   // 원래 앱: 판 | 모듈 틀 (수주 앱은 판 �
 /* 수주 12/19 밤 사용자: 판 위 단추 줄("쓸데없는 거 다 없애 · 모듈만 남겨") → "꼭 필요한 게 있다면 크롬처럼 탭으로". 판 | 모듈 틀 두 탭, 고른 탭은 아래 판과 한 바탕 */
 function sjTabStrip() {
   var n = tplList().length, hot = ui.tplHot && Date.now() - ui.tplHot < 1600;
-  return '<div class="ctabs" role="tablist">' +
-    '<button type="button" role="tab" class="ctab" data-a="mtBack" aria-selected="' + !ui.tplView + '">판</button>' +
-    '<button type="button" role="tab" class="ctab tpltab' + (hot ? ' hot' : '') + '" data-a="mtView" aria-selected="' + (ui.tplView === 1) + '" title="자주 쓰는 할 일 묶음(모듈 틀) 만들기 · 고치기">모듈 틀<small>' + n + '</small></button>' + dutyTab() + specTab() + '</div>';
+  var T = {   // 순서 = 사용자가 끌어 놓은 대로(59-pjt.js tabOrder)
+    board: '<button type="button" role="tab" class="ctab" data-a="mtBack" data-tab="board" aria-selected="' + !ui.tplView + '">판</button>',
+    tpl: '<button type="button" role="tab" class="ctab tpltab' + (hot ? ' hot' : '') + '" data-a="mtView" data-tab="tpl" aria-selected="' + (ui.tplView === 1) + '" title="자주 쓰는 할 일 묶음(모듈 틀) 만들기 · 고치기">모듈 틀<small>' + n + '</small></button>',
+    duty: dutyTab(), spec: specTab(), pjt: pjtTab() };
+  return '<div class="ctabs" role="tablist">' + tabOrder().map(function (k) { return T[k] || ''; }).join('') + '</div>';
 }
 function tplBoardHtml(cos) {
   var L = tplList();
@@ -8413,7 +8416,7 @@ var DUTY0 = [{ t: '개발 1팀', d: '시스템' }, { t: '개발 2팀', d: '피�
 function dutyList() { var m = meta();   // meta 기록이 없으면 여기서(고치기 전에) 만들어 둠 → Ctrl+Z가 기본 세 줄로 제대로 돌아감
   return (Array.isArray(m.duty) ? m.duty : DUTY0).map(function (x) { return { t: String(x && x.t || ''), d: String(x && x.d || '') }; }); }
 function dutyPut(L) { var m = meta(); m.duty = L.map(function (x) { return { t: x.t || '', d: x.d || '' }; }); touch('meta', m); }
-function dutyTab() { return '<button type="button" role="tab" class="ctab dutytab" data-a="dtView" aria-selected="' + (ui.tplView === 2) + '" title="팀마다 맡은 일">업무 분장</button>'; }
+function dutyTab() { return '<button type="button" role="tab" class="ctab dutytab" data-a="dtView" data-tab="duty" aria-selected="' + (ui.tplView === 2) + '" title="팀마다 맡은 일">업무 분장</button>'; }
 function dutyCell(i, g, v) {
   return '<textarea class="dutyin autoh' + (g === 't' ? ' dutyk' : '') + '" rows="1" data-fk="duty-' + i + '-' + g + '" data-i="' + i + '" data-g="' + g + '" data-c="dutySet" data-e="dutyEnt" data-nl="1" spellcheck="false" aria-label="' + (i + 1) + '번 줄 ' + (g === 't' ? '팀' : '맡은 일') + '">' + esc(v) + '</textarea>';
 }
@@ -8645,6 +8648,301 @@ if (typeof document !== 'undefined') {
   }, true);
 }
 
+/* ───────── Major PJT 탭 (수주 12/20 사용자: "탭 하나 만들어서 Major PJT … 그냥 엑셀처럼 만들어놔. 그 탭은") ─────────
+ * 위쪽 크롬 탭 (ui.tplView 4). 엑셀 한 장: 맨 위 머리 줄(열 이름도 고쳐 씀) + 왼쪽 줄 번호 + 칸.
+ * 자료 = doc.meta 안 따로 된 기록 { id: 'pjt', cols: [열 이름], rows: [[칸 글]], w: [열 폭 px] }.
+ *   따로 둔 까닭: 가져오기 파일로 이 표만 합칠 때 다른 설정(meta) 기록과 부딪히지 않게(같은 id면 나중 것 하나만 남음).
+ *   기본 내용 없음(공개 저장소라 실제 내용은 사용자 자료 · 가져오기 파일로만). 처음 고칠 때 기록이 생김.
+ * 칸 = 엑셀 셀: 누르면 고른 상태(테만, pnav) → 글자를 치면 새로 씀 · F2 · 두 번 누르기 = 글 이어 고치기.
+ *   고른 상태: 방향키 · Tab · Enter = 옮기기, Delete · Backspace = 칸 비우기, Ctrl+C · X · V(엑셀에서 여러 칸 붙여 넣기 됨), Ctrl+Z = 되돌리기
+ *   쓰는 중: Enter = 저장 + 아래 칸, Tab = 저장 + 오른쪽, Shift+Enter · Alt+Enter = 칸 안 줄바꿈, Esc = 취소, 맨 윗줄 ↑ · 맨 아랫줄 ↓ = 저장 + 옮기기
+ *   Ctrl+Enter · Ctrl+Shift+Enter = 아래 · 위 행 추가. 우클릭: 칸 · 줄 번호 = 행 추가 · 삭제하기, 머리 = 열 추가 · 삭제하기(지울 범위 빨간 테 미리 보기)
+ *   맨 아래 빈 줄("여기에 입력하세요")에 쓰면 새 줄. 머리 오른쪽 끝을 끌면 열 폭, 두 번 누르면 글에 맞춤. 머리 줄 · 줄 번호 · 첫 열은 굴려도 그 자리 */
+var PJT_W0 = 120, PJT_WMIN = 36, PJT_WMAX = 900, PJT_NC0 = 8;
+function pjtRec() { for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === 'pjt' && !doc.meta[i].del) return doc.meta[i]; return null; }
+function pjtData() {
+  var r = pjtRec(), cols = r && Array.isArray(r.cols) && r.cols.length ? r.cols.map(function (x) { return String(x == null ? '' : x); }) : Array.apply(null, Array(PJT_NC0)).map(function () { return ''; });
+  var n = cols.length, rows = (r && Array.isArray(r.rows) ? r.rows : []).map(function (R) { R = Array.isArray(R) ? R : []; var o = []; for (var c = 0; c < n; c++) o.push(String(R[c] == null ? '' : R[c])); return o; });
+  var w = cols.map(function (x, c) { var v = r && Array.isArray(r.w) ? +r.w[c] : 0; return v >= PJT_WMIN ? Math.min(PJT_WMAX, v) : PJT_W0; });
+  return { cols: cols, rows: rows, w: w };
+}
+function pjtPut(D) {   // 통째로 저장(change 안에서)
+  var r = pjtRec() || { id: 'pjt', u: 0 };
+  r.cols = D.cols.slice(); r.rows = D.rows.map(function (R) { return R.slice(); }); r.w = D.w.slice();
+  touch('meta', r);
+}
+function pjtLetter(c) { var s = ''; c++; while (c > 0) { var m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; }
+function pjtTab() { return '<button type="button" role="tab" class="ctab mpjtab" data-a="pjView" data-tab="pjt" aria-selected="' + (ui.tplView === 4) + '" title="엑셀처럼 쓰는 표">Major PJT</button>'; }
+function pjtCell(r, c, v, D) {
+  var fk = 'pjt-' + r + '-' + c, ed = ui.pjtEd === fk, head = r < 0, nw = r >= D.rows.length;
+  var lab = head ? pjtLetter(c) + '열 이름' : nw ? '새 줄 ' + (D.cols[c] || pjtLetter(c)) : (r + 1) + '행 ' + (D.cols[c] || pjtLetter(c));
+  return '<textarea class="mpjin autoh' + (ed ? '' : ' pnav') + '" rows="1" data-fk="' + fk + '" data-pr="' + r + '" data-pc="' + c + '" data-c="pjtSet" spellcheck="false" autocomplete="off"' +
+    (head && !v ? ' placeholder="' + pjtLetter(c) + '"' : nw && c === 0 ? ' placeholder="여기에 입력하세요"' : '') + ' aria-label="' + esc(lab) + '">' + esc(v) + '</textarea>';
+}
+function pjtSheetHtml() {
+  var D = pjtData(), n = D.rows.length, W = 44 + D.w.reduce(function (a, b) { return a + b; }, 0);
+  var cg = '<colgroup><col class="pjtcn" style="width:44px">' + D.w.map(function (w, c) { return '<col data-pc="' + c + '" style="width:' + w + 'px">'; }).join('') + '</colgroup>';
+  var hr = '<tr class="mpjh">' + '<th class="mpjn mpjcorner" scope="col"></th>' + D.cols.map(function (v, c) { return '<th class="mpjc' + (c === 0 ? ' f1' : '') + '" scope="col" data-pc="' + c + '">' + pjtCell(-1, c, v, D) + '<span class="mpjrz" data-pc="' + c + '" title="끌면 열 폭 · 두 번 누르면 글에 맞춤" aria-hidden="true"></span></th>'; }).join('') + '</tr>';
+  var row = function (R, r) {
+    var inner = '<td class="mpjn" data-pr="' + r + '">' + (r < n ? r + 1 : '') + '</td>' + R.map(function (v, c) { return '<td class="mpjc' + (c === 0 ? ' f1' : '') + '" data-pc="' + c + '">' + pjtCell(r, c, v, D) + '</td>'; }).join('');
+    return '<tr class="mpjr' + (r >= n ? ' mpjnew' : '') + '" data-pr="' + r + '" data-hh="' + strHash(inner + (ui.pjtEd || '')) + '">' + inner + '</tr>';
+  };
+  var blank = D.cols.map(function () { return ''; });
+  return '<div class="mpjw" data-sc="pjt"><table class="mpj" style="width:' + W + 'px" aria-label="Major PJT">' + cg + '<thead data-hh="' + strHash(hr + (ui.pjtEd || '')) + '">' + hr + '</thead><tbody>' + D.rows.map(row).join('') + row(blank, n) + '</tbody></table></div>';
+}
+function pjtBoardHtml(cos) {
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">Major PJT</h2></div></div>';
+  var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
+  return '<main class="main board tplv mpjv' + (SJ ? sjMainCls() : '') + '">' + rail +
+    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd mpjsc" data-sc="board">' + head + pjtSheetHtml() + pcvBar() + '</div></section></main>';
+}
+ACT.pjView = function (el, e) {
+  if (e) e.stopPropagation();
+  closeFloat(); ui.tplView = 4; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0; ui.pjtEd = '';
+  render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
+};
+/* ── 칸 옮기기 · 저장 ── */
+function pjtAt(el) { return { r: +el.getAttribute('data-pr'), c: +el.getAttribute('data-pc') }; }
+function pjtEl(r, c) { return document.querySelector('.mpj [data-fk="pjt-' + r + '-' + c + '"]'); }
+function pjtSee(el) {   // 고른 칸이 보이게(굳은 머리 · 첫 열 밑에 숨지 않게)
+  var w = el.closest('.mpjw'); if (!w) return;
+  var z = window.ZM || 1, td = el.closest('td,th'), r = td.getBoundingClientRect(), b = w.getBoundingClientRect();
+  var hd = w.querySelector('thead'), hH = hd ? hd.getBoundingClientRect().height : 0, f1 = w.querySelector('thead .f1'), lW = f1 && !td.classList.contains('f1') ? f1.getBoundingClientRect().right - b.left : 44 * z;
+  if (td.tagName === 'TD' && r.top < b.top + hH) w.scrollTop -= (b.top + hH - r.top) / z; else if (r.bottom > b.bottom - 14 * z) w.scrollTop += Math.min(r.top - b.top - hH, r.bottom - b.bottom + 14 * z) / z;
+  if (r.left < b.left + lW) w.scrollLeft -= (b.left + lW - r.left) / z; else if (r.right > b.right - 14 * z) w.scrollLeft += (r.right - b.right + 14 * z) / z;
+}
+function pjtGo(r, c) {
+  var D = pjtData(); r = Math.max(-1, Math.min(D.rows.length, r)); c = Math.max(0, Math.min(D.cols.length - 1, c));
+  var q = pjtEl(r, c); if (!q) return;
+  focusQuiet(q); pjtSee(q);
+}
+function pjtSel(el) { el.classList.add('pnav'); if (ui.pjtEd === el.getAttribute('data-fk')) ui.pjtEd = ''; }
+function pjtEdit(el, keep) {   // 쓰기 시작: keep = 글 이어 고치기(F2 · 두 번 누르기), 아니면 새로 씀(친 글자가 들어감)
+  el.classList.remove('pnav'); ui.pjtEd = el.getAttribute('data-fk');
+  if (keep) { try { var n = el.value.length; el.setSelectionRange(n, n); } catch (x) {} } else el.value = '';
+}
+/* 한 칸 저장. 바뀐 게 없으면 false */
+function pjtSave(el, to) {
+  var a = pjtAt(el), v = keepText(el.value), D = pjtData(), n = D.rows.length;
+  var cur = a.r < 0 ? D.cols[a.c] : a.r < n ? (D.rows[a.r] || [])[a.c] : '';
+  if (cur == null || cur === v) return false;
+  if (!document.contains(el) && cur !== el.defaultValue) return false;   // 자리가 바뀐 뒤 늦게 온 저장은 다른 칸에 안 씀
+  if (a.r >= n && !v) return false;
+  if (to) ui.focus = to;
+  ui.pjtEd = '';
+  change(function () {
+    if (a.r < 0) D.cols[a.c] = v;
+    else { if (a.r >= n) D.rows.push(D.cols.map(function () { return ''; })); D.rows[a.r][a.c] = v; }
+    pjtPut(D);
+  });
+  return true;
+}
+CHG.pjtSet = function (el) { pjtSave(el); };
+function pjtMove(el, dr, dc) {
+  var a = pjtAt(el), D = pjtData(), n = D.rows.length;
+  var r = a.r + dr, c = a.c + dc;
+  if (dc && (c < 0 || c >= D.cols.length)) { c = c < 0 ? D.cols.length - 1 : 0; r += dc; }   // 줄 끝 Tab = 다음 줄 첫 칸
+  r = Math.max(-1, Math.min(n + (a.r >= n && dr > 0 ? 1 : 0), r)); c = Math.max(0, Math.min(D.cols.length - 1, c));
+  var to = 'pjt-' + r + '-' + c;
+  if (a.r >= n && r > n) to = 'pjt-' + (n + 1) + '-' + c;   // 새 줄에 쓰고 Enter = 그 아래 새 줄
+  if (!el.classList.contains('pnav') && pjtSave(el, to)) return;
+  pjtSel(el); pjtGo(r, c);
+}
+/* ── 행 · 열 ── */
+function pjtAddRow(at) { var D = pjtData(); at = Math.max(0, Math.min(D.rows.length, at)); D.rows.splice(at, 0, D.cols.map(function () { return ''; })); ui.pop = null; ui.focus = 'pjt-' + at + '-0'; change(function () { pjtPut(D); }); }
+function pjtDelRow(r) { var D = pjtData(); if (!D.rows[r]) return; D.rows.splice(r, 1); ui.pop = null; ui.focus = 'pjt-' + Math.min(r, D.rows.length) + '-0'; change(function () { pjtPut(D); }, '행을 지웠어 (Ctrl+Z로 되돌리기)'); }
+function pjtAddCol(at) { var D = pjtData(); at = Math.max(0, Math.min(D.cols.length, at)); D.cols.splice(at, 0, ''); D.w.splice(at, 0, PJT_W0); D.rows.forEach(function (R) { R.splice(at, 0, ''); }); ui.pop = null; ui.focus = 'pjt--1-' + at; change(function () { pjtPut(D); }); }
+function pjtDelCol(c) { var D = pjtData(); if (D.cols.length < 2 || c < 0 || c >= D.cols.length) return; D.cols.splice(c, 1); D.w.splice(c, 1); D.rows.forEach(function (R) { R.splice(c, 1); }); ui.pop = null; ui.focus = 'pjt--1-' + Math.min(c, D.cols.length - 1); change(function () { pjtPut(D); }, '열을 지웠어 (Ctrl+Z로 되돌리기)'); }
+ACT.pjtRowUp = function (el, e) { if (e) e.stopPropagation(); if (ui.pop && ui.pop.type === 'pjt') pjtAddRow(ui.pop.r); };
+ACT.pjtRowDn = function (el, e) { if (e) e.stopPropagation(); if (ui.pop && ui.pop.type === 'pjt') pjtAddRow(ui.pop.r + 1); };
+ACT.pjtColL = function (el, e) { if (e) e.stopPropagation(); if (ui.pop && ui.pop.type === 'pjt') pjtAddCol(ui.pop.c); };
+ACT.pjtColR = function (el, e) { if (e) e.stopPropagation(); if (ui.pop && ui.pop.type === 'pjt') pjtAddCol(ui.pop.c + 1); };
+ACT.pjtDel = function (el, e) { if (e) e.stopPropagation(); var p = ui.pop; if (!p || p.type !== 'pjt') return; pjtMark(null); if (p.k === 'col') pjtDelCol(p.c); else pjtDelRow(p.r); };
+function pjtPopHtml(p) {
+  var D = pjtData(), col = p.k === 'col';
+  var ph = col ? (D.cols[p.c] || pjtLetter(p.c) + '열') : (p.r + 1) + '행' + (D.rows[p.r] && D.rows[p.r][0] ? ' · ' + D.rows[p.r][0].split('\n')[0] : '');
+  var b = col ? '<button data-a="pjtColL">왼쪽에 열 추가</button><button data-a="pjtColR">오른쪽에 열 추가</button>' + (D.cols.length > 1 ? '<button class="pdel" data-a="pjtDel">삭제하기 <span class="mut">(Ctrl+Z)</span></button>' : '')
+    : '<button data-a="pjtRowUp">위에 행 추가 <span class="mut">Ctrl+Shift+Enter</span></button><button data-a="pjtRowDn">아래에 행 추가 <span class="mut">Ctrl+Enter</span></button>' + (p.r < D.rows.length ? '<button class="pdel" data-a="pjtDel">삭제하기 <span class="mut">(Ctrl+Z)</span></button>' : '');
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(ph) + '</div>' + b + '</div>';
+}
+/* 삭제하기에 올리면 지워질 행 · 열에 빨간 테 */
+function pjtMark(p) {
+  [].forEach.call(document.querySelectorAll('.mpj .mpjdel'), function (x) { x.classList.remove('mpjdel'); });
+  if (!p) return;
+  var sel = p.k === 'col' ? '.mpj th[data-pc="' + p.c + '"], .mpj td[data-pc="' + p.c + '"]' : '.mpj tr[data-pr="' + p.r + '"] > td';
+  [].forEach.call(document.querySelectorAll(sel), function (x) { x.classList.add('mpjdel'); });
+}
+/* ── 붙여 넣기(엑셀에서 여러 칸 = 탭 · 줄로 나뉜 글) ── */
+function pjtTsv(t) {
+  var out = [[]], cell = '', q = false, i = 0; t = String(t).replace(/\r\n?/g, '\n'); if (/\n$/.test(t)) t = t.slice(0, -1);
+  for (; i < t.length; i++) {
+    var ch = t[i];
+    if (q) { if (ch === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; continue; }
+    if (ch === '"' && cell === '') { q = true; continue; }
+    if (ch === '\t') { out[out.length - 1].push(cell); cell = ''; continue; }
+    if (ch === '\n') { out[out.length - 1].push(cell); cell = ''; out.push([]); continue; }
+    cell += ch;
+  }
+  out[out.length - 1].push(cell); return out;
+}
+function pjtPaste(el, txt) {
+  var a = pjtAt(el), D = pjtData(), G = /\t/.test(txt) ? pjtTsv(txt) : [[String(txt).replace(/\r\n?/g, '\n').replace(/\n$/, '')]];
+  G.forEach(function (R, i) {
+    var r = a.r + i;
+    R.forEach(function (v, j) {
+      var c = a.c + j; if (c >= D.cols.length) return;   // 열은 늘리지 않음(표 모양 그대로)
+      v = keepText(v);
+      if (r < 0) { D.cols[c] = v; return; }
+      while (D.rows.length <= r) D.rows.push(D.cols.map(function () { return ''; }));
+      D.rows[r][c] = v;
+    });
+  });
+  ui.focus = el.getAttribute('data-fk'); ui.pjtEd = '';
+  change(function () { pjtPut(D); });
+}
+function pjtCopyText(v) { return /[\t\n"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+if (typeof document !== 'undefined') {
+  document.addEventListener('copy', function (e) { var el = e.target; if (!el.classList || !el.classList.contains('mpjin') || !el.classList.contains('pnav')) return; e.preventDefault(); e.clipboardData.setData('text/plain', pjtCopyText(el.value)); }, true);
+  document.addEventListener('cut', function (e) {
+    var el = e.target; if (!el.classList || !el.classList.contains('mpjin') || !el.classList.contains('pnav')) return;
+    e.preventDefault(); e.clipboardData.setData('text/plain', pjtCopyText(el.value)); el.value = ''; ui.focus = el.getAttribute('data-fk'); pjtSave(el);
+  }, true);
+  document.addEventListener('paste', function (e) {
+    var el = e.target; if (!el.classList || !el.classList.contains('mpjin')) return;
+    var t = e.clipboardData && e.clipboardData.getData('text/plain'); if (t == null) return;
+    if (!el.classList.contains('pnav') && !/\t/.test(t)) return;   // 쓰는 중 한 칸 글 = 보통 붙여 넣기
+    e.preventDefault(); pjtPaste(el, t);
+  }, true);
+  /* 고른 칸에 키 누름 없이 글이 들어오는 경우(입력기 · 붙여 넣기 외 도구) = 새로 씀 */
+  document.addEventListener('beforeinput', function (e) { var el = e.target; if (el.classList && el.classList.contains('mpjin') && el.classList.contains('pnav') && /^insert(Text|CompositionText|ReplacementText)$/.test(e.inputType || '')) pjtEdit(el, false); }, true);
+  /* 고른 상태 ↔ 쓰는 중 */
+  document.addEventListener('focusin', function (e) { var el = e.target; if (el.classList && el.classList.contains('mpjin') && ui.pjtEd !== el.getAttribute('data-fk')) el.classList.add('pnav'); }, true);
+  document.addEventListener('focusout', function (e) { var el = e.target; if (el.classList && el.classList.contains('mpjin') && !rendering) pjtSel(el); }, true);
+  document.addEventListener('dblclick', function (e) {
+    var el = e.target; if (el.classList && el.classList.contains('mpjrz')) { pjtFit(+el.getAttribute('data-pc')); return; }
+    if (el.classList && el.classList.contains('mpjin') && el.classList.contains('pnav')) { el.classList.remove('pnav'); ui.pjtEd = el.getAttribute('data-fk'); }
+  }, true);
+  window.addEventListener('keydown', function (e) {
+    var el = e.target; if (!el || !el.classList || !el.classList.contains('mpjin') || ui.modal) return;
+    var nav = el.classList.contains('pnav'), k = e.key, a = pjtAt(el), D = pjtData();
+    var stop = function () { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (e.isComposing || e.keyCode === 229) { if (nav) pjtEdit(el, false); return; }   // 한글: 고른 칸에서 치기 시작 = 새로 씀
+    if (k === 'Enter' && (e.ctrlKey || e.metaKey)) { stop(); if (!nav) pjtSave(el); if (a.r < 0) return; pjtAddRow(e.shiftKey ? Math.min(a.r, D.rows.length) : Math.min(a.r + 1, D.rows.length)); return; }
+    if (nav) {
+      if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') { if (e.altKey || e.ctrlKey || e.metaKey) return; stop(); pjtMove(el, k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0, k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0); return; }
+      if (k === 'Tab') { stop(); pjtMove(el, 0, e.shiftKey ? -1 : 1); return; }
+      if (k === 'Enter') { stop(); pjtMove(el, e.shiftKey ? -1 : 1, 0); return; }
+      if (k === 'F2') { stop(); pjtEdit(el, true); return; }
+      if (k === 'Delete' || k === 'Backspace') { stop(); if (el.value) { el.value = ''; ui.focus = el.getAttribute('data-fk'); pjtSave(el); } return; }
+      if (k === 'Escape') { stop(); return; }
+      if (k === 'Home' || k === 'End' || k === 'PageUp' || k === 'PageDown') { stop(); var w = el.closest('.mpjw'); if (k === 'Home') pjtGo(a.r, 0); else if (k === 'End') pjtGo(a.r, D.cols.length - 1); else if (w) { var dn = Math.max(1, Math.floor(w.clientHeight / 60)); pjtGo(a.r + (k === 'PageUp' ? -dn : dn), a.c); } return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+Z · C · V 등은 앱 · 브라우저가
+      if (k && k.length === 1) { pjtEdit(el, false); e.stopImmediatePropagation(); return; }   // 친 글자가 새 글로 들어감
+      return;
+    }
+    /* 쓰는 중 */
+    if (k === 'Enter' && e.altKey) { stop(); el.setRangeText('\n', el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    if (k === 'Enter' && !e.shiftKey) { stop(); pjtMove(el, 1, 0); return; }
+    if (k === 'Enter') { e.stopImmediatePropagation(); return; }   // Shift+Enter = 칸 안 줄바꿈(브라우저 기본)
+    if (k === 'Tab') { stop(); pjtMove(el, 0, e.shiftKey ? -1 : 1); return; }
+    if (k === 'Escape') { stop(); el.value = el.defaultValue; pjtSel(el); autoH(el); return; }
+    if ((k === 'ArrowUp' || k === 'ArrowDown') && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      var v = el.value, s = el.selectionStart, t = el.selectionEnd;
+      if (s !== t || (k === 'ArrowUp' && v.lastIndexOf('\n', s - 1) >= 0) || (k === 'ArrowDown' && v.indexOf('\n', s) >= 0)) { e.stopImmediatePropagation(); return; }
+      stop(); pjtMove(el, k === 'ArrowUp' ? -1 : 1, 0); return;
+    }
+    e.stopImmediatePropagation();   // 쓰는 중 다른 키는 앱 단축키(Ctrl+D · 목록 Delete 등)에 안 넘김
+  }, true);
+  /* 우클릭 = 행(칸 · 줄 번호) / 열(머리) 메뉴 */
+  document.addEventListener('contextmenu', function (e) {
+    var td = e.target.closest && e.target.closest('.mpj td, .mpj th'); if (!td || ui.modal) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var a = document.activeElement; if (a && a.classList && a.classList.contains('mpjin') && !a.classList.contains('pnav')) pjtSave(a);
+    var th = td.tagName === 'TH', tr = td.parentNode, z = window.ZM || 1;
+    if (th && td.classList.contains('mpjn')) return;
+    ui.menu = false; ui.pop = { type: 'pjt', k: th ? 'col' : 'row', r: +tr.getAttribute('data-pr'), c: +td.getAttribute('data-pc'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 140 * z)) };
+    render();
+  }, true);
+  document.addEventListener('mouseover', function (e) { var b = e.target.closest && e.target.closest('.pop [data-a="pjtDel"]'); if (b && ui.pop && ui.pop.type === 'pjt') pjtMark(ui.pop); }, true);
+  document.addEventListener('mouseout', function (e) { var b = e.target.closest && e.target.closest('.pop [data-a="pjtDel"]'); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) pjtMark(null); }, true);
+  /* 열 폭: 머리 오른쪽 끝 끌기 */
+  var pjRz = null;
+  document.addEventListener('mousedown', function (e) {
+    var h = e.target.closest && e.target.closest('.mpjrz'); if (!h || e.button !== 0) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var c = +h.getAttribute('data-pc'), col = document.querySelector('.mpj col[data-pc="' + c + '"]'), tb = document.querySelector('.mpj'); if (!col || !tb) return;
+    pjRz = { c: c, col: col, tb: tb, x: e.clientX, w0: parseFloat(col.style.width) || PJT_W0, t0: parseFloat(tb.style.width) || 0, w: 0 };
+    document.documentElement.classList.add('mpjrzing');
+  }, true);
+  document.addEventListener('mousemove', function (e) {
+    if (!pjRz) return;
+    var w = Math.round(Math.max(PJT_WMIN, Math.min(PJT_WMAX, pjRz.w0 + (e.clientX - pjRz.x) / (window.ZM || 1)))); pjRz.w = w;
+    pjRz.col.style.width = w + 'px'; pjRz.tb.style.width = pjRz.t0 - pjRz.w0 + w + 'px';
+  }, true);
+  document.addEventListener('mouseup', function () {
+    if (!pjRz) return; var R = pjRz; pjRz = null; document.documentElement.classList.remove('mpjrzing');
+    if (!R.w || R.w === R.w0) return;
+    pjtSetW(R.c, R.w);
+  }, true);
+}
+function pjtSetW(c, w) {
+  var D = pjtData(); if (c < 0 || c >= D.w.length || D.w[c] === w) return;
+  D.w[c] = w;
+  change(function () { pjtPut(D); });
+  setTimeout(function () { [].forEach.call(document.querySelectorAll('.mpj textarea[data-pc="' + c + '"]'), autoH); }, 0);   // 그대로 둔 줄도 높이 다시
+}
+/* 머리 끝 두 번 누르기 = 그 열에서 가장 긴 글줄에 맞춤 */
+function pjtFit(c) {
+  var L = [].slice.call(document.querySelectorAll('.mpj textarea[data-pc="' + c + '"]')); if (!L.length) return;
+  var cs = getComputedStyle(L[L.length - 1]), cv = pjtFit.cv || (pjtFit.cv = document.createElement('canvas')), g = cv.getContext('2d'), m = 0;
+  L.forEach(function (el) { g.font = getComputedStyle(el).font || cs.font; (el.value || el.placeholder || '').split('\n').forEach(function (s) { m = Math.max(m, g.measureText(s).width); }); });
+  pjtSetW(c, Math.round(Math.max(PJT_WMIN, Math.min(PJT_WMAX, m + 22))));
+}
+
+/* ───────── 위쪽 탭 순서: 끌어서 좌우로 (12/20 사용자 "탭들도 내가 좌우로 움직일 수 있게") ─────────
+ * 순서 = meta().tabs ['board', 'tpl', 'duty', 'spec', 'pjt'] (모든 기기 같이). 크롬 탭처럼 잡은 탭이 따라오고 다른 탭이 밀려남. Ctrl+Z 됨 */
+var TAB_KEYS = ['board', 'tpl', 'duty', 'spec', 'pjt'];
+function tabOrder() {
+  var m = meta(), o = Array.isArray(m.tabs) ? m.tabs.filter(function (k, i, a) { return TAB_KEYS.indexOf(k) >= 0 && a.indexOf(k) === i; }) : [];
+  TAB_KEYS.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); });
+  return o;
+}
+var tabDg = null, tgJust = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target.closest && e.target.closest('.ctabs .ctab[data-tab]'); if (!t || e.button !== 0 || !SJ) return;
+    var bar = t.parentNode, L = [].slice.call(bar.querySelectorAll('.ctab[data-tab]'));
+    tabDg = { t: t, bar: bar, L: L, x: e.clientX, on: false, i: L.indexOf(t), to: L.indexOf(t), R: null };
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!tabDg) return;
+    var z = window.ZM || 1, dx = e.clientX - tabDg.x;
+    if (!tabDg.on) { if (Math.abs(dx) < 5) return; tabDg.on = true; tabDg.R = tabDg.L.map(function (x) { return x.getBoundingClientRect(); }); tabDg.t.classList.add('tdrag'); tabDg.bar.classList.add('tdragging'); }
+    e.preventDefault();
+    var R = tabDg.R, me = R[tabDg.i], lo = R[0].left - me.left, hi = R[R.length - 1].right - me.right;
+    dx = Math.max(lo, Math.min(hi, dx));
+    tabDg.t.style.transform = 'translateX(' + dx / z + 'px)';
+    var cx = (me.left + me.right) / 2 + dx, to = tabDg.i;
+    R.forEach(function (r, j) { var mid = (r.left + r.right) / 2; if (j < tabDg.i && cx <= mid) to = Math.min(to, j); if (j > tabDg.i && cx >= mid) to = Math.max(to, j); });
+    tabDg.to = to;
+    var sh = me.right - me.left + (R.length > 1 ? (tabDg.i > 0 ? me.left - R[tabDg.i - 1].right : R[1].left - me.right) : 0);
+    tabDg.L.forEach(function (x, j) { if (j === tabDg.i) return; var s = 0; if (to > tabDg.i && j > tabDg.i && j <= to) s = -sh; if (to < tabDg.i && j < tabDg.i && j >= to) s = sh; x.style.transform = s ? 'translateX(' + s / z + 'px)' : ''; });
+  }, true);
+  var tgEnd = function () {
+    if (!tabDg) return; var T = tabDg; tabDg = null;
+    T.L.forEach(function (x) { x.style.transform = ''; x.classList.remove('tdrag'); }); T.bar.classList.remove('tdragging');
+    if (!T.on) return;
+    tgJust = Date.now();
+    if (T.to === T.i) return;
+    var o = T.L.map(function (x) { return x.getAttribute('data-tab'); }), k = o.splice(T.i, 1)[0]; o.splice(T.to, 0, k);
+    var full = tabOrder().filter(function (x) { return o.indexOf(x) < 0; }); o = o.concat(full);
+    change(function () { var m = meta(); m.tabs = o; touch('meta', m); });
+  };
+  document.addEventListener('pointerup', tgEnd, true);
+  document.addEventListener('pointercancel', tgEnd, true);
+  document.addEventListener('click', function (e) { if (Date.now() - tgJust < 300 && e.target.closest && e.target.closest('.ctabs')) { e.preventDefault(); e.stopImmediatePropagation(); tgJust = 0; } }, true);   // 끈 뒤 손 뗄 때 그 탭이 눌리지 않게
+}
+
 /* ───────── 제품 스펙 탭 (수주 12/19 밤 사용자: "별도 탭에 엑셀 백데이터 페이지처럼 … 장비명 쓰면 스펙이 쫙 나오게" · "맨 앞에는 칠러 스크러버 골라야지") ─────────
  * 위쪽 크롬 탭 판 | 모듈 틀 | 업무 분장 | 제품 스펙 (ui.tplView 3). 한 줄 = GST 모델 하나: [칠러 | 스크러버] · 모델명(키) · 방식(스크러버) · 인렛/채널 수 · 최대 처리 용량 SLM(스크러버) · 비고.
  * 자료 = meta().spec [{k, m, w, n, cap, x}] (기본 줄 없음, 사용자가 직접 넣음). 메인 모델 줄은 이 표에서 모델명으로 찾아(VLOOKUP) 비어 있는 칸에 보여 줌.
@@ -8654,7 +8952,7 @@ var SPEC_COLS = ['k', 'm', 'w', 'n', 'cap', 'x'];
 function specList() { var m = meta(); return (Array.isArray(m.spec) ? m.spec : []).map(function (x) { x = x || {}; return { k: String(x.k || ''), m: String(x.m || ''), w: String(x.w || ''), n: String(x.n || ''), cap: String(x.cap || ''), x: String(x.x || '') }; }); }
 function specPut(L) { var m = meta(); m.spec = L.map(function (x) { return { k: x.k || '', m: x.m || '', w: x.w || '', n: x.n || '', cap: x.cap || '', x: x.x || '' }; }); touch('meta', m); }
 function specOf(name) { var n = String(name || '').trim().toLowerCase(); if (!n) return null; var L = specList(); for (var i = 0; i < L.length; i++) if (L[i].m.trim().toLowerCase() === n) return L[i]; return null; }
-function specTab() { return '<button type="button" role="tab" class="ctab spectab" data-a="spView" aria-selected="' + (ui.tplView === 3) + '" title="GST 모델별 스펙 (모델명 쓰면 메인에 불러옴)">제품 스펙</button>'; }
+function specTab() { return '<button type="button" role="tab" class="ctab spectab" data-a="spView" data-tab="spec" aria-selected="' + (ui.tplView === 3) + '" title="GST 모델별 스펙 (모델명 쓰면 메인에 불러옴)">제품 스펙</button>'; }
 function specWOpts(v) {   // 방식 목록 + 직접 입력한 값(기억)
   var flat = SPEC_W.slice(), lo = flat.map(function (x) { return x.toLowerCase(); }), extra = [];
   pohOwnList('w').forEach(function (x) { if (lo.indexOf(String(x.v).toLowerCase()) < 0 && extra.indexOf(x.v) < 0) extra.push(x.v); });
@@ -8782,7 +9080,7 @@ function modalHtml() {
   if (m.type === 'coNew') return coDlgHtml(m);
   if (m.type === 'coNew_old') return '<div class="ov" data-a="ovClick"><div class="dlg" role="dialog" aria-modal="true" aria-label="업체 추가"><div class="dlg-h"><h2>업체 추가</h2><button class="btn txt sp" data-a="closeModal">닫기</button></div><div class="dlg-b">' + fld('업체 이름', '<input type="text" class="inp lg" data-fk="coNewName" data-m="modal.name" data-e="coNewSave" value="' + esc(m.name || '') + '" placeholder="예: 업체 C">') + (m.err ? '<span class="chip red">' + esc(m.err) + '</span>' : '') + '<span class="mut s14">만들면 전체 판 맨 아래에 생겨. 그 옆 + PO 추가로 PO를 넣으면 돼.</span></div><div class="dlg-f"><button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="coNewSave">만들기</button></div></div></div>';
   if (m.type === 'settings') return dlg('설정', '<div class="cdl2">' + fld('항공은 며칠 걸려?', '<input type="number" min="0" inputmode="numeric" class="inp lg" data-m="modal.air" value="' + esc(m.air) + '" placeholder="예: 5">') + fld('해운은 며칠 걸려?', '<input type="number" min="0" inputmode="numeric" class="inp lg" data-m="modal.sea" value="' + esc(m.sea) + '" placeholder="예: 35">') + '</div><small class="mut">출하해서 고객사 반입까지 걸리는 날. 넣어 두면 반입일과 운송 방식만 골라도 출하일이 자동으로 채워져. 출하일을 직접 고치면 그 값을 지켜.</small>' + fld('우리 회사 메일 주소의 @ 뒷부분', '<input type="text" class="inp lg" data-fk="own" data-m="modal.own" data-e="settingsSave" value="' + esc(m.own) + '" placeholder="예: mycompany.com">', '메일 붙이기에서 내부 메일과 고객 메일을 가를 때 써. 여러 개면 쉼표로 나눠.'), '<button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="settingsSave">저장</button>');
-  if (m.type === 'import') return dlg('파일에서 가져오기', '<p>파일 안에 업체 ' + m.n.co + '곳, PO ' + m.n.cs + '개, ' + (SJ ? '줄 ' + m.n.it + '개, 소식 · 이력 ' + m.n.hs + '줄' : '안건 ' + m.n.it + '개, 기록 ' + m.n.lg + '줄') + '이 있어.</p><p class="mut">합치기는 지금 자료를 그대로 두고 파일 내용을 더해. 같은 줄은 더 나중에 고친 쪽이 남아.</p><p class="mut">통째로 바꾸기는 지금 자료를 지우고 파일 내용만 남겨. 바로 되돌리기로 취소할 수 있어.' + (SJ ? ' 바꾸기 전 자료는 이 PC에 한 벌 따로 남겨 둬.' : '') + '</p>', '<button class="btn danger" data-a="importDo" data-v="replace">통째로 바꾸기</button><button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="importDo" data-v="merge">합치기</button>');
+  if (m.type === 'import') return dlg('파일에서 가져오기', '<p>파일 안에 업체 ' + m.n.co + '곳, PO ' + m.n.cs + '개, ' + (SJ ? '줄 ' + m.n.it + '개, 소식 · 이력 ' + m.n.hs + '줄' + (m.n.pj >= 0 ? ', Major PJT 표 ' + m.n.pj + '행' : '') : '안건 ' + m.n.it + '개, 기록 ' + m.n.lg + '줄') + '이 있어.</p><p class="mut">합치기는 지금 자료를 그대로 두고 파일 내용을 더해. 같은 줄은 더 나중에 고친 쪽이 남아.</p><p class="mut">통째로 바꾸기는 지금 자료를 지우고 파일 내용만 남겨. 바로 되돌리기로 취소할 수 있어.' + (SJ ? ' 바꾸기 전 자료는 이 PC에 한 벌 따로 남겨 둬.' : '') + '</p>', '<button class="btn danger" data-a="importDo" data-v="replace">통째로 바꾸기</button><button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="importDo" data-v="merge">합치기</button>');
   if (m.type === 'log') return logDlgHtml(m);
   if (m.type === 'tpl') return tplDlgHtml(m);
   if (m.type === 'mail') return mailDlgHtml(m);
@@ -8984,7 +9282,8 @@ ACT.import = function () {
       if (err) { toast(err); return; }
       importDoc = d;
       var L = function (a) { return a.filter(function (r) { return !r.del; }).length; };
-      ui.modal = { type: 'import', n: { co: L(d.companies), cs: L(d.cases), it: L(d.items), lg: L(d.logs), hs: L(d.hist || []) } }; render();
+      var pj = (d.meta || []).filter(function (r) { return r.id === 'pjt' && !r.del; })[0];
+      ui.modal = { type: 'import', n: { co: L(d.companies), cs: L(d.cases), it: L(d.items), lg: L(d.logs), hs: L(d.hist || []), pj: pj && Array.isArray(pj.rows) ? pj.rows.length : -1 } }; render();
     });
   };
   inp.click();

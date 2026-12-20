@@ -914,6 +914,7 @@ function popHtml() {
   if (ui.pop.type === 'blk') return blkPopHtml(ui.pop);
   if (ui.pop.type === 'duty') return dutyPopHtml(ui.pop);
   if (ui.pop.type === 'spec') return specPopHtml(ui.pop);
+  if (ui.pop.type === 'pjt') return pjtPopHtml(ui.pop);   // Major PJT 표 우클릭 (59-pjt.js)
   if (ui.pop.type === 'own') return pohOwnPopHtml(ui.pop);
   if (ui.pop.type === 'spell') return spellPopHtml(ui.pop);   // 표기 규칙 줄(57-spell.js)   // 직접 입력한 값 목록(55-pohead.js)   // 업무 분장 줄 우클릭 (56-duty.js)
   if (ui.pop.type === 'sjs') return sjsPop();

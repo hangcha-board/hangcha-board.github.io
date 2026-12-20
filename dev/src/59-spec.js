@@ -7,7 +7,7 @@ var SPEC_COLS = ['k', 'm', 'w', 'n', 'cap', 'x'];
 function specList() { var m = meta(); return (Array.isArray(m.spec) ? m.spec : []).map(function (x) { x = x || {}; return { k: String(x.k || ''), m: String(x.m || ''), w: String(x.w || ''), n: String(x.n || ''), cap: String(x.cap || ''), x: String(x.x || '') }; }); }
 function specPut(L) { var m = meta(); m.spec = L.map(function (x) { return { k: x.k || '', m: x.m || '', w: x.w || '', n: x.n || '', cap: x.cap || '', x: x.x || '' }; }); touch('meta', m); }
 function specOf(name) { var n = String(name || '').trim().toLowerCase(); if (!n) return null; var L = specList(); for (var i = 0; i < L.length; i++) if (L[i].m.trim().toLowerCase() === n) return L[i]; return null; }
-function specTab() { return '<button type="button" role="tab" class="ctab spectab" data-a="spView" aria-selected="' + (ui.tplView === 3) + '" title="GST 모델별 스펙 (모델명 쓰면 메인에 불러옴)">제품 스펙</button>'; }
+function specTab() { return '<button type="button" role="tab" class="ctab spectab" data-a="spView" data-tab="spec" aria-selected="' + (ui.tplView === 3) + '" title="GST 모델별 스펙 (모델명 쓰면 메인에 불러옴)">제품 스펙</button>'; }
 function specWOpts(v) {   // 방식 목록 + 직접 입력한 값(기억)
   var flat = SPEC_W.slice(), lo = flat.map(function (x) { return x.toLowerCase(); }), extra = [];
   pohOwnList('w').forEach(function (x) { if (lo.indexOf(String(x.v).toLowerCase()) < 0 && extra.indexOf(x.v) < 0) extra.push(x.v); });
