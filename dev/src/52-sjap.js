@@ -411,17 +411,57 @@ function apStamp(o, v, lv) { return SJ && !lv && o && IX.cs[o.id] === o && v && 
 var apRO = null, apROel = null;
 /* 모델 줄 = [우리 장비] → [물리는 Main Tool] 두 상자 나란히(12/20). 상자가 카드 오른쪽 밖으로 나가면 위아래로(.st, 화살표는 아래로) — 12/19 밤 사용자 "안 잘리게 해" */
 /* 모델 표: 두 쪽이 나란히 안 들어가면 위아래(.st). P\u004f 합계(.posum)는 표 오른쪽 끝, 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(.sb, 표가 좁아지지 않게) */
-var POH_SUMGAP = 24;
+var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
 function pohBrFit() {
   [].forEach.call(document.querySelectorAll('.poh .pomods'), function (m) {
     m.classList.remove('st'); m.classList.add('sb');   // 먼저 합계를 아래로 → 표가 폭을 다 씀
     var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) + 1 : 1e9, over = false, right = 0;
-    [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { var r = t.getBoundingClientRect().right; if (r > lim) over = true; right = Math.max(right, r); });
-    if (over) { m.classList.add('st'); return; }
+    [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { var r = t.getBoundingClientRect(); if (r.right > lim) over = true; right = Math.max(right, r.right); });
+    if (over) { m.classList.add('st'); pohFlow(m, false); return; }
     var s = m.querySelector(':scope > .posum'); if (!s) { m.classList.remove('sb'); return; }
     [].forEach.call(m.querySelectorAll('.pomhd>.pomgt'), function (t) { right = Math.max(right, t.getBoundingClientRect().right); });
-    m.classList.remove('sb'); if (right + POH_SUMGAP + s.getBoundingClientRect().width > lim) m.classList.add('sb');   // 폭은 세로 모양(표 옆)일 때 잼
+    var free = Math.floor(lim - right - POH_SUMGAP) - 4;   // 4 = 소수점 폭 여유(표가 1px 모자라 비고가 다음 줄로 꺾이지 않게)
+    if (free < POH_SUMMIN) { pohFlow(m, false); return; }   // 표 옆에 상자가 안 들어감 → "+ 모델 추가" 줄 오른쪽 한 줄(.sb 그대로)
+    var w = Math.min(POH_SUMMAX, free); if (m.style.getPropertyValue('--posw') !== w + 'px') m.style.setProperty('--posw', w + 'px');
+    s.classList.toggle('nn', w < 250);   // 좁은 상자 = 모델명 빼고 번호 · 수량 · 금액만
+    m.classList.remove('sb'); pohFlow(m, true);
   });
+}
+/* 왼쪽 모델마다 금액(= $…) → 오른쪽 P\u004f 합계 상자 안 그 모델 줄(12/20 사용자 "화살표 쭉 이어서 일로 이어진다 느낌으로").
+ * 상자 줄 높이 = 그 모델 금액 높이(앞 빈 칸 .posgap 높이로 맞춤). 금액 줄 오른쪽에 Main Tool 칸이 걸리면 화살표가 연결 화살표 자리에서 꺾여 그 아래로 지나감.
+ * 금액이 없는 모델(단가 · 수량 빈 칸)은 화살표 없이 줄만(단가 없음). */
+function pohFlow(m, on) {
+  var s = m.querySelector(':scope > .posum'), svg = m.querySelector(':scope > .posfl'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
+  [].forEach.call(G, function (g) { if (g.style.height) g.style.height = ''; });
+  if (svg && svg.firstChild) svg.innerHTML = '';
+  if (!on || !s || !svg) return;
+  var rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
+  var plan = [].map.call(rows, function (row) {
+    var a = row.querySelector('.pomprw .posub'), anc = a || row.querySelector('.pomprw'); if (!anc) return null;
+    var A = anc.getBoundingClientRect(); if (!A.height) return null;
+    var y = (A.top + A.bottom) / 2, yr = y, R = row.getBoundingClientRect(), ob = [].slice.call(row.querySelectorAll(':scope > .pomt > *, :scope > .poar')).map(function (o) { return o.getBoundingClientRect(); }).filter(function (r) { return r.width && r.height; });
+    for (var k = 0; k < 4; k++) ob.forEach(function (r) { if (r.top - 5 < yr && r.bottom + 5 > yr) yr = r.bottom + 9; });   // 걸리는 칸 아래로
+    yr = Math.min(yr, R.bottom - 5);
+    var pa = row.querySelector(':scope > .poar'), xb = pa ? pa.getBoundingClientRect().left + 8 : A.right + 16;
+    return { a: !!a, x0: A.right + 8, y: y, yr: yr, xb: xb };
+  });
+  [].forEach.call(G, function (g, k) {   // 앞 줄부터: 줄 가운데 = 화살표가 들어오는 높이
+    var p = plan[k], n = N[k]; if (!p || !n) return;
+    var r = n.getBoundingClientRect(), d = Math.round(p.yr - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
+  });
+  var P = m.getBoundingClientRect(), S = s.getBoundingClientRect(), x1 = Math.round(S.left - P.left) - 2, ln = '', hd = '', dot = '', f = function (v) { return Math.round(v * 2) / 2; };
+  plan.forEach(function (p, k) {
+    var n = N[k]; if (!p || !p.a || !n) return;
+    var r = n.getBoundingClientRect(), yi = f((r.top + r.bottom) / 2 - P.top), x0 = f(p.x0 - P.left), y0 = f(p.y - P.top), yr = f(p.yr - P.top), xb = f(p.xb - P.left), pts = [[x0, y0]];
+    if (yr !== y0) pts.push([xb, y0], [xb, yr]);
+    if (yi !== yr) pts.push([x1 - 14, yr], [x1 - 14, yi]);
+    pts.push([x1, yi]);
+    ln += 'M' + pts.map(function (q) { return q[0] + ' ' + q[1]; }).join('L');
+    hd += 'M' + (x1 - 7) + ' ' + (yi - 4) + 'L' + x1 + ' ' + yi + 'L' + (x1 - 7) + ' ' + (yi + 4) + 'Z';
+    dot += '<circle cx="' + x0 + '" cy="' + y0 + '" r="2"/>';
+  });
+  svg.setAttribute('width', Math.ceil(P.width)); svg.setAttribute('height', Math.ceil(P.height));
+  svg.innerHTML = ln ? '<path class="posln" d="' + ln + '"/><path class="poshd" d="' + hd + '"/>' + dot : '';
 }
 function apFitHead() {
   if (!SJ || typeof document === 'undefined') return;
@@ -441,7 +481,7 @@ if (SJ) window.__apUnits = function (cid) { var c = IX.cs[cid]; if (!c) return n
 /* 글꼴(Pretendard)이 늦게 오면 먼저 잰 칸 높이가 틀려 글이 잘리거나 빈 줄이 생김 → 글꼴이 다 오면 칸 높이를 다시 잼(값 자르지 말기, 사용자 12/17) */
 (function () {
   if (!SJ || typeof document === 'undefined' || !document.fonts) return;
-  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시
+  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); pohBrFit(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
   if (document.fonts.ready) document.fonts.ready.then(again);
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again);
 })();

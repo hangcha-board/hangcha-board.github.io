@@ -76,3 +76,4 @@ html.sj.pres .poh .poln[class*=" sh-"] :is(.pgi,.trkin)[readonly]{background-col
 /* P/O 합계: 값 없는 줄(—)은 뺌, 둘 다 없으면 요약 칸째 */
 html.sj.pres .bscroll .posum .posr.z{display:none}
 html.sj.pres .bscroll .posum:not(:has(.posr:not(.z))){display:none}
+html.sj.pres .bscroll .posum .posit.z>*{display:none}

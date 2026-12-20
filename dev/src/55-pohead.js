@@ -594,16 +594,25 @@ function pohMoney(v) { var n = pohNum(v); return n == null ? '' : n.toLocaleStri
 function pohSub(x) { var u = pohNum(x.up), q = qtyBare(x.q); return u == null || !/^\d+$/.test(q) ? null : u * +q; }
 /* P\u004f 합계(12/20 사용자 "아예 우측 넓은 데로 빼든가"): 모델 표 오른쪽 빈 곳에 요약 칸 = 머리 띠 "P\u004f 합계" + 총 수량 · 총 금액(USD).
  * 처음 보는 사람도 P\u004f 전체 합인 게 보이게 띠 작은 글 = "모델 1~n번 합". 값이 없으면 "—"(칸 자리는 그대로). 단가 · 수량이 빈 모델은 빼고 더하고 번호로 알림.
- * 자리 = 표 오른쪽 끝(카드 머리 P\u004f 종류와 같은 세로줄), 나란히 안 들어가면 "+ 모델 추가" 줄 오른쪽(52-sjap.js pohBrFit .sb) */
+ * 자리 = 표 오른쪽 끝(카드 머리 P\u004f 종류와 같은 세로줄), 나란히 안 들어가면 "+ 모델 추가" 줄 오른쪽(52-sjap.js pohBrFit .sb)
+ * 수주 97(12/20 사용자 "칸에 맞는 사이즈로 늘려 · 조금 더 구분되게 · 밑에 단가 있지 좌측에? 화살표 쭉 이어서 일로 이어진다 느낌으로"):
+ *   테 두른 상자가 기본 칸 오른쪽 높이 전체(표 머리 띠 ~ "+ 모델 추가" 줄). 안 = 모델마다 한 줄(번호 · 모델명 · 수량 · 금액)을 왼쪽 그 모델 금액과 같은 높이에 +
+ *   왼쪽 금액(= $…)에서 그 줄까지 화살표(svg.posfl), 맨 아래 가는 선 밑 합계(수량 · 금액 같은 세로줄). 좁아서 .sb면 한 줄 요약만(화살표 없음) */
 function pohSumHtml(M) {
   var tot = pohTotal(M), sum = 0, any = 0, miss = [], why = {};
   M.forEach(function (x, i) { var v = pohSub(x); if (v == null) { if (x.m || x.q) { miss.push(i + 1); why[pohNum(x.up) == null ? 'u' : 'q'] = 1; } } else { any = 1; sum += v; } });
   var n = M.length, W = why.u && why.q ? '단가 · 수량' : why.q ? '수량' : '단가';
+  var it = M.map(function (x, i) {   // 모델 한 줄 = 번호 · 모델명 · 수량 · 금액. 자리(높이)는 52-sjap.js pohFlow가 왼쪽 그 모델 금액 높이에 맞춤
+    var v = pohSub(x), has = !!(x.m || x.q), q = qtyBare(x.q), a = v != null ? '$' + pohMoney(v) : !has ? '—' : pohNum(x.up) == null ? '단가 없음' : '수량 없음';
+    return '<i class="posgap" aria-hidden="true"></i><span class="posit' + (v != null ? '' : has ? ' miss' : ' z') + '" data-i="' + i + '"><b class="posno">' + (i + 1) + '</b><span class="posnm">' + esc(String(x.m || '').trim() || '—') + '</span>' +
+      '<span class="posq">' + (q ? esc(q) + '대' : '—') + '</span><span class="posa">' + a + '</span></span>';
+  }).join('');
   return '<span class="posum" role="group" aria-label="P\u004f 합계">' +
     '<span class="pobnd"><b>P\u004f 합계</b><small>' + (n > 1 ? '모델 1~' + n + '번 합' : '모델 1번') + '</small></span>' +
-    '<span class="posr potot' + (tot ? '' : ' z') + '"><span class="posk">총 수량</span><b class="posv">' + (tot || '—') + '</b></span>' +
-    '<span class="posr poamt' + (any ? '' : ' z') + '" title="모델마다 단가 × 판매 수량을 더한 값"><span class="posk">총 금액</span><b class="posv">' + (any ? 'USD ' + pohMoney(sum) : '—') + '</b></span>' +
-    (any && miss.length ? '<small class="poamtm">' + miss.join(' · ') + '번 모델 빠짐 (' + W + ' 없음)</small>' : '') + '</span>';
+    '<span class="posl">' + it + '</span>' +
+    '<span class="post"><span class="posr potot' + (tot ? '' : ' z') + '"><span class="posk">합계</span><b class="posv">' + (tot || '—') + '</b></span>' +
+    '<span class="posr poamt' + (any ? '' : ' z') + '" title="모델마다 단가 × 판매 수량을 더한 값"><b class="posv">' + (any ? 'USD ' + pohMoney(sum) : '—') + '</b></span>' +
+    (any && miss.length ? '<small class="poamtm">' + miss.join(' · ') + '번 모델 빠짐 (' + W + ' 없음)</small>' : '') + '</span></span>';
 }
 function pohModLab(kind) { return kind === 'chi' ? 'GST 칠러 모델명' : kind === 'scr' ? 'GST 스크러버 모델명' : kind === 'parts' ? 'GST 파츠명' : 'GST 모델명'; }
 var POH_EX = { m: '예: M-10', q: '예: 4', 'in': '예: 4', ch: '예: 4', u: '예: 2', x: '예: 전면 액세스' };
@@ -645,7 +654,7 @@ function pohModsHtml(c, lots, kind, live) {
       (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="' + L + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
   });
   var ft = (live ? '<button type="button" class="poadd" data-a="pohModAdd" data-id="' + c.id + '" title="GST 모델 하나 더 (아래 줄에)" aria-label="GST 모델 더하기">+ 모델 추가</button>' : '') + pohChk(c, 'pjMods');   // 표 바로 밑 = "+ 모델 추가"만
-  return h + '</span>' + pohSumHtml(M) + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '</span>';
+  return h + '</span>' + pohSumHtml(M) + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '<svg class="posfl" aria-hidden="true"></svg></span>';   // posfl = 왼쪽 금액 → P\u004f 합계 화살표(52-sjap.js pohFlow)
 }
 var POH_DEX = { pjShip: '예: 3/2', date: '예: 4/7', pjEta: '예: 4/20' };   // 선적 줄 날짜 칸 흐린 예시(사용자 12/19 "예: ~~~ 이런 식으로 연하게")
 /* 판매 구도 · Deliver to = 선적 칸 맨 아래(12/20 사용자 "기본이 아니라 선적 제일 아랫부분에" · "딜리버랑 수요처 명확히 영역 구분 · 애매하게 붙어 있어서 가독성 떨어져" ·
