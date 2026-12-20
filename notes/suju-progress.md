@@ -432,3 +432,6 @@
 
 ## 수주 95 · 원래 앱 153
 - 55-pohead.js pohDaysFit(): 출하일 열(카드끼리 세로줄 맞추려고 --shmin 최소 폭)의 글 뒤 빈 곳만큼 .podays 칸을 왼쪽으로 늘림(marginLeft 음수 + width), 줄마다. 52-sjap.js apFitHead에서 pohBrFit 뒤에 부름.
+
+## 수주 96 · 원래 앱 154
+- 62-chlog.js · css/69-chlog.css: 탭 열쇠 'log'(TAB_KEYS 끝), ui.tplView 5, 41-lanes 분기. build.js가 changes.json 이 앱 몫을 app.js 안 `var HC_CHANGES`로 묶음(빌드 번호 이하만 보여 줌). 검사 "업데이트 내역 탭" + 탭 목록 기대값에 '업데이트 내역' 더함.

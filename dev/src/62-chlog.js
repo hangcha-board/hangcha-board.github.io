@@ -1,0 +1,24 @@
+/* ───────── 업데이트 내역 탭 (수주 12/20 사용자: "탭 하나 만들어서 업데이트 내역 좀 텍스트로 내놔라") ─────────
+ * 위쪽 크롬 탭(ui.tplView 5, 열쇠 'log'). 자료 = 빌드 때 dev/changes.json 에서 이 앱 몫을 그대로 묶어 넣은 HC_CHANGES(읽기만, 저장 X).
+ * 최신 버전부터, 버전마다 바뀐 것을 번호 줄로(사용자 "웬만하면 넘버링"). 지금 쓰는 버전엔 작은 "지금 버전" 딱지. */
+function chlogTab() { return '<button type="button" role="tab" class="ctab chlogtab" data-a="clView" data-tab="log" aria-selected="' + (ui.tplView === 5) + '" title="버전마다 바뀐 것">업데이트 내역</button>'; }
+function chlogList() {
+  var C = (typeof HC_CHANGES === 'object' && HC_CHANGES) || {}, cur = (window.HC_CONFIG && HC_CONFIG.build) || 0;
+  return Object.keys(C).map(Number).filter(function (n) { return n && n <= cur && Array.isArray(C[n]); }).sort(function (a, b) { return b - a; }).map(function (n) { return { n: n, L: C[n].map(String) }; });
+}
+function chlogBoardHtml(cos) {
+  var V = chlogList(), cur = (window.HC_CONFIG && HC_CONFIG.build) || 0;
+  var body = '<section class="mgw chlogw">' + (V.length ? V.map(function (v) {
+    return '<div class="chlogv"><div class="chlogn">버전 ' + v.n + (v.n === cur ? '<span class="chlogcur">지금 버전</span>' : '') + '</div><ol class="chlogl">' +
+      v.L.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>';
+  }).join('') : '<p class="chlogz">아직 적힌 내역이 없어요.</p>') + '</section>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">업데이트 내역</h2></div></div>';
+  var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
+  return '<main class="main board tplv chlogv0' + (SJ ? sjMainCls() : '') + '">' + rail +
+    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+}
+ACT.clView = function (el, e) {
+  if (e) e.stopPropagation();
+  closeFloat(); ui.tplView = 5; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0;
+  render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
+};
