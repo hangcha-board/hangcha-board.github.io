@@ -1,0 +1,417 @@
+/* ───────── 금주 변경사항 탭 (수주 12/20 사용자: "금주 변경사항 탭을 하나 만들어서, 내가 이번주에 대시보드에서 내용 바꾼걸 업체별, PO별, 항차별 다 기입해놔 …
+ *   접었다 폈다 이런거 말고 … 단가를 36600에서 40000불 이런식으로. 값이 바뀐 것들. 바뀐 히스토리도 보이게 다 히스토리 남겨놔줘 …
+ *   매주 목요일에 … 주요한 내용들을 골라내서 이번주 MAJOR PJT 시트를 새로 업데이트할거야") ─────────
+ * 위쪽 크롬 탭(ui.tplView 6). 한 주 = 목요일 0시 ~ 수요일 끝(사용자 12/20 "ㅇㅇ" = 목~수, 목요일에 정리하니까). ‹ › 로 지난 주.
+ * 기록 = 자료를 바꾸는 모든 일(change · quietChange, 20-store.js)이 끝날 때 바뀌기 전 자료(되돌리기 칸에 쌓인 것)와 견줘서
+ *   업체 · P\u004f · 항차 · 할 일 줄의 칸마다 "옛 값 → 새 값 + 날짜 · 시간"을 한 줄씩. 자료 = doc.meta 안 따로 된 기록 { id: 'wk:…' } 한 줄 = 바뀐 것 하나
+ *   (기록마다 따로라 여러 기기에서 써도 안 섞이고 안 덮임). Ctrl+Z로 되돌리면 그 기록도 같이 빠짐(같은 되돌리기 한 번).
+ * 같은 칸을 30초 안에 또 고치면(오타 고침) 한 줄로 합침. 칸마다 이번 주 흐름 전부: 36,600 → 40,000 (12.18 14:20) → 42,000 (12.19 09:10).
+ * 보이는 것: 업체 > P\u004f > 항차(> 할 일 줄) 묶음, 늘 펼쳐 둔 글(접기 없음), 위에서부터 번호. 가져오기 · 모듈 틀은 기록 안 함. 12주 지난 기록은 치움 */
+var WK_KEEP = 12, WK_MERGE = 30000, WK_SKIP = 0, WK_HINT = null;
+/* 지금 고친 칸(바꿈 이벤트가 난 칸): 모델 줄 · Main Tool 카드를 처음 저장할 때 화면에만 보이던 값(기본 인렛 4, 스펙 탭 값, 옛 자리 값)이 같이 저장되는데, 그건 사람이 바꾼 게 아니라서 뺄 때 씀 */
+if (typeof document !== 'undefined') document.addEventListener('change', function (e) {
+  var el = e.target && e.target.closest && e.target.closest('[data-c]'); if (!el) return;
+  WK_HINT = { id: el.getAttribute('data-id') || '', k: el.getAttribute('data-k'), f: el.getAttribute('data-f') || '', j: el.getAttribute('data-j'), t: Date.now() };
+}, true);
+function wkHintAt(id, i, f, j) {   // 이 칸이 지금 고친 칸인가(힌트 없으면 모름 = 참)
+  var h = WK_HINT; if (!h || h.id !== id || Date.now() - h.t > 3000) return null;
+  var hf = h.f === 'lo' || h.f === 'hi' ? 'chT' : h.f;
+  return String(h.k) === String(i) && hf === f && (j == null || h.j == null || String(h.j) === String(j));
+}
+var WK_CASE = {
+  name: '이름', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoKind: 'P\u004f 종류', pjKind: '제품', qty: '수량', model: '모델',
+  date: '도착 희망일', pjShip: '공장(GST) 출하일', pjEta: '도착 예정', pjMail: '메일 일정', pjAcc: '30% 승인', pjPay1: '70% 대금', pjPay2: '30% 대금',
+  mode: '운송', pjInco: '인코텀즈', pjSplit: '도착지', pjSets: '항차 수', pjAgent: '수요처', pjEndU: 'End-user', pjEuSame: 'End-user', pjCuT: '고객 구분',
+  pjCountry: '국가명', pjPlace: '도시명', pjPlant: '공장명', pjFab: '팹명', pjTool: 'Main Tool', pjProc: 'Process', pjCh: '채널 수', pjInlet: '인렛 수',
+  pjGoal: '궁극 목표', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제',
+  pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
+  stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모'
+};
+var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
+var WK_CO = { name: '업체 이름', memo: '업체 메모' };
+var WK_MOD = { m: '모델명', q: '판매 수량', up: '단가', mt: '물리는 Main Tool', w: '방식', cap: '최대 처리 용량', gs: '처리 가스', nf: '세정 가스(NF3)', slm: '총 배기량', 'in': '인렛 수', ch: '채널 수', x: '비고', u: '기타 수', cn: '칠러 연결', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
+var WK_TOOL = { t: '장비명', p: 'Process', s: '공정', sp: '공정', ch: '채널 수', inl: '인렛 수', cn: '연결', slm: '총 배기량', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
+var WK_VAL = {
+  side: { me: '내 차례', wait: '기다림', done: '끝냄' }, who: { 'in': '내부', cu: '고객' }, urg: { r: '빨강', y: '노랑', g: '초록' },
+  mode: { sea: '해운', air: '항공' }, pjSplit: { '1': '상이' }, pjEuSame: { '1': '수요처와 동일' }, pjCuT: { end: 'End-user', agent: 'Agent' }, nf: { '1': '포함' }
+};
+function wkWeek0(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() - 4 + 7) % 7); return d.getTime(); }   // 그 주 목요일 0시
+function wkAdd(t, n) { var d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }
+function wkDay(t) { var d = new Date(t); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + '(' + WD[d.getDay()] + ')'; }
+function wkWhen(t) { return wkDay(t) + ' ' + fmtHM(t); }
+function wkEsc(v) { return v === '' ? '<span class="wkz">(빈 칸)</span>' : esc(v); }
+/* 값 → 보이는 글 */
+function wkFmt(k, v, cn) {
+  if (v == null || v === '' || v === false) return '';
+  if (Array.isArray(v)) return cn === 'items' && k === 'pids' ? v.map(function (id) { var p = IX.person && IX.person[id]; return p ? p.name : ''; }).filter(Boolean).join(', ') : v.filter(function (x) { return x !== '' && x != null && typeof x !== 'object'; }).join(', ');
+  if (typeof v === 'object') return '';
+  var s = String(v), M = WK_VAL[k];
+  if (cn === 'items' && k === 'kind') return s === 'ev' ? '일어난 일' : s === 'if' ? '만약' : '할 일';
+  if (M && M[s]) return M[s];
+  if (k === 'pjKind' && typeof pjKindName === 'function') return pjKindName(s) || s;
+  if (k === 'pjPoKind' && typeof PJ_POKIND !== 'undefined') { var o = PJ_POKIND.filter(function (x) { return x[0] === s; })[0]; if (o) return o[1]; }
+  if ((k === 'pjPay1' || k === 'pjPay2') && typeof PJ_PAY_O !== 'undefined') { var q = PJ_PAY_O.filter(function (x) { return x[0] === s; })[0]; if (q) return q[1]; }
+  if (k === 'stage' && typeof sjStageName === 'function') return sjStageName(s) || s;
+  if (k === 'pjHl' && typeof pjHlName === 'function') return pjHlName(s) || s;
+  if (k === 'up') { var n = typeof pohNum === 'function' ? pohNum(s) : +s; return n == null || isNaN(n) ? s : '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  if (k === 'due' || k === 'ended' || (typeof v === 'number' && v > 1e12)) return wkDay(+v);
+  if (/^\d{4}[-.]\d{1,2}[-.]\d{1,2}$/.test(s)) { var a = s.split(/[-.]/); return wkDay(new Date(+a[0], +a[1] - 1, +a[2]).getTime()); }   // 날짜 = 연도 · 요일까지
+  if (v === true || s === '1' && /^(fail|par|closed)$/.test(k)) return '예';
+  return s.replace(/\s*\n\s*/g, ' / ');
+}
+/* 한 기록(업체 · P\u004f/항차 · 할 일 줄)의 칸들 견주기 → [{p, l, a, b}] */
+function wkFields(cn, o, r) {
+  var out = [], D = cn === 'cases' ? WK_CASE : cn === 'items' ? WK_ITEM : WK_CO;
+  var keys = Object.keys(Object.assign({}, o, r));
+  keys.forEach(function (k) {
+    var lab = D[k] || (cn === 'cases' && /^dest\d*$/.test(k) ? '도착지' + (k === 'dest' ? '' : ' #' + (+k.slice(4) + 1)) : '');
+    if (cn === 'cases' && (k === 'pjMods' || k === 'pjTools' || k === 'pjChT')) return;
+    if (!lab) return;
+    var a = wkFmt(k, o[k], cn), b = wkFmt(k, r[k], cn); if (a !== b) out.push({ p: k, l: lab, a: a, b: b });
+  });
+  if (cn === 'cases') {
+    wkList(wkTake(o.pjMods, r.pjMods, o.pjTools), r.pjMods, 'pjMods', '모델', WK_MOD, out, !Array.isArray(o.pjMods), r.id);
+    wkList(o.pjTools, r.pjTools, 'pjTools', 'Main Tool', WK_TOOL, out, false, r.id);
+    var A = o.pjChT || [], B = r.pjChT || [];
+    for (var j = 0; j < Math.max(A.length, B.length); j++) { var a = wkFmt('chT', A[j]), b = wkFmt('chT', B[j]); if (a !== b) out.push({ p: 'pjChT.' + j, l: 'Ch' + (j + 1) + ' 온도', a: a, b: b }); }
+  }
+  return out;
+}
+/* 모델 줄 칠러 채널 · 스크러버 사양을 처음 고칠 때 옛 자리(Main Tool 카드) 값이 모델 줄로 옮겨짐(55-pohead pohMChTake · pohMScSave) → 옮겨진 값은 바뀐 게 아님: 옛 자리 값을 '전'으로 */
+function wkTake(A, B, T) {
+  if (!Array.isArray(A) || !Array.isArray(B)) return A;
+  T = Array.isArray(T) ? T : [];
+  return A.map(function (x, i) {
+    var y = B[i]; if (!x || !y) return x;
+    var t = T.filter(function (z) { return String(z.t || '').trim() && String(z.t || '').trim() === String(x.mt || '').trim(); })[0] || (A.length === 1 && !String(x.mt || '').trim() ? T[0] : null) || {}, o = Object.assign({}, x);
+    if (!x.chs && y.chs) ['cn', 'chT', 'chL', 'chM', 'chW', 'chQ'].forEach(function (f) { if (t[f] != null && t[f] !== '') o[f] = t[f]; });
+    if (!x.scs && y.scs) { o.gs = t.s || ''; o.nf = t.nf3 ? '1' : ''; o.slm = t.slm || ''; }
+    return o;
+  });
+}
+/* 모델 줄 · Main Tool 카드: 줄 하나 더함 / 뺌은 한 줄로, 나머지는 줄마다 칸마다. first = 처음 저장(그 전엔 화면에서 모아 보여 주던 모델 · 수량)이면 모델명 · 수량은 안 셈 */
+function wkList(A, B, key, nm, D, out, first, rid) {
+  A = Array.isArray(A) ? A : []; B = Array.isArray(B) ? B : [];
+  var J = function (x) { return JSON.stringify(x || {}); }, name = function (x) { return String((x && (x.m || x.t)) || '').trim(); };
+  if (B.length === A.length + 1 && A.every(function (x, i) { return J(x) === J(B[i]); }) && !first) { var n = B[B.length - 1]; out.push({ p: key + '.' + A.length, l: nm + ' ' + B.length + ' 추가', a: '', b: name(n) || '추가됨', ev: 'add' }); return; }
+  if (A.length === B.length + 1) for (var j = 0; j < A.length; j++) { var R = A.slice(0, j).concat(A.slice(j + 1)); if (R.every(function (x, i) { return J(x) === J(B[i]); })) { out.push({ p: key + '.' + j, l: nm + ' ' + (j + 1) + ' 삭제함', a: name(A[j]) || '(이름 없음)', b: '', ev: 'del' }); return; } }
+  for (var i = 0; i < Math.max(A.length, B.length); i++) {
+    var x = A[i] || {}, y = B[i] || {}, who = nm + ' ' + (i + 1) + (name(y) || name(x) ? ' ' + (name(y) || name(x)) : '');
+    Object.keys(Object.assign({}, x, y)).forEach(function (k) {
+      if (!D[k] || (first && (k === 'm' || k === 'q'))) return;
+      if (Array.isArray(x[k]) || Array.isArray(y[k])) {
+        var P = x[k] || [], Q = y[k] || [];
+        for (var c = 0; c < Math.max(P.length, Q.length); c++) { var a1 = wkFmt(k, P[c]), b1 = wkFmt(k, Q[c]); if (a1 !== b1 && !(a1 === '' && wkHintAt(rid, i, k, c) === false)) out.push({ p: key + '.' + i + '.' + k + '.' + c, l: who + ' · Ch' + (c + 1) + ' ' + D[k], a: a1, b: b1 }); }
+        return;
+      }
+      var a = wkFmt(k, x[k]), b = wkFmt(k, y[k]); if (a !== b && !(a === '' && wkHintAt(rid, i, k) === false)) out.push({ p: key + '.' + i + '.' + k, l: who + ' · ' + D[k], a: a, b: b });
+    });
+  }
+}
+/* 이 기록이 어디 것인지(업체 · P\u004f · 항차) + 그때 이름 */
+function wkWhere(cn, r) {
+  var o = { co: '', po: '', lot: '', coN: '', poN: '', lotN: '', it: '' }, c = null;
+  if (cn === 'companies') { o.co = r.id; o.coN = r.name || ''; return o; }
+  if (cn === 'items') { c = IX.cs[r.caseId] || (doc.cases.filter(function (x) { return x.id === r.caseId; })[0]); o.it = r.id; o.itN = oneLine(r.text || ''); if (!c) return null; }
+  else c = r;
+  var lot = isLot(c) ? c : null, po = lot ? (IX.cs[c.parent] || doc.cases.filter(function (x) { return x.id === c.parent; })[0]) : c;
+  if (!po) return null;
+  o.co = po.companyId || c.companyId || ''; o.po = po.id; o.poN = wkPoName(po);
+  if (lot) { o.lot = lot.id; o.lotN = wkLotName(lot); }
+  var co = IX.company[o.co]; o.coN = co ? co.name : '';
+  return o;
+}
+function wkPoName(c) { var n = typeof sjPoNum === 'function' ? sjPoNum(c) : ''; return n ? 'P\u004f No. ' + n : (c.name || 'P\u004f'); }
+function wkLotName(l) { var p = IX.cs[l.parent]; if (p && typeof pohLotLab === 'function') { var L = lotsOfOrder(p), i = L.indexOf(l); if (i >= 0) return pohLotLab(l, i); } return l.name || '항차'; }
+function wkSkipCase(c) { return !c || c.companyId === (typeof TPL_CO !== 'undefined' ? TPL_CO : '') || (IX.company[c.companyId] && IX.company[c.companyId].hid); }
+/* change() 끝에서: before = 바꾸기 전 자료(JSON 글) */
+function wkLogAfter(before) {
+  if (!SJ || WK_SKIP || !before) return;
+  try { wkDiff(JSON.parse(before)); } catch (e) {}
+  WK_HINT = null;
+}
+function wkDiff(P) {
+  var t = now(), E = [], poMod = {}, hidCo = {}, PC = {};
+  doc.companies.forEach(function (x) { if (x.hid) hidCo[x.id] = 1; });
+  (P.cases || []).forEach(function (x) { PC[x.id] = x; });
+  var caseOk = function (c) { return c && !hidCo[c.companyId] && c.companyId !== (typeof TPL_CO !== 'undefined' ? TPL_CO : ''); };
+  var added = { cases: 0, items: 0 }, addIt = [];
+  ['companies', 'cases', 'items'].forEach(function (cn) {
+    var pm = {}; (P[cn] || []).forEach(function (r) { pm[r.id] = r; });
+    doc[cn].forEach(function (r) {
+      var o = pm[r.id];
+      if (cn === 'companies' && r.hid) return;
+      if (cn === 'cases' && !caseOk(r)) return;
+      if (cn === 'items') { var ic = IX.cs[r.caseId] || PC[r.caseId]; if (!caseOk(ic)) return; }
+      if (o && JSON.stringify(o) === JSON.stringify(r)) return;
+      var w = wkWhere(cn, r); if (!w) return;
+      var nmOf = cn === 'companies' ? '업체' : cn === 'items' ? '줄' : isLot(r) ? '항차' : 'P\u004f';
+      if (!o || (o.del && !r.del)) { if (r.del) return; if (cn === 'items') { addIt.push([r, w]); return; } added[cn] = (added[cn] || 0) + 1; E.push(Object.assign({ k: cn, r: r.id, p: '', l: nmOf + (o ? ' 되살림' : ' 추가'), a: '', b: cn === 'companies' ? r.name || '' : cn === 'cases' ? (isLot(r) ? w.lotN : w.poN) : '', ev: o ? 'res' : 'add' }, w)); return; }
+      if (r.del && !o.del) { if (cn === 'items' && !IX.cs[r.caseId] || cn === 'cases' && isLot(r) && !IX.cs[r.parent]) return; E.push(Object.assign({ k: cn, r: r.id, p: '', l: nmOf + ' 삭제함', a: cn === 'items' ? oneLine(r.text || '') : cn === 'companies' ? r.name || '' : isLot(r) ? w.lotN : w.poN, b: '', ev: 'del' }, w)); return; }
+      if (r.del) return;
+      var F = wkFields(cn, o, r);
+      if (cn === 'cases' && !isLot(r) && F.some(function (f) { return /^pjMods/.test(f.p); })) poMod[r.id] = 1;
+      F.forEach(function (f) { E.push(Object.assign({ k: cn, r: r.id, p: f.p, l: f.l, a: f.a, b: f.b, ev: f.ev || '' }, w)); });
+    });
+  });
+  /* 따라 바뀐 값(모델 줄을 고치면 P\u004f 모델 · 수량 · 항차 모델 · 수량 · 이름이 저절로) · 이름표에서 고친 P\u004f No.에 따라 바뀐 이름은 빼고 사람이 고친 것만 */
+  var poNo = {}; E.forEach(function (e) { if (e.k === 'cases' && e.p === 'pjPo') poNo[e.r] = 1; });
+  E = E.filter(function (e) {
+    if (e.k !== 'cases' || e.ev) return true;
+    var c = IX.cs[e.r]; if (!c) return true;
+    if (!isLot(c) && poMod[c.id] && /^(model|qty|pjItem|pjTool|pjProc|pjCh|pjInlet)$/.test(e.p)) return false;
+    if (!isLot(c) && /^(pjTool|pjProc)$/.test(e.p) && Array.isArray(c.pjTools)) return false;
+    if (e.p === 'name' && (poNo[e.r] || isLot(c) && E.some(function (x) { return x.r === e.r && x.p !== 'name'; }) || isLot(c) && poMod[c.parent])) return false;
+    if (isLot(c) && poMod[c.parent] && /^(model|qty|pjCh|pjInlet|pjKind|name)$/.test(e.p)) return false;
+    if (isLot(c) && E.some(function (x) { return x.r === c.parent && x.p === e.p && x.b === e.b; })) return false;   // PO에서 고른 값이 항차로 따라감(제품 등) = PO 한 줄만
+    return true;
+  });
+  /* 줄 추가: 한 번에 여럿(복제 · 틀 깔기)이면 묶어서 한 줄 */
+  if (addIt.length > 4) { var g = {}; addIt.forEach(function (x) { var k = x[1].lot || x[1].po; (g[k] = g[k] || []).push(x); }); Object.keys(g).forEach(function (k) { var L = g[k], w = L[0][1]; E.push(Object.assign({ k: 'items', r: 'n:' + k + ':' + t, p: '', l: '줄 ' + L.length + '개 추가', a: '', b: L.slice(0, 3).map(function (x) { return oneLine(x[0].text || ''); }).filter(Boolean).join(', ') + (L.length > 3 ? ' …' : ''), ev: 'add' }, w, { it: '', itN: '' })); }); }
+  else addIt.forEach(function (x) { E.push(Object.assign({ k: 'items', r: x[0].id, p: '', l: '줄 추가', a: '', b: oneLine(x[0].text || ''), ev: 'add' }, x[1])); });
+  if (!E.length) return;
+  E.forEach(function (e) { wkPut(e, t); });
+  wkTrim(t);
+}
+function wkRecs() { return doc.meta.filter(function (r) { return !r.del && typeof r.id === 'string' && r.id.indexOf('wk:') === 0 && r.at; }); }
+function wkPut(e, t) {
+  if (!e.ev && e.p) {   // 같은 칸을 30초 안에 또 고침(오타 고침) = 한 줄로
+    for (var i = doc.meta.length - 1; i >= 0; i--) {
+      var x = doc.meta[i]; if (!x || x.del || typeof x.id !== 'string' || x.id.indexOf('wk:') !== 0) continue;
+      if (t - x.at > WK_MERGE) break;
+      if (x.r === e.r && x.p === e.p && !x.ev && x.b === e.a) {
+        x.b = e.b; x.at = t; x.l = e.l;
+        if (x.a === x.b) x.del = 1;
+        touch('meta', x); return;
+      }
+    }
+  }
+  var r = Object.assign({ id: 'wk:' + uid(), at: t }, e); delete r.u;
+  put('meta', r);
+}
+function wkTrim(t) { var lim = wkAdd(wkWeek0(t), -7 * WK_KEEP); doc.meta.forEach(function (x) { if (!x.del && typeof x.id === 'string' && x.id.indexOf('wk:') === 0 && (x.at || 0) < lim) { x.del = 1; touch('meta', x); } }); }
+
+/* ───── 화면 ───── */
+function wkTab() { return '<button type="button" role="tab" class="ctab wktab" data-a="wkView" data-tab="chg" aria-selected="' + (ui.tplView === 6) + '" title="이번 주(목~수)에 Dashboard에서 바꾼 값 · 흐름">' + esc(tabLab('chg', '금주 변경사항')) + '</button>'; }
+/* 한 주 기록 → 업체 > P\u004f > 항차 묶음 [{co, coN, P:[{po, poN, rows, L:[{lot, lotN, rows}]}]}], 칸마다 흐름 */
+function wkTree(w0) {
+  var w1 = wkAdd(w0, 7), R = wkRecs().filter(function (x) { return x.at >= w0 && x.at < w1; }).sort(function (a, b) { return a.at - b.at; });
+  var C = {}, co = [], cos = companies(), cOrd = {}; cos.forEach(function (x, i) { cOrd[x.id] = i; });
+  var row = function (arr, x) {
+    var k = x.ev ? x.id : x.r + '|' + x.p, f = arr.filter(function (y) { return y.k === k; })[0];
+    if (!f) { f = { k: k, l: x.l, it: x.it ? x.itN : '', itId: x.it || '', ev: x.ev, v0: x.a, S: [], at: x.at }; arr.push(f); }
+    f.S.push({ v: x.b, at: x.at, a: x.a }); f.l = x.l; if (x.it) f.it = x.itN;
+  };
+  R.forEach(function (x) {
+    var cid = x.co || '?';
+    var g = C[cid]; if (!g) { g = C[cid] = { co: cid, coN: (IX.company[cid] || {}).name || x.coN || '(업체 없음)', rows: [], P: {}, PL: [] }; co.push(g); }
+    if (!x.po) { row(g.rows, x); return; }
+    var p = g.P[x.po]; if (!p) { var pc = IX.cs[x.po]; p = g.P[x.po] = { po: x.po, poN: pc ? wkPoName(pc) : x.poN, gone: !pc, rows: [], L: {}, LL: [], ord: pc ? pc.order || 0 : 1e9 }; g.PL.push(p); }
+    if (!x.lot) { row(p.rows, x); return; }
+    var l = p.L[x.lot]; if (!l) { var lc = IX.cs[x.lot]; l = p.L[x.lot] = { lot: x.lot, lotN: lc ? wkLotName(lc) : x.lotN, gone: !lc, rows: [], ord: lc && IX.cs[x.po] ? lotsOfOrder(IX.cs[x.po]).indexOf(lc) : 1e9 }; p.LL.push(l); }
+    row(l.rows, x);
+  });
+  co.sort(function (a, b) { return (a.co in cOrd ? cOrd[a.co] : 1e9) - (b.co in cOrd ? cOrd[b.co] : 1e9); });
+  co.forEach(function (g) { g.PL.sort(function (a, b) { return a.ord - b.ord; }); g.PL.forEach(function (p) { p.LL.sort(function (a, b) { return a.ord - b.ord; }); }); });
+  var nr = 0; co.forEach(function (g) { nr += g.rows.length; g.PL.forEach(function (p) { nr += p.rows.length; p.LL.forEach(function (l) { nr += l.rows.length; }); }); });
+  return { G: co, n: R.length, nr: nr };
+}
+/* 칸 하나의 이번 주 흐름: 처음 값 → 값 (날짜 · 시간) → … 마지막 값이 진하게 */
+function wkFlowHtml(f) {
+  if (f.ev) { var s = f.S[f.S.length - 1]; return '<span class="wkev wk-' + f.ev + '">' + (f.ev === 'del' ? wkEsc(s.a) : wkEsc(s.v)) + '</span> <time class="wkt">' + wkWhen(s.at) + '</time>'; }
+  var h = '<span class="wkv0">' + wkEsc(f.v0) + '</span>', n = f.S.length;
+  f.S.forEach(function (s, i) {
+    if (i && s.a !== f.S[i - 1].v) h += ' <span class="wkar">·</span> <span class="wkv0" title="다른 기기에서 바뀐 값">' + wkEsc(s.a) + '</span>';
+    h += ' <span class="wkar">→</span> <span class="' + (i === n - 1 ? 'wkv1' : 'wkv0') + '">' + wkEsc(s.v) + '</span> <time class="wkt">' + wkWhen(s.at) + '</time>';   // 글 사이 띄어쓰기 = 끌어서 복사해도 읽히게
+  });
+  return h;
+}
+function wkRowsHtml(rows, no) {
+  return rows.map(function (f) {
+    var lab = (f.it ? '<span class="wkit" title="할 일 줄">「' + esc(f.it.length > 40 ? f.it.slice(0, 40) + '…' : f.it) + '」</span> ' : '') + esc(f.l);
+    return '<li class="wkr"><span class="wkn">' + (++no.n) + '</span><span class="wkl">' + lab + '</span><span class="wkf">' + wkFlowHtml(f) + '</span></li>';
+  }).join('');
+}
+function wkBoardHtml(cos) {
+  var off = Math.max(0, ui.wkOff || 0), w0 = wkAdd(wkWeek0(now()), -7 * off), w1 = wkAdd(w0, 6), T = wkTree(w0), no = { n: 0 };
+  var nav = '<div class="wknav"><button type="button" class="wkb" data-a="wkPrev"' + (off >= WK_KEEP ? ' disabled' : '') + ' title="지난 주">‹</button>' +
+    '<span class="wkrng">' + wkDay(w0) + ' ~ ' + wkDay(w1) + (off ? '' : '<span class="wknow">이번 주</span>') + '</span>' +
+    '<button type="button" class="wkb" data-a="wkNext"' + (off ? '' : ' disabled') + ' title="다음 주">›</button>' + (off ? '<button type="button" class="wkb wkthis" data-a="wkThis">이번 주로</button>' : '') +
+    '<span class="wkcnt">' + (T.n ? T.nr + '줄 · 바꾼 횟수 ' + T.n + '번' : '') + '</span>' + (T.n ? '<button type="button" class="wkb wkcopy" data-a="wkCopy" title="이 주 내용을 글로 복사 (Major PJT에 붙여 넣기)">글로 복사</button>' : '') + '</div>';
+  var body = T.G.length ? T.G.map(function (g, gi) {
+    var h = '<section class="wkco"><h3 class="wkcoh"><span class="wkcon">' + (gi + 1) + '.</span>' + esc(g.coN) + '</h3>';
+    if (g.rows.length) h += '<ol class="wkl0">' + wkRowsHtml(g.rows, no) + '</ol>';
+    g.PL.forEach(function (p) {
+      h += '<div class="wkpo"><h4 class="wkpoh">' + esc(p.poN) + (p.gone ? '<span class="wkgone">삭제됨</span>' : '') + '</h4>';
+      if (p.rows.length) h += '<ol class="wkl0">' + wkRowsHtml(p.rows, no) + '</ol>';
+      p.LL.forEach(function (l) { h += '<div class="wklot"><h5 class="wkloth">' + esc(l.lotN) + (l.gone ? '<span class="wkgone">삭제됨</span>' : '') + '</h5><ol class="wkl0">' + wkRowsHtml(l.rows, no) + '</ol></div>'; });
+      h += '</div>';
+    });
+    return h + '</section>';
+  }).join('') : '<p class="wkzero">' + (off ? '이 주에 바뀐 값이 없어요.' : '이번 주에 바뀐 값이 아직 없어요. Dashboard에서 값을 바꾸면 여기에 날짜 · 시간과 함께 쌓여요.') + '</p>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('chg', '금주 변경사항')) + '</h2></div></div>';
+  var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
+  return '<main class="main board tplv wkv' + (SJ ? sjMainCls() : '') + '">' + rail +
+    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + '<section class="mgw wkw">' + nav + '<div class="wkbody">' + body + '</div></section>' + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+}
+function wkGo(el, e, v) { if (e) e.stopPropagation(); closeFloat(); ui.tplView = 6; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0; if (v != null) ui.wkOff = v; render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0; }
+ACT.wkView = function (el, e) { wkGo(el, e, ui.tplView === 6 ? ui.wkOff : 0); };
+ACT.wkPrev = function (el, e) { wkGo(el, e, Math.min(WK_KEEP, (ui.wkOff || 0) + 1)); };
+ACT.wkNext = function (el, e) { wkGo(el, e, Math.max(0, (ui.wkOff || 0) - 1)); };
+ACT.wkThis = function (el, e) { wkGo(el, e, 0); };
+/* 글로 복사: 번호 · 업체 > P\u004f > 항차 · 칸: 처음 → 끝 (날짜 · 시간) */
+function wkText() {
+  var off = Math.max(0, ui.wkOff || 0), w0 = wkAdd(wkWeek0(now()), -7 * off), T = wkTree(w0), n = 0, L = ['금주 변경사항 ' + wkDay(w0) + ' ~ ' + wkDay(wkAdd(w0, 6))];
+  var rows = function (R, ind) { R.forEach(function (f) { var s = f.S[f.S.length - 1], v = f.ev ? (f.ev === 'del' ? s.a : s.v) : [f.v0 || '(빈 칸)'].concat(f.S.map(function (x) { return (x.v || '(빈 칸)') + ' (' + wkWhen(x.at) + ')'; })).join(' → '); L.push(ind + (++n) + '. ' + (f.it ? '「' + f.it + '」 ' : '') + f.l + ': ' + v + (f.ev ? ' (' + wkWhen(s.at) + ')' : '')); }); };
+  T.G.forEach(function (g, gi) { L.push(''); L.push((gi + 1) + '. ' + g.coN); rows(g.rows, '  '); g.PL.forEach(function (p) { L.push('  ' + p.poN); rows(p.rows, '    '); p.LL.forEach(function (l) { L.push('    ' + l.lotN); rows(l.rows, '      '); }); }); });
+  return L.join('\n');
+}
+ACT.wkCopy = function (el, e) {
+  if (e) e.stopPropagation();
+  var t = wkText(), ok = function () { toast('이 주 내용을 글로 복사했어 (' + t.split('\n').length + '줄)'); };
+  try { navigator.clipboard.writeText(t).then(ok, function () { wkCopyOld(t); ok(); }); } catch (x) { wkCopyOld(t); ok(); }
+};
+function wkCopyOld(t) { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) {} a.remove(); }
+
+/* ───────── Memo 탭 (수주 12/20 사용자: "아무거나 적을 수 있게 한줄한줄 하는 방식으로 Memo 탭 하나 만들어줘") ─────────
+ * 위쪽 크롬 탭(ui.tplView 7). 줄마다 번호 · 쓴 날짜 · 시간(상시 "일잘러는 웬만한 건 시간 · 날짜, 넘버링은 기본") · 글.
+ * 맨 아래 "여기에 입력하세요"에 쓰고 Enter = 한 줄 더하고 그 칸에 그대로(연달아 씀). 줄을 누르면 고침(Enter 저장, Shift+Enter · Alt+Enter 줄바꿈, Esc 취소), 고쳐도 쓴 날짜 그대로.
+ * 우클릭 = 삭제하기(올리면 지울 줄 빨간 테), Ctrl+Z. 자료 = doc.meta 안 따로 된 기록 { id: 'memo', L: [{id, t, at}] }(공용 meta 기록과 안 섞이게) */
+function memoRec() { for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === 'memo' && !doc.meta[i].del) return doc.meta[i]; return null; }
+function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0 }; }); }
+function memoPut(L) { var r = memoRec() || { id: 'memo', u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { return { id: x.id, t: x.t, at: x.at }; }); touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
+function memoTab() { return '<button type="button" role="tab" class="ctab memotab" data-a="memoView" data-tab="memo" aria-selected="' + (ui.tplView === 7) + '" title="아무거나 한 줄씩 적는 곳">' + esc(tabLab('memo', 'Memo')) + '</button>'; }
+function memoBoardHtml(cos) {
+  var L = memoList();
+  var rows = L.map(function (x, i) {
+    return '<div class="memor" role="row" data-i="' + i + '"><div class="memoc n" role="rowheader">' + (i + 1) + '</div>' +
+      '<div class="memoc" role="cell"><textarea class="memoin autoh" rows="1" data-fk="memo-' + i + '" data-i="' + i + '" data-c="memoSet" data-e="memoEnt" data-nl="1" spellcheck="false" aria-label="' + (i + 1) + '번 메모">' + esc(x.t) + '</textarea></div>' +
+      '<div class="memoc memodc" role="cell"><time class="memod">' + (x.at ? wkWhen(x.at) : '') + '</time></div></div>';   // 쓴 시각 = 맨 뒤 작은 회색 글(12/20 사용자 "헷갈리자나 날짜 열 뭔데 · 뒤로 보내")
+  }).join('');
+  var body = '<section class="mgw memow"><div class="memot" role="table" aria-label="' + esc(tabLab('memo', 'Memo')) + '">' +
+    '<div class="memor memoh" role="row"><div class="memoc n" role="columnheader">No.</div><div class="memoc memohc" role="columnheader">메모</div><div class="memoc memodc memohc" role="columnheader">쓴 시각</div></div>' + rows +
+    '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="memoc memonc" role="cell"><input class="memoin memonewin" data-fk="memo-new" data-e="memoNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 메모 줄"></div></div></div></section>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('memo', 'Memo')) + '</h2></div></div>';
+  var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
+  return '<main class="main board tplv memov' + (SJ ? sjMainCls() : '') + '">' + rail +
+    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+}
+ACT.memoView = function (el, e) {
+  if (e) e.stopPropagation();
+  closeFloat(); ui.tplView = 7; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0;
+  render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
+};
+function memoSave(el) {
+  var i = +el.getAttribute('data-i'), v = keepText(el.value), L = memoList();
+  if (!L[i] || L[i].t === v) return false;
+  if (!document.contains(el) && L[i].t !== el.defaultValue) return false;   // 자리가 바뀐 뒤 늦게 온 저장은 다른 줄에 안 씀
+  if (!v) { L.splice(i, 1); change(function () { memoPut(L); }, '빈 줄은 지웠어 (Ctrl+Z로 되돌리기)'); return true; }
+  change(function () { L[i].t = v; memoPut(L); });
+  return true;
+}
+CHG.memoSet = function (el) { if (!memoSave(el)) { var x = memoList()[+el.getAttribute('data-i')]; showSaved('[data-fk="' + el.getAttribute('data-fk') + '"]', x ? x.t : ''); } };
+function memoGo(fk) {
+  ui.focus = fk; render(); ui.focus = '';
+  var q = document.querySelector('[data-fk="' + fk + '"]'); if (q && document.activeElement !== q) focusQuiet(q);
+  if (q) try { var n = q.value.length; q.setSelectionRange(n, n); } catch (x) {}
+}
+ENT.memoEnt = function (el) {
+  var i = +el.getAttribute('data-i'), n = memoList().length, to = i + 1 < n ? 'memo-' + (i + 1) : 'memo-new';
+  ui.focus = window.__noFocus ? '' : to;
+  if (!memoSave(el) && !window.__noFocus) memoGo(to);
+};
+ENT.memoNew = function (el) {
+  var v = keepText(el.value); if (!v) return;
+  var L = memoList(); L.push({ id: uid(), t: v, at: now() });
+  el.value = ''; ui.focus = window.__noFocus ? '' : 'memo-new';
+  change(function () { memoPut(L); });
+};
+function memoPopHtml(p) {
+  var x = memoList()[p.i]; if (!x) return '';
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><button class="pdel" data-a="memoDel">삭제하기 <span class="mut">(Ctrl+Z)</span></button></div>';
+}
+ACT.memoDel = function (el, e) {
+  if (e) e.stopPropagation(); if (!ui.pop || ui.pop.type !== 'memo') return;
+  var L = memoList(), i = ui.pop.i; ui.pop = null; if (!L[i]) { render(); return; }
+  L.splice(i, 1); change(function () { memoPut(L); });
+};
+if (typeof document !== 'undefined') {
+  document.addEventListener('contextmenu', function (e) {
+    var r = e.target.closest && e.target.closest('.memor[data-i]'); if (!r || ui.modal) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var a = document.activeElement; if (a && a.classList && a.classList.contains('memoin') && a.getAttribute('data-c')) memoSave(a);
+    var z = window.ZM || 1;
+    ui.menu = false; ui.pop = { type: 'memo', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 200 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 60 * z)) };
+    render();
+  }, true);
+  document.addEventListener('mouseover', function (e) {   // 삭제하기에 올리면 지울 줄 빨간 테
+    var b = e.target.closest && e.target.closest('[data-a="memoDel"]');
+    [].forEach.call(document.querySelectorAll('.memor.delhint'), function (x) { x.classList.remove('delhint'); });
+    if (b && ui.pop && ui.pop.type === 'memo') { var r = document.querySelector('.memor[data-i="' + ui.pop.i + '"]'); if (r) r.classList.add('delhint'); }
+  });
+  /* ↑ ↓ = 위아래 줄(글 맨 앞 · 맨 끝에서) */
+  document.addEventListener('keydown', function (e) {
+    var el = e.target; if (!el || !el.classList || !el.classList.contains('memoin') || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    var up = e.key === 'ArrowUp', dn = e.key === 'ArrowDown'; if (!up && !dn) return;
+    var nw = el.classList.contains('memonewin'), n = memoList().length, i = nw ? n : +el.getAttribute('data-i');
+    var v = el.value || '', s = el.selectionStart, t = el.selectionEnd;
+    if (s !== t || (up && v.lastIndexOf('\n', s - 1) >= 0) || (dn && v.indexOf('\n', s) >= 0)) return;
+    var j = up ? i - 1 : i + 1; if (j < 0 || j > n) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!nw) memoSave(el);
+    memoGo(j >= n ? 'memo-new' : 'memo-' + j);
+  }, true);
+}
+
+/* ───────── 위쪽 탭 이름 바꾸기 (수주 12/20 사용자: "탭명은 내가 바꾸게 · 우클릭해서 이름바꾸기") ─────────
+ * 모든 탭(업데이트 내역 포함) 우클릭 → "이름 바꾸기"(바꾼 탭은 "원래 이름으로"도). 그 자리 탭이 글 칸이 됨: Enter · 다른 곳 누름 = 저장, Esc = 취소, 비우면 원래 이름.
+ * 저장 = meta().tabN { 열쇠: 이름 } (안의 열쇠 · 순서 · 고정 자리는 그대로). Ctrl+Z 됨 */
+var TAB_DEF = { board: 'Dashboard', tpl: '모듈 틀', duty: '업무 분장', spec: '제품 스펙', pjt: 'Major PJT', chg: '금주 변경사항', memo: 'Memo', chlog: '업데이트 내역' };
+function tabLab(k, def) { var m = meta(), N = m.tabN && typeof m.tabN === 'object' ? m.tabN : {}, v = String(N[k] || '').trim(); return v || def || TAB_DEF[k] || k; }
+/* 탭 단추 글을 바꾼 이름으로(글 뒤 작은 숫자 등은 그대로) + 우클릭 열쇠 data-tn. 고치는 중이면 그 자리 글 칸 */
+function tabWrap(k, h) {
+  if (!h) return h;
+  if (ui.tabEd === k) {
+    var sel = /aria-selected="true"/.test(h), cls = (/class="([^"]*)"/.exec(h) || [0, 'ctab'])[1];
+    return '<div class="' + cls + ' ctabed" role="tab" aria-selected="' + sel + '" data-tn="' + k + '"><input class="ctabin" data-fk="tabname" data-tn="' + k + '" value="' + esc(tabLab(k)) + '" placeholder="' + esc(TAB_DEF[k] || '') + '" spellcheck="false" autocomplete="off" aria-label="탭 이름 (Enter 저장 · Esc 취소 · 비우면 원래 이름)"></div>';
+  }
+  h = h.replace(/^<button /, '<button data-tn="' + k + '" ');
+  return h.replace(/^(<button[^>]*>)([^<]*)/, function (m, a) { return a + esc(tabLab(k)); });
+}
+function tabPopHtml(p) {
+  var k = p.k, m = meta(), on = m.tabN && m.tabN[k];
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><button data-a="tabRename">이름 바꾸기</button>' + (on ? '<button data-a="tabReset">원래 이름으로 <span class="mut">' + esc(TAB_DEF[k] || '') + '</span></button>' : '') + '</div>';
+}
+function tabSetName(k, v) {
+  var def = TAB_DEF[k] || k; v = String(v || '').replace(/\s+/g, ' ').trim(); if (v === def) v = '';
+  var m = meta(), cur = m.tabN && m.tabN[k] || '';
+  ui.tabEd = '';
+  if (cur === v) { render(); return; }
+  change(function () { var mm = meta(), N = Object.assign({}, mm.tabN || {}); if (v) N[k] = v; else delete N[k]; mm.tabN = N; touch('meta', mm); });
+}
+ACT.tabRename = function (el, e) {
+  if (e) e.stopPropagation(); if (!ui.pop || ui.pop.type !== 'tabn') return;
+  ui.tabEd = ui.pop.k; ui.pop = null; ui.focus = 'tabname'; render();
+  var q = document.querySelector('[data-fk="tabname"]'); if (q) { focusQuiet(q); try { q.select(); } catch (x) {} }
+};
+ACT.tabReset = function (el, e) { if (e) e.stopPropagation(); if (!ui.pop || ui.pop.type !== 'tabn') return; var k = ui.pop.k; ui.pop = null; tabSetName(k, ''); };
+if (typeof document !== 'undefined') {
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target.closest && e.target.closest('.ctabs [data-tn]'); if (!t || !SJ || ui.modal || (typeof presOn === 'function' && presOn())) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var z = window.ZM || 1, r = t.getBoundingClientRect();
+    ui.menu = false; ui.pop = { type: 'tabn', k: t.getAttribute('data-tn'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 220 * z)), y: Math.max(8, Math.min(Math.max(e.clientY, r.bottom + 2), window.innerHeight - 90 * z)) };
+    render();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var el = e.target; if (!el || !el.classList || !el.classList.contains('ctabin') || e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); tabSetName(el.getAttribute('data-tn'), el.value); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ui.tabEd = ''; render(); }
+    else e.stopPropagation();   // 탭 이름 칸에선 앱 단축키(Ctrl+Z 등) 대신 글 칸 그대로
+  }, true);
+  document.addEventListener('focusout', function (e) {
+    var el = e.target; if (!el || !el.classList || !el.classList.contains('ctabin')) return;
+    var k = el.getAttribute('data-tn'), v = el.value;
+    setTimeout(function () { if (ui.tabEd === k) tabSetName(k, v); }, 0);
+  }, true);
+}
