@@ -709,7 +709,7 @@ function pohTop(c, lots, open, live) {
   var showNm = !c.pjPo || String(c.name || '').indexOf(c.pjPo) < 0, kind = pohKindCur(c, lots);
   var pd = parseDateIn(c.pjPoD || '', now(), true), pod = pd && parseRdd(pd), podTxt = pod && !pod.month ? pohWd(pod.t) : c.pjPoD || '';
   /* 카드 머리(12/20 디자인 다시): P\u004f 이름 · No. · Date · 제품 · 종류 = 이 카드가 무엇인지. 그 아래 "기본"(모델 표 · P\u004f 합계) · "선적"(항차 줄 · 판매 구도 · Deliver to) */
-  return '<div class="pohd">' + (showNm ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
+  return '<div class="pohd">' + apFoldBtn(c, 'pc', 'P\u004f 카드') + (showNm ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
     '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '예: 4500012345', 'popon') + '</span>' +
     '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="예: 12/15" title="P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' +
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +
@@ -1092,7 +1092,8 @@ if (SJ && typeof window !== 'undefined') {
       e.preventDefault(); e.stopPropagation(); var ch = e.key, fk = el.getAttribute('data-fk');
       el.value = POH_OWN; el.dispatchEvent(new Event('change', { bubbles: true }));
       var q = document.querySelector('[data-fk="' + fk + '"]');
-      if (q && q.tagName === 'INPUT') { q.value = ch; pohEdit(q); try { q.setSelectionRange(1, 1); } catch (x) {} q.dispatchEvent(new Event('input', { bubbles: true })); }
+      /* 수주 104: 글 칸이 TEXTAREA(End-user · 수요처 등 apF)인 칸도 = 첫 글자 그대로. 예전엔 INPUT만 받아서 "Brown" → "rown"(12/20 사용자 "다시 한 번만 더 보이면… 그 어떤 칸에서든") */
+      if (q && (q.tagName === 'INPUT' || q.tagName === 'TEXTAREA')) { if (document.activeElement !== q) q.focus(); q.value = ch; pohEdit(q); try { q.setSelectionRange(1, 1); } catch (x) {} q.dispatchEvent(new Event('input', { bubbles: true })); }
       return;
     }
     if (el === pohEd || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;

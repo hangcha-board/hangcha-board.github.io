@@ -2787,6 +2787,22 @@ T['수주 관리표: 12/20 사용자 — 안 적은 칸 = 빨간 느낌표(기�
   await p.keyboard.press('Escape'); await Z(); await p.mouse.click(5, 5); await Z();
   assert.deepEqual(await audit(), [], '끝까지 규칙 그대로'); assert.deepEqual(h.errors, []); await h.close();
 };
+T['수주: "직접 입력" 있는 고르는 칸에서 바로 치기 = 첫 글자 그대로(12/20 사용자 "rown" · "다시 한 번만 더 보이면… 그 어떤 칸에서든") — 모든 칸 · 예전에 저장된 "rown"은 빈 칸으로'] = async () => {
+  const d = apDoc(); d.cases.forEach(c => { if (c.kind !== 'lot' && !c.pjEndU) c.pjEndU = 'rown'; });
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1920, height: 1500 } }), p = h.page; await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => /(^|[^A-Za-z])rown/.test(document.body.innerText) || [...document.querySelectorAll('input,textarea')].some(e => e.value === 'rown')), false, '예전 "rown" 값이 안 보임');
+  const fks = await p.$$eval('.poh select.pgsel[data-fk]', a => a.filter(e => e.querySelector('option[value="\u0001own"]') && !e.disabled && e.offsetParent).map(e => e.getAttribute('data-fk')));
+  assert.ok(fks.length >= 3, '직접 입력 고르는 칸 ' + fks.length + '개');
+  for (const fk of fks) {
+    const s = p.locator('[data-fk="' + fk + '"]').first(); if (!(await s.count())) continue;
+    const tag = await s.evaluate(e => e.tagName); if (tag !== 'SELECT') continue;
+    await s.focus(); await s.evaluate(e => e.classList.add('pnav'));
+    await p.keyboard.press('Shift+KeyB'); for (const k of ['KeyR', 'KeyO', 'KeyW', 'KeyN']) await p.keyboard.press(k); await p.waitForTimeout(80);
+    assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.value), 'Brown', fk + ' 첫 글자가 사라짐');
+    await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.waitForTimeout(60);
+  }
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해야") — 관리표에 "고객사" · 챔버 · 도착 예정 · 펼치기 글 없음 · Main Tool 쪽에 "인렛" 없음 · 드롭다운 목록에 "예:" 없음 · 우클릭 메뉴 머리글 없음 · 삭제 글 = "삭제하기" · 취소선 없음 · 굵기 600 이하 · 1280~3440 어느 폭에서도 칸이 카드 밖으로 안 나감 · 넓어도 카드 폭 1640 이하'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1500 } }), p = h.page, Z = () => p.waitForTimeout(180); await p.waitForTimeout(300);
   const R = p.locator('.apr[data-id="a2"]');

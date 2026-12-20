@@ -44,3 +44,12 @@ html.sj .ctabs .ctab:has(+ .chlogtab)::after{display:none}
 .chlogat{font-size:11.5px;font-weight:400;color:var(--sj-ink3,#687080);font-variant-numeric:tabular-nums;white-space:nowrap}
 #upd .updv b .updat{margin-left:8px;font-size:11px;font-weight:400;color:var(--s9,#6b7280);font-variant-numeric:tabular-nums}
 #upd .updv ol{margin:2px 0 0;padding-left:20px}
+/* 수주 104 접기 화살표(사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각"): P/O 카드 머리 · Task 머리 맨 왼쪽. 접으면 머리 줄만 */
+.apfold{order:-1;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 2px 0 -6px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--sj-ink2,#3f4653);cursor:pointer}
+.apfold:hover{background:rgba(20,30,60,.08)}
+.apfold svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .12s}
+.apfold.on svg{transform:rotate(-90deg)}
+.main.sj .apr.fp .poh>:not(.pohd){display:none}
+.main.sj .apr.ft>.apg.tk4>.aptk>:not(.aptl){display:none}
+.main.sj .apr.ft>.apg.tk4>.aptk>.aptl{box-shadow:none}
+html.pres .apfold{pointer-events:auto}
