@@ -78,7 +78,7 @@ html.sj .rail .ri.on .radd,html.sj .rail .ri.k.cur .radd{background:#dfe4f3}
 .prcpop .prcx:hover{background:var(--sj-hover)}
 .prcpop .prcx svg{width:12px;height:12px}
 .prcpop ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.55;color:var(--sj-ink2)}
-/* 수주 105 ⚙ 수요처 관리 작은 창 */
+/* 수주 105 ⚙ 고객사 관리 작은 창 */
 .agmgr{position:fixed;z-index:80;width:280px;padding:10px 12px;border:1px solid var(--sj-edge,#c3c8d2);border-radius:6px;background:#fff;box-shadow:0 6px 20px rgba(20,25,40,.14)}
 .agmgr .prch{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .agmgr .prch b{font-size:13px;font-weight:600}
@@ -106,6 +106,8 @@ html.sj .rail .ri.on .radd,html.sj .rail .ri.k.cur .radd{background:#dfe4f3}
 /* 수주 105: 좁은 창(1280)에서 선적 줄 "모델 × 수량 → Main Tool"이 열보다 넓어 옆 운송 칸 밑으로 깔리던 것(104 전부터) → 좁을 땐 "→ Main Tool"만 그 칸 아랫줄로, 열은 모델 × 수량보다 안 좁아짐 */
 @container apb (max-width: 1300px){
   .poh .polines{grid-template-columns:54px minmax(min-content,max-content) repeat(4,max-content) minmax(110px,1fr)}
+  .poh .poln>.trkc.pomq:not(.ro):not(.haswarn):not(:has(>.dwarn,>.powu)){display:grid;grid-template-columns:repeat(3,max-content);align-items:center;justify-content:start;column-gap:4px;row-gap:0}   /* 수주 110: 109에서 뺐더니 실제 자료(→ 긴 Main Tool 이름 + 날짜 경고) 1280에서 도착지가 카드 밖으로 → 다시 넣음 */
+  .poh .poln>.trkc.pomq:not(.ro)>.pomtt{grid-column:1 / -1}
 }
 @container apb (max-width: 1300px){ .poh .pob{grid-template-columns:56px minmax(0,1fr)} .poh .pobl small{display:none} }   /* 좁으면 기둥 풀이 글은 뺌(칸 자리 먼저) */
 @container apb (max-width: 1300px){
@@ -117,3 +119,20 @@ html.sj .poh .pomdt textarea.pgi.pota.potq{flex:1 1 auto;width:100%;max-width:no
 html.sj .poh .pomdt textarea.pgi.pota.potq.bang{padding-left:25px}
 /* 수주 105: 모델명 = 한 줄 이름(줄을 바꾸지 않음). 긴 이름도 안 잘리게 320px 제한 대신 그 칸 폭 전부까지 늘어남 */
 html.sj .poh input.pgi[data-f="m"]{max-width:100%}
+/* 수주 110: 출하 · 도착 완료 = 날짜 앞 초록 ✓ 딱지(D-n 자리), 예상(아직)과 한눈에 구분 */
+.poh .podone{display:inline-flex;align-items:center;gap:3px;flex:none;margin-right:4px;padding:0 6px;border-radius:4px;background:#e3f3e8;box-shadow:inset 0 0 0 1px #9fd3b0;font-size:11.5px;font-weight:600;line-height:20px;color:#1f6b3a;white-space:nowrap}
+.poh .podone i{font-style:normal;font-weight:700}
+.poh .poln.shipdone>[data-f="pjShip"] input.trkin{color:#1f6b3a}
+.pop .pdone{display:flex;align-items:center;gap:6px}
+.pop .pdone.on i{font-style:normal;font-weight:700;color:#1f6b3a}
+/* 수주 110: 3 Set-up 판 = 항차마다 한 줄 [n항차 | 시기 | 지원 팀 | 인원 | 상태] */
+.poh .posu{display:grid;grid-template-columns:54px repeat(4,max-content);column-gap:12px;row-gap:6px;align-items:center}
+.poh .posur{display:contents}
+.poh .posuh>span{font-size:12.5px;font-weight:500;line-height:18px;color:var(--sj-ink2);white-space:nowrap}
+.poh .posun{font-size:13px;font-weight:600;color:var(--sj-ink2);white-space:nowrap}
+.poh .posuc{display:flex;align-items:center;min-width:0}
+.poh .posu textarea.pgi.pota{max-width:240px}   /* Set-up 글 칸: 240에서 줄바꿈(1280에서 카드 안) */
+.poh .posur.done .posun{color:#1f6b3a}
+.poh select.posus.done{background-color:#e3f3e8;color:#1f6b3a}
+.poh input.trkin.podn{padding-left:19px;background:#e3f3e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4 4.8 9 9.8 3.4' fill='none' stroke='%231f6b3a' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 5px center/11px 11px;box-shadow:inset 0 0 0 1px #9fd3b0;color:#1f6b3a}
+@container apb (max-width: 1300px){ .poh input.trkin.podn{padding-left:15px;background-position:4px 50%;background-size:9px 9px} .poh .polines:has(input.podn){column-gap:6px} }   /* 좁은 창: ✓ 자리를 줄이고 완료 칸이 있는 표만 열 사이를 2px 좁힘(1280 실제 자료에서 도착지가 4px 넘쳤음) */

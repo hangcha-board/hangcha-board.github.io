@@ -1,4 +1,4 @@
-/* ───────── 모듈 틀 (사용자 12/18: "하나의 모듈이거든? PO 수취 완료 시 모듈. 그렇게 세트 구성으로 만들어서 저장할 곳" · "아예 딱 그런 섹션을 만드는 거지, 빈 공간에 탭 만들어서 모듈 작성") ─────────
+/* ───────── 모듈 틀 (사용자 12/18: "하나의 모듈이거든? PO 접수 완료 시 모듈. 그렇게 세트 구성으로 만들어서 저장할 곳" · "아예 딱 그런 섹션을 만드는 거지, 빈 공간에 탭 만들어서 모듈 작성") ─────────
  * 틀 = 자주 쓰는 할 일 묶음(윗줄 + 하위 · 만약 · ◆ 모듈째). 판 위 오른쪽 탭 "모듈 틀"에서 카드로 만들고 고침.
  * 자료: 숨은 업체 TPL_CO(hid = 1) 안의 PO 한 줄 = 틀 하나, 그 안의 줄 = 진짜 줄. 그래서 틀 카드 안 줄 조작은 판과 똑같음
  *   (Enter 다음 칸 · 방향키 · F2 · Delete · 하위 · PIC · 부서 · 시점 · 끌기 반투명 + 밀려남 · 우클릭 위 · 아래 행 추가 · 복제 · Ctrl+Z).
@@ -96,7 +96,7 @@ function tplCardHtml(c) {
   var n = itemsOf(c.id).filter(function (x) { return !x.ended; }).length, body = '';
   if (SJ) body = sjMiniList(c);
   else { body = miniLinesHtml(c, { n: 0 }); }
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter (예: P\u004f 수취 완료)" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter (예: P\u004f 접수 완료)" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="mtRename" data-id="' + c.id + '" title="눌러서 이름 바꾸기">' + esc(c.name || '이름 없음') + '</button>';
   var inner = '<div class="mhd">' + nm + '<span class="tcn">' + n + '줄</span>' +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +

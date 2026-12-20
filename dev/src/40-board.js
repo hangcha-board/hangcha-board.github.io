@@ -908,9 +908,11 @@ ACT.stepPop = function (el, e) {
   render();
 };
 function popHtml() {   // 빈 칸 우클릭(50-bang.js): 느낌표 없애기 · 다시 살리기 한 줄을 그 자리 메뉴 맨 위에
-  if (ui.pop.type === 'bang') return bangPopHtml(ui.pop);
+  if (ui.pop.type === 'bang') { var hb = bangPopHtml(ui.pop); return ui.pop.done ? pohDoneInject(hb, ui.pop) : hb; }
+  if (ui.pop.type === 'done') return pohDoneInject('', ui.pop);   // 출하 · 도착 완료 표시만(수주 110)
   if (ui.pop.type === 'rfq') return rfqPopHtml(ui.pop);   // RFQ 때 적은 값 "P\u004f와 같음 확인"(64-rfq.js)
   var h = ui.pop.bang ? bangInject(popHtml0(), ui.pop) : popHtml0();
+  if (ui.pop.done && typeof pohDoneInject === 'function') h = pohDoneInject(h, ui.pop);   // 출하 · 도착 완료 표시 한 줄(수주 110) = 그 자리 메뉴 맨 위
   return ui.pop.rfq ? rfqInject(h, ui.pop) : h;
 }
 function popHtml0() {
@@ -925,7 +927,7 @@ function popHtml0() {
   if (ui.pop.type === 'pjt') return pjtPopHtml(ui.pop);   // Major PJT 표 우클릭 (59-pjt.js)
   if (ui.pop.type === 'own') return pohOwnPopHtml(ui.pop);
   if (ui.pop.type === 'prc') return pohPrcPopHtml(ui.pop);
-  if (ui.pop.type === 'agmgr') return pohAgMgrHtml(ui.pop);   // 수요처 관리(55-pohead.js, 수주 105)   // 공정 설명(55-pohead.js, 수주 105)
+  if (ui.pop.type === 'agmgr') return pohAgMgrHtml(ui.pop);   // 고객사 관리(55-pohead.js, 수주 105)   // 공정 설명(55-pohead.js, 수주 105)
   if (ui.pop.type === 'spell') return spellPopHtml(ui.pop);   // 표기 규칙 줄(57-spell.js)   // 직접 입력한 값 목록(55-pohead.js)   // 업무 분장 줄 우클릭 (56-duty.js)
   if (ui.pop.type === 'sjs') return sjsPop();
   if (ui.pop.type === 'pjpokind') return pjPoKindPop();

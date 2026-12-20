@@ -55,8 +55,9 @@ function bangInject(h, P) { return h ? h.replace(/^(<div class="pop[^>]*>)(<div 
 /* 우클릭: 빈 칸(느낌표가 있거나 없앤 칸)에서만. 그 자리에 원래 뜨던 메뉴가 있으면 그 맨 위에 한 줄로 끼움 */
 if (SJ && typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
   var t = e.target; if (!t || !t.closest || ui.modal || ui.linkFrom) return;
+  var dn = typeof pohDoneCtx === 'function' ? pohDoneCtx(t) : null;   // 출하일 · 희망 도착일 칸 = "출하 완료로 표시" 등(수주 110)도 같은 메뉴에
   var el = t.closest(BANG_SEL + ', .poh .poneed'); if (!el || !(el.classList.contains('bang') || el.classList.contains('nb'))) {
-    var pr = t.closest && t.closest('.poh .pocht'), hi = pr && pr.querySelector('input.bang, input.nb'); if (!hi || !t.matches || !t.matches('input') || String(t.value || '').trim()) return; el = hi;   // 온도 짝의 다른 빈 칸
+    var pr = t.closest && t.closest('.poh .pocht'), hi = pr && pr.querySelector('input.bang, input.nb'); if (!hi || !t.matches || !t.matches('input') || String(t.value || '').trim()) { if (dn) pohDoneMenu(e, dn); return; } el = hi;   // 온도 짝의 다른 빈 칸
   }
   var o = bangOwner(el), k = bangKey(el); if (!o || !k || o.closed) return;
   e.preventDefault(); e.stopImmediatePropagation();
@@ -64,6 +65,6 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('contextmen
   if (l && po && isLot(l) && !l.del && !po.closed) base = { type: 'pohlot', id: l.id, k: -1 };
   else if (el.tagName === 'SELECT' && el.querySelector('option[value="' + POH_OWN + '"]') && pohOwnList(pohOwnK(f)).length) base = { type: 'own', k: pohOwnK(f) };
   else if (el.tagName === 'SELECT' || el.classList.contains('poneed')) { var b = el.closest('.apr[data-id]:not(.apnew)'); if (b && IX.cs[b.getAttribute('data-id')]) base = { type: 'blk', k: 'case', id: b.getAttribute('data-id'), rail: 0 }; }
-  ui.menu = false; ui.pop = Object.assign(base || { type: 'bang' }, { x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 160 * z)), bang: { id: o.id, k: k, off: el.classList.contains('nb') } });
+  ui.menu = false; ui.pop = Object.assign(base || { type: 'bang' }, { x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 160 * z)), bang: { id: o.id, k: k, off: el.classList.contains('nb') }, done: dn });
   render();
 }, true);
