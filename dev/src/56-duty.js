@@ -14,7 +14,7 @@ function dutyCell(i, g, v) {
 function dutyBoardHtml(cos) {
   var L = dutyList();
   var rows = L.map(function (x, i) { return '<div class="dutyr" role="row" data-i="' + i + '"><div class="dutyc n" role="rowheader">' + (i + 1) + '</div><div class="dutyc k" role="cell">' + dutyCell(i, 't', x.t) + '</div><div class="dutyc" role="cell">' + dutyCell(i, 'd', x.d) + '</div></div>'; }).join('');
-  var nw = function (g) { return '<input class="dutyin dutynewin' + (g === 't' ? ' dutyk' : '') + '" data-fk="duty-new-' + g + '" data-g="' + g + '" data-e="dutyNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 줄 ' + (g === 't' ? '팀' : '맡은 일') + '">'; };
+  var nw = function (g) { return '<textarea rows="1" class="dutyin dutynewin autoh' + (g === 't' ? ' dutyk' : '') + '" data-fk="duty-new-' + g + '" data-g="' + g + '" data-e="dutyNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 줄 ' + (g === 't' ? '팀' : '맡은 일') + '"></textarea>'; };   // 수주 105: 긴 글 줄바꿈
   var body = '<section class="mgw dutyw"><div class="dutyt" role="table" aria-label="업무 분장">' + rows +
     '<div class="dutyr dutynew" role="row"><div class="dutyc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="dutyc k" role="cell">' + nw('t') + '</div><div class="dutyc" role="cell">' + nw('d') + '</div></div></div></section>' + spellBoxHtml();   // 아래 = 표기 규칙(57-spell.js)
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">업무 분장</h2></div></div>';
@@ -92,8 +92,7 @@ document.addEventListener('keydown', function (e) {
   }
   if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   var up = e.key === 'ArrowUp', dn = e.key === 'ArrowDown'; if (!up && !dn) return;
-  var v = el.value || '', s = el.selectionStart, t = el.selectionEnd;
-  if (s !== t || (up && v.lastIndexOf('\n', s - 1) >= 0) || (dn && v.indexOf('\n', s) >= 0)) return;   // 여러 줄 글 안에서는 글 안 이동
+  if (txtArrow(el, e) !== 'edge') { e.stopPropagation(); return; }   // 수주 105(사용자 "HOME버튼처럼"): 먼저 글 안 맨 앞 · 맨 끝까지(여러 줄 = 줄 사이), 이미 거기일 때만 위 · 아래 칸
   var j = up ? i - 1 : i + 1; if (j < 0) return;
   var to = j >= n ? (nw ? '' : 'duty-new-' + g) : 'duty-' + j + '-' + g; if (!to) return;
   e.preventDefault(); e.stopPropagation();

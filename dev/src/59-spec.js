@@ -22,7 +22,8 @@ function specCell(i, g, x) {
     if (ui.pohOwn === fk) return '<input class="specin"' + base + ' data-e="specEnt" value="' + esc(x.w) + '" placeholder="방식 이름" spellcheck="false" autocomplete="off">';
     return '<select class="specin specsel' + (x.w ? '' : ' z') + '"' + base + '><option value="" hidden' + (x.w ? '' : ' selected') + '>방식</option>' + (x.w ? '<option value="">확인 필요</option>' : '') + specWOpts(x.w).map(function (o) { return '<option value="' + esc(o) + '"' + (x.w === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '<option value="' + POH_OWN + '">직접 입력</option></select>';
   }
-  return '<input class="specin"' + base + ' data-e="specEnt" value="' + esc(x[g]) + '" placeholder="' + (g === 'm' ? '예: SC-20' : g === 'n' ? '예: 4' : g === 'cap' ? '예: 300' : '') + '"' + (g === 'n' || g === 'cap' ? ' inputmode="decimal"' : '') + ' spellcheck="false" autocomplete="off">';
+  if (g === 'n' || g === 'cap') return '<input class="specin"' + base + ' data-e="specEnt" value="' + esc(x[g]) + '" placeholder="' + (g === 'n' ? '예: 4' : '예: 300') + '" inputmode="decimal" spellcheck="false" autocomplete="off">';
+  return '<textarea rows="1" class="specin autoh"' + base + ' data-e="specEnt" placeholder="' + (g === 'm' ? '예: SC-20' : '') + '" spellcheck="false" autocomplete="off">' + esc(x[g]) + '</textarea>';   // 수주 105: 글 칸(모델명 · 비고) = 줄바꿈(긴 글 잘림 없게)
 }
 function specLab(g, k) { return { k: '제품', m: '모델명', w: '방식', n: k === 'chi' ? '채널 수' : k === 'scr' ? '인렛 수' : '인렛 · 채널 수', cap: '최대 처리 용량 (SLM)', x: '비고' }[g]; }
 function specBoardHtml(cos) {
@@ -31,7 +32,7 @@ function specBoardHtml(cos) {
   var rows = L.map(function (x, i) { return '<div class="specr" role="row" data-i="' + i + '"><div class="specc specno" role="rowheader">' + (i + 1) + '</div>' + SPEC_COLS.map(function (g) { return '<div class="specc c-' + g + '" role="cell">' + specCell(i, g, x) + '</div>'; }).join('') + '</div>'; }).join('');
   var nk = ui.specNewK || '';
   var nw = '<div class="specr specnew" role="row"><div class="specc specno z" aria-hidden="true">' + (L.length + 1) + '</div><div class="specc c-k" role="cell"><select class="specin specsel' + (nk ? '' : ' z') + '" data-fk="spec-new-k" data-c="specNewK" aria-label="새 줄 제품"><option value="" hidden' + (nk ? '' : ' selected') + '>칠러 | 스크러버</option>' + SPEC_K.map(function (o) { return '<option value="' + o[0] + '"' + (nk === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
-    '<div class="specc c-m" role="cell"><input class="specin specnewin" data-fk="spec-new-m" data-e="specNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 줄 모델명"></div><div class="specc specrest" role="cell"></div></div>';
+    '<div class="specc c-m" role="cell"><textarea rows="1" class="specin specnewin autoh" data-fk="spec-new-m" data-e="specNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 줄 모델명"></textarea></div><div class="specc specrest" role="cell"></div></div>';
   var body = '<section class="mgw specw"><p class="spechint">모델 하나에 한 줄. 메인에서 이 모델명을 쓰면 빈 칸에 이 값이 들어가 보여 (그 PO에서 고치면 그 PO만 바뀜).</p><div class="spect" role="table" aria-label="제품 스펙">' + hd + rows + nw + '</div></section>';
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">제품 스펙</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
@@ -92,20 +93,21 @@ if (typeof document !== 'undefined') {
   document.addEventListener('contextmenu', function (e) {
     var r = e.target.closest && e.target.closest('.specr[data-i]'); if (!r || ui.modal) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    var a = document.activeElement; if (a && a.classList && a.classList.contains('specin') && a.getAttribute('data-g') && a.tagName === 'INPUT') specSave(a);
+    var a = document.activeElement; if (a && a.classList && a.classList.contains('specin') && a.getAttribute('data-g') && a.tagName !== 'SELECT') specSave(a);
     var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'spec', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 120 * z)) };
     render();
   }, true);
   document.addEventListener('keydown', function (e) {
     var el = e.target; if (!el || !el.classList || !el.classList.contains('specin') || e.isComposing || e.keyCode === 229) return;
     var nw = !el.hasAttribute('data-i'), g = el.getAttribute('data-g') || 'm', n = specList().length, i = nw ? n : +el.getAttribute('data-i');
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); if (nw) { if (e.shiftKey && n) specAdd(n - 1, true); return; } if (el.tagName === 'INPUT') specSave(el); specAdd(i, !e.shiftKey); return; }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); if (nw) { if (e.shiftKey && n) specAdd(n - 1, true); return; } if (el.tagName !== 'SELECT') specSave(el); specAdd(i, !e.shiftKey); return; }
     if (el.tagName === 'SELECT' && e.key === 'Enter' && !nw) { e.preventDefault(); e.stopPropagation(); specGo(specNext(i, g)); return; }   // 고르는 칸 Enter = 다음 칸
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     var up = e.key === 'ArrowUp', dn = e.key === 'ArrowDown'; if (!up && !dn || el.tagName === 'SELECT') return;
+    if (txtArrow(el, e) !== 'edge') { e.stopPropagation(); return; }   // 수주 105(사용자 "HOME버튼처럼"): 먼저 글 맨 앞 · 맨 끝, 이미 거기일 때만 위 · 아래 칸
     var j = up ? i - 1 : i + 1; if (j < 0) return;
     var to = j >= n ? (nw ? '' : 'spec-new-m') : 'spec-' + j + '-' + (nw ? 'm' : g); if (!to || !document.querySelector('[data-fk="' + to + '"]')) to = j < n ? 'spec-' + j + '-m' : to; if (!to) return;
-    e.preventDefault(); e.stopPropagation(); if (!nw && el.tagName === 'INPUT') specSave(el); specGo(to);
+    e.preventDefault(); e.stopPropagation(); if (!nw && el.tagName !== 'SELECT') specSave(el); specGo(to);
   }, true);
 }
 /* 메인 모델 줄 → 스펙 탭 값(VLOOKUP): 모델 줄 칸이 비어 있으면 스펙 값을 보여 줌(따라감), 그 PO에서 고치면 그 값(작은 점) */

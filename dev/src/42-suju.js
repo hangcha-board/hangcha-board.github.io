@@ -419,8 +419,8 @@ if (!TOUCH) {
     /* 쓰는 중인 칸(배경 줄 · 줄 고치기)에서 ↑ = 글 맨 앞(또는 한 줄짜리)이면 저장하고 위 칸, ↓ = 글 맨 끝(또는 한 줄짜리)이면 아래 칸 (사용자 12/17 "방향키로 왔다갔다") */
     if ((k === 'ArrowUp' || k === 'ArrowDown') && a && a.tagName === 'TEXTAREA' && !ui.modal && !ui.menu && !ui.pop && (a.classList.contains('sjsl') && !a.classList.contains('sjnew') || a.classList.contains('tedit'))) {
       var cell = a.closest('.sjsr') || a.closest('.ln[data-id]'); if (!cell) return;
-      var lh = parseFloat(getComputedStyle(a).lineHeight) || 20, one = a.scrollHeight <= lh * 1.6 + 8, up = k === 'ArrowUp';
-      if (a.selectionStart !== a.selectionEnd || !(one || (up ? a.selectionStart === 0 : a.selectionEnd === a.value.length))) return;
+      /* 수주 105(사용자 "HOME버튼처럼"): 먼저 글 안에서 맨 앞 · 맨 끝까지. 이미 맨 앞(↑) · 맨 끝(↓)일 때만 위 · 아래 칸(이 줄은 엑셀식 고른 칸 상태가 따로 없어서) */
+      var up = k === 'ArrowUp', ta = txtArrow(a, e); if (ta !== 'edge') { e.stopImmediatePropagation(); return; }
       var tg = xcVert(cell, up ? -1 : 1); if (!tg) return;
       e.preventDefault(); e.stopImmediatePropagation();
       var dest = tg.tagName === 'TEXTAREA' ? { fk: tg.getAttribute('data-fk') } : sjCurFrom(tg);

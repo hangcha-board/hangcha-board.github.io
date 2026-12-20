@@ -43,10 +43,10 @@ function pjtTab() { return '<button type="button" role="tab" class="ctab mpjtab"
 function pjtFk(r, c, k) { return 'pjt-' + r + '-' + c + '-' + k; }
 function pjtIn(r, c, k, v, lab, nw) {
   var fk = pjtFk(r, c, k), ed = ui.pjtEd === fk;
-  var a = ' class="mpjin' + (nw ? ' mpjnewin' : ' autoh') + (ed ? '' : ' pnav') + '" data-fk="' + fk + '" data-pr="' + r + '" data-pc="' + c + '" data-pk="' + k + '"' + (nw ? ' data-new="1"' : ' data-c="pjtSet"') + ' spellcheck="false" autocomplete="off" aria-label="' + esc(lab) + '"';
-  return nw ? '<input' + a + ' placeholder="여기에 입력하세요" value="">' : '<textarea' + a + ' rows="1"' + (r < 0 && !v ? ' placeholder="' + pjtLetter(c) + '"' : '') + '>' + esc(v) + '</textarea>';
+  var a = ' class="mpjin autoh' + (nw ? ' mpjnewin' : '') + (ed ? '' : ' pnav') + '" data-fk="' + fk + '" data-pr="' + r + '" data-pc="' + c + '" data-pk="' + k + '"' + (nw ? ' data-new="1"' : ' data-c="pjtSet"') + ' spellcheck="false" autocomplete="off" aria-label="' + esc(lab) + '"';
+  return nw ? '<textarea' + a + ' rows="1" placeholder="여기에 입력하세요"></textarea>' : '<textarea' + a + ' rows="1"' + (r < 0 && !v ? ' placeholder="' + pjtLetter(c) + '"' : '') + '>' + esc(v) + '</textarea>';
 }
-function pjtInsHtml(r, c, k) { return '<input class="mpjin mpjnewin" data-fk="pjt-ins" data-pr="' + r + '" data-pc="' + c + '" data-pk="' + k + '" data-ins="1" spellcheck="false" autocomplete="off" placeholder="넣을 줄" aria-label="넣을 줄" value="">'; }
+function pjtInsHtml(r, c, k) { return '<textarea rows="1" class="mpjin mpjnewin autoh" data-fk="pjt-ins" data-pr="' + r + '" data-pc="' + c + '" data-pk="' + k + '" data-ins="1" spellcheck="false" autocomplete="off" placeholder="넣을 줄" aria-label="넣을 줄"></textarea>'; }   // 수주 105: 새 줄 · 넣을 줄 칸도 줄바꿈 글 칸(긴 글 "…" 잘림 없게)
 function pjtCellHtml(r, c, v, D) {
   var name = D.cols[c] || pjtLetter(c), L = pjtLines(v);
   var I = ui.pjtIns && ui.pjtIns.r === r && ui.pjtIns.c === c ? ui.pjtIns : null;
@@ -273,7 +273,7 @@ if (typeof document !== 'undefined') {
     }
     if (k === 'Tab') { stop(); pjtMove(el, e.shiftKey ? 'lt' : 'rt'); return; }
     if (k === 'Escape') { stop(); el.value = a.nw ? '' : el.defaultValue; pjtSel(el); if (!a.nw) autoH(el); return; }
-    if ((k === 'ArrowUp' || k === 'ArrowDown') && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) { stop(); pjtMove(el, k === 'ArrowUp' ? 'up' : 'dn'); return; }
+    if ((k === 'ArrowUp' || k === 'ArrowDown') && !e.ctrlKey && !e.altKey && !e.metaKey) { txtArrow(el, e); e.stopImmediatePropagation(); return; }   // 수주 105(사용자 "HOME버튼처럼"): 쓰는 중 ↑ ↓ = 글 안에서만(맨 앞 · 맨 끝). 칸 이동은 Enter · Esc 뒤 고른 칸에서
     if ((k === 'ArrowLeft' || k === 'ArrowRight') && a.nw && !el.value) { stop(); pjtMove(el, k === 'ArrowLeft' ? 'lt' : 'rt'); return; }   // 빈 새 줄 칸에선 옆 칸으로
     e.stopImmediatePropagation();   // 쓰는 중 다른 키는 앱 단축키(Ctrl+D · 목록 Delete 등)에 안 넘김
   }, true);
