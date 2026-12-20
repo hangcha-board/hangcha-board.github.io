@@ -4377,7 +4377,7 @@ T['수주 앱은 폰에서 늘 PC 버전(사용자 12/20 "폰 버전은 만들 �
   assert.equal(await d.page.evaluate(() => innerWidth), 1920, 'PC는 그대로'); assert.equal(await d.page.locator('.pcvbar').count(), 0); assert.deepEqual(d.errors, []); await d.close();
 };
 
-T['수주 110: 출하 · 도착 "예상 | 완료" 구분(12/20 사용자 "예상 출하일이 아니라 컨펌됐어 출하가 · 다르게 구분") — 우클릭 "✓ 출하 완료로 표시" → 초록 칸 ✓ · D-n · 확인 딱지 없음 · Ctrl+Z · 되돌리기 · 금주 변경사항 기록 · 이름표 "공장(GST) 예상 출하일" · "희망 도착일"'] = async () => {
+T['수주 111: 출하 · 도착 "예상 | 완료" 구분(12/20 사용자 "예상 출하일이 아니라 컨펌됐어 출하가 · 다르게 구분") — 우클릭 "✓ 출하 완료로 표시" → 초록 칸 ✓ · D-n · 확인 딱지 없음 · Ctrl+Z · 되돌리기 · 금주 변경사항 기록 · 이름표 "공장(GST) 예상 출하일" · "희망 도착일"'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1100 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
   const fk = (k) => p.locator('[data-fk="' + k + '"]'), lot = async () => (await h.doc()).cases.find(c => c.id === 'a2l0');
   const head = await p.locator('.apr[data-id="a2"] .poh').innerText();
@@ -4407,7 +4407,7 @@ T['수주 110: 출하 · 도착 "예상 | 완료" 구분(12/20 사용자 "예상
   assert.ok(await fk('trk-a2l0-date').evaluate(e => e.checkVisibility() && e.classList.contains('podn')), '프레젠테이션에도 완료 칸');
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['수주 110: Set-up(12/20 사용자 "1월 초에 출장 셋업 있다잖아, 그것도 추가") — 3번 판 · 항차마다 한 줄 [시기 · 지원 팀 · 인원 · 상태] · 빈 칸 느낌표 · 팀 = 업무 분장 · 저장 · 프레젠테이션은 빈 줄 뺌'] = async () => {
+T['수주 111: Set-up(12/20 사용자 "1월 초에 출장 셋업 있다잖아, 그것도 추가") — 3번 판 · 항차마다 한 줄 [시기 · 지원 팀 · 인원 · 상태] · 빈 칸 느낌표 · 팀 = 업무 분장 · 저장 · 프레젠테이션은 빈 줄 뺌'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1280, height: 1100 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
   const fk = (k) => p.locator('[data-fk="' + k + '"]'), lot = async () => (await h.doc()).cases.find(c => c.id === 'a2l0');
   const B = p.locator('.apr[data-id="a2"] .pobsu');
@@ -4432,7 +4432,7 @@ T['수주 110: Set-up(12/20 사용자 "1월 초에 출장 셋업 있다잖아, �
   const g = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1100 } }); await g.page.waitForTimeout(300); await g.page.click('.ctpres'); await g.page.waitForTimeout(200);
   assert.equal(await g.page.locator('.apr[data-id="a2"] .pobsu').evaluate(e => e.checkVisibility()), false, '빈 Set-up = 프레젠테이션에서 뺌'); assert.deepEqual(g.errors, []); await g.close();
 };
-T['수주 110: 목록 P\u004f 줄 끝 이름 = 업체와 같으면 뺌(12/20 사용자 "(업체 이름) 빼") · 다르면 그대로'] = async () => {
+T['수주 111: 목록 P\u004f 줄 끝 이름 = 업체와 같으면 뺌(12/20 사용자 "(업체 이름) 빼") · 다르면 그대로'] = async () => {
   for (const [ag, show] of [['alpha', false], ['BETA', true]]) {
     const d = apDoc(); Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: ag });
     const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page; await p.waitForTimeout(300);
@@ -4508,7 +4508,7 @@ T['수주: 금주 변경사항 — 모델 줄 단가(사용자 예 36,600 → 40
   assert.ok(/「둘째 할 일 고침」 내용/.test(t) && /\(빈 칸\) → \$36,600 [^→]+ → \$40,000 /.test(t), '화면 ' + t);
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['수주: RFQ 단계(12/20 사용자 "PO가 없대" · "RFQ때 임시로 적은 게 PO에서 바뀔 수 있잖아 … 안 바꾸면 어떡해" → "해줘") — [RFQ | PO] 고르기 · RFQ 값 딱지 · PO로 바꾸면 대조 필요 느낌표 · 고치거나 우클릭 PO와 같음 확인 · 금주 변경사항'] = async () => {
+T['수주: RFQ 단계(12/20 사용자 "PO가 없대" · "RFQ때 임시로 적은 게 PO에서 바뀔 수 있잖아 … 안 바꾸면 어떡해" → "해줘") — [RFQ | PO] 고르기 · RFQ 값은 기록만(칸 표시 없음) · PO로 바꾸면 대조 필요 느낌표 · 고치거나 우클릭 PO와 같음 확인 · 금주 변경사항'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
   const C = async id => (await h.doc()).cases.find(x => x.id === id);
   const put = async (fk, v) => { await p.locator('[data-fk="' + fk + '"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z(); };
@@ -4523,7 +4523,7 @@ T['수주: RFQ 단계(12/20 사용자 "PO가 없대" · "RFQ때 임시로 적은
   const n1 = Object.keys(c.pjRfq || {}).length + Object.keys(l.pjRfq || {}).length;
   assert.ok(n1 >= 3 && Object.values(c.pjRfq).every(v => v === 1), 'RFQ로 바꾸면 적힌 값 전부 RFQ 값 ' + JSON.stringify([c.pjRfq, l.pjRfq]));
   assert.ok(!('pohp-pjStg' in c.pjRfq), '단계 칸 자체는 안 셈');
-  assert.equal(await p.locator('.poh .rfqv').count(), n1, '칸마다 RFQ 딱지 ' + JSON.stringify([c.pjRfq, l.pjRfq, await p.$$eval('.poh .rfqv', a => a.map(e => e.getAttribute('data-fk')))]));
+  assert.equal(await p.locator('.poh .rfqv, .poh .rfqchk').count(), 0, 'RFQ 단계 = 칸엔 표시 없음(12/20 사용자 "RFQ 왜 겹치냐", 기록만)');
   assert.equal(await p.locator('[data-fk="apf-a2-pjPo"]').count(), 0, 'RFQ = P\u004f No. 칸 없음'); assert.equal(await p.locator('[data-fk="pohd-a2"]').count(), 0);
   assert.ok(/견적 요청 단계/.test(await p.locator('.porfqn').innerText()));
   assert.ok(/RFQ/.test(await rail()) && !/P\u004f No\.|확인 필요/.test(await rail()), '목록 = RFQ 딱지(번호 · 느낌표 없음) ' + await rail());
@@ -4537,6 +4537,7 @@ T['수주: RFQ 단계(12/20 사용자 "PO가 없대" · "RFQ때 임시로 적은
   c = await C('a2'); l = await C('a2l0');
   const n2 = n1 + 1; assert.equal(Object.values(c.pjRfq).concat(Object.values(l.pjRfq || {})).filter(v => v === 2).length, n2, '전부 2');
   assert.equal(await p.locator('.poh .rfqchk').count(), n2); assert.equal(await p.locator('.poh .rfqv').count(), 0);
+  const ov = await p.$$eval('.poh .rfqchk', a => a.map(e => [e.getAttribute('data-fk'), parseFloat(getComputedStyle(e).paddingLeft)]).filter(x => x[1] < 24)); assert.deepEqual(ov, [], '느낌표 칸 = 글이 느낌표 오른쪽(겹침 없음)');
   assert.equal(await p.locator('.porfqc').innerText(), 'RFQ 때 적은 값 ' + n2 + '개 P\u004f와 대조 안 함');
   assert.ok((await rail()).includes('대조 ' + n2), '목록 P\u004f 줄 = 대조 n ' + await rail());
   assert.equal(await p.locator('[data-fk="apf-a2-pjPo"]').count(), 1, 'P\u004f No. 칸 다시');

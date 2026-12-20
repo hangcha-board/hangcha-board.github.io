@@ -3073,12 +3073,11 @@ html.sj.pres .bscroll .posum:not(:has(.posr:not(.z))){display:none}
 html.sj.pres .bscroll .posum .posit.z>*{display:none}
 
 /* ───────── RFQ 단계 (64-rfq.js) ─────────
- * RFQ 때 적은 값 = 칸 안 왼쪽 작은 회색 "RFQ" 딱지(.rfqv). P/O로 바꾼 뒤 아직 대조 안 한 값 = 빨간 느낌표(.rfqchk, 빈 칸 느낌표와 같은 그림, 값은 그대로 보임) */
-:root{--sj-rfq:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='13' viewBox='0 0 25 13'%3E%3Crect x='.5' y='.5' width='24' height='12' rx='2.5' fill='%23eef0f4' stroke='%239aa1b1'/%3E%3Ctext x='12.5' y='9.4' font-family='Pretendard,Arial,sans-serif' font-size='8' font-weight='600' text-anchor='middle' fill='%234a5266'%3ERFQ%3C/text%3E%3C/svg%3E")}
-.poh .pgi.rfqv,.poh .trkin.rfqv,.main.sj .poh textarea.apf.rfqv{padding-left:34px;background-image:var(--sj-rfq);background-repeat:no-repeat;background-position:left 5px center;background-size:25px 13px}
-.poh select.pgsel.pgi.rfqv{padding-left:34px;background-image:var(--sj-rfq),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23687080' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E");background-position:left 5px center,right 7px center;background-size:25px 13px,auto}
-.poh .pgi.rfqchk,.poh .trkin.rfqchk,.main.sj .poh textarea.apf.rfqchk{padding-left:25px;background-image:var(--sj-bang);background-repeat:no-repeat;background-position:left 6px center;background-size:14px 14px;box-shadow:inset 0 0 0 1px #e5a29d}
-.poh select.pgsel.pgi.rfqchk{padding-left:25px;background-image:var(--sj-bang),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23687080' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E");background-position:left 6px center,right 7px center;background-size:14px 14px,auto;box-shadow:inset 0 0 0 1px #e5a29d}
+ * RFQ 단계 칸엔 아무 표시 없음(12/20 사용자 "RFQ 왜 겹치냐" → 칸마다 딱지 뺌, 기록만). P/O로 바꾼 뒤 아직 대조 안 한 값 = 빨간 느낌표(.rfqchk).
+ * 모든 칸 종류(한 줄 · 여러 줄 글 칸 · 고르는 칸 · 날짜 · 항차 칸)에서 글이 느낌표 오른쪽에서 시작하게 !important(칸마다 따로 준 padding을 이김) */
+.main.sj .poh input.rfqchk,.main.sj .poh textarea.rfqchk,.main.sj .poh select.rfqchk{padding-left:25px!important;background-image:var(--sj-bang)!important;background-repeat:no-repeat!important;background-position:left 6px center!important;background-size:14px 14px!important;box-shadow:inset 0 0 0 1px #e5a29d}
+.main.sj .poh textarea.rfqchk{background-position:left 6px top 6px!important}   /* 여러 줄 칸 = 느낌표는 첫 줄 옆, 글은 늘 느낌표 오른쪽(12/20 겹침 고침) */
+.main.sj .poh select.pgsel.rfqchk{padding-right:22px!important;background-image:var(--sj-bang),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23687080' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E")!important;background-position:left 6px center,right 7px center!important;background-size:14px 14px,auto!important}
 /* 카드 머리: 단계 고르기 · RFQ 안내 · 대조 안 한 수 */
 .pohd .postg select.pgsel{font-weight:600}
 .pohd .porfqn{font-size:12.5px;line-height:26px;color:var(--sj-ink3);white-space:nowrap}
@@ -3092,6 +3091,8 @@ html.sj.pres .bscroll .posum .posit.z>*{display:none}
 .wkev.wk-ok{color:var(--sj-ink,#181b22)}
 /* 프레젠테이션 = 딱지 · 느낌표 없이 값만(64-rfq.js rfqScan) */
 html.sj.pres .pohd .porfqc{display:none}
+/* 선적 줄 운송 · 인코텀즈(글 폭에 맞춘 작은 고르는 칸, 69-chlog.css --pmw): 느낌표 · ▾ 자리만큼 넓혀 고른 값이 가려지지 않게 */
+.main.sj .poh .poln>.pomode select.pgsel.pgi.rfqchk{width:calc(var(--pmw,56px) + 42px)!important;margin-right:0!important;padding:0 20px 0 25px!important;background-position:left 5px center,right 7px center!important}
 
 /* 금주 변경사항 탭 (63-wk.js) — 읽기만. 위 = 주 고르기 줄, 아래 = 업체 > P/O > 항차 묶음, 줄마다 번호 | 칸 | 흐름(옛 값 → 새 값 날짜 · 시간) */
 .wkw{max-width:1240px;border:1px solid var(--s7);border-radius:5px;background:#fff;overflow:clip}
