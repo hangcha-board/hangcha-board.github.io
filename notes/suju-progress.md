@@ -416,3 +416,4 @@
 ## 수주 85 · 원래 앱 143
 - 61-pres.js: presNoteH()/presDrag(.presng 손잡이, pointer 이벤트, hc_presnh), presRailBtn() + ACT.presRail(=railTog + 단추 글 바꿈), pres keydown Ctrl+\ → presRail, 목록 click 허용에서 .rsech · railFold 막음 뺌(.rfold .ud만 막음). 69-pres.css: .presrl · .presng · railoff gap 0.
 - 86 · 144: 61-pres.js presFree(#app 밖 = 안 막음, __hcLocked면 keydown 손 뗌), 90-main.js verGate visualViewport 맞춤.
+- 87 · 145: 61-pres.js presZoom/presPinch(두 손가락 touch → --presz zoom + --presw 1배 폭 고정, gesturestart 막음), 69-pres.css touch-action pan-x pan-y · 확대 중 붙박이 머리 static.

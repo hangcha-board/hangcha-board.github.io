@@ -16,7 +16,7 @@ ACT.presOn = function (el, e) {
 /* 왼쪽 목록 접기 · 펴기(12/20 사용자 "좌측 리스트도 프레젠테이션 화면에서 접었다 폈다 할 수 있게"): 띠 단추 · Ctrl+\\, 평소 접기와 같은 기억(hc_railoff) */
 function presRailBtn() { var off = typeof railOff === 'function' && railOff(); return '<button type="button" class="presrl' + (off ? ' off' : '') + '" data-a="presRail" aria-pressed="' + off + '" title="왼쪽 목록 ' + (off ? '펴기' : '접기') + ' (Ctrl+\\)">' + (typeof ICO_RAIL === 'string' ? ICO_RAIL : '') + '<span>' + (off ? '목록 펴기' : '목록 접기') + '</span></button>'; }
 ACT.presRail = function (el, e) { if (e) e.stopPropagation(); ACT.railTog(); var b = document.querySelector('.presbar .presrl'); if (b) b.outerHTML = presRailBtn(); };
-ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; render(); };
+ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; presZoom(1); render(); };
 function presOn() { return !!(SJ && ui.pres && !ui.tplView); }
 /* 그린 뒤(30-core render): 칸 모양만 바꿈. 끄면 다음 그리기에서 원래대로 */
 function presPaint(root) {
@@ -125,4 +125,34 @@ if (typeof document !== 'undefined') {
     }, true);
   });
   document.addEventListener('focusout', function (e) { if (e.target && e.target.classList && e.target.classList.contains('presnin')) { clearTimeout(presNoteT); presNoteSave(e.target); } }, true);
+}
+
+/* 두 손가락 확대 · 축소 = 종이 안만(12/20 사용자 "아이패드 줌인하면 슬라이드 노트가 아예 사라져"). 화면 전체 확대는 막고(touch-action · iOS gesture),
+ * 종이 내용만 1~4배로 키움, 두 손가락 가운데가 그 자리에 머물게. 밀기는 종이 안 굴리기. 위 띠 · 노트 · 목록은 늘 그대로 보임. 닫으면 1배 */
+function presZoom(z) {
+  var de = document.documentElement;
+  if (z > 1 && !de.classList.contains('preszm')) { var c = document.querySelector('.bscroll > *'); if (c) de.style.setProperty('--presw', c.getBoundingClientRect().width + 'px'); de.classList.add('preszm'); }   // 1배 때 폭을 재 둠
+  if (z === 1) { de.style.removeProperty('--presz'); de.style.removeProperty('--presw'); de.classList.remove('preszm'); } else de.style.setProperty('--presz', String(z));
+  presZoom.z = z;
+}
+presZoom.z = 1;
+if (typeof document !== 'undefined') {
+  var presPinch = null;
+  var pDist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
+  document.addEventListener('touchstart', function (e) {
+    if (!presOn() || !e.touches || e.touches.length !== 2 || (e.target.closest && e.target.closest('.presnote, .presbar')) || !(e.target.closest && e.target.closest('.main'))) return;
+    var b = document.querySelector('.bscroll'); if (!b) return; var r = b.getBoundingClientRect(), z = presZoom.z || 1;
+    var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+    presPinch = { b: b, d0: pDist(e.touches), z0: z, cx: (b.scrollLeft + mx) / z, cy: (b.scrollTop + my) / z, r: r };
+    e.preventDefault();
+  }, { capture: true, passive: false });
+  document.addEventListener('touchmove', function (e) {
+    if (!presPinch || !e.touches || e.touches.length !== 2) return; e.preventDefault();
+    var P = presPinch, z = Math.min(4, Math.max(1, P.z0 * pDist(e.touches) / P.d0)); z = Math.round(z * 100) / 100; if (z < 1.03) z = 1; presZoom(z);
+    var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - P.r.left, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - P.r.top;
+    P.b.scrollLeft = P.cx * z - mx; P.b.scrollTop = P.cy * z - my;
+  }, { capture: true, passive: false });
+  var pEnd = function (e) { if (presPinch && (!e.touches || e.touches.length < 2)) presPinch = null; };
+  document.addEventListener('touchend', pEnd, true); document.addEventListener('touchcancel', pEnd, true);
+  ['gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { if (presOn()) e.preventDefault(); }, { capture: true, passive: false }); });   // 아이패드 사파리: 화면 전체 확대 막기
 }
