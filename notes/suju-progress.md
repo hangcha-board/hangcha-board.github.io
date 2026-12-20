@@ -418,3 +418,11 @@
 - 86 · 144: 61-pres.js presFree(#app 밖 = 안 막음, __hcLocked면 keydown 손 뗌), 90-main.js verGate visualViewport 맞춤.
 - 87 · 145: 61-pres.js presZoom/presPinch(두 손가락 touch → --presz zoom + --presw 1배 폭 고정, gesturestart 막음), 69-pres.css touch-action pan-x pan-y · 확대 중 붙박이 머리 static.
 - 91 · 149: 55-pohead.js pohLotEff/pohAutoFill(20-store change 끝에서 호출, 같은 되돌리기), pohMQ 모델 = pohPick(data-c pohLotSet) 또는 .pomro, l.pjQm. 53-dates.js 날짜 칸 focus 때 요일 뗌(data-wd0). 50-bang.js 없앤 칸 placeholder '—'(data-bph). 61-pres.js 노트 = doc.meta 'pn:<열쇠>' 따로 된 기록. test '지우고 Ctrl+Z' · '선적 항차 모델 · 수량'.
+
+## 수주 93 · 원래 앱 151 (12/20) — PO 합계 오른쪽 · 판매 구도 | Deliver to = 선적 맨 아래
+- 55-pohead.js: pohSumHtml(M) = .posum(이름표 띠 .pobnd + .posr 총 수량 · 총 금액 + .poamtm 빠진 모델 번호). pohModsHtml 끝 = 표 .pombx + .posum + .pomft. 52-sjap.js pohBrFit: .pomods에서 표 오른쪽 끝 + 24 + .posum 폭 > 카드 안쪽이면 .sb(요약을 + 모델 추가 줄 오른쪽으로). 65-pohead.css .pomods = grid "tb . sum" / "ft . sum", .sb = "tb tb" / "ft sum".
+- pohCust(c, live) = .popty [.posale 판매 구도(GST → 수요처 → End-user, pohArr 화살표 svg) | .posite Deliver to(pohSite4, › 구분)], pohShipHtml 맨 끝(선적 .pobc 마지막). pohTop(기본)에서 뺌.
+- End-user: pohEuSel(select data-c="pohEu", 값 '' | 'same' | 'cur'(직접 적은 이름) | POH_OWN) → CHG.pohEu. 'same' = c.pjEuSame='1'. pjEuSame(c) = 플래그 또는 두 글 같음(예전 자료), pjEuName · pjTri(3자 무역) — sjRailPo도 씀. CHG.apSet: 수요처 고칠 때 예전에 같던 자료면 pjEuSame='1'로 굳힘, End-user를 직접 적으면 플래그 뗌.
+- pohVal: select Esc = option[selected] 값(전엔 defaultValue undefined라 빈 칸처럼 보였음, 모든 pgi 드롭다운).
+- 61-pres.js: 칸 오르기에 .posrow, 그룹 숨김 .posale/.posite, 수요처 없으면 판매 구도째 숨김, Deliver to 빈 칸 옆 › 숨김. 69-pres.css: 빈 .posr · 빈 .posum 숨김.
+- test '합계(총 수량' 새로, 지킴이에 "기본 칸에 수요처 · Deliver to 없음" · "End-user 글 칸은 고를 때만".

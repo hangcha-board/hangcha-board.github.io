@@ -66,17 +66,18 @@ function presTrim(root) {
   [].forEach.call(sc.querySelectorAll(PRES_F), function (x) {
     if (!presEmpty(x) || x.closest('.apg')) return;   // Task 카드 안은 줄 단위로만(아래)
     if (x.closest('.trkc')) { var tc = x.closest('.trkc'); if (![].some.call(tc.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); }) && !tc.querySelector('.trkro')) tc.classList.add('presv'); else x.classList.add('presv'); return; }   // 선적 줄 = 열 자리는 둠(같은 칸 안 빈 것 하나만이면 그것만 자리 두고 안 보임)
-    var u = x; while (u.parentNode && !u.parentNode.matches(PRES_CELL + ', .pobc, .pocv, .pocu, .posite, .pohd') && u.parentNode.querySelectorAll(PRES_F).length === 1) u = u.parentNode;
+    var u = x; while (u.parentNode && !u.parentNode.matches(PRES_CELL + ', .pobc, .pocv, .posrow, .pohd') && u.parentNode.querySelectorAll(PRES_F).length === 1) u = u.parentNode;
     hide(u); var k = u.previousElementSibling; if (k && k.classList.contains('pok')) hide(k);
   });
   /* 안에 칸이 있는데 보이는 값이 하나도 없는 묶음 = 통째로 */
-  [].slice.call(sc.querySelectorAll(PRES_CELL + ', .pocu, .posite')).reverse().forEach(function (g) {
+  [].slice.call(sc.querySelectorAll(PRES_CELL + ', .posale, .posite')).reverse().forEach(function (g) {
     var F = g.querySelectorAll(PRES_F); if (!F.length) return;
     if (![].some.call(F, function (y) { return !presEmpty(y); }) && !g.querySelector('.trkro, .ln, .pomno')) hide(g);
   });
-  /* 수요처 → End-user: 한쪽이 비면 사이 표시도 뺌 */
-  [].forEach.call(sc.querySelectorAll('.pocu'), function (g) { if (g.querySelector('.presh')) [].forEach.call(g.children, function (ch) { if (!ch.matches(PRES_F + ', .pok') && !ch.querySelector(PRES_F)) hide(ch); }); });
-  /* 글이 하나도 안 남은 줄 · 묶음(모델 표 아래 합계 줄 등) */
+  /* 판매 구도: 수요처가 비면 구도째 뺌(GST → 빈 칸이 남지 않게). Deliver to: 숨은 칸 옆 › 뺌 */
+  [].forEach.call(sc.querySelectorAll('.posale'), function (g) { var a = g.querySelector('.poagc'); if (a && a.classList.contains('presh')) hide(g); });
+  [].forEach.call(sc.querySelectorAll('.posite .posep'), function (x) { var pv = false, n = x.previousElementSibling, nx = x.nextElementSibling; for (; n; n = n.previousElementSibling) if (n.classList.contains('poc') && !n.classList.contains('presh')) pv = true; if (!pv || !nx || nx.classList.contains('presh')) hide(x); });
+  /* 글이 하나도 안 남은 줄 · 묶음(모델 표 아래 "+ 모델 추가" 줄 등) */
   [].forEach.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { if (!g.classList.contains('presh') && !String(g.innerText || '').trim()) hide(g); });
   /* Task: 할 일 줄도 해결할 문제도 없는 칸은 뺌 */
   [].forEach.call(sc.querySelectorAll('.aplot'), function (g) { if (!presLn(g)) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)

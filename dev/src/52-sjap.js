@@ -291,8 +291,10 @@ CHG.apSet = function (el) {
   if ((f === 'pjShip' || f === 'pjPoD') && v && !dateOk(v, f === 'pjShip')) return dateBad(el, true);   // 이상한 날짜는 저장 안 함(12/20)
   if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now(), f === 'pjPoD'), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17). 출하일 = 앞으로 올 날, PO 날짜 = 지난 날
   var sel = '[data-fk="apf-' + c.id + '-' + f + '"]';
-  if ((c[f] || '') === v) { showSaved(sel, v); return; }
+  if ((c[f] || '') === v && !(f === 'pjEndU' && c.pjEuSame)) { showSaved(sel, v); return; }   // End-user "직접 입력"으로 같은 글을 다시 적어도 동일 표시는 풂
   change(function () {
+    if (f === 'pjAgent' && !c.pjEuSame && typeof pjEuSame === 'function' && pjEuSame(c)) c.pjEuSame = '1';   // 예전 자료(End-user 글 = 수요처 글)는 수요처를 고쳐도 계속 "수요처와 동일"(12/20)
+    if (f === 'pjEndU' && c.pjEuSame) c.pjEuSame = '';   // 직접 적은 End-user = 수요처와 동일 아님
     c[f] = v; if (f === 'pjEndU') c.pjEndUMe = '1'; if (c.pjDq && c.pjDq[f]) { c.pjDq = Object.assign({}, c.pjDq); delete c.pjDq[f]; }   // 고쳐 쓰면 확인한 것으로
     if (f === 'pjPo' && v && !isLot(c) && (/^P\u004f \S+$/.test(c.name || '') ? c.name !== 'P\u004f ' + v : String(c.name || '').indexOf(v) < 0)) { if (!c.pjItem && c.name && !/^P\u004f \S+$/.test(c.name)) c.pjItem = c.name; c.name = 'P\u004f ' + v; }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 (날짜는 P\u004f Date 칸에만, 12/19 밤 사용자)
     touch('cases', c);
@@ -408,12 +410,17 @@ function apStamp(o, v, lv) { return SJ && !lv && o && IX.cs[o.id] === o && v && 
  * 표가 실제로 잡은 칸 폭을 읽어 그대로 씀. 다시 그릴 때 · 창 폭 · 표 폭이 바뀔 때(칸에 글을 쓰다 칸이 넓어질 때) 다시 맞춤 */
 var apRO = null, apROel = null;
 /* 모델 줄 = [우리 장비] → [물리는 Main Tool] 두 상자 나란히(12/20). 상자가 카드 오른쪽 밖으로 나가면 위아래로(.st, 화살표는 아래로) — 12/19 밤 사용자 "안 잘리게 해" */
+/* 모델 표: 두 쪽이 나란히 안 들어가면 위아래(.st). P\u004f 합계(.posum)는 표 오른쪽 끝, 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(.sb, 표가 좁아지지 않게) */
+var POH_SUMGAP = 24;
 function pohBrFit() {
   [].forEach.call(document.querySelectorAll('.poh .pomods'), function (m) {
-    m.classList.remove('st');
-    var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) + 1 : 1e9, over = false;
-    [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { if (t.getBoundingClientRect().right > lim) over = true; });
-    if (over) m.classList.add('st');
+    m.classList.remove('st'); m.classList.add('sb');   // 먼저 합계를 아래로 → 표가 폭을 다 씀
+    var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) + 1 : 1e9, over = false, right = 0;
+    [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { var r = t.getBoundingClientRect().right; if (r > lim) over = true; right = Math.max(right, r); });
+    if (over) { m.classList.add('st'); return; }
+    var s = m.querySelector(':scope > .posum'); if (!s) { m.classList.remove('sb'); return; }
+    [].forEach.call(m.querySelectorAll('.pomhd>.pomgt'), function (t) { right = Math.max(right, t.getBoundingClientRect().right); });
+    m.classList.remove('sb'); if (right + POH_SUMGAP + s.getBoundingClientRect().width > lim) m.classList.add('sb');   // 폭은 세로 모양(표 옆)일 때 잼
   });
 }
 function apFitHead() {
