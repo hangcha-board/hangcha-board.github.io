@@ -2408,7 +2408,8 @@ T['수주 관리표: 한 줄 = P\u004f(세 칸) · 번호 할 일 · 부서 · �
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1600 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
   assert.equal(await p.locator('.main.sj.ap').count(), 1, '관리표가 메인');
   assert.deepEqual(await p.$$eval('.colh.aph0 > *', a => a.map(e => e.textContent.trim().split(/\s+/)[0])), ['Task'], '아래 줄 = Task 칸 하나(사용자 12/19)');
-  assert.equal(await p.locator('.apr .apc1, .apr .apc2, .apr .apc3, .apr .apc5, .apr .appb, .apr [data-f="pjEval"], .apr [data-f="pjRmk"], .apr [data-f="pjPoNt"], .apr [data-f="pjWhy"], .apr [data-f="pjGoal"], .apr .aps').count(), 0, 'Eval. Period · Remarks · 진행 알약 · 메모 · 배경 · 경과 · 목표 없음');
+  assert.equal(await p.locator('.apr .apc1, .apr .apc2, .apr .apc3, .apr .apc5, .apr .appb, .apr [data-f="pjEval"], .apr [data-f="pjRmk"], .apr [data-f="pjPoNt"], .apr [data-f="pjWhy"], .apr .apc5 [data-f="pjGoal"], .apr .aps').count(), 0, 'Eval. Period · Remarks · 진행 알약 · 메모 · 배경 · 경과 없음(목표 = 카드 머리 밑 P\u004f 목표만, 수주 122)');
+  assert.equal(await p.locator('.apr .pogoal [data-f="pjGoal"]').count(), await p.locator('.apr .poh').count(), 'P\u004f 목표 = 카드마다 하나');
   assert.deepEqual(await p.$$eval('.apr[data-id="a1"] .apg > .aptk > .aptl', a => a.map(e => e.innerText)), ['Task1', 'Task2', 'Task3', 'Task4'], '머리 = Task1~Task4(사용자 12/19 "1행 4열")');
   assert.equal(await p.locator('.apr[data-id] .poh').count(), 2, 'P\u004f마다 맨 위 P\u004f 머리');
   assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a1', 'a2'], 'P\u004f마다 한 줄(항차는 줄 안)');
@@ -2883,7 +2884,8 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
     document.querySelectorAll('.poh .pob1').forEach(e => { if (e.querySelector('.posale, .posite, [data-f="pjAgent"], [data-f="pjEndU"], [data-f="pjFab"]')) bad.push('기본 칸에 고객사 · Deliver to(12/20 사용자 "선적 제일 아랫부분에")'); });
     document.querySelectorAll('.poh textarea[data-f="pjEndU"]:not(:focus)').forEach(() => bad.push('End-user = 드롭다운(고객사와 동일 | 직접 입력, 12/20 사용자)'));
     document.querySelectorAll('select option').forEach(o => { if (/예\s*:/.test(o.textContent)) bad.push('드롭다운 목록에 "예:" — ' + o.textContent); });
-    if (/예\s*:/.test(document.body.innerText)) bad.push('화면 글에 "예:"');   // 수주 120: 드롭다운만이 아니라 모든 칸(사용자 12/19 "예 들어간 거 다 빼", 12/20 희망 도착일 "예: 4/7" 그림)
+    if (/예\s*:/.test(document.body.innerText)) bad.push('화면 글에 "예:"');
+    if (/×\s*\d|\d\s*×/.test(document.querySelector('.bpane, .main').innerText + document.querySelector('.rail').innerText)) bad.push('수량 "×n" 표기(수주 121 사용자 "(모델)(2대) 이런 식으로")');   // 수주 120: 드롭다운만이 아니라 모든 칸(사용자 12/19 "예 들어간 거 다 빼", 12/20 희망 도착일 "예: 4/7" 그림)
     document.querySelectorAll('[placeholder],[title],[aria-label],[data-bph]').forEach(e => { const t = ['placeholder', 'title', 'aria-label', 'data-bph'].map(k => e.getAttribute(k) || '').join(' '); if (/예\s*:/.test(t)) bad.push('흐린 글 · 풀이에 "예:" — ' + t.trim().slice(0, 40)); });
     document.querySelectorAll('.poh *, .rail *').forEach(e => { if (!vis(e)) return; const s = getComputedStyle(e);
       if (/line-through/.test(s.textDecorationLine)) bad.push('취소선 ' + e.className);
@@ -3816,7 +3818,7 @@ T['수주 관리표: 12/19 저녁 사용자 — 이름표(PO No. · PO Date · G
   assert.ok(!labs.includes('고객'), '"고객" → "고객사"');
   const phs = await R2.locator('.pohd [placeholder], .pob1 [placeholder]').evaluateAll(a => a.map(e => e.getAttribute('placeholder')));
   assert.ok(phs.length >= 6 && phs.every(x => x === '확인 필요'), '빈 칸 흐린 글 = 모두 "확인 필요"(수주 120, "예:" 없음) ' + JSON.stringify(phs));
-  assert.equal(await R2.locator('.pob2 .poh0').innerText().then(t => /GST 칠러 모델명 × 수량/.test(t) && !/소요일|도착 예정/.test(t) && /도착지/.test(t)), true, '선적 표 머리(소요일 · 도착 예정 열 없음)');
+  assert.equal(await R2.locator('.pob2 .poh0').innerText().then(t => /GST 칠러 모델명 · 대수/.test(t) && !/소요일|도착 예정/.test(t) && /도착지/.test(t)), true, '선적 표 머리(소요일 · 도착 예정 열 없음)');
   assert.equal(await p.locator('.apxb, .potfo, [data-a="apAll"]').count(), 0, '펼치기 · 접기 단추 없음');
   /* 소요일 = 출하일 ─ +n일 → 도착 희망일 사이 화살표(사용자 12/19 "사이에 화살표 그어서 작게 +42일") */
   assert.match(await R2.locator('.trkr[data-id="a2l0"] .podays').innerText(), /^\+21일/, '1/30 → 2/20 = +21일 ' + await R2.locator('.trkr[data-id="a2l0"] .podays').innerText());
@@ -3907,7 +3909,7 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await R2.locator('.pob1 .poadd').click(); await Z(); assert.equal(await act(), 'pohm-a2-1-m', '+ = 새 모델 칸');
   await p.keyboard.type('M-20'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohm-a2-1-ch', 'Tab = 옆 칸(채널 수)'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohm-a2-1-q', 'Tab = 그다음 칸(판매 수량)');
   await p.keyboard.type('1'); await p.keyboard.press('Enter'); await Z();
-  assert.ok((await reds()).some(t => /M-20 ×\d+: 항차 줄이 없음/.test(t)), '항차에 없는 모델 = 빨강'); assert.equal(await R2.locator('.posum .potot .posv').innerText(), '5대', 'P\u004f 합계 총 수량');
+  assert.ok((await reds()).some(t => /M-20\(\d+대\): 항차 줄이 없음/.test(t)), '항차에 없는 모델 = 빨강'); assert.equal(await R2.locator('.posum .potot .posv').innerText(), '5대', 'P\u004f 합계 총 수량');
   await p.keyboard.press('Escape'); await Z();
   await fk('pohm-a2-0-m').click(); await p.keyboard.type('zz'); await p.keyboard.press('Escape'); await Z();
   assert.equal(await fk('pohm-a2-0-m').inputValue(), 'M-10', 'Esc = 원래 값'); assert.equal((await cs('a2')).pjMods[0].m, 'M-10');
@@ -4454,14 +4456,14 @@ T['수주 111: Set-up(12/20 사용자 "1월 초에 출장 셋업 있다잖아, �
   const g = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1100 } }); await g.page.waitForTimeout(300); await g.page.click('.ctpres'); await g.page.waitForTimeout(200);
   assert.equal(await g.page.locator('.apr[data-id="a2"] .pobsu').evaluate(e => e.checkVisibility()), false, '빈 Set-up = 프레젠테이션에서 뺌'); assert.deepEqual(g.errors, []); await g.close();
 };
-T['수주 114: 목록 P\u004f 줄 = 번호만 · 밑 한 줄 "모델 ×n → 도착(도시)"(12/20 "너무 지저분하고 너무 글씨가 많은데") · 수주 112: 번호 밑 작은 글(12/20 사용자 "어디로 가는지 띄운 거를 PO 번호 밑으로 · 조금 작은 글씨로 모델명 적어 주고") · 오른쪽 글 없음'] = async () => {
+T['수주 114: 목록 P\u004f 줄 = 번호만 · 밑 한 줄 "모델(n대) → 도착(도시)"(12/20 "너무 지저분하고 너무 글씨가 많은데") · 수주 112: 번호 밑 작은 글(12/20 사용자 "어디로 가는지 띄운 거를 PO 번호 밑으로 · 조금 작은 글씨로 모델명 적어 주고") · 오른쪽 글 없음'] = async () => {
   for (const [ag, eu, city, want] of [['BETA', '', 'Austin', 'M-20 → BETA(Austin)'], ['', '', 'Austin', 'M-20 → Austin'], ['alpha (austin)', '', 'Austin', 'M-20 → Austin'], ['BETA', 'End Co', 'Austin', 'M-20 → End Co(Austin)'], ['', '', '', 'M-20 → 도착지 확인 필요']]) {
     const d = apDoc(); Object.assign(d.cases.find(c => c.id === 'a1'), { pjAgent: ag, pjEndU: eu, pjEuSame: eu ? '' : '1', pjPlace: city });
     const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page; await p.waitForTimeout(300);
     await p.locator('.rail .ri[data-id="ca"]').first().click(); await p.waitForTimeout(200);
     const r = p.locator('.rail .ri[data-id="a1"]').first();
     assert.deepEqual(await r.locator('.rlmd').allInnerTexts(), [want], '번호 밑 한 줄 ' + JSON.stringify([ag, eu, city]) + ' (업체 이름과 같은 고객사 = 도시만, 3자 무역 = 최종 받는 곳만)');
-    const a2 = await p.locator('.rail .ri[data-id="a2"] .rlmd').allInnerTexts(); assert.ok(a2.length === 1 && /^→ /.test(a2[0]) && !/M-10/.test(a2[0]), '(수주 119, 사용자 "어디로 파는지 왜 안 적어") 항차 줄이 있는 P\u004f = 밑 줄에 도착만, 모델은 항차 줄에 ' + a2);
+    const a2 = await p.locator('.rail .ri[data-id="a2"] .rlmd').allInnerTexts(); assert.ok(a2.length === 1 && /^M-10\(\d+대\) → /.test(a2[0]), '(수주 122, 사용자 "어떤 걸 보내는지 적으라고" · "(모델)(2대) 이런 식으로") 항차 줄이 있는 P\u004f도 밑 줄 = 모델(n대) → 도착 ' + a2);
     assert.equal(await r.locator('.rlteu').count(), 0, '오른쪽 글 없음');
     const g = await r.evaluate(e => { const n = e.querySelector('.rlpo1').getBoundingClientRect(), m = e.querySelector('.rlmd'), mr = m.getBoundingClientRect(), t = e.querySelector('.rlpo1 .tx'); return [mr.top >= n.bottom - 1, parseFloat(getComputedStyle(m).fontSize) < parseFloat(getComputedStyle(t).fontSize), Math.abs(mr.left - n.left) < 2, getComputedStyle(m).color]; });
     assert.deepEqual(g.slice(0, 3), [true, true, true], '번호 밑 · 작은 글 · 번호 줄과 같은 왼쪽'); assert.equal(g[3], 'rgb(142, 149, 163)', '한 단계 연한 회색(ink4)');
@@ -4930,10 +4932,10 @@ T['수주 121 · 122: 메일 발송 — 옛 "대기" = 발송(날짜는 비움, 
 T['수주 119: 목록 — 항차 있는 P\u004f도 도착(12/20 사용자 "이건 뭐야 어디로 파는지 왜 안 적어") · 비면 "→ 도착지 확인 필요" · 항차마다 다르면 항차 줄 끝'] = async () => {
   const run = async (f) => { const d = apDoc(); f(d); const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1280, height: 900 } }), p = h.page; await p.waitForTimeout(300); await p.locator('.rail .ri[data-id="ca"]').first().click(); await p.waitForTimeout(200); const o = [await p.locator('.rail .ri[data-id="a2"] .rlmd').allInnerTexts(), await p.locator('.rail .ri.k2 .rldst').allInnerTexts()]; assert.deepEqual(h.errors, []); await h.close(); return o; };
   const lot2 = (d, pl) => { const l = JSON.parse(JSON.stringify(d.cases.find(c => c.id === 'a2l0'))); Object.assign(l, { id: 'a2l1', name: '2차', pjPlace: pl, order: 4 }); d.cases.push(l); };
-  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: 'Austin, TX' }); }), [['→ Austin, TX'], []], '업체 이름과 같은 고객사 = 도시만');
-  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: 'BETA', pjPlace: 'Austin, TX' }); }), [['→ BETA(Austin, TX)'], []], '다른 고객사 = 고객사(도시)');
-  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: '' }); }), [['→ 도착지 확인 필요'], []], '비면 확인 필요');
-  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: 'Austin, TX' }); lot2(d, 'Dallas'); }), [[], ['→ Austin, TX', '→ Dallas']], '항차마다 다르면 P\u004f 밑 대신 항차 줄 끝');
+  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: 'Austin, TX' }); }), [['M-10(2대) → Austin, TX'], []], '업체 이름과 같은 고객사 = 도시만(수주 122 모델(n대) 앞에)');
+  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: 'BETA', pjPlace: 'Austin, TX' }); }), [['M-10(2대) → BETA(Austin, TX)'], []], '다른 고객사 = 고객사(도시)');
+  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: '' }); }), [['M-10(2대) → 도착지 확인 필요'], []], '비면 확인 필요');
+  assert.deepEqual(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: 'Austin, TX' }); lot2(d, 'Dallas'); }), [['M-10(4대)'], ['→ Austin, TX', '→ Dallas']], '항차마다 다르면 P\u004f 밑은 모델만, 도착은 항차 줄 끝 ' + JSON.stringify(await run(d => { Object.assign(d.cases.find(c => c.id === 'a2'), { pjAgent: '', pjPlace: 'Austin, TX' }); lot2(d, 'Dallas'); })));
 };
 T['수주 120: 출하 완료면 이름표 "공장(GST) 출하일" · 화살표 실선 · 운송 그림은 운송 고르면 늘, 안 고르면 느낌표 + "운송 확인 필요" · 빈 칸 흐린 글 "확인 필요"(예: 없음)'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1100 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
@@ -4964,6 +4966,26 @@ T['수주 120: 출하 완료면 이름표 "공장(GST) 출하일" · 화살표 �
   /* 6 모든 항차 같은 규칙: 그림 또는 느낌표 중 하나는 꼭 */
   const all = await p.locator('.poh .poln[data-id] .podays').evaluateAll(a => a.map(e => !!e.querySelector('.poico') || !!e.querySelector('.pomdq')));
   assert.ok(all.length >= 2 && all.every(Boolean), '모든 항차 = 그림 또는 운송 확인 필요 ' + JSON.stringify(all));
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주 122: P\u004f 목표(12/20 사용자 "야 이거 목표. PO별로 나눠. PO 목표") — 카드 머리 밑 · 처음 값 = 업체 목표 · 고치면 그 P\u004f에만 · 비우면 느낌표 · 업체 목표 줄 없음 · 금주 변경사항 · Ctrl+Z · 프레젠테이션 / 수량 "모델(n대)"(사용자 "(모델)(2대) 이런 식으로")'] = async () => {
+  const d = apDoc(); const co = d.companies.find(x => x.id === 'ca'); co.bgl = [{ t: '업체 목표 글' }]; co.story = '업체 목표 글';
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1536, height: 1100 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
+  const g = (id) => p.locator('[data-fk="apf-' + id + '-pjGoal"]'), cs = async (id) => (await h.doc()).cases.find(c => c.id === id);
+  assert.equal(await p.locator('.apcobg').count(), 0, '업체 목표 줄 없음');
+  assert.deepEqual([await g('a1').inputValue(), await g('a2').inputValue()], ['업체 목표 글', '업체 목표 글'], '처음 값 = 업체 목표(모든 P\u004f)');
+  assert.ok(await g('a2').evaluate(e => !!e.closest('.pogoal') && e.closest('.poh').querySelector('.pohd').nextElementSibling === e.closest('.pogoal')), '카드 머리 바로 밑');
+  await g('a2').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('a2만의 목표'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.equal((await cs('a2')).pjGoal, 'a2만의 목표', '그 P\u004f에만 저장'); assert.ok(!('pjGoal' in (await cs('a1'))), '다른 P\u004f는 그대로'); assert.equal(await g('a1').inputValue(), '업체 목표 글');
+  assert.equal((await h.doc()).companies.find(x => x.id === 'ca').bgl[0].t, '업체 목표 글', '업체 목표 자료는 지우지 않음');
+  assert.ok((await h.doc()).meta.some(x => x.id.startsWith('wk:') && x.p === 'pjGoal' && !x.del), '금주 변경사항 기록');
+  await p.locator('.bscroll').click({ position: { x: 5, y: 5 } }).catch(() => {}); await p.keyboard.press('Control+z'); await Z();
+  assert.equal(await g('a2').inputValue(), '업체 목표 글', 'Ctrl+Z = 처음 값'); await p.keyboard.press('Control+y'); await Z(); assert.equal(await g('a2').inputValue(), 'a2만의 목표', 'Ctrl+Y');
+  await g('a1').click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.equal((await cs('a1')).pjGoal, '', '비우면 빈 값 저장(업체 목표로 안 돌아감)'); assert.equal(await g('a1').evaluate(e => e.classList.contains('bang')), true, '빈 P\u004f 목표 = 빨간 느낌표');
+  const qty = await p.locator('.apr[data-id="a2"] .poln[data-id="a2l0"] .pomq').innerText(); assert.ok(!/×/.test(qty) && /대/.test(qty), '선적 줄 = [모델] [n]대 ' + qty);
+  await p.click('.ctpres'); await Z(); assert.equal(await g('a2').evaluate(e => e.checkVisibility()), true, '프레젠테이션에 P\u004f 목표 보임');
   assert.deepEqual(h.errors, []); await h.close();
 };
 
