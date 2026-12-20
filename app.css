@@ -3277,6 +3277,63 @@ html.sj .sudpop .sudr.sub textarea.pgi.pota{min-height:24px;padding:2px 7px;font
 .sudpop .sudz{margin:2px 0 4px 38px;font-size:12px;color:var(--sj-ink3)}
 html.sj.pres .poh .posud,html.sj.pres .poh .posuds{display:none}
 
+/* ───────── 오른쪽 할 일 판 (수주 132, 66-tkp.js) ─────────
+ * 판 자리(.bpane) = 탭 줄 아래를 [P/O 카드(.bscroll) | 할 일 판(.tkp)] 둘로. 둘 다 따로 스크롤.
+ * 할 일 판 폭 = --tkp-w (66-tkp.js tkpCalc: 520~640, main 에 style 로) */
+html.sj .main.board.tkpon .tkps{flex:1;min-height:0;min-width:0;display:flex;justify-content:center}   /* 아주 넓은 화면: [카드 | 할 일 판]을 한 덩어리로 가운데(카드와 판 사이가 벌어지지 않게) */
+html.sj .main.board.tkpon .tkps>.bscroll.bd{flex:0 1 calc(var(--board-max) + 20px);min-width:0;min-height:0;padding:0 10px}
+.tkp{flex:none;width:var(--tkp-w);min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--sj-edge);background:var(--sj-bg)}
+.tkph{flex:none;display:flex;align-items:baseline;gap:8px;padding:14px 14px 8px;box-shadow:0 1px 0 var(--sj-line2);position:relative;z-index:1}
+.tkph h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em;line-height:30px;color:var(--sj-ink)}
+.tkps1{font-size:13px;font-weight:600;color:var(--sj-ink2)}
+.tkpn1{font-size:12.5px;font-weight:500;color:var(--sj-ink3)}
+.tkhint{margin-left:auto;font-size:11.5px;color:var(--sj-ink4);white-space:nowrap}
+.tkp .tkpb{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 0 14px;background:transparent}
+.tkend{height:40px}
+.tkco+.tkco{margin-top:22px}
+.tkco.shut+.tkco,.tkco+.tkco.shut{margin-top:10px}
+.tkcoh{display:flex;align-items:baseline;gap:6px;padding:0 2px 6px}
+.tkcoh .rcon{font-size:12px;color:var(--sj-ink4)}
+.tkcoh strong{font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--sj-ink)}
+.tkcoc{margin-left:2px;font-size:12px;color:var(--sj-ink3)}
+.tknone{margin:0 2px 8px;font-size:12.5px;color:var(--sj-ink3)}
+
+/* P/O 상자: 머리(접기 · 번호 · 제품 · P/O No. · 모델 → 도착 · 남은 n) + Task 세로로 */
+html.sj .main.sj.ap .apr.tkpo{margin:0 0 10px;border:1px solid var(--sj-edge);border-radius:6px;background:var(--sj-card);overflow:clip}
+html.sj .main.sj.ap .apr.tkpo.closed{opacity:.7}
+.tkpoh{display:flex;align-items:center;gap:2px;height:30px;padding:0 10px 0 4px;background:var(--sj-head);box-shadow:inset 0 -1px 0 var(--sj-line2);font-size:12.5px;color:var(--sj-ink);white-space:nowrap}
+.tkpo.ft .tkpoh{box-shadow:none}
+.tkpgo{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:30px;padding:0 4px;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;white-space:nowrap}
+.tkpoh:has(.tkpgo:hover){background:#d3dae8}
+.tkpgo:focus-visible{outline:2px solid var(--sj-accent);outline-offset:-2px;border-radius:4px}
+.tkpno{flex:none;min-width:14px;font-size:12px;font-weight:600;color:var(--sj-ink3)}
+.tkpk{flex:none;font-size:11px;font-weight:500;color:var(--sj-ink3)}
+.tkpgo b{flex:none;font-weight:600}
+.tkpgo b.need{font-weight:600;color:var(--sj-need-ink);background:transparent}   /* 안 적은 P/O No. = 왼쪽 목록 P/O 줄과 같은 모양(빨간 느낌표 · 우클릭으로 없앤 칸은 글만) */
+.tkpgo b.need.bang::before{content:'';display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1.5px;background:var(--sj-bang) center/12px 12px no-repeat}
+.tkpsum{flex:1;min-width:0;margin-left:4px;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--sj-ink3)}
+.tkpn{flex:none;font-size:11.5px;font-weight:600;color:var(--sj-ink2)}
+.tkpn.z{font-weight:500;color:var(--sj-ink4)}
+html.sj .main.sj.ap .apr.tkpo.cur{border-color:var(--sj-accent);box-shadow:0 0 0 1px var(--sj-accent)}
+.tkpo.cur .tkpoh{background:#dfe4f3}
+html.sj .main.sj.ap .apr.tkpo>.apg.tk4.tkst{display:block;margin:0;border:0;border-radius:0;background:transparent;overflow:visible}
+html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk{display:block}
+html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk+.aptk,html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk+.tkes{box-shadow:inset 0 1px 0 var(--sj-line)}
+html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.aptl{height:28px;padding:0 10px;background:transparent;box-shadow:none;font-size:12.5px}
+html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.apc4{padding:0 10px 8px}
+/* 아무것도 안 적힌 Task = 맨 아래 한 줄에 나란히(이름 + 쓰는 칸) */
+html.sj .main.sj.ap .apr.tkpo>.apg.tk4>.tkes{display:flex;flex-wrap:wrap;overflow:hidden;padding:0;background:#fafbfc}   /* 셋까지 한 줄, 넷(아무 Task도 안 쓴 P/O) · 좁은 판은 두 줄 — "여기에 입력하세요"가 안 꺾이는 폭 */
+.tkes>.aptk{flex:1 1 172px;min-width:0;display:flex;align-items:center;gap:6px;padding:2px 6px 2px 10px;box-shadow:-1px 0 0 var(--sj-line),0 -1px 0 var(--sj-line)}
+.tkes>.aptk>.aptl{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sj-ink2)}
+.tkes>.aptk>.aptl::before{content:'';flex:none;width:7px;height:7px;border-radius:2px;background:var(--tkc)}
+.tkes>.aptk>.apc4{flex:1;min-width:0}
+.tkes .approb,.tkes .apqw .apnum,.tkes .tplb{display:none}
+html.sj .main.sj.ap .tkes .apqw{margin:0;padding:0}
+html.sj .main.sj .tkes .apqw textarea.apq{padding:3px 1px}
+/* 머리를 눌러 왼쪽이 그 P/O로 갔을 때: 카드 테를 잠깐 강조 */
+html.sj .main.sj.ap .poh.tkflash{box-shadow:0 0 0 2px var(--sj-accent);transition:box-shadow .2s}
+@media print{ .tkp{display:none} }
+
 /* 금주 변경사항 탭 (63-wk.js) — 읽기만. 위 = 주 고르기 줄, 아래 = 업체 > P/O > 항차 묶음, 줄마다 번호 | 칸 | 흐름(옛 값 → 새 값 날짜 · 시간) */
 .wkw{max-width:1240px;border:1px solid var(--s7);border-radius:5px;background:#fff;overflow:clip}
 .wknav{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--s7);background:var(--sj-head,#f4f5f8)}

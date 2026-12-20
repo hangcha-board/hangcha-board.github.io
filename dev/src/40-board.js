@@ -648,7 +648,7 @@ function dgDown(e) {
   if (bg) { var bd = bg.parentNode, lz = bd.closest('.lanes'); dg = { band: 1, id: bd.getAttribute('data-ids'), ids: bd.getAttribute('data-ids').split(','), cid: lz.getAttribute('data-id'), el: bd, x: e.clientX, y: e.clientY, on: false }; e.preventDefault(); return; }
   var ln = e.target.closest('.ln[data-dg]');
   if (ln) { dg = { id: ln.getAttribute('data-id'), el: ln, x: e.clientX, y: e.clientY, on: false }; return; }
-  var tr0 = e.target.closest('.bd .crow[data-id]') || (SJ && e.target.closest('.apr[data-id]'));   // 건 카드의 빈 자리 어디든 잡으면 카드째 순서 바꾸기 (줄 · 입력칸은 제외). 수주 관리표: P\u004f 한 줄의 빈 자리
+  var tr0 = e.target.closest('.bd .crow[data-id]') || (SJ && e.target.closest('.apr[data-id]:not(.tkpo)'));   // 건 카드의 빈 자리 어디든 잡으면 카드째 순서 바꾸기 (줄 · 입력칸은 제외). 수주 관리표: P\u004f 한 줄의 빈 자리
   if (tr0 && !e.target.closest('.qrow,.ln,.band,.sji,.apl,.sjsr,.apdet,.appl,.apcobg')) { var tr = tr0; dg = { id: tr.getAttribute('data-id'), el: tr, x: e.clientX, y: e.clientY, on: false, cs: 1 }; if (fxIn && inInfo) { e.preventDefault(); dg.focus = fxIn; } }
 }
 document.addEventListener('mousedown', dgDown);
@@ -745,7 +745,7 @@ function dgMove(e) {
     return;
   }
   if (dg.cs) {   // 건: 같은 업체 · 같은 층 안에서만
-    var tr = under && under.closest && (under.closest('.bd .crow[data-id]') || (SJ && under.closest('.apr[data-id]'))), t = tr && IX.cs[tr.getAttribute('data-id')];
+    var tr = under && under.closest && (under.closest('.bd .crow[data-id]') || (SJ && under.closest('.apr[data-id]:not(.tkpo)'))), t = tr && IX.cs[tr.getAttribute('data-id')];
     var inGroup = t ? (t.id === dg.id || dg.rows.some(function (x) { return x.contains(tr); }) || dg.sibs.some(function (sb) { return sb.els.some(function (x) { return x.contains(tr); }); })) : !!(under && under.closest && under.closest('.cog') && under.closest('.cog') === dg.el.closest('.cog'));
     dropAt = dgShift(inGroup ? cy : null); return;
   }

@@ -65,8 +65,9 @@ function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co,
 
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
-  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = apTk4(c, lots, open, live);
+  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = TKP ? '' : apTk4(c, lots, open, live);
   var F = ui.fold || {}, fp = !!F['pc:' + c.id], ft = !!F['tk:' + c.id];   // 수주 104 사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각" = P\u004f 카드 · Task 칸 따로 접기(이 기기에 기억)
+  if (TKP) return '<div class="apr' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '</div>';   // 수주 132: Task = 오른쪽 할 일 판(66-tkp.js tkpBlockHtml)에
   return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4' + ((t4.match(/class="aptk k\d tkf"/g) || []).length > 1 ? ' tkm' : '') + '">' +   // 맨 위 = P\u004f 머리(55-pohead.js). tkm = 할 일 적힌 Task 칸이 둘 이상(좁은 창에선 2열로)
     t4 + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
 }
@@ -316,13 +317,14 @@ CHG.apSet = function (el) {
 /* 칸마다 저장 함수(data-c): 사이트 = pohSite(지역 · Fab 합침), 나머지 = apSet */
 function apSave(el) { var f = CHG[el.getAttribute('data-c')]; return (typeof f === 'function' ? f : CHG.apSet)(el); }
 ENT.apFEnter = function (el) {
-  var nf = window.__noFocus, row = el.closest('.apr'), L = row ? pohNavList(row) : [], nx = L[L.indexOf(el) + 1], nfk = nx ? nx.getAttribute('data-fk') : '';   // P\u004f 머리 칸(55-pohead)과 이어서
+  var nf = window.__noFocus, row = el.closest('.apr'), L = row ? apNavAll(row) : [], nx = L[L.indexOf(el) + 1], nfk = nx ? nx.getAttribute('data-fk') : '';   // P\u004f 머리 칸(55-pohead)과 이어서
   apSave(el);
   if (nf) return;
   var q = nfk && document.querySelector('[data-fk="' + nfk + '"]');
   if (q) { focusQuiet(q); var n = q.value.length; try { q.setSelectionRange(n, n); } catch (x) {} }
   else { var a = document.activeElement; if (a && a.blur) a.blur(); }
 };
+function apNavAll(row) { var id = row.getAttribute('data-id'), L = []; [].forEach.call(id ? document.querySelectorAll('.apr[data-id="' + id + '"]') : [row], function (r) { L = L.concat(pohNavList(r)); }); return L; }   // 수주 132: P\u004f 카드 칸 → 오른쪽 할 일 판 그 P\u004f 상자 칸(66-tkp.js) 순서로
 /* Tab = 저장하고 같은 줄 다음 칸(사양 트리 칸 포함), Shift+Tab = 앞 칸. Esc = 쓰던 것 버리고 원래 값 */
 function apTab(el, dir) {
   var row = el.closest('.apr'), rid = row && row.getAttribute('data-id'); if (!rid) return;
@@ -331,8 +333,7 @@ function apTab(el, dir) {
   var a = document.activeElement; if (a && a.blur) a.blur();
   setTimeout(function () {
     var r2 = document.querySelector('.apr[data-id="' + rid + '"]'); if (!r2) return;
-    var L = pohNavList(r2);
-    var cur = r2.querySelector(me), n = L[L.indexOf(cur) + dir]; if (!n) return;
+    var L = apNavAll(r2), cur = L.filter(function (x) { return x.matches(me); })[0], n = L[L.indexOf(cur) + dir]; if (!n) return;   // 수주 132: 같은 P\u004f 상자가 둘(왼쪽 카드 · 오른쪽 할 일 판) → 이어서 한 줄로
     focusQuiet(n); if (n.tagName === 'INPUT') { try { n.select(); } catch (er) {} } else { var q = n.value.length; try { n.setSelectionRange(q, q); } catch (er) {} }
   }, 0);
 }

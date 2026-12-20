@@ -1199,7 +1199,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
   else if (k === 'ArrowUp' || k === 'ArrowDown') { to = pohVert(el, k === 'ArrowUp' ? -1 : 1); if (!to) return; }
   else return;
   e.preventDefault(); e.stopPropagation();
-  if (go && row) { var L = pohNavList(row), nx = L[L.indexOf(el) + go]; to = nx ? pohKeyOf(nx) : ''; } else if (to) to = '[data-fk="' + to + '"]';
+  if (go && row) { var L = row.classList.contains('apr') && typeof apNavAll === 'function' ? apNavAll(row) : pohNavList(row), nx = L[L.indexOf(el) + go]; to = nx ? pohKeyOf(nx) : ''; } else if (to) to = '[data-fk="' + to + '"]';
   var fk = to && /^\[data-fk="([^"]+)"\]$/.exec(to), fn = CHG[el.getAttribute('data-c')];
   ui.focus = fk ? fk[1] : ''; try { if (fn) fn(el); } finally { ui.focus = ''; }
   var q = to && document.querySelector(to);

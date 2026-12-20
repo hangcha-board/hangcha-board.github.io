@@ -90,7 +90,7 @@ function dupTarget() {
   var h = f2Hover && f2Hover.closest ? f2Hover : null, b;
   if (h && !h.closest('.rail')) {
     if ((b = h.closest('.bd .ln[data-id]')) && IX.item[b.getAttribute('data-id')]) return { k: 'item', id: b.getAttribute('data-id') };
-    if ((b = h.closest('.bd .mcard[data-id], .bd .crow[data-id], .bd .apr[data-id]:not(.apnew)')) && IX.cs[b.getAttribute('data-id')]) return { k: 'case', id: b.getAttribute('data-id') };
+    if ((b = h.closest('.bd .mcard[data-id], .bd .crow[data-id], .bd .apr[data-id]:not(.apnew):not(.tkpo)')) && IX.cs[b.getAttribute('data-id')]) return { k: 'case', id: b.getAttribute('data-id') };
     if ((b = h.closest('.bd .cohr[data-id], .bd .apco[data-id]')) && IX.company[b.getAttribute('data-id')]) return { k: 'co', id: b.getAttribute('data-id') };
   }
   if (h && (b = h.closest('.rail .ri[data-id]')) && b.getAttribute('data-id')) return b.getAttribute('data-a') === 'goCo' ? { k: 'co', id: b.getAttribute('data-id') } : IX.cs[b.getAttribute('data-id')] ? { k: 'case', id: b.getAttribute('data-id') } : null;
