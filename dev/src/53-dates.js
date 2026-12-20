@@ -65,7 +65,7 @@ var ICO_CAL = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="c
  * 칸 = 글처럼 보이는 쓰는 칸: Enter = 저장하고 아래 항차, Shift+Enter · ↑ = 위, ↓ = 아래, Tab · Shift+Tab = 옆 칸, Esc = 원래 값, F2 = 글 끝으로.
  * "5월 초"처럼 대략 쓴 값도 그대로(늦음은 가장 이른 날로 따짐). 빈 칸 = 빨간 "미확인". 약속일보다 늦으면 빨강 + 며칠, 14일 안이면 D-n */
 var TRK_F = ['date', 'pjShip', 'pjEta', 'pjAcc'];
-var TRK_LAB = { date: 'P\u004f 약속일', pjShip: '공장 출하', pjEta: '도착', pjAcc: '30% 승인' };
+var TRK_LAB = { date: 'P\u004f 약속일', pjShip: '공장(GST) 출하일', pjEta: '도착', pjAcc: '30% 승인' };
 function trkIso(f) { return f === 'date' || f === 'pjAcc'; }
 /* 칸 글 → { t: 가장 이른 날, ap: 대략인지 } */
 var TRK_WD_RE = /(\d)\s*\(\s*[일월화수목금토]\s*\)/g;   // "2027.3.15(월)"의 요일은 읽을 때 뗌(요일은 그릴 때 자동으로 붙임)
@@ -218,12 +218,17 @@ if (SJ) document.addEventListener('keydown', function (e) {
 /* 날짜 칸을 고치려고 들어가면(누르기 · F2 · 바로 치기) 칸 안은 요일 없이 "2027.3.2"만 — 어떤 꼴로 치면 되는지 보이게(12/20 사용자 "요일은 빼고, 아니면 벙찌니까").
  * 보여 줄 땐 그대로 "2027.3.2(화)". 안 고치고 나오면 원래 글로 되돌림(저장 안 함). 앱의 모든 날짜 칸 같은 규칙 */
 var DATE_WD_ONLY = /^(\d{4}\.\d{1,2}\.\d{1,2})\s*\(\s*[일월화수목금토]\s*\)$/;
+function dateEditStrip(el) {
+  if (!SJ || !el || el.tagName !== 'INPUT' || el.readOnly || el.hasAttribute('data-wd0')) return;
+  var m = DATE_WD_ONLY.exec(String(el.value || '').trim()); if (!m) return;
+  el.setAttribute('data-wd0', el.value); el.value = m[1];
+  try { if (el.selectionStart != null) { var n = el.value.length; el.setSelectionRange(n, n); } } catch (x) {}
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('focusin', function (e) {
     var el = e.target; if (!SJ || !el || el.tagName !== 'INPUT' || el.readOnly) return;
-    var m = DATE_WD_ONLY.exec(String(el.value || '').trim()); if (!m) return;
-    el.setAttribute('data-wd0', el.value); el.value = m[1];
-    try { if (el.selectionStart != null) { var n = el.value.length; el.setSelectionRange(n, n); } } catch (x) {}
+    if (typeof pohCellOf === 'function' && pohCellOf(el) && el !== pohEd) return;   // P/O 칸을 키로 고르기만 한 상태(엑셀 고른 칸) = 보여 주는 글 그대로. 고치기 시작할 때(pohEdit) 뺌
+    dateEditStrip(el);
   }, true);
   document.addEventListener('focusout', function (e) {
     var el = e.target; if (!el || !el.hasAttribute || !el.hasAttribute('data-wd0')) return;

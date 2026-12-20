@@ -3,7 +3,9 @@
  * 탭 줄 맨 오른쪽(끌어서 옮기는 탭 아님) "프레젠테이션" → 판(Dashboard)을 화면 전체를 덮는 어두운 틀 안 흰 종이로 띄움.
  * 위 띠 = "프레젠테이션 · 읽기 전용" + 닫기(Esc). 안에서는 아무것도 못 고침: 누르기 · 쓰기 · 우클릭 · 끌기 · 붙여 넣기 막음(굴리기는 됨).
  * 적는 칸 테 · 회색 면 · 느낌표 · 고르는 칸 화살표 · "여기에 입력하세요" 줄 · + 단추 · ✕ 숨김, 빈 칸 = 흐린 "—". 자료는 그대로(화면만). */
-function presTab() { return SJ ? '<button type="button" class="ctab ctpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)">프레젠테이션</button>' : ''; }
+/* 12/20 사용자 "프레젠테이션 너무 작아서 누르기 힘들어, 잘 안 보이고" · "이런 데(업체 제목 줄) 어딘가" → 탭 줄에서 빼서 Dashboard 제목 줄 맨 오른쪽 또렷한 단추(화면 바꾸기가 아니라 '하는 일'이라 탭이 아님). 전체 · 어느 업체든 같은 자리 */
+function presTab() { return ''; }
+function presHeadBtn() { return SJ ? '<button type="button" class="ctpres bpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)"><span class="bpresi" aria-hidden="true"></span>프레젠테이션</button>' : ''; }
 function presBar() {
   return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +
     presRailBtn() + '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>' + presNoteHtml();

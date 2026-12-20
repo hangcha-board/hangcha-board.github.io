@@ -23,6 +23,8 @@
 .poh .pgi:hover:not([readonly]):not(:disabled),.poh .trkin:hover:not([readonly]),.main.sj .poh textarea.apf:hover:not([readonly]){background-color:var(--sj-fill-h)}
 .poh .pgi:focus,.poh .trkin:focus,.main.sj .poh textarea.apf:focus{background-color:#fff;border-color:var(--sj-accent);box-shadow:0 0 0 2px var(--sj-ring)}
 .poh .pnav:focus{background-color:var(--sj-fill);border-color:var(--sj-accent);box-shadow:0 0 0 2px var(--sj-accent);caret-color:transparent}   /* 키로 온 칸 = 엑셀 고른 칸 */
+.poh .pnav::selection{background:transparent;color:inherit}
+.poh .pnav{cursor:cell}   /* 12/20 사용자 "텍스트 수정할 수 있을 것처럼 하지 마, 엑셀 셀처럼 테두리가 두꺼워지는 식으로": 고른 칸 = 두꺼운 테만, 글에 파란 바탕 · 커서 없음. 고치기(누름 · F2 · 바로 치기) 때만 흰 칸 + 커서 */
 .poh .pgi[readonly],.poh .pgi:disabled,.poh .trkin[readonly],.main.sj .poh textarea.apf[readonly]{background-color:transparent;cursor:default}   /* 못 고치는 칸(끝난 P/O) = 글만 */
 .poh .pgi::placeholder,.poh .trkin::placeholder,.main.sj .poh textarea.apf::placeholder{color:var(--sj-ink4);font-weight:400;opacity:1}
 .poh .pgi.bad,.poh .trkin.bad,.poh input[aria-invalid="true"]{background:var(--sj-bad-bg)!important;box-shadow:inset 0 0 0 1px var(--sj-bad)!important;color:var(--sj-bad)}   /* 오류 칸 = 분홍 면 + 빨간 글 한 모양. 못 읽는 값(저장 안 됨)은 가는 빨간 테 하나 더 */
@@ -246,7 +248,8 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .pomq .trkin[data-f="model"]{font-weight:600}
 .poh .pomq .trkin[data-f="qty"]{min-width:1.8em}   /* 수량 칸 = 기본 구역 판매 수량 칸과 같은 크기 */
 .poh .pomq .z{color:var(--sj-ink4)}
-.poh .pomtt{display:inline-flex;align-items:center;gap:4px;min-width:0;margin-left:6px;font-size:12px;font-weight:500;color:var(--sj-ink3);white-space:normal;overflow-wrap:anywhere}   /* → 물리는 Main Tool(기본에서 고른 값) */
+.poh .pomtt{display:inline-flex;align-items:center;gap:4px;min-width:0;margin-left:6px;font-size:12px;font-weight:500;color:var(--sj-ink3);white-space:normal;overflow-wrap:anywhere}
+.poh .poln .pomq .pomtt{flex:none;white-space:nowrap;overflow-wrap:normal}   /* 선적 줄 '→ Main Tool' = 한 줄(1280에서 'Tool A'가 한 글자씩 세로로 꺾였음) */   /* → 물리는 Main Tool(기본에서 고른 값) */
 .poh .pomode{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .poh .pomode .pgsel{min-width:3.2em}
 .poh .podd{flex:none;margin-right:2px;font-size:12px;font-weight:600;color:var(--sh,var(--sj-ink3));font-variant-numeric:tabular-nums;white-space:nowrap}   /* 출하일 앞 D-n */

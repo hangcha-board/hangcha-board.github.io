@@ -2900,11 +2900,33 @@ T['수주: 지우고 Ctrl+Z → 그대로 되살아남 · Ctrl+Y → 다시 지�
   await cycle('제품 스펙 줄 (우클릭 삭제하기)', async () => { await rc(p.locator('.specr[data-i="0"] .c-m'), 'specDel'); });
   assert.deepEqual(bad, [], '안 되는 곳: ' + JSON.stringify(bad, null, 1)); assert.deepEqual(h.errors, []); await h.close();
 };
+T['수주 관리표: 고른 칸 = 엑셀 셀처럼(12/20 사용자 "텍스트 수정할 수 있을 것처럼 하지 마 · 셀 테두리가 두꺼워진다든지") — 키로 고른 칸은 두꺼운 테만 · 글 바탕 · 커서 없음 · 날짜 요일 그대로, F2 · 누르기 = 흰 칸 고치기 · 프레젠테이션 탭 크기'] = async () => {
+  const d = apDoc(); const l = d.cases.find(c => c.id === 'a2l0'); l.pjShip = '2027.3.1'; l.date = '2027.4.20';
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1536, height: 1100 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
+  const fk = (k) => p.locator('[data-fk="' + k + '"]');
+  const st = () => p.evaluate(() => { const a = document.activeElement, c = getComputedStyle(a), s = getComputedStyle(a, '::selection'); return { fk: a.dataset.fk, nav: a.classList.contains('pnav'), selBg: s.backgroundColor, caret: c.caretColor, bg: c.backgroundColor, ring: c.boxShadow, v: a.value }; });
+  await fk('trk-a2l0-pjShip').focus(); await Z();
+  let a = await st(); assert.ok(a.nav, '키로 고른 칸 ' + JSON.stringify(a));
+  assert.equal(a.selBg, 'rgba(0, 0, 0, 0)', '글에 파란 바탕 없음'); assert.equal(a.caret, 'rgba(0, 0, 0, 0)', '커서 없음'); assert.match(a.ring, /2px/, '두꺼운 테');
+  assert.match(a.v, /^2027\.3\.1\([일월화수목금토]\)$/, '고르기만 = 요일 그대로 ' + a.v);
+  const fill = a.bg;
+  await p.keyboard.press('F2'); await Z(); a = await st();
+  assert.ok(!a.nav, 'F2 = 고치기'); assert.equal(a.v, '2027.3.1', '고칠 땐 요일 빼고'); assert.notEqual(a.bg, fill, '고치기 = 흰 칸 ' + a.bg + ' ' + fill + ' ' + a.ring); assert.notEqual(a.caret, 'rgba(0, 0, 0, 0)', '커서 보임');
+  await p.keyboard.press('Escape'); await Z(); a = await st(); assert.ok(a.nav, 'Esc = 다시 고른 칸');
+  await p.keyboard.press('ArrowRight'); await Z(); a = await st(); assert.ok(a.nav && a.fk !== 'trk-a2l0-pjShip', '방향키 = 옆 칸 고르기 ' + a.fk);
+  await p.locator('h1').first().click(); await Z();
+  assert.match(await fk('trk-a2l0-pjShip').inputValue(), /\(.\)$/, '나오면 요일 그대로');
+  await fk('apf-a2-pjPo').click(); await Z(); a = await st(); assert.ok(!a.nav && a.fk === 'apf-a2-pjPo', '누르면 바로 고치기');
+  /* 프레젠테이션 탭: 다른 탭만큼 */
+  const tb = await p.evaluate(() => { const q = document.querySelector('.pjbar .ctpres').getBoundingClientRect(); return [q.width >= 110, q.height >= 30, getComputedStyle(document.querySelector('.ctpres')).borderTopWidth]; });
+  assert.deepEqual(tb, [true, true, '1px'], '프레젠테이션 탭 크기 · 테 ' + tb);
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['수주 관리표: 선적 항차 "모델 × 수량 → Main Tool" 한 줄 (1280 ~ 3440 폭에서 수량 칸이 다음 줄로 안 꺾임)'] = async () => {
   for (const two of [false, true]) for (const width of [1280, 1536, 1920, 3440]) {
-    const d = apDoc(); const a2 = d.cases.find(c => c.id === 'a2'); a2.pjMods = two ? [{ m: 'MX-100', q: '3', mt: 'Tool-A' }, { m: 'SC-20', q: '2', mt: 'Tool-B' }] : [{ m: 'MX-100', q: '3', mt: 'Tool-A' }];
+    const d = apDoc(); const a2 = d.cases.find(c => c.id === 'a2'); a2.pjMods = two ? [{ m: 'MX-100', q: '3', mt: 'Tool A' }, { m: 'SC-20', q: '2', mt: 'Tool B long name' }] : [{ m: 'MX-100', q: '3', mt: 'Tool A' }];
     const h = await sjOpen({ doc: d, ap: true, viewport: { width, height: 1200 } }), p = h.page; await p.waitForTimeout(300);
-    const r = await p.evaluate(() => [...document.querySelectorAll('.poh .poln[data-id] .pomq')].map(q => { const k = [...q.children].filter(c => c.getBoundingClientRect().width > 0 && !c.classList.contains('pomtt')).map(c => c.getBoundingClientRect()); const L = q.closest('.polines'); return { over: L.getBoundingClientRect().right - L.closest('.poh').getBoundingClientRect().right, dbg: [getComputedStyle(L).gridTemplateColumns, Math.round(L.getBoundingClientRect().width), Math.round(L.parentElement.getBoundingClientRect().width), [...q.children].map(c => c.className + ':' + Math.round(c.getBoundingClientRect().top) + '/' + Math.round(c.getBoundingClientRect().width))].join(' | '), n: k.length, spread: k.length ? Math.max(...k.map(b => b.top)) - Math.min(...k.map(b => b.top)) : 0 }; }));
+    const r = await p.evaluate(() => [...document.querySelectorAll('.poh .poln[data-id] .pomq')].map(q => { const k = [...q.children].filter(c => c.getBoundingClientRect().width > 0).map(c => c.getBoundingClientRect()); const L = q.closest('.polines'); return { over: L.getBoundingClientRect().right - L.closest('.poh').getBoundingClientRect().right, dbg: [getComputedStyle(L).gridTemplateColumns, Math.round(L.getBoundingClientRect().width), Math.round(L.parentElement.getBoundingClientRect().width), [...q.children].map(c => c.className + ':' + Math.round(c.getBoundingClientRect().top) + '/' + Math.round(c.getBoundingClientRect().width))].join(' | '), n: k.length, spread: k.length ? Math.max(...k.map(b => b.top)) - Math.min(...k.map(b => b.top)) : 0 }; }));
     if (!r.length) throw new Error('항차 줄 없음');
     r.forEach(x => assert.ok(x.spread < 6, width + ' 폭' + (two ? ' (모델 둘)' : '') + ': 모델 · × · 수량이 한 줄이 아님 (위아래 차이 ' + x.spread + 'px) ' + (process.env.DBG ? x.dbg : ''))); r.forEach(x => assert.ok(x.over <= 0.5, width + ' 폭: 선적 줄이 카드 밖으로 ' + x.over + 'px'));
     assert.deepEqual(h.errors, []); await h.close();
@@ -2944,9 +2966,9 @@ T['수주 관리표: 선적 항차 모델 · 수량 = 위 모델 줄에서(12/20
 T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트하게 · 수정 불가 · 다른 창 느낌 · 탭 제일 우측 · 정보 없는 칸은 다 빼고") — 탭 줄 맨 오른쪽 · 덮개 + 읽기 전용 띠 · 아무것도 못 고침 · 빈 칸 · 단추 숨김 · Esc로 닫기'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
   const tabs = await p.$$eval('.ctabs > .ctab', a => a.map(e => [e.textContent.trim(), e.hasAttribute('data-tab')]));
-  assert.deepEqual(tabs.slice(-2), [['프레젠테이션', false], ['업데이트 내역', false]], '오른쪽 끝(맨 오른쪽 = 업데이트 내역, 12/20 사용자) · 끌어 옮기는 탭 아님');
-  const r = await p.evaluate(() => { const L = [...document.querySelectorAll('.ctabs > .ctab')], a = L[L.length - 3].getBoundingClientRect(), b = L[L.length - 2].getBoundingClientRect(), bar = L[L.length - 1].getBoundingClientRect(); return [b.left - a.right, bar.left - b.right]; });
-  assert.ok(r[0] > 40 && r[1] < 30, '다른 탭과 떨어져 오른쪽 끝 ' + r);
+  assert.deepEqual(tabs.slice(-1), [['업데이트 내역', false]], '탭 줄 맨 오른쪽 = 업데이트 내역'); assert.equal(tabs.filter(t => t[0] === '프레젠테이션').length, 0, '프레젠테이션은 탭 아님(12/20 사용자 "너무 작아서 누르기 힘들어" → 제목 줄 단추)');
+  const r = await p.evaluate(() => { const b = document.querySelector('.pjbar .ctpres').getBoundingClientRect(), f = document.querySelector('.pjfind').getBoundingClientRect(); return [b.height >= 30, b.right <= f.left, Math.abs((b.top + b.bottom) / 2 - (f.top + f.bottom) / 2) < 3]; });
+  assert.deepEqual(r, [true, true, true], '제목 줄 오른쪽 찾기 칸 옆 또렷한 단추');
   const before = JSON.stringify((await h.doc()).cases);
   await p.click('.ctpres'); await Z();
   const v = await p.evaluate(() => { const bp = document.querySelector('.main').getBoundingClientRect(), sh = (q) => [...document.querySelectorAll(q)].filter(e => e.checkVisibility({ visibilityProperty: true })).length;
@@ -3011,7 +3033,7 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
   assert.equal(await p.evaluate(() => { const d = document.createElement('div'); d.id = 'upd'; d.innerHTML = '<button type="button">업데이트</button>'; document.body.appendChild(d); let hit = 0; d.querySelector('button').onclick = () => { hit = 1; }; d.querySelector('button').click(); d.remove(); return hit; }), 1, '업데이트 단추 눌림');
   /* Esc = 닫고 원래 판(칸 모양 · 느낌표 · 예시 글 그대로) */
   await p.keyboard.press('Escape'); await Z();
-  const back = await p.evaluate(() => [document.documentElement.classList.contains('pres'), !!document.querySelector('.ctabs .ctpres'), document.querySelectorAll('.poh .bang').length > 5, document.querySelector('[data-fk="apf-a2-pjFab"]').getAttribute('placeholder'), document.querySelector('[data-fk="apf-a2-pjFab"]').readOnly, getComputedStyle(document.querySelector('.presnote') || document.body).display === 'none' || !document.querySelector('.presnote')]);
+  const back = await p.evaluate(() => [document.documentElement.classList.contains('pres'), !!document.querySelector('.pjbar .ctpres'), document.querySelectorAll('.poh .bang').length > 5, document.querySelector('[data-fk="apf-a2-pjFab"]').getAttribute('placeholder'), document.querySelector('[data-fk="apf-a2-pjFab"]').readOnly, getComputedStyle(document.querySelector('.presnote') || document.body).display === 'none' || !document.querySelector('.presnote')]);
   assert.deepEqual(back, [false, true, true, '예: FAB2', false, true], 'Esc = 원래 판 그대로 ' + JSON.stringify(back));
   await p.click('.ctpres'); await Z(); await p.click('.presx'); await Z(); assert.equal(await p.evaluate(() => document.documentElement.classList.contains('pres')), false, '닫기 단추');
   assert.deepEqual(h.errors, []); await h.close();
@@ -3999,7 +4021,7 @@ T['두 앱: 모든 줄에 날짜 — 줄 ⋯ "+ 날짜" · 우클릭 "날짜 적
 T['수주: 업데이트 내역 탭(12/20 사용자 "탭 하나 만들어서 업데이트 내역 좀 텍스트로 내놔라") — 위쪽 탭 · 최신 버전부터 · 버전마다 번호 줄 · 지금 버전 표시 · 읽기만 · 프레젠테이션은 맨 오른쪽 그대로'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
   const tabs = await p.$$eval('.ctabs > .ctab', a => a.map(e => e.textContent.trim()));
-  assert.deepEqual(tabs.slice(-2), ['프레젠테이션', '업데이트 내역'], '업데이트 내역 = 늘 맨 오른쪽(12/20 사용자 "항상 제일 오른쪽 탭으로 고정") ' + tabs); assert.equal(await p.locator('.chlogtab[data-tab]').count(), 0, '끄는 탭 아님');
+  assert.deepEqual(tabs.slice(-1), ['업데이트 내역'], '업데이트 내역 = 늘 맨 오른쪽(12/20 사용자 "항상 제일 오른쪽 탭으로 고정") ' + tabs); assert.equal(await p.locator('.chlogtab[data-tab]').count(), 0, '끄는 탭 아님');
   const col = await p.$$eval('.ctabs > .ctab', a => a.map(e => getComputedStyle(e).backgroundColor)); assert.ok(col[col.length - 1] !== col[1] && col[col.length - 1] !== 'rgba(0, 0, 0, 0)', '다른 색 ' + col);
   const rr = await p.evaluate(() => { const L = [...document.querySelectorAll('.ctabs > .ctab')], b = document.querySelector('.ctabs').getBoundingClientRect(); return b.right - L[L.length - 1].getBoundingClientRect().right; }); assert.ok(rr >= 0 && rr <= 20, '탭 줄 오른쪽 끝 ' + rr);
   const ch = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'changes.json'), 'utf8')).suju, cur = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'suju', 'version.json'), 'utf8')).build;
