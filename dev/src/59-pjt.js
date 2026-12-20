@@ -5,7 +5,7 @@
  *   기본 내용 없음(공개 저장소라 실제 내용은 사용자 자료 · 가져오기 파일로만). 처음 고칠 때 기록이 생김.
  * 12/20 사용자 "안에 세부 내용들을 한 내용마다 전부 하나의 task 내용처럼, 엔터 치고 넘기고 한 것처럼" · "앞으로도 그 방식으로 추가할 거니까 여기에 입력하세요 나타나게":
  *   칸 = 항목 줄 목록(할 일 줄처럼 줄마다 따로) + 맨 아래 "여기에 입력하세요" 새 줄 칸(칸 폭 끝까지 밑줄, 늘 보임). ":"로 시작하는 줄 = 윗 항목의 하위 줄(들여 씀, 글은 그대로).
- *   12/20 (80) 사용자 "pjt에 한해서 여기에 입력하세요 숨기자. 너무 구분 안 된다 선들이" → 새 줄 칸은 글 · 밑줄 없이 접혀 있음(마지막 줄에서 ↓ · Enter로 가면 펼침, 빈 칸은 칸 전체가 그 자리), 줄 사이 선 없음.
+ *   12/20 (80) 사용자 "pjt에 한해서 여기에 입력하세요 숨기자. 너무 구분 안 된다 선들이" → 줄 사이 선 없음, 새 줄 칸은 평소 숨김 → "마우스 오버할 때 입력할 수 있게 나타나는 거" = 칸에 마우스를 올리거나 칸 안을 고르면 "여기에 입력하세요" + 밑줄.
  * 조작(엑셀 셀 + 할 일 줄): 누르면 고른 상태(테만, pnav) → 글자를 치면 새로 씀 · F2 · 두 번 누르기 = 이어 씀.
  *   고른 상태: ↑↓ = 위아래 줄(칸 끝이면 위아래 행), ← → · Tab = 옆 칸, Enter = 아래 줄, Delete · Backspace = 그 줄 지움, Ctrl+C · X · V(엑셀 여러 칸 붙여 넣기), Ctrl+Z
  *   쓰는 중: Enter = 저장 + 다음 줄(새 줄 칸이면 저장하고 그 자리 연달아, 빈 채 Enter = 아래 행), Tab = 저장 + 오른쪽, Esc = 취소, ↑↓ = 저장 + 옮기기
@@ -32,7 +32,7 @@ function pjtFk(r, c, k) { return 'pjt-' + r + '-' + c + '-' + k; }
 function pjtIn(r, c, k, v, lab, nw) {
   var fk = pjtFk(r, c, k), ed = ui.pjtEd === fk;
   var a = ' class="mpjin' + (nw ? ' mpjnewin' : ' autoh') + (ed ? '' : ' pnav') + '" data-fk="' + fk + '" data-pr="' + r + '" data-pc="' + c + '" data-pk="' + k + '"' + (nw ? ' data-new="1"' : ' data-c="pjtSet"') + ' spellcheck="false" autocomplete="off" aria-label="' + esc(lab) + '"';
-  return nw ? '<input' + a + ' value="">' : '<textarea' + a + ' rows="1"' + (r < 0 && !v ? ' placeholder="' + pjtLetter(c) + '"' : '') + '>' + esc(v) + '</textarea>';
+  return nw ? '<input' + a + ' placeholder="여기에 입력하세요" value="">' : '<textarea' + a + ' rows="1"' + (r < 0 && !v ? ' placeholder="' + pjtLetter(c) + '"' : '') + '>' + esc(v) + '</textarea>';
 }
 function pjtInsHtml(r, c, k) { return '<input class="mpjin mpjnewin" data-fk="pjt-ins" data-pr="' + r + '" data-pc="' + c + '" data-pk="' + k + '" data-ins="1" spellcheck="false" autocomplete="off" placeholder="넣을 줄" aria-label="넣을 줄" value="">'; }
 function pjtCellHtml(r, c, v, D) {

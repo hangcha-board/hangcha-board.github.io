@@ -2735,8 +2735,8 @@ html.sj .dutyin.dutynewin,html.sj .spin.spnewin,html.sj .specnewin{border-bottom
 .mpjin:not(.pnav):focus{background:#fff;cursor:text}
 .mpj tr:focus-within>.mpjn{color:var(--sj-accent,#3730aa);font-weight:600}
 /* (12/20 사용자 "한 내용마다 하나의 task처럼") 칸 = 줄 목록: 줄마다 따로 고르고 고침.
- * 12/20 사용자 "pjt에 한해서 여기에 입력하세요 숨기자. 너무 구분 안 된다 선들이" → 줄 사이 선 · 새 줄 칸 글 · 밑줄 없음(칸 테만 보임).
- * 새 줄 칸은 줄이 있는 칸에선 접혀 있다가 마지막 줄에서 ↓ · Enter로 가면 펼쳐짐. 빈 칸은 칸 전체가 누르는 자리 */
+ * 12/20 사용자 "pjt에 한해서 여기에 입력하세요 숨기자. 너무 구분 안 된다 선들이" → 줄 사이 선 없음, 새 줄 칸은 평소 숨김(칸 테만 보임).
+ * 새 줄 칸은 칸에 마우스를 올리면(또는 칸 안을 고르면) 나타남. 빈 칸은 칸 전체가 누르는 자리 */
 .mpjls{display:flex;flex-direction:column;min-height:28px}
 .mpjl{position:relative;min-width:0}
 .mpjl>textarea.mpjin{padding-top:3px;padding-bottom:3px;min-height:24px}
@@ -2746,8 +2746,12 @@ html.sj .dutyin.dutynewin,html.sj .spin.spnewin,html.sj .specnewin{border-bottom
 .mpjl.sub>.mpjin{padding-left:22px}
 .mpjl.sub::before{content:"";position:absolute;left:9px;top:4px;width:7px;height:8px;border-left:1px solid var(--sj-ink4,#8e95a3);border-bottom:1px solid var(--sj-ink4,#8e95a3);pointer-events:none}
 .mpjin.mpjnewin{height:28px;min-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 12/20 사용자 "눈에 안 보이게, 마우스 오버할 때 입력할 수 있게 나타나는 거": 평소엔 숨김, 칸에 마우스를 올리거나 칸 안을 고르면 "여기에 입력하세요" + 밑줄 */
 .mpjin.mpjnewin::placeholder{color:transparent}
-.mpjl.mpjnl:not(:only-child):not(:focus-within){height:0;overflow:hidden}
+.mpj td:not(:hover):not(:focus-within) .mpjl.mpjnl:not(:only-child){height:0;overflow:hidden}
+.mpj td:is(:hover,:focus-within) .mpjin.mpjnewin:not(:focus){box-shadow:inset 0 -1px 0 var(--sj-line2,#d5d9e1)}
+.mpj td:is(:hover,:focus-within) .mpjnl .mpjin.mpjnewin::placeholder{color:var(--sj-ink4,#8e95a3);opacity:1;font-size:12px}
+.mpj td:is(:hover,:focus-within) .mpjnl .mpjin.mpjnewin:not(.pnav):focus::placeholder{color:transparent}
 .mpjin.mpjnewin:focus{box-shadow:inset 0 0 0 2px var(--sj-accent,#3730aa)}
 .mpjins>.mpjin.mpjnewin{background:#fff;box-shadow:inset 0 0 0 2px var(--sj-accent,#3730aa)}
 .mpjnew>td{background:#fff}
