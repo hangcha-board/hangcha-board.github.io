@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":184};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":185};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -927,8 +927,11 @@ function render() {
   /* 12/17 (사용자: "엔터 누를 때마다 화면이 이리 갔다 저리 갔다"): 늘어나는 칸 높이를 먼저 맞춘 뒤 스크롤 자리를 되돌림.
    * 거꾸로 하면 다시 그린 직후 칸이 한 줄 높이라 판이 짧아져 스크롤이 잘리고, 칸이 늘어난 뒤 화면이 튐 */
   if (!SJ && typeof laneFit === 'function') laneFit();   // 원래 앱 세 칸 폭 = 내용만큼 (41-lanes.js). 칸 높이 재기 전에(폭이 바뀌면 줄바꿈도 바뀜)
+  if (SJ && typeof presOn === 'function') document.documentElement.classList.toggle('pres', presOn());   // 프레젠테이션 모양을 먼저 켬(판 폭을 프레젠테이션 폭으로 재게 — 61-pres presPaint 도 같은 일)
+  if (SJ && typeof apbQ === 'function') apbQ();   // 판 폭 조건 칸 이름(52-sjap.js)
+  if (SJ && typeof apLzMark === 'function') apLzMark(root);   // 화면 밖 P\u004f 줄은 나중에(52-sjap.js) — 아직인 줄 자리 높이
   autoHAll(root, kept);   // 12/17 버벅임: 칸마다 재고 쓰기를 번갈아 하면 칸 수만큼 화면 배치를 다시 계산함 → 한 번에 재고 한 번에 씀
-  if (SJ && typeof apFitHead === 'function') apFitHead();   // 관리표 칸 머리 폭 = 표 칸 폭 (스크롤 되돌리기 전에)
+  if (SJ && typeof apFitHead === 'function') apFitHead(true);   // 관리표 칸 머리 폭 = 표 칸 폭 (스크롤 되돌리기 전에)
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; if (sc['<' + k]) el.scrollLeft = sc['<' + k]; });   // 가로 = Major PJT 표
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
@@ -951,6 +954,7 @@ function render() {
   if (typeof presPaint === 'function' && !presOn()) presPaint(root);   // 프레젠테이션을 닫았으면 칸을 먼저 되돌림(읽기 전용이 남으면 느낌표가 안 붙음)
   if (typeof bangScan === 'function') bangScan(root);
   if (typeof presPaint === 'function') presPaint(root);   // 프레젠테이션(61-pres.js): 읽기 전용 · 빈 칸 숨김
+  if (SJ && typeof apLzRun === 'function') apLzRun();   // P\u004f 줄 맞추기: 보이는 줄은 바로, 나머지는 나중에(52-sjap.js)
   [].forEach.call(root.querySelectorAll('select'), function (s) { var o = s.querySelector('option[selected]'); if (o && !o.selected) o.selected = true; });   // 다시 그린 고르는 칸이 옛 선택을 붙잡고 있으면 그린 값으로(새 값이 안 보이던 것)
   delMarkBtn = null; ctxMark();   // 우클릭 메뉴가 열려 있으면 그 대상에 테 (40-board.js)
   if (fl && flipPlay(root, fl)) setTimeout(drawLinks, 230);
@@ -993,6 +997,7 @@ function flipPlay(root, fl) {
 function autoH(el) { var sc = el.closest && el.closest('[data-sc]'), t = sc ? sc.scrollTop : 0; el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; if (sc && sc.scrollTop !== t) sc.scrollTop = t; }   // 높이를 잠깐 줄였다 늘릴 때 판 스크롤이 튀지 않게
 function autoHAll(root, kept) {
   var L = [].slice.call(root.querySelectorAll('textarea.autoh')); if (!L.length) return;
+  if (SJ) L = L.filter(function (el) { var a = el.closest('.aptb .apr'); return !a || a.classList.contains('apfit'); });   // 아직 안 맞춘 P\u004f 줄 = 52-sjap apFitCards 가 그 줄 차례에
   if (kept && kept.length) L = L.filter(function (el) { for (var g = el.closest('[data-hh]'); g; g = g.parentNode && g.parentNode.closest ? g.parentNode.closest('[data-hh]') : null) if (kept.indexOf(g) >= 0) return false; return true; });   // 그대로 둔 카드(관리표 줄 포함)는 높이도 그대로
   L.forEach(function (el) { el.style.height = 'auto'; });
   var H = L.map(function (el) { return el.scrollHeight; });   // 화면 배치는 여기서 한 번만
@@ -7041,8 +7046,9 @@ var apRO = null, apROel = null;
 var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
 /* 재는 값(화면 px) → 쓰는 값(CSS px): 앱 확대(ZM) × 프레젠테이션 두 손가락 확대(--presz). 프레젠테이션 확대 중 다시 재면 칸 높이 · 폭이 확대 배수만큼 두 번 커지던 것 고침(12/20) */
 function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1); }
-function pohBrFit() {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
-  var M = [].slice.call(document.querySelectorAll('.poh .pomods')), fz = fitZ(); if (!M.length) return;
+function apQA(cards, sel) { if (!cards) return [].slice.call(document.querySelectorAll(sel)); var o = []; cards.forEach(function (c) { o.push.apply(o, c.querySelectorAll(sel)); }); return o; }   // 이 P\u004f 줄들 안에서만(없으면 화면 전체)
+function pohBrFit(cards) {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
+  var M = apQA(cards, '.poh .pomods'), fz = fitZ(); if (!M.length) return;
   M.forEach(function (m) { m.classList.remove('st'); m.classList.add('sb'); pohFlowClear(m); });   // ① 먼저 합계를 아래로 → 표가 폭을 다 씀
   var D = M.map(function (m) {   // ② 재기
     var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) * fz + 1 : 1e9, over = false, right = 0;
@@ -7092,16 +7098,88 @@ function pohFlowAll(F) {   // 합계 상자 줄 높이 · 선: 모든 카드 재
     });
   });
 }
-function apFitHead() {
+/* ── 화면 밖 P\u004f 줄은 나중에 (12/20 "프레젠테이션 들어가기 1초 안으로", 사용자 "프레젠테이션 들어가면 느려 · 특히 아이패드") ──
+ * 관리표가 요소 3만 개쯤(P\u004f 32개)이라 한 번 다 배치하면 아이패드급(CPU 4배 느리게)에서 2초, 들어갈 때 두 번. →
+ * ① 화면 밖 P\u004f 줄(.apr)은 브라우저가 배치 · 그리기를 건너뜀(content-visibility:auto, 62-sjap.css)
+ * ② 맞추기(프레젠테이션 빈 칸 숨기기 · 칸 높이 · 합계 상자 · 소요일 · 가지 선)도 보이는 줄만 바로, 나머지는 화면에 가까워질 때(IntersectionObserver) · 쉬는 틈에 한 줄씩
+ * ③ 맞춘 줄 높이를 기억해 다음 그리기 때 자리 높이로(스크롤 자리 · 막대가 안 튐). 맞춘 줄 = .apfit. window.__apSync = 검사용(다 바로) */
+/* 판 폭 조건(12/20): CSS 의 @container apb (…) 는 build.js 가 html 칸 이름(q-ge1081 · q-le1300 …)으로 바꿔 묶음 → 여기서 판(.bscroll) 안쪽 폭을 재서 켬.
+ * 그리기 직후 한 번 + 판 폭이 바뀔 때(ResizeObserver). 판 자체가 크기 질의 그릇이면 판 안 모든 요소 스타일을 배치 중에 다시 세서 느렸음 */
+var CQ_TH = {"ge":[601,1081,1500],"le":[600,680,900,960,1080,1100,1300,2160]}, apbRO = null, apbEl = null;
+function apbQ() {
+  var b = document.querySelector('.main.sj.ap .bscroll'), de = document.documentElement; if (!b || !CQ_TH) return;
+  if (typeof ResizeObserver === 'function' && apbEl !== b) { if (!apbRO) apbRO = new ResizeObserver(function () { if (apbQ()) apFitHead(); }); if (apbEl) apbRO.unobserve(apbEl); apbRO.observe(b); apbEl = b; }
+  var cs = getComputedStyle(b), w = b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), ch = false;
+  CQ_TH.ge.forEach(function (n) { var on = w >= n; if (de.classList.contains('q-ge' + n) !== on) { de.classList.toggle('q-ge' + n, on); ch = true; } });
+  CQ_TH.le.forEach(function (n) { var on = w <= n; if (de.classList.contains('q-le' + n) !== on) { de.classList.toggle('q-le' + n, on); ch = true; } });
+  return ch;
+}
+var apLz = { io: null, hot: [], t: 0, H: {}, mode: '', w: 0 };
+function apLzKey(c) { return (presOn() ? 'p' : 'n') + (c.getAttribute('data-id') || c.getAttribute('data-co') || '') + '@' + window.innerWidth + 'x' + (window.ZM || 1); }
+function apLzPend() { return [].slice.call(document.querySelectorAll('.aptb .apr:not(.apfit)')); }
+function apLzMark(root) {   // 그리기 직후 · 재기 전: 프레젠테이션을 켜고 끄면 모든 줄 다시, 아직인 줄엔 기억한 높이
+  var mode = presOn() ? 'p' : 'n', A = [].slice.call(root.querySelectorAll('.aptb .apr'));
+  if (apLz.mode !== mode) { apLz.mode = mode; A.forEach(function (c) { c.classList.remove('apfit'); }); }
+  var n = 0, sum = 0; Object.keys(apLz.H).forEach(function (k) { if (k.charAt(0) === mode) { n++; sum += apLz.H[k]; } });
+  var est = n ? Math.round(sum / n) : 700;
+  A.forEach(function (c) { if (!c.classList.contains('apfit')) c.style.containIntrinsicSize = 'auto ' + (apLz.H[apLzKey(c)] || est) + 'px'; });
+}
+function apFitCards(cards) {   // 이 줄들만 맞춤: 빈 칸 숨기기 → 칸 높이 → 합계 상자 · 모드 칸 · 소요일 · 가지 선 (읽기 다 → 쓰기 다)
+  cards = cards.filter(function (c) { return c.isConnected; }); if (!cards.length) return;
+  cards.forEach(function (c) { c.style.contentVisibility = 'visible'; });   // 맞추는 동안은 건너뛰지 않게(건너뛴 줄은 글 · 크기를 못 읽음 — 빈 칸으로 잘못 숨김)
+  if (presOn() && typeof presTrim === 'function') presTrim(cards.length === 1 ? cards[0] : { cards: cards });   // 여러 줄은 한 번에(읽기 → 숨기기 묶음마다 화면 다시 재기 한 번)
+  var L = apQA(cards, 'textarea.autoh'); L.forEach(function (el) { el.style.height = 'auto'; });
+  var H = L.map(function (el) { return el.scrollHeight; }); L.forEach(function (el, i) { el.style.height = H[i] + 2 + 'px'; });   // = 30-core autoHAll
+  pohBrFit(cards); if (typeof pohModeFit === 'function') pohModeFit(cards); if (typeof pohDaysFit === 'function') pohDaysFit(cards); if (typeof pohBrLineFit === 'function') pohBrLineFit(cards);
+  cards.forEach(function (c) { c.classList.add('apfit'); });
+  /* 맞춘 높이 기억 · 자리 높이로. 화면 위쪽 밖 줄이 커지면 그만큼 스크롤을 내려 보던 자리 그대로(크롬은 스스로 함 = overflow-anchor) */
+  var fz = fitZ(), sc = document.querySelector('[data-sc="board"]'), top = sc ? sc.getBoundingClientRect().top : 0, anc = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'), dy = 0;
+  var h0 = cards.map(function (c) { return parseFloat(String(c.style.containIntrinsicSize).replace(/^auto\s+/, '')) || 0; });   // 맞추기 전 자리 높이
+  var M = cards.map(function (c, i) { var b = c.getBoundingClientRect(); return { c: c, h: Math.round(b.height / fz), above: b.bottom <= top, h0: h0[i] }; });
+  M.forEach(function (o) { apLz.H[apLzKey(o.c)] = o.h; o.c.style.containIntrinsicSize = 'auto ' + o.h + 'px'; o.c.style.contentVisibility = ''; if (o.above && !anc && o.h0) dy += (o.h - o.h0) * fz; });
+  if (dy && sc) sc.scrollTop += dy;
+  if (typeof pohBrLineFit === 'function') requestAnimationFrame(function () { pohBrLineFit(cards.filter(function (c) { return c.isConnected; })); });
+}
+function apLzRun() {   // 그리기 끝(스크롤 자리 되돌린 뒤): 보이는 줄(+ 위아래 조금)은 바로, 나머지는 줄 세워 나중에
+  var P = apLzPend(), t = document.querySelector('.main.sj.ap .aptb'); if (apLz.io) apLz.io.disconnect(); apLz.hot = [];
+  if (t) apLz.w = Math.round(t.getBoundingClientRect().width / fitZ()) || apLz.w;   // 그리기 끝난 표 폭(이 뒤 크기 지켜보기가 "폭 바뀜"으로 다시 맞추지 않게)
+  if (!P.length) return;
+  var sc = document.querySelector('[data-sc="board"]');
+  if (window.__apSync || !sc || typeof IntersectionObserver !== 'function') { apFitCards(P); return; }
+  var r = sc.getBoundingClientRect(), now = P.filter(function (c) { var q = c.getBoundingClientRect(); return q.bottom >= r.top - 200 && q.top <= r.bottom + 400; });
+  apFitCards(now);
+  apLz.io = new IntersectionObserver(function (E) { E.forEach(function (e) { if (e.isIntersecting && !e.target.classList.contains('apfit')) apLz.hot.push(e.target); }); if (apLz.hot.length) apLzStep('io'); }, { root: sc, rootMargin: '1500px 0px' });
+  apLzPend().forEach(function (c) { apLz.io.observe(c); });
+  apLzPump();
+}
+function apLzPump() { if (apLz.t) return; apLz.t = window.requestIdleCallback ? requestIdleCallback(apLzStep, { timeout: 300 }) : setTimeout(function () { apLzStep({ timeRemaining: function () { return 8; } }); }, 30); }   // 아이패드 사파리엔 requestIdleCallback 없음
+function apLzStep(dl) {
+  var io = dl === 'io'; if (!io) apLz.t = 0;   // 'io' = 화면에 가까워진 줄만(쉬는 틈 차례는 그대로)
+  if (rendering) { apLzPump(); return; }
+  var t0 = Date.now();
+  for (;;) {
+    apLz.hot = apLz.hot.filter(function (c) { return c.isConnected && !c.classList.contains('apfit'); }); var B = apLz.hot.splice(0, 2);   // 화면에 가까워진 줄(IntersectionObserver)부터 두 줄씩(한 번에 많이 하면 스크롤이 걸림)
+    if (!B.length) { if (io) break; B = [].slice.call(document.querySelectorAll('.aptb .apr:not(.apfit)'), 0, 2); if (!B.length) break; }   // 쉬는 틈엔 위에서부터 두 줄씩
+    if (apLz.io) B.forEach(function (c) { apLz.io.unobserve(c); });
+    apFitCards(B);
+    break;   // 한 번에 한 묶음: 사이사이 화면 그리기 · 스크롤이 끼어들게
+  }
+  if (apLz.hot.length && !apLz.ht) apLz.ht = setTimeout(function () { apLz.ht = 0; apLzStep('io'); }, 0);   // 남은 가까운 줄은 다음 틈에(그 사이 화면이 그려짐)
+  if (document.querySelector('.aptb .apr:not(.apfit)')) apLzPump();
+}
+if (SJ) window.__apFlush = function () { apFitCards(apLzPend()); };   // 검사용: 남은 줄 다 맞춤
+function apFitHead(inRender) {
   if (!SJ || typeof document === 'undefined') return;
-  pohBrFit(); if (typeof pohModeFit === 'function') pohModeFit(); if (typeof pohDaysFit === 'function') pohDaysFit(); if (typeof pohBrLineFit === 'function') { pohBrLineFit(); requestAnimationFrame(pohBrLineFit); }
   var hd = document.querySelector('.main.sj.ap .colh.aph0'), t = document.querySelector('.main.sj.ap .aptb');
   if (t && typeof ResizeObserver === 'function' && apROel !== t) { if (!apRO) apRO = new ResizeObserver(function () { apFitHead(); }); if (apROel) apRO.unobserve(apROel); apRO.observe(t); apROel = t; }
+  var w = t ? Math.round(t.getBoundingClientRect().width / fitZ()) : 0;   // 표 폭(확대 배수 뺌 — 두 손가락 확대는 폭이 바뀐 게 아님)이 바뀌면(창 · 목록 접기) 모든 줄 다시 맞춤. 높이만 바뀐 건(줄을 맞추며 자람) 그대로
+  if (w && apLz.w && w !== apLz.w && !inRender) { apLz.w = w; [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.remove('apfit'); }); apLzRun(); }
+  apLz.w = w || apLz.w;
   if (!hd) return;
   var cs = t && getComputedStyle(t), on = cs && cs.display === 'grid';
-  var cols = on ? cs.gridTemplateColumns : '', w = on ? Math.round(t.getBoundingClientRect().width * 100) / 100 + 'px' : '';
+  var cols = on ? cs.gridTemplateColumns : '', hw = on ? Math.round(t.getBoundingClientRect().width * 100) / 100 + 'px' : '';
   if (hd.style.gridTemplateColumns !== cols) hd.style.gridTemplateColumns = cols;
-  if (hd.style.width !== w) hd.style.width = w;
+  if (hd.style.width !== hw) hd.style.width = hw;
 }
 if (SJ && typeof window !== 'undefined') window.addEventListener('resize', function () { apFitHead(); });
 
@@ -7110,7 +7188,7 @@ if (SJ) window.__apUnits = function (cid) { var c = IX.cs[cid]; if (!c) return n
 /* 글꼴(Pretendard)이 늦게 오면 먼저 잰 칸 높이가 틀려 글이 잘리거나 빈 줄이 생김 → 글꼴이 다 오면 칸 높이를 다시 잼(값 자르지 말기, 사용자 12/17) */
 (function () {
   if (!SJ || typeof document === 'undefined' || !document.fonts) return;
-  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); pohBrFit(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
+  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.remove('apfit'); }); apLzRun(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
   if (document.fonts.ready) document.fonts.ready.then(again);
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again);
 })();
@@ -8596,8 +8674,8 @@ function pohMtTag(t) { return t ? '<span class="pomtt" title="물리는 Main Too
  * 출하일 열은 카드끼리 세로줄을 맞추려고 최소 폭이 있어 글 뒤가 비는데, 그 빈 곳까지 화살표 칸을 왼쪽으로 늘림(줄마다 잼) */
 /* 수주 103 (12/20 사용자 "왜 이리 띄우는 거야? 이유 없어"): 운송 · 인코텀즈 고른 값 = 글 길이만큼만(드롭다운은 원래 가장 긴 보기 "확인 필요" 폭을 차지함) → "해운 · DAP" 한 덩어리. ▾는 마우스 올림 · 고를 때 글 바로 옆에 겹쳐 나옴(옆 글은 안 움직임, 69-chlog.css) */
 var POH_MCV;
-function pohModeFit() {
-  var A = document.querySelectorAll('.poh .pomode select.pgsel'); if (!A.length) return;
+function pohModeFit(cards) {
+  var A = apQA(cards, '.poh .pomode select.pgsel'); if (!A.length) return;
   var x = POH_MCV || (POH_MCV = document.createElement('canvas').getContext('2d'));
   var W = [].map.call(A, function (el) {   // 읽기(글꼴) 먼저 다 → 쓰기는 뒤에 한꺼번에(번갈아 하면 칸마다 화면 전체를 다시 계산 — 12/20 "프레젠테이션 느려")
     if (el.classList.contains('need')) return null;
@@ -8607,8 +8685,8 @@ function pohModeFit() {
   [].forEach.call(A, function (el, i) { if (W[i] == null) el.style.removeProperty('--pmw'); else if (el.style.getPropertyValue('--pmw') !== W[i]) el.style.setProperty('--pmw', W[i]); });
 }
 /* 하위 가지 세로 선 = 바로 위 칸(그 x 자리에서 가장 아래 칸) 밑에서 시작(12/20 사용자 "BRANCH로 밑에 매달아"). 위 줄 높이가 칸마다 달라도(공정 밑 "○○ 공정이란?" 등) 선이 떠 보이지 않게 줄마다 잼 */
-function pohBrLineFit() {
-  var z = fitZ(), B = document.querySelectorAll('.poh .pomdt.pombr'), V = [];
+function pohBrLineFit(cards) {
+  var z = fitZ(), B = apQA(cards, '.poh .pomdt.pombr'), V = [];
   [].forEach.call(B, function (b) { b.style.removeProperty('--brt'); });   // --brt = 가지 선(::before)만 움직임 → 다 지우고 · 다 재고 · 다 씀(번갈아 하면 줄마다 화면 다시 잼)
   [].forEach.call(B, function (b) {
     var f = b.querySelector('.pobrr'), side = b.parentNode, hl = side && side.querySelector(':scope > .pomhl'); if (!f || !hl || !f.offsetWidth) return;
@@ -8618,8 +8696,8 @@ function pohBrLineFit() {
   });
   V.forEach(function (v) { v[0].style.setProperty('--brt', v[1]); });
 }
-function pohDaysFit() {   // 지우기 · 재기 · 쓰기를 한꺼번에(번갈아 하면 줄마다 화면 다시 잼). 폭 + 왼쪽 여백(-) = 바깥 크기 그대로라 다른 줄에 영향 없음
-  var A = document.querySelectorAll('.poh .poln .podays'), V = [], z = fitZ();
+function pohDaysFit(cards) {   // 지우기 · 재기 · 쓰기를 한꺼번에(번갈아 하면 줄마다 화면 다시 잼). 폭 + 왼쪽 여백(-) = 바깥 크기 그대로라 다른 줄에 영향 없음
+  var A = apQA(cards, '.poh .poln .podays'), V = [], z = fitZ();
   [].forEach.call(A, function (d) { d.style.marginLeft = ''; d.style.width = ''; });
   [].forEach.call(A, function (d) {
     var s = d.previousElementSibling; if (!s || !s.offsetWidth) return;
@@ -10370,10 +10448,23 @@ if (typeof document !== 'undefined') {
 /* 빈 칸 빼기(사용자 "정보 없는 불필요한 칸들은 다 빼고" · "컴팩트하고 불필요한 건 제외"): 값이 없는 칸은 이름표까지 통째로 숨김.
  * 선적 줄 칸은 열을 맞추려고 자리만 비움. 칸이 다 빈 묶음 · 줄 · Task 칸도 숨김 */
 var PRES_F = 'input, textarea, select', PRES_CELL = '.poc, .pomdp, .pof, .pomhl, .pomdt, .pobrr, .pomc, .pob, .apgr, .aptk';
-function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return String(l.textContent || '').trim() && l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
+/* 보이는 글이 있나 = innerText 와 같은 답, 더 빠르게(12/20 "1초 안으로"): innerText 는 큰 칸(선적 판 등)의 글을 다 모아 만듦 →
+ * 글 조각을 차례로 보며 처음 보이는 글에서 멈춤. 입력 칸 안 글은 셈에서 뺌(innerText 처럼). checkVisibility 없는 옛 브라우저는 innerText */
+var PRES_SKIP = { TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, SCRIPT: 1, STYLE: 1, TEMPLATE: 1 };
+function presTxt(g) {
+  if (!String(g.textContent || '').trim()) return false;
+  if (!g.checkVisibility) return !!String(g.innerText || '').trim();
+  var w = document.createTreeWalker(g, 5, { acceptNode: function (n) { return n.nodeType === 1 ? (PRES_SKIP[n.tagName] ? 2 : 3) : (/\S/.test(n.data) ? 1 : 3); } });   // 1 받음 · 2 아래까지 뺌 · 3 건너뜀
+  for (var n = w.nextNode(); n; n = w.nextNode()) if (n.parentElement.checkVisibility({ visibilityProperty: true })) return true;
+  return false;
+}
+function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return l.checkVisibility ? l.checkVisibility() && !l.querySelector('.qline') && presTxt(l) : String(l.textContent || '').trim() && l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
 function presEmpty(x) { return x.type === 'checkbox' ? !x.checked : x.tagName === 'SELECT' ? !x.value : !String(x.value || '').trim(); }   // 안 고른 체크 칸 = 빈 칸
 function presTrim(root) {
+  if (root && root.cards) { var CS = root.cards; root = { querySelectorAll: function (q) { var o = []; CS.forEach(function (c) { o.push.apply(o, c.querySelectorAll(q)); }); return o; }, classList: { contains: function (k) { return k === 'apr'; } } }; }   // P\u004f 줄 여럿을 한 번에(읽기 · 숨기기 묶음이 줄 수만큼 화면을 다시 재지 않게)
   var sc = root.querySelector ? (root.querySelector('.bscroll') || root) : root; if (!sc || !sc.querySelectorAll) return;
+  /* P\u004f 줄(.apr)은 그 줄 차례에 따로(52-sjap apFitCards → presTrim(줄)). 화면 전체로 부를 땐 아직 안 맞춘 줄 안은 건드리지 않음 */
+  if (!(sc.classList && sc.classList.contains('apr'))) { var sc0 = sc; sc = { querySelectorAll: function (q) { return [].filter.call(sc0.querySelectorAll(q), function (e) { var a = e.closest('.aptb .apr'); return !a || a.classList.contains('apfit'); }); } }; }
   var hide = function (e) { if (e) e.classList.add('presh'); };
   /* Set-up 표: 줄이 다 비면 그 줄째, 일부만 비면 자리만 비움(격자 열이 안 어긋나게) */
   [].forEach.call(sc.querySelectorAll('.posu .posur[data-id]'), function (r) { var F = r.querySelectorAll(PRES_F), on = [].some.call(F, function (y) { return !presEmpty(y); });
@@ -10395,15 +10486,17 @@ function presTrim(root) {
   [].forEach.call(sc.querySelectorAll('.posite .posep'), function (x) { var pv = false, n = x.previousElementSibling, nx = x.nextElementSibling; for (; n; n = n.previousElementSibling) if (n.classList.contains('poc') && !n.classList.contains('presh')) pv = true; if (!pv || !nx || nx.classList.contains('presh')) hide(x); });
   /* 글이 하나도 안 남은 줄 · 묶음(모델 표 아래 "+ 모델 추가" 줄 등) */
   /* 12/20 사용자 "프레젠테이션 들어가면 느려 · 특히 아이패드": 읽기(innerText · 높이)와 숨기기를 번갈아 하면 숨길 때마다 화면 전체를 다시 잼(관리표가 한 격자라 P\u004f 수만큼 곱절) → 먼저 다 읽고 나서 한꺼번에 숨김 */
-  var G0 = [].filter.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { return !g.classList.contains('presh'); }), E0 = G0.map(function (g) { return !String(g.textContent || '').trim() || !String(g.innerText || '').trim(); });   // 글이 아예 없으면 innerText(화면 재기) 안 부름
-  G0.forEach(function (g, i) { if (E0[i]) hide(g); });
-  /* Task: 할 일 줄도 해결할 문제도 없는 칸은 뺌 */
-  var AL = [].slice.call(sc.querySelectorAll('.aplot')), ALn = AL.map(presLn); AL.forEach(function (g, i) { if (!ALn[i]) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
-  var TK = [].slice.call(sc.querySelectorAll('.aptk')), TKn = TK.map(function (t) { return presLn(t) || [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); }); TK.forEach(function (t, i) { if (!TKn[i]) hide(t); });
-  [].forEach.call(sc.querySelectorAll('.apg textarea[data-f^="pjProb"]'), function (x) { if (presEmpty(x) && x.parentNode.querySelectorAll(PRES_F).length === 1) hide(x.parentNode); });   // 빈 해결할 문제
+  var G0 = [].filter.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { return !g.classList.contains('presh'); }), E0 = G0.map(function (g) { return !presTxt(g); });   // 글이 아예 없으면 innerText(화면 재기) 안 부름
+  /* Task: 할 일 줄도 해결할 문제도 없는 칸은 뺌. 이 읽기들도 위 숨기기 전에 한꺼번에(서로 다른 칸이라 답이 같음 — 12/20 "1초 안으로", 숨김 목록 대조로 확인) */
+  var AL = [].slice.call(sc.querySelectorAll('.aplot')), ALn = AL.map(presLn);   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
+  var TK = [].slice.call(sc.querySelectorAll('.aptk')), TKn = TK.map(function (t) { return presLn(t) || [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); });
   /* Main Tool 쪽이 다 비면: 그 줄 화살표 · (모든 줄이 비면) 머리 띠도 뺌 */
   var MH = [];   // 읽기 먼저 → 숨기기는 끝에 한꺼번에
-  [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && String(t.innerText || '').trim() || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else MH.push(r.querySelector(':scope > .poar')); }); if (!any) MH.push(bx.querySelector('.pomgt.t')); });
+  [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && presTxt(t) || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else MH.push(r.querySelector(':scope > .poar')); }); if (!any) MH.push(bx.querySelector('.pomgt.t')); });
+  G0.forEach(function (g, i) { if (E0[i]) hide(g); });   // ── 여기부터 숨기기(위에서 다 읽음) ──
+  AL.forEach(function (g, i) { if (!ALn[i]) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
+  TK.forEach(function (t, i) { if (!TKn[i]) hide(t); });
+  [].forEach.call(sc.querySelectorAll('.apg textarea[data-f^="pjProb"]'), function (x) { if (presEmpty(x) && x.parentNode.querySelectorAll(PRES_F).length === 1) hide(x.parentNode); });   // 빈 해결할 문제
   MH.forEach(hide);
   [].forEach.call(sc.querySelectorAll('.apg'), function (g) { if (!g.querySelector('.aptk:not(.presh)')) hide(g); });   // Task 칸이 다 비면 Task 카드째
 }

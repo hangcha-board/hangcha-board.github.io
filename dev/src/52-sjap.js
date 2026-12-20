@@ -412,8 +412,9 @@ var apRO = null, apROel = null;
 var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
 /* 재는 값(화면 px) → 쓰는 값(CSS px): 앱 확대(ZM) × 프레젠테이션 두 손가락 확대(--presz). 프레젠테이션 확대 중 다시 재면 칸 높이 · 폭이 확대 배수만큼 두 번 커지던 것 고침(12/20) */
 function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1); }
-function pohBrFit() {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
-  var M = [].slice.call(document.querySelectorAll('.poh .pomods')), fz = fitZ(); if (!M.length) return;
+function apQA(cards, sel) { if (!cards) return [].slice.call(document.querySelectorAll(sel)); var o = []; cards.forEach(function (c) { o.push.apply(o, c.querySelectorAll(sel)); }); return o; }   // 이 P\u004f 줄들 안에서만(없으면 화면 전체)
+function pohBrFit(cards) {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
+  var M = apQA(cards, '.poh .pomods'), fz = fitZ(); if (!M.length) return;
   M.forEach(function (m) { m.classList.remove('st'); m.classList.add('sb'); pohFlowClear(m); });   // ① 먼저 합계를 아래로 → 표가 폭을 다 씀
   var D = M.map(function (m) {   // ② 재기
     var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) * fz + 1 : 1e9, over = false, right = 0;
@@ -463,16 +464,88 @@ function pohFlowAll(F) {   // 합계 상자 줄 높이 · 선: 모든 카드 재
     });
   });
 }
-function apFitHead() {
+/* ── 화면 밖 P\u004f 줄은 나중에 (12/20 "프레젠테이션 들어가기 1초 안으로", 사용자 "프레젠테이션 들어가면 느려 · 특히 아이패드") ──
+ * 관리표가 요소 3만 개쯤(P\u004f 32개)이라 한 번 다 배치하면 아이패드급(CPU 4배 느리게)에서 2초, 들어갈 때 두 번. →
+ * ① 화면 밖 P\u004f 줄(.apr)은 브라우저가 배치 · 그리기를 건너뜀(content-visibility:auto, 62-sjap.css)
+ * ② 맞추기(프레젠테이션 빈 칸 숨기기 · 칸 높이 · 합계 상자 · 소요일 · 가지 선)도 보이는 줄만 바로, 나머지는 화면에 가까워질 때(IntersectionObserver) · 쉬는 틈에 한 줄씩
+ * ③ 맞춘 줄 높이를 기억해 다음 그리기 때 자리 높이로(스크롤 자리 · 막대가 안 튐). 맞춘 줄 = .apfit. window.__apSync = 검사용(다 바로) */
+/* 판 폭 조건(12/20): CSS 의 @container apb (…) 는 build.js 가 html 칸 이름(q-ge1081 · q-le1300 …)으로 바꿔 묶음 → 여기서 판(.bscroll) 안쪽 폭을 재서 켬.
+ * 그리기 직후 한 번 + 판 폭이 바뀔 때(ResizeObserver). 판 자체가 크기 질의 그릇이면 판 안 모든 요소 스타일을 배치 중에 다시 세서 느렸음 */
+var CQ_TH = /*CQ_TH*/null, apbRO = null, apbEl = null;
+function apbQ() {
+  var b = document.querySelector('.main.sj.ap .bscroll'), de = document.documentElement; if (!b || !CQ_TH) return;
+  if (typeof ResizeObserver === 'function' && apbEl !== b) { if (!apbRO) apbRO = new ResizeObserver(function () { if (apbQ()) apFitHead(); }); if (apbEl) apbRO.unobserve(apbEl); apbRO.observe(b); apbEl = b; }
+  var cs = getComputedStyle(b), w = b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), ch = false;
+  CQ_TH.ge.forEach(function (n) { var on = w >= n; if (de.classList.contains('q-ge' + n) !== on) { de.classList.toggle('q-ge' + n, on); ch = true; } });
+  CQ_TH.le.forEach(function (n) { var on = w <= n; if (de.classList.contains('q-le' + n) !== on) { de.classList.toggle('q-le' + n, on); ch = true; } });
+  return ch;
+}
+var apLz = { io: null, hot: [], t: 0, H: {}, mode: '', w: 0 };
+function apLzKey(c) { return (presOn() ? 'p' : 'n') + (c.getAttribute('data-id') || c.getAttribute('data-co') || '') + '@' + window.innerWidth + 'x' + (window.ZM || 1); }
+function apLzPend() { return [].slice.call(document.querySelectorAll('.aptb .apr:not(.apfit)')); }
+function apLzMark(root) {   // 그리기 직후 · 재기 전: 프레젠테이션을 켜고 끄면 모든 줄 다시, 아직인 줄엔 기억한 높이
+  var mode = presOn() ? 'p' : 'n', A = [].slice.call(root.querySelectorAll('.aptb .apr'));
+  if (apLz.mode !== mode) { apLz.mode = mode; A.forEach(function (c) { c.classList.remove('apfit'); }); }
+  var n = 0, sum = 0; Object.keys(apLz.H).forEach(function (k) { if (k.charAt(0) === mode) { n++; sum += apLz.H[k]; } });
+  var est = n ? Math.round(sum / n) : 700;
+  A.forEach(function (c) { if (!c.classList.contains('apfit')) c.style.containIntrinsicSize = 'auto ' + (apLz.H[apLzKey(c)] || est) + 'px'; });
+}
+function apFitCards(cards) {   // 이 줄들만 맞춤: 빈 칸 숨기기 → 칸 높이 → 합계 상자 · 모드 칸 · 소요일 · 가지 선 (읽기 다 → 쓰기 다)
+  cards = cards.filter(function (c) { return c.isConnected; }); if (!cards.length) return;
+  cards.forEach(function (c) { c.style.contentVisibility = 'visible'; });   // 맞추는 동안은 건너뛰지 않게(건너뛴 줄은 글 · 크기를 못 읽음 — 빈 칸으로 잘못 숨김)
+  if (presOn() && typeof presTrim === 'function') presTrim(cards.length === 1 ? cards[0] : { cards: cards });   // 여러 줄은 한 번에(읽기 → 숨기기 묶음마다 화면 다시 재기 한 번)
+  var L = apQA(cards, 'textarea.autoh'); L.forEach(function (el) { el.style.height = 'auto'; });
+  var H = L.map(function (el) { return el.scrollHeight; }); L.forEach(function (el, i) { el.style.height = H[i] + 2 + 'px'; });   // = 30-core autoHAll
+  pohBrFit(cards); if (typeof pohModeFit === 'function') pohModeFit(cards); if (typeof pohDaysFit === 'function') pohDaysFit(cards); if (typeof pohBrLineFit === 'function') pohBrLineFit(cards);
+  cards.forEach(function (c) { c.classList.add('apfit'); });
+  /* 맞춘 높이 기억 · 자리 높이로. 화면 위쪽 밖 줄이 커지면 그만큼 스크롤을 내려 보던 자리 그대로(크롬은 스스로 함 = overflow-anchor) */
+  var fz = fitZ(), sc = document.querySelector('[data-sc="board"]'), top = sc ? sc.getBoundingClientRect().top : 0, anc = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'), dy = 0;
+  var h0 = cards.map(function (c) { return parseFloat(String(c.style.containIntrinsicSize).replace(/^auto\s+/, '')) || 0; });   // 맞추기 전 자리 높이
+  var M = cards.map(function (c, i) { var b = c.getBoundingClientRect(); return { c: c, h: Math.round(b.height / fz), above: b.bottom <= top, h0: h0[i] }; });
+  M.forEach(function (o) { apLz.H[apLzKey(o.c)] = o.h; o.c.style.containIntrinsicSize = 'auto ' + o.h + 'px'; o.c.style.contentVisibility = ''; if (o.above && !anc && o.h0) dy += (o.h - o.h0) * fz; });
+  if (dy && sc) sc.scrollTop += dy;
+  if (typeof pohBrLineFit === 'function') requestAnimationFrame(function () { pohBrLineFit(cards.filter(function (c) { return c.isConnected; })); });
+}
+function apLzRun() {   // 그리기 끝(스크롤 자리 되돌린 뒤): 보이는 줄(+ 위아래 조금)은 바로, 나머지는 줄 세워 나중에
+  var P = apLzPend(), t = document.querySelector('.main.sj.ap .aptb'); if (apLz.io) apLz.io.disconnect(); apLz.hot = [];
+  if (t) apLz.w = Math.round(t.getBoundingClientRect().width / fitZ()) || apLz.w;   // 그리기 끝난 표 폭(이 뒤 크기 지켜보기가 "폭 바뀜"으로 다시 맞추지 않게)
+  if (!P.length) return;
+  var sc = document.querySelector('[data-sc="board"]');
+  if (window.__apSync || !sc || typeof IntersectionObserver !== 'function') { apFitCards(P); return; }
+  var r = sc.getBoundingClientRect(), now = P.filter(function (c) { var q = c.getBoundingClientRect(); return q.bottom >= r.top - 200 && q.top <= r.bottom + 400; });
+  apFitCards(now);
+  apLz.io = new IntersectionObserver(function (E) { E.forEach(function (e) { if (e.isIntersecting && !e.target.classList.contains('apfit')) apLz.hot.push(e.target); }); if (apLz.hot.length) apLzStep('io'); }, { root: sc, rootMargin: '1500px 0px' });
+  apLzPend().forEach(function (c) { apLz.io.observe(c); });
+  apLzPump();
+}
+function apLzPump() { if (apLz.t) return; apLz.t = window.requestIdleCallback ? requestIdleCallback(apLzStep, { timeout: 300 }) : setTimeout(function () { apLzStep({ timeRemaining: function () { return 8; } }); }, 30); }   // 아이패드 사파리엔 requestIdleCallback 없음
+function apLzStep(dl) {
+  var io = dl === 'io'; if (!io) apLz.t = 0;   // 'io' = 화면에 가까워진 줄만(쉬는 틈 차례는 그대로)
+  if (rendering) { apLzPump(); return; }
+  var t0 = Date.now();
+  for (;;) {
+    apLz.hot = apLz.hot.filter(function (c) { return c.isConnected && !c.classList.contains('apfit'); }); var B = apLz.hot.splice(0, 2);   // 화면에 가까워진 줄(IntersectionObserver)부터 두 줄씩(한 번에 많이 하면 스크롤이 걸림)
+    if (!B.length) { if (io) break; B = [].slice.call(document.querySelectorAll('.aptb .apr:not(.apfit)'), 0, 2); if (!B.length) break; }   // 쉬는 틈엔 위에서부터 두 줄씩
+    if (apLz.io) B.forEach(function (c) { apLz.io.unobserve(c); });
+    apFitCards(B);
+    break;   // 한 번에 한 묶음: 사이사이 화면 그리기 · 스크롤이 끼어들게
+  }
+  if (apLz.hot.length && !apLz.ht) apLz.ht = setTimeout(function () { apLz.ht = 0; apLzStep('io'); }, 0);   // 남은 가까운 줄은 다음 틈에(그 사이 화면이 그려짐)
+  if (document.querySelector('.aptb .apr:not(.apfit)')) apLzPump();
+}
+if (SJ) window.__apFlush = function () { apFitCards(apLzPend()); };   // 검사용: 남은 줄 다 맞춤
+function apFitHead(inRender) {
   if (!SJ || typeof document === 'undefined') return;
-  pohBrFit(); if (typeof pohModeFit === 'function') pohModeFit(); if (typeof pohDaysFit === 'function') pohDaysFit(); if (typeof pohBrLineFit === 'function') { pohBrLineFit(); requestAnimationFrame(pohBrLineFit); }
   var hd = document.querySelector('.main.sj.ap .colh.aph0'), t = document.querySelector('.main.sj.ap .aptb');
   if (t && typeof ResizeObserver === 'function' && apROel !== t) { if (!apRO) apRO = new ResizeObserver(function () { apFitHead(); }); if (apROel) apRO.unobserve(apROel); apRO.observe(t); apROel = t; }
+  var w = t ? Math.round(t.getBoundingClientRect().width / fitZ()) : 0;   // 표 폭(확대 배수 뺌 — 두 손가락 확대는 폭이 바뀐 게 아님)이 바뀌면(창 · 목록 접기) 모든 줄 다시 맞춤. 높이만 바뀐 건(줄을 맞추며 자람) 그대로
+  if (w && apLz.w && w !== apLz.w && !inRender) { apLz.w = w; [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.remove('apfit'); }); apLzRun(); }
+  apLz.w = w || apLz.w;
   if (!hd) return;
   var cs = t && getComputedStyle(t), on = cs && cs.display === 'grid';
-  var cols = on ? cs.gridTemplateColumns : '', w = on ? Math.round(t.getBoundingClientRect().width * 100) / 100 + 'px' : '';
+  var cols = on ? cs.gridTemplateColumns : '', hw = on ? Math.round(t.getBoundingClientRect().width * 100) / 100 + 'px' : '';
   if (hd.style.gridTemplateColumns !== cols) hd.style.gridTemplateColumns = cols;
-  if (hd.style.width !== w) hd.style.width = w;
+  if (hd.style.width !== hw) hd.style.width = hw;
 }
 if (SJ && typeof window !== 'undefined') window.addEventListener('resize', function () { apFitHead(); });
 
@@ -481,7 +554,7 @@ if (SJ) window.__apUnits = function (cid) { var c = IX.cs[cid]; if (!c) return n
 /* 글꼴(Pretendard)이 늦게 오면 먼저 잰 칸 높이가 틀려 글이 잘리거나 빈 줄이 생김 → 글꼴이 다 오면 칸 높이를 다시 잼(값 자르지 말기, 사용자 12/17) */
 (function () {
   if (!SJ || typeof document === 'undefined' || !document.fonts) return;
-  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); pohBrFit(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
+  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.remove('apfit'); }); apLzRun(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
   if (document.fonts.ready) document.fonts.ready.then(again);
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again);
 })();

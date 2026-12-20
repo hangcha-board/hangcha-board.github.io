@@ -3078,6 +3078,49 @@ T['수주 관리표: 선적 항차 모델 · 수량 = 위 모델 줄에서(12/20
   await sel.selectOption('SC-20'); await p2.waitForTimeout(250); const L1 = (await h.doc()).cases.find(c => c.id === 'L1'); assert.deepEqual([L1.model, L1.qty], ['SC-20', '3'], '고르면 그 모델 · 그 모델 판매 수량');
   assert.deepEqual(h.errors, []); await h.close();
 };
+/* 수주 127: P\u004f 가 많을 때(가짜 업체 6곳 × P\u004f 3개) */
+function lazyDoc() {
+  const d = { v: 1, companies: [], templates: [], logs: [], notes: [], meta: [{ id: 'meta', u: 1, ownDomains: '', lastExport: 0 }], cases: [], items: [] }; let k = 0, o = 0;
+  for (let c = 0; c < 6; c++) {
+    const co = 'c' + c; d.companies.push({ id: co, u: 1, name: '업체' + c, order: c + 1, domains: '' });
+    for (let q = 0; q < 3; q++) {
+      const po = co + 'p' + q;
+      d.cases.push({ id: po, u: 1, companyId: co, kind: 'voy', tplId: 'tpl-order', name: 'P\u004f ' + (100 + c * 10 + q), stage: 'won', pjPo: String(100 + c * 10 + q), pjPoD: '2026.12.1', pjKind: 'chi', pjMods: [{ m: 'MX-100', q: '2', up: '25000' }, { m: 'MX-200', q: '1', up: '' }], pjAgent: 'ALPHA', pjPlace: 'Seoul', order: ++o, closed: false, steps: [], date: '', desc: '', ref: '' });
+      for (let l = 0; l < 2; l++) {
+        const id = po + 'l' + l;
+        d.cases.push({ id, u: 1, companyId: co, kind: 'lot', tplId: 'tpl-lot', parent: po, name: (l + 1) + '차', model: 'MX-100', qty: '1', pjShip: l ? '2027-02-10' : '2026-12-15', pjShipDone: !l, mode: l ? 'sea' : 'air', pjInco: 'FCA', suWhen: '1월 초', suPpl: '3', suSt: 'plan', order: ++o, closed: false, steps: [], date: '', desc: '', ref: '' });
+        for (let i = 0; i < 3; i++) d.items.push({ id: 'i' + (++k), u: 1, caseId: id, stepId: '', text: '할 일 ' + k, order: i + 1, done: false, who: 'me', pids: [], lv: 0 });
+      }
+    }
+  }
+  return d;
+}
+T['수주 127: 화면 밖 P\u004f 줄은 나중에 맞춤(12/20 사용자 "프레젠테이션 들어가면 느려 · 특히 아이패드") — 보이는 줄은 바로 · 나머지는 쉬는 틈에 다 · 숨긴 칸 = 한꺼번에 맞춘 것과 같음 · 스크롤 자리 안 튐 · 판 폭 조건 = html 칸 이름(크기 질의 그릇 없음)'] = async () => {
+  const h = await sjOpen({ doc: lazyDoc(), ap: true, lazy: true, viewport: { width: 1366, height: 1000 } }), p = h.page;
+  const done = () => p.waitForFunction(() => document.querySelectorAll('.aptb .apr').length > 0 && !document.querySelector('.aptb .apr:not(.apfit)'), null, { timeout: 30000 });
+  await done();
+  const q = await p.evaluate(() => { const b = document.querySelector('.main.sj.ap .bscroll'), cs = getComputedStyle(b), w = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), de = document.documentElement.classList;
+    return { w, le1300: de.contains('q-le1300'), ge1081: de.contains('q-ge1081'), le1080: de.contains('q-le1080'), ct: cs.containerType, cv: getComputedStyle(document.querySelector('.aptb .apr')).contentVisibility }; });
+  assert.equal(q.ct, 'normal', '판은 크기 질의 그릇이 아님(그리기마다 판 안 모든 스타일을 다시 세서 느렸음)');
+  assert.deepEqual([q.le1300, q.ge1081, q.le1080], [q.w <= 1300, q.w >= 1081, q.w <= 1080], '판 폭 조건 칸 이름 = 판 안쪽 폭 ' + q.w);
+  assert.equal(q.cv, 'auto', '화면 밖 P\u004f 줄은 배치를 건너뜀');
+  await p.click('.ctpres');
+  const f = await p.evaluate(() => { const A = [...document.querySelectorAll('.aptb .apr')], sc = document.querySelector('[data-sc="board"]').getBoundingClientRect();
+    return { vis: A.filter(a => { const r = a.getBoundingClientRect(); return r.top < sc.bottom && r.bottom > sc.top; }).map(a => a.classList.contains('apfit')), pend: A.filter(a => !a.classList.contains('apfit')).length }; });
+  assert.ok(f.vis.length && f.vis.every(Boolean), '들어가자마자 보이는 줄은 맞춰져 있음 ' + JSON.stringify(f.vis)); assert.ok(f.pend > 0, '화면 밖 줄은 나중에(들어가기를 빠르게)');
+  /* 가운데로 내린 뒤 화면 위쪽 밖 줄이 맞춰져도 보던 자리 그대로 */
+  const a0 = await p.evaluate(() => { const sc = document.querySelector('[data-sc="board"]'); sc.scrollTop = 2500; const r = sc.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + 200); window.__anc = e; return Math.round(e.getBoundingClientRect().top); });
+  await done(); await p.waitForTimeout(300);
+  const a1 = await p.evaluate(() => Math.round(window.__anc.getBoundingClientRect().top));
+  assert.ok(Math.abs(a1 - a0) <= 2, '보던 자리 그대로 ' + a0 + ' → ' + a1);
+  const sig = () => p.evaluate(() => { const path = (e) => { const a = []; for (; e && e.id !== 'app'; e = e.parentElement) a.unshift(e.tagName + '.' + [...e.classList].filter(c => c !== 'presh' && c !== 'apfit').join('.') + '#' + [...e.parentElement.children].indexOf(e)); return a.join('>'); };
+    return [...document.querySelectorAll('.presh, .presv')].map(e => (e.classList.contains('presh') ? 'H ' : 'V ') + path(e)).sort(); });
+  const S1 = await sig();
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.evaluate(() => { window.__apSync = 1; }); await p.click('.ctpres'); await p.waitForTimeout(300);
+  const S2 = await sig();
+  assert.ok(S1.length > 50, '숨긴 칸 ' + S1.length); assert.deepEqual(S1, S2, '나중에 맞춘 숨김 = 한꺼번에 맞춘 숨김');
+  await h.close();
+};
 T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트하게 · 수정 불가 · 다른 창 느낌 · 탭 제일 우측 · 정보 없는 칸은 다 빼고") — 탭 줄 맨 오른쪽 · 덮개 + 읽기 전용 띠 · 아무것도 못 고침 · 빈 칸 · 단추 숨김 · Esc로 닫기'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
   const tabs = await p.$$eval('.ctabs > .ctab', a => a.map(e => [e.textContent.trim(), e.hasAttribute('data-tab')]));

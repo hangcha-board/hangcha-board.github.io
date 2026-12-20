@@ -60,10 +60,23 @@ if (typeof document !== 'undefined') {
 /* 빈 칸 빼기(사용자 "정보 없는 불필요한 칸들은 다 빼고" · "컴팩트하고 불필요한 건 제외"): 값이 없는 칸은 이름표까지 통째로 숨김.
  * 선적 줄 칸은 열을 맞추려고 자리만 비움. 칸이 다 빈 묶음 · 줄 · Task 칸도 숨김 */
 var PRES_F = 'input, textarea, select', PRES_CELL = '.poc, .pomdp, .pof, .pomhl, .pomdt, .pobrr, .pomc, .pob, .apgr, .aptk';
-function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return String(l.textContent || '').trim() && l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
+/* 보이는 글이 있나 = innerText 와 같은 답, 더 빠르게(12/20 "1초 안으로"): innerText 는 큰 칸(선적 판 등)의 글을 다 모아 만듦 →
+ * 글 조각을 차례로 보며 처음 보이는 글에서 멈춤. 입력 칸 안 글은 셈에서 뺌(innerText 처럼). checkVisibility 없는 옛 브라우저는 innerText */
+var PRES_SKIP = { TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, SCRIPT: 1, STYLE: 1, TEMPLATE: 1 };
+function presTxt(g) {
+  if (!String(g.textContent || '').trim()) return false;
+  if (!g.checkVisibility) return !!String(g.innerText || '').trim();
+  var w = document.createTreeWalker(g, 5, { acceptNode: function (n) { return n.nodeType === 1 ? (PRES_SKIP[n.tagName] ? 2 : 3) : (/\S/.test(n.data) ? 1 : 3); } });   // 1 받음 · 2 아래까지 뺌 · 3 건너뜀
+  for (var n = w.nextNode(); n; n = w.nextNode()) if (n.parentElement.checkVisibility({ visibilityProperty: true })) return true;
+  return false;
+}
+function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return l.checkVisibility ? l.checkVisibility() && !l.querySelector('.qline') && presTxt(l) : String(l.textContent || '').trim() && l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
 function presEmpty(x) { return x.type === 'checkbox' ? !x.checked : x.tagName === 'SELECT' ? !x.value : !String(x.value || '').trim(); }   // 안 고른 체크 칸 = 빈 칸
 function presTrim(root) {
+  if (root && root.cards) { var CS = root.cards; root = { querySelectorAll: function (q) { var o = []; CS.forEach(function (c) { o.push.apply(o, c.querySelectorAll(q)); }); return o; }, classList: { contains: function (k) { return k === 'apr'; } } }; }   // P\u004f 줄 여럿을 한 번에(읽기 · 숨기기 묶음이 줄 수만큼 화면을 다시 재지 않게)
   var sc = root.querySelector ? (root.querySelector('.bscroll') || root) : root; if (!sc || !sc.querySelectorAll) return;
+  /* P\u004f 줄(.apr)은 그 줄 차례에 따로(52-sjap apFitCards → presTrim(줄)). 화면 전체로 부를 땐 아직 안 맞춘 줄 안은 건드리지 않음 */
+  if (!(sc.classList && sc.classList.contains('apr'))) { var sc0 = sc; sc = { querySelectorAll: function (q) { return [].filter.call(sc0.querySelectorAll(q), function (e) { var a = e.closest('.aptb .apr'); return !a || a.classList.contains('apfit'); }); } }; }
   var hide = function (e) { if (e) e.classList.add('presh'); };
   /* Set-up 표: 줄이 다 비면 그 줄째, 일부만 비면 자리만 비움(격자 열이 안 어긋나게) */
   [].forEach.call(sc.querySelectorAll('.posu .posur[data-id]'), function (r) { var F = r.querySelectorAll(PRES_F), on = [].some.call(F, function (y) { return !presEmpty(y); });
@@ -85,15 +98,17 @@ function presTrim(root) {
   [].forEach.call(sc.querySelectorAll('.posite .posep'), function (x) { var pv = false, n = x.previousElementSibling, nx = x.nextElementSibling; for (; n; n = n.previousElementSibling) if (n.classList.contains('poc') && !n.classList.contains('presh')) pv = true; if (!pv || !nx || nx.classList.contains('presh')) hide(x); });
   /* 글이 하나도 안 남은 줄 · 묶음(모델 표 아래 "+ 모델 추가" 줄 등) */
   /* 12/20 사용자 "프레젠테이션 들어가면 느려 · 특히 아이패드": 읽기(innerText · 높이)와 숨기기를 번갈아 하면 숨길 때마다 화면 전체를 다시 잼(관리표가 한 격자라 P\u004f 수만큼 곱절) → 먼저 다 읽고 나서 한꺼번에 숨김 */
-  var G0 = [].filter.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { return !g.classList.contains('presh'); }), E0 = G0.map(function (g) { return !String(g.textContent || '').trim() || !String(g.innerText || '').trim(); });   // 글이 아예 없으면 innerText(화면 재기) 안 부름
-  G0.forEach(function (g, i) { if (E0[i]) hide(g); });
-  /* Task: 할 일 줄도 해결할 문제도 없는 칸은 뺌 */
-  var AL = [].slice.call(sc.querySelectorAll('.aplot')), ALn = AL.map(presLn); AL.forEach(function (g, i) { if (!ALn[i]) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
-  var TK = [].slice.call(sc.querySelectorAll('.aptk')), TKn = TK.map(function (t) { return presLn(t) || [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); }); TK.forEach(function (t, i) { if (!TKn[i]) hide(t); });
-  [].forEach.call(sc.querySelectorAll('.apg textarea[data-f^="pjProb"]'), function (x) { if (presEmpty(x) && x.parentNode.querySelectorAll(PRES_F).length === 1) hide(x.parentNode); });   // 빈 해결할 문제
+  var G0 = [].filter.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { return !g.classList.contains('presh'); }), E0 = G0.map(function (g) { return !presTxt(g); });   // 글이 아예 없으면 innerText(화면 재기) 안 부름
+  /* Task: 할 일 줄도 해결할 문제도 없는 칸은 뺌. 이 읽기들도 위 숨기기 전에 한꺼번에(서로 다른 칸이라 답이 같음 — 12/20 "1초 안으로", 숨김 목록 대조로 확인) */
+  var AL = [].slice.call(sc.querySelectorAll('.aplot')), ALn = AL.map(presLn);   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
+  var TK = [].slice.call(sc.querySelectorAll('.aptk')), TKn = TK.map(function (t) { return presLn(t) || [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); });
   /* Main Tool 쪽이 다 비면: 그 줄 화살표 · (모든 줄이 비면) 머리 띠도 뺌 */
   var MH = [];   // 읽기 먼저 → 숨기기는 끝에 한꺼번에
-  [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && String(t.innerText || '').trim() || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else MH.push(r.querySelector(':scope > .poar')); }); if (!any) MH.push(bx.querySelector('.pomgt.t')); });
+  [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && presTxt(t) || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else MH.push(r.querySelector(':scope > .poar')); }); if (!any) MH.push(bx.querySelector('.pomgt.t')); });
+  G0.forEach(function (g, i) { if (E0[i]) hide(g); });   // ── 여기부터 숨기기(위에서 다 읽음) ──
+  AL.forEach(function (g, i) { if (!ALn[i]) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
+  TK.forEach(function (t, i) { if (!TKn[i]) hide(t); });
+  [].forEach.call(sc.querySelectorAll('.apg textarea[data-f^="pjProb"]'), function (x) { if (presEmpty(x) && x.parentNode.querySelectorAll(PRES_F).length === 1) hide(x.parentNode); });   // 빈 해결할 문제
   MH.forEach(hide);
   [].forEach.call(sc.querySelectorAll('.apg'), function (g) { if (!g.querySelector('.aptk:not(.presh)')) hide(g); });   // Task 칸이 다 비면 Task 카드째
 }
