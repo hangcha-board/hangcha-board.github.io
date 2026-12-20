@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":182};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":183};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -7039,40 +7039,57 @@ var apRO = null, apROel = null;
 /* 모델 줄 = [우리 장비] → [물리는 Main Tool] 두 상자 나란히(12/20). 상자가 카드 오른쪽 밖으로 나가면 위아래로(.st, 화살표는 아래로) — 12/19 밤 사용자 "안 잘리게 해" */
 /* 모델 표: 두 쪽이 나란히 안 들어가면 위아래(.st). P\u004f 합계(.posum)는 표 오른쪽 끝, 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(.sb, 표가 좁아지지 않게) */
 var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
-function pohBrFit() {
-  [].forEach.call(document.querySelectorAll('.poh .pomods'), function (m) {
-    m.classList.remove('st'); m.classList.add('sb');   // 먼저 합계를 아래로 → 표가 폭을 다 씀
-    var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) + 1 : 1e9, over = false, right = 0;
+/* 재는 값(화면 px) → 쓰는 값(CSS px): 앱 확대(ZM) × 프레젠테이션 두 손가락 확대(--presz). 프레젠테이션 확대 중 다시 재면 칸 높이 · 폭이 확대 배수만큼 두 번 커지던 것 고침(12/20) */
+function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1); }
+function pohBrFit() {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
+  var M = [].slice.call(document.querySelectorAll('.poh .pomods')), fz = fitZ(); if (!M.length) return;
+  M.forEach(function (m) { m.classList.remove('st'); m.classList.add('sb'); pohFlowClear(m); });   // ① 먼저 합계를 아래로 → 표가 폭을 다 씀
+  var D = M.map(function (m) {   // ② 재기
+    var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) * fz + 1 : 1e9, over = false, right = 0;
     [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { var r = t.getBoundingClientRect(); if (r.right > lim) over = true; right = Math.max(right, r.right); });
-    if (over) { m.classList.add('st'); pohFlow(m, false); return; }
-    var s = m.querySelector(':scope > .posum'); if (!s) { m.classList.remove('sb'); return; }
+    if (over) return { k: 'st' };
+    var s = m.querySelector(':scope > .posum'); if (!s) return { k: 'nos' };
     [].forEach.call(m.querySelectorAll('.pomhd>.pomgt'), function (t) { right = Math.max(right, t.getBoundingClientRect().right); });
-    var free = Math.floor(lim - right - POH_SUMGAP) - 4;   // 4 = 소수점 폭 여유(표가 1px 모자라 비고가 다음 줄로 꺾이지 않게)
-    if (free < POH_SUMMIN) { pohFlow(m, false); return; }   // 표 옆에 상자가 안 들어감 → "+ 모델 추가" 줄 오른쪽 한 줄(.sb 그대로)
-    var w = Math.min(POH_SUMMAX, free); if (m.style.getPropertyValue('--posw') !== w + 'px') m.style.setProperty('--posw', w + 'px');
-    s.classList.toggle('nn', w < 250);   // 좁은 상자 = 모델명 빼고 번호 · 수량 · 금액만
-    m.classList.remove('sb'); pohFlow(m, true);
+    var free = Math.floor((lim - right) / fz - POH_SUMGAP) - 4;   // 4 = 소수점 폭 여유(표가 1px 모자라 비고가 다음 줄로 꺾이지 않게)
+    if (free < POH_SUMMIN) return { k: 'sb' };   // 표 옆에 상자가 안 들어감 → "+ 모델 추가" 줄 오른쪽 한 줄(.sb 그대로)
+    return { k: 'side', w: Math.min(POH_SUMMAX, free), s: s };
   });
+  var F = [];
+  M.forEach(function (m, i) {   // ③ 쓰기
+    var d = D[i];
+    if (d.k === 'st') m.classList.add('st');
+    else if (d.k === 'nos') m.classList.remove('sb');
+    else if (d.k === 'side') { if (m.style.getPropertyValue('--posw') !== d.w + 'px') m.style.setProperty('--posw', d.w + 'px'); d.s.classList.toggle('nn', d.w < 250); m.classList.remove('sb'); F.push(m); }   // 좁은 상자 = 모델명 빼고 번호 · 수량 · 금액만
+  });
+  pohFlowAll(F);
 }
 /* P\u004f 합계 상자 안 모델 줄 = 왼쪽 그 모델 금액(= $…)과 같은 높이(엑셀 합계처럼 옆으로 읽힘, 앞 빈 칸 .posgap 높이로 맞춤).
  * 수주 97엔 금액 → 줄 화살표가 있었으나 12/20 사용자 "화살표만 없애자, 엑셀처럼 합계 나타내는 느낌이라 이해는 편하네" → 수주 99에서 뺌.
  * 금액이 없는 모델(단가 · 수량 빈 칸)은 단가 칸 높이에. */
-function pohFlow(m, on) {
-  var s = m.querySelector(':scope > .posum'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
-  [].forEach.call(G, function (g) { if (g.style.height) g.style.height = ''; });
-  if (s) [].forEach.call(s.querySelectorAll(':scope > .posln'), function (x) { x.remove(); });
-  if (!on || !s) return;
-  var rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
-  var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'); if (!anc) return null; var A = anc.getBoundingClientRect(); return A.height ? (A.top + A.bottom) / 2 : null; });
-  [].forEach.call(G, function (g, k) {   // 앞 줄부터
-    var n = N[k]; if (Y[k] == null || !n) return;
-    var r = n.getBoundingClientRect(), d = Math.round(Y[k] - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
+function pohFlowClear(m) {
+  var s = m.querySelector(':scope > .posum'); if (!s) return;
+  [].forEach.call(s.querySelectorAll('.posl > .posgap'), function (g) { if (g.style.height) g.style.height = ''; });
+  [].forEach.call(s.querySelectorAll(':scope > .posln'), function (x) { x.remove(); });
+}
+function pohFlow(m, on) { pohFlowClear(m); if (on) pohFlowAll([m]); }
+function pohFlowAll(F) {   // 합계 상자 줄 높이 · 선: 모든 카드 재기 → 쓰기 → 상자 재기 → 선 쓰기
+  var z = fitZ();
+  var P = F.map(function (m) {   // ④ 재기
+    var s = m.querySelector(':scope > .posum'), G = s.querySelectorAll('.posl > .posgap'), rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
+    var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'); if (!anc) return null; var A = anc.getBoundingClientRect(); return A.height ? (A.top + A.bottom) / 2 : null; });
+    var C = [].map.call(G, function (g, k) { var n = N[k]; if (!n) return null; var r = n.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
+    return { m: m, s: s, G: G, Y: Y, C: C, T: [].map.call(rows, function (row) { return row.getBoundingClientRect().top; }) };
   });
-  /* 수주 104 (12/20 사용자 "좌측에 라인이 있는데 왜 우측 합계에는 라인이 없냐 · 통일성도 기본이다"): 왼쪽 모델 줄 사이 선을 PO 합계 상자에도 같은 높이 · 같은 선으로 */
-  var S = s.getBoundingClientRect(), z = window.ZM || 1, bt = parseFloat(getComputedStyle(s).borderTopWidth) || 0;
-  [].forEach.call(rows, function (row, k) {
-    if (!k) return; var t = row.getBoundingClientRect().top; if (t <= S.top || t >= S.bottom) return;
-    var ln = document.createElement('i'); ln.className = 'posln'; ln.setAttribute('aria-hidden', 'true'); ln.style.top = Math.round((t - S.top) / z - bt) + 'px'; s.appendChild(ln);
+  P.forEach(function (o) {   // ⑤ 쓰기: 앞 줄부터, 앞 칸을 늘린 만큼 뒤 줄이 내려감(셈으로 따라감)
+    var sh = 0; [].forEach.call(o.G, function (g, k) { if (o.Y[k] == null || o.C[k] == null) return; var d = Math.round((o.Y[k] - (o.C[k] + sh)) / z); if (d > 0) { g.style.height = d + 'px'; sh += d * z; } });
+  });
+  P.forEach(function (o) { o.S = o.s.getBoundingClientRect(); o.bt = parseFloat(getComputedStyle(o.s).borderTopWidth) || 0; });   // ⑥ 상자 재기(한 번)
+  /* 수주 104 (12/20 사용자 "좌측에 라인이 있는데 왜 우측 합계에는 라인이 없냐 · 통일성도 기본이다"): 왼쪽 모델 줄 사이 선을 P\u004f 합계 상자에도 같은 높이 · 같은 선으로 */
+  P.forEach(function (o) {   // ⑦ 선 쓰기
+    o.T.forEach(function (t, k) {
+      if (!k || t <= o.S.top || t >= o.S.bottom) return;
+      var ln = document.createElement('i'); ln.className = 'posln'; ln.setAttribute('aria-hidden', 'true'); ln.style.top = Math.round((t - o.S.top) / z - o.bt) + 'px'; o.s.appendChild(ln);
+    });
   });
 }
 function apFitHead() {
@@ -8582,29 +8599,34 @@ var POH_MCV;
 function pohModeFit() {
   var A = document.querySelectorAll('.poh .pomode select.pgsel'); if (!A.length) return;
   var x = POH_MCV || (POH_MCV = document.createElement('canvas').getContext('2d'));
-  for (var i = 0; i < A.length; i++) {
-    var el = A[i]; if (el.classList.contains('need')) { el.style.removeProperty('--pmw'); continue; }
+  var W = [].map.call(A, function (el) {   // 읽기(글꼴) 먼저 다 → 쓰기는 뒤에 한꺼번에(번갈아 하면 칸마다 화면 전체를 다시 계산 — 12/20 "프레젠테이션 느려")
+    if (el.classList.contains('need')) return null;
     var cs = getComputedStyle(el), o = el.options[el.selectedIndex]; x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    el.style.setProperty('--pmw', Math.ceil(x.measureText(o ? o.text : '').width + 6 + 2 + 1) + 'px');   // 좌우 여백 3 + 3(69-chlog.css) · 테 1 + 1
-  }
+    return Math.ceil(x.measureText(o ? o.text : '').width + 6 + 2 + 1) + 'px';   // 좌우 여백 3 + 3(69-chlog.css) · 테 1 + 1
+  });
+  [].forEach.call(A, function (el, i) { if (W[i] == null) el.style.removeProperty('--pmw'); else if (el.style.getPropertyValue('--pmw') !== W[i]) el.style.setProperty('--pmw', W[i]); });
 }
 /* 하위 가지 세로 선 = 바로 위 칸(그 x 자리에서 가장 아래 칸) 밑에서 시작(12/20 사용자 "BRANCH로 밑에 매달아"). 위 줄 높이가 칸마다 달라도(공정 밑 "○○ 공정이란?" 등) 선이 떠 보이지 않게 줄마다 잼 */
 function pohBrLineFit() {
-  var z = window.ZM || 1;
-  [].forEach.call(document.querySelectorAll('.poh .pomdt.pombr'), function (b) {
-    b.style.removeProperty('--brt'); var f = b.querySelector('.pobrr'), side = b.parentNode, hl = side && side.querySelector(':scope > .pomhl'); if (!f || !hl || !f.offsetWidth) return;
+  var z = fitZ(), B = document.querySelectorAll('.poh .pomdt.pombr'), V = [];
+  [].forEach.call(B, function (b) { b.style.removeProperty('--brt'); });   // --brt = 가지 선(::before)만 움직임 → 다 지우고 · 다 재고 · 다 씀(번갈아 하면 줄마다 화면 다시 잼)
+  [].forEach.call(B, function (b) {
+    var f = b.querySelector('.pobrr'), side = b.parentNode, hl = side && side.querySelector(':scope > .pomhl'); if (!f || !hl || !f.offsetWidth) return;
     var x = f.getBoundingClientRect().left + 1, top = f.getBoundingClientRect().top, bot = 0;
     [].forEach.call(hl.querySelectorAll('.poc'), function (c) { var r = c.getBoundingClientRect(), q = c.querySelector('.poprcq'), b2 = q && q.offsetWidth ? Math.max(r.bottom, q.getBoundingClientRect().bottom) : r.bottom; if (r.width && r.left <= x + 2 && r.right >= x && b2 <= top + 1) bot = Math.max(bot, b2); });   // 칸 밑 "○○ 공정이란?"까지
-    if (bot) b.style.setProperty('--brt', -Math.max(4, Math.round((top - bot) / z) - 2) + 'px');
+    if (bot) V.push([b, -Math.max(4, Math.round((top - bot) / z) - 2) + 'px']);
   });
+  V.forEach(function (v) { v[0].style.setProperty('--brt', v[1]); });
 }
-function pohDaysFit() {
-  [].forEach.call(document.querySelectorAll('.poh .poln .podays'), function (d) {
-    d.style.marginLeft = ''; d.style.width = '';
+function pohDaysFit() {   // 지우기 · 재기 · 쓰기를 한꺼번에(번갈아 하면 줄마다 화면 다시 잼). 폭 + 왼쪽 여백(-) = 바깥 크기 그대로라 다른 줄에 영향 없음
+  var A = document.querySelectorAll('.poh .poln .podays'), V = [], z = fitZ();
+  [].forEach.call(A, function (d) { d.style.marginLeft = ''; d.style.width = ''; });
+  [].forEach.call(A, function (d) {
     var s = d.previousElementSibling; if (!s || !s.offsetWidth) return;
     var R = 0; [].forEach.call(s.children, function (c) { if (c.matches('.dwarn,.powu') || !c.offsetWidth) return; R = Math.max(R, c.getBoundingClientRect().right); });
-    var gap = s.getBoundingClientRect().right - R; if (R && gap > 1) { gap = Math.floor(gap); d.style.width = (d.getBoundingClientRect().width + gap) + 'px'; d.style.marginLeft = -gap + 'px'; }
+    var gap = (s.getBoundingClientRect().right - R) / z; if (R && gap > 1) { gap = Math.floor(gap); V.push([d, (d.getBoundingClientRect().width / z + gap) + 'px', -gap + 'px']); }
   });
+  V.forEach(function (v) { v[0].style.width = v[1]; v[0].style.marginLeft = v[2]; });
 }
 function pohMQ(l, live, self, M) {
   if (self) { var t = M.filter(function (x) { return x.m || x.q; }).map(function (x) { return esc(x.m || '?') + '(' + esc(x.q || '?') + '대)' + pohMtTag(x.mt); }).join(' + '); return '<div class="trkc pomq ro" data-f="model">' + (t || '<span class="z">—</span>') + '</div>'; }
@@ -10348,7 +10370,7 @@ if (typeof document !== 'undefined') {
 /* 빈 칸 빼기(사용자 "정보 없는 불필요한 칸들은 다 빼고" · "컴팩트하고 불필요한 건 제외"): 값이 없는 칸은 이름표까지 통째로 숨김.
  * 선적 줄 칸은 열을 맞추려고 자리만 비움. 칸이 다 빈 묶음 · 줄 · Task 칸도 숨김 */
 var PRES_F = 'input, textarea, select', PRES_CELL = '.poc, .pomdp, .pof, .pomhl, .pomdt, .pobrr, .pomc, .pob, .apgr, .aptk';
-function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
+function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return String(l.textContent || '').trim() && l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
 function presEmpty(x) { return x.type === 'checkbox' ? !x.checked : x.tagName === 'SELECT' ? !x.value : !String(x.value || '').trim(); }   // 안 고른 체크 칸 = 빈 칸
 function presTrim(root) {
   var sc = root.querySelector ? (root.querySelector('.bscroll') || root) : root; if (!sc || !sc.querySelectorAll) return;
@@ -10372,13 +10394,17 @@ function presTrim(root) {
   [].forEach.call(sc.querySelectorAll('.posale'), function (g) { var a = g.querySelector('.poagc'); if (a && a.classList.contains('presh')) hide(g); });
   [].forEach.call(sc.querySelectorAll('.posite .posep'), function (x) { var pv = false, n = x.previousElementSibling, nx = x.nextElementSibling; for (; n; n = n.previousElementSibling) if (n.classList.contains('poc') && !n.classList.contains('presh')) pv = true; if (!pv || !nx || nx.classList.contains('presh')) hide(x); });
   /* 글이 하나도 안 남은 줄 · 묶음(모델 표 아래 "+ 모델 추가" 줄 등) */
-  [].forEach.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { if (!g.classList.contains('presh') && !String(g.innerText || '').trim()) hide(g); });
+  /* 12/20 사용자 "프레젠테이션 들어가면 느려 · 특히 아이패드": 읽기(innerText · 높이)와 숨기기를 번갈아 하면 숨길 때마다 화면 전체를 다시 잼(관리표가 한 격자라 P\u004f 수만큼 곱절) → 먼저 다 읽고 나서 한꺼번에 숨김 */
+  var G0 = [].filter.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { return !g.classList.contains('presh'); }), E0 = G0.map(function (g) { return !String(g.textContent || '').trim() || !String(g.innerText || '').trim(); });   // 글이 아예 없으면 innerText(화면 재기) 안 부름
+  G0.forEach(function (g, i) { if (E0[i]) hide(g); });
   /* Task: 할 일 줄도 해결할 문제도 없는 칸은 뺌 */
-  [].forEach.call(sc.querySelectorAll('.aplot'), function (g) { if (!presLn(g)) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
-  [].forEach.call(sc.querySelectorAll('.aptk'), function (t) { var ln = presLn(t), pr = [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); if (!ln && !pr) hide(t); });
+  var AL = [].slice.call(sc.querySelectorAll('.aplot')), ALn = AL.map(presLn); AL.forEach(function (g, i) { if (!ALn[i]) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
+  var TK = [].slice.call(sc.querySelectorAll('.aptk')), TKn = TK.map(function (t) { return presLn(t) || [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); }); TK.forEach(function (t, i) { if (!TKn[i]) hide(t); });
   [].forEach.call(sc.querySelectorAll('.apg textarea[data-f^="pjProb"]'), function (x) { if (presEmpty(x) && x.parentNode.querySelectorAll(PRES_F).length === 1) hide(x.parentNode); });   // 빈 해결할 문제
   /* Main Tool 쪽이 다 비면: 그 줄 화살표 · (모든 줄이 비면) 머리 띠도 뺌 */
-  var mtAny = false; [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && String(t.innerText || '').trim() || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else hide(r.querySelector(':scope > .poar')); }); if (!any) hide(bx.querySelector('.pomgt.t')); });
+  var MH = [];   // 읽기 먼저 → 숨기기는 끝에 한꺼번에
+  [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && String(t.innerText || '').trim() || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else MH.push(r.querySelector(':scope > .poar')); }); if (!any) MH.push(bx.querySelector('.pomgt.t')); });
+  MH.forEach(hide);
   [].forEach.call(sc.querySelectorAll('.apg'), function (g) { if (!g.querySelector('.aptk:not(.presh)')) hide(g); });   // Task 칸이 다 비면 Task 카드째
 }
 /* 슬라이드 노트(12/20 사용자 "프레젠테이션에서만 슬라이드 노트 하나 넣어 줘 · 아래에다가"): 종이 아래 칸 하나, 여기만 쓸 수 있음.
@@ -10443,16 +10469,28 @@ if (typeof document !== 'undefined') {
     if (!presOn() || !e.touches || e.touches.length !== 2 || (e.target.closest && e.target.closest('.presnote, .presbar')) || !(e.target.closest && e.target.closest('.main'))) return;
     var b = document.querySelector('.bscroll'); if (!b) return; var r = b.getBoundingClientRect(), z = presZoom.z || 1;
     var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
-    presPinch = { b: b, d0: pDist(e.touches), z0: z, cx: (b.scrollLeft + mx) / z, cy: (b.scrollTop + my) / z, r: r };
+    presPinch = { b: b, d0: pDist(e.touches), z0: z, z: z, cx: (b.scrollLeft + mx) / z, cy: (b.scrollTop + my) / z, r: r, mx0: mx, my0: my, mx: mx, my: my,
+      els: [].filter.call(b.children, function (c) { return c.offsetWidth; }).map(function (c) { var q = c.getBoundingClientRect(); return { el: c, ox: (r.left + mx - q.left) / z, oy: (r.top + my - q.top) / z }; }) };
+    presPinch.els.forEach(function (o) { o.el.style.transformOrigin = o.ox + 'px ' + o.oy + 'px'; o.el.style.willChange = 'transform'; });
     e.preventDefault();
   }, { capture: true, passive: false });
   document.addEventListener('touchmove', function (e) {
     if (!presPinch || !e.touches || e.touches.length !== 2) return; e.preventDefault();
-    var P = presPinch, z = Math.min(4, Math.max(1, P.z0 * pDist(e.touches) / P.d0)); z = Math.round(z * 100) / 100; if (z < 1.03) z = 1; presZoom(z);
+    /* 12/20 사용자 "프레젠테이션 느려 · 특히 아이패드": 움직일 때마다 zoom을 바꾸면 종이 전체를 다시 배치(32 PO에서 한 번에 수 초) →
+     * 손가락이 움직이는 동안은 그림만 키우고(transform, 다시 배치 X), 손을 뗄 때 한 번만 진짜 확대 */
+    var P = presPinch, z = Math.min(4, Math.max(1, P.z0 * pDist(e.touches) / P.d0)); z = Math.round(z * 100) / 100; if (z < 1.03) z = 1;
     var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - P.r.left, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - P.r.top;
-    P.b.scrollLeft = P.cx * z - mx; P.b.scrollTop = P.cy * z - my;
+    P.z = z; P.mx = mx; P.my = my;
+    var tf = 'translate(' + (mx - P.mx0) / P.z0 + 'px,' + (my - P.my0) / P.z0 + 'px) scale(' + z / P.z0 + ')';
+    P.els.forEach(function (o) { o.el.style.transform = tf; });
   }, { capture: true, passive: false });
-  var pEnd = function (e) { if (presPinch && (!e.touches || e.touches.length < 2)) presPinch = null; };
+  var pEnd = function (e) {
+    if (!presPinch || (e.touches && e.touches.length >= 2)) return;
+    var P = presPinch; presPinch = null;
+    P.els.forEach(function (o) { o.el.style.transform = o.el.style.transformOrigin = o.el.style.willChange = ''; });
+    if (P.z !== presZoom.z) presZoom(P.z);
+    P.b.scrollLeft = P.cx * P.z - P.mx; P.b.scrollTop = P.cy * P.z - P.my;   // 두 손가락 가운데가 그 자리에 머물게
+  };
   document.addEventListener('touchend', pEnd, true); document.addEventListener('touchcancel', pEnd, true);
   ['gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { if (presOn()) e.preventDefault(); }, { capture: true, passive: false }); });   // 아이패드 사파리: 화면 전체 확대 막기
 }
