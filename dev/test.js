@@ -2792,7 +2792,7 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
   const tch = await p.evaluate(() => { const t = document.querySelector('.bscroll .poh'), ev = new Event('touchstart', { bubbles: true, cancelable: true }); const ok = t.dispatchEvent(ev);
     const k = new KeyboardEvent('keydown', { key: '+', ctrlKey: true, bubbles: true, cancelable: true }); const kok = document.body.dispatchEvent(k);
     return [ok, kok, [document.querySelector('.main'), document.querySelector('.bscroll')].map(e => getComputedStyle(e).touchAction)]; });
-  assert.deepEqual(tch, [true, true, ['manipulation', 'manipulation']], '손가락 확대 · 축소 막지 않음 ' + JSON.stringify(tch));
+  assert.deepEqual(tch, [true, true, ['pan-x pan-y', 'pan-x pan-y']], '손가락 밀기는 그대로 · 화면 전체 확대는 막음(종이 안만 확대) ' + JSON.stringify(tch));
   /* 굴리기는 됨 */
   await p.mouse.move(box.x + 300, box.y + 100); await p.mouse.wheel(0, 400); await Z(); assert.ok(await p.evaluate(() => document.querySelector('.bscroll').scrollTop) > 0, '굴리기 됨');
   /* 슬라이드 노트(사용자 "프레젠테이션에서만 슬라이드 노트 · 아래에다가"): 종이 아래, 여기만 쓸 수 있음, 화면(전체 / 업체)마다 따로 기억 */
