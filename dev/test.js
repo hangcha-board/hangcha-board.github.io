@@ -3789,8 +3789,15 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   /* 칸 = 줄 목록. 새 줄 칸 = 글 · 밑줄 없음(12/20 사용자 "pjt에 한해서 여기에 입력하세요 숨기자. 너무 구분 안 된다 선들이"): 줄 있는 칸에선 접힘, 빈 칸은 칸 전체 */
   assert.deepEqual(await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"] textarea').evaluateAll(a => a.map(e => e.value)), ['- first', ': sub', '- second'], '줄마다 따로(글 그대로)');
   assert.deepEqual(await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"] .mpjl').evaluateAll(a => a.map(e => e.className)), ['mpjl', 'mpjl sub', 'mpjl', 'mpjl mpjnl'], '":" 줄 = 하위 줄');
-  const nl = await p.locator('.mpj tbody .mpjnewin').evaluateAll(a => a.map(e => [e.placeholder, getComputedStyle(e).boxShadow, Math.round(e.closest('.mpjl').getBoundingClientRect().height), e.closest('.mpjls').children.length]));
-  assert.ok(nl.length === 9 && nl.every(x => !x[0] && x[1] === 'none' && (x[3] > 1 ? x[2] === 0 : x[2] >= 26)), '새 줄 칸 = 글 · 밑줄 없음, 줄 있는 칸은 접힘 ' + JSON.stringify(nl.slice(0, 4)));
+  const nl = await p.locator('.mpj tbody .mpjnewin').evaluateAll(a => a.map(e => [getComputedStyle(e).boxShadow, getComputedStyle(e, '::placeholder').color, Math.round(e.closest('.mpjl').getBoundingClientRect().height), e.closest('.mpjls').children.length]));
+  assert.ok(nl.length === 9 && nl.every(x => x[0] === 'none' && x[1] === 'rgba(0, 0, 0, 0)' && (x[3] > 1 ? x[2] === 0 : x[2] >= 26)), '평소 새 줄 칸 = 안 보임(글 · 밑줄 없음, 줄 있는 칸은 접힘) ' + JSON.stringify(nl.slice(0, 4)));
+  await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"]').hover(); await Z();
+  const hv = await ln(0, 2, 3).evaluate(e => [e.placeholder, /inset/.test(getComputedStyle(e).boxShadow), getComputedStyle(e, '::placeholder').color !== 'rgba(0, 0, 0, 0)', Math.round(e.getBoundingClientRect().width / e.closest('td').getBoundingClientRect().width * 100), Math.round(e.closest('.mpjl').getBoundingClientRect().height)]);
+  assert.ok(hv[0] === '여기에 입력하세요' && hv[1] && hv[2] && hv[3] >= 98 && hv[4] >= 26, '칸에 마우스 올리면 "여기에 입력하세요" + 폭 끝까지 밑줄 ' + JSON.stringify(hv));
+  await ln(0, 2, 3).click(); await p.keyboard.type('- hov'); await p.keyboard.press('Enter'); await Z();
+  assert.equal((await D()).rows[0][2], '- first\n: sub\n- second\n- hov', '나타난 칸에 바로 입력'); await p.keyboard.press('Escape'); await p.keyboard.press('Control+z'); await Z();
+  assert.equal((await D()).rows[0][2], '- first\n: sub\n- second');
+  await p.mouse.move(5, 600); await Z();
   assert.equal(await p.locator('.mpj .mpjl').evaluateAll(a => a.filter(e => getComputedStyle(e).borderTopStyle !== 'none').length), 0, '줄 사이 선 없음');
   /* 고르기 · 위아래 줄 */
   await ln(0, 2, 0).click(); await Z(); assert.ok(await ln(0, 2, 0).evaluate(e => e.classList.contains('pnav')), '누르면 고른 상태');
