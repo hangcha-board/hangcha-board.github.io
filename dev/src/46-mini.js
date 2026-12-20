@@ -159,7 +159,7 @@ function railSecOff(k) { var o = lsGet('hc_railsec', null); return !!(o && o[k])
 var ICO_SEC = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
 function railSecHead(k, label, cnt) {
   var off = railSecOff(k);
-  return '<button type="button" class="rsech' + (off ? ' off' : '') + '" data-a="railSec" data-k="' + k + '" aria-expanded="' + !off + '" title="' + label + (off ? ' 펴기' : ' 접기') + '">' + ICO_SEC + '<span class="tx">' + label + '</span>' + (k === 'mini' ? railMiniPlus() : SJ && k === 'main' ? '<span class="rcoadd" data-a="coAddOpen" role="button" title="새 업체 만들기">+ 업체 추가하기</span>' : '') + '<span class="rsecn">' + cnt + '</span></button>';
+  return '<button type="button" class="rsech' + (off ? ' off' : '') + '" data-a="railSec" data-k="' + k + '" aria-expanded="' + !off + '" title="' + label + (off ? ' 펼치기' : ' 접기') + '">' + ICO_SEC + '<span class="tx">' + label + '</span>' + (k === 'mini' ? railMiniPlus() : SJ && k === 'main' ? '<span class="rcoadd" data-a="coAddOpen" role="button" title="새 업체 만들기">+ 업체 추가하기</span>' : '') + '<span class="rsecn">' + cnt + '</span></button>';
 }
 /* 12/18 사용자 "이거 왜 + 안뜨냐고": 간단 버전 목록도 본 버전(업체 줄 +)과 같게.
  * 머리 · "카드로 모아 보기" 줄 + = 새 카드(늘 업체를 고름: 있는 업체 단추 또는 새 업체 이름) → 목록 그 자리에서 이름 쓰기(비운 채 나가면 안 만듦).
