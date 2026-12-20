@@ -1,7 +1,7 @@
 /* 수주 보드 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":94,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":95,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -6961,7 +6961,7 @@ function pohBrFit() {
 }
 function apFitHead() {
   if (!SJ || typeof document === 'undefined') return;
-  pohBrFit();
+  pohBrFit(); if (typeof pohDaysFit === 'function') pohDaysFit();
   var hd = document.querySelector('.main.sj.ap .colh.aph0'), t = document.querySelector('.main.sj.ap .aptb');
   if (t && typeof ResizeObserver === 'function' && apROel !== t) { if (!apRO) apRO = new ResizeObserver(function () { apFitHead(); }); if (apROel) apRO.unobserve(apROel); apRO.observe(t); apROel = t; }
   if (!hd) return;
@@ -8258,6 +8258,16 @@ function pohLotCell(l, f, live, ph) {
 }
 function pohMtOf(M, model) { var k = pohKey(model), x = k && M.filter(function (y) { return pohKey(y.m) === k; })[0]; return x && x.mt ? String(x.mt) : ''; }
 function pohMtTag(t) { return t ? '<span class="pomtt" title="물리는 Main Tool (기본 띠에서 고름)"><span class="pjarr" aria-hidden="true">→</span>' + esc(t) + '</span>' : ''; }
+/* 소요일(비행기/배 +n일 + 화살표) = 출하일 글 끝 ~ 도착 희망일 사이 한가운데(12/20 사용자 "이걸 중간으로").
+ * 출하일 열은 카드끼리 세로줄을 맞추려고 최소 폭이 있어 글 뒤가 비는데, 그 빈 곳까지 화살표 칸을 왼쪽으로 늘림(줄마다 잼) */
+function pohDaysFit() {
+  [].forEach.call(document.querySelectorAll('.poh .poln .podays'), function (d) {
+    d.style.marginLeft = ''; d.style.width = '';
+    var s = d.previousElementSibling; if (!s || !s.offsetWidth) return;
+    var R = 0; [].forEach.call(s.children, function (c) { if (c.matches('.dwarn,.powu') || !c.offsetWidth) return; R = Math.max(R, c.getBoundingClientRect().right); });
+    var gap = s.getBoundingClientRect().right - R; if (R && gap > 1) { gap = Math.floor(gap); d.style.width = (d.getBoundingClientRect().width + gap) + 'px'; d.style.marginLeft = -gap + 'px'; }
+  });
+}
 function pohMQ(l, live, self, M) {
   if (self) { var t = M.filter(function (x) { return x.m || x.q; }).map(function (x) { return esc(x.m || '?') + ' <span class="pox">×</span>' + esc(x.q || '?') + pohMtTag(x.mt); }).join(' + '); return '<div class="trkc pomq ro" data-f="model">' + (t || '<span class="z">—</span>') + '</div>'; }
   var o = IX.cs[l.parent], E = (pohLotEff(o)[l.id]) || { m: String(l.model || '').trim(), q: qtyBare(l.qty) }, ks = pohUniq(M.map(function (x) { return String(x.m || '').trim(); }).filter(Boolean));
