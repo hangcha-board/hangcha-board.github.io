@@ -2861,10 +2861,10 @@ html.sj .ctabs .chlogtab[aria-selected="true"]::before{display:none}
 html.sj .ctabs .ctab:has(+ .ctpres)::after{display:none}   /* 프레젠테이션 앞 탭 끝 세로 선 뺌(떨어져 있음) */
 /* 프레젠테이션 단추(12/20 사용자 "너무 작아서 누르기 힘들어, 잘 안 보이고" · "업체 제목 줄 같은 데 어딘가"): Dashboard 제목 줄 맨 오른쪽, 흰 면 · 테 두른 단추(글씨 크기는 다른 단추와 같게, 누르는 면만 크게) */
 html.sj .ctabs .chlogtab{margin-left:auto}
-html.sj .pjbar .bpres{display:inline-flex;margin-right:6px;align-items:center;gap:8px;height:32px;padding:0 16px;border:1px solid #2b3a66;border-radius:6px;background:#2b3a66;font:inherit;font-size:13.5px;font-weight:600;color:#fff;cursor:pointer;box-shadow:0 1px 2px rgba(20,24,40,.18)}   /* 12/20 사용자 "색깔 다르게 해" → 화면에서 하나뿐인 채운 단추(진한 남색 + 흰 글)
+html.sj .pjbar .bpres{display:inline-flex;margin-right:6px;align-items:center;gap:8px;height:32px;padding:0 16px;border:1px solid #2b3a66;border-radius:6px;background:#2b3a66;font:inherit;font-size:13.5px;font-weight:600;color:#fff;cursor:pointer;box-shadow:0 1px 2px rgba(20,24,40,.18)}   /* 12/20 사용자 "색깔 다르게 해" → 화면에서 하나뿐인 채운 단추(진한 남색 + 흰 글) */
 html.sj .pjbar .bpres:hover{background:#1f2b52;border-color:#1f2b52}
 html.sj .pjbar .bpres:focus-visible{outline:2px solid var(--sj-accent);outline-offset:1px}
-html.sj .pjbar .bpresi{width:13px;height:9px;border:1.5px solid currentColor;border-radius:2px;position:relative}
+html.sj .pjbar .bpresi{flex:none;display:inline-block;width:13px;height:9px;border:1.5px solid currentColor;border-radius:2px;position:relative}
 html.sj .pjbar .bpresi::after{content:"";position:absolute;left:50%;bottom:-5px;width:5px;height:1.5px;margin-left:-2.5px;background:currentColor}
 html.pres .pjbar .bpres{display:none}
 html.sj .ctabs .ctab:has(+ .chlogtab)::after{display:none}
@@ -2873,7 +2873,11 @@ html.sj .ctabs .ctab:has(+ .chlogtab)::after{display:none}
 /* 선적 줄 운송 · 인코텀즈 = 한 단계 아래 정보(12/20 사용자 "출하일 · 도착 희망일이랑 크기가 똑같아 비슷한 계층 느낌, 조금 작게 · 덜 눈에 띄게"): 글 작고 보통 굵기 · 칸 낮고 연한 면. "확인 필요" 느낌표 칸은 그대로 잘 보이게 */
 .poh .poln>.pomode{padding-top:2px}
 .poh .poln>.pomode .pgi{height:20px;line-height:20px;padding:0 6px;font-size:12.5px;font-weight:400;color:var(--sj-ink2,#3f4653)}
-.poh .poln>.pomode .pgi:not(.need):not(:focus){background-color:transparent;border-color:var(--sj-line2,#d9dce3)}
+/* 12/20 사용자 "아직 조금 아쉽네" → 고른 값은 상자 · ▾ 없이 작은 회색 글로만(날짜 칸과 급이 다르게). 마우스 올리거나 고른 칸 · 고치는 중일 때만 연한 테 + ▾. 느낌표(확인 필요) 칸은 그대로 */
+.poh .poln>.pomode{gap:10px}
+.poh .poln>.pomode select.pgsel.pgi:not(.need):not(.bang){padding:0 14px 0 2px;border-color:transparent;background-color:transparent;background-image:none;color:var(--sj-ink3,#5b6270);background-position:right 3px center}
+.poh .poln>.pomode select.pgsel.pgi:not(.need):not(.bang):is(:hover,:focus){border-color:var(--sj-line2,#d9dce3);background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23687080' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat}
+.poh .poln>.pomode select.pgsel.pgi.pnav:not(.need):not(.bang):focus{border-color:var(--sj-accent);background-color:transparent}
 
 /* ───────── 프레젠테이션 (수주 78, 61-pres.js) ─────────
  * 탭 줄 맨 오른쪽 탭 = 다른 탭과 떨어져 오른쪽 끝, 끌어서 옮기지 않음.
