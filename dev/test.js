@@ -2732,7 +2732,9 @@ T['수주 관리표: 12/20 사용자 — 안 적은 칸 = 빨간 느낌표(기�
   const R = p.locator('.apr[data-id="a2"]'), fk = (k) => p.locator('[data-fk="' + k + '"]'), cs = async (id) => (await h.doc()).cases.find(c => c.id === id);
   /* 규칙: P\u004f 카드 안 적는 칸 · 고르는 칸은 비어 있으면 전부 느낌표(온도 짝은 앞 칸 하나), 값이 있으면 없음 */
   const audit = () => p.evaluate(() => { const bad = []; document.querySelectorAll('.poh textarea.apf, .poh input.pgi, .poh select.pgi, .poh input.trkin').forEach(e => {
-    if (e.readOnly || e.disabled || e.classList.contains('ponin')) return; const empty = !String(e.value || '').trim(), on = e.classList.contains('bang'), off = e.classList.contains('nb');
+    if (e.readOnly || e.disabled || e.classList.contains('ponin')) return;
+    if (/-(suRep|suFix0|suFix1)$/.test(e.dataset.fk || '')) return;   // 예외(수주 117): Set-up 고객 회신 · 확정 일정 칸은 비어도 느낌표 X(사용자 "설치 상세일정은 느낌표 없어도 돼", 회신 대기 = 주황 글만). 앱은 nobang 으로 일부러 뺌
+    const empty = !String(e.value || '').trim(), on = e.classList.contains('bang'), off = e.classList.contains('nb');
     const pairHi = /-hi$/.test(e.dataset.fk || '') && !e.parentNode.querySelector('[data-f="lo"]').value.trim();
     if (empty && !pairHi && !(on || off)) bad.push('표시 없음 ' + e.dataset.fk); if (!empty && (on || off)) bad.push('값 있는데 표시 ' + e.dataset.fk);
     if (on && !/svg/.test(getComputedStyle(e).backgroundImage)) bad.push('느낌표 그림 없음 ' + e.dataset.fk); }); return bad; });
