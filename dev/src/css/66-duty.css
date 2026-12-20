@@ -1,10 +1,17 @@
 /* 업무 분장 탭(56-duty.js): 두 열 표. 왼쪽 좁은 팀 열 = 색 다른 바탕, 오른쪽 넓은 내용 열 = 흰 바탕. 경계 분명, 사무용 */
 .dutyw{max-width:1100px}
-.dutyt{display:grid;grid-template-columns:180px minmax(0,1fr);border:1px solid var(--s7);border-radius:5px;overflow:clip;background:#fff}
+.dutyt{display:grid;grid-template-columns:38px 180px minmax(0,1fr);border:1px solid var(--s7);border-radius:5px;overflow:clip;background:#fff}
 .dutyr{display:contents}
 .dutyc{display:flex;align-items:stretch;min-width:0;border-top:1px solid var(--s6)}
 .dutyr:first-child>.dutyc{border-top:0}
 .dutyc.k{background:#eef1f7;border-right:1px solid var(--s7)}
+/* 줄 번호(12/20 사용자 "세상 모든 건 웬만하면 넘버링"): 표마다 맨 앞 좁은 열, 엑셀 행 번호처럼 작은 회색 숫자. 새 줄 = 다음 번호 흐리게 */
+.dutyc.n,.specc.specno,.spno{justify-content:center;align-items:center;font-size:12px;font-weight:500;color:var(--sj-ink3,#687080);font-variant-numeric:tabular-nums;background:var(--sj-head,#f4f5f8);user-select:none}
+.dutyc.n{border-right:1px solid var(--sj-line,#e2e5eb)}
+.dutyc.n.z,.specc.specno.z,.spno.z{color:var(--sj-ink4,#8e95a3);font-weight:400}
+.spr{display:flex;align-items:stretch}
+.spno{flex:none;display:flex;width:38px;border-right:1px solid var(--sj-line,#e2e5eb)}
+.spech .specc.specno{font-weight:600}
 .dutyin{display:block;width:100%;box-sizing:border-box;min-height:34px;margin:0;padding:7px 12px;border:0;border-radius:0;background:transparent;font:inherit;font-size:13px;line-height:20px;color:var(--c-text);resize:none;overflow:hidden;outline:0}
 .dutyin.dutyk{font-weight:650;color:#1d2433}
 .dutyin:focus{box-shadow:inset 0 0 0 2px var(--a9);background:#fff}
@@ -14,7 +21,7 @@
 .dutyin.dutynewin{min-height:32px;padding:6px 12px 5px;background:transparent;border-bottom:1px solid var(--s8);background-clip:content-box}
 .dutyin.dutynewin::placeholder{color:var(--s9);font-weight:400}
 .dutyc.k .dutyin.dutynewin{font-weight:400}
-@media (max-width:600px){ .dutyt{grid-template-columns:minmax(92px,30%) minmax(0,1fr)} .dutyin{padding:7px 8px} }
+@media (max-width:600px){ .dutyt{grid-template-columns:30px minmax(92px,30%) minmax(0,1fr)} .dutyin{padding:7px 8px} }
 @media (max-width:700px){ .ctabs{padding-left:6px} .ctab{min-width:0;padding:0 12px} }   /* 탭 셋(판 · 모듈 틀 · 업무 분장)이 폰 폭 안에 */
 /* 표기 규칙(57-spell.js) */
 .spw{max-width:1100px;margin-top:26px}
@@ -33,14 +40,14 @@ input.spbad,textarea.spbad,select.spbad{box-shadow:0 0 0 2px var(--red9)!importa
 /* 제품 스펙 탭(59-spec.js): 엑셀 같은 표 */
 .specw{max-width:1100px}
 .spechint{margin:0 0 8px;font-size:12px;color:var(--s9,#6b7280)}
-.spect{display:grid;grid-template-columns:120px minmax(160px,1.2fr) 140px 110px 150px minmax(180px,2fr);border:1px solid var(--s7,#c9ced8);border-radius:4px;overflow:hidden;background:#fff}
+.spect{display:grid;grid-template-columns:44px 120px minmax(160px,1.2fr) 140px 110px 150px minmax(180px,2fr);border:1px solid var(--s7,#c9ced8);border-radius:4px;overflow:hidden;background:#fff}
 .specr{display:contents}
 .specc{border-right:1px solid var(--s6,#dfe3ea);border-bottom:1px solid var(--s6,#dfe3ea);padding:2px 4px;min-width:0;display:flex;align-items:center}
-.specc:nth-child(6n){border-right:0}
+.specc:nth-child(7n){border-right:0}
 .spech .specc{background:#eef1f7;font-size:12px;font-weight:600;color:var(--c-text2,#3b4150);padding:5px 8px}
 .specr .specc.c-k{background:#f7f8fb}
 .specnew .specc{border-bottom:0}
-.specnew .specrest{grid-column:3 / -1;border-right:0}
+.specnew .specrest{grid-column:4 / -1;border-right:0}
 .specin{width:100%;min-width:0;border:1px solid transparent;border-radius:3px;background:transparent;font:inherit;font-size:13px;padding:3px 5px;color:var(--c-text)}
 .specin:focus{outline:none;border-color:var(--blue8,#5b8def);background:#fff}
 .specin.need{color:#9a4d00;font-weight:600}

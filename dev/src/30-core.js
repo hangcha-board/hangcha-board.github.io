@@ -101,7 +101,8 @@ function render() {
   document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항';
   popFit();
   drawLinks();
-  if (typeof spellScan === 'function') spellScan(root);   // 표기 규칙(57-spell.js): 대소문자 틀린 낱말 빨간 테
+  if (typeof spellScan === 'function') spellScan(root);
+  if (typeof bangScan === 'function') bangScan(root);   // 안 적은 칸 빨간 느낌표(50-bang.js)   // 표기 규칙(57-spell.js): 대소문자 틀린 낱말 빨간 테
   [].forEach.call(root.querySelectorAll('select'), function (s) { var o = s.querySelector('option[selected]'); if (o && !o.selected) o.selected = true; });   // 다시 그린 고르는 칸이 옛 선택을 붙잡고 있으면 그린 값으로(새 값이 안 보이던 것)
   delMarkBtn = null; ctxMark();   // 우클릭 메뉴가 열려 있으면 그 대상에 테 (40-board.js)
   if (fl && flipPlay(root, fl)) setTimeout(drawLinks, 230);

@@ -114,6 +114,7 @@ html.sj{
   --sj-ring:rgba(55,48,170,.2);
   --sj-need:#fff0d0; --sj-need-h:#ffe6b3; --sj-need-ink:#8a4b00;      /* 확인 필요 */
   --sj-bad:#c9302c; --sj-bad-bg:#fdeceb;                              /* 오류 · 늦음 */
+  --sj-bang:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='7' fill='%23dc3126'/%3E%3Cpath d='M7 3.4v4.4' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='10.4' r='1.05' fill='%23fff'/%3E%3C/svg%3E");   /* 안 적은 칸 = 빨간 느낌표 (50-bang.js) */
   --sj-ok:#1f7a3d;
   /* 출하일 남은 날: 줄 옅은 면 · 출하일 칸 진한 면 · 글 */
   --sj-g-row:#f1f8f2; --sj-g-chip:#cdebd3; --sj-g-ink:#1f7a3d;
