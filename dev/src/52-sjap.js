@@ -447,7 +447,7 @@ function pohFlowAll(F) {   // 합계 상자 줄 높이 · 선: 모든 카드 재
   var z = fitZ();
   var P = F.map(function (m) {   // ④ 재기
     var s = m.querySelector(':scope > .posum'), G = s.querySelectorAll('.posl > .posgap'), rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
-    var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'); if (!anc) return null; var A = anc.getBoundingClientRect(); return A.height ? (A.top + A.bottom) / 2 : null; });
+    var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'), A = anc && anc.getBoundingClientRect(); if (!A || !A.height) { anc = row.querySelector(':scope > .pomt'); A = anc && anc.getBoundingClientRect(); } return A && A.height ? (A.top + A.bottom) / 2 : null; });   // 단가 칸이 숨으면(프레젠테이션 빈 칸) 모델 줄 높이에 — 안 그러면 선이 글을 긋고 지나감
     var C = [].map.call(G, function (g, k) { var n = N[k]; if (!n) return null; var r = n.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
     return { m: m, s: s, G: G, Y: Y, C: C, T: [].map.call(rows, function (row) { return row.getBoundingClientRect().top; }) };
   });
