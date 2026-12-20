@@ -85,6 +85,9 @@ function init() {
     var d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + verNotes(N, b) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">지금 ' + CFG.build + ' → 새 ' + b + '</span></div>';
     document.body.appendChild(d);
+    // 손가락으로 확대해 둔 화면(아이패드 · 폰 PC 버전)에서도 지금 보이는 곳 한가운데에 뜨게: 보이는 영역(visualViewport)에 맞춤 (12/20 사용자 "아이패드에서는 업데이트 창도 안 뜨고")
+    var vv = window.visualViewport;
+    if (vv) { var fit = function () { if (vv.scale > 1.01 || vv.offsetLeft || vv.offsetTop) { d.style.inset = 'auto'; d.style.left = vv.offsetLeft + 'px'; d.style.top = vv.offsetTop + 'px'; d.style.width = vv.width + 'px'; d.style.height = vv.height + 'px'; } else { d.style.inset = ''; d.style.left = d.style.top = d.style.width = d.style.height = ''; } }; fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
     // 뒤 화면은 클릭·키보드·포커스 모두 잠금 (업데이트 말고는 아무것도 못 함)
     var app = document.getElementById('app'); try { persist(); } catch (e) {} if (app) { app.setAttribute('inert', ''); app.setAttribute('aria-hidden', 'true'); }
     window.__hcLocked = true;

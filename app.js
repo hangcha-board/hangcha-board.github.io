@@ -1,7 +1,7 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":143};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":144};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -9728,17 +9728,19 @@ function presPaint(root) {
   if (!on) [].forEach.call((root || document).querySelectorAll('.bscroll option[data-t]'), function (op) { if (op.textContent === '—' && !(op.parentNode.classList.contains('nb'))) op.textContent = op.getAttribute('data-t'); });
 }
 /* 막기: 띠(닫기) 밖은 누르기 · 쓰기 · 우클릭 · 끌기 · 붙여 넣기 모두 무시. 굴리기(휠 · 스크롤 막대 · 방향키 · PgUp/PgDn · Space)는 됨 */
+/* 앱 밖 창(업데이트 창 등, #app 바깥)은 막지 않음 — 12/20 사용자 "업데이트 버튼 눌러도 안 넘어가" */
+function presFree(t) { return !!(t && t.closest && (t.closest('.presbar, .presnote') || (document.getElementById('app') && !t.closest('#app')))); }
 if (typeof document !== 'undefined') {
   var presBlock = function (e) {
-    if (!presOn() || (e.target && e.target.closest && e.target.closest('.presbar, .presnote'))) return;
+    if (!presOn() || presFree(e.target)) return;
     if (e.type === 'click' && e.target.closest && e.target.closest('.rail') && !e.target.closest('.radd, .rcoadd, .rmini, .rfold .ud, button.pm')) return;   // 왼쪽 목록 = 고르기 · 업체 접기/펴기(▸) · 구역 접기/펴기만(사용자 "프레젠테이션 리스트는 선택 가능하게" · "접었다 폈다"). 누름(mousedown)은 막아 끌기 · 이름 고치기 · 우클릭은 안 됨
     if (e.type === 'mousedown' || e.type === 'pointerdown') { var sc = e.target && e.target.closest && e.target.closest('.bscroll'); if (sc && e.target === sc && e.offsetX > sc.clientWidth) return; }   // 스크롤 막대 잡기
     e.preventDefault(); e.stopImmediatePropagation();
   };
   ['mousedown', 'pointerdown', 'click', 'dblclick', 'contextmenu', 'dragstart', 'drop', 'paste', 'cut', 'beforeinput', 'input', 'change'].forEach(function (t) { document.addEventListener(t, presBlock, { capture: true, passive: false }); });   // touchstart는 안 막음: 아이패드 · 폰에서 두 손가락 확대 · 축소 · 밀기 되게(사용자 12/20). 손가락 누름은 click에서 막힘
-  document.addEventListener('focusin', function (e) { if (presOn() && !(e.target.closest && e.target.closest('.presbar, .presnote')) && e.target.blur) e.target.blur(); }, true);
+  document.addEventListener('focusin', function (e) { if (presOn() && !presFree(e.target) && e.target.blur) e.target.blur(); }, true);
   window.addEventListener('keydown', function (e) {
-    if (!presOn()) return;
+    if (!presOn() || window.__hcLocked) return;   // 업데이트 창이 떠 있으면 그 창 규칙대로
     if (e.target && e.target.closest && e.target.closest('.presnote')) return;   // 슬라이드 노트 = 그냥 쓰기(Esc = 노트에서 나오기, 아래)
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ACT.presOff(); return; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'Backslash' || e.key === '\\' || e.key === '\u20a9')) { e.preventDefault(); e.stopImmediatePropagation(); ACT.presRail(); return; }   // 목록 접기 · 펴기
@@ -9908,6 +9910,9 @@ function init() {
     var d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + verNotes(N, b) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">지금 ' + CFG.build + ' → 새 ' + b + '</span></div>';
     document.body.appendChild(d);
+    // 손가락으로 확대해 둔 화면(아이패드 · 폰 PC 버전)에서도 지금 보이는 곳 한가운데에 뜨게: 보이는 영역(visualViewport)에 맞춤 (12/20 사용자 "아이패드에서는 업데이트 창도 안 뜨고")
+    var vv = window.visualViewport;
+    if (vv) { var fit = function () { if (vv.scale > 1.01 || vv.offsetLeft || vv.offsetTop) { d.style.inset = 'auto'; d.style.left = vv.offsetLeft + 'px'; d.style.top = vv.offsetTop + 'px'; d.style.width = vv.width + 'px'; d.style.height = vv.height + 'px'; } else { d.style.inset = ''; d.style.left = d.style.top = d.style.width = d.style.height = ''; } }; fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
     // 뒤 화면은 클릭·키보드·포커스 모두 잠금 (업데이트 말고는 아무것도 못 함)
     var app = document.getElementById('app'); try { persist(); } catch (e) {} if (app) { app.setAttribute('inert', ''); app.setAttribute('aria-hidden', 'true'); }
     window.__hcLocked = true;
