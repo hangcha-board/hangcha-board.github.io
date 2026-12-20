@@ -1,8 +1,8 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":157};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"]};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":158};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"]};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -6272,7 +6272,7 @@ function pjBlanks(c) {
   if (c.closed || !pjLeaf(c)) return [];
   var o = pjOwner(c), B = [];
   if (isLot(c) && o !== c ? !pjPoShow(o) : pjIsPo(c) && !c.pjPo) B.push(['pjPo', 'P\u004f 번호']);
-  if (!String(c.pjShip || '').trim()) B.push(['pjShip', '출하일']);
+  if (!String(c.pjShip || '').trim()) B.push(['pjShip', '공장(GST) 출하일']);
   if (!parseRdd(c.date || '')) B.push(['date', '도착 희망일']);
   if (!qtyBare(c.qty)) B.push(['qty', 'Qty']);
   if (!pjOwn(c, 'pjPlace')) B.push(['pjPlace', '장소']);
@@ -6363,7 +6363,7 @@ function pjDatesHtml(c) {
   var po = pjLotOfPo(c) || pjIsPo(c), df = po ? pjDateDiff(c) : 0, sd = pjDayOf(pjAnyDate(c.pjShip || '')), dl = pjDelivered(c);
   var qn = pjN(qtyBare(c.qty)), same = c.pjSplit === '1' && qn >= 2 && !(c.pjSets || []).some(function (x) { return x && x.nt; }) ? '<span class="pjdd pjsame" title="도착지 상이로 나눈 장비의 출하일이 모두 같음 (다르면 Qty. 트리의 그 줄에 적기)">' + qn + '대 동일</span>' : '';
   var prom = pjDayOf(c.date), tx = function (f) { return trkOldHtml(c, f) + trkBadges(c, f, prom, false, true).h; };   // 53-dates 항차 일정 표와 같은 자료 · 같은 딱지(옛 값 취소선 · 늦음 · 확인)
-  return '<div class="pjdates">' + pjAdd(pjNeed(ftext(c, 'pjShip', '출하일 <small>Shipping Date</small>', 'pjf')), pjDd(sd && !dl ? sd : 0) + same + tx('pjShip')) +
+  return '<div class="pjdates">' + pjAdd(pjNeed(ftext(c, 'pjShip', '공장(GST) 출하일 <small>Shipping Date</small>', 'pjf')), pjDd(sd && !dl ? sd : 0) + same + tx('pjShip')) +
     (po ? pjAdd(pjNeed(ftext(c, 'pjEta', '도착 <small>예정</small>', 'pjf')), (dl ? '' : pjDd(pjDayOf(pjAnyDate(c.pjEta || '')))) + tx('pjEta')) : '') +
     pjAdd(pjNeed(fdate(c, 'date', '도착 희망일', true)), (dl ? '' : pjDd(prom)) + tx('date') + (df ? '<span class="pjdiff" title="P\u004f 약속일과 메일 일정이 다름: 어느 쪽이 맞는지 고객에 확인">메일 ' + Math.abs(df) + '일 다름</span>' : '')) + '</div>';
 }
@@ -6519,7 +6519,7 @@ function pjScopeCases() {
 }
 /* 판 위 = 찾기만(사용자 12/19 밤 "뭐야 이딴 거 빼, 쓸데없는 거": 상황 합계 · 챙길 것 줄 코드째 뺌, 상황 · 빈 칸 자료는 그대로) */
 function pjTopHtml() {
-  return '<div class="pjtop"><div class="pjbar"><span class="pjsp"></span><label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="찾기 (줄 · 배경까지)" aria-label="찾기"></label></div></div>';
+  return '<div class="pjtop"><div class="pjbar"><span class="pjsp"></span>' + (typeof presHeadBtn === 'function' ? presHeadBtn() : '') + '<label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="찾기 (줄 · 배경까지)" aria-label="찾기"></label></div></div>';
 }
 ACT.pjFind = function (el) { ui.pj.q = el.value; ui.focus = 'pjq'; render(); };
 /* 칸(이름표 + 값) 어디를 눌러도 그 칸을 바로 씀: 값이 작게 보이는 빈 칸("미확인")도 칸 전체가 누르는 자리 (사용자 12/17: 빈 칸으로 두면 고치기 어려움) */
@@ -7068,7 +7068,7 @@ var ICO_CAL = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="c
  * 칸 = 글처럼 보이는 쓰는 칸: Enter = 저장하고 아래 항차, Shift+Enter · ↑ = 위, ↓ = 아래, Tab · Shift+Tab = 옆 칸, Esc = 원래 값, F2 = 글 끝으로.
  * "5월 초"처럼 대략 쓴 값도 그대로(늦음은 가장 이른 날로 따짐). 빈 칸 = 빨간 "미확인". 약속일보다 늦으면 빨강 + 며칠, 14일 안이면 D-n */
 var TRK_F = ['date', 'pjShip', 'pjEta', 'pjAcc'];
-var TRK_LAB = { date: 'P\u004f 약속일', pjShip: '공장 출하', pjEta: '도착', pjAcc: '30% 승인' };
+var TRK_LAB = { date: 'P\u004f 약속일', pjShip: '공장(GST) 출하일', pjEta: '도착', pjAcc: '30% 승인' };
 function trkIso(f) { return f === 'date' || f === 'pjAcc'; }
 /* 칸 글 → { t: 가장 이른 날, ap: 대략인지 } */
 var TRK_WD_RE = /(\d)\s*\(\s*[일월화수목금토]\s*\)/g;   // "2027.3.15(월)"의 요일은 읽을 때 뗌(요일은 그릴 때 자동으로 붙임)
@@ -7221,12 +7221,17 @@ if (SJ) document.addEventListener('keydown', function (e) {
 /* 날짜 칸을 고치려고 들어가면(누르기 · F2 · 바로 치기) 칸 안은 요일 없이 "2027.3.2"만 — 어떤 꼴로 치면 되는지 보이게(12/20 사용자 "요일은 빼고, 아니면 벙찌니까").
  * 보여 줄 땐 그대로 "2027.3.2(화)". 안 고치고 나오면 원래 글로 되돌림(저장 안 함). 앱의 모든 날짜 칸 같은 규칙 */
 var DATE_WD_ONLY = /^(\d{4}\.\d{1,2}\.\d{1,2})\s*\(\s*[일월화수목금토]\s*\)$/;
+function dateEditStrip(el) {
+  if (!SJ || !el || el.tagName !== 'INPUT' || el.readOnly || el.hasAttribute('data-wd0')) return;
+  var m = DATE_WD_ONLY.exec(String(el.value || '').trim()); if (!m) return;
+  el.setAttribute('data-wd0', el.value); el.value = m[1];
+  try { if (el.selectionStart != null) { var n = el.value.length; el.setSelectionRange(n, n); } } catch (x) {}
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('focusin', function (e) {
     var el = e.target; if (!SJ || !el || el.tagName !== 'INPUT' || el.readOnly) return;
-    var m = DATE_WD_ONLY.exec(String(el.value || '').trim()); if (!m) return;
-    el.setAttribute('data-wd0', el.value); el.value = m[1];
-    try { if (el.selectionStart != null) { var n = el.value.length; el.setSelectionRange(n, n); } } catch (x) {}
+    if (typeof pohCellOf === 'function' && pohCellOf(el) && el !== pohEd) return;   // P/O 칸을 키로 고르기만 한 상태(엑셀 고른 칸) = 보여 주는 글 그대로. 고치기 시작할 때(pohEdit) 뺌
+    dateEditStrip(el);
   }, true);
   document.addEventListener('focusout', function (e) {
     var el = e.target; if (!el || !el.hasAttribute || !el.hasAttribute('data-wd0')) return;
@@ -8333,7 +8338,7 @@ function pohIncoOf(l, c) { var m = /^\s*(DAP|FCA)\b/i.exec(l.pjInco || (l !== c 
 function pohShipHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, prev = null, M = pohMods(c, lots), n = Math.max(1, lots.length);
   var h = '<div class="pob pob2"><span class="pobl">선적</span><div class="pobc"><div class="polots"><span class="pon"><input class="pgi ponin" data-fk="pohn-' + c.id + '" data-id="' + c.id + '" data-c="pohLotN" value="' + n + '" inputmode="numeric" maxlength="2" aria-label="몇 \ud56d\ucc28 (숫자를 바꾸면 \ud56d\ucc28 줄이 생기거나 빠짐)" title="몇 \ud56d\ucc28? 숫자를 바꾸면 아래 \ud56d\ucc28 줄이 생기거나 뒤에서부터 빠짐 (빠진 \ud56d\ucc28는 삭제한 것에 7일 보관)" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span>\ud56d\ucc28</span></span>' +
-    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' × 수량</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 공장 출하">출하일</span><span title="출하일부터 도착 희망일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">도착 희망일</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
+    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' × 수량</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">공장(GST) 출하일</span><span title="출하일부터 도착 희망일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">도착 희망일</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
   rows.forEach(function (l, i) {
     var prom = pjDayOf(l.date), lv = live && !l.closed, W = pohRowWarn(l, i, prev), last = i === rows.length - 1, tail = last ? ' tl' : ''; prev = W.s;
     var cell = function (f) {
@@ -8563,7 +8568,7 @@ ACT.pohLotDel = function (el, e) {
  * 고치기(마우스로 누름 · F2 · 글 치는 중) = 방향키는 글 안에서, Enter = 저장하고 다음 칸(고르기), Esc = 쓰던 것 버리고 그 칸 고르기. 고르기 상태 칸 = 띠 색 두꺼운 테 */
 var pohEd = null;
 function pohCellOf(t) { return t && t.closest && t.closest('.poh') && t.matches && t.matches('input.pgi, textarea.pgi, select.pgi, input.trkin, textarea.apf') ? t : null; }
-function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('pnav'); }
+function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('pnav'); if (el && document.activeElement === el && typeof dateEditStrip === 'function') dateEditStrip(el); }   // 고치기 시작 = 날짜 칸은 요일 빼고(53-dates)
 function pohGeo(el, d) {
   var box = el.closest('.poh'); if (!box) return null;
   var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });
@@ -9864,7 +9869,9 @@ ACT.coNewSave = ENT.coNewSave = function () {
  * 탭 줄 맨 오른쪽(끌어서 옮기는 탭 아님) "프레젠테이션" → 판(Dashboard)을 화면 전체를 덮는 어두운 틀 안 흰 종이로 띄움.
  * 위 띠 = "프레젠테이션 · 읽기 전용" + 닫기(Esc). 안에서는 아무것도 못 고침: 누르기 · 쓰기 · 우클릭 · 끌기 · 붙여 넣기 막음(굴리기는 됨).
  * 적는 칸 테 · 회색 면 · 느낌표 · 고르는 칸 화살표 · "여기에 입력하세요" 줄 · + 단추 · ✕ 숨김, 빈 칸 = 흐린 "—". 자료는 그대로(화면만). */
-function presTab() { return SJ ? '<button type="button" class="ctab ctpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)">프레젠테이션</button>' : ''; }
+/* 12/20 사용자 "프레젠테이션 너무 작아서 누르기 힘들어, 잘 안 보이고" · "이런 데(업체 제목 줄) 어딘가" → 탭 줄에서 빼서 Dashboard 제목 줄 맨 오른쪽 또렷한 단추(화면 바꾸기가 아니라 '하는 일'이라 탭이 아님). 전체 · 어느 업체든 같은 자리 */
+function presTab() { return ''; }
+function presHeadBtn() { return SJ ? '<button type="button" class="ctpres bpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)"><span class="bpresi" aria-hidden="true"></span>프레젠테이션</button>' : ''; }
 function presBar() {
   return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +
     presRailBtn() + '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>' + presNoteHtml();
