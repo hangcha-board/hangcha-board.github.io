@@ -2873,7 +2873,11 @@ html.sj .ctabs .ctab:has(+ .chlogtab)::after{display:none}
 /* 선적 줄 운송 · 인코텀즈 = 한 단계 아래 정보(12/20 사용자 "출하일 · 도착 희망일이랑 크기가 똑같아 비슷한 계층 느낌, 조금 작게 · 덜 눈에 띄게"): 글 작고 보통 굵기 · 칸 낮고 연한 면. "확인 필요" 느낌표 칸은 그대로 잘 보이게 */
 .poh .poln>.pomode{padding-top:2px}
 .poh .poln>.pomode .pgi{height:20px;line-height:20px;padding:0 6px;font-size:12.5px;font-weight:400;color:var(--sj-ink2,#3f4653)}
-.poh .poln>.pomode .pgi:not(.need):not(:focus){background-color:transparent;border-color:var(--sj-line2,#d9dce3)}
+/* 12/20 사용자 "아직 조금 아쉽네" → 고른 값은 상자 · ▾ 없이 작은 회색 글로만(날짜 칸과 급이 다르게). 마우스 올리거나 고른 칸 · 고치는 중일 때만 연한 테 + ▾. 느낌표(확인 필요) 칸은 그대로 */
+.poh .poln>.pomode{gap:10px}
+.poh .poln>.pomode select.pgsel.pgi:not(.need):not(.bang){padding:0 14px 0 2px;border-color:transparent;background-color:transparent;background-image:none;color:var(--sj-ink3,#5b6270);background-position:right 3px center}
+.poh .poln>.pomode select.pgsel.pgi:not(.need):not(.bang):is(:hover,:focus){border-color:var(--sj-line2,#d9dce3);background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23687080' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat}
+.poh .poln>.pomode select.pgsel.pgi.pnav:not(.need):not(.bang):focus{border-color:var(--sj-accent);background-color:transparent}
 
 /* ───────── 프레젠테이션 (수주 78, 61-pres.js) ─────────
  * 탭 줄 맨 오른쪽 탭 = 다른 탭과 떨어져 오른쪽 끝, 끌어서 옮기지 않음.
