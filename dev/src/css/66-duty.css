@@ -4,6 +4,10 @@
 .dutyr{display:contents}
 .dutyc{display:flex;align-items:stretch;min-width:0;border-top:1px solid var(--s6)}
 .dutyr:first-child>.dutyc{border-top:0}
+.dutyhd{display:contents}
+.dutyh{display:flex;align-items:center;min-width:0;padding:5px 12px;font-size:12px;font-weight:600;line-height:16px;color:var(--sj-ink2,#3b4150);background:var(--sj-head,#eef1f7)}   /* 수주 128: 표 머리 줄(다른 표와 같은 머리 면). 줄 번호 칸(.dutyc.n)과 다른 이름 */
+.dutyh.n{padding:5px 0;justify-content:center;border-right:1px solid var(--sj-line,#e2e5eb)}
+.dutyh.k{border-right:1px solid var(--s7)}
 .dutyc.k{background:#eef1f7;border-right:1px solid var(--s7)}
 /* 줄 번호(12/20 사용자 "세상 모든 건 웬만하면 넘버링"): 표마다 맨 앞 좁은 열, 엑셀 행 번호처럼 작은 회색 숫자. 새 줄 = 다음 번호 흐리게 */
 .dutyc.n,.specc.specno,.spno{justify-content:center;align-items:center;font-size:12px;font-weight:500;color:var(--sj-ink3,#687080);font-variant-numeric:tabular-nums;background:var(--sj-head,#f4f5f8);user-select:none}

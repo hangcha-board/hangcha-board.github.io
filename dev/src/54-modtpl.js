@@ -85,9 +85,9 @@ function sjTabStrip() {
 }
 function tplBoardHtml(cos) {
   var L = tplList();
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(SJ ? tabLab('tpl') : '모듈 틀') + '</h2></div>' + (SJ ? '' : tplTabsHtml()) + '</div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(SJ ? tabLab('tpl') : '모듈 틀') + '</h2><button type="button" class="coadd tplnew" data-a="mtNew" title="새 틀 만들기">' + ICO.plus + '새 틀 만들기</button></div>' + (SJ ? '' : tplTabsHtml()) + '</div>';
   var body = '<section class="mgw tgw"><div class="tgrid">' + L.map(tplCardHtml).join('') + '</div>' +
-    '<div class="mnew"><button type="button" class="mnewb" data-a="mtNew"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 틀 만들기</button></div></section>';
+    '</section>';   // 수주 128(사용자 "새 틀 만들기를 '모듈 틀' 헤딩 옆에 만들어놔"): 목록 맨 밑 단추 → 제목 옆(업체 제목 옆 "+ PO 추가"와 같은 모양)
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });   // 틀 화면에선 목록에 고른 표시 없음(업체가 골라진 것처럼 안 보이게)
   return '<main class="main board tplv' + (SJ ? sjMainCls() : '') + '">' + rail +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';

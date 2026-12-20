@@ -84,7 +84,7 @@ function trkLoose(v) {
 /* 보이는 글: 날짜면 요일까지 자동(사용자 12/19 "3/15(월)"), 달이면 '2027년 5월', 나머지("5월 초")는 친 그대로 */
 function trkTxt(v, f) {
   var r = trkIso(f) && parseRdd(v || ''); if (r) return r.month ? new Date(r.t).getFullYear() + '년 ' + r.m + '월' : pohWd(r.t);
-  var m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(String(v || '').trim()); return m ? pohWd(new Date(+m[1], +m[2] - 1, +m[3]).getTime()) : String(v || '');
+  var m = /^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/.exec(String(v || '').trim()); return m ? pohWd(new Date(+m[1], +m[2] - 1, +m[3]).getTime()) : String(v || '');   // 가져온 자료의 '2027-02-10' · '2027/2/10'도 같은 꼴 '2027.2.10(수)'로 (같은 종류 칸 = 같은 모양)
 }
 /* 저장할 값. 약속일 · 승인은 카드 날짜 칸과 같은 모양이어야 해서 날짜('2027-04-07')나 달('2027-05')만, 못 읽으면 null(저장 안 함) */
 function trkNorm(f, v) {

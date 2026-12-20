@@ -15,7 +15,7 @@ function dutyBoardHtml(cos) {
   var L = dutyList();
   var rows = L.map(function (x, i) { return '<div class="dutyr" role="row" data-i="' + i + '"><div class="dutyc n" role="rowheader">' + (i + 1) + '</div><div class="dutyc k" role="cell">' + dutyCell(i, 't', x.t) + '</div><div class="dutyc" role="cell">' + dutyCell(i, 'd', x.d) + '</div></div>'; }).join('');
   var nw = function (g) { return '<textarea rows="1" class="dutyin dutynewin autoh' + (g === 't' ? ' dutyk' : '') + '" data-fk="duty-new-' + g + '" data-g="' + g + '" data-e="dutyNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 줄 ' + (g === 't' ? '팀' : '맡은 일') + '"></textarea>'; };   // 수주 105: 긴 글 줄바꿈
-  var body = '<section class="mgw dutyw"><div class="dutyt" role="table" aria-label="업무 분장">' + rows +
+  var body = '<section class="mgw dutyw"><div class="dutyt" role="table" aria-label="업무 분장"><div class="dutyhd" role="row"><div class="dutyh n" role="columnheader">No.</div><div class="dutyh k" role="columnheader">팀</div><div class="dutyh" role="columnheader">맡은 일</div></div>' + rows +   /* 수주 128: 표 머리(다른 표 = 제품 스펙 · Memo와 같이, 처음 보는 사람도 열이 무엇인지 알게) */
     '<div class="dutyr dutynew" role="row"><div class="dutyc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="dutyc k" role="cell">' + nw('t') + '</div><div class="dutyc" role="cell">' + nw('d') + '</div></div></div></section>' + spellBoxHtml();   // 아래 = 표기 규칙(57-spell.js)
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('duty')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });

@@ -25,13 +25,15 @@ function sudGN(g) {   // 팀 인원 = 적은 값, 없으면 세부 합
 function sudTotal(l) { var t = 0, has = false; sudGroups(sudCrew(l)).forEach(function (g) { var n = sudGN(g); if (n.has) { t += n.eff; has = true; } }); return has ? t : null; }
 function sudPlan(l) { return Array.isArray(l.suPlan) ? l.suPlan : []; }
 function sudSimple(l) { var C = sudCrew(l); return C.length <= 1 && !C.some(function (x) { return x.lv || String(x.nm || '').trim(); }); }
-/* 시기 글 → 날짜(대략): "2027.1.12" · "1/12" = 그날, "1월 초" = 1일 · "1월 중순" = 11일 · "1월 말" = 21일 · "1월" = 1일. 연도 없으면 앞으로 올 날(석 달보다 더 지났으면 내년) */
+/* 시기 글 → 날짜(대략): "2027.1.12" · "1/12" = 그날, "1월 초" = 1일 · "1월 중순" = 11일 · "1월 말" = 21일 · "1월 둘째 주" = 8일 · "1월" = 1일. 연도 없으면 앞으로 올 날(석 달보다 더 지났으면 내년) */
 function sudWhenT(v) {
   v = String(v || '').trim(); if (!v) return null;
   var d = typeof parseDateIn === 'function' ? parseDateIn(v.replace(/\([^)]*\)/g, ''), now()) : null, r = d && parseRdd(d);
   if (r && !r.month) return r.t;
   var m = /(?:(\d{4})\s*[.\-\/년]\s*)?(\d{1,2})\s*월\s*(초|상순|중순|중|하순|말)?/.exec(v); if (!m) return null;
   var mo = +m[2], day = !m[3] || /초|상순/.test(m[3]) ? 1 : /중/.test(m[3]) ? 11 : 21; if (mo < 1 || mo > 12) return null;
+  var wk = /(첫|둘|셋|넷|다섯|[1-5])\s*(?:째|번째)?\s*주/.exec(v.slice(m.index + m[0].length));   // 수주 128: "4월 둘째 주" = 8일쯤(예전엔 1일로 읽어 "≈ 4.1"이 떴음)
+  if (wk && !m[3]) day = ({ '첫': 0, '둘': 1, '셋': 2, '넷': 3, '다섯': 4 }[wk[1]] != null ? { '첫': 0, '둘': 1, '셋': 2, '넷': 3, '다섯': 4 }[wk[1]] : +wk[1] - 1) * 7 + 1;
   var t0 = new Date(now()); t0.setHours(0, 0, 0, 0); var y = m[1] ? +m[1] : t0.getFullYear(), t = new Date(y, mo - 1, day).getTime();
   if (!m[1] && t < t0.getTime() - 90 * 864e5) t = new Date(y + 1, mo - 1, day).getTime();
   return t;
@@ -135,7 +137,7 @@ function sudSec2(l, live, L) {
     var nIn = pohIn(l, i, 'n', x.n || '', N.anySub ? String(N.sum) : '', 'sudnum' + (N.anySub && N.typed == null ? ' nobang' : ''), LL('인원'), 'sudCrewSet', 'suc', live);
     var mis = N.anySub && N.typed != null && N.typed !== N.sum ? '<span class="sudmis" title="팀 인원(' + N.typed + ')과 세부 인원 합(' + N.sum + ')이 달라">세부 합 ' + N.sum + '</span>' : '';
     h += '<div class="sudgrp"><div class="sudr" role="row" data-k="' + i + '" data-pgr="sudc"><span class="sudno">' + (gi + 1) + '</span><span class="sudc">' + team + '</span><span class="sudc">' + nIn + mis + '</span>' +
-      '<span class="sudc">' + pohTa(l, i, 'nm', x.nm || '', '이름 (선택)', 'sudnm nobang', LL('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
+      '<span class="sudc">' + pohTa(l, i, 'nm', x.nm || '', '', 'sudnm nobang', LL('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
       sudActs(l, 'crew', i, live, true) + '</div>';
     g.subs.forEach(function (s, si) {
       var LS = function (n) { return L((gi + 1) + '-' + (si + 1) + ' 세부 ' + n); };

@@ -225,7 +225,8 @@ function apNewRow(co) {
 function apPicHtml(it, ro) {
   if (sjK(it) === 'ev') return '';
   var ps = pidsOf(it), nm = ps.map(function (id) { return IX.person[id].name; });
-  if (!ps.length && (ro || sjDone(it) || it.ended)) return '';
+  if (!ps.length && ro) return '';
+  if (!ps.length && (sjDone(it) || it.ended)) return '<span class="apic0" aria-hidden="true"></span>';   // 수주 128: 끝낸 줄도 PIC 자리는 비워 둠(빈 자리) → 끝낸 줄 · 안 끝낸 줄 글이 같은 세로줄에서 시작
   var lab = ps.length ? esc(nm[0]) + (ps.length > 1 ? ' +' + (ps.length - 1) : '') : 'PIC';
   var tt = ps.length ? 'PIC(담당자): ' + ps.map(function (id) { return personLabel(IX.person[id]); }).join(', ') + ' · 눌러서 바꾸기 · 더하기' : 'PIC(담당자) 정하기';
   var pc = ps.length ? pColCls(IX.person[ps[0]]) : '', op = ui.pop && ui.pop.type === 'pic' && ui.pop.id === it.id;

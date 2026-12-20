@@ -111,6 +111,10 @@ function presTrim(root) {
   [].forEach.call(sc.querySelectorAll('.apg textarea[data-f^="pjProb"]'), function (x) { if (presEmpty(x) && x.parentNode.querySelectorAll(PRES_F).length === 1) hide(x.parentNode); });   // 빈 해결할 문제
   MH.forEach(hide);
   [].forEach.call(sc.querySelectorAll('.apg'), function (g) { if (!g.querySelector('.aptk:not(.presh)')) hide(g); });   // Task 칸이 다 비면 Task 카드째
+  /* 수주 128: 빈 칸을 뺀 자리에 남던 조각도 같이 뺌 — 채널 온도가 비면 "~ ℃"(모든 채널이 비면 머리 "온도"까지), 운송 · 인코텀즈 한쪽이 비면 사이 "·". 자리(열 폭)는 그대로 */
+  [].forEach.call(sc.querySelectorAll('.pocht'), function (t) { if (![].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })) t.classList.add('presv'); });
+  [].forEach.call(sc.querySelectorAll('.pochs'), function (g) { var T = g.querySelectorAll('.pocht'), hd = g.querySelector('.pochh'); if (T.length && hd && hd.children[2] && ![].some.call(T, function (t) { return !t.classList.contains('presv'); })) hd.children[2].classList.add('presv'); });
+  [].forEach.call(sc.querySelectorAll('.trkc.pomode'), function (m) { var sep = m.querySelector('.pomsep'); if (sep && [].some.call(m.querySelectorAll('select'), presEmpty)) sep.classList.add('presv'); });
 }
 /* 슬라이드 노트(12/20 사용자 "프레젠테이션에서만 슬라이드 노트 하나 넣어 줘 · 아래에다가"): 종이 아래 칸 하나, 여기만 쓸 수 있음.
  * 슬라이드 = 지금 보는 화면(전체 / 업체 / PO)마다 따로 기억 → meta().presNote[열쇠] (새 칸, 더하기만). 쓰는 대로 저장(화면은 안 다시 그림) */

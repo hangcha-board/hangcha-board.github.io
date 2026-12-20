@@ -340,6 +340,9 @@ span.apwh{cursor:inherit}
 .main.sj.ap .appic:not(.pcx){background:transparent;box-shadow:inset 0 0 0 1px var(--sj-line2);color:var(--sj-ink2)}   /* .pcx = 사람마다 고른 색(50-lines.css) → 그 색 그대로 */
 .main.sj.ap .appic:not(.on){box-shadow:none;outline:0;color:var(--sj-ink4);letter-spacing:0}
 .main.sj.ap .apl .appic{min-width:44px;text-align:center}   /* PIC 자리 = 세 글자 이름 폭 → 이름이 있든 없든 할 일 글이 같은 자리에서 시작 */
+.apic0{display:none}
+.main.sj.ap .apl .apic0{display:inline-block;flex:none;min-width:44px;height:16px;padding:0 5px}   /* 끝낸 줄의 빈 PIC 자리(글 시작 세로줄 맞춤) */
+html.sj.pres .bscroll .apic0{display:none!important}
 .main.sj.ap .apl .appic:not(.on){text-align:left}   /* 안 정한 자리 = 테 없이 옅은 글(줄마다 점선 상자가 박히지 않게), 올리면 면 */
 .main.sj.ap button.appic:not(.pcx):hover,.main.sj.ap .appic.open:not(.pcx){background:var(--sj-fill-h);color:var(--sj-ink)}
 .main.sj.ap .apdp{background:var(--sj-fill);color:var(--sj-ink2)}

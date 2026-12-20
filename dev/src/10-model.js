@@ -72,6 +72,9 @@ function normDoc(d) {
   var out = mergeDocs(emptyDoc(), o);
   out.templates.forEach(function (t) { if (t.name === '항차 (장비 납품)' || t.name === '주문 (장비 납품)') t.name = '장비 납품 전체 (한 줄로)'; });
   if (SJ) { var CN = {}; out.companies.forEach(function (x) { CN[x.id] = String(x.name || '').trim().toLowerCase(); });
+    var ownFix = function (o, d) { if (!o || typeof o !== 'object' || d > 4) return; Object.keys(o).forEach(function (k) { var v = o[k]; if (typeof v === 'string') { if (v.indexOf('\u0001') >= 0) o[k] = v.replace(/\u0001own/g, '').replace(/\u0001/g, ''); } else if (v && typeof v === 'object') ownFix(v, d + 1); }); };   /* 수주 128: 글 칸에 옮겨 붙어 저장된 "직접 입력" 표시 글(화면엔 "▯own" · "rown"처럼 보임) = 지움. 모델 · Main Tool · Set-up 인원 줄 안까지 */
+    out.cases.forEach(function (c) { ownFix(c, 0); });
+    (out.meta || []).forEach(function (m) { if (m && m.own) ownFix(m.own, 0); });
     out.cases.forEach(function (c) { sjNameFix(c); Object.keys(c).forEach(function (k) { if (/^pj/.test(k) && c[k] === 'rown') c[k] = ''; });   /* 수주 104: 첫 글자가 사라진 채 저장된 "rown"(직접 입력 칸 바로 치기 버그, 55-pohead.js) = 빈 칸으로(빨간 느낌표 → 다시 적기) */
       if (c.pjEndU && !c.pjEndUMe && CN[c.companyId] && String(c.pjEndU).trim().toLowerCase() === CN[c.companyId]) c.pjEndU = ''; }); }   // 예전에 업체 이름을 End-user 칸에 저절로 넣었던 값은 비움(사용자가 직접 적은 값 = pjEndUMe)
   return out;
