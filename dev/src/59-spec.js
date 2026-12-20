@@ -55,7 +55,7 @@ function specSave(el) {
 }
 CHG.specSet = function (el) {
   var g = el.getAttribute('data-g'), fk = el.getAttribute('data-fk');
-  if (el.value === POH_OWN) { ui.pohOwn = fk; ui.focus = fk; render(); return; }   // 방식 직접 입력 → 그 자리 글 칸
+  if (el.value === POH_OWN) { pohOwnOpen(fk); return; }   // 방식 직접 입력 → 그 자리 글 칸
   if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; pohOwnRec('w', el.value); }
   if (!specSave(el)) { if (ui.pohOwn === '' && g === 'w') render(); else showSaved('[data-fk="' + fk + '"]', (specList()[+el.getAttribute('data-i')] || {})[g] || ''); }
 };

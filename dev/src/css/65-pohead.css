@@ -112,7 +112,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 /* 다음 줄: 이름표 + 값 짝이 옆으로 */
 .poh .pomdt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 22px;min-width:0}
 .poh .pomdt>.pomch{display:flex;flex-direction:column;gap:6px;flex:1 1 100%;min-width:0}   /* 칠러 채널 사양 = 두 줄(연결 · 확인 필요 메모 / 채널별 표) */
-.poh .pomdt>.pomch.pomsc{display:contents}   /* 스크러버 처리 가스 = 최대 처리 용량과 같은 흐름에 */
+.poh .pomch.pomsc{display:contents}   /* 스크러버 처리 가스 = 최대 처리 용량과 같은 흐름에 */
 .poh .pomdl{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 22px;min-width:0}
 .poh .pomdp{display:inline-flex;align-items:flex-start;gap:8px;min-width:0}
 .poh .pomdp.w{flex:1 1 230px}
