@@ -67,7 +67,7 @@ function presTrim(root) {
   var hide = function (e) { if (e) e.classList.add('presh'); };
   /* Set-up 표: 줄이 다 비면 그 줄째, 일부만 비면 자리만 비움(격자 열이 안 어긋나게) */
   [].forEach.call(sc.querySelectorAll('.posu .posur[data-id]'), function (r) { var F = r.querySelectorAll(PRES_F), on = [].some.call(F, function (y) { return !presEmpty(y); });
-    [].forEach.call(r.children, function (c) { if (!on) hide(c); else if (c.matches('.posuc') && ![].some.call(c.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })) c.classList.add('presv'); });
+    [].forEach.call(r.children, function (c) { if (!on) hide(c); else if (c.matches('.posuc') && !c.querySelector('.sudfixed') && ![].some.call(c.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })) c.classList.add('presv'); });
   });
   [].forEach.call(sc.querySelectorAll(PRES_F), function (x) {
     if (!presEmpty(x) || x.closest('.apg') || x.closest('.posu')) return;   // Task 카드 안은 줄 단위로만(아래)
