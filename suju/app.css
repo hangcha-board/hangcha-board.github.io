@@ -2861,10 +2861,10 @@ html.sj .ctabs .chlogtab[aria-selected="true"]::before{display:none}
 html.sj .ctabs .ctab:has(+ .ctpres)::after{display:none}   /* 프레젠테이션 앞 탭 끝 세로 선 뺌(떨어져 있음) */
 /* 프레젠테이션 단추(12/20 사용자 "너무 작아서 누르기 힘들어, 잘 안 보이고" · "업체 제목 줄 같은 데 어딘가"): Dashboard 제목 줄 맨 오른쪽, 흰 면 · 테 두른 단추(글씨 크기는 다른 단추와 같게, 누르는 면만 크게) */
 html.sj .ctabs .chlogtab{margin-left:auto}
-html.sj .pjbar .bpres{display:inline-flex;margin-right:6px;align-items:center;gap:8px;height:32px;padding:0 16px;border:1px solid #aeb4c2;border-radius:6px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:var(--sj-ink,#181b22);cursor:pointer;box-shadow:0 1px 1px rgba(20,24,40,.06)}
-html.sj .pjbar .bpres:hover{background:#f3f4f8;border-color:#8f96a6}
+html.sj .pjbar .bpres{display:inline-flex;margin-right:6px;align-items:center;gap:8px;height:32px;padding:0 16px;border:1px solid #2b3a66;border-radius:6px;background:#2b3a66;font:inherit;font-size:13.5px;font-weight:600;color:#fff;cursor:pointer;box-shadow:0 1px 2px rgba(20,24,40,.18)}   /* 12/20 사용자 "색깔 다르게 해" → 화면에서 하나뿐인 채운 단추(진한 남색 + 흰 글) */
+html.sj .pjbar .bpres:hover{background:#1f2b52;border-color:#1f2b52}
 html.sj .pjbar .bpres:focus-visible{outline:2px solid var(--sj-accent);outline-offset:1px}
-html.sj .pjbar .bpresi{width:13px;height:9px;border:1.5px solid currentColor;border-radius:2px;position:relative}
+html.sj .pjbar .bpresi{flex:none;display:inline-block;width:13px;height:9px;border:1.5px solid currentColor;border-radius:2px;position:relative}
 html.sj .pjbar .bpresi::after{content:"";position:absolute;left:50%;bottom:-5px;width:5px;height:1.5px;margin-left:-2.5px;background:currentColor}
 html.pres .pjbar .bpres{display:none}
 html.sj .ctabs .ctab:has(+ .chlogtab)::after{display:none}
