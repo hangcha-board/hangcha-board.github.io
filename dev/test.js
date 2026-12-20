@@ -5058,6 +5058,69 @@ T['수주 122: P\u004f 목표(12/20 사용자 "야 이거 목표. PO별로 나�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 132: 오른쪽 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 안 보여" → 시안 C) — 넓은 화면 = 카드 옆 판 · 세로로 쌓은 Task · 체크 · 새 줄 · 접기 · 머리 누르면 왼쪽이 그 P\u004f로 · 좁은 창 · 프레젠테이션은 예전 배치'] = async () => {
+  const d = apDoc(); d.companies.push({ id: 'cb', u: 1, name: 'BETA (TAINAN)', order: 2, domains: '' });
+  d.cases.push({ id: 'b1', u: 1, companyId: 'cb', kind: 'voy', tplId: 'tpl-order', name: 'P\u004f 77', stage: 'won', pjPo: '77', date: '', desc: '', ref: '', order: 4, closed: false, steps: [] });
+  d.items.push(Object.assign({}, d.items[0], { id: 'm1', caseId: 'b1', text: 'B 업체 할 일', sjo: 1 }));
+  d.cases.push({ id: 'b2', u: 1, companyId: 'cb', kind: 'voy', tplId: 'tpl-order', name: '빈 P\u004f', stage: 'won', date: '', desc: '', ref: '', order: 5, closed: false, steps: [] });   // 할 일 · 번호 다 빈 P\u004f
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(400);
+  const left = () => p.$$eval('.tkpo', a => a.map(e => e.getAttribute('data-id') + ':' + e.querySelector('.tkpn').textContent.replace(/\D/g, '')));
+  const W = () => p.evaluate(() => { const b = document.querySelector('.bscroll'), k = document.querySelector('.tkp'), q = document.querySelector('.tkpb'); return { on: document.querySelector('main').classList.contains('tkpon'), tkp: k ? Math.round(k.getBoundingClientRect().width) : 0, b: b.clientWidth, ox: b.scrollWidth > b.clientWidth, px: q ? q.scrollWidth > q.clientWidth : false, right: k ? Math.round(k.getBoundingClientRect().right) : 0 }; });
+  let w = await W();
+  assert.ok(w.on && w.tkp >= 520 && w.tkp <= 640, '1920: 할 일 판 켜짐 · 폭 520~640 ' + JSON.stringify(w)); assert.ok(w.b >= 1088, 'P\u004f 카드 쪽 폭은 1088 이상 ' + w.b); assert.equal(w.right, 1920, '판 = 화면 오른쪽 끝');
+  assert.ok(!w.ox && !w.px, '가로 넘침 없음');
+  assert.equal(await p.locator('.bscroll .apr .apg.tk4').count(), 0, '카드 밑 Task 카드 없음'); assert.equal(await p.locator('.bscroll .apr .poh').count(), 4, 'P\u004f 카드는 그대로');
+  assert.deepEqual(await left(), ['a1:3', 'a2:1', 'b1:1', 'b2:0'], '판 = P\u004f마다 상자 · 남은 수');
+  assert.equal(await p.locator('.tkpo[data-id="b2"] .tkst > .aptk.k1 .approb textarea').evaluate(e => e.checkVisibility()), true, '빈 P\u004f도 Task1 은 펼침(해결할 문제 칸)'); assert.equal(await p.locator('.tkpo[data-id="b2"] .tkes > .aptk').count(), 3, '빈 P\u004f: Task2~4 한 줄');
+  assert.equal(await p.locator('.tkpo[data-id="b2"] .tkes').evaluate(e => { const r = [...e.children].map(c => Math.round(c.getBoundingClientRect().top)); return r.every(t => t === r[0]) && [...e.querySelectorAll('textarea.apq')].every(t => t.getBoundingClientRect().height < 32); }), true, '안 쓴 Task 줄 = 한 줄 · 흐린 글 안 꺾임');
+  assert.equal(await p.locator('.tkpo[data-id="b2"] .tkpgo b.need.bang').innerText(), '확인 필요', '안 적은 P\u004f No. = 목록과 같은 빨간 느낌표'); assert.equal(await p.locator('.tkpo[data-id="b1"] .tkpgo b').innerText(), '77');
+  assert.deepEqual(await p.$$eval('.tkp .tkcoh strong', a => a.map(e => e.textContent)), ['ALPHA (AUSTIN)', 'BETA (TAINAN)'], '전체 = 업체 머리');
+  assert.deepEqual(await p.$$eval('.tkpo[data-id="a1"] .tkst > .aptk .aptl', a => a.map(e => e.textContent)), ['Task1'], '적힌 Task = 위에 세로로');
+  assert.deepEqual(await p.$$eval('.tkpo[data-id="a1"] .tkes > .aptk .aptl', a => a.map(e => e.textContent)), ['Task2', 'Task3', 'Task4'], '안 적힌 Task = 맨 아래 한 줄');
+  assert.equal(await p.locator('.tkph .tkpn1').innerText(), '남은 5개');
+  assert.equal(await p.locator('.tkpo.cur').count(), 1, '왼쪽에 보이는 P\u004f 하나 강조'); assert.equal(await p.locator('.tkpo.cur').getAttribute('data-id'), 'a1');
+  // 체크 · 새 줄 · 빈 Task 에 쓰기 = 판 줄과 같은 처리
+  await p.locator('.tkpo[data-id="a1"] .ln[data-id="n1"] > input[type=checkbox]').click(); await Z();
+  assert.equal((await h.doc()).items.find(x => x.id === 'n1').side, 'done', '판에서 체크'); assert.equal((await left())[0], 'a1:2');
+  await p.locator('.tkpo[data-id="a1"] .tkst .aptk.k1 textarea.apq').click(); await p.keyboard.type('판에서 쓴 줄'); await p.keyboard.press('Enter'); await Z();
+  assert.ok((await h.doc()).items.some(x => x.caseId === 'a1' && x.text === '판에서 쓴 줄' && !x.tk), '새 줄 저장(Task1)'); assert.equal((await left())[0], 'a1:3');
+  assert.ok(await p.evaluate(() => { const a = document.activeElement; return !!(a && a.closest('.tkpo[data-id="a1"] .aptk.k1') && a.classList.contains('apq')); }), 'Enter 뒤 커서 = 같은 칸 다음 새 줄');
+  await p.locator('.tkpo[data-id="a1"] .tkes .aptk.k2 textarea.apq').click(); await p.keyboard.type('둘째 Task 줄'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.ok((await h.doc()).items.some(x => x.caseId === 'a1' && x.text === '둘째 Task 줄' && x.tk === '2'), 'Task2 에 저장');
+  assert.deepEqual(await p.$$eval('.tkpo[data-id="a1"] .tkst > .aptk .aptl', a => a.map(e => e.textContent)), ['Task1', 'Task2'], '쓰면 위로 올라와 쌓임');
+  // P\u004f 카드 마지막 칸 다음 Tab = 판 그 P\u004f 첫 칸, Shift+Tab = 되돌아감
+  const prob = p.locator('.tkpo[data-id="a1"] .aptk.k1 .approb textarea'); await prob.click(); await p.keyboard.press('Shift+Tab'); await Z();
+  assert.ok(await p.evaluate(() => { const a = document.activeElement; return !!(a && a.closest('.bscroll .apr[data-id="a1"]')); }), 'Shift+Tab = 왼쪽 카드 마지막 칸');
+  await p.keyboard.press('Tab'); await Z(); assert.ok(await p.evaluate(() => { const a = document.activeElement; return !!(a && a.closest('.tkpo[data-id="a1"] .approb')); }), 'Tab = 판 첫 칸');
+  await p.keyboard.press('Escape'); await Z();
+  // 접기(이 기기에 기억) · 머리 누르기
+  await p.locator('.tkpo[data-id="a1"] .apfold').click(); await Z(); assert.equal(await p.locator('.tkpo[data-id="a1"].ft .aptk').count(), 0, '접으면 머리만'); assert.equal(await p.locator('.tkpo[data-id="a1"].ft .tkpoh').count(), 1);
+  await p.locator('.tkpo[data-id="a1"] .apfold').click(); await Z(); assert.ok(await p.locator('.tkpo[data-id="a1"] .aptk').count() > 0, '다시 펼침');
+  await p.locator('.tkpo[data-id="b1"] .tkpgo').click(); await Z();
+  assert.equal(await p.locator('.tkpo.cur').getAttribute('data-id'), 'b1', '누른 P\u004f 강조');
+  assert.ok(await p.evaluate(() => { const sc = document.querySelector('.bscroll'), r = sc.querySelector('.apr[data-id="b1"]').getBoundingClientRect(), v = sc.getBoundingClientRect(); return r.top >= v.top - 2 && r.top < v.bottom - 100; }), '왼쪽 판이 그 P\u004f 카드로');
+  await p.evaluate(() => { document.querySelector('.bscroll').scrollTop = 0; }); await p.waitForTimeout(300);
+  assert.equal(await p.locator('.tkpo.cur').getAttribute('data-id'), 'a1', '왼쪽을 올리면 강조도 따라감');
+  // 업체 안: 그 업체 P\u004f만 · 업체 머리 없음
+  await p.click('.rail .ri[data-a="goCo"][data-id="cb"]'); await Z();
+  assert.deepEqual(await left(), ['b1:1', 'b2:0']); assert.equal(await p.locator('.tkp .tkcoh').count(), 0); assert.equal(await p.locator('.tkph .tkps1').innerText(), 'BETA (TAINAN)');
+  await p.click('.rail .rall'); await Z(); assert.equal((await left()).length, 4, '전체로');
+  // 왼쪽 목록 접기 = 판이 넓어짐(640 까지)
+  await p.keyboard.press('Control+\\'); await p.waitForTimeout(400); w = await W(); assert.equal(w.tkp, 640, '목록 접으면 판 640 ' + JSON.stringify(w)); assert.ok(!w.ox && !w.px);
+  await p.keyboard.press('Control+\\'); await p.waitForTimeout(400); w = await W(); assert.ok(w.tkp < 640 && w.on, '목록 펼치면 원래 폭');
+  // 프레젠테이션 = 판 없음(예전 배치), 나오면 다시
+  await p.click('.ctpres'); await p.waitForTimeout(400); assert.equal(await p.locator('.tkp').count(), 0, '프레젠테이션엔 판 없음'); assert.ok(await p.locator('.bscroll .apr .apg.tk4').count() > 0, '프레젠테이션 = 카드 밑 Task');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(500); assert.equal(await p.locator('.tkp').count(), 1, '나오면 다시 판');
+  // 좁은 창 = 예전 배치, 다시 넓히면 판
+  await p.setViewportSize({ width: 1536, height: 900 }); await p.waitForTimeout(500);
+  assert.equal(await p.locator('.tkp').count(), 0, '1536: 판 없음'); assert.equal(await p.locator('.bscroll .apr .apg.tk4').count(), 4, '1536: 카드 밑 Task 카드');
+  assert.deepEqual(await p.$$eval('.apr[data-id="a1"] .apg > .aptk > .aptl', a => a.map(e => e.innerText.trim())), ['Task1', 'Task2', 'Task3', 'Task4'], '좁은 창 = 1행 4열 그대로');
+  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); assert.equal(await p.locator('.tkp').count(), 1, '넓히면 다시 판');
+  // 다른 탭엔 없음
+  await p.locator('.ctabs [data-tn]', { hasText: 'Memo' }).click(); await Z(); assert.equal(await p.locator('.tkp').count(), 0, '다른 탭엔 판 없음');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
