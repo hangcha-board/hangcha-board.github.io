@@ -2709,6 +2709,13 @@ T['수주 관리표: 12/20 사용자 — 안 적은 칸 = 빨간 느낌표(기�
   const rl = p.locator('.rail .ri.k[data-id="a1"] .tx.need'); assert.equal(await rl.count(), 1, '목록에 번호 빈 P\u004f 줄이 보임');
   assert.equal(await rl.evaluate(e => e.classList.contains('bang') && /svg/.test(getComputedStyle(e, '::before').backgroundImage)), true, '목록 P\u004f 줄 "확인 필요" 앞 느낌표');
   await fk('apf-a1-pjPo').click({ button: 'right' }); await Z(); await p.click('.pop .pbang'); await Z(); assert.equal(await p.locator('.rail .ri.k[data-id="a1"] .tx.need').evaluate(e => e.classList.contains('nb') && !e.classList.contains('bang')), true, 'P\u004f No. 칸에서 없애면 목록도 조용히');
+  /* 창은 하나만(12/20 사용자 그림): 예전에 적은 값이 있는 빈 칸을 우클릭하면 목록은 닫히고 메뉴만 */
+  const nx = fk('pohm-a2-0-x'); await nx.click(); await p.keyboard.type('메모 하나'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  await nx.click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  await nx.click(); await Z(); assert.equal(await p.locator('.remlist').isVisible(), true, '왼쪽 클릭 = 예전에 적은 값 목록');
+  await p.keyboard.press('Escape'); await nx.click({ button: 'right' }); await Z();
+  assert.deepEqual([await p.locator('.pop .pbang').count(), await p.locator('.remlist').isVisible()], [1, false], '우클릭 = 메뉴만, 목록은 닫힘');
+  await p.keyboard.press('Escape'); await Z(); await p.mouse.click(5, 5); await Z();
   assert.deepEqual(await audit(), [], '끝까지 규칙 그대로'); assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해야") — 관리표에 "고객사" · 챔버 · 도착 예정 · 펼치기 글 없음 · Main Tool 쪽에 "인렛" 없음 · 드롭다운 목록에 "예:" 없음 · 우클릭 메뉴 머리글 없음 · 삭제 글 = "삭제하기" · 취소선 없음 · 굵기 600 이하 · 1280~3440 어느 폭에서도 칸이 카드 밖으로 안 나감 · 넓어도 카드 폭 1640 이하'] = async () => {
