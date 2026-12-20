@@ -24,7 +24,7 @@ function wkHintAt(id, i, f, j) {   // 이 칸이 지금 고친 칸인가(힌트 
   return String(h.k) === String(i) && hf === f && (j == null || h.j == null || String(h.j) === String(j));
 }
 var WK_CASE = {
-  name: '이름', pjStg: 'RFQ / P\u004f 단계', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoKind: 'P\u004f 종류', pjKind: '제품', qty: '수량', model: '모델',
+  name: '이름', pjStg: 'RFQ / P\u004f 단계', pjRfqD: 'RFQ 접수일', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoKind: 'P\u004f 종류', pjKind: '제품', qty: '수량', model: '모델',
   date: '희망 도착일', pjShip: '공장(GST) 예상 출하일', pjEta: '도착 예정', pjMail: '메일 일정', pjAcc: '30% 승인', pjPay1: '70% 대금', pjPay2: '30% 대금',
   mode: '운송', pjInco: '인코텀즈', pjSplit: '도착지', pjSets: '항차 수', pjAgent: '고객사', pjEndU: 'End-user', pjEuSame: 'End-user', pjCuT: '고객 구분',
   pjCountry: '국가명', pjPlace: '도시명', pjPlant: '공장명', pjFab: '팹명', pjTool: 'Main Tool', pjProc: 'Process', pjCh: '채널 수', pjInlet: '인렛 수',

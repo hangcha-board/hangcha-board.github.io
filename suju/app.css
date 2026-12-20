@@ -3183,6 +3183,8 @@ html.sj.pres .bscroll .posum .posit.z>*{display:none}
 html.sj.pres .pohd .porfqc{display:none}
 /* 선적 줄 운송 · 인코텀즈(글 폭에 맞춘 작은 고르는 칸, 69-chlog.css --pmw): 느낌표 · ▾ 자리만큼 넓혀 고른 값이 가려지지 않게 */
 .main.sj .poh .poln>.pomode select.pgsel.pgi.rfqchk{width:calc(var(--pmw,56px) + 42px)!important;margin-right:0!important;padding:0 20px 0 25px!important;background-position:left 5px center,right 7px center!important}
+/* RFQ 접수일 옆 지난 날수(D+n) = 작은 회색 */
+.pohd .porfqd .porfqdn{flex:none;font-size:12px;font-weight:500;line-height:26px;color:var(--sj-ink3);font-variant-numeric:tabular-nums}
 
 /* Set-up 상세일정 (수주 114, 65-sud.js) ─ 판 줄 끝 작은 글씨 "상세일정" + 떠 있는 창(세 덩어리 · 번호 · 하위 = 가지 · 들여쓰기 · 작은 글씨 · 합계 굵게) */
 .poh .posu{grid-template-columns:54px repeat(4,max-content)}
