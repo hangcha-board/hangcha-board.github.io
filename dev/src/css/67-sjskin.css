@@ -131,3 +131,4 @@ html.sj .rail .rlmods{display:flex;flex-direction:column;min-width:0}
 html.sj .rail .rlmd{font-size:11px;font-weight:400;line-height:15px;color:var(--sj-ink4,#9aa0ab);white-space:normal;overflow-wrap:anywhere}   /* 수주 114: 한 단계 연하게(사용자 "글씨가 너무 많아") */
 html.sj .rail .ri.k.cur .rlmd{color:var(--sj-ink3)}
 html.sj .rail .ri.k .rldst{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--sj-ink4,#8e95a3)}   /* 수주 119: \ud56d\ucc28마다 도착이 다를 때 줄 끝 "→ 도시" */
+html.sj .rail .rlmd .rlsg{display:inline-block;max-width:100%;overflow-wrap:anywhere}   /* 수주 124: 모델 · 도착 덩어리째 줄바꿈 */
