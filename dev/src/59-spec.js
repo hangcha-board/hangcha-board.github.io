@@ -20,7 +20,7 @@ function specCell(i, g, x) {
   if ((g === 'w' || g === 'cap') && x.k !== 'scr') return '<span class="specna" aria-hidden="true">—</span>';
   if (g === 'w') {
     if (ui.pohOwn === fk) return '<input class="specin"' + base + ' data-e="specEnt" value="' + esc(x.w) + '" placeholder="방식 이름" spellcheck="false" autocomplete="off">';
-    return '<select class="specin specsel' + (x.w ? '' : ' z') + '"' + base + '><option value="" hidden' + (x.w ? '' : ' selected') + '>방식</option>' + (x.w ? '<option value="">비우기</option>' : '') + specWOpts(x.w).map(function (o) { return '<option value="' + esc(o) + '"' + (x.w === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '<option value="' + POH_OWN + '">직접 입력</option></select>';
+    return '<select class="specin specsel' + (x.w ? '' : ' z') + '"' + base + '><option value="" hidden' + (x.w ? '' : ' selected') + '>방식</option>' + (x.w ? '<option value="">확인 필요</option>' : '') + specWOpts(x.w).map(function (o) { return '<option value="' + esc(o) + '"' + (x.w === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '<option value="' + POH_OWN + '">직접 입력</option></select>';
   }
   return '<input class="specin"' + base + ' data-e="specEnt" value="' + esc(x[g]) + '" placeholder="' + (g === 'm' ? '예: SC-20' : g === 'n' ? '예: 4' : g === 'cap' ? '예: 300' : '') + '"' + (g === 'n' || g === 'cap' ? ' inputmode="decimal"' : '') + ' spellcheck="false" autocomplete="off">';
 }

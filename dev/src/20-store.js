@@ -49,7 +49,7 @@ function restoreDoc(s) {
 function change(fn, label) {
   snapshot();
   fn();
-  reindex(); persist();
+  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex(); persist();   // 선적 항차 모델 · 수량 자동(55-pohead.js), 같은 되돌리기 한 번에
   if (label) toast(label, true);
   render(); udShow();   // 3초 "뒤로 · 앞으로" (32-undobar.js)
 }
