@@ -1,0 +1,62 @@
+/* 금주 변경사항 탭 (63-wk.js) — 읽기만. 위 = 주 고르기 줄, 아래 = 업체 > P/O > 항차 묶음, 줄마다 번호 | 칸 | 흐름(옛 값 → 새 값 날짜 · 시간) */
+.wkw{max-width:1240px;border:1px solid var(--s7);border-radius:5px;background:#fff;overflow:clip}
+.wknav{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--s7);background:var(--sj-head,#f4f5f8)}
+.wkb{height:26px;min-width:26px;padding:0 8px;border:1px solid var(--sj-line2,#cfd4dd);border-radius:4px;background:#fff;font:inherit;font-size:12.5px;color:var(--sj-ink2,#3f4653);cursor:pointer}
+.wkb:hover:not(:disabled){background:var(--sj-hover,#f3f5f8);border-color:#b9c0cc}
+.wkb:disabled{opacity:.4;cursor:default}
+.wkb:focus-visible{outline:2px solid var(--sj-accent,#3b5bdb);outline-offset:1px}
+.wkrng{display:inline-flex;align-items:center;gap:8px;padding:0 6px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sj-ink,#181b22)}
+.wknow{padding:1px 6px;border-radius:3px;background:#e3e7f3;font-size:11px;font-weight:500;color:#2b3a66}
+.wkcnt{margin-left:auto;font-size:12px;color:var(--sj-ink3,#687080);font-variant-numeric:tabular-nums}
+.wkbody{padding:0 0 4px}
+.wkzero{margin:0;padding:16px 14px;color:var(--sj-ink3,#687080)}
+.wkco{border-top:1px solid var(--s7)}
+.wkco:first-child{border-top:0}
+.wkcoh{display:flex;align-items:baseline;gap:6px;margin:0;padding:8px 12px 6px;font-size:13.5px;font-weight:600;color:var(--sj-ink,#181b22)}
+.wkcon{color:var(--sj-ink3,#687080);font-variant-numeric:tabular-nums}
+.wkpo{margin:0 12px 8px;border:1px solid var(--sj-line,#e2e5eb);border-radius:4px;overflow:clip}
+.wkpoh{display:flex;align-items:center;gap:8px;margin:0;padding:5px 10px;background:#f6f7f9;border-bottom:1px solid var(--sj-line,#e2e5eb);font-size:12.5px;font-weight:600;color:var(--sj-ink2,#3f4653)}
+.wklot{border-top:1px solid var(--sj-line,#e2e5eb)}
+.wkpoh+.wklot,.wkpoh+.wkl0{border-top:0}
+.wkloth{margin:0;padding:4px 10px 2px 22px;font-size:12px;font-weight:500;color:var(--sj-ink3,#687080);position:relative}
+.wkloth::before{content:"";position:absolute;left:10px;top:5px;width:6px;height:8px;border-left:1px solid #b9c0cc;border-bottom:1px solid #b9c0cc}
+.wkgone{padding:0 5px;border:1px solid var(--sj-line2,#cfd4dd);border-radius:3px;font-size:11px;font-weight:400;color:var(--sj-ink3,#687080)}
+.wkl0{margin:0;padding:0;list-style:none}
+.wkr{display:grid;grid-template-columns:34px minmax(150px,240px) minmax(0,1fr);align-items:baseline;gap:0 10px;padding:4px 10px 4px 0;border-top:1px solid #eef0f3;line-height:20px}
+.wkl0>.wkr:first-child{border-top:0}
+.wkco>.wkl0{margin:0 12px 8px;border:1px solid var(--sj-line,#e2e5eb);border-radius:4px}
+.wklot .wkr{padding-left:12px;grid-template-columns:34px minmax(138px,228px) minmax(0,1fr)}
+.wkn{text-align:right;font-size:12px;color:var(--sj-ink4,#8e95a3);font-variant-numeric:tabular-nums}
+.wkl{min-width:0;font-size:12.5px;color:var(--sj-ink2,#3f4653);word-break:keep-all;overflow-wrap:break-word}
+.wkit{margin-right:0;color:var(--sj-ink3,#687080)}
+.wkf{min-width:0;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.wkv0{color:var(--sj-ink3,#687080)}
+.wkv1{font-weight:600;color:var(--sj-ink,#181b22)}
+.wkar{margin:0 2px;color:var(--sj-ink4,#99a0ab)}
+.wkt{margin-left:1px;font-size:11px;color:var(--sj-ink4,#8e95a3);white-space:nowrap}
+.wkz{color:var(--sj-ink4,#9aa0ab)}
+.wkev{color:var(--sj-ink,#181b22)}
+.wkev.wk-del{color:var(--sj-ink3,#687080)}
+
+/* Memo 탭 (63-wk.js) — 업무 분장 표와 같은 꼴: 번호 | 쓴 날짜 · 시간 | 글, 맨 아래 "여기에 입력하세요" */
+.memot{display:grid;grid-template-columns:38px 150px minmax(0,1fr);max-width:1240px;border:1px solid var(--s7);border-radius:5px;overflow:clip;background:#fff}
+.memor{display:contents}
+.memoc{display:flex;align-items:stretch;min-width:0;border-top:1px solid var(--s6)}
+.memor:first-child>.memoc{border-top:0}
+.memoc.n{justify-content:center;align-items:center;font-size:12px;font-weight:500;color:var(--sj-ink3,#687080);font-variant-numeric:tabular-nums;background:var(--sj-head,#f4f5f8);border-right:1px solid var(--sj-line,#e2e5eb);user-select:none}
+.memoc.n.z{color:var(--sj-ink4,#8e95a3);font-weight:400}
+.memoc.memodc{align-items:flex-start;padding:7px 8px 0;border-right:1px solid var(--sj-line,#e2e5eb)}
+.memod{padding:0 6px;border-radius:3px;background:#e3e7f3;font-size:11.5px;line-height:20px;color:#2b3a66;font-variant-numeric:tabular-nums;white-space:nowrap}
+.memot .memoin{display:block;width:100%;box-sizing:border-box;min-height:34px;margin:0;padding:7px 12px;border:0;border-radius:0;background:transparent;font:inherit;font-size:13px;line-height:20px;color:var(--c-text);resize:none;overflow:hidden;outline:0}
+.memot .memoin:focus{box-shadow:inset 0 0 0 2px var(--a9);background:#fff}
+.memonew>.memoc{border-top:1px solid var(--s6)}
+.memot .memoin.memonewin{min-height:32px;padding:6px 12px 5px;border-bottom:1px solid var(--s8);background-clip:content-box}
+.memot .memoin.memonewin::placeholder{color:var(--s9);font-weight:400}
+.memor.delhint>.memoc{box-shadow:inset 0 1px 0 #e03131,inset 0 -1px 0 #e03131;background:#fff5f5}
+.memor.delhint>.memoc.n{box-shadow:inset 1px 1px 0 #e03131,inset 0 -1px 0 #e03131}
+.memor.delhint>.memoc:last-child{box-shadow:inset -1px 1px 0 #e03131,inset 0 -1px 0 #e03131}
+
+/* 탭 이름 바꾸기(우클릭): 그 자리 탭이 글 칸 */
+html.sj .ctabs .ctab.ctabed{padding:0 6px;cursor:text}
+html.sj .ctabs .ctab.ctabed::after{display:none}
+.ctabin{width:150px;height:22px;box-sizing:border-box;padding:0 6px;border:1px solid var(--sj-accent,#3b5bdb);border-radius:3px;background:#fff;font:inherit;font-size:13px;font-weight:500;color:var(--sj-ink,#181b22);outline:0}

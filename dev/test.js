@@ -2050,7 +2050,7 @@ T['수주: 판 위 띠 — 표 탭 없음 · 소식 · 이력 띠 없음(자료�
   const h = await sjOpen({ seed: 'sjp', now: '2026-12-17T13:40:00+09:00' }), p = h.page; await p.waitForTimeout(300);
   const D = async () => { await p.waitForTimeout(400); return p.evaluate(() => JSON.parse(localStorage.getItem('sj_doc:local'))); };
   assert.equal(await p.locator('.sjtab, .sjtg, .sjbar').count(), 0, '판 위 단추 줄 없음(12/19 밤 사용자 "쓸데없는 거 다 없애")');
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT'], '크롬 탭 판 | 모듈 틀 | 업무 분장 | 제품 스펙 | Major PJT'); assert.equal(await p.locator('.ctab[aria-selected="true"]').innerText(), 'Dashboard');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT', '금주 변경사항', 'Memo'], '크롬 탭 판 | 모듈 틀 | 업무 분장 | 제품 스펙 | Major PJT'); assert.equal(await p.locator('.ctab[aria-selected="true"]').innerText(), 'Dashboard');
   assert.equal(await p.locator('.pjtop .pjsum, .pjw, .apleg').count(), 0, '상황 합계 · 챙길 것 · 범례 없음(12/19 밤 사용자 "이딴 거 빼 쓸데없는 거")');
   assert.equal(await p.locator('.pjhb, .pjnin, [data-a="pjSugAdd"], [data-a="pjEvFx"]').count(), 0, '소식 · 이력 띠 없음');
   let d = await D(); assert.ok((seed.hist || []).length > 0); assert.equal((d.hist || []).length, (seed.hist || []).length, '이력 자료는 그대로 둠');
@@ -2574,7 +2574,7 @@ T['수주: 12/19 밤 사용자 — 업무 분장 탭(팀 | 내용 두 열, Enter
   await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('sj_doc:local')); d.cases.find(c => c.id === 'a2').pjPoD = '21/11'; localStorage.setItem('sj_doc:local', JSON.stringify(d)); }); await p.reload(); await p.waitForTimeout(500);
   assert.equal(await p.locator('.apr[data-id="a2"] input.podin').inputValue(), '21/11', '지우지 않음'); assert.equal(await p.locator('.apr[data-id="a2"] input.podin').getAttribute('aria-invalid'), 'true'); assert.equal(await p.locator('.apr[data-id="a2"] .pohd .dwarn').count(), 1);
   /* 업무 분장 탭 */
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT']);
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT', '금주 변경사항', 'Memo']);
   await p.click('.ctab[data-a="dtView"]'); await Z();
   const rows = () => p.locator('.dutyr[data-i]').evaluateAll(a => a.map(r => [...r.querySelectorAll('textarea')].map(t => t.value)));
   assert.deepEqual(await rows(), [['개발 1팀', '시스템'], ['개발 2팀', '피지컬(몸통 · 장비)'], ['개발 3팀', '전장']], '기본 세 줄');
@@ -2843,7 +2843,7 @@ T['수주: 지우고 Ctrl+Z → 그대로 되살아남 · Ctrl+Y → 다시 지�
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1500 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(300);
   const fk = (k) => p.locator('[data-fk="' + k + '"]');
   /* 자료 비교: 고친 시각(u) · 지운 시각은 빼고, 지운 것 = 없는 것 */
-  const norm = (d, loose) => JSON.stringify(Object.keys(d).filter(c => Array.isArray(d[c])).sort().map(c => [c, d[c].filter(r => !r.del).map(r => { const o = Object.assign({}, r); delete o.u; delete o.delAt; delete o.delBy; if (loose && c === 'cases') delete o.name; return o; }).sort((a, b) => String(a.id).localeCompare(String(b.id)))]));
+  const norm = (d, loose) => JSON.stringify(Object.keys(d).filter(c => Array.isArray(d[c])).sort().map(c => [c, d[c].filter(r => !r.del && !(c === 'meta' && String(r.id).startsWith('wk:'))).map(r => { const o = Object.assign({}, r); delete o.u; delete o.delAt; delete o.delBy; if (loose && c === 'cases') delete o.name; return o; }).sort((a, b) => String(a.id).localeCompare(String(b.id)))]));
   const S = async (loose) => norm(await h.doc(), loose);
   const bad = [];
   const cycle = async (name, act, prep) => {
@@ -4131,10 +4131,10 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   /* 탭 끌기 */
   const t = await p.locator('.ctab[data-tab="pjt"]').boundingBox(), t0 = await p.locator('.ctab[data-tab="board"]').boundingBox();
   await p.mouse.move(t.x + 20, t.y + 10); await p.mouse.down(); await p.mouse.move(t.x - 60, t.y + 10, { steps: 4 }); await p.mouse.move(t0.x + 2, t.y + 10, { steps: 6 }); await p.mouse.up(); await Z();
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙'], '끌어 놓은 자리로');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', '금주 변경사항', 'Memo'], '끌어 놓은 자리로');
   assert.equal(await p.locator('.mpjv').count(), 1, '끌고 놓아도 그 탭이 눌리지 않음(화면 그대로)');
-  assert.deepEqual((await h.doc()).meta.find(x => x.id === 'meta').tabs, ['pjt', 'board', 'tpl', 'duty', 'spec'], '순서 저장');
-  await p.reload(); await p.waitForTimeout(500); assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙'], '새로 고쳐도 기억');
+  assert.deepEqual((await h.doc()).meta.find(x => x.id === 'meta').tabs, ['pjt', 'board', 'tpl', 'duty', 'spec', 'chg', 'memo'], '순서 저장');
+  await p.reload(); await p.waitForTimeout(500); assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', '금주 변경사항', 'Memo'], '새로 고쳐도 기억');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주: Major PJT 지우기 · 덮기 → 바로 Ctrl+Z · Ctrl+Y · 아래 뒤로 · 앞으로 = 늘 똑같이 되살아남(12/20 사용자 "삭제하고 컨트롤지 하는데 바로 항상 잘 되살려지는지 확인부터" · "ctrl z, ctrl y")'] = async () => {
@@ -4204,7 +4204,7 @@ T['수주 관리표: 12/19 밤 사용자 — 판 위 단추 줄 없음 · 크롬
   a2.pjTools = [{ t: 'Tool A', p: 'Etch', s: '', ch: '2' }]; a2.pjTool = 'Tool A'; a2.pjProc = 'Etch'; a2.pjMods = [{ m: 'M-10', q: '3', mt: 'Tool A' }];
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 3440, height: 1300 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(400);
   assert.equal(await p.locator('.sjtg, .sjtab, [data-a="apPrint"], [data-a="sjBgAll"], [data-a="sjIfAll"]').count(), 0, '인쇄 · 배경 · 만약 줄 · 구상 · 보고 없음');
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').evaluateAll(a => a.map(e => e.textContent + ':' + e.getAttribute('aria-selected'))), ['Dashboard:true', '모듈 틀0:false', '업무 분장:false', '제품 스펙:false', 'Major PJT:false'], '크롬 탭 다섯(판 | 모듈 틀 | 업무 분장 | 제품 스펙)');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').evaluateAll(a => a.map(e => e.textContent + ':' + e.getAttribute('aria-selected'))), ['Dashboard:true', '모듈 틀0:false', '업무 분장:false', '제품 스펙:false', 'Major PJT:false', '금주 변경사항:false', 'Memo:false'], '크롬 탭 다섯(판 | 모듈 틀 | 업무 분장 | 제품 스펙)');
   /* 이름: 자동 이름에서 날짜 · n대 뺌(자료 읽을 때), 사람이 지은 이름은 그대로 */
   await p.locator('.rail [data-a="goCo"][data-id="ca"]').first().click(); await Z();
   const rail = await p.locator('.rail').innerText();
@@ -4289,6 +4289,124 @@ T['수주 앱은 폰에서 늘 PC 버전(사용자 12/20 "폰 버전은 만들 �
   assert.deepEqual(h.errors, []); await h.close();
   const d = await sjOpen({ seed: 'sjp', ap: true }); await d.page.waitForTimeout(400);
   assert.equal(await d.page.evaluate(() => innerWidth), 1920, 'PC는 그대로'); assert.equal(await d.page.locator('.pcvbar').count(), 0); assert.deepEqual(d.errors, []); await d.close();
+};
+
+T['수주: 금주 변경사항 탭(12/20 사용자 "업체별, PO별, 항차별 · 단가를 36600에서 40000불 이런식으로 · 바뀐 히스토리도 · 접었다 폈다 말고") — 칸마다 옛 값 → 새 값 흐름 · 날짜 · 시간 · 번호 · 한 주 = 목~수 · Ctrl+Z면 기록도 빠짐'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
+  const W = async () => (await h.doc()).meta.filter(x => x.id.startsWith('wk:') && !x.del);
+  const put = async (fk, v) => { await p.locator('[data-fk="' + fk + '"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z(); };
+  assert.deepEqual(await W(), [], '처음엔 기록 없음');
+  await put('apf-a2-pjPo', '456');
+  let w = await W(); assert.deepEqual(w.map(x => [x.r, x.p, x.a, x.b]), [['a2', 'pjPo', '123', '456']], 'P\u004f No. 123 → 456 하나(따라 바뀐 이름은 안 셈) ' + JSON.stringify(w));
+  await put('apf-a2-pjPo', '4567');
+  w = await W(); assert.deepEqual(w.map(x => [x.a, x.b]), [['123', '4567']], '30초 안에 또 고침(오타) = 한 줄로');
+  await p.clock.fastForward(5 * 60000);
+  await put('apf-a2-pjPo', '789');
+  w = await W(); assert.deepEqual(w.map(x => [x.a, x.b]), [['123', '4567'], ['4567', '789']], '시간이 지나 또 고침 = 흐름에 한 칸 더');
+  await put('trk-a2l0-pjShip', '2/2');
+  w = await W(); const sh = w.find(x => x.p === 'pjShip'); assert.ok(sh && sh.r === 'a2l0' && sh.lot === 'a2l0' && sh.po === 'a2' && sh.co === 'ca', '항차 칸 = 업체 · P\u004f · 항차 자리까지 ' + JSON.stringify(sh));
+  assert.ok(/2027\.1\.30\(토\)/.test(sh.a) && /2027\.2\.2\(화\)/.test(sh.b), '날짜는 연도 · 요일까지 ' + sh.a + ' → ' + sh.b);
+  /* Ctrl+Z = 그 기록도 같이 빠짐, Ctrl+Y = 다시 */
+  await p.locator('.bscroll').click({ position: { x: 5, y: 5 } }).catch(() => {}); await p.keyboard.press('Control+z'); await Z();
+  assert.equal((await W()).filter(x => x.p === 'pjShip').length, 0, 'Ctrl+Z → 기록 빠짐');
+  await p.keyboard.press('Control+y'); await Z();
+  assert.equal((await W()).filter(x => x.p === 'pjShip').length, 1, 'Ctrl+Y → 다시');
+  /* 탭 화면 */
+  const tabs = await p.$$eval('.ctabs > .ctab', a => a.map(e => e.textContent.trim()));
+  assert.ok(tabs.indexOf('금주 변경사항') >= 0 && tabs.indexOf('Memo') >= 0, '새 탭 둘 ' + tabs); assert.equal(tabs[tabs.length - 1], '업데이트 내역', '업데이트 내역은 그대로 맨 오른쪽');
+  await p.click('.ctab[data-tab="chg"]'); await Z();
+  assert.equal(await p.locator('.ctab[aria-selected="true"]').textContent(), '금주 변경사항');
+  assert.equal(await p.locator('.wkrng').innerText(), '2026.12.10(목) ~ 2026.12.16(수)\n이번 주', '한 주 = 목 ~ 수 (사용자 12/20)');
+  assert.equal(await p.locator('.wkco').count(), 1); assert.ok(/^1\.\s*/.test(await p.locator('.wkcoh').innerText()), '업체 번호');
+  assert.equal(await p.locator('.wkpoh').first().innerText(), 'P\u004f No. 789', 'P\u004f 묶음 = 지금 P\u004f No.');
+  assert.equal(await p.locator('.wkloth').innerText(), '단일', '항차 묶음');
+  const rows = await p.$$eval('.wkr', a => a.map(e => [e.querySelector('.wkn').textContent, e.querySelector('.wkl').textContent, e.querySelector('.wkf').innerText.replace(/\s+/g, ' ')]));
+  assert.deepEqual(rows.map(r => r[0]), ['1', '2'], '위에서부터 번호 ' + JSON.stringify(rows));
+  assert.equal(rows[0][1], 'P\u004f No.'); assert.ok(/^123 → 4567 2026\.12\.16\(수\) \d\d:\d\d → 789 2026\.12\.16\(수\) \d\d:\d\d$/.test(rows[0][2]), '흐름 전부 + 날짜 · 시간 ' + rows[0][2]);
+  assert.equal(rows[1][1], '공장(GST) 출하일');
+  assert.equal(await p.locator('.wkw details, .wkw summary, .wkw [aria-expanded]').count(), 0, '접기 · 펼치기 없음');
+  assert.equal(await p.$eval('.wkv1', e => getComputedStyle(e).fontWeight), '600', '마지막 값 = 진하게(600 이하)');
+  /* 지난 주 · 다시 이번 주 */
+  await p.click('[data-a="wkPrev"]'); await Z();
+  assert.equal(await p.locator('.wkrng').innerText(), '2026.12.3(목) ~ 2026.12.9(수)'); assert.equal(await p.locator('.wkr').count(), 0); assert.ok(await p.locator('.wkzero').count());
+  await p.click('[data-a="wkThis"]'); await Z(); assert.equal(await p.locator('.wkr').count(), 2);
+  /* 다음 주(목요일)가 되면 새 주 */
+  await p.clock.fastForward(86400000); await p.click('.ctab[data-tab="board"]'); await Z(); await p.click('.ctab[data-tab="chg"]'); await Z();
+  assert.equal(await p.locator('.wkrng').innerText(), '2026.12.17(목) ~ 2026.12.23(수)\n이번 주'); assert.equal(await p.locator('.wkr').count(), 0, '목요일 = 새 주');
+  await p.click('[data-a="wkPrev"]'); await Z(); assert.equal(await p.locator('.wkr').count(), 2, '지난 주 그대로 보임');
+  for (const vw of [1280, 3440]) { await p.setViewportSize({ width: vw, height: 1000 }); await Z(); const o = await p.evaluate(() => { const b = document.querySelector('.wkw').getBoundingClientRect(), s = document.querySelector('.bscroll'); return [b.right <= s.getBoundingClientRect().right + 0.5, s.scrollWidth <= s.clientWidth + 1]; }); assert.deepEqual(o, [true, true], vw + ' 폭 안 넘침'); }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주: 금주 변경사항 — 모델 줄 단가(사용자 예 36,600 → 40,000) · 할 일 줄 글'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
+  const W = async () => (await h.doc()).meta.filter(x => x.id.startsWith('wk:') && !x.del);
+  const up = p.locator('[data-fk="pohm-a2-0-up"]');
+  await up.click(); await p.keyboard.type('36600'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
+  await p.clock.fastForward(2 * 60000);
+  await up.click(); await p.keyboard.press('Control+a'); await p.keyboard.type('40000'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
+  let w = await W(); const u = w.filter(x => /up$/.test(x.p)).map(x => [x.a, x.b]);
+  assert.deepEqual(u, [['', '$36,600'], ['$36,600', '$40,000']], '단가 36,600 → 40,000 (사용자 예) ' + JSON.stringify(w.map(x => [x.p, x.l, x.a, x.b])));
+  assert.ok(/^모델 1 /.test(w.find(x => /up$/.test(x.p)).l) && / · 단가$/.test(w.find(x => /up$/.test(x.p)).l), '이름표 = 모델 번호 · 단가');
+  /* 할 일 줄 글 고치기 */
+  const n0 = (await W()).length;
+  await apLn(p, 'n2').locator('.tx').click({ position: { x: 6, y: 6 } }); await Z();
+  assert.equal(await p.locator('textarea.tedit').count(), 1, '줄 글 고치는 칸');
+  await p.keyboard.press('Control+a'); await p.keyboard.type('둘째 할 일 고침'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  w = await W(); const it = w.find(x => x.k === 'items' && x.p === 'text');
+  assert.ok(it && it.a === '둘째 할 일' && it.b === '둘째 할 일 고침' && it.it === 'n2' && it.po === 'a1', '할 일 줄 내용 ' + JSON.stringify(w.slice(n0)));
+  await p.click('.ctab[data-tab="chg"]'); await Z();
+  const t = await p.locator('.wkw').innerText();
+  assert.ok(/「둘째 할 일 고침」 내용/.test(t) && /\(빈 칸\) → \$36,600 [^→]+ → \$40,000 /.test(t), '화면 ' + t);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주: Memo 탭(12/20 사용자 "아무거나 적을 수 있게 한줄한줄") — 새 줄 Enter 연달아 · 번호 · 쓴 날짜 · 시간 · 고치면 날짜 그대로 · 우클릭 삭제하기 · Ctrl+Z'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
+  const M = async () => ((await h.doc()).meta.find(x => x.id === 'memo') || { L: [] }).L;
+  await p.click('.ctab[data-tab="memo"]'); await Z();
+  assert.equal(await p.locator('.ctab[aria-selected="true"]').textContent(), 'Memo'); assert.equal(await p.locator('.memonewin').getAttribute('placeholder'), '여기에 입력하세요');
+  await p.click('.memonewin'); await p.keyboard.type('첫 메모'); await p.keyboard.press('Enter'); await Z();
+  assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-fk')), 'memo-new', 'Enter 뒤 그 칸에 그대로');
+  await p.clock.fastForward(3 * 60000); await p.keyboard.type('둘째 메모'); await p.keyboard.press('Enter'); await Z();
+  let L = await M(); assert.deepEqual(L.map(x => x.t), ['첫 메모', '둘째 메모']); assert.ok(L[1].at - L[0].at >= 3 * 60000, '쓴 시각');
+  assert.deepEqual(await p.$$eval('.memor[data-i] .memoc.n', a => a.map(e => e.textContent)), ['1', '2'], '번호');
+  const ds = await p.$$eval('.memod', a => a.map(e => e.textContent)); assert.ok(ds.every(x => /^2026\.12\.16\(수\) \d\d:\d\d$/.test(x)), '날짜 · 시간 ' + ds);
+  const at0 = L[0].at;
+  await p.click('[data-fk="memo-0"]'); await p.keyboard.press('End'); await p.keyboard.type(' 고침'); await p.keyboard.press('Enter'); await Z();
+  L = await M(); assert.equal(L[0].t, '첫 메모 고침'); assert.equal(L[0].at, at0, '고쳐도 쓴 날짜 그대로');
+  await p.keyboard.press('Escape'); await p.locator('.bhead').click(); await Z();
+  await p.click('.memor[data-i="1"] .memoc.n', { button: 'right' }); await Z();
+  const del = p.locator('.pop [data-a="memoDel"]'); assert.equal((await del.innerText()).split(/\s/)[0], '삭제하기');
+  await del.hover(); await Z(); assert.equal(await p.locator('.memor.delhint[data-i="1"]').count(), 1, '지울 줄 빨간 테');
+  await del.click(); await Z();
+  assert.deepEqual((await M()).map(x => x.t), ['첫 메모 고침']);
+  await p.keyboard.press('Control+z'); await Z(); assert.deepEqual((await M()).map(x => x.t), ['첫 메모 고침', '둘째 메모'], 'Ctrl+Z');
+  assert.equal((await h.doc()).meta.filter(x => x.id.startsWith('wk:') && !x.del).length, 0, 'Memo는 금주 변경사항에 안 셈');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주: 위쪽 탭 이름 바꾸기(12/20 사용자 "탭명은 내가 바꾸게 · 우클릭해서 이름바꾸기") — 모든 탭 · Enter 저장 · Esc 취소 · 원래 이름으로 · 순서 · 고정 자리 그대로 · Ctrl+Z'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
+  const names = () => p.$$eval('.ctabs > .ctab', a => a.map(e => e.textContent.trim()));
+  const before = await names();
+  const ren = async (sel, v, key) => { await p.click(sel, { button: 'right' }); await Z(); await p.click('.pop [data-a="tabRename"]'); await Z(); assert.equal(await p.evaluate(() => document.activeElement.className), 'ctabin'); await p.keyboard.type(v); await p.keyboard.press(key || 'Enter'); await Z(); };
+  await ren('.ctab[data-tab="board"]', '대시보드');
+  let n = await names(); assert.equal(n[0], '대시보드'); assert.equal(await p.locator('.ctab[data-tab="board"]').count(), 1, '안의 열쇠 그대로');
+  assert.equal((await h.doc()).meta.find(x => x.id === 'meta').tabN.board, '대시보드', '저장');
+  await ren('.ctab.chlogtab', '내역'); n = await names(); assert.equal(n[n.length - 1], '내역', '업데이트 내역도 바꿈 · 맨 오른쪽 그대로');
+  await ren('.ctab[data-tab="pjt"]', '취소될 이름', 'Escape'); n = await names(); assert.ok(n.indexOf('Major PJT') >= 0, 'Esc = 취소');
+  await p.click('.ctab[data-tab="chg"]'); await Z(); await ren('.ctab[data-tab="chg"]', '이번 주 바뀐 것'); assert.equal(await p.locator('.bhead h2').innerText(), '이번 주 바뀐 것', '판 제목도 같은 이름');
+  assert.deepEqual((await names()).length, before.length, '탭 수 그대로');
+  await p.click('.ctab[data-tab="board"]', { button: 'right' }); await Z();
+  assert.ok(/원래 이름으로/.test(await p.locator('.pop').innerText())); await p.click('.pop [data-a="tabReset"]'); await Z();
+  assert.equal((await names())[0], 'Dashboard', '원래 이름으로');
+  await p.keyboard.press('Control+z'); await Z(); assert.equal((await names())[0], '대시보드', 'Ctrl+Z');
+  /* 빈 이름 = 원래 이름 */
+  await p.click('.ctab[data-tab="board"]', { button: 'right' }); await Z(); await p.click('.pop [data-a="tabRename"]'); await Z(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await Z();
+  assert.equal((await names())[0], 'Dashboard', '비우면 원래 이름');
+  /* 끌어서 순서는 그대로 됨 */
+  const a = await p.locator('.ctab[data-tab="tpl"]').boundingBox(), b = await p.locator('.ctab[data-tab="duty"]').boundingBox();
+  await p.mouse.move(a.x + 20, a.y + 10); await p.mouse.down(); await p.mouse.move(a.x + 60, a.y + 10, { steps: 4 }); await p.mouse.move(b.x + b.width - 5, a.y + 10, { steps: 6 }); await p.mouse.up(); await Z();
+  assert.deepEqual((await h.doc()).meta.find(x => x.id === 'meta').tabs.slice(0, 3), ['board', 'duty', 'tpl'], '끌기 그대로');
+  assert.deepEqual(h.errors, []); await h.close();
 };
 
 (async () => {

@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":161};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":162};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:20"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -606,7 +606,9 @@ function restoreDoc(s) {
 function change(fn, label) {
   snapshot();
   fn();
-  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex(); persist();   // 선적 항차 모델 · 수량 자동(55-pohead.js), 같은 되돌리기 한 번에
+  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex();
+  if (typeof wkLogAfter === 'function') wkLogAfter(undoStack[undoStack.length - 1]);   // 금주 변경사항(63-wk.js): 바뀌기 전 자료와 견줘 바뀐 칸을 기록(같은 되돌리기 한 번)
+  persist();   // 선적 항차 모델 · 수량 자동(55-pohead.js), 같은 되돌리기 한 번에
   if (label) toast(label, true);
   render(); udShow();   // 3초 "뒤로 · 앞으로" (32-undobar.js)
 }
@@ -828,17 +830,17 @@ function readImport(file, cb) {
   fr.onerror = function () { cb('파일을 못 읽었어'); };
   fr.readAsText(file);
 }
-function importMerge(d) { change(function () { doc = mergeDocs(doc, d); }, '가져온 자료를 합쳤어'); }
+function importMerge(d) { WK_SKIP = 1; try { change(function () { doc = mergeDocs(doc, d); }, '가져온 자료를 합쳤어'); } finally { WK_SKIP = 0; } }   // 가져오기는 금주 변경사항에 안 셈
 function importReplace(d) {
   if (SJ) lsSet('hc_doc_backup_' + ymd(now()), doc);   // 신규 수주: 통째로 바꾸기 전 자료를 이 PC에 한 벌 남김
-  change(function () {
+  WK_SKIP = 1; try { change(function () {
     var t = now();
     COLLS.forEach(function (c) {
       var keep = {}; d[c].forEach(function (r) { keep[r.id] = 1; r.u = t; });
       doc[c].forEach(function (r) { if (!keep[r.id] && !r.del && c !== 'meta') { r.del = 1; r.u = t; d[c].push(r); } });
     });
     doc = mergeDocs(emptyDoc(), d);
-  }, '가져온 자료로 바꿨어');
+  }, '가져온 자료로 바꿨어'); } finally { WK_SKIP = 0; }   // 가져오기는 금주 변경사항에 안 셈
 }
 
 /* ───────── 화면 상태 ───────── */
@@ -2317,6 +2319,8 @@ function popHtml0() {
   if (ui.pop.type === 'newcase') return newCasePopHtml(ui.pop);
   if (ui.pop.type === 'blk') return blkPopHtml(ui.pop);
   if (ui.pop.type === 'duty') return dutyPopHtml(ui.pop);
+  if (ui.pop.type === 'memo') return memoPopHtml(ui.pop);   // Memo 줄 우클릭 · 탭 우클릭 이름 바꾸기 (63-wk.js)
+  if (ui.pop.type === 'tabn') return tabPopHtml(ui.pop);
   if (ui.pop.type === 'spec') return specPopHtml(ui.pop);
   if (ui.pop.type === 'pjt') return pjtPopHtml(ui.pop);   // Major PJT 표 우클릭 (59-pjt.js)
   if (ui.pop.type === 'own') return pohOwnPopHtml(ui.pop);
@@ -2631,7 +2635,7 @@ document.addEventListener('mouseover', function (e) {
 window.addEventListener('resize', function () { drawLinks(); });
 
 /* 칸에서 다른 데를 누르면(포커스가 빠지면) 쓰던 안건을 바로 저장 */
-function quietChange(fn) { snapshot(); fn(); reindex(); persist(); setTimeout(function () { if (!typing()) render(); else pendingRender = true; }, 250); }
+function quietChange(fn) { snapshot(); fn(); reindex(); if (typeof wkLogAfter === 'function') wkLogAfter(undoStack[undoStack.length - 1]); persist(); setTimeout(function () { if (!typing()) render(); else pendingRender = true; }, 250); }
 document.addEventListener('focusout', function (e) {
   if (rendering) return;   // 화면을 다시 그리느라 빠진 것은 무시
   var el = e.target, fk = el.getAttribute && el.getAttribute('data-fk'), to = e.relatedTarget;
@@ -3635,7 +3639,7 @@ function boardHtml() {
   BAND_I = 0;
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
   if (!cos.length) ui.miniView = 0;
-  if (ui.tplView) return SJ && ui.tplView === 2 ? dutyBoardHtml(cos) : SJ && ui.tplView === 3 ? specBoardHtml(cos) : SJ && ui.tplView === 4 ? pjtBoardHtml(cos) : SJ && ui.tplView === 5 ? chlogBoardHtml(cos) : tplBoardHtml(cos);   // 2 = 업무 분장 (56-duty.js)   // 위쪽 탭 "모듈 틀" (54-modtpl.js)
+  if (ui.tplView) return SJ && ui.tplView === 2 ? dutyBoardHtml(cos) : SJ && ui.tplView === 3 ? specBoardHtml(cos) : SJ && ui.tplView === 4 ? pjtBoardHtml(cos) : SJ && ui.tplView === 5 ? chlogBoardHtml(cos) : SJ && ui.tplView === 6 ? wkBoardHtml(cos) : SJ && ui.tplView === 7 ? memoBoardHtml(cos) : tplBoardHtml(cos);   // 2 = 업무 분장 (56-duty.js)   // 위쪽 탭 "모듈 틀" (54-modtpl.js)
   var full = !!ui.co, list = full ? [IX.company[ui.co]] : ui.miniView ? [] : cos, body = '', head, AP = SJ && cos.length && apOn();   // 신규 수주: 판 = 관리표 메인(52-sjap.js)
   (AP ? [] : list).forEach(function (co) {
     var cs = casesOf(co.id, false), coOpen = full || !(ui.coFold && ui.coFold[co.id]);
@@ -7323,13 +7327,13 @@ function sjTabStrip() {
   var T = {   // 순서 = 사용자가 끌어 놓은 대로(59-pjt.js tabOrder)
     board: '<button type="button" role="tab" class="ctab" data-a="mtBack" data-tab="board" aria-selected="' + !ui.tplView + '">Dashboard</button>',
     tpl: '<button type="button" role="tab" class="ctab tpltab' + (hot ? ' hot' : '') + '" data-a="mtView" data-tab="tpl" aria-selected="' + (ui.tplView === 1) + '" title="자주 쓰는 할 일 묶음(모듈 틀) 만들기 · 고치기">모듈 틀<small>' + n + '</small></button>',
-    duty: dutyTab(), spec: specTab(), pjt: pjtTab() };
+    duty: dutyTab(), spec: specTab(), pjt: pjtTab(), chg: wkTab(), memo: memoTab() };
   if (typeof presOn === 'function' && presOn()) return presBar();   // 프레젠테이션(61-pres.js): 탭 줄 대신 읽기 전용 띠
-  return '<div class="ctabs" role="tablist">' + tabOrder().map(function (k) { return T[k] || ''; }).join('') + (typeof presTab === 'function' ? presTab() : '') + (typeof chlogTab === 'function' && SJ ? chlogTab() : '') + '</div>';   // 맨 오른쪽 고정 = 업데이트 내역(12/20 사용자 "항상 제일 오른쪽 탭으로 고정")   // 맨 오른쪽 = 프레젠테이션(끌어 옮기는 탭 아님)
+  return '<div class="ctabs" role="tablist">' + tabOrder().map(function (k) { return tabWrap(k, T[k] || ''); }).join('') + (typeof presTab === 'function' ? presTab() : '') + (typeof chlogTab === 'function' && SJ ? tabWrap('chlog', chlogTab()) : '') + '</div>';   // 맨 오른쪽 고정 = 업데이트 내역(12/20 사용자 "항상 제일 오른쪽 탭으로 고정")   // 맨 오른쪽 = 프레젠테이션(끌어 옮기는 탭 아님)
 }
 function tplBoardHtml(cos) {
   var L = tplList();
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">모듈 틀</h2></div>' + (SJ ? '' : tplTabsHtml()) + '</div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(SJ ? tabLab('tpl') : '모듈 틀') + '</h2></div>' + (SJ ? '' : tplTabsHtml()) + '</div>';
   var body = '<section class="mgw tgw"><div class="tgrid">' + L.map(tplCardHtml).join('') + '</div>' +
     '<div class="mnew"><button type="button" class="mnewb" data-a="mtNew"><span class="mplus" aria-hidden="true">' + ICO.plus + '</span>새 틀 만들기</button></div></section>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });   // 틀 화면에선 목록에 고른 표시 없음(업체가 골라진 것처럼 안 보이게)
@@ -8667,7 +8671,7 @@ function dutyBoardHtml(cos) {
   var nw = function (g) { return '<input class="dutyin dutynewin' + (g === 't' ? ' dutyk' : '') + '" data-fk="duty-new-' + g + '" data-g="' + g + '" data-e="dutyNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 줄 ' + (g === 't' ? '팀' : '맡은 일') + '">'; };
   var body = '<section class="mgw dutyw"><div class="dutyt" role="table" aria-label="업무 분장">' + rows +
     '<div class="dutyr dutynew" role="row"><div class="dutyc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="dutyc k" role="cell">' + nw('t') + '</div><div class="dutyc" role="cell">' + nw('d') + '</div></div></div></section>' + spellBoxHtml();   // 아래 = 표기 규칙(57-spell.js)
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">업무 분장</h2></div></div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('duty')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
   return '<main class="main board tplv dutyv' + (SJ ? sjMainCls() : '') + '">' + rail +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
@@ -8959,7 +8963,7 @@ function pjtSheetHtml() {
   return '<div class="mpjw" data-sc="pjt"><table class="mpj" style="width:' + W + 'px" aria-label="Major PJT">' + cg + '<thead data-hh="' + strHash(hr + (ui.pjtEd || '')) + '">' + hr + '</thead><tbody>' + D.rows.map(row).join('') + row(blank, n) + '</tbody></table></div>';
 }
 function pjtBoardHtml(cos) {
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">Major PJT</h2></div></div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('pjt')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
   return '<main class="main board tplv mpjv' + (SJ ? sjMainCls() : '') + '">' + rail +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd mpjsc" data-sc="board">' + head + pjtSheetHtml() + pcvBar() + '</div></section></main>';
@@ -9220,7 +9224,7 @@ function pjtFit(c) {
 
 /* ───────── 위쪽 탭 순서: 끌어서 좌우로 (12/20 사용자 "탭들도 내가 좌우로 움직일 수 있게") ─────────
  * 순서 = meta().tabs ['board', 'tpl', 'duty', 'spec', 'pjt'] (모든 기기 같이). 크롬 탭처럼 잡은 탭이 따라오고 다른 탭이 밀려남. Ctrl+Z 됨 */
-var TAB_KEYS = ['board', 'tpl', 'duty', 'spec', 'pjt'];   // 업데이트 내역(62-chlog.js)은 끄는 탭 아님 = 늘 맨 오른쪽
+var TAB_KEYS = ['board', 'tpl', 'duty', 'spec', 'pjt', 'chg', 'memo'];   // chg = 금주 변경사항 · memo = Memo(63-wk.js, 12/20). 새 탭은 기억된 순서 맨 끝에 붙음   // 업데이트 내역(62-chlog.js)은 끄는 탭 아님 = 늘 맨 오른쪽
 function tabOrder() {
   var m = meta(), o = Array.isArray(m.tabs) ? m.tabs.filter(function (k, i, a) { return TAB_KEYS.indexOf(k) >= 0 && a.indexOf(k) === i; }) : [];
   TAB_KEYS.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); });
@@ -9297,7 +9301,7 @@ function specBoardHtml(cos) {
   var nw = '<div class="specr specnew" role="row"><div class="specc specno z" aria-hidden="true">' + (L.length + 1) + '</div><div class="specc c-k" role="cell"><select class="specin specsel' + (nk ? '' : ' z') + '" data-fk="spec-new-k" data-c="specNewK" aria-label="새 줄 제품"><option value="" hidden' + (nk ? '' : ' selected') + '>칠러 | 스크러버</option>' + SPEC_K.map(function (o) { return '<option value="' + o[0] + '"' + (nk === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
     '<div class="specc c-m" role="cell"><input class="specin specnewin" data-fk="spec-new-m" data-e="specNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 줄 모델명"></div><div class="specc specrest" role="cell"></div></div>';
   var body = '<section class="mgw specw"><p class="spechint">모델 하나에 한 줄. 메인에서 이 모델명을 쓰면 빈 칸에 이 값이 들어가 보여 (그 PO에서 고치면 그 PO만 바뀜).</p><div class="spect" role="table" aria-label="제품 스펙">' + hd + rows + nw + '</div></section>';
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">제품 스펙</h2></div></div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('spec')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
   return '<main class="main board tplv specv' + (SJ ? sjMainCls() : '') + '">' + rail +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
@@ -10063,7 +10067,7 @@ function chlogBoardHtml(cos) {
     return '<div class="chlogv"><div class="chlogn">버전 ' + v.n + (v.at ? '<time class="chlogat">' + esc(v.at) + '</time>' : '') + (v.n === cur ? '<span class="chlogcur">지금 버전</span>' : '') + '</div><ol class="chlogl">' +
       v.L.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>';
   }).join('') : '<p class="chlogz">아직 적힌 내역이 없어요.</p>') + '</section>';
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">업데이트 내역</h2></div></div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('chlog')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
   return '<main class="main board tplv chlogv0' + (SJ ? sjMainCls() : '') + '">' + rail +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
@@ -10073,6 +10077,422 @@ ACT.clView = function (el, e) {
   closeFloat(); ui.tplView = 5; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0;
   render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
 };
+
+/* ───────── 금주 변경사항 탭 (수주 12/20 사용자: "금주 변경사항 탭을 하나 만들어서, 내가 이번주에 대시보드에서 내용 바꾼걸 업체별, PO별, 항차별 다 기입해놔 …
+ *   접었다 폈다 이런거 말고 … 단가를 36600에서 40000불 이런식으로. 값이 바뀐 것들. 바뀐 히스토리도 보이게 다 히스토리 남겨놔줘 …
+ *   매주 목요일에 … 주요한 내용들을 골라내서 이번주 MAJOR PJT 시트를 새로 업데이트할거야") ─────────
+ * 위쪽 크롬 탭(ui.tplView 6). 한 주 = 목요일 0시 ~ 수요일 끝(사용자 12/20 "ㅇㅇ" = 목~수, 목요일에 정리하니까). ‹ › 로 지난 주.
+ * 기록 = 자료를 바꾸는 모든 일(change · quietChange, 20-store.js)이 끝날 때 바뀌기 전 자료(되돌리기 칸에 쌓인 것)와 견줘서
+ *   업체 · P\u004f · 항차 · 할 일 줄의 칸마다 "옛 값 → 새 값 + 날짜 · 시간"을 한 줄씩. 자료 = doc.meta 안 따로 된 기록 { id: 'wk:…' } 한 줄 = 바뀐 것 하나
+ *   (기록마다 따로라 여러 기기에서 써도 안 섞이고 안 덮임). Ctrl+Z로 되돌리면 그 기록도 같이 빠짐(같은 되돌리기 한 번).
+ * 같은 칸을 30초 안에 또 고치면(오타 고침) 한 줄로 합침. 칸마다 이번 주 흐름 전부: 36,600 → 40,000 (12.18 14:20) → 42,000 (12.19 09:10).
+ * 보이는 것: 업체 > P\u004f > 항차(> 할 일 줄) 묶음, 늘 펼쳐 둔 글(접기 없음), 위에서부터 번호. 가져오기 · 모듈 틀은 기록 안 함. 12주 지난 기록은 치움 */
+var WK_KEEP = 12, WK_MERGE = 30000, WK_SKIP = 0, WK_HINT = null;
+/* 지금 고친 칸(바꿈 이벤트가 난 칸): 모델 줄 · Main Tool 카드를 처음 저장할 때 화면에만 보이던 값(기본 인렛 4, 스펙 탭 값, 옛 자리 값)이 같이 저장되는데, 그건 사람이 바꾼 게 아니라서 뺄 때 씀 */
+if (typeof document !== 'undefined') document.addEventListener('change', function (e) {
+  var el = e.target && e.target.closest && e.target.closest('[data-c]'); if (!el) return;
+  WK_HINT = { id: el.getAttribute('data-id') || '', k: el.getAttribute('data-k'), f: el.getAttribute('data-f') || '', j: el.getAttribute('data-j'), t: Date.now() };
+}, true);
+function wkHintAt(id, i, f, j) {   // 이 칸이 지금 고친 칸인가(힌트 없으면 모름 = 참)
+  var h = WK_HINT; if (!h || h.id !== id || Date.now() - h.t > 3000) return null;
+  var hf = h.f === 'lo' || h.f === 'hi' ? 'chT' : h.f;
+  return String(h.k) === String(i) && hf === f && (j == null || h.j == null || String(h.j) === String(j));
+}
+var WK_CASE = {
+  name: '이름', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoKind: 'P\u004f 종류', pjKind: '제품', qty: '수량', model: '모델',
+  date: '도착 희망일', pjShip: '공장(GST) 출하일', pjEta: '도착 예정', pjMail: '메일 일정', pjAcc: '30% 승인', pjPay1: '70% 대금', pjPay2: '30% 대금',
+  mode: '운송', pjInco: '인코텀즈', pjSplit: '도착지', pjSets: '항차 수', pjAgent: '수요처', pjEndU: 'End-user', pjEuSame: 'End-user', pjCuT: '고객 구분',
+  pjCountry: '국가명', pjPlace: '도시명', pjPlant: '공장명', pjFab: '팹명', pjTool: 'Main Tool', pjProc: 'Process', pjCh: '채널 수', pjInlet: '인렛 수',
+  pjGoal: '궁극 목표', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제',
+  pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
+  stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모'
+};
+var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
+var WK_CO = { name: '업체 이름', memo: '업체 메모' };
+var WK_MOD = { m: '모델명', q: '판매 수량', up: '단가', mt: '물리는 Main Tool', w: '방식', cap: '최대 처리 용량', gs: '처리 가스', nf: '세정 가스(NF3)', slm: '총 배기량', 'in': '인렛 수', ch: '채널 수', x: '비고', u: '기타 수', cn: '칠러 연결', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
+var WK_TOOL = { t: '장비명', p: 'Process', s: '공정', sp: '공정', ch: '채널 수', inl: '인렛 수', cn: '연결', slm: '총 배기량', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
+var WK_VAL = {
+  side: { me: '내 차례', wait: '기다림', done: '끝냄' }, who: { 'in': '내부', cu: '고객' }, urg: { r: '빨강', y: '노랑', g: '초록' },
+  mode: { sea: '해운', air: '항공' }, pjSplit: { '1': '상이' }, pjEuSame: { '1': '수요처와 동일' }, pjCuT: { end: 'End-user', agent: 'Agent' }, nf: { '1': '포함' }
+};
+function wkWeek0(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() - 4 + 7) % 7); return d.getTime(); }   // 그 주 목요일 0시
+function wkAdd(t, n) { var d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }
+function wkDay(t) { var d = new Date(t); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + '(' + WD[d.getDay()] + ')'; }
+function wkWhen(t) { return wkDay(t) + ' ' + fmtHM(t); }
+function wkEsc(v) { return v === '' ? '<span class="wkz">(빈 칸)</span>' : esc(v); }
+/* 값 → 보이는 글 */
+function wkFmt(k, v, cn) {
+  if (v == null || v === '' || v === false) return '';
+  if (Array.isArray(v)) return cn === 'items' && k === 'pids' ? v.map(function (id) { var p = IX.person && IX.person[id]; return p ? p.name : ''; }).filter(Boolean).join(', ') : v.filter(function (x) { return x !== '' && x != null && typeof x !== 'object'; }).join(', ');
+  if (typeof v === 'object') return '';
+  var s = String(v), M = WK_VAL[k];
+  if (cn === 'items' && k === 'kind') return s === 'ev' ? '일어난 일' : s === 'if' ? '만약' : '할 일';
+  if (M && M[s]) return M[s];
+  if (k === 'pjKind' && typeof pjKindName === 'function') return pjKindName(s) || s;
+  if (k === 'pjPoKind' && typeof PJ_POKIND !== 'undefined') { var o = PJ_POKIND.filter(function (x) { return x[0] === s; })[0]; if (o) return o[1]; }
+  if ((k === 'pjPay1' || k === 'pjPay2') && typeof PJ_PAY_O !== 'undefined') { var q = PJ_PAY_O.filter(function (x) { return x[0] === s; })[0]; if (q) return q[1]; }
+  if (k === 'stage' && typeof sjStageName === 'function') return sjStageName(s) || s;
+  if (k === 'pjHl' && typeof pjHlName === 'function') return pjHlName(s) || s;
+  if (k === 'up') { var n = typeof pohNum === 'function' ? pohNum(s) : +s; return n == null || isNaN(n) ? s : '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  if (k === 'due' || k === 'ended' || (typeof v === 'number' && v > 1e12)) return wkDay(+v);
+  if (/^\d{4}[-.]\d{1,2}[-.]\d{1,2}$/.test(s)) { var a = s.split(/[-.]/); return wkDay(new Date(+a[0], +a[1] - 1, +a[2]).getTime()); }   // 날짜 = 연도 · 요일까지
+  if (v === true || s === '1' && /^(fail|par|closed)$/.test(k)) return '예';
+  return s.replace(/\s*\n\s*/g, ' / ');
+}
+/* 한 기록(업체 · P\u004f/항차 · 할 일 줄)의 칸들 견주기 → [{p, l, a, b}] */
+function wkFields(cn, o, r) {
+  var out = [], D = cn === 'cases' ? WK_CASE : cn === 'items' ? WK_ITEM : WK_CO;
+  var keys = Object.keys(Object.assign({}, o, r));
+  keys.forEach(function (k) {
+    var lab = D[k] || (cn === 'cases' && /^dest\d*$/.test(k) ? '도착지' + (k === 'dest' ? '' : ' #' + (+k.slice(4) + 1)) : '');
+    if (cn === 'cases' && (k === 'pjMods' || k === 'pjTools' || k === 'pjChT')) return;
+    if (!lab) return;
+    var a = wkFmt(k, o[k], cn), b = wkFmt(k, r[k], cn); if (a !== b) out.push({ p: k, l: lab, a: a, b: b });
+  });
+  if (cn === 'cases') {
+    wkList(wkTake(o.pjMods, r.pjMods, o.pjTools), r.pjMods, 'pjMods', '모델', WK_MOD, out, !Array.isArray(o.pjMods), r.id);
+    wkList(o.pjTools, r.pjTools, 'pjTools', 'Main Tool', WK_TOOL, out, false, r.id);
+    var A = o.pjChT || [], B = r.pjChT || [];
+    for (var j = 0; j < Math.max(A.length, B.length); j++) { var a = wkFmt('chT', A[j]), b = wkFmt('chT', B[j]); if (a !== b) out.push({ p: 'pjChT.' + j, l: 'Ch' + (j + 1) + ' 온도', a: a, b: b }); }
+  }
+  return out;
+}
+/* 모델 줄 칠러 채널 · 스크러버 사양을 처음 고칠 때 옛 자리(Main Tool 카드) 값이 모델 줄로 옮겨짐(55-pohead pohMChTake · pohMScSave) → 옮겨진 값은 바뀐 게 아님: 옛 자리 값을 '전'으로 */
+function wkTake(A, B, T) {
+  if (!Array.isArray(A) || !Array.isArray(B)) return A;
+  T = Array.isArray(T) ? T : [];
+  return A.map(function (x, i) {
+    var y = B[i]; if (!x || !y) return x;
+    var t = T.filter(function (z) { return String(z.t || '').trim() && String(z.t || '').trim() === String(x.mt || '').trim(); })[0] || (A.length === 1 && !String(x.mt || '').trim() ? T[0] : null) || {}, o = Object.assign({}, x);
+    if (!x.chs && y.chs) ['cn', 'chT', 'chL', 'chM', 'chW', 'chQ'].forEach(function (f) { if (t[f] != null && t[f] !== '') o[f] = t[f]; });
+    if (!x.scs && y.scs) { o.gs = t.s || ''; o.nf = t.nf3 ? '1' : ''; o.slm = t.slm || ''; }
+    return o;
+  });
+}
+/* 모델 줄 · Main Tool 카드: 줄 하나 더함 / 뺌은 한 줄로, 나머지는 줄마다 칸마다. first = 처음 저장(그 전엔 화면에서 모아 보여 주던 모델 · 수량)이면 모델명 · 수량은 안 셈 */
+function wkList(A, B, key, nm, D, out, first, rid) {
+  A = Array.isArray(A) ? A : []; B = Array.isArray(B) ? B : [];
+  var J = function (x) { return JSON.stringify(x || {}); }, name = function (x) { return String((x && (x.m || x.t)) || '').trim(); };
+  if (B.length === A.length + 1 && A.every(function (x, i) { return J(x) === J(B[i]); }) && !first) { var n = B[B.length - 1]; out.push({ p: key + '.' + A.length, l: nm + ' ' + B.length + ' 추가', a: '', b: name(n) || '추가됨', ev: 'add' }); return; }
+  if (A.length === B.length + 1) for (var j = 0; j < A.length; j++) { var R = A.slice(0, j).concat(A.slice(j + 1)); if (R.every(function (x, i) { return J(x) === J(B[i]); })) { out.push({ p: key + '.' + j, l: nm + ' ' + (j + 1) + ' 삭제함', a: name(A[j]) || '(이름 없음)', b: '', ev: 'del' }); return; } }
+  for (var i = 0; i < Math.max(A.length, B.length); i++) {
+    var x = A[i] || {}, y = B[i] || {}, who = nm + ' ' + (i + 1) + (name(y) || name(x) ? ' ' + (name(y) || name(x)) : '');
+    Object.keys(Object.assign({}, x, y)).forEach(function (k) {
+      if (!D[k] || (first && (k === 'm' || k === 'q'))) return;
+      if (Array.isArray(x[k]) || Array.isArray(y[k])) {
+        var P = x[k] || [], Q = y[k] || [];
+        for (var c = 0; c < Math.max(P.length, Q.length); c++) { var a1 = wkFmt(k, P[c]), b1 = wkFmt(k, Q[c]); if (a1 !== b1 && !(a1 === '' && wkHintAt(rid, i, k, c) === false)) out.push({ p: key + '.' + i + '.' + k + '.' + c, l: who + ' · Ch' + (c + 1) + ' ' + D[k], a: a1, b: b1 }); }
+        return;
+      }
+      var a = wkFmt(k, x[k]), b = wkFmt(k, y[k]); if (a !== b && !(a === '' && wkHintAt(rid, i, k) === false)) out.push({ p: key + '.' + i + '.' + k, l: who + ' · ' + D[k], a: a, b: b });
+    });
+  }
+}
+/* 이 기록이 어디 것인지(업체 · P\u004f · 항차) + 그때 이름 */
+function wkWhere(cn, r) {
+  var o = { co: '', po: '', lot: '', coN: '', poN: '', lotN: '', it: '' }, c = null;
+  if (cn === 'companies') { o.co = r.id; o.coN = r.name || ''; return o; }
+  if (cn === 'items') { c = IX.cs[r.caseId] || (doc.cases.filter(function (x) { return x.id === r.caseId; })[0]); o.it = r.id; o.itN = oneLine(r.text || ''); if (!c) return null; }
+  else c = r;
+  var lot = isLot(c) ? c : null, po = lot ? (IX.cs[c.parent] || doc.cases.filter(function (x) { return x.id === c.parent; })[0]) : c;
+  if (!po) return null;
+  o.co = po.companyId || c.companyId || ''; o.po = po.id; o.poN = wkPoName(po);
+  if (lot) { o.lot = lot.id; o.lotN = wkLotName(lot); }
+  var co = IX.company[o.co]; o.coN = co ? co.name : '';
+  return o;
+}
+function wkPoName(c) { var n = typeof sjPoNum === 'function' ? sjPoNum(c) : ''; return n ? 'P\u004f No. ' + n : (c.name || 'P\u004f'); }
+function wkLotName(l) { var p = IX.cs[l.parent]; if (p && typeof pohLotLab === 'function') { var L = lotsOfOrder(p), i = L.indexOf(l); if (i >= 0) return pohLotLab(l, i); } return l.name || '항차'; }
+function wkSkipCase(c) { return !c || c.companyId === (typeof TPL_CO !== 'undefined' ? TPL_CO : '') || (IX.company[c.companyId] && IX.company[c.companyId].hid); }
+/* change() 끝에서: before = 바꾸기 전 자료(JSON 글) */
+function wkLogAfter(before) {
+  if (!SJ || WK_SKIP || !before) return;
+  try { wkDiff(JSON.parse(before)); } catch (e) {}
+  WK_HINT = null;
+}
+function wkDiff(P) {
+  var t = now(), E = [], poMod = {}, hidCo = {}, PC = {};
+  doc.companies.forEach(function (x) { if (x.hid) hidCo[x.id] = 1; });
+  (P.cases || []).forEach(function (x) { PC[x.id] = x; });
+  var caseOk = function (c) { return c && !hidCo[c.companyId] && c.companyId !== (typeof TPL_CO !== 'undefined' ? TPL_CO : ''); };
+  var added = { cases: 0, items: 0 }, addIt = [];
+  ['companies', 'cases', 'items'].forEach(function (cn) {
+    var pm = {}; (P[cn] || []).forEach(function (r) { pm[r.id] = r; });
+    doc[cn].forEach(function (r) {
+      var o = pm[r.id];
+      if (cn === 'companies' && r.hid) return;
+      if (cn === 'cases' && !caseOk(r)) return;
+      if (cn === 'items') { var ic = IX.cs[r.caseId] || PC[r.caseId]; if (!caseOk(ic)) return; }
+      if (o && JSON.stringify(o) === JSON.stringify(r)) return;
+      var w = wkWhere(cn, r); if (!w) return;
+      var nmOf = cn === 'companies' ? '업체' : cn === 'items' ? '줄' : isLot(r) ? '항차' : 'P\u004f';
+      if (!o || (o.del && !r.del)) { if (r.del) return; if (cn === 'items') { addIt.push([r, w]); return; } added[cn] = (added[cn] || 0) + 1; E.push(Object.assign({ k: cn, r: r.id, p: '', l: nmOf + (o ? ' 되살림' : ' 추가'), a: '', b: cn === 'companies' ? r.name || '' : cn === 'cases' ? (isLot(r) ? w.lotN : w.poN) : '', ev: o ? 'res' : 'add' }, w)); return; }
+      if (r.del && !o.del) { if (cn === 'items' && !IX.cs[r.caseId] || cn === 'cases' && isLot(r) && !IX.cs[r.parent]) return; E.push(Object.assign({ k: cn, r: r.id, p: '', l: nmOf + ' 삭제함', a: cn === 'items' ? oneLine(r.text || '') : cn === 'companies' ? r.name || '' : isLot(r) ? w.lotN : w.poN, b: '', ev: 'del' }, w)); return; }
+      if (r.del) return;
+      var F = wkFields(cn, o, r);
+      if (cn === 'cases' && !isLot(r) && F.some(function (f) { return /^pjMods/.test(f.p); })) poMod[r.id] = 1;
+      F.forEach(function (f) { E.push(Object.assign({ k: cn, r: r.id, p: f.p, l: f.l, a: f.a, b: f.b, ev: f.ev || '' }, w)); });
+    });
+  });
+  /* 따라 바뀐 값(모델 줄을 고치면 P\u004f 모델 · 수량 · 항차 모델 · 수량 · 이름이 저절로) · 이름표에서 고친 P\u004f No.에 따라 바뀐 이름은 빼고 사람이 고친 것만 */
+  var poNo = {}; E.forEach(function (e) { if (e.k === 'cases' && e.p === 'pjPo') poNo[e.r] = 1; });
+  E = E.filter(function (e) {
+    if (e.k !== 'cases' || e.ev) return true;
+    var c = IX.cs[e.r]; if (!c) return true;
+    if (!isLot(c) && poMod[c.id] && /^(model|qty|pjItem|pjTool|pjProc|pjCh|pjInlet)$/.test(e.p)) return false;
+    if (!isLot(c) && /^(pjTool|pjProc)$/.test(e.p) && Array.isArray(c.pjTools)) return false;
+    if (e.p === 'name' && (poNo[e.r] || isLot(c) && E.some(function (x) { return x.r === e.r && x.p !== 'name'; }) || isLot(c) && poMod[c.parent])) return false;
+    if (isLot(c) && poMod[c.parent] && /^(model|qty|pjCh|pjInlet|pjKind|name)$/.test(e.p)) return false;
+    if (isLot(c) && E.some(function (x) { return x.r === c.parent && x.p === e.p && x.b === e.b; })) return false;   // PO에서 고른 값이 항차로 따라감(제품 등) = PO 한 줄만
+    return true;
+  });
+  /* 줄 추가: 한 번에 여럿(복제 · 틀 깔기)이면 묶어서 한 줄 */
+  if (addIt.length > 4) { var g = {}; addIt.forEach(function (x) { var k = x[1].lot || x[1].po; (g[k] = g[k] || []).push(x); }); Object.keys(g).forEach(function (k) { var L = g[k], w = L[0][1]; E.push(Object.assign({ k: 'items', r: 'n:' + k + ':' + t, p: '', l: '줄 ' + L.length + '개 추가', a: '', b: L.slice(0, 3).map(function (x) { return oneLine(x[0].text || ''); }).filter(Boolean).join(', ') + (L.length > 3 ? ' …' : ''), ev: 'add' }, w, { it: '', itN: '' })); }); }
+  else addIt.forEach(function (x) { E.push(Object.assign({ k: 'items', r: x[0].id, p: '', l: '줄 추가', a: '', b: oneLine(x[0].text || ''), ev: 'add' }, x[1])); });
+  if (!E.length) return;
+  E.forEach(function (e) { wkPut(e, t); });
+  wkTrim(t);
+}
+function wkRecs() { return doc.meta.filter(function (r) { return !r.del && typeof r.id === 'string' && r.id.indexOf('wk:') === 0 && r.at; }); }
+function wkPut(e, t) {
+  if (!e.ev && e.p) {   // 같은 칸을 30초 안에 또 고침(오타 고침) = 한 줄로
+    for (var i = doc.meta.length - 1; i >= 0; i--) {
+      var x = doc.meta[i]; if (!x || x.del || typeof x.id !== 'string' || x.id.indexOf('wk:') !== 0) continue;
+      if (t - x.at > WK_MERGE) break;
+      if (x.r === e.r && x.p === e.p && !x.ev && x.b === e.a) {
+        x.b = e.b; x.at = t; x.l = e.l;
+        if (x.a === x.b) x.del = 1;
+        touch('meta', x); return;
+      }
+    }
+  }
+  var r = Object.assign({ id: 'wk:' + uid(), at: t }, e); delete r.u;
+  put('meta', r);
+}
+function wkTrim(t) { var lim = wkAdd(wkWeek0(t), -7 * WK_KEEP); doc.meta.forEach(function (x) { if (!x.del && typeof x.id === 'string' && x.id.indexOf('wk:') === 0 && (x.at || 0) < lim) { x.del = 1; touch('meta', x); } }); }
+
+/* ───── 화면 ───── */
+function wkTab() { return '<button type="button" role="tab" class="ctab wktab" data-a="wkView" data-tab="chg" aria-selected="' + (ui.tplView === 6) + '" title="이번 주(목~수)에 Dashboard에서 바꾼 값 · 흐름">' + esc(tabLab('chg', '금주 변경사항')) + '</button>'; }
+/* 한 주 기록 → 업체 > P\u004f > 항차 묶음 [{co, coN, P:[{po, poN, rows, L:[{lot, lotN, rows}]}]}], 칸마다 흐름 */
+function wkTree(w0) {
+  var w1 = wkAdd(w0, 7), R = wkRecs().filter(function (x) { return x.at >= w0 && x.at < w1; }).sort(function (a, b) { return a.at - b.at; });
+  var C = {}, co = [], cos = companies(), cOrd = {}; cos.forEach(function (x, i) { cOrd[x.id] = i; });
+  var row = function (arr, x) {
+    var k = x.ev ? x.id : x.r + '|' + x.p, f = arr.filter(function (y) { return y.k === k; })[0];
+    if (!f) { f = { k: k, l: x.l, it: x.it ? x.itN : '', itId: x.it || '', ev: x.ev, v0: x.a, S: [], at: x.at }; arr.push(f); }
+    f.S.push({ v: x.b, at: x.at, a: x.a }); f.l = x.l; if (x.it) f.it = x.itN;
+  };
+  R.forEach(function (x) {
+    var cid = x.co || '?';
+    var g = C[cid]; if (!g) { g = C[cid] = { co: cid, coN: (IX.company[cid] || {}).name || x.coN || '(업체 없음)', rows: [], P: {}, PL: [] }; co.push(g); }
+    if (!x.po) { row(g.rows, x); return; }
+    var p = g.P[x.po]; if (!p) { var pc = IX.cs[x.po]; p = g.P[x.po] = { po: x.po, poN: pc ? wkPoName(pc) : x.poN, gone: !pc, rows: [], L: {}, LL: [], ord: pc ? pc.order || 0 : 1e9 }; g.PL.push(p); }
+    if (!x.lot) { row(p.rows, x); return; }
+    var l = p.L[x.lot]; if (!l) { var lc = IX.cs[x.lot]; l = p.L[x.lot] = { lot: x.lot, lotN: lc ? wkLotName(lc) : x.lotN, gone: !lc, rows: [], ord: lc && IX.cs[x.po] ? lotsOfOrder(IX.cs[x.po]).indexOf(lc) : 1e9 }; p.LL.push(l); }
+    row(l.rows, x);
+  });
+  co.sort(function (a, b) { return (a.co in cOrd ? cOrd[a.co] : 1e9) - (b.co in cOrd ? cOrd[b.co] : 1e9); });
+  co.forEach(function (g) { g.PL.sort(function (a, b) { return a.ord - b.ord; }); g.PL.forEach(function (p) { p.LL.sort(function (a, b) { return a.ord - b.ord; }); }); });
+  var nr = 0; co.forEach(function (g) { nr += g.rows.length; g.PL.forEach(function (p) { nr += p.rows.length; p.LL.forEach(function (l) { nr += l.rows.length; }); }); });
+  return { G: co, n: R.length, nr: nr };
+}
+/* 칸 하나의 이번 주 흐름: 처음 값 → 값 (날짜 · 시간) → … 마지막 값이 진하게 */
+function wkFlowHtml(f) {
+  if (f.ev) { var s = f.S[f.S.length - 1]; return '<span class="wkev wk-' + f.ev + '">' + (f.ev === 'del' ? wkEsc(s.a) : wkEsc(s.v)) + '</span> <time class="wkt">' + wkWhen(s.at) + '</time>'; }
+  var h = '<span class="wkv0">' + wkEsc(f.v0) + '</span>', n = f.S.length;
+  f.S.forEach(function (s, i) {
+    if (i && s.a !== f.S[i - 1].v) h += ' <span class="wkar">·</span> <span class="wkv0" title="다른 기기에서 바뀐 값">' + wkEsc(s.a) + '</span>';
+    h += ' <span class="wkar">→</span> <span class="' + (i === n - 1 ? 'wkv1' : 'wkv0') + '">' + wkEsc(s.v) + '</span> <time class="wkt">' + wkWhen(s.at) + '</time>';   // 글 사이 띄어쓰기 = 끌어서 복사해도 읽히게
+  });
+  return h;
+}
+function wkRowsHtml(rows, no) {
+  return rows.map(function (f) {
+    var lab = (f.it ? '<span class="wkit" title="할 일 줄">「' + esc(f.it.length > 40 ? f.it.slice(0, 40) + '…' : f.it) + '」</span> ' : '') + esc(f.l);
+    return '<li class="wkr"><span class="wkn">' + (++no.n) + '</span><span class="wkl">' + lab + '</span><span class="wkf">' + wkFlowHtml(f) + '</span></li>';
+  }).join('');
+}
+function wkBoardHtml(cos) {
+  var off = Math.max(0, ui.wkOff || 0), w0 = wkAdd(wkWeek0(now()), -7 * off), w1 = wkAdd(w0, 6), T = wkTree(w0), no = { n: 0 };
+  var nav = '<div class="wknav"><button type="button" class="wkb" data-a="wkPrev"' + (off >= WK_KEEP ? ' disabled' : '') + ' title="지난 주">‹</button>' +
+    '<span class="wkrng">' + wkDay(w0) + ' ~ ' + wkDay(w1) + (off ? '' : '<span class="wknow">이번 주</span>') + '</span>' +
+    '<button type="button" class="wkb" data-a="wkNext"' + (off ? '' : ' disabled') + ' title="다음 주">›</button>' + (off ? '<button type="button" class="wkb wkthis" data-a="wkThis">이번 주로</button>' : '') +
+    '<span class="wkcnt">' + (T.n ? T.nr + '줄 · 바꾼 횟수 ' + T.n + '번' : '') + '</span>' + (T.n ? '<button type="button" class="wkb wkcopy" data-a="wkCopy" title="이 주 내용을 글로 복사 (Major PJT에 붙여 넣기)">글로 복사</button>' : '') + '</div>';
+  var body = T.G.length ? T.G.map(function (g, gi) {
+    var h = '<section class="wkco"><h3 class="wkcoh"><span class="wkcon">' + (gi + 1) + '.</span>' + esc(g.coN) + '</h3>';
+    if (g.rows.length) h += '<ol class="wkl0">' + wkRowsHtml(g.rows, no) + '</ol>';
+    g.PL.forEach(function (p) {
+      h += '<div class="wkpo"><h4 class="wkpoh">' + esc(p.poN) + (p.gone ? '<span class="wkgone">삭제됨</span>' : '') + '</h4>';
+      if (p.rows.length) h += '<ol class="wkl0">' + wkRowsHtml(p.rows, no) + '</ol>';
+      p.LL.forEach(function (l) { h += '<div class="wklot"><h5 class="wkloth">' + esc(l.lotN) + (l.gone ? '<span class="wkgone">삭제됨</span>' : '') + '</h5><ol class="wkl0">' + wkRowsHtml(l.rows, no) + '</ol></div>'; });
+      h += '</div>';
+    });
+    return h + '</section>';
+  }).join('') : '<p class="wkzero">' + (off ? '이 주에 바뀐 값이 없어요.' : '이번 주에 바뀐 값이 아직 없어요. Dashboard에서 값을 바꾸면 여기에 날짜 · 시간과 함께 쌓여요.') + '</p>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('chg', '금주 변경사항')) + '</h2></div></div>';
+  var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
+  return '<main class="main board tplv wkv' + (SJ ? sjMainCls() : '') + '">' + rail +
+    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + '<section class="mgw wkw">' + nav + '<div class="wkbody">' + body + '</div></section>' + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+}
+function wkGo(el, e, v) { if (e) e.stopPropagation(); closeFloat(); ui.tplView = 6; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0; if (v != null) ui.wkOff = v; render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0; }
+ACT.wkView = function (el, e) { wkGo(el, e, ui.tplView === 6 ? ui.wkOff : 0); };
+ACT.wkPrev = function (el, e) { wkGo(el, e, Math.min(WK_KEEP, (ui.wkOff || 0) + 1)); };
+ACT.wkNext = function (el, e) { wkGo(el, e, Math.max(0, (ui.wkOff || 0) - 1)); };
+ACT.wkThis = function (el, e) { wkGo(el, e, 0); };
+/* 글로 복사: 번호 · 업체 > P\u004f > 항차 · 칸: 처음 → 끝 (날짜 · 시간) */
+function wkText() {
+  var off = Math.max(0, ui.wkOff || 0), w0 = wkAdd(wkWeek0(now()), -7 * off), T = wkTree(w0), n = 0, L = ['금주 변경사항 ' + wkDay(w0) + ' ~ ' + wkDay(wkAdd(w0, 6))];
+  var rows = function (R, ind) { R.forEach(function (f) { var s = f.S[f.S.length - 1], v = f.ev ? (f.ev === 'del' ? s.a : s.v) : [f.v0 || '(빈 칸)'].concat(f.S.map(function (x) { return (x.v || '(빈 칸)') + ' (' + wkWhen(x.at) + ')'; })).join(' → '); L.push(ind + (++n) + '. ' + (f.it ? '「' + f.it + '」 ' : '') + f.l + ': ' + v + (f.ev ? ' (' + wkWhen(s.at) + ')' : '')); }); };
+  T.G.forEach(function (g, gi) { L.push(''); L.push((gi + 1) + '. ' + g.coN); rows(g.rows, '  '); g.PL.forEach(function (p) { L.push('  ' + p.poN); rows(p.rows, '    '); p.LL.forEach(function (l) { L.push('    ' + l.lotN); rows(l.rows, '      '); }); }); });
+  return L.join('\n');
+}
+ACT.wkCopy = function (el, e) {
+  if (e) e.stopPropagation();
+  var t = wkText(), ok = function () { toast('이 주 내용을 글로 복사했어 (' + t.split('\n').length + '줄)'); };
+  try { navigator.clipboard.writeText(t).then(ok, function () { wkCopyOld(t); ok(); }); } catch (x) { wkCopyOld(t); ok(); }
+};
+function wkCopyOld(t) { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) {} a.remove(); }
+
+/* ───────── Memo 탭 (수주 12/20 사용자: "아무거나 적을 수 있게 한줄한줄 하는 방식으로 Memo 탭 하나 만들어줘") ─────────
+ * 위쪽 크롬 탭(ui.tplView 7). 줄마다 번호 · 쓴 날짜 · 시간(상시 "일잘러는 웬만한 건 시간 · 날짜, 넘버링은 기본") · 글.
+ * 맨 아래 "여기에 입력하세요"에 쓰고 Enter = 한 줄 더하고 그 칸에 그대로(연달아 씀). 줄을 누르면 고침(Enter 저장, Shift+Enter · Alt+Enter 줄바꿈, Esc 취소), 고쳐도 쓴 날짜 그대로.
+ * 우클릭 = 삭제하기(올리면 지울 줄 빨간 테), Ctrl+Z. 자료 = doc.meta 안 따로 된 기록 { id: 'memo', L: [{id, t, at}] }(공용 meta 기록과 안 섞이게) */
+function memoRec() { for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === 'memo' && !doc.meta[i].del) return doc.meta[i]; return null; }
+function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0 }; }); }
+function memoPut(L) { var r = memoRec() || { id: 'memo', u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { return { id: x.id, t: x.t, at: x.at }; }); touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
+function memoTab() { return '<button type="button" role="tab" class="ctab memotab" data-a="memoView" data-tab="memo" aria-selected="' + (ui.tplView === 7) + '" title="아무거나 한 줄씩 적는 곳">' + esc(tabLab('memo', 'Memo')) + '</button>'; }
+function memoBoardHtml(cos) {
+  var L = memoList();
+  var rows = L.map(function (x, i) {
+    return '<div class="memor" role="row" data-i="' + i + '"><div class="memoc n" role="rowheader">' + (i + 1) + '</div><div class="memoc memodc" role="cell"><time class="memod">' + (x.at ? wkWhen(x.at) : '') + '</time></div>' +
+      '<div class="memoc" role="cell"><textarea class="memoin autoh" rows="1" data-fk="memo-' + i + '" data-i="' + i + '" data-c="memoSet" data-e="memoEnt" data-nl="1" spellcheck="false" aria-label="' + (i + 1) + '번 메모">' + esc(x.t) + '</textarea></div></div>';
+  }).join('');
+  var body = '<section class="mgw memow"><div class="memot" role="table" aria-label="' + esc(tabLab('memo', 'Memo')) + '">' + rows +
+    '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="memoc memodc" aria-hidden="true"></div><div class="memoc" role="cell"><input class="memoin memonewin" data-fk="memo-new" data-e="memoNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 메모 줄"></div></div></div></section>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('memo', 'Memo')) + '</h2></div></div>';
+  var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
+  return '<main class="main board tplv memov' + (SJ ? sjMainCls() : '') + '">' + rail +
+    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+}
+ACT.memoView = function (el, e) {
+  if (e) e.stopPropagation();
+  closeFloat(); ui.tplView = 7; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0;
+  render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
+};
+function memoSave(el) {
+  var i = +el.getAttribute('data-i'), v = keepText(el.value), L = memoList();
+  if (!L[i] || L[i].t === v) return false;
+  if (!document.contains(el) && L[i].t !== el.defaultValue) return false;   // 자리가 바뀐 뒤 늦게 온 저장은 다른 줄에 안 씀
+  if (!v) { L.splice(i, 1); change(function () { memoPut(L); }, '빈 줄은 지웠어 (Ctrl+Z로 되돌리기)'); return true; }
+  change(function () { L[i].t = v; memoPut(L); });
+  return true;
+}
+CHG.memoSet = function (el) { if (!memoSave(el)) { var x = memoList()[+el.getAttribute('data-i')]; showSaved('[data-fk="' + el.getAttribute('data-fk') + '"]', x ? x.t : ''); } };
+function memoGo(fk) {
+  ui.focus = fk; render(); ui.focus = '';
+  var q = document.querySelector('[data-fk="' + fk + '"]'); if (q && document.activeElement !== q) focusQuiet(q);
+  if (q) try { var n = q.value.length; q.setSelectionRange(n, n); } catch (x) {}
+}
+ENT.memoEnt = function (el) {
+  var i = +el.getAttribute('data-i'), n = memoList().length, to = i + 1 < n ? 'memo-' + (i + 1) : 'memo-new';
+  ui.focus = window.__noFocus ? '' : to;
+  if (!memoSave(el) && !window.__noFocus) memoGo(to);
+};
+ENT.memoNew = function (el) {
+  var v = keepText(el.value); if (!v) return;
+  var L = memoList(); L.push({ id: uid(), t: v, at: now() });
+  el.value = ''; ui.focus = window.__noFocus ? '' : 'memo-new';
+  change(function () { memoPut(L); });
+};
+function memoPopHtml(p) {
+  var x = memoList()[p.i]; if (!x) return '';
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><button class="pdel" data-a="memoDel">삭제하기 <span class="mut">(Ctrl+Z)</span></button></div>';
+}
+ACT.memoDel = function (el, e) {
+  if (e) e.stopPropagation(); if (!ui.pop || ui.pop.type !== 'memo') return;
+  var L = memoList(), i = ui.pop.i; ui.pop = null; if (!L[i]) { render(); return; }
+  L.splice(i, 1); change(function () { memoPut(L); });
+};
+if (typeof document !== 'undefined') {
+  document.addEventListener('contextmenu', function (e) {
+    var r = e.target.closest && e.target.closest('.memor[data-i]'); if (!r || ui.modal) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var a = document.activeElement; if (a && a.classList && a.classList.contains('memoin') && a.getAttribute('data-c')) memoSave(a);
+    var z = window.ZM || 1;
+    ui.menu = false; ui.pop = { type: 'memo', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 200 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 60 * z)) };
+    render();
+  }, true);
+  document.addEventListener('mouseover', function (e) {   // 삭제하기에 올리면 지울 줄 빨간 테
+    var b = e.target.closest && e.target.closest('[data-a="memoDel"]');
+    [].forEach.call(document.querySelectorAll('.memor.delhint'), function (x) { x.classList.remove('delhint'); });
+    if (b && ui.pop && ui.pop.type === 'memo') { var r = document.querySelector('.memor[data-i="' + ui.pop.i + '"]'); if (r) r.classList.add('delhint'); }
+  });
+  /* ↑ ↓ = 위아래 줄(글 맨 앞 · 맨 끝에서) */
+  document.addEventListener('keydown', function (e) {
+    var el = e.target; if (!el || !el.classList || !el.classList.contains('memoin') || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    var up = e.key === 'ArrowUp', dn = e.key === 'ArrowDown'; if (!up && !dn) return;
+    var nw = el.classList.contains('memonewin'), n = memoList().length, i = nw ? n : +el.getAttribute('data-i');
+    var v = el.value || '', s = el.selectionStart, t = el.selectionEnd;
+    if (s !== t || (up && v.lastIndexOf('\n', s - 1) >= 0) || (dn && v.indexOf('\n', s) >= 0)) return;
+    var j = up ? i - 1 : i + 1; if (j < 0 || j > n) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!nw) memoSave(el);
+    memoGo(j >= n ? 'memo-new' : 'memo-' + j);
+  }, true);
+}
+
+/* ───────── 위쪽 탭 이름 바꾸기 (수주 12/20 사용자: "탭명은 내가 바꾸게 · 우클릭해서 이름바꾸기") ─────────
+ * 모든 탭(업데이트 내역 포함) 우클릭 → "이름 바꾸기"(바꾼 탭은 "원래 이름으로"도). 그 자리 탭이 글 칸이 됨: Enter · 다른 곳 누름 = 저장, Esc = 취소, 비우면 원래 이름.
+ * 저장 = meta().tabN { 열쇠: 이름 } (안의 열쇠 · 순서 · 고정 자리는 그대로). Ctrl+Z 됨 */
+var TAB_DEF = { board: 'Dashboard', tpl: '모듈 틀', duty: '업무 분장', spec: '제품 스펙', pjt: 'Major PJT', chg: '금주 변경사항', memo: 'Memo', chlog: '업데이트 내역' };
+function tabLab(k, def) { var m = meta(), N = m.tabN && typeof m.tabN === 'object' ? m.tabN : {}, v = String(N[k] || '').trim(); return v || def || TAB_DEF[k] || k; }
+/* 탭 단추 글을 바꾼 이름으로(글 뒤 작은 숫자 등은 그대로) + 우클릭 열쇠 data-tn. 고치는 중이면 그 자리 글 칸 */
+function tabWrap(k, h) {
+  if (!h) return h;
+  if (ui.tabEd === k) {
+    var sel = /aria-selected="true"/.test(h), cls = (/class="([^"]*)"/.exec(h) || [0, 'ctab'])[1];
+    return '<div class="' + cls + ' ctabed" role="tab" aria-selected="' + sel + '" data-tn="' + k + '"><input class="ctabin" data-fk="tabname" data-tn="' + k + '" value="' + esc(tabLab(k)) + '" placeholder="' + esc(TAB_DEF[k] || '') + '" spellcheck="false" autocomplete="off" aria-label="탭 이름 (Enter 저장 · Esc 취소 · 비우면 원래 이름)"></div>';
+  }
+  h = h.replace(/^<button /, '<button data-tn="' + k + '" ');
+  return h.replace(/^(<button[^>]*>)([^<]*)/, function (m, a) { return a + esc(tabLab(k)); });
+}
+function tabPopHtml(p) {
+  var k = p.k, m = meta(), on = m.tabN && m.tabN[k];
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><button data-a="tabRename">이름 바꾸기</button>' + (on ? '<button data-a="tabReset">원래 이름으로 <span class="mut">' + esc(TAB_DEF[k] || '') + '</span></button>' : '') + '</div>';
+}
+function tabSetName(k, v) {
+  var def = TAB_DEF[k] || k; v = String(v || '').replace(/\s+/g, ' ').trim(); if (v === def) v = '';
+  var m = meta(), cur = m.tabN && m.tabN[k] || '';
+  ui.tabEd = '';
+  if (cur === v) { render(); return; }
+  change(function () { var mm = meta(), N = Object.assign({}, mm.tabN || {}); if (v) N[k] = v; else delete N[k]; mm.tabN = N; touch('meta', mm); });
+}
+ACT.tabRename = function (el, e) {
+  if (e) e.stopPropagation(); if (!ui.pop || ui.pop.type !== 'tabn') return;
+  ui.tabEd = ui.pop.k; ui.pop = null; ui.focus = 'tabname'; render();
+  var q = document.querySelector('[data-fk="tabname"]'); if (q) { focusQuiet(q); try { q.select(); } catch (x) {} }
+};
+ACT.tabReset = function (el, e) { if (e) e.stopPropagation(); if (!ui.pop || ui.pop.type !== 'tabn') return; var k = ui.pop.k; ui.pop = null; tabSetName(k, ''); };
+if (typeof document !== 'undefined') {
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target.closest && e.target.closest('.ctabs [data-tn]'); if (!t || !SJ || ui.modal || (typeof presOn === 'function' && presOn())) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var z = window.ZM || 1, r = t.getBoundingClientRect();
+    ui.menu = false; ui.pop = { type: 'tabn', k: t.getAttribute('data-tn'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 220 * z)), y: Math.max(8, Math.min(Math.max(e.clientY, r.bottom + 2), window.innerHeight - 90 * z)) };
+    render();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var el = e.target; if (!el || !el.classList || !el.classList.contains('ctabin') || e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); tabSetName(el.getAttribute('data-tn'), el.value); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ui.tabEd = ''; render(); }
+    else e.stopPropagation();   // 탭 이름 칸에선 앱 단축키(Ctrl+Z 등) 대신 글 칸 그대로
+  }, true);
+  document.addEventListener('focusout', function (e) {
+    var el = e.target; if (!el || !el.classList || !el.classList.contains('ctabin')) return;
+    var k = el.getAttribute('data-tn'), v = el.value;
+    setTimeout(function () { if (ui.tabEd === k) tabSetName(k, v); }, 0);
+  }, true);
+}
 
 /* ───────── 시작 ───────── */
 function finishLogin(interactive) {
