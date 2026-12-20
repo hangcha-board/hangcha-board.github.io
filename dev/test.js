@@ -2775,7 +2775,7 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
       fill: [...document.querySelectorAll('.bscroll .pgi')].filter(e => e.offsetWidth).map(e => getComputedStyle(e).backgroundColor).filter(c => c !== 'rgba(0, 0, 0, 0)').length,
       shown: (() => { const e = document.querySelector('[data-fk="apf-a2-pjPo"]'); return !!e && e.value === '123' && e.checkVisibility({ visibilityProperty: true }); })() }; });
   assert.equal(v.cls, true); assert.deepEqual(v.cover.slice(0, 3), [0, 0, true], '판 전체를 덮음'); assert.notEqual(v.cover[3], 'rgba(0, 0, 0, 0)', '어두운 덮개');
-  assert.match(v.bar, /^프레젠테이션 읽기 전용 · 고칠 수 없음 닫기 Esc$/, '위 띠 문구 ' + v.bar); assert.equal(v.tabs, 0, '탭 줄 대신 띠'); assert.equal(v.rail, true, '왼쪽 목록은 보임(사용자 "프레젠테이션 리스트는 선택 가능하게")');
+  assert.match(v.bar, /^프레젠테이션 읽기 전용 · 고칠 수 없음 목록 접기 닫기 Esc$/, '위 띠 문구 ' + v.bar); assert.equal(v.tabs, 0, '탭 줄 대신 띠'); assert.equal(v.rail, true, '왼쪽 목록은 보임(사용자 "프레젠테이션 리스트는 선택 가능하게")');
   assert.equal(v.deco, 0, '느낌표 · 새 줄 칸 · + · ✕ · 메모 · 안 정한 PIC · 언제? 없음'); assert.deepEqual(v.empty, [], '빈 칸은 이름표까지 숨김'); assert.equal(v.fill, 0, '적는 칸 회색 면 없음'); assert.ok(v.shown, '적힌 정보는 보임');
   /* 아무것도 못 고침: 누르기 · 쓰기 · 우클릭 · 붙여 넣기 · Delete */
   const box = await p.locator('.bscroll .poh').first().boundingBox();
@@ -2806,6 +2806,25 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
   assert.ok(k1 !== k0 && await p.locator('.presnin').inputValue() === '', '다른 화면 = 다른 노트 ' + k0 + ' ' + k1);
   await p.locator('.rail .rco>.ri').first().click(); await Z(); assert.equal(await p.locator('.presnin').getAttribute('data-k'), k0); if (true) assert.equal(await p.locator('.presnin').inputValue(), '첫 줄 메모\n둘째 줄', '돌아오면 그 노트');
   { const B = JSON.parse(before), A = (await h.doc()).cases, df = A.map(c => { const o = B.find(x => x.id === c.id) || {}; return Object.keys(Object.assign({}, o, c)).filter(k => k !== 'u' && k !== 'name' && JSON.stringify(o[k]) !== JSON.stringify(c[k])).map(k => c.id + '.' + k); }).flat(); assert.deepEqual(df, [], '노트를 써도 다른 자료는 그대로(이름은 앱이 읽을 때 고친 옛 자동 이름이 처음 저장될 때 같이 들어감) ' + JSON.stringify(df) + ' n' + A.length + '/' + B.length); }
+  /* 노트 높이(사용자 "위아래로 크기 줄일 수 있어야지"): 맨 위 손잡이 끌기 → 높이 바뀜 · 이 기기에 기억 · 두 번 누르면 처음 */
+  { await p.locator('.presnin').evaluate(e => e.blur()); const g = await p.locator('.presng').boundingBox(), h0 = (await p.locator('.presnote').boundingBox()).height;
+    await p.mouse.move(g.x + g.width / 2, g.y + 4); await p.mouse.down(); await p.mouse.move(g.x + g.width / 2, g.y - 150, { steps: 5 }); await p.mouse.up(); await Z();
+    const h1 = (await p.locator('.presnote').boundingBox()).height; assert.ok(Math.abs(h1 - h0 - 154) < 3, '위로 끌면 커짐 ' + h0 + '→' + h1);
+    const bb = await p.evaluate(() => [document.querySelector('.presnote').getBoundingClientRect().top >= document.querySelector('.bscroll').getBoundingClientRect().bottom - 1, Math.round(document.querySelector('.presnote').getBoundingClientRect().bottom) <= innerHeight]); assert.deepEqual(bb, [true, true], '커져도 종이 아래 · 화면 안');
+    await p.mouse.move(g.x + g.width / 2, g.y - 146); await p.mouse.down(); await p.mouse.move(g.x + g.width / 2, g.y + 400, { steps: 5 }); await p.mouse.up(); await Z();
+    const h2 = (await p.locator('.presnote').boundingBox()).height; assert.ok(h2 >= 55 && h2 < h0, '아래로 끌면 줄어듦(최소 56) ' + h2);
+    await p.keyboard.press('Escape'); await Z(); await p.click('.ctpres'); await Z(); assert.ok(Math.abs((await p.locator('.presnote').boundingBox()).height - h2) < 2, '다시 열어도 그 높이');
+    const g2 = await p.locator('.presng').boundingBox(); await p.mouse.dblclick(g2.x + g2.width / 2, g2.y + 4); await Z(); assert.ok(Math.abs((await p.locator('.presnote').boundingBox()).height - h0) < 2, '두 번 누르면 처음 높이');
+    assert.equal(JSON.stringify((await h.doc()).cases.map(c => c.id)), JSON.stringify(JSON.parse(before).map(c => c.id)), '자료 그대로'); }
+  /* 왼쪽 목록 접기 · 펴기(사용자 "좌측 리스트도 프레젠테이션 화면에서 접었다 폈다"): 띠 단추 · Ctrl+\ · 업체 ▸ */
+  { const rw = () => p.evaluate(() => [document.querySelector('.main > .rail').getBoundingClientRect().width, document.querySelector('.bscroll').getBoundingClientRect().left]);
+    const [w0, l0] = await rw(); await p.click('.presrl'); await p.waitForTimeout(400); const [w1, l1] = await rw();
+    assert.ok(w0 > 100 && w1 < 2 && l1 < l0 - 100, '접으면 목록 사라지고 종이가 넓어짐 ' + [w0, l0, w1, l1]); assert.equal(await p.locator('.presrl').innerText(), '목록 펴기');
+    assert.equal(await p.evaluate(() => document.documentElement.classList.contains('pres')), true, '프레젠테이션 그대로');
+    await p.keyboard.press('Control+Backslash'); await p.waitForTimeout(400); assert.ok((await rw())[0] > 100, 'Ctrl+\\ = 다시 펴기'); assert.equal(await p.locator('.presrl').innerText(), '목록 접기');
+    const tw = p.locator('.rail .rco .rtw').first(), ex0 = await tw.getAttribute('aria-expanded'); await tw.click(); await Z();
+    assert.notEqual(await p.locator('.rail .rco .rtw').first().getAttribute('aria-expanded'), ex0, '업체 ▸ 누르면 접기 · 펴기'); await p.locator('.rail .rco .rtw').first().click(); await Z();
+    assert.equal(await p.evaluate(() => document.documentElement.classList.contains('pres')), true); }
   /* Esc = 닫고 원래 판(칸 모양 · 느낌표 · 예시 글 그대로) */
   await p.keyboard.press('Escape'); await Z();
   const back = await p.evaluate(() => [document.documentElement.classList.contains('pres'), !!document.querySelector('.ctabs .ctpres'), document.querySelectorAll('.poh .bang').length > 5, document.querySelector('[data-fk="apf-a2-pjFab"]').getAttribute('placeholder'), document.querySelector('[data-fk="apf-a2-pjFab"]').readOnly, getComputedStyle(document.querySelector('.presnote') || document.body).display === 'none' || !document.querySelector('.presnote')]);
