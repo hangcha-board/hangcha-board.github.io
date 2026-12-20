@@ -2,7 +2,7 @@
  * "이건 어떡해 . P\u004f가 없대"(견적 요청만 온 건) · "R=FQ때 내가 임시로 적은게 실제 P\u004f에서 바뀔 수 있잖아. 그런데 내가 실수로 적어놓고 나중에 안바꾸면 어떻게 하지" → "해줘"
  * P\u004f 카드 머리 맨 앞 [RFQ | P\u004f] 고르기(c.pjStg 'rfq' · 'po', 없으면 P\u004f). RFQ면 P\u004f No. · P\u004f Date 칸 대신 안내 글, 목록엔 번호 대신 RFQ 딱지(빈 번호 느낌표 없음).
  * P\u004f를 받으면 같은 카드에서 단계만 P\u004f로 바꾸고 번호를 적음(이력 그대로).
- * RFQ 단계에서 적은 값 = 칸 안 왼쪽 작은 "RFQ" 딱지(그 P\u004f · 항차 자료 pjRfq {느낌표 열쇠: 1}). RFQ로 바꾸는 순간 이미 적혀 있던 값도 RFQ 값.
+ * RFQ 단계에서 적은 값 = 기록만(그 P\u004f · 항차 자료 pjRfq {느낌표 열쇠: 1}), 칸엔 표시 없음(12/20 사용자 "RFQ 왜 겹치냐" → 딱지 뺌). RFQ로 바꾸는 순간 이미 적혀 있던 값도 RFQ 값.
  * P\u004f로 바꾸면 RFQ 값 전부 = 빨간 느낌표 "P\u004f와 대조 필요"(pjRfq 열쇠: 2) + 카드 머리 "RFQ 때 적은 값 n개 P\u004f와 대조 안 함" + 목록 P\u004f 줄 느낌표(0개 될 때까지).
  * 풀림 = 그 칸 값을 고침 · 우클릭 "P\u004f와 같음 확인"(금주 변경사항에 한 줄). 열쇠 = 느낌표와 같은 열쇠(bangKey, 모델을 빼면 bangShift가 같이 당김). 저장 칸 더하기만 */
 var RFQ_MARK = { 1: 'RFQ 때 적은 값 · P\u004f를 받으면 대조', 2: 'RFQ 때 적은 값 · P\u004f와 대조 필요 (값을 고치거나 우클릭 → P\u004f와 같음 확인)' };
@@ -13,8 +13,8 @@ function rfqLeft(c) {   // P\u004f와 아직 대조 안 한 RFQ 값 수(P\u004f 
   if (!c || isLot(c) || rfqIs(c)) return 0;
   return rfqOwners(c).reduce(function (n, o) { var m = o.pjRfq || {}; return n + Object.keys(m).filter(function (k) { return m[k] === 2; }).length; }, 0);
 }
-function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에 딱지) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin'); }
-function rfqVal(el) { if (el.tagName === 'SELECT') { var o = el.querySelector('option[selected]'); return o ? o.value : el.value; } return String(el.value || '').trim(); }
+function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에서 셈) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin'); }
+function rfqVal(el, live) { if (el.tagName === 'SELECT' && !live) {   /* 그린 직후엔 selected 표시가 맞고, 막 고른 칸(live)은 지금 값 */ var o = el.querySelector('option[selected]'); return o ? o.value : el.value; } return String(el.value || '').trim(); }
 /* 지금 이 P\u004f 카드에 적혀 있는 칸들 = [{o, k}] (접힌 카드도 그려서 셈) */
 function rfqFilled(c) {
   var box = document.createElement('div'), out = [];
@@ -36,7 +36,7 @@ function rfqStgSet(el) {
     c.pjStg = v; touch('cases', c);
     if (v === 'rfq') F.forEach(function (x) { rfqSet(x.o, x.k, 1); });
     else rfqOwners(c).forEach(function (o) { var m = o.pjRfq || {}, ks = Object.keys(m).filter(function (k) { return m[k] === 1; }); if (!ks.length) return; var q = Object.assign({}, m); ks.forEach(function (k) { q[k] = 2; n++; }); o.pjRfq = q; touch('cases', o); });
-  }, v === 'rfq' ? 'RFQ 단계로: 지금 적힌 값' + (F.length ? ' ' + F.length + '개' : '') + '에 RFQ 딱지 (Ctrl+Z로 되돌리기)' : 'P\u004f 단계로' + (n ? ': RFQ 때 적은 값 ' + n + '개 P\u004f와 대조 필요 (빨간 느낌표)' : '') + ' (Ctrl+Z로 되돌리기)');
+  }, v === 'rfq' ? 'RFQ 단계로: 지금 적힌 값' + (F.length ? ' ' + F.length + '개' : '') + '을 RFQ 값으로 기록 (Ctrl+Z로 되돌리기)' : 'P\u004f 단계로' + (n ? ': RFQ 때 적은 값 ' + n + '개 P\u004f와 대조 필요 (빨간 느낌표)' : '') + ' (Ctrl+Z로 되돌리기)');
   return true;
 }
 if (typeof CHG !== 'undefined') (function () {
@@ -48,23 +48,24 @@ function rfqAfterEdit(h) {
   if (!SJ || !h || !h.el || Date.now() - h.t > 3000) return;
   var el = h.el; if (!el.matches || !el.matches(BANG_SEL)) return;
   var o = bangOwner(el), k = bangKey(el), c = rfqPoOf(o); if (!o || !c || o.closed || rfqSkip(el, k, o)) return;
-  var m = o.pjRfq || {}, has = !!rfqVal(el);
+  var m = o.pjRfq || {}, has = !!rfqVal(el, true);
   if (rfqIs(c)) { if (has && m[k] !== 1) rfqSet(o, k, 1); else if (!has && m[k]) rfqSet(o, k, 0); }
   else if (m[k] === 2) rfqSet(o, k, 0);
 }
 /* 칠하기(30-core render → 50-bang bangScan 끝) */
 function rfqPaint(el) {
   var k = bangKey(el), o = k && bangOwner(el), st = o && !o.closed && !rfqSkip(el, k, o) && rfqVal(el) && !el.classList.contains('bang') ? (o.pjRfq || {})[k] || 0 : 0, c = st && rfqPoOf(o);
-  if (st === 2 && rfqIs(c)) st = 1;   // 다시 RFQ로 돌린 카드 = 딱지
-  if (st === 1 && c && !rfqIs(c)) st = 2;
-  el.classList.toggle('rfqv', st === 1); el.classList.toggle('rfqchk', st === 2);
+  if (st && /-hi$/.test(el.getAttribute('data-fk') || '')) { var lo = el.parentNode && el.parentNode.querySelector('input[data-f="lo"]'); if (lo && String(lo.value || '').trim()) st = 0; }   /* 온도 [낮은] ~ [높은] = 한 짝, 느낌표는 앞 칸 하나(빈 칸 느낌표와 같게) */
+  if (st && rfqIs(c)) st = 0;   /* RFQ 단계 = 칸엔 표시 없음(12/20 사용자 "겹치냐?" → 딱지 뺌, 카드 머리 단계 RFQ로 앎) */
+  else if (st === 1) st = 2;
+  el.classList.remove('rfqv'); el.classList.toggle('rfqchk', st === 2);
   if (st) { if (!el.hasAttribute('data-rt0')) el.setAttribute('data-rt0', el.getAttribute('title') || ''); el.setAttribute('title', RFQ_MARK[st]); }
   else if (el.hasAttribute('data-rt0')) { var t = el.getAttribute('data-rt0'); if (t) el.setAttribute('title', t); else el.removeAttribute('title'); el.removeAttribute('data-rt0'); }
 }
 function rfqScan(root) { if (!SJ) return; if (typeof presOn === 'function' && presOn()) { [].forEach.call((root || document).querySelectorAll('.rfqv, .rfqchk'), function (el) { el.classList.remove('rfqv', 'rfqchk'); }); return; }   /* 프레젠테이션 = 값만 */ [].forEach.call((root || document).querySelectorAll(BANG_SEL), rfqPaint); }
 /* 카드 머리 안내(55-pohead pohTop) */
 function rfqHeadHtml(c) {
-  if (rfqIs(c)) return '<span class="pof porfqn" title="견적 요청(RFQ)만 온 단계. 여기 적는 값엔 작은 RFQ 딱지가 붙고, P\u004f를 받아 단계를 P\u004f로 바꾸면 P\u004f와 대조하라는 빨간 느낌표로 바뀜">견적 요청 단계 · P\u004f 받으면 단계를 P\u004f로</span>';
+  if (rfqIs(c)) return '<span class="pof porfqn" title="견적 요청(RFQ)만 온 단계. 여기 적는 값은 RFQ 값으로 기록되고, P\u004f를 받아 단계를 P\u004f로 바꾸면 그 칸들에 P\u004f와 대조하라는 빨간 느낌표가 뜸">견적 요청 단계 · P\u004f 받으면 단계를 P\u004f로</span>';
   var n = rfqLeft(c); return n ? '<span class="pof porfqc" title="빨간 느낌표 칸 = RFQ 때 적은 값. P\u004f와 다르면 고치고, 같으면 우클릭 → P\u004f와 같음 확인">RFQ 때 적은 값 ' + n + '개 P\u004f와 대조 안 함</span>' : '';
 }
 function rfqStgPick(c, live) { return '<span class="pof postg"><span class="pok">단계</span>' + pohPick(c, 'pjStg', rfqIs(c) ? 'rfq' : 'po', [['rfq', 'RFQ'], ['po', 'P\u004f']], 'RFQ / P\u004f 단계', live, true) + '</span>'; }
