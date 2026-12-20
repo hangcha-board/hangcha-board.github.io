@@ -1,0 +1,10 @@
+/* 업데이트 내역 탭 (62-chlog.js) — 읽기만. 왼쪽 버전 | 오른쪽 번호 줄, 버전 사이 가는 선 */
+.chlogw{max-width:1100px;border:1px solid var(--s7);border-radius:5px;background:#fff;overflow:clip}
+.chlogv{display:grid;grid-template-columns:150px minmax(0,1fr);border-top:1px solid var(--s7)}
+.chlogv:first-child{border-top:0}
+.chlogn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 14px;background:var(--sj-head,#f6f7f9);font-weight:600;font-variant-numeric:tabular-nums;color:var(--sj-ink2,#333)}
+.chlogcur{padding:1px 6px;border:1px solid var(--sj-line2,#ccd);border-radius:3px;font-size:11px;font-weight:500;color:var(--sj-ink3,#667);background:#fff}
+.chlogl{margin:0;padding:10px 14px 10px 36px;line-height:1.6}
+.chlogl li{padding:1px 0}
+.chlogl li::marker{color:var(--sj-ink4,#99a);font-variant-numeric:tabular-nums}
+.chlogz{padding:14px;color:var(--sj-ink3,#667)}

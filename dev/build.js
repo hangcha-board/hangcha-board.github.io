@@ -18,7 +18,8 @@ const R = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
 const jsRaw = fs.readdirSync(SRC).filter(f => /^\d\d-.*\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
 const js = SUJU ? sjJs(jsRaw) : jsRaw;
 fs.mkdirSync(OUT, { recursive: true });
-W('app.js', "/* " + (SUJU ? '수주 보드' : '항차 상황판') + " · 소스는 " + (SUJU ? 'dev/' : '') + "src/ 에 있어. 이 파일은 build.js 가 묶은 것 */\n(function () {\n'use strict';\nwindow.HC_CONFIG = " + JSON.stringify(cfg) + ";\n" + js + "\n})();\n");
+const CH = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'changes.json'), 'utf8'))[SUJU ? 'suju' : 'root'] || {}; } catch (e) { return {}; } })();
+W('app.js', "/* " + (SUJU ? '수주 보드' : '항차 상황판') + " · 소스는 " + (SUJU ? 'dev/' : '') + "src/ 에 있어. 이 파일은 build.js 가 묶은 것 */\n(function () {\n'use strict';\nwindow.HC_CONFIG = " + JSON.stringify(cfg) + ";\nvar HC_CHANGES = " + JSON.stringify(CH) + ";\n" + js + "\n})();\n");
 /* 스타일: src/css/ 의 조각을 번호 순서대로 이어 붙임 (00 토큰 → 10 틀 → 30 목록 → 40 판 → 50 줄 → 70 뜨는 것 → 90 좁은 화면) */
 const CSSD = path.join(SRC, 'css');
 const css = fs.readdirSync(CSSD).filter(f => /^\d\d-.*\.css$/.test(f)).sort().map(f => fs.readFileSync(path.join(CSSD, f), 'utf8')).join('\n');
@@ -26,7 +27,6 @@ W('app.css', SUJU ? sjPaths(css) : css);
 const T = (t) => { t = t.replace(/__BUILD__/g, cfg.build); return SUJU ? sjPaths(sjWords(t)).replace(/hc-shell-/g, 'sj-shell-') : t; };
 W('index.html', T(R('index.html')));
 /* 바뀐 내역(사용자 12/19 밤 "업데이트 창 뜰 때 뭐가 바뀌었는지 명시해"): changes.json → version.json notes(최근 20개 빌드). 실제 고객사 · 모델 · PO 번호 금지(공개 저장소) */
-const CH = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'changes.json'), 'utf8'))[SUJU ? 'suju' : 'root'] || {}; } catch (e) { return {}; } })();
 const notes = {}; Object.keys(CH).map(Number).filter(n => n <= cfg.build).sort((a, b) => b - a).slice(0, 20).forEach(n => { notes[n] = CH[n]; });
 if (!CH[cfg.build]) console.warn('! changes.json에 빌드 ' + cfg.build + ' 내역이 없어');
 W('version.json', JSON.stringify({ build: cfg.build, notes }) + '\n');

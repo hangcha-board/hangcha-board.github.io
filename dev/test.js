@@ -2050,7 +2050,7 @@ T['수주: 판 위 띠 — 표 탭 없음 · 소식 · 이력 띠 없음(자료�
   const h = await sjOpen({ seed: 'sjp', now: '2026-12-17T13:40:00+09:00' }), p = h.page; await p.waitForTimeout(300);
   const D = async () => { await p.waitForTimeout(400); return p.evaluate(() => JSON.parse(localStorage.getItem('sj_doc:local'))); };
   assert.equal(await p.locator('.sjtab, .sjtg, .sjbar').count(), 0, '판 위 단추 줄 없음(12/19 밤 사용자 "쓸데없는 거 다 없애")');
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT'], '크롬 탭 판 | 모듈 틀 | 업무 분장 | 제품 스펙 | Major PJT'); assert.equal(await p.locator('.ctab[aria-selected="true"]').innerText(), 'Dashboard');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT', '업데이트 내역'], '크롬 탭 판 | 모듈 틀 | 업무 분장 | 제품 스펙 | Major PJT'); assert.equal(await p.locator('.ctab[aria-selected="true"]').innerText(), 'Dashboard');
   assert.equal(await p.locator('.pjtop .pjsum, .pjw, .apleg').count(), 0, '상황 합계 · 챙길 것 · 범례 없음(12/19 밤 사용자 "이딴 거 빼 쓸데없는 거")');
   assert.equal(await p.locator('.pjhb, .pjnin, [data-a="pjSugAdd"], [data-a="pjEvFx"]').count(), 0, '소식 · 이력 띠 없음');
   let d = await D(); assert.ok((seed.hist || []).length > 0); assert.equal((d.hist || []).length, (seed.hist || []).length, '이력 자료는 그대로 둠');
@@ -2574,7 +2574,7 @@ T['수주: 12/19 밤 사용자 — 업무 분장 탭(팀 | 내용 두 열, Enter
   await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('sj_doc:local')); d.cases.find(c => c.id === 'a2').pjPoD = '21/11'; localStorage.setItem('sj_doc:local', JSON.stringify(d)); }); await p.reload(); await p.waitForTimeout(500);
   assert.equal(await p.locator('.apr[data-id="a2"] input.podin').inputValue(), '21/11', '지우지 않음'); assert.equal(await p.locator('.apr[data-id="a2"] input.podin').getAttribute('aria-invalid'), 'true'); assert.equal(await p.locator('.apr[data-id="a2"] .pohd .dwarn').count(), 1);
   /* 업무 분장 탭 */
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT']);
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT', '업데이트 내역']);
   await p.click('.ctab[data-a="dtView"]'); await Z();
   const rows = () => p.locator('.dutyr[data-i]').evaluateAll(a => a.map(r => [...r.querySelectorAll('textarea')].map(t => t.value)));
   assert.deepEqual(await rows(), [['개발 1팀', '시스템'], ['개발 2팀', '피지컬(몸통 · 장비)'], ['개발 3팀', '전장']], '기본 세 줄');
@@ -3987,6 +3987,25 @@ T['두 앱: 모든 줄에 날짜 — 줄 ⋯ "+ 날짜" · 우클릭 "날짜 적
     assert.deepEqual(h.errors, []); await h.close(); }
 };
 
+T['수주: 업데이트 내역 탭(12/20 사용자 "탭 하나 만들어서 업데이트 내역 좀 텍스트로 내놔라") — 위쪽 탭 · 최신 버전부터 · 버전마다 번호 줄 · 지금 버전 표시 · 읽기만 · 프레젠테이션은 맨 오른쪽 그대로'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
+  const tabs = await p.$$eval('.ctabs > .ctab', a => a.map(e => e.textContent.trim()));
+  assert.ok(tabs.includes('업데이트 내역'), '탭 있음 ' + tabs); assert.equal(tabs[tabs.length - 1], '프레젠테이션', '프레젠테이션 맨 오른쪽');
+  const ch = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'changes.json'), 'utf8')).suju, cur = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'suju', 'version.json'), 'utf8')).build;
+  const d0 = JSON.stringify(await h.doc());
+  await p.click('.ctab[data-tab="log"]'); await Z();
+  assert.equal(await p.locator('.ctab[aria-selected="true"]').textContent(), '업데이트 내역');
+  const v = await p.$$eval('.chlogv', a => a.map(e => ({ n: e.querySelector('.chlogn').childNodes[0].textContent, cur: !!e.querySelector('.chlogcur'), L: [...e.querySelectorAll('.chlogl li')].map(x => x.textContent) })));
+  const want = Object.keys(ch).map(Number).filter(n => n <= cur).sort((a, b) => b - a);
+  assert.deepEqual(v.map(x => x.n), want.map(n => '버전 ' + n), '최신부터 전부');
+  assert.deepEqual(v[0].L, ch[want[0]], '글 그대로'); assert.ok(v[0].cur && v.filter(x => x.cur).length === 1, '지금 버전 하나만 표시');
+  assert.equal(await p.$eval('.chlogl', e => getComputedStyle(e).listStyleType), 'decimal', '번호 줄');
+  assert.equal(await p.locator('.chlogw input, .chlogw textarea, .chlogw select').count(), 0, '읽기만');
+  assert.equal(JSON.stringify(await h.doc()), d0, '저장 안 바뀜');
+  for (const w of [1280, 3440]) { await p.setViewportSize({ width: w, height: 1000 }); await Z(); const o = await p.evaluate(() => { const b = document.querySelector('.chlogw').getBoundingClientRect(), s = document.querySelector('.bscroll'); return [b.right <= s.getBoundingClientRect().right + 0.5, s.scrollWidth <= s.clientWidth + 1]; }); assert.deepEqual(o, [true, true], w + ' 폭 안 넘침'); }
+  await p.click('.ctab[data-tab="board"]'); await Z(); assert.equal(await p.locator('.poh').count() > 0, true, 'Dashboard로 돌아감');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마다 하나의 task처럼" · "여기에 입력하세요") — 칸 = 줄 목록, 줄마다 고르기 · 새로 씀 · F2 · Enter 다음 줄 · Delete 줄 · 줄 메뉴 · 새 줄 칸 · 행 · 열 · 열 폭 · 붙여 넣기 · Ctrl+Z, 탭 끌어서 순서(기억)'] = async () => {
   const d = trkDoc(); d.meta = (d.meta || []).concat([{ id: 'pjt', u: 1, cols: ['Customer', 'Qty', 'Note'], rows: [['A-1', 'x', '- first\n: sub\n- second'], ['B-2', 'y', '']], w: [100, 80, 200] }]);
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
@@ -4071,10 +4090,10 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   /* 탭 끌기 */
   const t = await p.locator('.ctab[data-tab="pjt"]').boundingBox(), t0 = await p.locator('.ctab[data-tab="board"]').boundingBox();
   await p.mouse.move(t.x + 20, t.y + 10); await p.mouse.down(); await p.mouse.move(t.x - 60, t.y + 10, { steps: 4 }); await p.mouse.move(t0.x + 2, t.y + 10, { steps: 6 }); await p.mouse.up(); await Z();
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙'], '끌어 놓은 자리로');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', '업데이트 내역'], '끌어 놓은 자리로');
   assert.equal(await p.locator('.mpjv').count(), 1, '끌고 놓아도 그 탭이 눌리지 않음(화면 그대로)');
-  assert.deepEqual((await h.doc()).meta.find(x => x.id === 'meta').tabs, ['pjt', 'board', 'tpl', 'duty', 'spec'], '순서 저장');
-  await p.reload(); await p.waitForTimeout(500); assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙'], '새로 고쳐도 기억');
+  assert.deepEqual((await h.doc()).meta.find(x => x.id === 'meta').tabs, ['pjt', 'board', 'tpl', 'duty', 'spec', 'log'], '순서 저장');
+  await p.reload(); await p.waitForTimeout(500); assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', '업데이트 내역'], '새로 고쳐도 기억');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주: Major PJT 지우기 · 덮기 → 바로 Ctrl+Z · Ctrl+Y · 아래 뒤로 · 앞으로 = 늘 똑같이 되살아남(12/20 사용자 "삭제하고 컨트롤지 하는데 바로 항상 잘 되살려지는지 확인부터" · "ctrl z, ctrl y")'] = async () => {
@@ -4144,7 +4163,7 @@ T['수주 관리표: 12/19 밤 사용자 — 판 위 단추 줄 없음 · 크롬
   a2.pjTools = [{ t: 'Tool A', p: 'Etch', s: '', ch: '2' }]; a2.pjTool = 'Tool A'; a2.pjProc = 'Etch'; a2.pjMods = [{ m: 'M-10', q: '3', mt: 'Tool A' }];
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 3440, height: 1300 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(400);
   assert.equal(await p.locator('.sjtg, .sjtab, [data-a="apPrint"], [data-a="sjBgAll"], [data-a="sjIfAll"]').count(), 0, '인쇄 · 배경 · 만약 줄 · 구상 · 보고 없음');
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').evaluateAll(a => a.map(e => e.textContent + ':' + e.getAttribute('aria-selected'))), ['Dashboard:true', '모듈 틀0:false', '업무 분장:false', '제품 스펙:false', 'Major PJT:false'], '크롬 탭 다섯(판 | 모듈 틀 | 업무 분장 | 제품 스펙)');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').evaluateAll(a => a.map(e => e.textContent + ':' + e.getAttribute('aria-selected'))), ['Dashboard:true', '모듈 틀0:false', '업무 분장:false', '제품 스펙:false', 'Major PJT:false', '업데이트 내역:false'], '크롬 탭 다섯(판 | 모듈 틀 | 업무 분장 | 제품 스펙)');
   /* 이름: 자동 이름에서 날짜 · n대 뺌(자료 읽을 때), 사람이 지은 이름은 그대로 */
   await p.locator('.rail [data-a="goCo"][data-id="ca"]').first().click(); await Z();
   const rail = await p.locator('.rail').innerText();
