@@ -33,18 +33,29 @@ function sjPoNum(c) { return String(c.pjPo || '').trim().replace(/^p\.?\s*o(?![a
 function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = [제품 딱지] 번호, 그 밑 연한 작은 글 한 줄 "모델 ×n · 모델 ×n → 도착(도시)"
   /* 수주 112: 사용자 "PO 번호 밑으로 · 조금 작은 글씨로 모델명 · (모델)(2대) -> (고객사)(도시)" → 번호 밑 줄.
    * 수주 114(12/20 사용자 "너무 지저분하고 너무 글씨가 많은데"): "P\u004f No." 이름표 뺌(번호만, 빈 번호 "확인 필요"는 그대로) · 밑 줄 = 한 줄 · 한 단계 연한 회색 ·
-   * 도착 = 최종 받는 곳만(3자 무역 중간 단계 뺌), 업체 이름과 같으면(대소문자 무시) 도시만 · \ud56d\ucc28 줄이 있는 P\u004f는 밑 줄 없음(모델이 \ud56d\ucc28 줄에 나옴) */
+   * 도착 = 최종 받는 곳만(3자 무역 중간 단계 뺌), 업체 이름과 같으면(대소문자 무시) 도시만 */
   var n = sjPoNum(c), A = String(c.pjAgent || '').trim(), E = pjEuName(c), city = String(c.pjPlace || '').trim(), lots = [];
   try { lots = lotsOfOrder(c) || []; } catch (e) { lots = []; }
-  var co = IX.company && IX.company[c.companyId], cn = co ? String(co.name || '').trim().toLowerCase() : '', who = E || A;
-  if (who && who.toLowerCase() === cn) who = '';
-  var dest = who ? who + (city ? '(' + city + ')' : '') : city;
+  /* 수주 119(12/20 사용자 "이건 뭐야 어디로 파는지 왜 안 적어"): 항차 있는 PO도 번호 밑에 도착만 "→ 도착(도시)"(모델은 항차 줄에). 항차마다 도착이 다르면 PO 밑 대신 항차 줄 끝(sjRailLotDest). 비면 "→ 도착지 확인 필요" */
+  var dest = sjRailDestOf(c, city) || '도착지 확인 필요', split = lots.length > 1 && sjRailLotSplit(c, lots);
   var M = []; if (!lots.length) { try { M = pohMods(c, lots).filter(function (x) { return String(x.m || '').trim() || String(x.q || '').trim(); }); } catch (e) { M = []; } }
   var ms = M.map(function (x) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return m + (q ? ' ×' + q : ''); }).join(' · ');
-  var s = lots.length ? '' : ms + (dest ? (ms ? ' → ' : '→ ') + dest : '');
+  var s = split ? '' : ms + (ms ? ' → ' : '→ ') + dest;
   var sub = s ? '<span class="rlmd" title="' + esc(s) + '">' + esc(s) + '</span>' : '';
   var top = rfqIs(c) ? '<span class="rlrfq" title="견적 요청(RFQ) 단계 · P\u004f 전">RFQ</span>' : (n ? '<span class="tx" title="P\u004f No. ' + esc(n) + '">' + esc(n) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</span>') + rfqRailHtml(c);
   return sjRailKinds(c) + (sub ? '<span class="rlpo"><span class="rlpo1">' + top + '</span><span class="rlmods">' + sub + '</span></span>' : top);
+}
+function sjRailDestOf(c, city) {   // 최종 받는 곳(3자 무역 중간 뺌) + (도시). 업체 이름과 같으면 도시만
+  var A = String(c.pjAgent || '').trim(), E = pjEuName(c), co = IX.company && IX.company[c.companyId], cn = co ? String(co.name || '').trim().toLowerCase() : '', who = E || A;
+  if (who && who.toLowerCase() === cn) who = '';
+  return who ? who + (city ? '(' + city + ')' : '') : city;
+}
+function sjRailLotCity(l, po) { return String(l.pjPlace || '').trim() || String(po.pjPlace || '').trim(); }   // 항차에 따로 적힌 도시가 있으면 그것(지금 화면은 PO Deliver to 하나)
+function sjRailLotSplit(po, lots) { var S = {}; lots.forEach(function (l) { S[sjRailLotCity(l, po).toLowerCase()] = 1; }); return Object.keys(S).length > 1; }
+function sjRailLotDest(l) {   // 항차 줄 끝 "→ 도시" = 같은 PO 항차끼리 도착이 다를 때만
+  var po = IX.cs[l.parent]; if (!po || !isLot(l)) return ''; var lots = []; try { lots = lotsOfOrder(po) || []; } catch (e) { lots = []; }
+  if (lots.length < 2 || !sjRailLotSplit(po, lots)) return '';
+  var d = sjRailDestOf(po, sjRailLotCity(l, po)) || '도착지 확인 필요'; return '<span class="rldst" title="' + esc('→ ' + d) + '">→ ' + esc(d) + '</span>';
 }
 /* 목록 P\u004f 줄 두 번 눌러 고치기 = P\u004f 번호(머리 P\u004f No. 칸과 같은 자료, 이름도 따라감). 비우면 번호만 지움 */
 function sjPoRailSet(el) {
