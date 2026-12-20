@@ -278,23 +278,28 @@ function wkCopyOld(t) { var a = document.createElement('textarea'); a.value = t;
  * 맨 아래 "여기에 입력하세요"에 쓰고 Enter = 한 줄 더하고 그 칸에 그대로(연달아 씀). 줄을 누르면 고침(Enter 저장, Shift+Enter · Alt+Enter 줄바꿈, Esc 취소), 고쳐도 쓴 날짜 그대로.
  * 우클릭 = 삭제하기(올리면 지울 줄 빨간 테), Ctrl+Z. 자료 = doc.meta 안 따로 된 기록 { id: 'memo', L: [{id, t, at}] }(공용 meta 기록과 안 섞이게) */
 function memoRec() { for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === 'memo' && !doc.meta[i].del) return doc.meta[i]; return null; }
-function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0 }; }); }
-function memoPut(L) { var r = memoRec() || { id: 'memo', u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { return { id: x.id, t: x.t, at: x.at }; }); touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
+function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0, ed: +x.ed || 0 }; }); }
+function memoPut(L) { var r = memoRec() || { id: 'memo', u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { var o = { id: x.id, t: x.t, at: x.at }; if (x.ed) o.ed = x.ed; return o; });   /* ed = 마지막 업데이트 시각(12/20 사용자 "수정하면 최근 수정시각으로 떠야지") */ touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
 function memoTab() { return '<button type="button" role="tab" class="ctab memotab" data-a="memoView" data-tab="memo" aria-selected="' + (ui.tplView === 7) + '" title="아무거나 한 줄씩 적는 곳">' + esc(tabLab('memo', 'Memo')) + '</button>'; }
 function memoBoardHtml(cos) {
   var L = memoList();
   var rows = L.map(function (x, i) {
     return '<div class="memor" role="row" data-i="' + i + '"><div class="memoc n" role="rowheader">' + (i + 1) + '</div>' +
       '<div class="memoc" role="cell"><textarea class="memoin autoh" rows="1" data-fk="memo-' + i + '" data-i="' + i + '" data-c="memoSet" data-e="memoEnt" data-nl="1" spellcheck="false" aria-label="' + (i + 1) + '번 메모">' + esc(x.t) + '</textarea></div>' +
-      '<div class="memoc memodc" role="cell"><time class="memod">' + (x.at ? wkWhen(x.at) : '') + '</time></div></div>';   // 쓴 시각 = 맨 뒤 작은 회색 글(12/20 사용자 "헷갈리자나 날짜 열 뭔데 · 뒤로 보내")
+      '<div class="memoc memodc" role="cell">' + memoWhenHtml(x) + '</div></div>';   // 쓴 시각 = 맨 뒤 작은 회색 글(12/20 사용자 "헷갈리자나 날짜 열 뭔데 · 뒤로 보내")
   }).join('');
   var body = '<section class="mgw memow"><div class="memot" role="table" aria-label="' + esc(tabLab('memo', 'Memo')) + '">' +
-    '<div class="memor memoh" role="row"><div class="memoc n" role="columnheader">No.</div><div class="memoc memohc" role="columnheader">메모</div><div class="memoc memodc memohc" role="columnheader">쓴 시각</div></div>' + rows +
-    '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="memoc memonc" role="cell"><input class="memoin memonewin" data-fk="memo-new" data-e="memoNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 메모 줄"></div></div></div></section>';
+    '<div class="memor memoh" role="row"><div class="memoc n" role="columnheader">No.</div><div class="memoc memohc" role="columnheader">메모</div><div class="memoc memodc memohc" role="columnheader">마지막 업데이트 시각</div></div>' + rows +
+    '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="memoc memonc" role="cell"><input class="memoin memonewin" data-fk="memo-new" data-e="memoNew" data-c="memoNewC" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 메모 줄"></div></div></div></section>';
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('memo', 'Memo')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
   return '<main class="main board tplv memov' + (SJ ? sjMainCls() : '') + '">' + rail +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
+}
+/* 시각 칸 = 최근 수정 시각. 고친 줄은 앞에 작게 "수정", 처음 쓴 시각은 마우스를 올리면 */
+function memoWhenHtml(x) {
+  var t = x.ed || x.at; if (!t) return '';
+  return '<time class="memod" title="' + (x.at ? '처음 쓴 시각 ' + wkWhen(x.at) : '') + (x.ed ? (x.at ? ' · ' : '') + '마지막 업데이트 ' + wkWhen(x.ed) : '') + '">' + (x.ed ? '<span class="memoed">수정</span>' : '') + wkWhen(t) + '</time>';
 }
 ACT.memoView = function (el, e) {
   if (e) e.stopPropagation();
@@ -306,7 +311,7 @@ function memoSave(el) {
   if (!L[i] || L[i].t === v) return false;
   if (!document.contains(el) && L[i].t !== el.defaultValue) return false;   // 자리가 바뀐 뒤 늦게 온 저장은 다른 줄에 안 씀
   if (!v) { L.splice(i, 1); change(function () { memoPut(L); }, '빈 줄은 지웠어 (Ctrl+Z로 되돌리기)'); return true; }
-  change(function () { L[i].t = v; memoPut(L); });
+  change(function () { L[i].t = v; L[i].ed = now(); if (!L[i].at) L[i].at = L[i].ed; memoPut(L); });
   return true;
 }
 CHG.memoSet = function (el) { if (!memoSave(el)) { var x = memoList()[+el.getAttribute('data-i')]; showSaved('[data-fk="' + el.getAttribute('data-fk') + '"]', x ? x.t : ''); } };
@@ -320,6 +325,7 @@ ENT.memoEnt = function (el) {
   ui.focus = window.__noFocus ? '' : to;
   if (!memoSave(el) && !window.__noFocus) memoGo(to);
 };
+CHG.memoNewC = function (el) { if (keepText(el.value)) { window.__noFocus = 1; try { ENT.memoNew(el); } finally { window.__noFocus = 0; } } };   // 새 줄 칸에 쓰고 Enter 없이 다른 데 눌러도 줄로 남김(글 안 잃게)
 ENT.memoNew = function (el) {
   var v = keepText(el.value); if (!v) return;
   var L = memoList(); L.push({ id: uid(), t: v, at: now() });
