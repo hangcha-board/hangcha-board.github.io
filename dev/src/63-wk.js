@@ -32,7 +32,7 @@ var WK_CASE = {
   pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
   stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모',
   pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태',   // 수주 110
-  suRep: 'Set-up 고객사 일정 회신', suRepAt: 'Set-up 회신 받은 날짜', suBook: 'Set-up 항공권 · 호텔 예약', suFix0: 'Set-up 확정 일정 시작', suFix1: 'Set-up 확정 일정 끝',   // 수주 114 상세일정(65-sud.js)
+  suRep: 'Set-up 메일 · 회신', suSentAt: 'Set-up 메일 보낸 날짜', suRepAt: 'Set-up 회신 받은 날짜', suBook: 'Set-up 항공권 · 호텔 예약', suFix0: 'Set-up 확정 일정 시작', suFix1: 'Set-up 확정 일정 끝',   // 수주 114 상세일정(65-sud.js)
   pjCarr: '운송사(선사)', pjMawb: 'MAWB', pjHawb: 'HAWB', pjBl: 'B/L 번호'   // 수주 113 운송장
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
@@ -45,7 +45,7 @@ var WK_VAL = {
   side: { me: '내 차례', wait: '기다림', done: '끝냄' }, who: { 'in': '내부', cu: '고객' }, urg: { r: '빨강', y: '노랑', g: '초록' },
   mode: { sea: '해운', air: '항공' }, pjSplit: { '1': '상이' }, pjEuSame: { '1': '고객사와 동일' }, pjCuT: { end: 'End-user', agent: 'Agent' }, nf: { '1': '포함' },
   pjShipDone: { '1': '출하 완료' }, pjArrDone: { '1': '도착 완료' }, suSt: { plan: '예정', done: '완료' },
-  suRep: { wait: '대기', got: '받음' }, suBook: { '1': '예약 끝' }, ok: { '1': '끝냄' }
+  suRep: { wait: '발송', sent: '발송', got: '회신 받음' }, suBook: { '1': '예약 끝' }, ok: { '1': '끝냄' }
 };
 function wkWeek0(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() - 4 + 7) % 7); return d.getTime(); }   // 그 주 목요일 0시
 function wkAdd(t, n) { var d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }

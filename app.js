@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":178};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":179};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -8972,14 +8972,14 @@ function pohSuTeams() { return ['글로벌CS팀']; }   // 12/20 사용자 "지�
 function pohSetupHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, T = pohSuTeams();
   var h = '<div class="pob pobsu"><span class="pobl"><b class="pobn">3</b>Set-up<small>현장 설치 지원</small></span><div class="pobc"><div class="trk posu" role="table" aria-label="Set-up">' +
-    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>인원</span><span>상태</span><span>고객 회신</span><span></span></div>';   // 12/20 사용자 "시기 인원 상태만 띄우고 나머진 다 상세일정으로" → 지원 팀은 상세일정 창 안
+    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>인원</span><span>상태</span><span>메일 · 회신</span><span></span></div>';   // 12/20 사용자 "시기 인원 상태만 띄우고 나머진 다 상세일정으로" → 지원 팀은 상세일정 창 안
   rows.forEach(function (l, i) {
     var lv = live && !l.closed, lab = self ? '단일' : pohLotLab(l, i), L = function (n) { return lab + ' Set-up ' + n; }, fk = function (f) { return 'posu-' + l.id + '-0-' + f; };
     var inp = function (f, ph, cls) { return pohTa(l, 0, f, l[f] || '', ph, cls, L(cls === 'posuw' ? '시기' : cls === 'posut' ? '지원 팀' : '인원'), 'pohSuSet', 'posu', lv); };   // 글 칸 = 줄바꿈 칸(긴 글 안 잘림, 12/20 상시)
     var st = pohSel(l, 0, 'suSt', l.suSt || '', POH_SUST.map(function (x) { return x[0]; }), '', 'posus' + (l.suSt === 'done' ? ' done' : ''), L('상태'), 'pohSuSet', 'posu', lv, false, function (v) { return (POH_SUST.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; });
     h += '<div class="posur' + (l.suSt === 'done' ? ' done' : '') + '" role="row" data-id="' + l.id + '"><span class="posun">' + esc(lab) + '</span>' +
       '<span class="posuc">' + (sudFixed(l) ? sudFixShow(l, true) : inp('suWhen', '확인 필요', 'posuw')) + '</span><span class="posuc">' + sudBoardPpl(l, lv, L) + '</span><span class="posuc">' + st + '</span>' +
-      '<span class="posuc posurep">' + sudRepSel(l, lv, 'posu', L('고객 회신')) + sudFixIn(l, lv, 'posu', L) + '</span><span class="posuc posudc">' + sudBoardLink(l) + '</span></div>';
+      '<span class="posuc posurep">' + sudRepSel(l, lv, 'posu', L('메일 · 회신')) + sudFixIn(l, lv, 'posu', L) + '</span><span class="posuc posudc">' + sudBoardLink(l) + '</span></div>';
   });
   return h + '</div></div></div>';
 }
@@ -10509,7 +10509,7 @@ var WK_CASE = {
   pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
   stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모',
   pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태',   // 수주 110
-  suRep: 'Set-up 고객사 일정 회신', suRepAt: 'Set-up 회신 받은 날짜', suBook: 'Set-up 항공권 · 호텔 예약', suFix0: 'Set-up 확정 일정 시작', suFix1: 'Set-up 확정 일정 끝',   // 수주 114 상세일정(65-sud.js)
+  suRep: 'Set-up 메일 · 회신', suSentAt: 'Set-up 메일 보낸 날짜', suRepAt: 'Set-up 회신 받은 날짜', suBook: 'Set-up 항공권 · 호텔 예약', suFix0: 'Set-up 확정 일정 시작', suFix1: 'Set-up 확정 일정 끝',   // 수주 114 상세일정(65-sud.js)
   pjCarr: '운송사(선사)', pjMawb: 'MAWB', pjHawb: 'HAWB', pjBl: 'B/L 번호'   // 수주 113 운송장
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
@@ -10522,7 +10522,7 @@ var WK_VAL = {
   side: { me: '내 차례', wait: '기다림', done: '끝냄' }, who: { 'in': '내부', cu: '고객' }, urg: { r: '빨강', y: '노랑', g: '초록' },
   mode: { sea: '해운', air: '항공' }, pjSplit: { '1': '상이' }, pjEuSame: { '1': '고객사와 동일' }, pjCuT: { end: 'End-user', agent: 'Agent' }, nf: { '1': '포함' },
   pjShipDone: { '1': '출하 완료' }, pjArrDone: { '1': '도착 완료' }, suSt: { plan: '예정', done: '완료' },
-  suRep: { wait: '대기', got: '받음' }, suBook: { '1': '예약 끝' }, ok: { '1': '끝냄' }
+  suRep: { wait: '발송', sent: '발송', got: '회신 받음' }, suBook: { '1': '예약 끝' }, ok: { '1': '끝냄' }
 };
 function wkWeek0(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() - 4 + 7) % 7); return d.getTime(); }   // 그 주 목요일 0시
 function wkAdd(t, n) { var d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }
@@ -11041,17 +11041,16 @@ if (SJ && typeof window !== 'undefined') window.addEventListener('contextmenu', 
 /* ───────── Set-up 상세일정 창 (수주 114, 12/20 사용자 "이 내용 다 적어야 하는데" + 실제 메일 '설치 대응 인력 준비' 그림 → "너무 복잡해지니까. 저기에 작은 글씨로 '상세일정'으로 넣자") ─────────
  * Set-up 판(55-pohead pohSetupHtml)은 항차마다 한 줄 그대로, 줄 끝 작은 글씨 "상세일정" → 떠 있는 창(33-win.js 공통: 옮기기 · 최대화 · 크기 · 기억 · Esc).
  * 창 = 세 덩어리(번호):
- *   1 출장 일정 = 시기(판과 같은 칸 suWhen) · 고객사 일정 회신 [대기 | 받음 + 받은 날짜] · 받음이면 하위 줄 "항공권 · 호텔 예약" 체크.
+ *   1 출장 일정 = 시기(판과 같은 칸 suWhen) · 메일 · 회신 [미발송 | 발송 + 보낸 날 | 회신 받음 + 받은 날](수주 118) · 받음이면 하위 줄 "항공권 · 호텔 예약" 체크.
  *     회신 대기(또는 안 고름)인데 시기가 2주 안 · 지났으면 빨간 "회신 대기 · D-n".
  *   2 출장 인원 = 팀 줄 여러 개(번호 · 팀 = 글로벌CS팀 · 직접 적은 팀(기억) · 직접 입력 · 인원 · 이름(선택, 쉼표 · "외 n명")) + 팀 밑 세부 줄(예: 시스템 2 · 전장 1).
  *     세부 인원을 적으면 팀 인원 칸이 비어도 세부 합으로 셈, 직접 적은 팀 인원과 세부 합이 다르면 빨간 "세부 합 n". 맨 아래 합계 = 굵은 선 + 굵은 숫자(상시 "합계는 굵게").
  *   3 현장 대응 계획 = 번호 붙은 할 일 줄(체크 · 하위 줄). 처음엔 빈 목록, "틀 깔기" = 저장한 틀(없으면 기본 4줄, 일반 문구만)을 한 번에. "지금 목록을 틀로 저장" = 다음부터 이 목록.
- *   맨 아래 "Set-up 안내 복사" = 세 덩어리를 메일 글로(판 Set-up 줄 우클릭에도).
  * 판 줄: 팀이 하나 · 세부 없음 · 이름 없음이면 판의 지원 팀 · 인원 칸 = 창 첫 줄과 같은 자료(고치면 같이). 그보다 많으면 판엔 "글로벌CS팀 외 1팀" · "5명"(읽기만, 누르면 창).
  * 저장 = 항차(단일이면 P\u004f) 칸 더하기만: suRep('wait' | 'got') · suRepAt · suBook('1') · suCrew [{t, n, nm, lv}] · suPlan [{t, ok, lv}]. 옛 suTeam · suPpl = 상세 첫 줄로 보여 줌(지우지 않음).
  * 틀 = meta().suPlanTpl [{t, lv}]. 금주 변경사항 = 63-wk WK_SUC · WK_SUP · WK_CASE */
 var SUD_DEF = ['설비 설치 상태 및 Hook-up 점검', '초기 Turn-On 및 정상 가동 확인', 'Main Tool Interface 연동 및 운전 상태 확인', '초기 가동 중 특이사항 대응 및 설비 안정화'];   // 기본 틀(일반 설치 문구, 회사 · 고객 이름 없음)
-var SUD_REP = [['wait', '대기'], ['got', '받음']];
+var SUD_REP = [['sent', '발송'], ['got', '회신 받음']];   // 수주 118: 메일 · 회신 3단계 = 미발송('') → 발송(sent) → 회신 받음(got). 옛 'wait'(대기) = 발송으로 읽음(자료는 안 고침)
 function sudN(v) { var m = /\d+/.exec(String(v == null ? '' : v)); return m ? +m[0] : null; }
 function sudCrew(l) {   // 보이는 인원 줄(읽기): 저장한 줄 → 없으면 옛 판 값(지원 팀 · 인원) 한 줄 → 그것도 없으면 빈 줄 하나
   if (Array.isArray(l.suCrew)) return l.suCrew.length ? l.suCrew : [{ t: '', n: '' }];
@@ -11079,7 +11078,7 @@ function sudWhenT(v) {
 }
 function sudDays(t) { var a = new Date(now()); a.setHours(0, 0, 0, 0); return Math.round((t - a.getTime()) / 864e5); }
 function sudLate(l) {   // (확정 = 회신 받음이라 늘 null)   // 회신 대기(안 고른 것 포함)인데 시기가 2주 안 · 이미 지남 → 남은 날, 아니면 null
-  if (l.suRep === 'got' || l.suSt === 'done') return null;
+  if (sudRepV(l) === 'got' || l.suSt === 'done') return null;
   var t = sudWhenT(l.suWhen); if (t == null) return null; var n = sudDays(t); return n <= 14 ? n : null;
 }
 function sudDn(n) { return n > 0 ? 'D-' + n : n === 0 ? 'D-day' : 'D+' + -n; }
@@ -11087,16 +11086,29 @@ function sudRepAtShow(v) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseR
 
 /* 고객 회신 [대기 | 받음] = 판 Set-up 줄 · 상세일정 창 같은 자료 suRep(수주 117, 사용자 "그것도 여튼 회신이 필요한 사항인거야" · "거기 공간도 많으니까").
  * 보이는 글: 대기 = "대기 · D+n"(대기로 바꾼 날부터 지난 날, suRepWt), 받음 = "받음 · 받은 날"(창에 적은 날 suRepAt, 없으면 받음으로 바꾼 날 suRepGt). 대기 = 주황 글, 빨간 느낌표 없음 */
-function sudRepDn(l) { if (!l.suRepWt) return ''; var a = new Date(now()), b = new Date(+l.suRepWt); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return 'D+' + Math.max(0, Math.round((a - b) / 864e5)); }
-function sudRepGotDay(l) { var r = /^\d{4}-\d{2}-\d{2}$/.test(l.suRepAt || '') && parseRdd(l.suRepAt), t = r ? r.t : l.suRepGt ? +l.suRepGt : 0; return t ? (new Date(t).getMonth() + 1) + '/' + new Date(t).getDate() : String(l.suRepAt || ''); }
-function sudRepLab(l, v) { if (v === 'wait') { var d = sudRepDn(l); return '대기' + (d ? ' · ' + d : ''); } if (v === 'got') { var g = sudRepGotDay(l); return '받음' + (g ? ' · ' + g : ''); } return v; }
+/* 수주 118(12/20 사용자 "내가 메일 보냈는지 체크하고 그 다음 회신 왔는지를 하는 게 맞겠다"): 한 칸 "메일 · 회신" 3단계.
+ * ① 미발송(회색) → ② 발송 · 보낸 날 · D+n(주황, 보낸 날부터) → ③ 회신 받음 · 받은 날(초록, 확정 일정 칸 열림). 고르면 날짜 = 오늘(suSentAt · suRepAt 'YYYY-MM-DD', 창에서 고침).
+ * 옛 자료: 'wait' = 발송, 보낸 날 = 대기로 바꾼 때(suRepWt). 옛 받음 날 = suRepAt 없으면 suRepGt. 칸은 더하기만 */
+function sudRepV(l) { return l.suRep === 'got' ? 'got' : l.suRep === 'sent' || l.suRep === 'wait' ? 'sent' : ''; }
+function sudDayT(v, ms) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseRdd(v); return r ? r.t : ms ? +ms : null; }
+function sudSentT(l) { return sudDayT(l.suSentAt, l.suRepWt); }
+function sudGotT(l) { return sudDayT(l.suRepAt, l.suRepGt); }
+function sudMd(t) { return t == null ? '' : (new Date(t).getMonth() + 1) + '/' + new Date(t).getDate(); }
+function sudRepDn(l) { var t = sudSentT(l); if (t == null) return ''; var a = new Date(now()), b = new Date(t); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return 'D+' + Math.max(0, Math.round((a - b) / 864e5)); }
+function sudRepGotDay(l) { return sudMd(sudGotT(l)) || String(l.suRepAt || ''); }
+function sudRepLab(l, v) {
+  if (v === 'sent') { var t = sudSentT(l); return '발송' + (t != null ? ' · ' + sudMd(t) + ' · ' + sudRepDn(l) : ''); }
+  if (v === 'got') { var g = sudRepGotDay(l); return '회신 받음' + (g ? ' · ' + g : ''); }
+  return v;
+}
 function sudRepSel(l, live, pre, lab) {
-  var rep = l.suRep === 'got' || l.suRep === 'wait' ? l.suRep : '';
-  return pohSel(l, 0, 'suRep', rep, SUD_REP.map(function (x) { return x[0]; }), '', 'sudrep nobang' + (rep ? ' ' + rep : ''), lab, 'sudSet', pre, live, false, function (v) { return sudRepLab(l, v); }).replace(/>확인 필요<\/option>/g, '>선택</option>');
+  var rep = sudRepV(l);
+  return pohSel(l, 0, 'suRep', rep, SUD_REP.map(function (x) { return x[0]; }), '', 'sudrep nobang' + (rep ? ' ' + rep : ''), lab, 'sudSet', pre, live, false, function (v) { return sudRepLab(l, v); }).replace(/>확인 필요<\/option>/g, '>미발송</option>')
+    .replace('<select', '<select title="메일 · 회신: 미발송 → 발송(보낸 날부터 D+n) → 회신 받음. 날짜는 고른 날로 들어가고, 상세일정 창에서 고침"');
 }
 /* 확정 일정(수주 117, 사용자 "이럴까?" → 회신 받으면 확정 날짜까지): 회신 = 받음이면 [시작] ~ [끝] 날짜 칸(판 · 창 같은 칸, suFix0 · suFix1 'YYYY-MM-DD').
  * 시작을 적으면 판 시기 칸 = 확정 날짜 + 초록 ✓ "확정"(출하 완료와 같은 모양). 옛 시기 글(suWhen, 예: 1월 초)은 지우지 않음(창에 "처음 시기"로, 금주 변경사항에 기록) */
-function sudFixed(l) { return l.suRep === 'got' && /^\d{4}-\d{2}-\d{2}$/.test(l.suFix0 || ''); }
+function sudFixed(l) { return sudRepV(l) === 'got' && /^\d{4}-\d{2}-\d{2}$/.test(l.suFix0 || ''); }
 function sudFixT(v) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseRdd(v); return r ? r.t : null; }
 function sudFixTxt(l) {
   var a = sudFixT(l.suFix0), b = sudFixT(l.suFix1); if (a == null) return '';
@@ -11106,7 +11118,7 @@ function sudFixTxt(l) {
 function sudFixDone(l) { return sudFixed(l) && /^\d{4}-\d{2}-\d{2}$/.test(l.suFix1 || ''); }   // 시작 · 끝 다 적음 = 판에선 확정 칸 숨김(시기 칸이 보여 줌)
 function sudFixShow(l, board) { return '<span class="sudfixed"' + (board ? ' data-a="suOpen" data-id="' + l.id + '" role="button"' : '') + ' title="고객 회신으로 확정된 Set-up 일정' + (String(l.suWhen || '').trim() ? ' (처음 적은 시기: ' + esc(l.suWhen) + ')' : '') + (board ? ' · 누르면 상세일정에서 고침' : '') + '"><span class="podone"><i aria-hidden="true">✓</i>확정</span>' + esc(sudFixTxt(l)) + '</span>'; }
 function sudFixIn(l, live, pre, L) {
-  if (l.suRep !== 'got' || (pre === 'posu' && sudFixDone(l))) return '';
+  if (sudRepV(l) !== 'got' || (pre === 'posu' && sudFixDone(l))) return '';
   var v = function (f) { var t = sudFixT(l[f]); return t != null ? pohWd(t) : String(l[f] || ''); };
   return '<span class="sudfix"><small>확정 일정</small>' + pohIn(l, 0, 'suFix0', v('suFix0'), '시작', 'sudfix0 nobang', L('확정 일정 시작'), 'sudSet', pre, live) + '<small>~</small>' + pohIn(l, 0, 'suFix1', v('suFix1'), '끝', 'sudfix1 nobang', L('확정 일정 끝'), 'sudSet', pre, live) + '</span>';
 }
@@ -11121,7 +11133,7 @@ function sudRoCell(l, v, lab) {   // 상세에서 모은 값 = 읽기만(누르�
 function sudBoardLink(l) {
   var t = sudTotal(l), P = sudPlan(l).filter(function (x) { return String(x.t || '').trim(); }), late = sudLate(l), S = [];
   if (t != null) S.push(t + '명'); if (P.length) S.push('계획 ' + P.length + '개');
-  return '<button type="button" class="posud" data-a="suOpen" data-id="' + l.id + '" title="지원 팀 · 출장 일정 · 출장 인원 · 현장 대응 계획 (우클릭 = Set-up 안내 복사)">상세일정</button>' +   // 12/20 사용자 "설치 상세일정은 느낌표 없어도 돼" → 링크에 빨간 ! 안 붙임
+  return '<button type="button" class="posud" data-a="suOpen" data-id="' + l.id + '" title="지원 팀 · 출장 일정 · 출장 인원 · 현장 대응 계획">상세일정</button>' +   // 12/20 사용자 "설치 상세일정은 느낌표 없어도 돼" → 링크에 빨간 ! 안 붙임
     (S.length ? '<small class="posuds">' + esc(S.join(' · ')) + '</small>' : '');
 }
 ACT.suOpen = function (el, e) {
@@ -11141,21 +11153,21 @@ function sudPopHtml(p) {
   return '<div class="pop sudpop" role="dialog" aria-label="Set-up 상세일정"' + winAttr('sud', p.x, p.y) + '>' +
     '<div class="prch"><b>Set-up 상세일정<small>' + esc((po && po.pjPo ? 'P\u004f ' + String(po.pjPo).trim() + ' · ' : pono ? pono + ' · ' : '') + lab) + '</small></b><span class="winbs">' + winBtns('sud') + '<button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></span></div>' +
     '<div class="prcb poh sudet" data-id="' + l.id + '">' + (sudSec1(l, live, L) + sudSec2(l, live, L) + sudSec3(l, live, L)).replace(/>확인 필요<\/option>/g, '>선택</option>') + '</div>' +   // 창 안 = 느낌표 · "확인 필요" 없이(사용자 "상세일정은 느낌표 없어도 돼", 50-bang 이 .sudet 건너뜀)
-    '<div class="sudft"><button type="button" class="btn sm" data-a="sudCopy" data-id="' + l.id + '" title="출장 일정 · 출장 인원 · 현장 대응 계획을 메일에 붙일 글로 복사">Set-up 안내 복사</button><small>메일에 붙일 글 (1 · 2 · 3 그대로)</small></div>' +
   '</div>' + (p.menu ? bangPopHtml(p.menu) : '');
 }
 function sudHead(n, t, sub) { return '<h4 class="sudh"><b class="sudn">' + n + '</b>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</h4>'; }
 function sudSec1(l, live, L) {
-  var rep = l.suRep === 'got' || l.suRep === 'wait' ? l.suRep : '', late = sudLate(l), t = sudWhenT(l.suWhen);
+  var rep = sudRepV(l), late = sudLate(l), t = sudWhenT(l.suWhen);
   var hint = t != null ? '<small class="sudhint">' + (/^\d/.test(String(l.suWhen || '').trim()) && !/월/.test(l.suWhen) ? '' : '≈ ' + pohWd(t) + ' · ') + sudDn(sudDays(t)) + '</small>' : '';
-  var repSel = sudRepSel(l, live, 'sud', L('고객사 일정 회신'));
+  var repSel = sudRepSel(l, live, 'sud', L('메일 · 회신'));
   var h = '<section class="sudsec">' + sudHead(1, '출장 일정') + '<div class="sudkv">' +
     (sudFixed(l) ? '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + sudFixShow(l) + '<small class="sudhint">' + sudDn(sudDays(sudFixT(l.suFix0))) + '</small></span></div>' +
       '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>처음 적은 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '', 'sudwhen', L('처음 적은 시기'), 'sudSet', 'sud', live) + '</span></div>'
     : '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '', 'sudwhen', L('시기'), 'sudSet', 'sud', live) + hint + '</span></div>') +
-    '<div class="sudr1"><span class="sudk">고객사 일정 회신</span><span class="sudv">' + repSel +
-      (rep === 'got' ? pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), l.suRepGt && !l.suRepAt ? '받은 날짜 ' + sudRepGotDay(l) + ' (받음 고른 날)' : '받은 날짜', 'sudrepat', L('회신 받은 날짜'), 'sudSet', 'sud', live) + sudFixIn(l, live, 'sud', L) : '') +
-      (late != null ? '<span class="sudwarn" title="고객사 일정 회신이 아직 없는데 Set-up 시기가 2주 안이야">회신 대기 · Set-up ' + sudDn(late) + '</span>' : '') + '</span></div>';   // 회색 글만(빨간 느낌표 X, 사용자 "상세일정은 느낌표 없어도 돼")
+    '<div class="sudr1"><span class="sudk">메일 · 회신</span><span class="sudv">' + repSel +
+      (rep ? '<span class="sudfix"><small>보낸 날</small>' + pohIn(l, 0, 'suSentAt', sudRepAtShow(l.suSentAt), l.suRepWt && !l.suSentAt ? sudMd(+l.suRepWt) + ' (대기로 표시한 날)' : '', 'sudrepat nobang', L('메일 보낸 날짜'), 'sudSet', 'sud', live) + '</span>' : '') +
+      (rep === 'got' ? '<span class="sudfix"><small>받은 날</small>' + pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), l.suRepGt && !l.suRepAt ? sudRepGotDay(l) + ' (받음 고른 날)' : '', 'sudrepat nobang', L('회신 받은 날짜'), 'sudSet', 'sud', live) + '</span>' + sudFixIn(l, live, 'sud', L) : '') +
+      (late != null ? '<span class="sudwarn" title="고객사 일정 회신이 아직 없는데 Set-up 시기가 2주 안이야">' + (rep ? '회신 대기' : '메일 미발송') + ' · Set-up ' + sudDn(late) + '</span>' : '') + '</span></div>';   // 회색 글만(빨간 느낌표 X, 사용자 "상세일정은 느낌표 없어도 돼")
   if (rep === 'got') h += '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>항공권 · 호텔 예약</span><span class="sudv"><label class="pochk' + (l.suBook ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="sud-' + l.id + '-0-suBook" data-id="' + l.id + '" data-k="0" data-f="suBook" data-c="sudSet"' + (l.suBook ? ' checked' : '') + (live ? '' : ' disabled') + '>예약 끝</label></span></div>';
   return h + '</div></section>';
 }
@@ -11212,15 +11224,15 @@ function sudSec3(l, live, L) {
 
 /* ── 저장 ── */
 CHG.sudSet = function (el) {
-  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(suWhen|suRep|suRepAt|suBook|suFix0|suFix1)$/.test(f)) return false;
+  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(suWhen|suRep|suRepAt|suSentAt|suBook|suFix0|suFix1)$/.test(f)) return false;
   var v = f === 'suBook' ? (el.checked ? '1' : '') : keepLine(el.value).trim();
-  if (f === 'suRep' && v && !/^(wait|got)$/.test(v)) v = '';
+  if (f === 'suRep' && v && !/^(sent|got)$/.test(v)) v = '';
   if ((f === 'suFix0' || f === 'suFix1') && v) { var dx = parseDateIn(v.replace(/\([^)]*\)/g, ''), now()); if (dx) v = dx; else { el.classList.add('bad'); toast('날짜로 못 읽었어 (1/5 · 2027.1.5 꼴로)'); return false; } }   // 확정 일정 = 앞으로 올 날
-  if (f === 'suRepAt' && v) { var d = parseDateIn(v.replace(/\([^)]*\)/g, ''), now(), true); if (d) v = d; }   // 받은 날 = 지난 일(연도 규칙 past)
-  if (String(o[f] || '') === v) { if (f === 'suRepAt') el.value = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv = sudFixT(v); if (tv != null) el.value = pohWd(tv); } showSaved('[data-fk="' + fk + '"]', v); return false; }
+  if ((f === 'suRepAt' || f === 'suSentAt') && v) { var d = parseDateIn(v.replace(/\([^)]*\)/g, ''), now(), true); if (d) v = d; }   // 받은 날 = 지난 일(연도 규칙 past)
+  if (String(o[f] || '') === v) { if (f === 'suRepAt' || f === 'suSentAt') el.value = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv = sudFixT(v); if (tv != null) el.value = pohWd(tv); } showSaved('[data-fk="' + fk + '"]', v); return false; }
   if (f !== 'suBook') ui.focus = ui.focus || fk;
-  change(function () { if (v) o[f] = v; else delete o[f]; if (f === 'suRep' && v === 'wait') o.suRepWt = now(); if (f === 'suRep' && v === 'got') o.suRepGt = now(); touch('cases', o); });   // 대기 · 받음으로 바꾼 때 = 기록(D+n · 받은 날)
-  var sv = v; if (f === 'suRepAt' && v) sv = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv2 = sudFixT(v); if (tv2 != null) sv = pohWd(tv2); }   // 칸엔 보이는 모양(요일까지)
+  change(function () { if (v) o[f] = v; else delete o[f]; if (f === 'suRep' && v === 'sent' && !o.suSentAt && !o.suRepWt) o.suSentAt = ymd(now()); if (f === 'suRep' && v === 'got' && !o.suRepAt && !o.suRepGt) o.suRepAt = ymd(now()); touch('cases', o); });   // 대기 · 받음으로 바꾼 때 = 기록(D+n · 받은 날)
+  var sv = v; if ((f === 'suRepAt' || f === 'suSentAt') && v) sv = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv2 = sudFixT(v); if (tv2 != null) sv = pohWd(tv2); }   // 칸엔 보이는 모양(요일까지)
   showSaved('[data-fk="' + fk + '"]', sv); return true;
 };
 CHG.sudCrewSet = function (el) {
@@ -11274,35 +11286,8 @@ ACT.sudTplSave = function (el, e) {
   change(function () { var m = meta(); m.suPlanTpl = T; touch('meta', m); }, '틀로 저장했어: ' + T.length + '줄 (다음부터 "틀 깔기"로 이 목록)');
 };
 
-/* ── Set-up 안내 복사 (메일 '설치 대응 인력 준비' 꼴: 덩어리 = ". 제목", 줄 = "•", 하위 = "-") ── */
-function sudCrewText(l) {
-  return sudGroups(sudCrew(l)).map(function (g) {
-    var N = sudGN(g), nm = String(g.r.t || '').trim(), who = String(g.r.nm || '').trim(), subs = g.subs.map(function (s) { var t = String(s.r.t || '').trim(), n = sudN(s.r.n); return t || n != null ? (t + (n != null ? ' ' + n + '인' : '')).trim() : ''; }).filter(Boolean);
-    if (!nm && !N.has && !who && !subs.length) return '';
-    var inner = [who, subs.join(', ')].filter(Boolean).join('; ');
-    return ((nm || '팀 미정') + (N.has ? ' ' + N.eff + '인' : '')) + (inner ? '(' + inner + ')' : '');
-  }).filter(Boolean).join(', ');
-}
-function sudMail(l) {
-  var B = '    •  ', S = '         - ', when = sudFixed(l) ? sudFixTxt(l) : String(l.suWhen || '').trim(), crew = sudCrewText(l), tot = sudTotal(l), L = ['설치 대응 인력 준비'];
-  var one = [];
-  if (when) one.push(B + '출장 일정 : ' + when + ' Set-up 일정에 맞춰 대응 예정' + (l.suRep === 'got' ? '' : ' (고객사 요구 일정을 미리 회신해 주시면, 사전에 항공권 및 호텔 예약을 준비할 수 있도록 하겠습니다.)'));
-  if (crew) one.push(B + '예상 출장 인원 : ' + crew + (tot != null && sudGroups(sudCrew(l)).length > 1 ? ' — 총 ' + tot + '인' : ''));
-  if (one.length) L.push(' . 출장 일정 및 인원'), L.push.apply(L, one);
-  var P = sudPlan(l).filter(function (x) { return String(x.t || '').trim(); });
-  if (P.length) { L.push(' . 현장 대응 계획'); P.forEach(function (x) { L.push((x.lv ? S : B) + String(x.t).trim().replace(/\s*\n\s*/g, ' ')); }); }
-  if (L.length === 1) return '';
-  L.push('', '위 내용으로 확인 해주시기 바랍니다.');
-  return L.join('\n');
-}
-ACT.sudCopy = function (el, e) {
-  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')]; if (!o) return;
-  if (ui.pop && ui.pop.type === 'sudctx') { ui.pop = null; render(); }
-  var t = sudMail(o); if (!t) { toast('적힌 게 없어 (시기 · 인원 · 계획 중 하나는 적어 줘)'); return; }
-  var ok = function () { toast('Set-up 안내를 복사했어 (메일에 붙여 넣기)'); };
-  try { navigator.clipboard.writeText(t).then(ok, function () { wkCopyOld(t); ok(); }); } catch (x) { wkCopyOld(t); ok(); }
-};
-/* 판 Set-up 줄 우클릭 = 상세일정 열기 · Set-up 안내 복사 (빈 칸 우클릭 = 느낌표 메뉴가 먼저) */
+/* 수주 118: "Set-up 안내 복사"(메일 글 복사) 전부 뺌 — 12/20 사용자 "안내 복사 이거 전체에서 다 빼. 아무것도 필요 없어" */
+/* 판 Set-up 줄 우클릭 = 상세일정 열기 (빈 칸 우클릭 = 느낌표 메뉴가 먼저) */
 if (SJ && typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
   var r = e.target && e.target.closest && e.target.closest('.poh .posur[data-id]'); if (!r || ui.modal || ui.linkFrom || e.defaultPrevented) return;
   var t = e.target; if ((t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.selectionStart !== t.selectionEnd && !t.readOnly) return;   // 글을 골라 둔 칸 = 브라우저 메뉴(복사)
@@ -11313,7 +11298,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('contextmen
 function sudCtxHtml(p) {
   var o = IX.cs[p.id]; if (!o) return '';
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx">' + esc(sudLab(o)) + ' Set-up</div>' +
-    '<button type="button" data-a="suOpen" data-id="' + o.id + '">상세일정 열기</button><button type="button" data-a="sudCopy" data-id="' + o.id + '">Set-up 안내 복사</button></div>';
+    '<button type="button" data-a="suOpen" data-id="' + o.id + '">상세일정 열기</button></div>';
 }
 /* 창 안 빈 칸 우클릭 = 느낌표 메뉴를 창 위에 따로(창은 그대로). 다른 데를 누르면 그 메뉴만 닫힘 */
 if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
