@@ -85,7 +85,7 @@ function sudFixIn(l, live, pre, L) {
 /* ── 판 줄(55-pohead pohSetupHtml이 부름) ── */
 function sudBoardPpl(l, lv, L) {
   if (!sudSimple(l)) { var t = sudTotal(l); return sudRoCell(l, t == null ? '' : t + '명', L('인원')); }
-  return pohTa(l, 0, 'suPpl', String(sudCrew(l)[0].n || ''), '예: 2명', 'posup', L('인원'), 'pohSuSet', 'posu', lv);
+  return pohTa(l, 0, 'suPpl', String(sudCrew(l)[0].n || ''), '확인 필요', 'posup', L('인원'), 'pohSuSet', 'posu', lv);
 }
 function sudRoCell(l, v, lab) {   // 상세에서 모은 값 = 읽기만(누르면 창). 프레젠테이션에도 값으로 보이게 칸 모양
   return '<input class="pgi sudro nobang" readonly value="' + esc(v) + '" size="' + Math.max(2, String(v).replace(/[\u2e80-\uffff]/g, 'xx').length + 1) + '" data-a="suOpen" data-id="' + l.id + '" aria-label="' + esc(lab + ' (상세일정에서 고침)') + '" title="상세일정에서 고침 (누르면 열림)" tabindex="-1">';
@@ -122,11 +122,11 @@ function sudSec1(l, live, L) {
   var repSel = sudRepSel(l, live, 'sud', L('메일 · 회신'));
   var h = '<section class="sudsec">' + sudHead(1, '출장 일정') + '<div class="sudkv">' +
     (sudFixed(l) ? '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + sudFixShow(l) + '<small class="sudhint">' + sudDn(sudDays(sudFixT(l.suFix0))) + '</small></span></div>' +
-      '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>처음 적은 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '예: 1월 초', 'sudwhen', L('처음 적은 시기'), 'sudSet', 'sud', live) + '</span></div>'
-    : '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '예: 1월 초 · 2027.1.12', 'sudwhen', L('시기'), 'sudSet', 'sud', live) + hint + '</span></div>') +
+      '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>처음 적은 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '', 'sudwhen', L('처음 적은 시기'), 'sudSet', 'sud', live) + '</span></div>'
+    : '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '', 'sudwhen', L('시기'), 'sudSet', 'sud', live) + hint + '</span></div>') +
     '<div class="sudr1"><span class="sudk">메일 · 회신</span><span class="sudv">' + repSel +
-      (rep ? '<span class="sudfix"><small>보낸 날</small>' + pohIn(l, 0, 'suSentAt', sudRepAtShow(l.suSentAt), l.suRepWt && !l.suSentAt ? sudMd(+l.suRepWt) + ' (대기로 표시한 날)' : '예: 12/22', 'sudrepat nobang', L('메일 보낸 날짜'), 'sudSet', 'sud', live) + '</span>' : '') +
-      (rep === 'got' ? '<span class="sudfix"><small>받은 날</small>' + pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), l.suRepGt && !l.suRepAt ? sudRepGotDay(l) + ' (받음 고른 날)' : '예: 12/22', 'sudrepat nobang', L('회신 받은 날짜'), 'sudSet', 'sud', live) + '</span>' + sudFixIn(l, live, 'sud', L) : '') +
+      (rep ? '<span class="sudfix"><small>보낸 날</small>' + pohIn(l, 0, 'suSentAt', sudRepAtShow(l.suSentAt), l.suRepWt && !l.suSentAt ? sudMd(+l.suRepWt) + ' (대기로 표시한 날)' : '', 'sudrepat nobang', L('메일 보낸 날짜'), 'sudSet', 'sud', live) + '</span>' : '') +
+      (rep === 'got' ? '<span class="sudfix"><small>받은 날</small>' + pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), l.suRepGt && !l.suRepAt ? sudRepGotDay(l) + ' (받음 고른 날)' : '', 'sudrepat nobang', L('회신 받은 날짜'), 'sudSet', 'sud', live) + '</span>' + sudFixIn(l, live, 'sud', L) : '') +
       (late != null ? '<span class="sudwarn" title="고객사 일정 회신이 아직 없는데 Set-up 시기가 2주 안이야">' + (rep ? '회신 대기' : '메일 미발송') + ' · Set-up ' + sudDn(late) + '</span>' : '') + '</span></div>';   // 회색 글만(빨간 느낌표 X, 사용자 "상세일정은 느낌표 없어도 돼")
   if (rep === 'got') h += '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>항공권 · 호텔 예약</span><span class="sudv"><label class="pochk' + (l.suBook ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="sud-' + l.id + '-0-suBook" data-id="' + l.id + '" data-k="0" data-f="suBook" data-c="sudSet"' + (l.suBook ? ' checked' : '') + (live ? '' : ' disabled') + '>예약 끝</label></span></div>';
   return h + '</div></section>';
@@ -138,16 +138,16 @@ function sudSec2(l, live, L) {
   G.forEach(function (g, gi) {
     var i = g.i, x = g.r, N = sudGN(g), fk = 'suc-' + l.id + '-' + i + '-t', LL = function (n) { return L((gi + 1) + '번 팀 ' + n); };
     var team = live && ui.pohOwn === fk ? pohTa(l, i, 't', x.t || '', '팀 이름', 'sudteam', LL('팀'), 'sudCrewSet', 'suc', live) : pohSel(l, i, 't', x.t || '', T, '', 'sudteam', LL('팀'), 'sudCrewSet', 'suc', live, true);
-    var nIn = pohIn(l, i, 'n', x.n || '', N.anySub ? String(N.sum) : '예: 2', 'sudnum' + (N.anySub && N.typed == null ? ' nobang' : ''), LL('인원'), 'sudCrewSet', 'suc', live);
+    var nIn = pohIn(l, i, 'n', x.n || '', N.anySub ? String(N.sum) : '', 'sudnum' + (N.anySub && N.typed == null ? ' nobang' : ''), LL('인원'), 'sudCrewSet', 'suc', live);
     var mis = N.anySub && N.typed != null && N.typed !== N.sum ? '<span class="sudmis" title="팀 인원(' + N.typed + ')과 세부 인원 합(' + N.sum + ')이 달라">세부 합 ' + N.sum + '</span>' : '';
     h += '<div class="sudgrp"><div class="sudr" role="row" data-k="' + i + '" data-pgr="sudc"><span class="sudno">' + (gi + 1) + '</span><span class="sudc">' + team + '</span><span class="sudc">' + nIn + mis + '</span>' +
-      '<span class="sudc">' + pohTa(l, i, 'nm', x.nm || '', '예: 홍길동 외 1명', 'sudnm nobang', LL('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
+      '<span class="sudc">' + pohTa(l, i, 'nm', x.nm || '', '이름 (선택)', 'sudnm nobang', LL('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
       sudActs(l, 'crew', i, live, true) + '</div>';
     g.subs.forEach(function (s, si) {
       var LS = function (n) { return L((gi + 1) + '-' + (si + 1) + ' 세부 ' + n); };
       h += '<div class="sudr sub" role="row" data-k="' + s.i + '" data-pgr="sudc"><span class="sudno">' + (gi + 1) + '-' + (si + 1) + '</span>' +
-        '<span class="sudc"><i class="sudbr" aria-hidden="true"></i>' + pohIn(l, s.i, 't', s.r.t || '', '예: 시스템', 'sudsubt', LS('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
-        '<span class="sudc">' + pohIn(l, s.i, 'n', s.r.n || '', '예: 2', 'sudnum', LS('인원'), 'sudCrewSet', 'suc', live) + '</span><span class="sudc"></span>' + sudActs(l, 'crew', s.i, live, false) + '</div>';
+        '<span class="sudc"><i class="sudbr" aria-hidden="true"></i>' + pohIn(l, s.i, 't', s.r.t || '', '', 'sudsubt', LS('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
+        '<span class="sudc">' + pohIn(l, s.i, 'n', s.r.n || '', '', 'sudnum', LS('인원'), 'sudCrewSet', 'suc', live) + '</span><span class="sudc"></span>' + sudActs(l, 'crew', s.i, live, false) + '</div>';
     });
     h += '</div>';
   });
@@ -187,7 +187,7 @@ CHG.sudSet = function (el) {
   var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(suWhen|suRep|suRepAt|suSentAt|suBook|suFix0|suFix1)$/.test(f)) return false;
   var v = f === 'suBook' ? (el.checked ? '1' : '') : keepLine(el.value).trim();
   if (f === 'suRep' && v && !/^(sent|got)$/.test(v)) v = '';
-  if ((f === 'suFix0' || f === 'suFix1') && v) { var dx = parseDateIn(v.replace(/\([^)]*\)/g, ''), now()); if (dx) v = dx; else { el.classList.add('bad'); toast('날짜로 못 읽었어 (예: 1/5 · 2027.1.5)'); return false; } }   // 확정 일정 = 앞으로 올 날
+  if ((f === 'suFix0' || f === 'suFix1') && v) { var dx = parseDateIn(v.replace(/\([^)]*\)/g, ''), now()); if (dx) v = dx; else { el.classList.add('bad'); toast('날짜로 못 읽었어 (1/5 · 2027.1.5 꼴로)'); return false; } }   // 확정 일정 = 앞으로 올 날
   if ((f === 'suRepAt' || f === 'suSentAt') && v) { var d = parseDateIn(v.replace(/\([^)]*\)/g, ''), now(), true); if (d) v = d; }   // 받은 날 = 지난 일(연도 규칙 past)
   if (String(o[f] || '') === v) { if (f === 'suRepAt' || f === 'suSentAt') el.value = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv = sudFixT(v); if (tv != null) el.value = pohWd(tv); } showSaved('[data-fk="' + fk + '"]', v); return false; }
   if (f !== 'suBook') ui.focus = ui.focus || fk;

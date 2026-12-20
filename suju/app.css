@@ -2505,7 +2505,6 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 /* ── 8. 이유 글: 빨간 · 노란 표시는 늘 그 칸 바로 밑(사용자 12/19 밤) ── */
 .poh .pown{font-size:12px;font-weight:500;line-height:16px;white-space:nowrap;word-break:keep-all}   /* 이유 글은 모두 같은 모양: 그 칸 바로 밑 색 글(아이콘 없음), 낱말 가운데서 안 끊김 */
 .poh .pown.r{color:var(--sj-bad)}
-.poh .pown.y{color:var(--sj-y-ink)}
 .poh .pown.ok{color:var(--sj-ink3)}
 .poh .poln .trkc.haswarn,.poh .poln .trkc:has(>.dwarn){flex-wrap:wrap;row-gap:2px}
 .poh .poln .trkc .powu{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 8px}
@@ -2524,7 +2523,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 /* ── 9. 좁은 창 ── */
 @container apb (max-width: 1300px){   /* 줄 끝 경고 칸은 그 줄 밑으로 */
   .poh .poh0 small{display:none}   /* 도착지 머리의 작은 풀이(국가명 · 도시명 …)는 좁으면 뺌(잘려 보였음) */
-  .poh .polines{grid-template-columns:54px minmax(0,max-content) repeat(4,max-content) minmax(110px,1fr);column-gap:8px}   /* 빈 칸 느낌표만큼 칸이 넓어져서 사이를 좁힘(모델 × 수량이 줄바꿈되지 않게) */
+  .poh .polines{grid-template-columns:54px minmax(0,max-content) repeat(4,max-content) minmax(110px,1fr);column-gap:6px}   /* 빈 칸 느낌표만큼 칸이 넓어져서 사이를 좁힘(모델 × 수량이 줄바꿈되지 않게) */
   .poh .poln .trkc.podays{min-width:52px}
   .poh .poln>.powc{grid-column:2 / -1}
 }
@@ -2601,6 +2600,22 @@ html.sj select.specin.need{padding-left:24px;background-image:var(--sj-bang);bac
 .poh .post{border-top:2px solid var(--sj-ink2,#3f4653)}
 .poh .posk{font-weight:600;color:var(--sj-ink)}
 .poh .popr>.posub{margin-top:2px;padding-top:1px;border-top:1px solid var(--sj-line2,#d9dce3);font-size:12px;font-weight:600;color:var(--sj-ink2,#3f4653)}
+/* 수주 120: 운송 그림 자리 = 고르면 비행기 · 배(날짜 없어도), 안 고르면 빨간 느낌표 + "운송 확인 필요". 출하 완료면 화살표 실선 */
+.poh .podays .pomdq{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;line-height:12px;color:var(--sj-bad);white-space:nowrap}
+.poh .podays .pomdb{display:inline-block;width:11px;height:11px;flex:none;background:var(--sj-bang) center/11px 11px no-repeat}
+.poh .podays.dn .poarw::before{border-top-style:solid}   /* 색은 운송 색 그대로(사용자 "항공 하늘색 · 해운 진한 파랑") */
+/* 운송 색(12/20 사용자 "항공이면 하늘색, 해운이면 진한 파란색 · 배랑 비행기도"): 그림 · 소요일 글 · 화살표 같은 색. 안 고름 = 회색 그대로 */
+.poh .podays.m-air .poarl{color:#2f9be0}
+.poh .podays.m-air .poarw::before,.poh .podays.m-air.z .poarw::before{border-top-color:#5fb4ea}
+.poh .podays.m-air .poarw::after,.poh .podays.m-air.z .poarw::after{border-left-color:#5fb4ea}
+.poh .podays.m-sea .poarl{color:#1d4a9c}
+.poh .podays.m-sea .poarw::before,.poh .podays.m-sea.z .poarw::before{border-top-color:#1d4a9c}
+.poh .podays.m-sea .poarw::after,.poh .podays.m-sea.z .poarw::after{border-left-color:#1d4a9c}
+.poh .podays.bad .poarl{color:var(--sj-bad)}
+.poh .podays .pomdq2{display:none}
+@container apb (max-width: 1300px){ .poh .poln .trkc.podays{min-width:64px} .poh .poln .trkc.podays.pond{min-width:76px} .poh .podays .poarl>.pomdq{display:none} .poh .podays.pond::after{display:none} .poh .podays .pomdq2{display:flex;justify-content:center;min-height:12px;margin:0;line-height:12px} }   /* 좁은 창: 열을 안 넓히고 양옆 틈으로 조금 넘침 */
+html.sj.pres .poh .podays :is(.pomdq,.pomdq2){display:none}
+.poh .poh0 .podlx{font-style:normal;font-size:11.5px;font-weight:400;color:var(--sj-ink3);white-space:nowrap}
 
 /* 업무 분장 탭(56-duty.js): 두 열 표. 왼쪽 좁은 팀 열 = 색 다른 바탕, 오른쪽 넓은 내용 열 = 흰 바탕. 경계 분명, 사무용 */
 .dutyw{max-width:1100px}
@@ -2796,6 +2811,7 @@ html.sj .rail .rlpo1{display:flex;align-items:center;gap:4px;min-width:0;min-hei
 html.sj .rail .rlmods{display:flex;flex-direction:column;min-width:0}
 html.sj .rail .rlmd{font-size:11px;font-weight:400;line-height:15px;color:var(--sj-ink4,#9aa0ab);white-space:normal;overflow-wrap:anywhere}   /* 수주 114: 한 단계 연하게(사용자 "글씨가 너무 많아") */
 html.sj .rail .ri.k.cur .rlmd{color:var(--sj-ink3)}
+html.sj .rail .ri.k .rldst{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--sj-ink4,#8e95a3)}   /* 수주 119: \ud56d\ucc28마다 도착이 다를 때 줄 끝 "→ 도시" */
 
 /* ───────── Major PJT 탭(59-pjt.js): 엑셀 한 장. 사무용 · 촘촘 · 경계 분명 ─────────
  * 칸 = 가는 회색 격자, 머리 줄 · 줄 번호 = 옅은 회색 면(굴려도 그 자리), 첫 열도 굳음.
@@ -3063,10 +3079,8 @@ html.sj .poh .pomdt.pombr textarea.pgi.pota{box-sizing:border-box;min-height:24p
 html.sj .poh .powb .pgi{height:22px;min-height:22px;font-size:13px;font-weight:500;line-height:22px}
 html.sj .poh .powb select.pgi{padding-top:0;padding-bottom:0}
 .poh .powbh{font-size:12px;color:var(--sj-ink3,#687080);white-space:nowrap}
-.poh .potrk{font-size:12px;font-weight:600;color:#0a5cff;text-decoration:none;white-space:nowrap}
+.poh .potrk{align-self:flex-end;margin-left:-1px;font-size:12px;font-weight:600;line-height:12px;color:#0a5cff;text-decoration:none;white-space:nowrap}   /* 칸과 5px · 글 아랫선 = 번호 칸 아래 테(수주 120) */
 .poh .potrk:hover{text-decoration:underline}
-.poh .potkcp{height:22px;padding:0 8px;border:1px solid var(--sj-line2,#c9ced8);border-radius:4px;background:#fff;font:inherit;font-size:12px;color:var(--sj-ink2,#3f4653);cursor:pointer;white-space:nowrap}
-.poh .potkcp:hover{border-color:#0a5cff;color:#0a5cff}
 /* 수주 113: 떠 있는 창 공통(33-win.js) = 제목 줄 잡고 옮기기 · □ 최대화 · 오른쪽 아래 모서리 크기 */
 .pop[data-win]{resize:both;overflow:hidden;min-width:240px;min-height:120px;max-width:calc(100vw - 16px)}
 .pop[data-win][data-max]{resize:none;border-radius:4px}

@@ -151,7 +151,7 @@ ACT.trkOk = function (el, e) {
 /* 12/20 사용자 "날짜 이상하면 입력 안 되게 해 · 경고창 · 경고 문구 아래에 빨갛게": 모든 날짜 칸 공통.
  * 날짜로 못 읽는 값(21/11 · 2/31 · 글자 섞임)은 저장 안 함 → 칸에 빨간 테 + 칸 바로 아래 빨간 글(팝업 없음), 커서는 그 칸 그대로. Esc = 원래 값.
  * 이미 저장된 이상한 값은 지우지 않고 빨간 테 + 같은 글(그릴 때 dateWarnHtml). approx = 출하 · 도착 칸처럼 "5월 초"도 받는 칸 */
-var DATE_BAD = '날짜를 확인하세요 (예: 3/15, 2026-03-15)';
+var DATE_BAD = '날짜를 확인하세요 (3/15 · 2026-03-15 꼴)';
 function dateOk(v, approx) {
   v = String(v == null ? '' : v).replace(/(\d)\s*\(\s*[일월화수목금토]\s*\)/g, '$1').trim(); if (!v) return true;
   if (parseDateIn(v, now())) return true;

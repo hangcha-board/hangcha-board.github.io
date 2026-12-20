@@ -22,8 +22,8 @@ function specCell(i, g, x) {
     if (ui.pohOwn === fk) return '<input class="specin"' + base + ' data-e="specEnt" value="' + esc(x.w) + '" placeholder="방식 이름" spellcheck="false" autocomplete="off">';
     return '<select class="specin specsel' + (x.w ? '' : ' z') + '"' + base + '><option value="" hidden' + (x.w ? '' : ' selected') + '>방식</option>' + (x.w ? '<option value="">확인 필요</option>' : '') + specWOpts(x.w).map(function (o) { return '<option value="' + esc(o) + '"' + (x.w === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '<option value="' + POH_OWN + '">직접 입력</option></select>';
   }
-  if (g === 'n' || g === 'cap') return '<input class="specin"' + base + ' data-e="specEnt" value="' + esc(x[g]) + '" placeholder="' + (g === 'n' ? '예: 4' : '예: 300') + '" inputmode="decimal" spellcheck="false" autocomplete="off">';
-  return '<textarea rows="1" class="specin autoh"' + base + ' data-e="specEnt" placeholder="' + (g === 'm' ? '예: SC-20' : '') + '" spellcheck="false" autocomplete="off">' + esc(x[g]) + '</textarea>';   // 수주 105: 글 칸(모델명 · 비고) = 줄바꿈(긴 글 잘림 없게)
+  if (g === 'n' || g === 'cap') return '<input class="specin"' + base + ' data-e="specEnt" value="' + esc(x[g]) + '" placeholder="' + '' + '" inputmode="decimal" spellcheck="false" autocomplete="off">';
+  return '<textarea rows="1" class="specin autoh"' + base + ' data-e="specEnt" placeholder="' + '' + '" spellcheck="false" autocomplete="off">' + esc(x[g]) + '</textarea>';   // 수주 105: 글 칸(모델명 · 비고) = 줄바꿈(긴 글 잘림 없게)
 }
 function specLab(g, k) { return { k: '제품', m: '모델명', w: '방식', n: k === 'chi' ? '채널 수' : k === 'scr' ? '인렛 수' : '인렛 · 채널 수', cap: '최대 처리 용량 (SLM)', x: '비고' }[g]; }
 function specBoardHtml(cos) {

@@ -193,7 +193,7 @@ html.sj .poh .pomdt.pombr textarea.pgi.pota{box-sizing:border-box;min-height:24p
 html.sj .poh .powb .pgi{height:22px;min-height:22px;font-size:13px;font-weight:500;line-height:22px}
 html.sj .poh .powb select.pgi{padding-top:0;padding-bottom:0}
 .poh .powbh{font-size:12px;color:var(--sj-ink3,#687080);white-space:nowrap}
-.poh .potrk{font-size:12px;font-weight:600;color:#0a5cff;text-decoration:none;white-space:nowrap}
+.poh .potrk{align-self:flex-end;margin-left:-1px;font-size:12px;font-weight:600;line-height:12px;color:#0a5cff;text-decoration:none;white-space:nowrap}   /* 칸과 5px · 글 아랫선 = 번호 칸 아래 테(수주 120) */
 .poh .potrk:hover{text-decoration:underline}
 /* 수주 113: 떠 있는 창 공통(33-win.js) = 제목 줄 잡고 옮기기 · □ 최대화 · 오른쪽 아래 모서리 크기 */
 .pop[data-win]{resize:both;overflow:hidden;min-width:240px;min-height:120px;max-width:calc(100vw - 16px)}
