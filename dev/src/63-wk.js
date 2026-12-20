@@ -25,12 +25,13 @@ function wkHintAt(id, i, f, j) {   // 이 칸이 지금 고친 칸인가(힌트 
 }
 var WK_CASE = {
   name: '이름', pjStg: 'RFQ / P\u004f 단계', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoKind: 'P\u004f 종류', pjKind: '제품', qty: '수량', model: '모델',
-  date: '도착 희망일', pjShip: '공장(GST) 출하일', pjEta: '도착 예정', pjMail: '메일 일정', pjAcc: '30% 승인', pjPay1: '70% 대금', pjPay2: '30% 대금',
-  mode: '운송', pjInco: '인코텀즈', pjSplit: '도착지', pjSets: '항차 수', pjAgent: '수요처', pjEndU: 'End-user', pjEuSame: 'End-user', pjCuT: '고객 구분',
+  date: '희망 도착일', pjShip: '공장(GST) 예상 출하일', pjEta: '도착 예정', pjMail: '메일 일정', pjAcc: '30% 승인', pjPay1: '70% 대금', pjPay2: '30% 대금',
+  mode: '운송', pjInco: '인코텀즈', pjSplit: '도착지', pjSets: '항차 수', pjAgent: '고객사', pjEndU: 'End-user', pjEuSame: 'End-user', pjCuT: '고객 구분',
   pjCountry: '국가명', pjPlace: '도시명', pjPlant: '공장명', pjFab: '팹명', pjTool: 'Main Tool', pjProc: 'Process', pjCh: '채널 수', pjInlet: '인렛 수',
   pjGoal: '궁극 목표', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제',
   pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
-  stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모'
+  stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모',
+  pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태'   // 수주 110
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
 var WK_CO = { name: '업체 이름', memo: '업체 메모' };
@@ -38,7 +39,8 @@ var WK_MOD = { m: '모델명', q: '판매 수량', up: '단가', mt: '물리는 
 var WK_TOOL = { t: '장비명', p: 'Process', s: '공정', sp: '공정', ch: '채널 수', inl: '인렛 수', cn: '연결', slm: '총 배기량', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
 var WK_VAL = {
   side: { me: '내 차례', wait: '기다림', done: '끝냄' }, who: { 'in': '내부', cu: '고객' }, urg: { r: '빨강', y: '노랑', g: '초록' },
-  mode: { sea: '해운', air: '항공' }, pjSplit: { '1': '상이' }, pjEuSame: { '1': '수요처와 동일' }, pjCuT: { end: 'End-user', agent: 'Agent' }, nf: { '1': '포함' }
+  mode: { sea: '해운', air: '항공' }, pjSplit: { '1': '상이' }, pjEuSame: { '1': '고객사와 동일' }, pjCuT: { end: 'End-user', agent: 'Agent' }, nf: { '1': '포함' },
+  pjShipDone: { '1': '출하 완료' }, pjArrDone: { '1': '도착 완료' }, suSt: { plan: '예정', done: '완료' }
 };
 function wkWeek0(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() - 4 + 7) % 7); return d.getTime(); }   // 그 주 목요일 0시
 function wkAdd(t, n) { var d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }

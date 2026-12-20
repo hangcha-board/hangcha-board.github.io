@@ -211,14 +211,14 @@ ACT.pjPoUp = function (el, e) {
   closeFloat(); ui.editItem = ''; if (ui.fold) delete ui.fold[c.id]; ui.editCase = c.id; ui.focus = 'cedit'; ui.focusEnd = 1; render();
   var q = document.querySelector('.bd .crow[data-id="' + c.id + '"] .cedit'); if (q && q.scrollIntoView) q.scrollIntoView({ block: 'center' });
 };
-/* 중요 칸(P\u004f 번호 · 출하일 · 도착 희망일 · Qty · 장소 · 담당자)이 비면 class need(빈 칸 글은 다른 빈 칸과 같은 빨간 '미확인'). 판 위 챙길 것 '빈 칸'에도 모임. 칸 어디를 눌러도 바로 씀(이 파일 끝) */
+/* 중요 칸(P\u004f 번호 · 출하일 · 희망 도착일 · Qty · 장소 · 담당자)이 비면 class need(빈 칸 글은 다른 빈 칸과 같은 빨간 '미확인'). 판 위 챙길 것 '빈 칸'에도 모임. 칸 어디를 눌러도 바로 씀(이 파일 끝) */
 function pjNeed(h) { return h.indexOf('class="ifc empty') < 0 ? h : h.replace('class="ifc empty', 'class="ifc empty need'); }
 function pjBlanks(c) {
   if (c.closed || !pjLeaf(c)) return [];
   var o = pjOwner(c), B = [];
   if (isLot(c) && o !== c ? !pjPoShow(o) : pjIsPo(c) && !c.pjPo) B.push(['pjPo', 'P\u004f 번호']);
-  if (!String(c.pjShip || '').trim()) B.push(['pjShip', '공장(GST) 출하일']);
-  if (!parseRdd(c.date || '')) B.push(['date', '도착 희망일']);
+  if (!String(c.pjShip || '').trim()) B.push(['pjShip', '공장(GST) 예상 출하일']);
+  if (!parseRdd(c.date || '')) B.push(['date', '희망 도착일']);
   if (!qtyBare(c.qty)) B.push(['qty', 'Qty']);
   if (!pjOwn(c, 'pjPlace')) B.push(['pjPlace', '장소']);
   if (!pjOwn(c, 'pjPpl')) B.push(['pjPpl', '담당자']);
@@ -303,14 +303,14 @@ CHG.pjChTSet = function (el) {
 function pjKindTag(c) { var k = PJ_KIND.filter(function (o) { return o[0] === c.pjKind; })[0]; return k ? '<span class="pjktag k-' + k[0] + '" title="' + k[1] + '">' + k[2] + '</span>' : ''; }   // 장비(종류 아직)는 딱지 없음
 function pjStageSeg(c) { return pjSeg(c, 'stage', '단계', SJ_STAGES, sjStageKey(c.stage)); }
 function pjHlSeg(c) { var h = pjHealth(c); return pjSeg(c, 'pjHl', '상황', [['', '자동 · ' + pjHlName(h.auto ? h.v : pjHealthAuto(c)), 'hl-a'], ['bad', '문제', 'hl-bad'], ['stop', '멈춤', 'hl-stop'], ['ok', '진행 중', 'hl-ok']], c.pjHl || ''); }
-/* 장비(항차) 카드 머리 (사용자 12/17): 제목 + Qty / 바로 밑 크게 출하일(Shipping Date) · 도착 희망일 / 묶음 칸 [P\u004f] [장비] [현장] / 자세히(진행 · 조건 · 대금 · 장비 상세) */
+/* 장비(항차) 카드 머리 (사용자 12/17): 제목 + Qty / 바로 밑 크게 출하일(Shipping Date) · 희망 도착일 / 묶음 칸 [P\u004f] [장비] [현장] / 자세히(진행 · 조건 · 대금 · 장비 상세) */
 function pjDatesHtml(c) {
   var po = pjLotOfPo(c) || pjIsPo(c), df = po ? pjDateDiff(c) : 0, sd = pjDayOf(pjAnyDate(c.pjShip || '')), dl = pjDelivered(c);
   var qn = pjN(qtyBare(c.qty)), same = c.pjSplit === '1' && qn >= 2 && !(c.pjSets || []).some(function (x) { return x && x.nt; }) ? '<span class="pjdd pjsame" title="도착지 상이로 나눈 장비의 출하일이 모두 같음 (다르면 Qty. 트리의 그 줄에 적기)">' + qn + '대 동일</span>' : '';
   var prom = pjDayOf(c.date), tx = function (f) { return trkOldHtml(c, f) + trkBadges(c, f, prom, false, true).h; };   // 53-dates 항차 일정 표와 같은 자료 · 같은 딱지(옛 값 취소선 · 늦음 · 확인)
-  return '<div class="pjdates">' + pjAdd(pjNeed(ftext(c, 'pjShip', '공장(GST) 출하일 <small>Shipping Date</small>', 'pjf')), pjDd(sd && !dl ? sd : 0) + same + tx('pjShip')) +
+  return '<div class="pjdates">' + pjAdd(pjNeed(ftext(c, 'pjShip', '공장(GST) 예상 출하일 <small>Shipping Date</small>', 'pjf')), pjDd(sd && !dl ? sd : 0) + same + tx('pjShip')) +
     (po ? pjAdd(pjNeed(ftext(c, 'pjEta', '도착 <small>예정</small>', 'pjf')), (dl ? '' : pjDd(pjDayOf(pjAnyDate(c.pjEta || '')))) + tx('pjEta')) : '') +
-    pjAdd(pjNeed(fdate(c, 'date', '도착 희망일', true)), (dl ? '' : pjDd(prom)) + tx('date') + (df ? '<span class="pjdiff" title="P\u004f 약속일과 메일 일정이 다름: 어느 쪽이 맞는지 고객에 확인">메일 ' + Math.abs(df) + '일 다름</span>' : '')) + '</div>';
+    pjAdd(pjNeed(fdate(c, 'date', '희망 도착일', true)), (dl ? '' : pjDd(prom)) + tx('date') + (df ? '<span class="pjdiff" title="P\u004f 약속일과 메일 일정이 다름: 어느 쪽이 맞는지 고객에 확인">메일 ' + Math.abs(df) + '일 다름</span>' : '')) + '</div>';
 }
 function pjTilesHtml(c) {
   var o = pjOwner(c), po = pjLotOfPo(c) || pjIsPo(c), more = pjMoreOn(c);

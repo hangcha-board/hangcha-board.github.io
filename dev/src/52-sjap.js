@@ -12,7 +12,7 @@ var AP_WHEN = ['즉시', 'P\u004f 전', '출하 전', '셋업 전', '회신 직�
 var AP_PILLS = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', 'Set-up'], ['eval', '평가']];
 var AP_MORE = [['run', '운영 중'], ['mass', '양산'], ['hold', '반품 · 보류']];
 var AP_CC = ['#2f62c9', '#d0433f', '#23915a', '#7b52c9', '#cf7a1f', '#1f8f9e'];
-var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjCountry: '국가명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: '수요처', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제', pjGoal: '궁극 목표' };
+var AP_FL = { pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjCountry: '국가명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: '고객사', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제', pjGoal: '궁극 목표' };
 var AP_LONG = { pjWhy: 1, pjProb: 1, pjProb2: 1, pjProb3: 1, pjProb4: 1, pjGoal: 1, pjRmk: 1, pjPoNt: 1 };
 function apOn() { return SJ && !ui.sjf.apOff; }
 /* 날짜: 올해면 12.17, 다른 해면 '27.01.30 (관리표 모양) */
@@ -303,8 +303,8 @@ CHG.apSet = function (el) {
   var sel = '[data-fk="apf-' + c.id + '-' + f + '"]';
   if ((c[f] || '') === v && !(f === 'pjEndU' && c.pjEuSame)) { showSaved(sel, v); return; }   // End-user "직접 입력"으로 같은 글을 다시 적어도 동일 표시는 풂
   change(function () {
-    if (f === 'pjAgent' && !c.pjEuSame && typeof pjEuSame === 'function' && pjEuSame(c)) c.pjEuSame = '1';   // 예전 자료(End-user 글 = 수요처 글)는 수요처를 고쳐도 계속 "수요처와 동일"(12/20)
-    if (f === 'pjEndU' && c.pjEuSame) c.pjEuSame = '';   // 직접 적은 End-user = 수요처와 동일 아님
+    if (f === 'pjAgent' && !c.pjEuSame && typeof pjEuSame === 'function' && pjEuSame(c)) c.pjEuSame = '1';   // 예전 자료(End-user 글 = 고객사 글)는 고객사를 고쳐도 계속 "고객사와 동일"(12/20)
+    if (f === 'pjEndU' && c.pjEuSame) c.pjEuSame = '';   // 직접 적은 End-user = 고객사와 동일 아님
     c[f] = v; if (f === 'pjEndU') c.pjEndUMe = '1'; if (c.pjDq && c.pjDq[f]) { c.pjDq = Object.assign({}, c.pjDq); delete c.pjDq[f]; }   // 고쳐 쓰면 확인한 것으로
     if (f === 'pjPo' && v && !isLot(c) && (/^P\u004f \S+$/.test(c.name || '') ? c.name !== 'P\u004f ' + v : String(c.name || '').indexOf(v) < 0)) { if (!c.pjItem && c.name && !/^P\u004f \S+$/.test(c.name)) c.pjItem = c.name; c.name = 'P\u004f ' + v; }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 (날짜는 P\u004f Date 칸에만, 12/19 밤 사용자)
     touch('cases', c);
