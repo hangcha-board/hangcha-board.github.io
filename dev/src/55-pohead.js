@@ -938,29 +938,34 @@ var POH_MCV;
 function pohModeFit() {
   var A = document.querySelectorAll('.poh .pomode select.pgsel'); if (!A.length) return;
   var x = POH_MCV || (POH_MCV = document.createElement('canvas').getContext('2d'));
-  for (var i = 0; i < A.length; i++) {
-    var el = A[i]; if (el.classList.contains('need')) { el.style.removeProperty('--pmw'); continue; }
+  var W = [].map.call(A, function (el) {   // 읽기(글꼴) 먼저 다 → 쓰기는 뒤에 한꺼번에(번갈아 하면 칸마다 화면 전체를 다시 계산 — 12/20 "프레젠테이션 느려")
+    if (el.classList.contains('need')) return null;
     var cs = getComputedStyle(el), o = el.options[el.selectedIndex]; x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    el.style.setProperty('--pmw', Math.ceil(x.measureText(o ? o.text : '').width + 6 + 2 + 1) + 'px');   // 좌우 여백 3 + 3(69-chlog.css) · 테 1 + 1
-  }
+    return Math.ceil(x.measureText(o ? o.text : '').width + 6 + 2 + 1) + 'px';   // 좌우 여백 3 + 3(69-chlog.css) · 테 1 + 1
+  });
+  [].forEach.call(A, function (el, i) { if (W[i] == null) el.style.removeProperty('--pmw'); else if (el.style.getPropertyValue('--pmw') !== W[i]) el.style.setProperty('--pmw', W[i]); });
 }
 /* 하위 가지 세로 선 = 바로 위 칸(그 x 자리에서 가장 아래 칸) 밑에서 시작(12/20 사용자 "BRANCH로 밑에 매달아"). 위 줄 높이가 칸마다 달라도(공정 밑 "○○ 공정이란?" 등) 선이 떠 보이지 않게 줄마다 잼 */
 function pohBrLineFit() {
-  var z = window.ZM || 1;
-  [].forEach.call(document.querySelectorAll('.poh .pomdt.pombr'), function (b) {
-    b.style.removeProperty('--brt'); var f = b.querySelector('.pobrr'), side = b.parentNode, hl = side && side.querySelector(':scope > .pomhl'); if (!f || !hl || !f.offsetWidth) return;
+  var z = fitZ(), B = document.querySelectorAll('.poh .pomdt.pombr'), V = [];
+  [].forEach.call(B, function (b) { b.style.removeProperty('--brt'); });   // --brt = 가지 선(::before)만 움직임 → 다 지우고 · 다 재고 · 다 씀(번갈아 하면 줄마다 화면 다시 잼)
+  [].forEach.call(B, function (b) {
+    var f = b.querySelector('.pobrr'), side = b.parentNode, hl = side && side.querySelector(':scope > .pomhl'); if (!f || !hl || !f.offsetWidth) return;
     var x = f.getBoundingClientRect().left + 1, top = f.getBoundingClientRect().top, bot = 0;
     [].forEach.call(hl.querySelectorAll('.poc'), function (c) { var r = c.getBoundingClientRect(), q = c.querySelector('.poprcq'), b2 = q && q.offsetWidth ? Math.max(r.bottom, q.getBoundingClientRect().bottom) : r.bottom; if (r.width && r.left <= x + 2 && r.right >= x && b2 <= top + 1) bot = Math.max(bot, b2); });   // 칸 밑 "○○ 공정이란?"까지
-    if (bot) b.style.setProperty('--brt', -Math.max(4, Math.round((top - bot) / z) - 2) + 'px');
+    if (bot) V.push([b, -Math.max(4, Math.round((top - bot) / z) - 2) + 'px']);
   });
+  V.forEach(function (v) { v[0].style.setProperty('--brt', v[1]); });
 }
-function pohDaysFit() {
-  [].forEach.call(document.querySelectorAll('.poh .poln .podays'), function (d) {
-    d.style.marginLeft = ''; d.style.width = '';
+function pohDaysFit() {   // 지우기 · 재기 · 쓰기를 한꺼번에(번갈아 하면 줄마다 화면 다시 잼). 폭 + 왼쪽 여백(-) = 바깥 크기 그대로라 다른 줄에 영향 없음
+  var A = document.querySelectorAll('.poh .poln .podays'), V = [], z = fitZ();
+  [].forEach.call(A, function (d) { d.style.marginLeft = ''; d.style.width = ''; });
+  [].forEach.call(A, function (d) {
     var s = d.previousElementSibling; if (!s || !s.offsetWidth) return;
     var R = 0; [].forEach.call(s.children, function (c) { if (c.matches('.dwarn,.powu') || !c.offsetWidth) return; R = Math.max(R, c.getBoundingClientRect().right); });
-    var gap = s.getBoundingClientRect().right - R; if (R && gap > 1) { gap = Math.floor(gap); d.style.width = (d.getBoundingClientRect().width + gap) + 'px'; d.style.marginLeft = -gap + 'px'; }
+    var gap = (s.getBoundingClientRect().right - R) / z; if (R && gap > 1) { gap = Math.floor(gap); V.push([d, (d.getBoundingClientRect().width / z + gap) + 'px', -gap + 'px']); }
   });
+  V.forEach(function (v) { v[0].style.width = v[1]; v[0].style.marginLeft = v[2]; });
 }
 function pohMQ(l, live, self, M) {
   if (self) { var t = M.filter(function (x) { return x.m || x.q; }).map(function (x) { return esc(x.m || '?') + ' <span class="pox">×</span>' + esc(x.q || '?') + pohMtTag(x.mt); }).join(' + '); return '<div class="trkc pomq ro" data-f="model">' + (t || '<span class="z">—</span>') + '</div>'; }
