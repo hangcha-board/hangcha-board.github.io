@@ -65,7 +65,7 @@ function presTrim(root) {
   var hide = function (e) { if (e) e.classList.add('presh'); };
   [].forEach.call(sc.querySelectorAll(PRES_F), function (x) {
     if (!presEmpty(x) || x.closest('.apg')) return;   // Task 카드 안은 줄 단위로만(아래)
-    if (x.closest('.trkc')) { var tc = x.closest('.trkc'); if (![].some.call(tc.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); }) && !tc.querySelector('.trkro')) tc.classList.add('presv'); return; }   // 선적 줄 = 열 자리는 둠
+    if (x.closest('.trkc')) { var tc = x.closest('.trkc'); if (![].some.call(tc.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); }) && !tc.querySelector('.trkro')) tc.classList.add('presv'); else x.classList.add('presv'); return; }   // 선적 줄 = 열 자리는 둠(같은 칸 안 빈 것 하나만이면 그것만 자리 두고 안 보임)
     var u = x; while (u.parentNode && !u.parentNode.matches(PRES_CELL + ', .pobc, .pocv, .pocu, .posite, .pohd') && u.parentNode.querySelectorAll(PRES_F).length === 1) u = u.parentNode;
     hide(u); var k = u.previousElementSibling; if (k && k.classList.contains('pok')) hide(k);
   });

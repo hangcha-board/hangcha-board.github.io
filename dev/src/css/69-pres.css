@@ -20,7 +20,7 @@ html.sj.pres .presx:hover{background:#30353f}
 html.sj.pres .presx kbd{font:11px/16px inherit;padding:0 5px;border:1px solid #5a606c;border-radius:4px;color:#b9bec9}
 html.sj.pres .bscroll{flex:1;margin:0;border-radius:8px;background:var(--sj-bg,#f4f5f7);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 /* 고칠 수 있다는 표시를 전부 뺌 */
-html.sj.pres .bscroll :is(input,textarea,select){background:transparent!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;padding-left:0;padding-right:0;cursor:default;-webkit-appearance:none;appearance:none;pointer-events:none;caret-color:transparent}
+html.sj.pres .bscroll :is(input,textarea,select){cursor:default;pointer-events:none;caret-color:transparent}   /* 적힌 칸은 평소 모양(회색 상자 · 테 · 드롭다운) 그대로 = 구분 그대로(12/20 사용자 "있는 것들은 인터페이스는 그대로 살려줘야지, 일부러 구분하려고 그런 건데"). 빈 칸만 뺌 */
 html.sj.pres .bscroll :is(input,textarea)::placeholder{color:var(--sj-ink4);opacity:.6}
 html.sj.pres .bscroll .need{color:var(--sj-ink3)!important;background:transparent!important}
 html.sj.pres .bscroll .bang::before{display:none}
@@ -69,3 +69,7 @@ html.sj.pres .presng:hover::after,html.sj.pres.presdrag .presng::after{backgroun
 html.sj.pres.presdrag,html.sj.pres.presdrag *{cursor:ns-resize!important;user-select:none!important}
 html.sj.pres .presnh{padding-top:11px}
 html.sj.pres.preszm .bscroll :is(.colh,.bstick,.cohr){position:static}   /* 확대 중 붙박이 머리가 커져서 종이 위를 가리지 않게 */
+/* 프레젠테이션에서 막으려고 읽기 전용으로 바꾼 칸도 평소 모양 그대로(평소 읽기 전용 칸은 글만 보이게 돼 있어서 되살림) */
+html.sj.pres .poh :is(.pgi,.trkin,textarea.apf)[readonly]{background-color:var(--sj-fill)}
+html.sj.pres .pohd :is(.pgi,textarea.apf)[readonly]{background-color:#fff;border-color:var(--sj-line2)}
+html.sj.pres .poh .poln[class*=" sh-"] :is(.pgi,.trkin)[readonly]{background-color:#fff}
