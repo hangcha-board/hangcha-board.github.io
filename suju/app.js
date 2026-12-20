@@ -1,7 +1,7 @@
 /* 수주 보드 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":80,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":81,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -9728,6 +9728,7 @@ function presPaint(root) {
 if (typeof document !== 'undefined') {
   var presBlock = function (e) {
     if (!presOn() || (e.target && e.target.closest && e.target.closest('.presbar'))) return;
+    if (e.type === 'click' && e.target.closest && e.target.closest('.rail') && !e.target.closest('.radd, .rcoadd, .rmini, .rsech, .rfold, button.pm, [data-a="railFold"]')) return;   // 왼쪽 목록 = 고르기만(사용자 "프레젠테이션 리스트는 선택 가능하게"). 누름(mousedown)은 막아 끌기 · 이름 고치기 · 우클릭은 안 됨
     if (e.type === 'mousedown' || e.type === 'pointerdown') { var sc = e.target && e.target.closest && e.target.closest('.bscroll'); if (sc && e.target === sc && e.offsetX > sc.clientWidth) return; }   // 스크롤 막대 잡기
     e.preventDefault(); e.stopImmediatePropagation();
   };
@@ -9768,6 +9769,9 @@ function presTrim(root) {
   /* Task: 할 일 줄도 해결할 문제도 없는 칸은 뺌 */
   [].forEach.call(sc.querySelectorAll('.aplot'), function (g) { if (!presLn(g)) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
   [].forEach.call(sc.querySelectorAll('.aptk'), function (t) { var ln = presLn(t), pr = [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); if (!ln && !pr) hide(t); });
+  [].forEach.call(sc.querySelectorAll('.apg textarea[data-f^="pjProb"]'), function (x) { if (presEmpty(x) && x.parentNode.querySelectorAll(PRES_F).length === 1) hide(x.parentNode); });   // 빈 해결할 문제
+  /* Main Tool 쪽이 다 비면: 그 줄 화살표 · (모든 줄이 비면) 머리 띠도 뺌 */
+  var mtAny = false; [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && String(t.innerText || '').trim() || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else hide(r.querySelector(':scope > .poar')); }); if (!any) hide(bx.querySelector('.pomgt.t')); });
   [].forEach.call(sc.querySelectorAll('.apg'), function (g) { if (!g.querySelector('.aptk:not(.presh)')) hide(g); });   // Task 칸이 다 비면 Task 카드째
 }
 
