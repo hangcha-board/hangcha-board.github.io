@@ -1323,13 +1323,14 @@ function pohSuTeams() { return ['글로벌CS팀']; }   // 12/20 사용자 "지�
 function pohSetupHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, T = pohSuTeams();
   var h = '<div class="pob pobsu"><span class="pobl"><b class="pobn">3</b>Set-up<small>현장 설치 지원</small></span><div class="pobc"><div class="trk posu" role="table" aria-label="Set-up">' +
-    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>인원</span><span>상태</span><span></span></div>';   // 12/20 사용자 "시기 인원 상태만 띄우고 나머진 다 상세일정으로" → 지원 팀은 상세일정 창 안
+    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>인원</span><span>상태</span><span>고객 회신</span><span></span></div>';   // 12/20 사용자 "시기 인원 상태만 띄우고 나머진 다 상세일정으로" → 지원 팀은 상세일정 창 안
   rows.forEach(function (l, i) {
     var lv = live && !l.closed, lab = self ? '단일' : pohLotLab(l, i), L = function (n) { return lab + ' Set-up ' + n; }, fk = function (f) { return 'posu-' + l.id + '-0-' + f; };
     var inp = function (f, ph, cls) { return pohTa(l, 0, f, l[f] || '', ph, cls, L(cls === 'posuw' ? '시기' : cls === 'posut' ? '지원 팀' : '인원'), 'pohSuSet', 'posu', lv); };   // 글 칸 = 줄바꿈 칸(긴 글 안 잘림, 12/20 상시)
     var st = pohSel(l, 0, 'suSt', l.suSt || '', POH_SUST.map(function (x) { return x[0]; }), '', 'posus' + (l.suSt === 'done' ? ' done' : ''), L('상태'), 'pohSuSet', 'posu', lv, false, function (v) { return (POH_SUST.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; });
     h += '<div class="posur' + (l.suSt === 'done' ? ' done' : '') + '" role="row" data-id="' + l.id + '"><span class="posun">' + esc(lab) + '</span>' +
-      '<span class="posuc">' + inp('suWhen', '예: 1월 초 · 2027.1.12', 'posuw') + '</span><span class="posuc">' + sudBoardPpl(l, lv, L) + '</span><span class="posuc">' + st + '</span><span class="posuc posudc">' + sudBoardLink(l) + '</span></div>';
+      '<span class="posuc">' + (sudFixed(l) ? sudFixShow(l, true) : inp('suWhen', '예: 1월 초 · 2027.1.12', 'posuw')) + '</span><span class="posuc">' + sudBoardPpl(l, lv, L) + '</span><span class="posuc">' + st + '</span>' +
+      '<span class="posuc posurep">' + sudRepSel(l, lv, 'posu', L('고객 회신')) + sudFixIn(l, lv, 'posu', L) + '</span><span class="posuc posudc">' + sudBoardLink(l) + '</span></div>';
   });
   return h + '</div></div></div>';
 }
