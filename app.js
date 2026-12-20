@@ -1,8 +1,8 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":154};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"]};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":155};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"]};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -6948,17 +6948,57 @@ function apStamp(o, v, lv) { return SJ && !lv && o && IX.cs[o.id] === o && v && 
 var apRO = null, apROel = null;
 /* 모델 줄 = [우리 장비] → [물리는 Main Tool] 두 상자 나란히(12/20). 상자가 카드 오른쪽 밖으로 나가면 위아래로(.st, 화살표는 아래로) — 12/19 밤 사용자 "안 잘리게 해" */
 /* 모델 표: 두 쪽이 나란히 안 들어가면 위아래(.st). P\u004f 합계(.posum)는 표 오른쪽 끝, 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(.sb, 표가 좁아지지 않게) */
-var POH_SUMGAP = 24;
+var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
 function pohBrFit() {
   [].forEach.call(document.querySelectorAll('.poh .pomods'), function (m) {
     m.classList.remove('st'); m.classList.add('sb');   // 먼저 합계를 아래로 → 표가 폭을 다 씀
     var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) + 1 : 1e9, over = false, right = 0;
-    [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { var r = t.getBoundingClientRect().right; if (r > lim) over = true; right = Math.max(right, r); });
-    if (over) { m.classList.add('st'); return; }
+    [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { var r = t.getBoundingClientRect(); if (r.right > lim) over = true; right = Math.max(right, r.right); });
+    if (over) { m.classList.add('st'); pohFlow(m, false); return; }
     var s = m.querySelector(':scope > .posum'); if (!s) { m.classList.remove('sb'); return; }
     [].forEach.call(m.querySelectorAll('.pomhd>.pomgt'), function (t) { right = Math.max(right, t.getBoundingClientRect().right); });
-    m.classList.remove('sb'); if (right + POH_SUMGAP + s.getBoundingClientRect().width > lim) m.classList.add('sb');   // 폭은 세로 모양(표 옆)일 때 잼
+    var free = Math.floor(lim - right - POH_SUMGAP) - 4;   // 4 = 소수점 폭 여유(표가 1px 모자라 비고가 다음 줄로 꺾이지 않게)
+    if (free < POH_SUMMIN) { pohFlow(m, false); return; }   // 표 옆에 상자가 안 들어감 → "+ 모델 추가" 줄 오른쪽 한 줄(.sb 그대로)
+    var w = Math.min(POH_SUMMAX, free); if (m.style.getPropertyValue('--posw') !== w + 'px') m.style.setProperty('--posw', w + 'px');
+    s.classList.toggle('nn', w < 250);   // 좁은 상자 = 모델명 빼고 번호 · 수량 · 금액만
+    m.classList.remove('sb'); pohFlow(m, true);
   });
+}
+/* 왼쪽 모델마다 금액(= $…) → 오른쪽 P\u004f 합계 상자 안 그 모델 줄(12/20 사용자 "화살표 쭉 이어서 일로 이어진다 느낌으로").
+ * 상자 줄 높이 = 그 모델 금액 높이(앞 빈 칸 .posgap 높이로 맞춤). 금액 줄 오른쪽에 Main Tool 칸이 걸리면 화살표가 연결 화살표 자리에서 꺾여 그 아래로 지나감.
+ * 금액이 없는 모델(단가 · 수량 빈 칸)은 화살표 없이 줄만(단가 없음). */
+function pohFlow(m, on) {
+  var s = m.querySelector(':scope > .posum'), svg = m.querySelector(':scope > .posfl'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
+  [].forEach.call(G, function (g) { if (g.style.height) g.style.height = ''; });
+  if (svg && svg.firstChild) svg.innerHTML = '';
+  if (!on || !s || !svg) return;
+  var rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
+  var plan = [].map.call(rows, function (row) {
+    var a = row.querySelector('.pomprw .posub'), anc = a || row.querySelector('.pomprw'); if (!anc) return null;
+    var A = anc.getBoundingClientRect(); if (!A.height) return null;
+    var y = (A.top + A.bottom) / 2, yr = y, R = row.getBoundingClientRect(), ob = [].slice.call(row.querySelectorAll(':scope > .pomt > *, :scope > .poar')).map(function (o) { return o.getBoundingClientRect(); }).filter(function (r) { return r.width && r.height; });
+    for (var k = 0; k < 4; k++) ob.forEach(function (r) { if (r.top - 5 < yr && r.bottom + 5 > yr) yr = r.bottom + 9; });   // 걸리는 칸 아래로
+    yr = Math.min(yr, R.bottom - 5);
+    var pa = row.querySelector(':scope > .poar'), xb = pa ? pa.getBoundingClientRect().left + 8 : A.right + 16;
+    return { a: !!a, x0: A.right + 8, y: y, yr: yr, xb: xb };
+  });
+  [].forEach.call(G, function (g, k) {   // 앞 줄부터: 줄 가운데 = 화살표가 들어오는 높이
+    var p = plan[k], n = N[k]; if (!p || !n) return;
+    var r = n.getBoundingClientRect(), d = Math.round(p.yr - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
+  });
+  var P = m.getBoundingClientRect(), S = s.getBoundingClientRect(), x1 = Math.round(S.left - P.left) - 2, ln = '', hd = '', dot = '', f = function (v) { return Math.round(v * 2) / 2; };
+  plan.forEach(function (p, k) {
+    var n = N[k]; if (!p || !p.a || !n) return;
+    var r = n.getBoundingClientRect(), yi = f((r.top + r.bottom) / 2 - P.top), x0 = f(p.x0 - P.left), y0 = f(p.y - P.top), yr = f(p.yr - P.top), xb = f(p.xb - P.left), pts = [[x0, y0]];
+    if (yr !== y0) pts.push([xb, y0], [xb, yr]);
+    if (yi !== yr) pts.push([x1 - 14, yr], [x1 - 14, yi]);
+    pts.push([x1, yi]);
+    ln += 'M' + pts.map(function (q) { return q[0] + ' ' + q[1]; }).join('L');
+    hd += 'M' + (x1 - 7) + ' ' + (yi - 4) + 'L' + x1 + ' ' + yi + 'L' + (x1 - 7) + ' ' + (yi + 4) + 'Z';
+    dot += '<circle cx="' + x0 + '" cy="' + y0 + '" r="2"/>';
+  });
+  svg.setAttribute('width', Math.ceil(P.width)); svg.setAttribute('height', Math.ceil(P.height));
+  svg.innerHTML = ln ? '<path class="posln" d="' + ln + '"/><path class="poshd" d="' + hd + '"/>' + dot : '';
 }
 function apFitHead() {
   if (!SJ || typeof document === 'undefined') return;
@@ -6978,7 +7018,7 @@ if (SJ) window.__apUnits = function (cid) { var c = IX.cs[cid]; if (!c) return n
 /* 글꼴(Pretendard)이 늦게 오면 먼저 잰 칸 높이가 틀려 글이 잘리거나 빈 줄이 생김 → 글꼴이 다 오면 칸 높이를 다시 잼(값 자르지 말기, 사용자 12/17) */
 (function () {
   if (!SJ || typeof document === 'undefined' || !document.fonts) return;
-  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시
+  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); pohBrFit(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
   if (document.fonts.ready) document.fonts.ready.then(again);
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again);
 })();
@@ -8103,16 +8143,25 @@ function pohMoney(v) { var n = pohNum(v); return n == null ? '' : n.toLocaleStri
 function pohSub(x) { var u = pohNum(x.up), q = qtyBare(x.q); return u == null || !/^\d+$/.test(q) ? null : u * +q; }
 /* P\u004f 합계(12/20 사용자 "아예 우측 넓은 데로 빼든가"): 모델 표 오른쪽 빈 곳에 요약 칸 = 머리 띠 "P\u004f 합계" + 총 수량 · 총 금액(USD).
  * 처음 보는 사람도 P\u004f 전체 합인 게 보이게 띠 작은 글 = "모델 1~n번 합". 값이 없으면 "—"(칸 자리는 그대로). 단가 · 수량이 빈 모델은 빼고 더하고 번호로 알림.
- * 자리 = 표 오른쪽 끝(카드 머리 P\u004f 종류와 같은 세로줄), 나란히 안 들어가면 "+ 모델 추가" 줄 오른쪽(52-sjap.js pohBrFit .sb) */
+ * 자리 = 표 오른쪽 끝(카드 머리 P\u004f 종류와 같은 세로줄), 나란히 안 들어가면 "+ 모델 추가" 줄 오른쪽(52-sjap.js pohBrFit .sb)
+ * 수주 97(12/20 사용자 "칸에 맞는 사이즈로 늘려 · 조금 더 구분되게 · 밑에 단가 있지 좌측에? 화살표 쭉 이어서 일로 이어진다 느낌으로"):
+ *   테 두른 상자가 기본 칸 오른쪽 높이 전체(표 머리 띠 ~ "+ 모델 추가" 줄). 안 = 모델마다 한 줄(번호 · 모델명 · 수량 · 금액)을 왼쪽 그 모델 금액과 같은 높이에 +
+ *   왼쪽 금액(= $…)에서 그 줄까지 화살표(svg.posfl), 맨 아래 가는 선 밑 합계(수량 · 금액 같은 세로줄). 좁아서 .sb면 한 줄 요약만(화살표 없음) */
 function pohSumHtml(M) {
   var tot = pohTotal(M), sum = 0, any = 0, miss = [], why = {};
   M.forEach(function (x, i) { var v = pohSub(x); if (v == null) { if (x.m || x.q) { miss.push(i + 1); why[pohNum(x.up) == null ? 'u' : 'q'] = 1; } } else { any = 1; sum += v; } });
   var n = M.length, W = why.u && why.q ? '단가 · 수량' : why.q ? '수량' : '단가';
+  var it = M.map(function (x, i) {   // 모델 한 줄 = 번호 · 모델명 · 수량 · 금액. 자리(높이)는 52-sjap.js pohFlow가 왼쪽 그 모델 금액 높이에 맞춤
+    var v = pohSub(x), has = !!(x.m || x.q), q = qtyBare(x.q), a = v != null ? '$' + pohMoney(v) : !has ? '—' : pohNum(x.up) == null ? '단가 없음' : '수량 없음';
+    return '<i class="posgap" aria-hidden="true"></i><span class="posit' + (v != null ? '' : has ? ' miss' : ' z') + '" data-i="' + i + '"><b class="posno">' + (i + 1) + '</b><span class="posnm">' + esc(String(x.m || '').trim() || '—') + '</span>' +
+      '<span class="posq">' + (q ? esc(q) + '대' : '—') + '</span><span class="posa">' + a + '</span></span>';
+  }).join('');
   return '<span class="posum" role="group" aria-label="P\u004f 합계">' +
     '<span class="pobnd"><b>P\u004f 합계</b><small>' + (n > 1 ? '모델 1~' + n + '번 합' : '모델 1번') + '</small></span>' +
-    '<span class="posr potot' + (tot ? '' : ' z') + '"><span class="posk">총 수량</span><b class="posv">' + (tot || '—') + '</b></span>' +
-    '<span class="posr poamt' + (any ? '' : ' z') + '" title="모델마다 단가 × 판매 수량을 더한 값"><span class="posk">총 금액</span><b class="posv">' + (any ? 'USD ' + pohMoney(sum) : '—') + '</b></span>' +
-    (any && miss.length ? '<small class="poamtm">' + miss.join(' · ') + '번 모델 빠짐 (' + W + ' 없음)</small>' : '') + '</span>';
+    '<span class="posl">' + it + '</span>' +
+    '<span class="post"><span class="posr potot' + (tot ? '' : ' z') + '"><span class="posk">합계</span><b class="posv">' + (tot || '—') + '</b></span>' +
+    '<span class="posr poamt' + (any ? '' : ' z') + '" title="모델마다 단가 × 판매 수량을 더한 값"><b class="posv">' + (any ? 'USD ' + pohMoney(sum) : '—') + '</b></span>' +
+    (any && miss.length ? '<small class="poamtm">' + miss.join(' · ') + '번 모델 빠짐 (' + W + ' 없음)</small>' : '') + '</span></span>';
 }
 function pohModLab(kind) { return kind === 'chi' ? 'GST 칠러 모델명' : kind === 'scr' ? 'GST 스크러버 모델명' : kind === 'parts' ? 'GST 파츠명' : 'GST 모델명'; }
 var POH_EX = { m: '예: M-10', q: '예: 4', 'in': '예: 4', ch: '예: 4', u: '예: 2', x: '예: 전면 액세스' };
@@ -8154,7 +8203,7 @@ function pohModsHtml(c, lots, kind, live) {
       (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="' + L + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
   });
   var ft = (live ? '<button type="button" class="poadd" data-a="pohModAdd" data-id="' + c.id + '" title="GST 모델 하나 더 (아래 줄에)" aria-label="GST 모델 더하기">+ 모델 추가</button>' : '') + pohChk(c, 'pjMods');   // 표 바로 밑 = "+ 모델 추가"만
-  return h + '</span>' + pohSumHtml(M) + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '</span>';
+  return h + '</span>' + pohSumHtml(M) + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '<svg class="posfl" aria-hidden="true"></svg></span>';   // posfl = 왼쪽 금액 → P\u004f 합계 화살표(52-sjap.js pohFlow)
 }
 var POH_DEX = { pjShip: '예: 3/2', date: '예: 4/7', pjEta: '예: 4/20' };   // 선적 줄 날짜 칸 흐린 예시(사용자 12/19 "예: ~~~ 이런 식으로 연하게")
 /* 판매 구도 · Deliver to = 선적 칸 맨 아래(12/20 사용자 "기본이 아니라 선적 제일 아랫부분에" · "딜리버랑 수요처 명확히 영역 구분 · 애매하게 붙어 있어서 가독성 떨어져" ·

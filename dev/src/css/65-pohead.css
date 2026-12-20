@@ -69,7 +69,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .pomodf{flex:1 1 100%;min-width:0}
 .poh .pomodf{display:block}
 /* 표 | (빈 곳) | P/O 합계. 합계가 표 옆에 안 들어가면 .sb = "+ 모델 추가" 줄 오른쪽(52-sjap.js pohBrFit) */
-.poh .pomods{display:grid;grid-template-columns:minmax(0,max-content) minmax(24px,1fr) max-content;grid-template-areas:"tb . sum" "ft . sum";align-items:start;row-gap:10px;width:100%;min-width:0;max-width:100%}
+.poh .pomods{display:grid;grid-template-columns:minmax(0,max-content) minmax(24px,1fr) max-content;grid-template-areas:"tb . sum" "ft . sum";align-items:start;row-gap:10px;width:100%;min-width:0;max-width:100%;position:relative}
 .poh .pomods>.pombx{grid-area:tb}
 .poh .pomods>.posum{grid-area:sum}
 .poh .pomods>.pomft{grid-area:ft}
@@ -158,18 +158,43 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .pomft{display:flex;align-items:center;gap:14px;min-height:24px}
 .poh .poadd{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border:1px solid var(--sj-line2);border-radius:5px;background:#fff;font:inherit;font-size:12.5px;font-weight:500;line-height:1;color:var(--sj-ink3);white-space:nowrap;cursor:pointer}
 .poh .poadd:hover{border-color:var(--sj-ink4);background:var(--sj-fill);color:var(--sj-ink)}
-/* P/O 합계(12/20 사용자 "아예 우측 넓은 데로"): 표 오른쪽 끝 요약 칸 = 머리 띠 + 이름표 | 값(오른쪽 맞춤) */
-.poh .posum{display:grid;grid-template-columns:auto auto;align-content:start;column-gap:20px;min-width:0}
-.poh .posum>.pobnd{grid-column:1 / -1;margin-bottom:5px}
+/* P/O 합계 상자(수주 97, 사용자 "칸에 맞는 사이즈로 · 조금 더 구분되게 · 단가에서 화살표 쭉 이어서"):
+ * 테 + 옅은 면 상자, 기본 칸 오른쪽 높이 전체(표 머리 띠 ~ + 모델 추가 줄). 위 = 머리 띠(상자 윗변에 붙음), 가운데 = 모델 줄(왼쪽 금액 높이, pohFlow), 아래 = 가는 선 + 합계.
+ * 열 = [번호 | 모델명 | 수량 | 금액], 합계 줄도 같은 열(수량 밑에 총 수량, 금액 밑에 총 금액) → 더해진다는 게 보임 */
+.poh .pomods>.posum{align-self:stretch;box-sizing:border-box;width:var(--posw,260px);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto 1fr auto;column-gap:12px;min-width:0;padding:0 12px 7px;border:1px solid var(--sj-line2);border-radius:6px;background:#fbfcfd}
+.poh .posum>.pobnd{grid-column:1 / -1;margin:0 -12px;border-radius:5px 5px 0 0;border-bottom:1px solid var(--sj-line)}
+.poh .posum.nn .posnm{display:none}
+.poh .posl{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;align-content:start;align-items:center}
+.poh .posgap{grid-column:1 / -1;display:block;height:0}
+.poh .posit{display:contents}
+.poh .posit>*{line-height:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.poh .posno{font-size:12.5px;font-weight:600;color:var(--sj-ink2)}
+.poh .posnm{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--sj-ink3)}
+.poh .posum.nn .posno{grid-column:1 / 3}
+.poh .posq{text-align:right;font-size:13px;color:var(--sj-ink2)}
+.poh .posa{text-align:right;font-size:13px;font-weight:500;color:var(--sj-ink)}
+.poh .posit.miss>.posa{font-size:12px;font-weight:500;color:var(--sj-need-ink)}
+.poh .posit.z>*{color:var(--sj-ink4)}
+.poh .post{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;align-items:baseline;margin-top:8px;padding-top:3px;border-top:1px solid var(--sj-line2)}
 .poh .posr{display:contents}
-.poh .posk{padding-left:12px;font-size:12.5px;font-weight:500;line-height:28px;color:var(--sj-ink3);white-space:nowrap}
-.poh .posv{padding-right:12px;font-size:15px;font-weight:600;line-height:28px;letter-spacing:-.01em;color:var(--sj-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.poh .posk{grid-column:1 / 3;font-size:12.5px;font-weight:500;line-height:28px;color:var(--sj-ink3);white-space:nowrap}
+.poh .posv{font-size:15px;font-weight:600;line-height:28px;letter-spacing:-.01em;color:var(--sj-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.poh .potot>.posv{grid-column:3}
+.poh .poamt>.posv{grid-column:4}
 .poh .posr.z .posv{font-weight:400;color:var(--sj-ink4)}
-.poh .posum .poamtm{grid-column:1 / -1;justify-self:end;padding:0 12px 0 0;font-size:11.5px;line-height:15px;color:var(--sj-need-ink);white-space:nowrap}
-.poh .pomods.sb>.posum{grid-template-columns:auto auto auto auto auto;column-gap:0;align-items:center;min-width:0}   /* 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽에 한 줄로(세로로 안 길어지게) */
-.poh .pomods.sb>.posum>.pobnd{grid-column:auto;margin:0 4px 0 0}
-.poh .pomods.sb .posk{padding-left:16px;padding-right:8px;line-height:26px}
-.poh .pomods.sb .posv{padding-right:0;line-height:26px}
+.poh .posum .poamtm{grid-column:1 / -1;justify-self:end;font-size:11.5px;line-height:15px;color:var(--sj-need-ink);white-space:nowrap}
+/* 왼쪽 금액 → 상자 줄 화살표(pohFlow가 그림): 가는 회색 선, 시작 = 작은 점, 끝 = 상자 테에 닿는 화살촉 */
+.poh .posfl{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.poh .posfl .posln{fill:none;stroke:var(--sj-ink4);stroke-width:1.25;stroke-linejoin:round}
+.poh .posfl .poshd,.poh .posfl circle{fill:var(--sj-ink4);stroke:none}
+/* 표 옆에 안 들어가면(.sb) "+ 모델 추가" 줄 오른쪽에 한 줄 상자: 머리 띠 · 총 수량 · 총 금액 · 빠진 모델(모델 줄 · 화살표 없음) */
+.poh .pomods.sb>.posum{display:flex;align-items:center;width:auto;padding:0 12px 0 0;align-self:start}
+.poh .pomods.sb>.posum>.pobnd{margin:0 4px 0 0;border-bottom:0;border-radius:5px 0 0 5px}
+.poh .pomods.sb .posl,.poh .pomods.sb .posfl{display:none}
+.poh .pomods.sb .post{display:flex;align-items:center;gap:0 16px;margin:0;padding:0 0 0 12px;border-top:0}
+.poh .pomods.sb .posk{display:none}
+.poh .pomods.sb .posv{line-height:26px}
+.poh .pomods.sb .poamtm{margin-left:-6px}
 .specdot{display:inline-block;flex:none;width:5px;height:5px;margin:11px 0 0 1px;border-radius:50%;background:var(--sj-accent,#3730aa)}   /* 스펙 탭 값과 다르게 이 P/O에서 고친 칸 */
 .poh .specadd{padding:0 0 0 6px;border:0;background:none;font-size:11.5px;color:var(--sj-accent);white-space:nowrap;cursor:pointer}
 .poh .specadd:hover{text-decoration:underline}
