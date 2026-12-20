@@ -22,6 +22,10 @@ function bangPaint(el) {
   }
   el.classList.toggle('bang', on); el.classList.toggle('nb', off);
   if (need) el.textContent = off ? '—' : '확인 필요';
+  else if (el.tagName !== 'SELECT') {   // 없앤 칸 = 흐린 "—"만(예시 글 안 띄움, 12/20 사용자 "헷갈려"), 다시 살리면 예시 글 다시
+    if (off && !el.hasAttribute('data-bph')) { el.setAttribute('data-bph', el.getAttribute('placeholder') || ''); el.setAttribute('placeholder', '—'); }
+    else if (!off && el.hasAttribute('data-bph')) { el.setAttribute('placeholder', el.getAttribute('data-bph')); el.removeAttribute('data-bph'); }
+  }
   else if (el.tagName === 'SELECT' && !el.value) { var op = el.querySelector('option[value=""]'); if (op) { if (!op.hasAttribute('data-t')) op.setAttribute('data-t', op.textContent); op.textContent = off ? '—' : op.getAttribute('data-t'); } }
 }
 function bangScan(root) {

@@ -91,7 +91,7 @@ function presTrim(root) {
 function presKey() { return ui.only ? 'po:' + ui.only : ui.co ? 'co:' + ui.co : 'all'; }
 function presSlideName() { var c = ui.only && IX.cs[ui.only], co = ui.co && IX.company[ui.co]; return c ? caseTitle(c) : co ? co.name : '전체'; }
 function presNoteHtml() {
-  var v = ((meta().presNote || {})[presKey()] || '');
+  var v = presNoteGet(presKey());
   var nh = presNoteH();
   return '<div class="presnote"' + (nh ? ' style="height:' + nh + 'px"' : '') + '><div class="presng" role="separator" aria-orientation="horizontal" title="끌어서 노트 높이 바꾸기 (두 번 누르면 처음 높이)"></div><div class="presnh"><b>슬라이드 노트</b><span>' + esc(presSlideName()) + '</span><small>여기만 쓸 수 있어 · 이 화면에만 붙음</small></div>' +
     '<textarea class="presnin" data-fk="presnote-' + esc(presKey()) + '" data-k="' + esc(presKey()) + '" spellcheck="false" placeholder="발표할 때 볼 메모를 쓰세요">' + esc(v) + '</textarea></div>';
@@ -104,9 +104,14 @@ var presDrag = null;
 function presDragMove(e) { if (!presDrag) return; e.preventDefault(); var h = Math.min(Math.max(presDrag.h0 + (presDrag.y0 - e.clientY), 56), presNoteMax()); presDrag.el.style.height = h + 'px'; presDrag.h = h; }
 function presDragEnd() { if (!presDrag) return; var d = presDrag; presDrag = null; document.documentElement.classList.remove('presdrag'); if (d.h != null) lsSet('hc_presnh', Math.round(d.h)); window.removeEventListener('pointermove', presDragMove, true); window.removeEventListener('pointerup', presDragEnd, true); window.removeEventListener('pointercancel', presDragEnd, true); }
 var presNoteT = 0;
+/* 노트는 화면마다 따로 된 기록(doc.meta 안 id 'pn:<열쇠>')에 둠. 여러 기기 동기화는 기록 하나씩 '나중에 고친 쪽'이 이겨서,
+ * 공용 meta 기록에 두면 다른 기기(옛 화면)에서 노트를 쓰는 순간 제품 스펙 · 업무 분장 · 탭 순서까지 그 기기 값으로 되돌아감 → 떼어 냄(12/20). 옛 meta().presNote는 읽기만 */
+function presNoteRec(k) { for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === 'pn:' + k) return doc.meta[i]; return null; }
+function presNoteGet(k) { var r = presNoteRec(k); return r ? (r.del ? '' : r.t || '') : ((meta().presNote || {})[k] || ''); }
 function presNoteSave(el) {
-  var k = el.getAttribute('data-k'), m = meta(), cur = (m.presNote || {})[k] || ''; if (cur === el.value) return;
-  m.presNote = Object.assign({}, m.presNote || {}); if (el.value) m.presNote[k] = el.value; else delete m.presNote[k]; touch('meta', m); persist();   // 저장만(화면 다시 그리기 · 되돌리기 칸 없음)
+  var k = el.getAttribute('data-k'); if (presNoteGet(k) === el.value) return;
+  var r = presNoteRec(k) || { id: 'pn:' + k }; r = Object.assign({}, r, { t: el.value }); if (el.value) delete r.del; else r.del = 1;
+  touch('meta', r); persist();   // 저장만(화면 다시 그리기 · 되돌리기 칸 없음). 공용 meta 기록은 안 건드림
 }
 if (typeof document !== 'undefined') {
   ['input', 'change', 'keydown', 'paste', 'cut', 'beforeinput', 'mousedown', 'pointerdown', 'click', 'dblclick', 'contextmenu', 'drop'].forEach(function (t) {

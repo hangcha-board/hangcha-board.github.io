@@ -311,3 +311,24 @@ html.sj select.specin.need{padding-left:24px;background-image:var(--sj-bang);bac
 .pop .pbangi{flex:none;width:14px;height:14px;background:var(--sj-bang) center/14px 14px no-repeat}
 .pop .pbangi.x{filter:grayscale(1);opacity:.55}
 .pop.bangpop{min-width:150px}
+.poh :is(input,textarea).nb::placeholder{color:var(--sj-ink4)}   /* 느낌표 없앤 칸 = 흐린 "—" */
+
+/* 선적 줄 = [장비: 항차 · 모델 × 수량 → Main Tool] | [배송: 운송 · 출하일 → 도착 희망일 · 도착지] (12/20 사용자 "운송은 어느 장비에 물리는지랑 다른 내용, 우측에 · 세로 선으로 구분")
+ * 배송 묶음은 오른쪽으로 띄우고 그 앞에 가는 세로 선(머리 줄부터 마지막 항차까지 이어짐) */
+.poh .poln>.pomode,.poh .poln.poh0>span:nth-child(3){position:relative;margin-left:22px;padding-left:22px}
+.poh .poln>.pomode::before,.poh .poln.poh0>span:nth-child(3)::before{content:'';position:absolute;left:0;top:-3px;bottom:-3px;border-left:1px solid var(--sj-line2,#d9dce3)}
+.poh .poln:not(.poh0)>.pomode::before{top:-6px;bottom:-6px}
+.poh .poln>.pomode{align-self:stretch;align-items:flex-start}
+.poh .poln.poh0>span:nth-child(3)::before{top:0}
+.poh .poln.l>.pomode::before{bottom:0}
+/* 출하일 → 도착 희망일: 소요일은 화살표 한가운데 위, 화살표 길게, 항공 = 비행기(하늘색) · 해운 = 배(바다색) */
+.poh .poln .trkc.podays{min-width:104px;align-items:center;padding:0 6px}
+.poh .podays .poarl{display:inline-flex;align-items:center;justify-content:center;gap:3px;text-align:center}
+.poh .podays .poico{width:12px;height:12px;flex:none;fill:currentColor}
+.poh .podays.m-air .poarl{color:#3b82c4}
+.poh .podays.m-sea .poarl{color:#16807a}
+.poh .podays.m-air .poarw::before{border-top-color:#9cc3e6}
+.poh .podays.m-air .poarw::after{border-left-color:#9cc3e6}
+.poh .podays.m-sea .poarw::before{border-top-color:#94cbc6}
+.poh .podays.m-sea .poarw::after{border-left-color:#94cbc6}
+.poh .podays.bad .poarl{color:var(--sj-bad)}
