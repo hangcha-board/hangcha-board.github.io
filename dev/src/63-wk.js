@@ -32,16 +32,20 @@ var WK_CASE = {
   pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
   stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모',
   pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태',   // 수주 110
+  suRep: 'Set-up 고객사 일정 회신', suRepAt: 'Set-up 회신 받은 날짜', suBook: 'Set-up 항공권 · 호텔 예약',   // 수주 114 상세일정(65-sud.js)
   pjCarr: '운송사(선사)', pjMawb: 'MAWB', pjHawb: 'HAWB', pjBl: 'B/L 번호'   // 수주 113 운송장
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
 var WK_CO = { name: '업체 이름', memo: '업체 메모' };
 var WK_MOD = { m: '모델명', q: '판매 수량', up: '단가', mt: '물리는 Main Tool', w: '방식', cap: '최대 처리 용량', gs: '처리 가스', nf: '세정 가스(NF3)', slm: '총 배기량', 'in': '인렛 수', ch: '채널 수', x: '비고', u: '기타 수', cn: '칠러 연결', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
+var WK_SUC = { t: '팀', n: '인원', nm: '이름', lv: '세부' };   // Set-up 출장 인원 줄(65-sud.js suCrew)
+var WK_SUP = { t: '내용', ok: '체크', lv: '하위' };   // Set-up 현장 대응 계획 줄(suPlan)
 var WK_TOOL = { t: '장비명', chm: '사용 챔버 수', p: 'Process', s: '공정', sp: '공정', ch: '채널 수', inl: '인렛 수', cn: '연결', slm: '총 배기량', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
 var WK_VAL = {
   side: { me: '내 차례', wait: '기다림', done: '끝냄' }, who: { 'in': '내부', cu: '고객' }, urg: { r: '빨강', y: '노랑', g: '초록' },
   mode: { sea: '해운', air: '항공' }, pjSplit: { '1': '상이' }, pjEuSame: { '1': '고객사와 동일' }, pjCuT: { end: 'End-user', agent: 'Agent' }, nf: { '1': '포함' },
-  pjShipDone: { '1': '출하 완료' }, pjArrDone: { '1': '도착 완료' }, suSt: { plan: '예정', done: '완료' }
+  pjShipDone: { '1': '출하 완료' }, pjArrDone: { '1': '도착 완료' }, suSt: { plan: '예정', done: '완료' },
+  suRep: { wait: '대기', got: '받음' }, suBook: { '1': '예약 끝' }, ok: { '1': '끝냄' }
 };
 function wkWeek0(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() - 4 + 7) % 7); return d.getTime(); }   // 그 주 목요일 0시
 function wkAdd(t, n) { var d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }
@@ -81,6 +85,8 @@ function wkFields(cn, o, r) {
   if (cn === 'cases') {
     wkList(wkTake(o.pjMods, r.pjMods, o.pjTools), r.pjMods, 'pjMods', '모델', WK_MOD, out, !Array.isArray(o.pjMods), r.id);
     wkList(o.pjTools, r.pjTools, 'pjTools', 'Main Tool', WK_TOOL, out, false, r.id);
+    if (o.suCrew || r.suCrew) wkList(Array.isArray(o.suCrew) ? o.suCrew : o.suTeam || o.suPpl ? [{ t: String(o.suTeam || ''), n: String(o.suPpl || '') }] : [], r.suCrew, 'suCrew', 'Set-up 출장 인원', WK_SUC, out, false, r.id);   // 옛 판 값(지원 팀 · 인원) = 첫 줄로 견줌(옮겨진 것은 바뀐 게 아님)
+    if (o.suPlan || r.suPlan) wkList(o.suPlan, r.suPlan, 'suPlan', 'Set-up 현장 대응 계획', WK_SUP, out, false, r.id);
     var A = o.pjChT || [], B = r.pjChT || [];
     for (var j = 0; j < Math.max(A.length, B.length); j++) { var a = wkFmt('chT', A[j]), b = wkFmt('chT', B[j]); if (a !== b) out.push({ p: 'pjChT.' + j, l: 'Ch' + (j + 1) + ' 온도', a: a, b: b }); }
   }

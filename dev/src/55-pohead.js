@@ -520,8 +520,8 @@ function pohSel(c, i, f, v, opts, ph, cls, lab, dc, pre, live, own, show) {
 /* 직접 입력한 값 기억(사용자 12/19 밤 "한 번이라도 직접 입력한 툴이나 내용들은 다음번에 동일 선택지 드롭다운 누르면 보이게 해줘 밑에"):
  * 칸 종류마다 따로(업체 · PO가 달라도 같은 종류 칸이면 같은 목록) meta().own[종류] = [{v, at}], 최근 것이 위. 대소문자만 다르면 같은 값.
  * 목록 = 기본 선택지 → 가는 구분선 → 내가 적은 값. 지우기 = 그 칸 우클릭 "직접 입력한 값" 메뉴의 삭제하기(목록에서만 빠짐, 이미 저장된 자료는 그대로) */
-var POH_OWNK = { mt: 'mt', s: 'prc', sp: 'prc', gs: 'gas', 'in': 'in', ch: 'ch', p: 'proc', cn: 'cn', chL: 'chL', chM: 'chM', chW: 'chW', inl: 'in' };
-var POH_OWNLAB = { mt: '물리는 Main Tool', prc: '공정', gas: '처리 가스', 'in': '인렛 수', ch: '채널 수', proc: 'Process', cn: '채널 연결', chL: '채널 위치', chM: '제어', chW: 'Switching' };
+var POH_OWNK = { t: 'suTeam', mt: 'mt', s: 'prc', sp: 'prc', gs: 'gas', 'in': 'in', ch: 'ch', p: 'proc', cn: 'cn', chL: 'chL', chM: 'chM', chW: 'chW', inl: 'in' };
+var POH_OWNLAB = { suTeam: 'Set-up 지원 팀', mt: '물리는 Main Tool', prc: '공정', gas: '처리 가스', 'in': '인렛 수', ch: '채널 수', proc: 'Process', cn: '채널 연결', chL: '채널 위치', chM: '제어', chW: 'Switching' };
 /* "직접 입력" 칸 열기 = 한 곳(수주 112). 12/20 사용자 그림 지원 팀 "rown"(세 번째): 고르는 칸에서 "직접 입력"을 고르면 다시 그리면서 고르는 칸이 사라지는데,
  * 브라우저(맥 · 사파리 등)가 목록을 닫으며 초점을 사라진 칸 → 화면 바닥으로 돌려 첫 글자가 허공으로 감 → "Brown" → "rown".
  * 그래서 열 때 글 칸에 초점 · 고치기 상태를 직접 주고, 아래 pohOwnKey가 초점이 글 칸 밖(바닥 · 고르는 칸)에 있을 때 친 글자를 그 칸으로 보냄 */
@@ -557,7 +557,7 @@ function pohOwnOpts(own, f, flat, v, oh) {
   return R.length ? '<option disabled class="ownsep">──────────</option>' + R.map(oh).join('') : '';
 }
 if (typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
-  var el = e.target && e.target.closest && e.target.closest('select.pgsel[data-f]'); if (!el || ui.modal || !el.querySelector('option[value="' + POH_OWN + '"]')) return;
+  var el = e.target && e.target.closest && e.target.closest('select.pgsel[data-f]'); if (!el || ui.modal || el.closest('.sudet') || !el.querySelector('option[value="' + POH_OWN + '"]')) return;   // 상세일정 창 안 = 창이 닫히지 않게 이 메뉴는 안 띄움
   var k = pohOwnK(el.getAttribute('data-f')); if (!pohOwnList(k).length) return;
   e.preventDefault(); e.stopImmediatePropagation();
   var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'own', k: k, x: Math.max(8, Math.min(e.clientX, window.innerWidth - 260 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 200 * z)) };
@@ -1144,7 +1144,7 @@ function pohVert(el, d) {
     return qm ? qm.getAttribute('data-fk') : '';
   }
   var r = el.closest('[data-pgr]'); if (!r) return '';
-  var R = [].slice.call(r.parentNode.querySelectorAll('[data-pgr="' + r.getAttribute('data-pgr') + '"]')), n = R[R.indexOf(r) + d], q = n && n.querySelector('.pgi[data-f="' + f + '"]');
+  var R = [].slice.call((r.closest('.sudt') || r.parentNode).querySelectorAll('[data-pgr="' + r.getAttribute('data-pgr') + '"]')), n = R[R.indexOf(r) + d], q = n && n.querySelector('.pgi[data-f="' + f + '"]');
   return q ? q.getAttribute('data-fk') : '';
 }
 if (SJ) document.addEventListener('keydown', function (e) {
@@ -1156,7 +1156,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
   if (!isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.ctrlKey && !e.metaKey && !e.altKey) { txtArrow(el, e); e.stopPropagation(); return; }   // 고치는 중 ↑ ↓ = 글 안에서만(맨 앞 · 맨 끝, 수주 105 사용자 "HOME버튼처럼"). 칸 이동은 고른 칸 상태(위 window 처리)에서만
   if (k === 'F2') { if (isSel) return; e.preventDefault(); var n0 = el.value.length; try { el.setSelectionRange(n0, n0); } catch (x) {} return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  var row = el.closest('.apr'), to = '', go = 0;
+  var row = el.closest('.apr') || el.closest('.sudet'), to = '', go = 0;   // Set-up 상세일정 창(65-sud.js) 안 = 창 안 칸 순서
   if (k === 'Enter' || k === 'Tab') go = e.shiftKey ? -1 : 1;
   else if (k === 'ArrowUp' || k === 'ArrowDown') { to = pohVert(el, k === 'ArrowUp' ? -1 : 1); if (!to) return; }
   else return;
@@ -1322,14 +1322,14 @@ function pohSuTeams() { return ['글로벌CS팀']; }   // 12/20 사용자 "지�
 function pohSetupHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, T = pohSuTeams();
   var h = '<div class="pob pobsu"><span class="pobl"><b class="pobn">3</b>Set-up<small>현장 설치 지원</small></span><div class="pobc"><div class="trk posu" role="table" aria-label="Set-up">' +
-    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>지원 팀</span><span>인원</span><span>상태</span></div>';
+    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>지원 팀</span><span>인원</span><span>상태</span><span></span></div>';
   rows.forEach(function (l, i) {
     var lv = live && !l.closed, lab = self ? '단일' : pohLotLab(l, i), L = function (n) { return lab + ' Set-up ' + n; }, fk = function (f) { return 'posu-' + l.id + '-0-' + f; };
     var inp = function (f, ph, cls) { return pohTa(l, 0, f, l[f] || '', ph, cls, L(cls === 'posuw' ? '시기' : cls === 'posut' ? '지원 팀' : '인원'), 'pohSuSet', 'posu', lv); };   // 글 칸 = 줄바꿈 칸(긴 글 안 잘림, 12/20 상시)
-    var team = lv && ui.pohOwn === fk('suTeam') ? inp('suTeam', '팀 이름', 'posut') : pohSel(l, 0, 'suTeam', l.suTeam || '', T, '', 'posut', L('지원 팀'), 'pohSuSet', 'posu', lv, true);
+    var team = sudBoardTeam(l, i, lv, L, fk);   // 팀이 여럿 · 세부 · 이름이 있으면 상세일정에서 모은 값(읽기만), 아니면 상세 첫 줄과 같은 칸(65-sud.js)
     var st = pohSel(l, 0, 'suSt', l.suSt || '', POH_SUST.map(function (x) { return x[0]; }), '', 'posus' + (l.suSt === 'done' ? ' done' : ''), L('상태'), 'pohSuSet', 'posu', lv, false, function (v) { return (POH_SUST.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; });
     h += '<div class="posur' + (l.suSt === 'done' ? ' done' : '') + '" role="row" data-id="' + l.id + '"><span class="posun">' + esc(lab) + '</span>' +
-      '<span class="posuc">' + inp('suWhen', '예: 1월 초 · 2027.1.12', 'posuw') + '</span><span class="posuc">' + team + '</span><span class="posuc">' + inp('suPpl', '예: 2명', 'posup') + '</span><span class="posuc">' + st + '</span></div>';
+      '<span class="posuc">' + inp('suWhen', '예: 1월 초 · 2027.1.12', 'posuw') + '</span><span class="posuc">' + team + '</span><span class="posuc">' + sudBoardPpl(l, lv, L) + '</span><span class="posuc">' + st + '</span><span class="posuc posudc">' + sudBoardLink(l) + '</span></div>';
   });
   return h + '</div></div></div>';
 }
@@ -1392,6 +1392,11 @@ CHG.pohSuSet = function (el) {
   if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }
   var v = keepLine(el.value).trim(); if (f === 'suSt' && v && !/^(plan|done)$/.test(v)) v = '';
   var wasOwn = ui.pohOwn === fk && el.tagName !== 'SELECT'; if (wasOwn) { ui.pohOwn = ''; if (v) pohOwnRec(f, v); }   // 지원 팀 직접 입력 칸 = 줄바꿈 글 칸(TEXTAREA)이라 INPUT만 보면 기억이 안 됐음
+  if ((f === 'suTeam' || f === 'suPpl') && Array.isArray(o.suCrew)) {   // 상세일정 줄이 있으면 판 칸 = 상세 첫 줄(같은 자료, 65-sud.js)
+    var C = sudCrewW(o), cf = f === 'suTeam' ? 't' : 'n'; if (String(C[0][cf] || '') === v) { if (wasOwn) render(); showSaved('[data-fk="' + fk + '"]', v); return false; }
+    change(function () { C[0] = Object.assign({}, C[0]); if (v) C[0][cf] = v; else delete C[0][cf]; o.suCrew = C; touch('cases', o); });
+    showSaved('[data-fk="' + fk + '"]', v); return true;
+  }
   if (String(o[f] || '') === v) { if (wasOwn) render(); showSaved('[data-fk="' + fk + '"]', v); return false; }
   change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });
   showSaved('[data-fk="' + fk + '"]', v); return true;

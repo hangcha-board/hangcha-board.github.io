@@ -1,0 +1,261 @@
+/* ───────── Set-up 상세일정 창 (수주 114, 12/20 사용자 "이 내용 다 적어야 하는데" + 실제 메일 '설치 대응 인력 준비' 그림 → "너무 복잡해지니까. 저기에 작은 글씨로 '상세일정'으로 넣자") ─────────
+ * Set-up 판(55-pohead pohSetupHtml)은 항차마다 한 줄 그대로, 줄 끝 작은 글씨 "상세일정" → 떠 있는 창(33-win.js 공통: 옮기기 · 최대화 · 크기 · 기억 · Esc).
+ * 창 = 세 덩어리(번호):
+ *   1 출장 일정 = 시기(판과 같은 칸 suWhen) · 고객사 일정 회신 [대기 | 받음 + 받은 날짜] · 받음이면 하위 줄 "항공권 · 호텔 예약" 체크.
+ *     회신 대기(또는 안 고름)인데 시기가 2주 안 · 지났으면 빨간 "회신 대기 · D-n".
+ *   2 출장 인원 = 팀 줄 여러 개(번호 · 팀 = 글로벌CS팀 · 직접 적은 팀(기억) · 직접 입력 · 인원 · 이름(선택, 쉼표 · "외 n명")) + 팀 밑 세부 줄(예: 시스템 2 · 전장 1).
+ *     세부 인원을 적으면 팀 인원 칸이 비어도 세부 합으로 셈, 직접 적은 팀 인원과 세부 합이 다르면 빨간 "세부 합 n". 맨 아래 합계 = 굵은 선 + 굵은 숫자(상시 "합계는 굵게").
+ *   3 현장 대응 계획 = 번호 붙은 할 일 줄(체크 · 하위 줄). 처음엔 빈 목록, "틀 깔기" = 저장한 틀(없으면 기본 4줄, 일반 문구만)을 한 번에. "지금 목록을 틀로 저장" = 다음부터 이 목록.
+ *   맨 아래 "Set-up 안내 복사" = 세 덩어리를 메일 글로(판 Set-up 줄 우클릭에도).
+ * 판 줄: 팀이 하나 · 세부 없음 · 이름 없음이면 판의 지원 팀 · 인원 칸 = 창 첫 줄과 같은 자료(고치면 같이). 그보다 많으면 판엔 "글로벌CS팀 외 1팀" · "5명"(읽기만, 누르면 창).
+ * 저장 = 항차(단일이면 P\u004f) 칸 더하기만: suRep('wait' | 'got') · suRepAt · suBook('1') · suCrew [{t, n, nm, lv}] · suPlan [{t, ok, lv}]. 옛 suTeam · suPpl = 상세 첫 줄로 보여 줌(지우지 않음).
+ * 틀 = meta().suPlanTpl [{t, lv}]. 금주 변경사항 = 63-wk WK_SUC · WK_SUP · WK_CASE */
+var SUD_DEF = ['설비 설치 상태 및 Hook-up 점검', '초기 Turn-On 및 정상 가동 확인', 'Main Tool Interface 연동 및 운전 상태 확인', '초기 가동 중 특이사항 대응 및 설비 안정화'];   // 기본 틀(일반 설치 문구, 회사 · 고객 이름 없음)
+var SUD_REP = [['wait', '대기'], ['got', '받음']];
+function sudN(v) { var m = /\d+/.exec(String(v == null ? '' : v)); return m ? +m[0] : null; }
+function sudCrew(l) {   // 보이는 인원 줄(읽기): 저장한 줄 → 없으면 옛 판 값(지원 팀 · 인원) 한 줄 → 그것도 없으면 빈 줄 하나
+  if (Array.isArray(l.suCrew)) return l.suCrew.length ? l.suCrew : [{ t: '', n: '' }];
+  return [{ t: String(l.suTeam || ''), n: String(l.suPpl || '') }];
+}
+function sudCrewW(l) { return sudCrew(l).map(function (x) { return Object.assign({}, x); }); }   // 고칠 사본(처음 고칠 때 옛 값이 첫 줄로 들어감)
+function sudGroups(C) { var G = []; C.forEach(function (x, i) { if (x.lv && G.length) G[G.length - 1].subs.push({ r: x, i: i }); else G.push({ r: x, i: i, subs: [] }); }); return G; }
+function sudGN(g) {   // 팀 인원 = 적은 값, 없으면 세부 합
+  var typed = sudN(g.r.n), sum = 0, any = false; g.subs.forEach(function (s) { var n = sudN(s.r.n); if (n != null) { sum += n; any = true; } });
+  return { typed: typed, sum: sum, anySub: any, eff: typed != null ? typed : any ? sum : 0, has: typed != null || any };
+}
+function sudTotal(l) { var t = 0, has = false; sudGroups(sudCrew(l)).forEach(function (g) { var n = sudGN(g); if (n.has) { t += n.eff; has = true; } }); return has ? t : null; }
+function sudPlan(l) { return Array.isArray(l.suPlan) ? l.suPlan : []; }
+function sudSimple(l) { var C = sudCrew(l); return C.length <= 1 && !C.some(function (x) { return x.lv || String(x.nm || '').trim(); }); }
+/* 시기 글 → 날짜(대략): "2027.1.12" · "1/12" = 그날, "1월 초" = 1일 · "1월 중순" = 11일 · "1월 말" = 21일 · "1월" = 1일. 연도 없으면 앞으로 올 날(석 달보다 더 지났으면 내년) */
+function sudWhenT(v) {
+  v = String(v || '').trim(); if (!v) return null;
+  var d = typeof parseDateIn === 'function' ? parseDateIn(v.replace(/\([^)]*\)/g, ''), now()) : null, r = d && parseRdd(d);
+  if (r && !r.month) return r.t;
+  var m = /(?:(\d{4})\s*[.\-\/년]\s*)?(\d{1,2})\s*월\s*(초|상순|중순|중|하순|말)?/.exec(v); if (!m) return null;
+  var mo = +m[2], day = !m[3] || /초|상순/.test(m[3]) ? 1 : /중/.test(m[3]) ? 11 : 21; if (mo < 1 || mo > 12) return null;
+  var t0 = new Date(now()); t0.setHours(0, 0, 0, 0); var y = m[1] ? +m[1] : t0.getFullYear(), t = new Date(y, mo - 1, day).getTime();
+  if (!m[1] && t < t0.getTime() - 90 * 864e5) t = new Date(y + 1, mo - 1, day).getTime();
+  return t;
+}
+function sudDays(t) { var a = new Date(now()); a.setHours(0, 0, 0, 0); return Math.round((t - a.getTime()) / 864e5); }
+function sudLate(l) {   // 회신 대기(안 고른 것 포함)인데 시기가 2주 안 · 이미 지남 → 남은 날, 아니면 null
+  if (l.suRep === 'got' || l.suSt === 'done') return null;
+  var t = sudWhenT(l.suWhen); if (t == null) return null; var n = sudDays(t); return n <= 14 ? n : null;
+}
+function sudDn(n) { return n > 0 ? 'D-' + n : n === 0 ? 'D-day' : 'D+' + -n; }
+function sudRepAtShow(v) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseRdd(v); return r ? pohWd(r.t) : String(v || ''); }
+
+/* ── 판 줄(55-pohead pohSetupHtml이 부름) ── */
+function sudBoardTeam(l, i, lv, L, fk) {
+  if (!sudSimple(l)) {
+    var G = sudGroups(sudCrew(l)), nm = String(G[0].r.t || '').trim() || '팀 미정';
+    return sudRoCell(l, nm + (G.length > 1 ? ' 외 ' + (G.length - 1) + '팀' : ''), L('지원 팀'));
+  }
+  var v = String(sudCrew(l)[0].t || '');
+  return lv && ui.pohOwn === fk('suTeam') ? pohTa(l, 0, 'suTeam', v, '팀 이름', 'posut', L('지원 팀'), 'pohSuSet', 'posu', lv) : pohSel(l, 0, 'suTeam', v, pohSuTeams(), '', 'posut', L('지원 팀'), 'pohSuSet', 'posu', lv, true);
+}
+function sudBoardPpl(l, lv, L) {
+  if (!sudSimple(l)) { var t = sudTotal(l); return sudRoCell(l, t == null ? '' : t + '명', L('인원')); }
+  return pohTa(l, 0, 'suPpl', String(sudCrew(l)[0].n || ''), '예: 2명', 'posup', L('인원'), 'pohSuSet', 'posu', lv);
+}
+function sudRoCell(l, v, lab) {   // 상세에서 모은 값 = 읽기만(누르면 창). 프레젠테이션에도 값으로 보이게 칸 모양
+  return '<input class="pgi sudro nobang" readonly value="' + esc(v) + '" size="' + Math.max(2, String(v).replace(/[\u2e80-\uffff]/g, 'xx').length + 1) + '" data-a="suOpen" data-id="' + l.id + '" aria-label="' + esc(lab + ' (상세일정에서 고침)') + '" title="상세일정에서 고침 (누르면 열림)" tabindex="-1">';
+}
+function sudBoardLink(l) {
+  var t = sudTotal(l), P = sudPlan(l).filter(function (x) { return String(x.t || '').trim(); }), late = sudLate(l), S = [];
+  if (t != null) S.push(t + '명'); if (P.length) S.push('계획 ' + P.length + '개');
+  return '<button type="button" class="posud' + (late != null ? ' late' : '') + '" data-a="suOpen" data-id="' + l.id + '" title="출장 일정 · 출장 인원 · 현장 대응 계획 (우클릭 = Set-up 안내 복사)">' + (late != null ? '<i class="sudlate" title="고객사 일정 회신 대기 · Set-up ' + sudDn(late) + '">!</i>' : '') + '상세일정</button>' +
+    (S.length ? '<small class="posuds">' + esc(S.join(' · ')) + '</small>' : '');
+}
+ACT.suOpen = function (el, e) {
+  if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); if (!IX.cs[id]) return;
+  if (ui.pop && ui.pop.type === 'sud' && ui.pop.id === id && !el.closest('.pop')) { closeFloat(); render(); return; }
+  closeFloat(); var r = el.getBoundingClientRect(), z = window.ZM || 1, w = 640 * z, h = Math.min(window.innerHeight - 16, 680 * z);
+  ui.menu = false; ui.pop = { type: 'sud', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), y: Math.max(8, Math.min(r.bottom + 4, window.innerHeight - h - 8)) }; render();
+};
+
+/* ── 창 ── */
+function sudOwner(l) { return isLot(l) ? IX.cs[l.parent] : l; }
+function sudLab(l) { var po = sudOwner(l); if (!po || po === l) return '단일'; return pohLotLab(l, lotsOfOrder(po).indexOf(l)); }
+function sudPopHtml(p) {
+  var l = IX.cs[p.id]; if (!l || l.del) return '';
+  var po = sudOwner(l), live = !l.closed && !(po && po.closed) && !(typeof presOn === 'function' && presOn()), lab = sudLab(l), pono = po ? String(po.pjPo || po.name || '').trim() : '';
+  var L = function (n) { return lab + ' Set-up ' + n; };
+  return '<div class="pop sudpop" role="dialog" aria-label="Set-up 상세일정"' + winAttr('sud', p.x, p.y) + '>' +
+    '<div class="prch"><b>Set-up 상세일정<small>' + esc((po && po.pjPo ? 'P\u004f ' + String(po.pjPo).trim() + ' · ' : pono ? pono + ' · ' : '') + lab) + '</small></b><span class="winbs">' + winBtns('sud') + '<button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></span></div>' +
+    '<div class="prcb poh sudet" data-id="' + l.id + '">' + sudSec1(l, live, L) + sudSec2(l, live, L) + sudSec3(l, live, L) + '</div>' +
+    '<div class="sudft"><button type="button" class="btn sm" data-a="sudCopy" data-id="' + l.id + '" title="출장 일정 · 출장 인원 · 현장 대응 계획을 메일에 붙일 글로 복사">Set-up 안내 복사</button><small>메일에 붙일 글 (1 · 2 · 3 그대로)</small></div>' +
+  '</div>' + (p.menu ? bangPopHtml(p.menu) : '');
+}
+function sudHead(n, t, sub) { return '<h4 class="sudh"><b class="sudn">' + n + '</b>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</h4>'; }
+function sudSec1(l, live, L) {
+  var rep = l.suRep === 'got' || l.suRep === 'wait' ? l.suRep : '', late = sudLate(l), t = sudWhenT(l.suWhen);
+  var hint = t != null ? '<small class="sudhint">' + (/^\d/.test(String(l.suWhen || '').trim()) && !/월/.test(l.suWhen) ? '' : '≈ ' + pohWd(t) + ' · ') + sudDn(sudDays(t)) + '</small>' : '';
+  var repSel = pohSel(l, 0, 'suRep', rep, SUD_REP.map(function (x) { return x[0]; }), '', 'sudrep' + (rep === 'got' ? ' got' : ''), L('고객사 일정 회신'), 'sudSet', 'sud', live, false, function (v) { return (SUD_REP.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; });
+  var h = '<section class="sudsec">' + sudHead(1, '출장 일정') + '<div class="sudkv">' +
+    '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '예: 1월 초 · 2027.1.12', 'sudwhen', L('시기'), 'sudSet', 'sud', live) + hint + '</span></div>' +
+    '<div class="sudr1"><span class="sudk">고객사 일정 회신</span><span class="sudv">' + repSel +
+      (rep === 'got' ? pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), '받은 날짜 예: 12/22', 'sudrepat', L('회신 받은 날짜'), 'sudSet', 'sud', live) : '') +
+      (late != null ? '<span class="sudwarn" title="고객사 일정 회신이 아직 없는데 Set-up 시기가 2주 안이야">회신 대기 · Set-up ' + sudDn(late) + '</span>' : '') + '</span></div>';
+  if (rep === 'got') h += '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>항공권 · 호텔 예약</span><span class="sudv"><label class="pochk' + (l.suBook ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="sud-' + l.id + '-0-suBook" data-id="' + l.id + '" data-k="0" data-f="suBook" data-c="sudSet"' + (l.suBook ? ' checked' : '') + (live ? '' : ' disabled') + '>예약 끝</label></span></div>';
+  return h + '</div></section>';
+}
+function sudSec2(l, live, L) {
+  var C = sudCrew(l), G = sudGroups(C), T = pohSuTeams(), tot = sudTotal(l);
+  var h = '<section class="sudsec">' + sudHead(2, '출장 인원') + '<div class="sudt sudcrew" role="table" aria-label="출장 인원">' +
+    '<div class="sudr sudhd" role="row"><span>No.</span><span>팀</span><span>인원</span><span>이름 <small>(선택)</small></span><span></span></div>';
+  G.forEach(function (g, gi) {
+    var i = g.i, x = g.r, N = sudGN(g), fk = 'suc-' + l.id + '-' + i + '-t', LL = function (n) { return L((gi + 1) + '번 팀 ' + n); };
+    var team = live && ui.pohOwn === fk ? pohTa(l, i, 't', x.t || '', '팀 이름', 'sudteam', LL('팀'), 'sudCrewSet', 'suc', live) : pohSel(l, i, 't', x.t || '', T, '', 'sudteam', LL('팀'), 'sudCrewSet', 'suc', live, true);
+    var nIn = pohIn(l, i, 'n', x.n || '', N.anySub ? String(N.sum) : '예: 2', 'sudnum' + (N.anySub && N.typed == null ? ' nobang' : ''), LL('인원'), 'sudCrewSet', 'suc', live);
+    var mis = N.anySub && N.typed != null && N.typed !== N.sum ? '<span class="sudmis" title="팀 인원(' + N.typed + ')과 세부 인원 합(' + N.sum + ')이 달라">세부 합 ' + N.sum + '</span>' : '';
+    h += '<div class="sudgrp"><div class="sudr" role="row" data-k="' + i + '" data-pgr="sudc"><span class="sudno">' + (gi + 1) + '</span><span class="sudc">' + team + '</span><span class="sudc">' + nIn + mis + '</span>' +
+      '<span class="sudc">' + pohTa(l, i, 'nm', x.nm || '', '예: 홍길동 외 1명', 'sudnm nobang', LL('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
+      sudActs(l, 'crew', i, live, true) + '</div>';
+    g.subs.forEach(function (s, si) {
+      var LS = function (n) { return L((gi + 1) + '-' + (si + 1) + ' 세부 ' + n); };
+      h += '<div class="sudr sub" role="row" data-k="' + s.i + '" data-pgr="sudc"><span class="sudno">' + (gi + 1) + '-' + (si + 1) + '</span>' +
+        '<span class="sudc"><i class="sudbr" aria-hidden="true"></i>' + pohIn(l, s.i, 't', s.r.t || '', '예: 시스템', 'sudsubt', LS('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
+        '<span class="sudc">' + pohIn(l, s.i, 'n', s.r.n || '', '예: 2', 'sudnum', LS('인원'), 'sudCrewSet', 'suc', live) + '</span><span class="sudc"></span>' + sudActs(l, 'crew', s.i, live, false) + '</div>';
+    });
+    h += '</div>';
+  });
+  if (live) h += '<div class="sudadd"><button type="button" class="sudab" data-a="sudAdd" data-id="' + l.id + '" data-g="crew">+ 팀 추가</button></div>';
+  h += '<div class="sudr sudtot" role="row"><span></span><span class="sudtk">합계</span><span class="sudtv">' + (tot == null ? '—' : tot + '명') + '</span><span></span><span></span></div>';
+  return h + '</div></section>';
+}
+function sudActs(l, g, i, live, top) {
+  if (!live) return '<span class="sudact"></span>';
+  return '<span class="sudact">' + (top ? '<button type="button" class="sudsb" data-a="sudSub" data-id="' + l.id + '" data-g="' + g + '" data-k="' + i + '" title="이 줄 밑에 하위 줄 더하기" tabindex="-1">+ ' + (g === 'crew' ? '세부' : '하위') + '</button>' : '') +
+    '<button type="button" class="sudx" data-a="sudDel" data-id="' + l.id + '" data-g="' + g + '" data-k="' + i + '" title="' + (top ? '이 줄(딸린 하위 줄까지) 삭제하기' : '이 줄 삭제하기') + ' (Ctrl+Z로 되돌리기)" aria-label="삭제하기" tabindex="-1">' + ICO.x + '</button></span>';
+}
+function sudTpl() { var T = meta().suPlanTpl; return Array.isArray(T) && T.length ? T : SUD_DEF.map(function (t) { return { t: t }; }); }
+function sudSec3(l, live, L) {
+  var P = sudPlan(l), n = 0, sn = 0;
+  var h = '<section class="sudsec">' + sudHead(3, '현장 대응 계획') + '<div class="sudt sudplan" role="table" aria-label="현장 대응 계획">';
+  P.forEach(function (x, i) {
+    var sub = !!x.lv && i > 0; if (sub) sn++; else { if (n) h += '</div>'; n++; sn = 0; h += '<div class="sudgrp">'; }
+    var no = sub ? n + '-' + sn : String(n), LL = function (k) { return L('계획 ' + no + ' ' + k); };
+    h += '<div class="sudr' + (sub ? ' sub' : '') + (x.ok ? ' ok' : '') + '" role="row" data-k="' + i + '" data-pgr="sudp"><span class="sudno">' + no + '</span>' +
+      '<span class="sudc sudck">' + (sub ? '<i class="sudbr" aria-hidden="true"></i>' : '') + '<input type="checkbox" class="pgchk" data-fk="sup-' + l.id + '-' + i + '-ok" data-id="' + l.id + '" data-k="' + i + '" data-f="ok" data-c="sudPlanSet" aria-label="' + esc(LL('끝냄')) + '" title="끝내면 체크"' + (x.ok ? ' checked' : '') + (live ? '' : ' disabled') + '></span>' +
+      '<span class="sudc">' + pohTa(l, i, 't', x.t || '', '할 일', 'sudpt', LL('내용'), 'sudPlanSet', 'sup', live) + '</span>' + sudActs(l, 'plan', i, live, !sub) + '</div>';
+  });
+  if (n) h += '</div>';
+  if (!P.length) h += '<p class="sudz">아직 없어. 아래 "틀 깔기"로 기본 줄을 한 번에 넣거나 줄을 하나씩 더해.</p>';
+  if (live) {
+    var T = sudTpl();
+    h += '<div class="sudadd"><button type="button" class="sudab" data-a="sudAdd" data-id="' + l.id + '" data-g="plan">+ 줄 추가</button>' +
+      (P.length ? '<button type="button" class="sudab sudtb" data-a="sudTplSave" data-id="' + l.id + '" title="다음부터 \'틀 깔기\'로 이 목록이 들어감 (다른 항차 · P\u004f에도)">지금 목록을 틀로 저장</button>'
+        : '<button type="button" class="sudab sudtb" data-a="sudTpl" data-id="' + l.id + '" title="' + esc(T.map(function (x, i) { return (x.lv ? '   └ ' : (i + 1) + '. ') + x.t; }).join('\n')) + '">틀 깔기 (' + T.length + '줄)</button>') + '</div>';
+  }
+  return h + '</div></section>';
+}
+
+/* ── 저장 ── */
+CHG.sudSet = function (el) {
+  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(suWhen|suRep|suRepAt|suBook)$/.test(f)) return false;
+  var v = f === 'suBook' ? (el.checked ? '1' : '') : keepLine(el.value).trim();
+  if (f === 'suRep' && v && !/^(wait|got)$/.test(v)) v = '';
+  if (f === 'suRepAt' && v) { var d = parseDateIn(v.replace(/\([^)]*\)/g, ''), now(), true); if (d) v = d; }   // 받은 날 = 지난 일(연도 규칙 past)
+  if (String(o[f] || '') === v) { if (f === 'suRepAt') el.value = sudRepAtShow(v); showSaved('[data-fk="' + fk + '"]', v); return false; }
+  if (f !== 'suBook') ui.focus = ui.focus || fk;
+  change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });
+  showSaved('[data-fk="' + fk + '"]', v); return true;
+};
+CHG.sudCrewSet = function (el) {
+  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(t|n|nm)$/.test(f) || isNaN(k)) return false;
+  if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }
+  var v = keepLine(el.value).trim(), wasOwn = ui.pohOwn === fk && el.tagName !== 'SELECT'; if (wasOwn) { ui.pohOwn = ''; if (v) pohOwnRec('suTeam', v); }   // 직접 적은 팀 = 판의 지원 팀과 같은 기억 목록
+  var C = sudCrewW(o); if (!C[k]) { if (wasOwn) render(); return false; }
+  if (String(C[k][f] || '') === v) { if (wasOwn) render(); showSaved('[data-fk="' + fk + '"]', v); return false; }
+  ui.focus = ui.focus || fk;
+  change(function () { C[k] = Object.assign({}, C[k]); if (v) C[k][f] = v; else delete C[k][f]; o.suCrew = C; touch('cases', o); });
+  showSaved('[data-fk="' + fk + '"]', v); return true;
+};
+CHG.sudPlanSet = function (el) {
+  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(t|ok)$/.test(f) || isNaN(k)) return false;
+  var P = sudPlan(o).map(function (x) { return Object.assign({}, x); }); if (!P[k]) return false;
+  var v = f === 'ok' ? (el.checked ? '1' : '') : keepText(String(el.value || '')).trim();
+  if (String(P[k][f] || '') === v) { showSaved('[data-fk="' + fk + '"]', v); return false; }
+  if (f !== 'ok') ui.focus = ui.focus || fk;
+  change(function () { if (v) P[k][f] = v; else delete P[k][f]; o.suPlan = P; touch('cases', o); });
+  showSaved('[data-fk="' + fk + '"]', v); return true;
+};
+function sudArr(o, g) { return g === 'crew' ? sudCrewW(o) : sudPlan(o).map(function (x) { return Object.assign({}, x); }); }
+function sudPut(o, g, A) { if (g === 'crew') o.suCrew = A; else o.suPlan = A; touch('cases', o); }
+function sudFocusNew(o, g, k) { ui.focus = (g === 'crew' ? 'suc-' : 'sup-') + o.id + '-' + k + '-t'; }
+ACT.sudAdd = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')], g = el.getAttribute('data-g'); if (!o || o.closed) return;
+  var A = sudArr(o, g); A.push(g === 'crew' ? { t: '', n: '' } : { t: '' }); sudFocusNew(o, g, A.length - 1);
+  change(function () { sudPut(o, g, A); }); sudEditFocus();
+};
+ACT.sudSub = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')], g = el.getAttribute('data-g'), k = parseInt(el.getAttribute('data-k'), 10); if (!o || o.closed) return;
+  var A = sudArr(o, g); if (!A[k]) return; var at = k + 1; while (A[at] && A[at].lv) at++;
+  A.splice(at, 0, g === 'crew' ? { t: '', n: '', lv: 1 } : { t: '', lv: 1 }); sudFocusNew(o, g, at);
+  change(function () { sudPut(o, g, A); }); sudEditFocus();
+};
+ACT.sudDel = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')], g = el.getAttribute('data-g'), k = parseInt(el.getAttribute('data-k'), 10); if (!o || o.closed) return;
+  var A = sudArr(o, g); if (!A[k]) return; var n = 1; if (!A[k].lv) while (A[k + n] && A[k + n].lv) n++;
+  A.splice(k, n); if (A[0] && A[0].lv) delete A[0].lv;
+  change(function () { sudPut(o, g, A); }, '삭제했어' + (n > 1 ? ' (하위 ' + (n - 1) + '줄 포함)' : '') + ' (Ctrl+Z로 되돌리기)');
+};
+function sudEditFocus() { setTimeout(function () { var q = ui.focus && document.querySelector('[data-fk="' + ui.focus + '"]'); if (q && document.activeElement !== q) { try { q.focus(); } catch (x) {} } if (q && typeof pohEdit === 'function') pohEdit(q); }, 0); }
+ACT.sudTpl = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')]; if (!o || o.closed) return;
+  var T = sudTpl().map(function (x) { var y = { t: String(x.t || '') }; if (x.lv) y.lv = 1; return y; });
+  change(function () { o.suPlan = sudPlan(o).map(function (x) { return Object.assign({}, x); }).concat(T); touch('cases', o); }, '틀을 깔았어: ' + T.length + '줄 (Ctrl+Z로 되돌리기)');
+};
+ACT.sudTplSave = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')]; if (!o) return;
+  var T = sudPlan(o).filter(function (x) { return String(x.t || '').trim(); }).map(function (x) { var y = { t: String(x.t).trim() }; if (x.lv) y.lv = 1; return y; }); if (!T.length) { toast('적힌 줄이 없어'); return; }
+  change(function () { var m = meta(); m.suPlanTpl = T; touch('meta', m); }, '틀로 저장했어: ' + T.length + '줄 (다음부터 "틀 깔기"로 이 목록)');
+};
+
+/* ── Set-up 안내 복사 (메일 '설치 대응 인력 준비' 꼴: 덩어리 = ". 제목", 줄 = "•", 하위 = "-") ── */
+function sudCrewText(l) {
+  return sudGroups(sudCrew(l)).map(function (g) {
+    var N = sudGN(g), nm = String(g.r.t || '').trim(), who = String(g.r.nm || '').trim(), subs = g.subs.map(function (s) { var t = String(s.r.t || '').trim(), n = sudN(s.r.n); return t || n != null ? (t + (n != null ? ' ' + n + '인' : '')).trim() : ''; }).filter(Boolean);
+    if (!nm && !N.has && !who && !subs.length) return '';
+    var inner = [who, subs.join(', ')].filter(Boolean).join('; ');
+    return ((nm || '팀 미정') + (N.has ? ' ' + N.eff + '인' : '')) + (inner ? '(' + inner + ')' : '');
+  }).filter(Boolean).join(', ');
+}
+function sudMail(l) {
+  var B = '    •  ', S = '         - ', when = String(l.suWhen || '').trim(), crew = sudCrewText(l), tot = sudTotal(l), L = ['설치 대응 인력 준비'];
+  var one = [];
+  if (when) one.push(B + '출장 일정 : ' + when + ' Set-up 일정에 맞춰 대응 예정' + (l.suRep === 'got' ? '' : ' (고객사 요구 일정을 미리 회신해 주시면, 사전에 항공권 및 호텔 예약을 준비할 수 있도록 하겠습니다.)'));
+  if (crew) one.push(B + '예상 출장 인원 : ' + crew + (tot != null && sudGroups(sudCrew(l)).length > 1 ? ' — 총 ' + tot + '인' : ''));
+  if (one.length) L.push(' . 출장 일정 및 인원'), L.push.apply(L, one);
+  var P = sudPlan(l).filter(function (x) { return String(x.t || '').trim(); });
+  if (P.length) { L.push(' . 현장 대응 계획'); P.forEach(function (x) { L.push((x.lv ? S : B) + String(x.t).trim().replace(/\s*\n\s*/g, ' ')); }); }
+  if (L.length === 1) return '';
+  L.push('', '위 내용으로 확인 해주시기 바랍니다.');
+  return L.join('\n');
+}
+ACT.sudCopy = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')]; if (!o) return;
+  if (ui.pop && ui.pop.type === 'sudctx') { ui.pop = null; render(); }
+  var t = sudMail(o); if (!t) { toast('적힌 게 없어 (시기 · 인원 · 계획 중 하나는 적어 줘)'); return; }
+  var ok = function () { toast('Set-up 안내를 복사했어 (메일에 붙여 넣기)'); };
+  try { navigator.clipboard.writeText(t).then(ok, function () { wkCopyOld(t); ok(); }); } catch (x) { wkCopyOld(t); ok(); }
+};
+/* 판 Set-up 줄 우클릭 = 상세일정 열기 · Set-up 안내 복사 (빈 칸 우클릭 = 느낌표 메뉴가 먼저) */
+if (SJ && typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
+  var r = e.target && e.target.closest && e.target.closest('.poh .posur[data-id]'); if (!r || ui.modal || ui.linkFrom || e.defaultPrevented) return;
+  var t = e.target; if ((t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.selectionStart !== t.selectionEnd && !t.readOnly) return;   // 글을 골라 둔 칸 = 브라우저 메뉴(복사)
+  var o = IX.cs[r.getAttribute('data-id')]; if (!o || o.del) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'sudctx', id: o.id, x: Math.max(8, Math.min(e.clientX, window.innerWidth - 220 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 100 * z)) }; render();
+}, true);
+function sudCtxHtml(p) {
+  var o = IX.cs[p.id]; if (!o) return '';
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx">' + esc(sudLab(o)) + ' Set-up</div>' +
+    '<button type="button" data-a="suOpen" data-id="' + o.id + '">상세일정 열기</button><button type="button" data-a="sudCopy" data-id="' + o.id + '">Set-up 안내 복사</button></div>';
+}
+/* 창 안 빈 칸 우클릭 = 느낌표 메뉴를 창 위에 따로(창은 그대로). 다른 데를 누르면 그 메뉴만 닫힘 */
+if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
+  if (!ui.pop || ui.pop.type !== 'sud' || !ui.pop.menu || (e.target.closest && e.target.closest('.bangpop'))) return;
+  delete ui.pop.menu; if (!(e.target.closest && e.target.closest('[data-a]'))) render();
+}, true);

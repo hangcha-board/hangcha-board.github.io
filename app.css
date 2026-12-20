@@ -3184,6 +3184,91 @@ html.sj.pres .pohd .porfqc{display:none}
 /* 선적 줄 운송 · 인코텀즈(글 폭에 맞춘 작은 고르는 칸, 69-chlog.css --pmw): 느낌표 · ▾ 자리만큼 넓혀 고른 값이 가려지지 않게 */
 .main.sj .poh .poln>.pomode select.pgsel.pgi.rfqchk{width:calc(var(--pmw,56px) + 42px)!important;margin-right:0!important;padding:0 20px 0 25px!important;background-position:left 5px center,right 7px center!important}
 
+/* Set-up 상세일정 (수주 114, 65-sud.js) ─ 판 줄 끝 작은 글씨 "상세일정" + 떠 있는 창(세 덩어리 · 번호 · 하위 = 가지 · 들여쓰기 · 작은 글씨 · 합계 굵게) */
+.poh .posu{grid-template-columns:54px repeat(5,max-content)}
+.poh .posudc{gap:6px}
+.poh .posud{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 2px;border:0;background:none;font:inherit;font-size:12px;font-weight:500;color:#0a5cff;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(10,92,255,.35);white-space:nowrap;cursor:pointer}
+.poh .posud:hover{text-decoration-color:#0a5cff}
+.poh .posuds{font-size:11.5px;color:var(--sj-ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.poh .sudlate,.sudpop .sudlate{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--sj-bad);font-style:normal;font-size:10.5px;font-weight:600;line-height:1;color:#fff;text-decoration:none}
+.poh input.pgi.sudro{background-color:transparent;border-color:transparent;padding:0 2px;cursor:pointer}
+.poh input.pgi.sudro:hover{color:#0a5cff}
+
+.sudpop{position:fixed;z-index:80;display:flex;flex-direction:column;width:640px;max-height:min(680px,calc(100vh - 16px));padding:0;border:1px solid var(--sj-edge,#c3c8d2);border-radius:6px;background:#fff;box-shadow:0 6px 20px rgba(20,25,40,.14)}
+.sudpop .prch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px 8px 14px;border-bottom:1px solid var(--sj-line,#e3e6ec);background:var(--sj-head,#dde3ee);border-radius:6px 6px 0 0}
+.sudpop .prch b{font-size:14px;font-weight:600;color:var(--sj-ink)}
+.sudpop .prch b small{margin-left:8px;font-size:12px;font-weight:500;color:var(--sj-ink3)}
+.sudpop .prcx{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;padding:0;border:0;border-radius:4px;background:none;color:var(--sj-ink3);cursor:pointer}
+.sudpop .prcx:hover{background:var(--sj-hover)}
+.sudpop .prcx svg{width:12px;height:12px}
+.sudpop .sudet.poh{overflow:auto;padding:4px 14px 10px;border:0;border-radius:0;font-size:14px}
+.sudpop .sudsec{padding:10px 0 12px;border-top:1px solid var(--sj-line,#e3e6ec)}
+.sudpop .sudsec:first-child{border-top:0}
+.sudpop .sudh{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13.5px;font-weight:600;color:var(--sj-ink)}
+.sudpop .sudn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--sj-ink2,#3b4252);font-size:11px;font-weight:600;color:#fff}
+/* 1 출장 일정 = 이름표 | 값 두 열 */
+.sudpop .sudkv{display:grid;grid-template-columns:max-content minmax(0,1fr);row-gap:6px;column-gap:14px;padding-left:25px}
+.sudpop .sudr1{display:contents}
+.sudpop .sudk{position:relative;align-self:start;font-size:12.5px;font-weight:500;line-height:26px;color:var(--sj-ink2);white-space:nowrap}
+.sudpop .sudv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.sudpop .sudhint{font-size:11.5px;color:var(--sj-ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sudpop .sudwarn{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;background:var(--sj-bad-bg,#fdeceb);font-size:12px;font-weight:600;color:var(--sj-bad,#c9302c);white-space:nowrap}
+.sudpop select.sudrep.got{background-color:#e3f3e8;color:#1f6b3a}
+.sudpop .sudr1.sub .sudk{padding-left:22px;font-size:12px;color:var(--sj-ink3)}
+.sudpop .sudr1.sub .pochk{margin:0;font-size:12.5px}
+/* 가지 선(하위 = 밑에놈답게, 앱 공통 모양) */
+.sudpop .sudbr{position:absolute;left:4px;top:-8px;width:12px;height:21px;border-left:1.5px solid var(--sj-line2,#c9ced8);border-bottom:1.5px solid var(--sj-line2,#c9ced8);pointer-events:none}
+/* 2 · 3 표: 줄마다 같은 열(번호 | … | 단추) */
+.sudpop .sudt{display:flex;flex-direction:column;gap:4px}
+.sudpop .sudr{position:relative;display:grid;align-items:start;column-gap:8px;min-height:26px;border-radius:4px}
+.sudpop .sudcrew .sudr{grid-template-columns:30px 150px 96px minmax(0,1fr) 78px}
+.sudpop .sudplan .sudr{grid-template-columns:30px 18px minmax(0,1fr) 78px}
+.sudpop .sudhd{min-height:0;padding-bottom:2px;border-bottom:1px solid var(--sj-line,#e3e6ec)}
+.sudpop .sudhd>span{font-size:12px;font-weight:500;line-height:18px;color:var(--sj-ink3);white-space:nowrap}
+.sudpop .sudhd small{font-size:11px;font-weight:400}
+.sudpop .sudno{position:relative;align-self:start;font-size:12.5px;font-weight:600;line-height:26px;color:var(--sj-ink2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sudpop .sudc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;min-height:26px}
+.sudpop .sudc .pgi{max-width:100%}
+.sudpop .sudc textarea.pgi.pota{box-sizing:border-box;width:100%;max-width:none;min-height:26px;padding:3px 7px;line-height:18px}
+.sudpop .sudc select.pgi{max-width:150px}
+.sudpop .sudc .sudnum{width:3.2em;text-align:right}
+.sudpop .sudmis{font-size:11.5px;font-weight:600;color:var(--sj-bad,#c9302c);white-space:nowrap}
+/* 하위 줄 = 번호 자리부터 오른쪽으로 + 한 단계 작은 글씨 */
+.sudpop .sudr.sub .sudno{font-size:11.5px;font-weight:500;color:var(--sj-ink3)}
+.sudpop .sudr.sub>.sudc:has(>.sudbr){position:relative}
+.sudpop .sudr.sub>.sudc>.sudbr{left:3px;top:-5px;width:10px;height:18px}
+.sudpop .sudcrew .sudr.sub>.sudc:nth-child(2){padding-left:18px}
+.sudpop .sudplan .sudr.sub>.sudck{padding-left:18px}
+.sudpop .sudplan .sudr.sub{grid-template-columns:30px 36px minmax(0,1fr) 78px}
+.sudpop .sudr.sub .pgi{font-size:13px}
+html.sj .sudpop .sudr.sub input.pgi{height:22px;line-height:22px}
+html.sj .sudpop .sudr.sub textarea.pgi.pota{min-height:24px;padding:2px 7px;font-size:13px}
+.sudpop .sudck{justify-content:center}
+.sudpop .sudck input{width:14px;height:14px;margin:0;accent-color:var(--sj-accent);cursor:pointer}
+.sudpop .sudplan .sudr.ok textarea.pgi{color:var(--sj-ink3);text-decoration:line-through;text-decoration-color:rgba(104,112,128,.5)}
+/* 줄 단추: 마우스를 올린 줄에만, × 위 = 지워질 줄에 빨간 테 */
+.sudpop .sudact{display:flex;align-items:center;justify-content:flex-end;gap:2px;min-height:26px;visibility:hidden}
+.sudpop .sudr:hover .sudact,.sudpop .sudr:focus-within .sudact{visibility:visible}
+.sudpop .sudsb{height:22px;padding:0 6px;border:0;border-radius:4px;background:none;font:inherit;font-size:12px;color:var(--sj-ink3);white-space:nowrap;cursor:pointer}
+.sudpop .sudsb:hover{background:var(--sj-hover);color:var(--sj-ink)}
+.sudpop .sudx{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;padding:0;border:0;border-radius:4px;background:none;color:var(--sj-ink3);cursor:pointer}
+.sudpop .sudx svg{width:11px;height:11px}
+.sudpop .sudx:hover{background:var(--sj-bad-bg,#fdeceb);color:var(--sj-bad,#c9302c)}
+.sudpop .sudgrp{display:flex;flex-direction:column;gap:4px;border-radius:4px}
+.sudpop .sudgrp:has(>.sudr:first-child>.sudact .sudx:hover),.sudpop .sudr.sub:has(>.sudact .sudx:hover){outline:1.5px solid var(--sj-bad,#c9302c);outline-offset:2px}   /* 팀 줄 × = 딸린 세부 줄까지 빨간 테 */
+/* 합계 = 굵은 선 + 굵은 숫자(상시 "합계는 굵게") */
+.sudpop .sudtot{margin-top:2px;padding-top:5px;border-top:2px solid var(--sj-ink2,#3b4252);border-radius:0}
+.sudpop .sudtk{font-size:13px;font-weight:600;line-height:24px;color:var(--sj-ink)}
+.sudpop .sudtv{font-size:14px;font-weight:600;line-height:24px;color:var(--sj-ink);font-variant-numeric:tabular-nums;text-align:right;padding-right:7px}
+.sudpop .sudcrew .sudtot>.sudtv{width:3.2em;padding-right:0;padding-left:7px;text-align:right}
+.sudpop .sudadd{display:flex;gap:6px;padding:2px 0 0 38px}
+.sudpop .sudab{height:24px;padding:0 8px;border:1px dashed var(--sj-line2,#c9ced8);border-radius:4px;background:#fff;font:inherit;font-size:12px;color:var(--sj-ink2);cursor:pointer}
+.sudpop .sudab:hover{border-style:solid;color:var(--sj-ink)}
+.sudpop .sudz{margin:2px 0 4px 38px;font-size:12px;color:var(--sj-ink3)}
+.sudpop .sudft{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--sj-line,#e3e6ec)}
+.sudpop .sudft small{font-size:11.5px;color:var(--sj-ink3)}
+html.sj.pres .poh .posud,html.sj.pres .poh .posuds{display:none}
+
 /* 금주 변경사항 탭 (63-wk.js) — 읽기만. 위 = 주 고르기 줄, 아래 = 업체 > P/O > 항차 묶음, 줄마다 번호 | 칸 | 흐름(옛 값 → 새 값 날짜 · 시간) */
 .wkw{max-width:1240px;border:1px solid var(--s7);border-radius:5px;background:#fff;overflow:clip}
 .wknav{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--s7);background:var(--sj-head,#f4f5f8)}

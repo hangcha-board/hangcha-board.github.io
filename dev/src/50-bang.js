@@ -15,7 +15,7 @@ function bangKey(el) {
 function bangIsOff(o, k) { return !!(o && k && o.pjOk && o.pjOk[k]); }
 function bangPaint(el) {
   var on = false, off = false, need = el.classList.contains('poneed');
-  if (need || (!el.readOnly && !el.disabled && !el.classList.contains('ponin') && !String(el.value || '').trim())) {
+  if (need || (!el.readOnly && !el.disabled && !el.classList.contains('ponin') && !el.classList.contains('nobang') && !String(el.value || '').trim())) {
     var o = bangOwner(el), k = bangKey(el);
     if (o && k && !o.closed) { if (bangIsOff(o, k)) off = true; else on = true; }
     if (on && /-hi$/.test(el.getAttribute('data-fk') || '')) { var lo = el.parentNode && el.parentNode.querySelector('input[data-f="lo"]'); if (lo && !String(lo.value || '').trim()) on = false; }   // 온도 두 칸이 다 비면 느낌표는 앞 칸 하나
@@ -46,7 +46,7 @@ function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 
 }
 ACT.bangTog = function (el, e) {
   if (e) e.stopPropagation();
-  var o = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-k'), off = el.getAttribute('data-v') === '1'; ui.pop = null; if (!o || o.closed || !k) { render(); return; }
+  var o = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-k'), off = el.getAttribute('data-v') === '1'; if (ui.pop && ui.pop.type === 'sud') delete ui.pop.menu; else ui.pop = null; if (!o || o.closed || !k) { render(); return; }
   change(function () { var m = Object.assign({}, o.pjOk || {}); if (off) m[k] = 1; else delete m[k]; o.pjOk = m; touch('cases', o); }, off ? '느낌표를 없앴어 (Ctrl+Z로 되돌리기)' : '느낌표를 다시 살렸어 (Ctrl+Z로 되돌리기)');
 };
 function bangBtn(B) { return '<button type="button" class="pbang" data-a="bangTog" data-id="' + esc(B.id) + '" data-k="' + esc(B.k) + '" data-v="' + (B.off ? '0' : '1') + '"><i class="pbangi' + (B.off ? '' : ' x') + '" aria-hidden="true"></i>' + (B.off ? '느낌표 다시 살리기' : '느낌표 없애기') + '</button>'; }
@@ -61,6 +61,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('contextmen
   }
   var o = bangOwner(el), k = bangKey(el); if (!o || !k || o.closed) return;
   e.preventDefault(); e.stopImmediatePropagation();
+  if (el.closest('.sudet') && ui.pop && ui.pop.type === 'sud') { var z0 = window.ZM || 1; ui.pop.menu = { x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z0)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 60 * z0)), bang: { id: o.id, k: k, off: el.classList.contains('nb') } }; render(); return; }   // Set-up 상세일정 창 안 = 창은 그대로, 느낌표 메뉴만 위에(65-sud.js)
   var z = window.ZM || 1, base = null, r = el.closest('.poh .poln[data-id]:not(.poh0)'), l = r && IX.cs[r.getAttribute('data-id')], po = l && IX.cs[l.parent], f = el.getAttribute('data-f');
   if (l && po && isLot(l) && !l.del && !po.closed) base = { type: 'pohlot', id: l.id, k: -1 };
   else if (el.tagName === 'SELECT' && el.querySelector('option[value="' + POH_OWN + '"]') && pohOwnList(pohOwnK(f)).length) base = { type: 'own', k: pohOwnK(f) };

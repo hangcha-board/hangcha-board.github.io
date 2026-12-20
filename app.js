@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":172};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":173};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1212,6 +1212,7 @@ document.addEventListener('keydown', function (e) {
     if (ui.mailIt) { ui.mailIt = ''; render(); return; }
     if (ui.waitPick) { ui.waitPick = ''; render(); return; }
     if (ui.linkFrom) { ui.linkFrom = ''; render(); return; }
+    if (ui.pop && ui.pop.menu) { delete ui.pop.menu; render(); return; }   // 창 위 작은 메뉴(Set-up 상세일정 창 안 느낌표 메뉴)만 먼저
     if (closeFloat()) { render(); return; }
     if (ui.modal) { if (ui.modal.type !== 'tpl' && ui.modal.type !== 'mail') { ui.modal = null; render(); } return; }
     if (ui.add) { ui.add = null; render(); return; }
@@ -2401,7 +2402,9 @@ function popHtml0() {
   if (ui.pop.type === 'pjt') return pjtPopHtml(ui.pop);   // Major PJT 표 우클릭 (59-pjt.js)
   if (ui.pop.type === 'own') return pohOwnPopHtml(ui.pop);
   if (ui.pop.type === 'prc') return pohPrcPopHtml(ui.pop);
-  if (ui.pop.type === 'agmgr') return pohAgMgrHtml(ui.pop);   // 고객사 관리(55-pohead.js, 수주 105)   // 공정 설명(55-pohead.js, 수주 105)
+  if (ui.pop.type === 'agmgr') return pohAgMgrHtml(ui.pop);
+  if (ui.pop.type === 'sud') return sudPopHtml(ui.pop);   // Set-up 상세일정(65-sud.js, 수주 114)
+  if (ui.pop.type === 'sudctx') return sudCtxHtml(ui.pop);   // 고객사 관리(55-pohead.js, 수주 105)   // 공정 설명(55-pohead.js, 수주 105)
   if (ui.pop.type === 'spell') return spellPopHtml(ui.pop);   // 표기 규칙 줄(57-spell.js)   // 직접 입력한 값 목록(55-pohead.js)   // 업무 분장 줄 우클릭 (56-duty.js)
   if (ui.pop.type === 'sjs') return sjsPop();
   if (ui.pop.type === 'pjpokind') return pjPoKindPop();
@@ -6087,7 +6090,7 @@ function bangKey(el) {
 function bangIsOff(o, k) { return !!(o && k && o.pjOk && o.pjOk[k]); }
 function bangPaint(el) {
   var on = false, off = false, need = el.classList.contains('poneed');
-  if (need || (!el.readOnly && !el.disabled && !el.classList.contains('ponin') && !String(el.value || '').trim())) {
+  if (need || (!el.readOnly && !el.disabled && !el.classList.contains('ponin') && !el.classList.contains('nobang') && !String(el.value || '').trim())) {
     var o = bangOwner(el), k = bangKey(el);
     if (o && k && !o.closed) { if (bangIsOff(o, k)) off = true; else on = true; }
     if (on && /-hi$/.test(el.getAttribute('data-fk') || '')) { var lo = el.parentNode && el.parentNode.querySelector('input[data-f="lo"]'); if (lo && !String(lo.value || '').trim()) on = false; }   // 온도 두 칸이 다 비면 느낌표는 앞 칸 하나
@@ -6118,7 +6121,7 @@ function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 
 }
 ACT.bangTog = function (el, e) {
   if (e) e.stopPropagation();
-  var o = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-k'), off = el.getAttribute('data-v') === '1'; ui.pop = null; if (!o || o.closed || !k) { render(); return; }
+  var o = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-k'), off = el.getAttribute('data-v') === '1'; if (ui.pop && ui.pop.type === 'sud') delete ui.pop.menu; else ui.pop = null; if (!o || o.closed || !k) { render(); return; }
   change(function () { var m = Object.assign({}, o.pjOk || {}); if (off) m[k] = 1; else delete m[k]; o.pjOk = m; touch('cases', o); }, off ? '느낌표를 없앴어 (Ctrl+Z로 되돌리기)' : '느낌표를 다시 살렸어 (Ctrl+Z로 되돌리기)');
 };
 function bangBtn(B) { return '<button type="button" class="pbang" data-a="bangTog" data-id="' + esc(B.id) + '" data-k="' + esc(B.k) + '" data-v="' + (B.off ? '0' : '1') + '"><i class="pbangi' + (B.off ? '' : ' x') + '" aria-hidden="true"></i>' + (B.off ? '느낌표 다시 살리기' : '느낌표 없애기') + '</button>'; }
@@ -6133,6 +6136,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('contextmen
   }
   var o = bangOwner(el), k = bangKey(el); if (!o || !k || o.closed) return;
   e.preventDefault(); e.stopImmediatePropagation();
+  if (el.closest('.sudet') && ui.pop && ui.pop.type === 'sud') { var z0 = window.ZM || 1; ui.pop.menu = { x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z0)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 60 * z0)), bang: { id: o.id, k: k, off: el.classList.contains('nb') } }; render(); return; }   // Set-up 상세일정 창 안 = 창은 그대로, 느낌표 메뉴만 위에(65-sud.js)
   var z = window.ZM || 1, base = null, r = el.closest('.poh .poln[data-id]:not(.poh0)'), l = r && IX.cs[r.getAttribute('data-id')], po = l && IX.cs[l.parent], f = el.getAttribute('data-f');
   if (l && po && isLot(l) && !l.del && !po.closed) base = { type: 'pohlot', id: l.id, k: -1 };
   else if (el.tagName === 'SELECT' && el.querySelector('option[value="' + POH_OWN + '"]') && pohOwnList(pohOwnK(f)).length) base = { type: 'own', k: pohOwnK(f) };
@@ -8148,8 +8152,8 @@ function pohSel(c, i, f, v, opts, ph, cls, lab, dc, pre, live, own, show) {
 /* 직접 입력한 값 기억(사용자 12/19 밤 "한 번이라도 직접 입력한 툴이나 내용들은 다음번에 동일 선택지 드롭다운 누르면 보이게 해줘 밑에"):
  * 칸 종류마다 따로(업체 · PO가 달라도 같은 종류 칸이면 같은 목록) meta().own[종류] = [{v, at}], 최근 것이 위. 대소문자만 다르면 같은 값.
  * 목록 = 기본 선택지 → 가는 구분선 → 내가 적은 값. 지우기 = 그 칸 우클릭 "직접 입력한 값" 메뉴의 삭제하기(목록에서만 빠짐, 이미 저장된 자료는 그대로) */
-var POH_OWNK = { mt: 'mt', s: 'prc', sp: 'prc', gs: 'gas', 'in': 'in', ch: 'ch', p: 'proc', cn: 'cn', chL: 'chL', chM: 'chM', chW: 'chW', inl: 'in' };
-var POH_OWNLAB = { mt: '물리는 Main Tool', prc: '공정', gas: '처리 가스', 'in': '인렛 수', ch: '채널 수', proc: 'Process', cn: '채널 연결', chL: '채널 위치', chM: '제어', chW: 'Switching' };
+var POH_OWNK = { t: 'suTeam', mt: 'mt', s: 'prc', sp: 'prc', gs: 'gas', 'in': 'in', ch: 'ch', p: 'proc', cn: 'cn', chL: 'chL', chM: 'chM', chW: 'chW', inl: 'in' };
+var POH_OWNLAB = { suTeam: 'Set-up 지원 팀', mt: '물리는 Main Tool', prc: '공정', gas: '처리 가스', 'in': '인렛 수', ch: '채널 수', proc: 'Process', cn: '채널 연결', chL: '채널 위치', chM: '제어', chW: 'Switching' };
 /* "직접 입력" 칸 열기 = 한 곳(수주 112). 12/20 사용자 그림 지원 팀 "rown"(세 번째): 고르는 칸에서 "직접 입력"을 고르면 다시 그리면서 고르는 칸이 사라지는데,
  * 브라우저(맥 · 사파리 등)가 목록을 닫으며 초점을 사라진 칸 → 화면 바닥으로 돌려 첫 글자가 허공으로 감 → "Brown" → "rown".
  * 그래서 열 때 글 칸에 초점 · 고치기 상태를 직접 주고, 아래 pohOwnKey가 초점이 글 칸 밖(바닥 · 고르는 칸)에 있을 때 친 글자를 그 칸으로 보냄 */
@@ -8185,7 +8189,7 @@ function pohOwnOpts(own, f, flat, v, oh) {
   return R.length ? '<option disabled class="ownsep">──────────</option>' + R.map(oh).join('') : '';
 }
 if (typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
-  var el = e.target && e.target.closest && e.target.closest('select.pgsel[data-f]'); if (!el || ui.modal || !el.querySelector('option[value="' + POH_OWN + '"]')) return;
+  var el = e.target && e.target.closest && e.target.closest('select.pgsel[data-f]'); if (!el || ui.modal || el.closest('.sudet') || !el.querySelector('option[value="' + POH_OWN + '"]')) return;   // 상세일정 창 안 = 창이 닫히지 않게 이 메뉴는 안 띄움
   var k = pohOwnK(el.getAttribute('data-f')); if (!pohOwnList(k).length) return;
   e.preventDefault(); e.stopImmediatePropagation();
   var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'own', k: k, x: Math.max(8, Math.min(e.clientX, window.innerWidth - 260 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 200 * z)) };
@@ -8772,7 +8776,7 @@ function pohVert(el, d) {
     return qm ? qm.getAttribute('data-fk') : '';
   }
   var r = el.closest('[data-pgr]'); if (!r) return '';
-  var R = [].slice.call(r.parentNode.querySelectorAll('[data-pgr="' + r.getAttribute('data-pgr') + '"]')), n = R[R.indexOf(r) + d], q = n && n.querySelector('.pgi[data-f="' + f + '"]');
+  var R = [].slice.call((r.closest('.sudt') || r.parentNode).querySelectorAll('[data-pgr="' + r.getAttribute('data-pgr') + '"]')), n = R[R.indexOf(r) + d], q = n && n.querySelector('.pgi[data-f="' + f + '"]');
   return q ? q.getAttribute('data-fk') : '';
 }
 if (SJ) document.addEventListener('keydown', function (e) {
@@ -8784,7 +8788,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
   if (!isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.ctrlKey && !e.metaKey && !e.altKey) { txtArrow(el, e); e.stopPropagation(); return; }   // 고치는 중 ↑ ↓ = 글 안에서만(맨 앞 · 맨 끝, 수주 105 사용자 "HOME버튼처럼"). 칸 이동은 고른 칸 상태(위 window 처리)에서만
   if (k === 'F2') { if (isSel) return; e.preventDefault(); var n0 = el.value.length; try { el.setSelectionRange(n0, n0); } catch (x) {} return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  var row = el.closest('.apr'), to = '', go = 0;
+  var row = el.closest('.apr') || el.closest('.sudet'), to = '', go = 0;   // Set-up 상세일정 창(65-sud.js) 안 = 창 안 칸 순서
   if (k === 'Enter' || k === 'Tab') go = e.shiftKey ? -1 : 1;
   else if (k === 'ArrowUp' || k === 'ArrowDown') { to = pohVert(el, k === 'ArrowUp' ? -1 : 1); if (!to) return; }
   else return;
@@ -8950,14 +8954,14 @@ function pohSuTeams() { return ['글로벌CS팀']; }   // 12/20 사용자 "지�
 function pohSetupHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, T = pohSuTeams();
   var h = '<div class="pob pobsu"><span class="pobl"><b class="pobn">3</b>Set-up<small>현장 설치 지원</small></span><div class="pobc"><div class="trk posu" role="table" aria-label="Set-up">' +
-    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>지원 팀</span><span>인원</span><span>상태</span></div>';
+    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>지원 팀</span><span>인원</span><span>상태</span><span></span></div>';
   rows.forEach(function (l, i) {
     var lv = live && !l.closed, lab = self ? '단일' : pohLotLab(l, i), L = function (n) { return lab + ' Set-up ' + n; }, fk = function (f) { return 'posu-' + l.id + '-0-' + f; };
     var inp = function (f, ph, cls) { return pohTa(l, 0, f, l[f] || '', ph, cls, L(cls === 'posuw' ? '시기' : cls === 'posut' ? '지원 팀' : '인원'), 'pohSuSet', 'posu', lv); };   // 글 칸 = 줄바꿈 칸(긴 글 안 잘림, 12/20 상시)
-    var team = lv && ui.pohOwn === fk('suTeam') ? inp('suTeam', '팀 이름', 'posut') : pohSel(l, 0, 'suTeam', l.suTeam || '', T, '', 'posut', L('지원 팀'), 'pohSuSet', 'posu', lv, true);
+    var team = sudBoardTeam(l, i, lv, L, fk);   // 팀이 여럿 · 세부 · 이름이 있으면 상세일정에서 모은 값(읽기만), 아니면 상세 첫 줄과 같은 칸(65-sud.js)
     var st = pohSel(l, 0, 'suSt', l.suSt || '', POH_SUST.map(function (x) { return x[0]; }), '', 'posus' + (l.suSt === 'done' ? ' done' : ''), L('상태'), 'pohSuSet', 'posu', lv, false, function (v) { return (POH_SUST.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; });
     h += '<div class="posur' + (l.suSt === 'done' ? ' done' : '') + '" role="row" data-id="' + l.id + '"><span class="posun">' + esc(lab) + '</span>' +
-      '<span class="posuc">' + inp('suWhen', '예: 1월 초 · 2027.1.12', 'posuw') + '</span><span class="posuc">' + team + '</span><span class="posuc">' + inp('suPpl', '예: 2명', 'posup') + '</span><span class="posuc">' + st + '</span></div>';
+      '<span class="posuc">' + inp('suWhen', '예: 1월 초 · 2027.1.12', 'posuw') + '</span><span class="posuc">' + team + '</span><span class="posuc">' + sudBoardPpl(l, lv, L) + '</span><span class="posuc">' + st + '</span><span class="posuc posudc">' + sudBoardLink(l) + '</span></div>';
   });
   return h + '</div></div></div>';
 }
@@ -9020,6 +9024,11 @@ CHG.pohSuSet = function (el) {
   if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }
   var v = keepLine(el.value).trim(); if (f === 'suSt' && v && !/^(plan|done)$/.test(v)) v = '';
   var wasOwn = ui.pohOwn === fk && el.tagName !== 'SELECT'; if (wasOwn) { ui.pohOwn = ''; if (v) pohOwnRec(f, v); }   // 지원 팀 직접 입력 칸 = 줄바꿈 글 칸(TEXTAREA)이라 INPUT만 보면 기억이 안 됐음
+  if ((f === 'suTeam' || f === 'suPpl') && Array.isArray(o.suCrew)) {   // 상세일정 줄이 있으면 판 칸 = 상세 첫 줄(같은 자료, 65-sud.js)
+    var C = sudCrewW(o), cf = f === 'suTeam' ? 't' : 'n'; if (String(C[0][cf] || '') === v) { if (wasOwn) render(); showSaved('[data-fk="' + fk + '"]', v); return false; }
+    change(function () { C[0] = Object.assign({}, C[0]); if (v) C[0][cf] = v; else delete C[0][cf]; o.suCrew = C; touch('cases', o); });
+    showSaved('[data-fk="' + fk + '"]', v); return true;
+  }
   if (String(o[f] || '') === v) { if (wasOwn) render(); showSaved('[data-fk="' + fk + '"]', v); return false; }
   change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });
   showSaved('[data-fk="' + fk + '"]', v); return true;
@@ -10490,16 +10499,20 @@ var WK_CASE = {
   pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
   stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모',
   pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태',   // 수주 110
+  suRep: 'Set-up 고객사 일정 회신', suRepAt: 'Set-up 회신 받은 날짜', suBook: 'Set-up 항공권 · 호텔 예약',   // 수주 114 상세일정(65-sud.js)
   pjCarr: '운송사(선사)', pjMawb: 'MAWB', pjHawb: 'HAWB', pjBl: 'B/L 번호'   // 수주 113 운송장
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
 var WK_CO = { name: '업체 이름', memo: '업체 메모' };
 var WK_MOD = { m: '모델명', q: '판매 수량', up: '단가', mt: '물리는 Main Tool', w: '방식', cap: '최대 처리 용량', gs: '처리 가스', nf: '세정 가스(NF3)', slm: '총 배기량', 'in': '인렛 수', ch: '채널 수', x: '비고', u: '기타 수', cn: '칠러 연결', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
+var WK_SUC = { t: '팀', n: '인원', nm: '이름', lv: '세부' };   // Set-up 출장 인원 줄(65-sud.js suCrew)
+var WK_SUP = { t: '내용', ok: '체크', lv: '하위' };   // Set-up 현장 대응 계획 줄(suPlan)
 var WK_TOOL = { t: '장비명', chm: '사용 챔버 수', p: 'Process', s: '공정', sp: '공정', ch: '채널 수', inl: '인렛 수', cn: '연결', slm: '총 배기량', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
 var WK_VAL = {
   side: { me: '내 차례', wait: '기다림', done: '끝냄' }, who: { 'in': '내부', cu: '고객' }, urg: { r: '빨강', y: '노랑', g: '초록' },
   mode: { sea: '해운', air: '항공' }, pjSplit: { '1': '상이' }, pjEuSame: { '1': '고객사와 동일' }, pjCuT: { end: 'End-user', agent: 'Agent' }, nf: { '1': '포함' },
-  pjShipDone: { '1': '출하 완료' }, pjArrDone: { '1': '도착 완료' }, suSt: { plan: '예정', done: '완료' }
+  pjShipDone: { '1': '출하 완료' }, pjArrDone: { '1': '도착 완료' }, suSt: { plan: '예정', done: '완료' },
+  suRep: { wait: '대기', got: '받음' }, suBook: { '1': '예약 끝' }, ok: { '1': '끝냄' }
 };
 function wkWeek0(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() - 4 + 7) % 7); return d.getTime(); }   // 그 주 목요일 0시
 function wkAdd(t, n) { var d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }
@@ -10539,6 +10552,8 @@ function wkFields(cn, o, r) {
   if (cn === 'cases') {
     wkList(wkTake(o.pjMods, r.pjMods, o.pjTools), r.pjMods, 'pjMods', '모델', WK_MOD, out, !Array.isArray(o.pjMods), r.id);
     wkList(o.pjTools, r.pjTools, 'pjTools', 'Main Tool', WK_TOOL, out, false, r.id);
+    if (o.suCrew || r.suCrew) wkList(Array.isArray(o.suCrew) ? o.suCrew : o.suTeam || o.suPpl ? [{ t: String(o.suTeam || ''), n: String(o.suPpl || '') }] : [], r.suCrew, 'suCrew', 'Set-up 출장 인원', WK_SUC, out, false, r.id);   // 옛 판 값(지원 팀 · 인원) = 첫 줄로 견줌(옮겨진 것은 바뀐 게 아님)
+    if (o.suPlan || r.suPlan) wkList(o.suPlan, r.suPlan, 'suPlan', 'Set-up 현장 대응 계획', WK_SUP, out, false, r.id);
     var A = o.pjChT || [], B = r.pjChT || [];
     for (var j = 0; j < Math.max(A.length, B.length); j++) { var a = wkFmt('chT', A[j]), b = wkFmt('chT', B[j]); if (a !== b) out.push({ p: 'pjChT.' + j, l: 'Ch' + (j + 1) + ' 온도', a: a, b: b }); }
   }
@@ -10905,7 +10920,7 @@ function rfqLeft(c) {   // P\u004f와 아직 대조 안 한 RFQ 값 수(P\u004f 
   if (!c || isLot(c) || rfqIs(c)) return 0;
   return rfqOwners(c).reduce(function (n, o) { var m = o.pjRfq || {}; return n + Object.keys(m).filter(function (k) { return m[k] === 2; }).length; }, 0);
 }
-function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에서 셈) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin'); }
+function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에서 셈) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin') || !!el.closest('.sudet'); }
 function rfqVal(el, live) { if (el.tagName === 'SELECT' && !live) {   /* 그린 직후엔 selected 표시가 맞고, 막 고른 칸(live)은 지금 값 */ var o = el.querySelector('option[selected]'); return o ? o.value : el.value; } return String(el.value || '').trim(); }
 /* 지금 이 P\u004f 카드에 적혀 있는 칸들 = [{o, k}] (접힌 카드도 그려서 셈) */
 function rfqFilled(c) {
@@ -10988,6 +11003,268 @@ if (SJ && typeof window !== 'undefined') window.addEventListener('contextmenu', 
     else { ui.menu = false; ui.pop = { type: 'rfq', x: Math.max(8, Math.min(x, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(y, window.innerHeight - 80 * z)), rfq: ctx }; }
     render();
   }, 0);
+}, true);
+
+/* ───────── Set-up 상세일정 창 (수주 114, 12/20 사용자 "이 내용 다 적어야 하는데" + 실제 메일 '설치 대응 인력 준비' 그림 → "너무 복잡해지니까. 저기에 작은 글씨로 '상세일정'으로 넣자") ─────────
+ * Set-up 판(55-pohead pohSetupHtml)은 항차마다 한 줄 그대로, 줄 끝 작은 글씨 "상세일정" → 떠 있는 창(33-win.js 공통: 옮기기 · 최대화 · 크기 · 기억 · Esc).
+ * 창 = 세 덩어리(번호):
+ *   1 출장 일정 = 시기(판과 같은 칸 suWhen) · 고객사 일정 회신 [대기 | 받음 + 받은 날짜] · 받음이면 하위 줄 "항공권 · 호텔 예약" 체크.
+ *     회신 대기(또는 안 고름)인데 시기가 2주 안 · 지났으면 빨간 "회신 대기 · D-n".
+ *   2 출장 인원 = 팀 줄 여러 개(번호 · 팀 = 글로벌CS팀 · 직접 적은 팀(기억) · 직접 입력 · 인원 · 이름(선택, 쉼표 · "외 n명")) + 팀 밑 세부 줄(예: 시스템 2 · 전장 1).
+ *     세부 인원을 적으면 팀 인원 칸이 비어도 세부 합으로 셈, 직접 적은 팀 인원과 세부 합이 다르면 빨간 "세부 합 n". 맨 아래 합계 = 굵은 선 + 굵은 숫자(상시 "합계는 굵게").
+ *   3 현장 대응 계획 = 번호 붙은 할 일 줄(체크 · 하위 줄). 처음엔 빈 목록, "틀 깔기" = 저장한 틀(없으면 기본 4줄, 일반 문구만)을 한 번에. "지금 목록을 틀로 저장" = 다음부터 이 목록.
+ *   맨 아래 "Set-up 안내 복사" = 세 덩어리를 메일 글로(판 Set-up 줄 우클릭에도).
+ * 판 줄: 팀이 하나 · 세부 없음 · 이름 없음이면 판의 지원 팀 · 인원 칸 = 창 첫 줄과 같은 자료(고치면 같이). 그보다 많으면 판엔 "글로벌CS팀 외 1팀" · "5명"(읽기만, 누르면 창).
+ * 저장 = 항차(단일이면 P\u004f) 칸 더하기만: suRep('wait' | 'got') · suRepAt · suBook('1') · suCrew [{t, n, nm, lv}] · suPlan [{t, ok, lv}]. 옛 suTeam · suPpl = 상세 첫 줄로 보여 줌(지우지 않음).
+ * 틀 = meta().suPlanTpl [{t, lv}]. 금주 변경사항 = 63-wk WK_SUC · WK_SUP · WK_CASE */
+var SUD_DEF = ['설비 설치 상태 및 Hook-up 점검', '초기 Turn-On 및 정상 가동 확인', 'Main Tool Interface 연동 및 운전 상태 확인', '초기 가동 중 특이사항 대응 및 설비 안정화'];   // 기본 틀(일반 설치 문구, 회사 · 고객 이름 없음)
+var SUD_REP = [['wait', '대기'], ['got', '받음']];
+function sudN(v) { var m = /\d+/.exec(String(v == null ? '' : v)); return m ? +m[0] : null; }
+function sudCrew(l) {   // 보이는 인원 줄(읽기): 저장한 줄 → 없으면 옛 판 값(지원 팀 · 인원) 한 줄 → 그것도 없으면 빈 줄 하나
+  if (Array.isArray(l.suCrew)) return l.suCrew.length ? l.suCrew : [{ t: '', n: '' }];
+  return [{ t: String(l.suTeam || ''), n: String(l.suPpl || '') }];
+}
+function sudCrewW(l) { return sudCrew(l).map(function (x) { return Object.assign({}, x); }); }   // 고칠 사본(처음 고칠 때 옛 값이 첫 줄로 들어감)
+function sudGroups(C) { var G = []; C.forEach(function (x, i) { if (x.lv && G.length) G[G.length - 1].subs.push({ r: x, i: i }); else G.push({ r: x, i: i, subs: [] }); }); return G; }
+function sudGN(g) {   // 팀 인원 = 적은 값, 없으면 세부 합
+  var typed = sudN(g.r.n), sum = 0, any = false; g.subs.forEach(function (s) { var n = sudN(s.r.n); if (n != null) { sum += n; any = true; } });
+  return { typed: typed, sum: sum, anySub: any, eff: typed != null ? typed : any ? sum : 0, has: typed != null || any };
+}
+function sudTotal(l) { var t = 0, has = false; sudGroups(sudCrew(l)).forEach(function (g) { var n = sudGN(g); if (n.has) { t += n.eff; has = true; } }); return has ? t : null; }
+function sudPlan(l) { return Array.isArray(l.suPlan) ? l.suPlan : []; }
+function sudSimple(l) { var C = sudCrew(l); return C.length <= 1 && !C.some(function (x) { return x.lv || String(x.nm || '').trim(); }); }
+/* 시기 글 → 날짜(대략): "2027.1.12" · "1/12" = 그날, "1월 초" = 1일 · "1월 중순" = 11일 · "1월 말" = 21일 · "1월" = 1일. 연도 없으면 앞으로 올 날(석 달보다 더 지났으면 내년) */
+function sudWhenT(v) {
+  v = String(v || '').trim(); if (!v) return null;
+  var d = typeof parseDateIn === 'function' ? parseDateIn(v.replace(/\([^)]*\)/g, ''), now()) : null, r = d && parseRdd(d);
+  if (r && !r.month) return r.t;
+  var m = /(?:(\d{4})\s*[.\-\/년]\s*)?(\d{1,2})\s*월\s*(초|상순|중순|중|하순|말)?/.exec(v); if (!m) return null;
+  var mo = +m[2], day = !m[3] || /초|상순/.test(m[3]) ? 1 : /중/.test(m[3]) ? 11 : 21; if (mo < 1 || mo > 12) return null;
+  var t0 = new Date(now()); t0.setHours(0, 0, 0, 0); var y = m[1] ? +m[1] : t0.getFullYear(), t = new Date(y, mo - 1, day).getTime();
+  if (!m[1] && t < t0.getTime() - 90 * 864e5) t = new Date(y + 1, mo - 1, day).getTime();
+  return t;
+}
+function sudDays(t) { var a = new Date(now()); a.setHours(0, 0, 0, 0); return Math.round((t - a.getTime()) / 864e5); }
+function sudLate(l) {   // 회신 대기(안 고른 것 포함)인데 시기가 2주 안 · 이미 지남 → 남은 날, 아니면 null
+  if (l.suRep === 'got' || l.suSt === 'done') return null;
+  var t = sudWhenT(l.suWhen); if (t == null) return null; var n = sudDays(t); return n <= 14 ? n : null;
+}
+function sudDn(n) { return n > 0 ? 'D-' + n : n === 0 ? 'D-day' : 'D+' + -n; }
+function sudRepAtShow(v) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseRdd(v); return r ? pohWd(r.t) : String(v || ''); }
+
+/* ── 판 줄(55-pohead pohSetupHtml이 부름) ── */
+function sudBoardTeam(l, i, lv, L, fk) {
+  if (!sudSimple(l)) {
+    var G = sudGroups(sudCrew(l)), nm = String(G[0].r.t || '').trim() || '팀 미정';
+    return sudRoCell(l, nm + (G.length > 1 ? ' 외 ' + (G.length - 1) + '팀' : ''), L('지원 팀'));
+  }
+  var v = String(sudCrew(l)[0].t || '');
+  return lv && ui.pohOwn === fk('suTeam') ? pohTa(l, 0, 'suTeam', v, '팀 이름', 'posut', L('지원 팀'), 'pohSuSet', 'posu', lv) : pohSel(l, 0, 'suTeam', v, pohSuTeams(), '', 'posut', L('지원 팀'), 'pohSuSet', 'posu', lv, true);
+}
+function sudBoardPpl(l, lv, L) {
+  if (!sudSimple(l)) { var t = sudTotal(l); return sudRoCell(l, t == null ? '' : t + '명', L('인원')); }
+  return pohTa(l, 0, 'suPpl', String(sudCrew(l)[0].n || ''), '예: 2명', 'posup', L('인원'), 'pohSuSet', 'posu', lv);
+}
+function sudRoCell(l, v, lab) {   // 상세에서 모은 값 = 읽기만(누르면 창). 프레젠테이션에도 값으로 보이게 칸 모양
+  return '<input class="pgi sudro nobang" readonly value="' + esc(v) + '" size="' + Math.max(2, String(v).replace(/[\u2e80-\uffff]/g, 'xx').length + 1) + '" data-a="suOpen" data-id="' + l.id + '" aria-label="' + esc(lab + ' (상세일정에서 고침)') + '" title="상세일정에서 고침 (누르면 열림)" tabindex="-1">';
+}
+function sudBoardLink(l) {
+  var t = sudTotal(l), P = sudPlan(l).filter(function (x) { return String(x.t || '').trim(); }), late = sudLate(l), S = [];
+  if (t != null) S.push(t + '명'); if (P.length) S.push('계획 ' + P.length + '개');
+  return '<button type="button" class="posud' + (late != null ? ' late' : '') + '" data-a="suOpen" data-id="' + l.id + '" title="출장 일정 · 출장 인원 · 현장 대응 계획 (우클릭 = Set-up 안내 복사)">' + (late != null ? '<i class="sudlate" title="고객사 일정 회신 대기 · Set-up ' + sudDn(late) + '">!</i>' : '') + '상세일정</button>' +
+    (S.length ? '<small class="posuds">' + esc(S.join(' · ')) + '</small>' : '');
+}
+ACT.suOpen = function (el, e) {
+  if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); if (!IX.cs[id]) return;
+  if (ui.pop && ui.pop.type === 'sud' && ui.pop.id === id && !el.closest('.pop')) { closeFloat(); render(); return; }
+  closeFloat(); var r = el.getBoundingClientRect(), z = window.ZM || 1, w = 640 * z, h = Math.min(window.innerHeight - 16, 680 * z);
+  ui.menu = false; ui.pop = { type: 'sud', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), y: Math.max(8, Math.min(r.bottom + 4, window.innerHeight - h - 8)) }; render();
+};
+
+/* ── 창 ── */
+function sudOwner(l) { return isLot(l) ? IX.cs[l.parent] : l; }
+function sudLab(l) { var po = sudOwner(l); if (!po || po === l) return '단일'; return pohLotLab(l, lotsOfOrder(po).indexOf(l)); }
+function sudPopHtml(p) {
+  var l = IX.cs[p.id]; if (!l || l.del) return '';
+  var po = sudOwner(l), live = !l.closed && !(po && po.closed) && !(typeof presOn === 'function' && presOn()), lab = sudLab(l), pono = po ? String(po.pjPo || po.name || '').trim() : '';
+  var L = function (n) { return lab + ' Set-up ' + n; };
+  return '<div class="pop sudpop" role="dialog" aria-label="Set-up 상세일정"' + winAttr('sud', p.x, p.y) + '>' +
+    '<div class="prch"><b>Set-up 상세일정<small>' + esc((po && po.pjPo ? 'P\u004f ' + String(po.pjPo).trim() + ' · ' : pono ? pono + ' · ' : '') + lab) + '</small></b><span class="winbs">' + winBtns('sud') + '<button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></span></div>' +
+    '<div class="prcb poh sudet" data-id="' + l.id + '">' + sudSec1(l, live, L) + sudSec2(l, live, L) + sudSec3(l, live, L) + '</div>' +
+    '<div class="sudft"><button type="button" class="btn sm" data-a="sudCopy" data-id="' + l.id + '" title="출장 일정 · 출장 인원 · 현장 대응 계획을 메일에 붙일 글로 복사">Set-up 안내 복사</button><small>메일에 붙일 글 (1 · 2 · 3 그대로)</small></div>' +
+  '</div>' + (p.menu ? bangPopHtml(p.menu) : '');
+}
+function sudHead(n, t, sub) { return '<h4 class="sudh"><b class="sudn">' + n + '</b>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</h4>'; }
+function sudSec1(l, live, L) {
+  var rep = l.suRep === 'got' || l.suRep === 'wait' ? l.suRep : '', late = sudLate(l), t = sudWhenT(l.suWhen);
+  var hint = t != null ? '<small class="sudhint">' + (/^\d/.test(String(l.suWhen || '').trim()) && !/월/.test(l.suWhen) ? '' : '≈ ' + pohWd(t) + ' · ') + sudDn(sudDays(t)) + '</small>' : '';
+  var repSel = pohSel(l, 0, 'suRep', rep, SUD_REP.map(function (x) { return x[0]; }), '', 'sudrep' + (rep === 'got' ? ' got' : ''), L('고객사 일정 회신'), 'sudSet', 'sud', live, false, function (v) { return (SUD_REP.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; });
+  var h = '<section class="sudsec">' + sudHead(1, '출장 일정') + '<div class="sudkv">' +
+    '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '예: 1월 초 · 2027.1.12', 'sudwhen', L('시기'), 'sudSet', 'sud', live) + hint + '</span></div>' +
+    '<div class="sudr1"><span class="sudk">고객사 일정 회신</span><span class="sudv">' + repSel +
+      (rep === 'got' ? pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), '받은 날짜 예: 12/22', 'sudrepat', L('회신 받은 날짜'), 'sudSet', 'sud', live) : '') +
+      (late != null ? '<span class="sudwarn" title="고객사 일정 회신이 아직 없는데 Set-up 시기가 2주 안이야">회신 대기 · Set-up ' + sudDn(late) + '</span>' : '') + '</span></div>';
+  if (rep === 'got') h += '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>항공권 · 호텔 예약</span><span class="sudv"><label class="pochk' + (l.suBook ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="sud-' + l.id + '-0-suBook" data-id="' + l.id + '" data-k="0" data-f="suBook" data-c="sudSet"' + (l.suBook ? ' checked' : '') + (live ? '' : ' disabled') + '>예약 끝</label></span></div>';
+  return h + '</div></section>';
+}
+function sudSec2(l, live, L) {
+  var C = sudCrew(l), G = sudGroups(C), T = pohSuTeams(), tot = sudTotal(l);
+  var h = '<section class="sudsec">' + sudHead(2, '출장 인원') + '<div class="sudt sudcrew" role="table" aria-label="출장 인원">' +
+    '<div class="sudr sudhd" role="row"><span>No.</span><span>팀</span><span>인원</span><span>이름 <small>(선택)</small></span><span></span></div>';
+  G.forEach(function (g, gi) {
+    var i = g.i, x = g.r, N = sudGN(g), fk = 'suc-' + l.id + '-' + i + '-t', LL = function (n) { return L((gi + 1) + '번 팀 ' + n); };
+    var team = live && ui.pohOwn === fk ? pohTa(l, i, 't', x.t || '', '팀 이름', 'sudteam', LL('팀'), 'sudCrewSet', 'suc', live) : pohSel(l, i, 't', x.t || '', T, '', 'sudteam', LL('팀'), 'sudCrewSet', 'suc', live, true);
+    var nIn = pohIn(l, i, 'n', x.n || '', N.anySub ? String(N.sum) : '예: 2', 'sudnum' + (N.anySub && N.typed == null ? ' nobang' : ''), LL('인원'), 'sudCrewSet', 'suc', live);
+    var mis = N.anySub && N.typed != null && N.typed !== N.sum ? '<span class="sudmis" title="팀 인원(' + N.typed + ')과 세부 인원 합(' + N.sum + ')이 달라">세부 합 ' + N.sum + '</span>' : '';
+    h += '<div class="sudgrp"><div class="sudr" role="row" data-k="' + i + '" data-pgr="sudc"><span class="sudno">' + (gi + 1) + '</span><span class="sudc">' + team + '</span><span class="sudc">' + nIn + mis + '</span>' +
+      '<span class="sudc">' + pohTa(l, i, 'nm', x.nm || '', '예: 홍길동 외 1명', 'sudnm nobang', LL('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
+      sudActs(l, 'crew', i, live, true) + '</div>';
+    g.subs.forEach(function (s, si) {
+      var LS = function (n) { return L((gi + 1) + '-' + (si + 1) + ' 세부 ' + n); };
+      h += '<div class="sudr sub" role="row" data-k="' + s.i + '" data-pgr="sudc"><span class="sudno">' + (gi + 1) + '-' + (si + 1) + '</span>' +
+        '<span class="sudc"><i class="sudbr" aria-hidden="true"></i>' + pohIn(l, s.i, 't', s.r.t || '', '예: 시스템', 'sudsubt', LS('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
+        '<span class="sudc">' + pohIn(l, s.i, 'n', s.r.n || '', '예: 2', 'sudnum', LS('인원'), 'sudCrewSet', 'suc', live) + '</span><span class="sudc"></span>' + sudActs(l, 'crew', s.i, live, false) + '</div>';
+    });
+    h += '</div>';
+  });
+  if (live) h += '<div class="sudadd"><button type="button" class="sudab" data-a="sudAdd" data-id="' + l.id + '" data-g="crew">+ 팀 추가</button></div>';
+  h += '<div class="sudr sudtot" role="row"><span></span><span class="sudtk">합계</span><span class="sudtv">' + (tot == null ? '—' : tot + '명') + '</span><span></span><span></span></div>';
+  return h + '</div></section>';
+}
+function sudActs(l, g, i, live, top) {
+  if (!live) return '<span class="sudact"></span>';
+  return '<span class="sudact">' + (top ? '<button type="button" class="sudsb" data-a="sudSub" data-id="' + l.id + '" data-g="' + g + '" data-k="' + i + '" title="이 줄 밑에 하위 줄 더하기" tabindex="-1">+ ' + (g === 'crew' ? '세부' : '하위') + '</button>' : '') +
+    '<button type="button" class="sudx" data-a="sudDel" data-id="' + l.id + '" data-g="' + g + '" data-k="' + i + '" title="' + (top ? '이 줄(딸린 하위 줄까지) 삭제하기' : '이 줄 삭제하기') + ' (Ctrl+Z로 되돌리기)" aria-label="삭제하기" tabindex="-1">' + ICO.x + '</button></span>';
+}
+function sudTpl() { var T = meta().suPlanTpl; return Array.isArray(T) && T.length ? T : SUD_DEF.map(function (t) { return { t: t }; }); }
+function sudSec3(l, live, L) {
+  var P = sudPlan(l), n = 0, sn = 0;
+  var h = '<section class="sudsec">' + sudHead(3, '현장 대응 계획') + '<div class="sudt sudplan" role="table" aria-label="현장 대응 계획">';
+  P.forEach(function (x, i) {
+    var sub = !!x.lv && i > 0; if (sub) sn++; else { if (n) h += '</div>'; n++; sn = 0; h += '<div class="sudgrp">'; }
+    var no = sub ? n + '-' + sn : String(n), LL = function (k) { return L('계획 ' + no + ' ' + k); };
+    h += '<div class="sudr' + (sub ? ' sub' : '') + (x.ok ? ' ok' : '') + '" role="row" data-k="' + i + '" data-pgr="sudp"><span class="sudno">' + no + '</span>' +
+      '<span class="sudc sudck">' + (sub ? '<i class="sudbr" aria-hidden="true"></i>' : '') + '<input type="checkbox" class="pgchk" data-fk="sup-' + l.id + '-' + i + '-ok" data-id="' + l.id + '" data-k="' + i + '" data-f="ok" data-c="sudPlanSet" aria-label="' + esc(LL('끝냄')) + '" title="끝내면 체크"' + (x.ok ? ' checked' : '') + (live ? '' : ' disabled') + '></span>' +
+      '<span class="sudc">' + pohTa(l, i, 't', x.t || '', '할 일', 'sudpt', LL('내용'), 'sudPlanSet', 'sup', live) + '</span>' + sudActs(l, 'plan', i, live, !sub) + '</div>';
+  });
+  if (n) h += '</div>';
+  if (!P.length) h += '<p class="sudz">아직 없어. 아래 "틀 깔기"로 기본 줄을 한 번에 넣거나 줄을 하나씩 더해.</p>';
+  if (live) {
+    var T = sudTpl();
+    h += '<div class="sudadd"><button type="button" class="sudab" data-a="sudAdd" data-id="' + l.id + '" data-g="plan">+ 줄 추가</button>' +
+      (P.length ? '<button type="button" class="sudab sudtb" data-a="sudTplSave" data-id="' + l.id + '" title="다음부터 \'틀 깔기\'로 이 목록이 들어감 (다른 항차 · P\u004f에도)">지금 목록을 틀로 저장</button>'
+        : '<button type="button" class="sudab sudtb" data-a="sudTpl" data-id="' + l.id + '" title="' + esc(T.map(function (x, i) { return (x.lv ? '   └ ' : (i + 1) + '. ') + x.t; }).join('\n')) + '">틀 깔기 (' + T.length + '줄)</button>') + '</div>';
+  }
+  return h + '</div></section>';
+}
+
+/* ── 저장 ── */
+CHG.sudSet = function (el) {
+  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(suWhen|suRep|suRepAt|suBook)$/.test(f)) return false;
+  var v = f === 'suBook' ? (el.checked ? '1' : '') : keepLine(el.value).trim();
+  if (f === 'suRep' && v && !/^(wait|got)$/.test(v)) v = '';
+  if (f === 'suRepAt' && v) { var d = parseDateIn(v.replace(/\([^)]*\)/g, ''), now(), true); if (d) v = d; }   // 받은 날 = 지난 일(연도 규칙 past)
+  if (String(o[f] || '') === v) { if (f === 'suRepAt') el.value = sudRepAtShow(v); showSaved('[data-fk="' + fk + '"]', v); return false; }
+  if (f !== 'suBook') ui.focus = ui.focus || fk;
+  change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });
+  showSaved('[data-fk="' + fk + '"]', v); return true;
+};
+CHG.sudCrewSet = function (el) {
+  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(t|n|nm)$/.test(f) || isNaN(k)) return false;
+  if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }
+  var v = keepLine(el.value).trim(), wasOwn = ui.pohOwn === fk && el.tagName !== 'SELECT'; if (wasOwn) { ui.pohOwn = ''; if (v) pohOwnRec('suTeam', v); }   // 직접 적은 팀 = 판의 지원 팀과 같은 기억 목록
+  var C = sudCrewW(o); if (!C[k]) { if (wasOwn) render(); return false; }
+  if (String(C[k][f] || '') === v) { if (wasOwn) render(); showSaved('[data-fk="' + fk + '"]', v); return false; }
+  ui.focus = ui.focus || fk;
+  change(function () { C[k] = Object.assign({}, C[k]); if (v) C[k][f] = v; else delete C[k][f]; o.suCrew = C; touch('cases', o); });
+  showSaved('[data-fk="' + fk + '"]', v); return true;
+};
+CHG.sudPlanSet = function (el) {
+  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(t|ok)$/.test(f) || isNaN(k)) return false;
+  var P = sudPlan(o).map(function (x) { return Object.assign({}, x); }); if (!P[k]) return false;
+  var v = f === 'ok' ? (el.checked ? '1' : '') : keepText(String(el.value || '')).trim();
+  if (String(P[k][f] || '') === v) { showSaved('[data-fk="' + fk + '"]', v); return false; }
+  if (f !== 'ok') ui.focus = ui.focus || fk;
+  change(function () { if (v) P[k][f] = v; else delete P[k][f]; o.suPlan = P; touch('cases', o); });
+  showSaved('[data-fk="' + fk + '"]', v); return true;
+};
+function sudArr(o, g) { return g === 'crew' ? sudCrewW(o) : sudPlan(o).map(function (x) { return Object.assign({}, x); }); }
+function sudPut(o, g, A) { if (g === 'crew') o.suCrew = A; else o.suPlan = A; touch('cases', o); }
+function sudFocusNew(o, g, k) { ui.focus = (g === 'crew' ? 'suc-' : 'sup-') + o.id + '-' + k + '-t'; }
+ACT.sudAdd = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')], g = el.getAttribute('data-g'); if (!o || o.closed) return;
+  var A = sudArr(o, g); A.push(g === 'crew' ? { t: '', n: '' } : { t: '' }); sudFocusNew(o, g, A.length - 1);
+  change(function () { sudPut(o, g, A); }); sudEditFocus();
+};
+ACT.sudSub = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')], g = el.getAttribute('data-g'), k = parseInt(el.getAttribute('data-k'), 10); if (!o || o.closed) return;
+  var A = sudArr(o, g); if (!A[k]) return; var at = k + 1; while (A[at] && A[at].lv) at++;
+  A.splice(at, 0, g === 'crew' ? { t: '', n: '', lv: 1 } : { t: '', lv: 1 }); sudFocusNew(o, g, at);
+  change(function () { sudPut(o, g, A); }); sudEditFocus();
+};
+ACT.sudDel = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')], g = el.getAttribute('data-g'), k = parseInt(el.getAttribute('data-k'), 10); if (!o || o.closed) return;
+  var A = sudArr(o, g); if (!A[k]) return; var n = 1; if (!A[k].lv) while (A[k + n] && A[k + n].lv) n++;
+  A.splice(k, n); if (A[0] && A[0].lv) delete A[0].lv;
+  change(function () { sudPut(o, g, A); }, '삭제했어' + (n > 1 ? ' (하위 ' + (n - 1) + '줄 포함)' : '') + ' (Ctrl+Z로 되돌리기)');
+};
+function sudEditFocus() { setTimeout(function () { var q = ui.focus && document.querySelector('[data-fk="' + ui.focus + '"]'); if (q && document.activeElement !== q) { try { q.focus(); } catch (x) {} } if (q && typeof pohEdit === 'function') pohEdit(q); }, 0); }
+ACT.sudTpl = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')]; if (!o || o.closed) return;
+  var T = sudTpl().map(function (x) { var y = { t: String(x.t || '') }; if (x.lv) y.lv = 1; return y; });
+  change(function () { o.suPlan = sudPlan(o).map(function (x) { return Object.assign({}, x); }).concat(T); touch('cases', o); }, '틀을 깔았어: ' + T.length + '줄 (Ctrl+Z로 되돌리기)');
+};
+ACT.sudTplSave = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')]; if (!o) return;
+  var T = sudPlan(o).filter(function (x) { return String(x.t || '').trim(); }).map(function (x) { var y = { t: String(x.t).trim() }; if (x.lv) y.lv = 1; return y; }); if (!T.length) { toast('적힌 줄이 없어'); return; }
+  change(function () { var m = meta(); m.suPlanTpl = T; touch('meta', m); }, '틀로 저장했어: ' + T.length + '줄 (다음부터 "틀 깔기"로 이 목록)');
+};
+
+/* ── Set-up 안내 복사 (메일 '설치 대응 인력 준비' 꼴: 덩어리 = ". 제목", 줄 = "•", 하위 = "-") ── */
+function sudCrewText(l) {
+  return sudGroups(sudCrew(l)).map(function (g) {
+    var N = sudGN(g), nm = String(g.r.t || '').trim(), who = String(g.r.nm || '').trim(), subs = g.subs.map(function (s) { var t = String(s.r.t || '').trim(), n = sudN(s.r.n); return t || n != null ? (t + (n != null ? ' ' + n + '인' : '')).trim() : ''; }).filter(Boolean);
+    if (!nm && !N.has && !who && !subs.length) return '';
+    var inner = [who, subs.join(', ')].filter(Boolean).join('; ');
+    return ((nm || '팀 미정') + (N.has ? ' ' + N.eff + '인' : '')) + (inner ? '(' + inner + ')' : '');
+  }).filter(Boolean).join(', ');
+}
+function sudMail(l) {
+  var B = '    •  ', S = '         - ', when = String(l.suWhen || '').trim(), crew = sudCrewText(l), tot = sudTotal(l), L = ['설치 대응 인력 준비'];
+  var one = [];
+  if (when) one.push(B + '출장 일정 : ' + when + ' Set-up 일정에 맞춰 대응 예정' + (l.suRep === 'got' ? '' : ' (고객사 요구 일정을 미리 회신해 주시면, 사전에 항공권 및 호텔 예약을 준비할 수 있도록 하겠습니다.)'));
+  if (crew) one.push(B + '예상 출장 인원 : ' + crew + (tot != null && sudGroups(sudCrew(l)).length > 1 ? ' — 총 ' + tot + '인' : ''));
+  if (one.length) L.push(' . 출장 일정 및 인원'), L.push.apply(L, one);
+  var P = sudPlan(l).filter(function (x) { return String(x.t || '').trim(); });
+  if (P.length) { L.push(' . 현장 대응 계획'); P.forEach(function (x) { L.push((x.lv ? S : B) + String(x.t).trim().replace(/\s*\n\s*/g, ' ')); }); }
+  if (L.length === 1) return '';
+  L.push('', '위 내용으로 확인 해주시기 바랍니다.');
+  return L.join('\n');
+}
+ACT.sudCopy = function (el, e) {
+  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')]; if (!o) return;
+  if (ui.pop && ui.pop.type === 'sudctx') { ui.pop = null; render(); }
+  var t = sudMail(o); if (!t) { toast('적힌 게 없어 (시기 · 인원 · 계획 중 하나는 적어 줘)'); return; }
+  var ok = function () { toast('Set-up 안내를 복사했어 (메일에 붙여 넣기)'); };
+  try { navigator.clipboard.writeText(t).then(ok, function () { wkCopyOld(t); ok(); }); } catch (x) { wkCopyOld(t); ok(); }
+};
+/* 판 Set-up 줄 우클릭 = 상세일정 열기 · Set-up 안내 복사 (빈 칸 우클릭 = 느낌표 메뉴가 먼저) */
+if (SJ && typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
+  var r = e.target && e.target.closest && e.target.closest('.poh .posur[data-id]'); if (!r || ui.modal || ui.linkFrom || e.defaultPrevented) return;
+  var t = e.target; if ((t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.selectionStart !== t.selectionEnd && !t.readOnly) return;   // 글을 골라 둔 칸 = 브라우저 메뉴(복사)
+  var o = IX.cs[r.getAttribute('data-id')]; if (!o || o.del) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'sudctx', id: o.id, x: Math.max(8, Math.min(e.clientX, window.innerWidth - 220 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 100 * z)) }; render();
+}, true);
+function sudCtxHtml(p) {
+  var o = IX.cs[p.id]; if (!o) return '';
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx">' + esc(sudLab(o)) + ' Set-up</div>' +
+    '<button type="button" data-a="suOpen" data-id="' + o.id + '">상세일정 열기</button><button type="button" data-a="sudCopy" data-id="' + o.id + '">Set-up 안내 복사</button></div>';
+}
+/* 창 안 빈 칸 우클릭 = 느낌표 메뉴를 창 위에 따로(창은 그대로). 다른 데를 누르면 그 메뉴만 닫힘 */
+if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
+  if (!ui.pop || ui.pop.type !== 'sud' || !ui.pop.menu || (e.target.closest && e.target.closest('.bangpop'))) return;
+  delete ui.pop.menu; if (!(e.target.closest && e.target.closest('[data-a]'))) render();
 }, true);
 
 /* ───────── 시작 ───────── */
