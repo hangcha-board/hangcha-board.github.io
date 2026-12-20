@@ -412,3 +412,6 @@
 - 81: 프레젠테이션 = .main 전체 고정 덮개(목록 + 판 두 장), 목록은 click만 통과(mousedown 막아 끌기 · 이름 고치기 X). 빈 해결할 문제 · 빈 Main Tool 쪽(화살표 · 머리 띠) 숨김.
 - 83: 프레젠테이션 touchstart 막기 뺌(두 손가락 확대), touch-action manipulation, Ctrl +/- 통과.
 - 84: 슬라이드 노트 = presNoteHtml(presBar 뒤, order 2), meta().presNote[all | co:id | po:id], 쓰는 대로 touch + persist(다시 그리기 X). 막기 리스너는 .presnote 통과.
+
+## 수주 85 · 원래 앱 143
+- 61-pres.js: presNoteH()/presDrag(.presng 손잡이, pointer 이벤트, hc_presnh), presRailBtn() + ACT.presRail(=railTog + 단추 글 바꿈), pres keydown Ctrl+\ → presRail, 목록 click 허용에서 .rsech · railFold 막음 뺌(.rfold .ud만 막음). 69-pres.css: .presrl · .presng · railoff gap 0.

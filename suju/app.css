@@ -2827,6 +2827,20 @@ html.sj.pres .presnin{flex:1;margin:0;padding:4px 14px 10px;border:0;outline:0;r
 html.sj.pres .presnin::placeholder{color:#7d8390}
 html.sj.pres .presnote:focus-within{border-color:#6b7383}
 html.sj.pres .bscroll{order:1}
+/* 목록 접기 · 펴기 단추(띠) · 접으면 종이가 폭 전체 */
+html.sj.pres .presrl{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #4a505c;border-radius:6px;background:transparent;color:#e9ebf0;font:inherit;font-size:12.5px;cursor:pointer}
+html.sj.pres .presrl:hover{background:#30353f}
+html.sj.pres .presrl svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4}
+html.sj.pres .presrl svg .rp{fill:currentColor;stroke:none;opacity:.4}
+html.sj.pres .presrl.off svg .rp{opacity:0}
+html.sj.pres.railoff .main{gap:0}
+/* 노트 높이 손잡이(맨 위 가는 띠, 끌기) */
+html.sj.pres .presnote{position:relative;min-height:56px}
+html.sj.pres .presng{position:absolute;top:0;left:0;right:0;height:9px;cursor:ns-resize;touch-action:none;z-index:1}
+html.sj.pres .presng::after{content:"";position:absolute;left:50%;top:3px;width:36px;height:3px;margin-left:-18px;border-radius:2px;background:#59606d}
+html.sj.pres .presng:hover::after,html.sj.pres.presdrag .presng::after{background:#9aa1ae}
+html.sj.pres.presdrag,html.sj.pres.presdrag *{cursor:ns-resize!important;user-select:none!important}
+html.sj.pres .presnh{padding-top:11px}
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */

@@ -6,13 +6,16 @@
 function presTab() { return SJ ? '<button type="button" class="ctab ctpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)">프레젠테이션</button>' : ''; }
 function presBar() {
   return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +
-    '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>' + presNoteHtml();
+    presRailBtn() + '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>' + presNoteHtml();
 }
 ACT.presOn = function (el, e) {
   if (e) e.stopPropagation(); closeFloat(); tplLeave(); ui.pop = null; ui.menu = false; ui.editCase = ''; ui.editItem = ''; ui.add = null; ui.linkFrom = ''; ui.cur = null; ui.pres = 1;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (typeof remHide === 'function') remHide();
   render(); var b = document.querySelector('.bscroll'); if (b) b.scrollTop = 0;
 };
+/* 왼쪽 목록 접기 · 펴기(12/20 사용자 "좌측 리스트도 프레젠테이션 화면에서 접었다 폈다 할 수 있게"): 띠 단추 · Ctrl+\\, 평소 접기와 같은 기억(hc_railoff) */
+function presRailBtn() { var off = typeof railOff === 'function' && railOff(); return '<button type="button" class="presrl' + (off ? ' off' : '') + '" data-a="presRail" aria-pressed="' + off + '" title="왼쪽 목록 ' + (off ? '펴기' : '접기') + ' (Ctrl+\\)">' + (typeof ICO_RAIL === 'string' ? ICO_RAIL : '') + '<span>' + (off ? '목록 펴기' : '목록 접기') + '</span></button>'; }
+ACT.presRail = function (el, e) { if (e) e.stopPropagation(); ACT.railTog(); var b = document.querySelector('.presbar .presrl'); if (b) b.outerHTML = presRailBtn(); };
 ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; render(); };
 function presOn() { return !!(SJ && ui.pres && !ui.tplView); }
 /* 그린 뒤(30-core render): 칸 모양만 바꿈. 끄면 다음 그리기에서 원래대로 */
@@ -32,7 +35,7 @@ function presPaint(root) {
 if (typeof document !== 'undefined') {
   var presBlock = function (e) {
     if (!presOn() || (e.target && e.target.closest && e.target.closest('.presbar, .presnote'))) return;
-    if (e.type === 'click' && e.target.closest && e.target.closest('.rail') && !e.target.closest('.radd, .rcoadd, .rmini, .rsech, .rfold, button.pm, [data-a="railFold"]')) return;   // 왼쪽 목록 = 고르기만(사용자 "프레젠테이션 리스트는 선택 가능하게"). 누름(mousedown)은 막아 끌기 · 이름 고치기 · 우클릭은 안 됨
+    if (e.type === 'click' && e.target.closest && e.target.closest('.rail') && !e.target.closest('.radd, .rcoadd, .rmini, .rfold .ud, button.pm')) return;   // 왼쪽 목록 = 고르기 · 업체 접기/펴기(▸) · 구역 접기/펴기만(사용자 "프레젠테이션 리스트는 선택 가능하게" · "접었다 폈다"). 누름(mousedown)은 막아 끌기 · 이름 고치기 · 우클릭은 안 됨
     if (e.type === 'mousedown' || e.type === 'pointerdown') { var sc = e.target && e.target.closest && e.target.closest('.bscroll'); if (sc && e.target === sc && e.offsetX > sc.clientWidth) return; }   // 스크롤 막대 잡기
     e.preventDefault(); e.stopImmediatePropagation();
   };
@@ -42,6 +45,7 @@ if (typeof document !== 'undefined') {
     if (!presOn()) return;
     if (e.target && e.target.closest && e.target.closest('.presnote')) return;   // 슬라이드 노트 = 그냥 쓰기(Esc = 노트에서 나오기, 아래)
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ACT.presOff(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'Backslash' || e.key === '\\' || e.key === '\u20a9')) { e.preventDefault(); e.stopImmediatePropagation(); ACT.presRail(); return; }   // 목록 접기 · 펴기
     var nav = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey;
     if (nav) { var b = document.querySelector('.bscroll'); if (b) { e.preventDefault(); var h = b.clientHeight * .9, d = { ArrowUp: -60, ArrowDown: 60, PageUp: -h, PageDown: h, ' ': e.shiftKey ? -h : h }[e.key]; if (e.key === 'Home') b.scrollTop = 0; else if (e.key === 'End') b.scrollTop = b.scrollHeight; else b.scrollTop += d; } }
     else if ((e.ctrlKey || e.metaKey) && /^[-+=0]$/.test(e.key)) { /* 브라우저 확대 · 축소(Ctrl + / -)는 그대로 */ }
@@ -86,9 +90,17 @@ function presKey() { return ui.only ? 'po:' + ui.only : ui.co ? 'co:' + ui.co : 
 function presSlideName() { var c = ui.only && IX.cs[ui.only], co = ui.co && IX.company[ui.co]; return c ? caseTitle(c) : co ? co.name : '전체'; }
 function presNoteHtml() {
   var v = ((meta().presNote || {})[presKey()] || '');
-  return '<div class="presnote"><div class="presnh"><b>슬라이드 노트</b><span>' + esc(presSlideName()) + '</span><small>여기만 쓸 수 있어 · 이 화면에만 붙음</small></div>' +
+  var nh = presNoteH();
+  return '<div class="presnote"' + (nh ? ' style="height:' + nh + 'px"' : '') + '><div class="presng" role="separator" aria-orientation="horizontal" title="끌어서 노트 높이 바꾸기 (두 번 누르면 처음 높이)"></div><div class="presnh"><b>슬라이드 노트</b><span>' + esc(presSlideName()) + '</span><small>여기만 쓸 수 있어 · 이 화면에만 붙음</small></div>' +
     '<textarea class="presnin" data-fk="presnote-' + esc(presKey()) + '" data-k="' + esc(presKey()) + '" spellcheck="false" placeholder="발표할 때 볼 메모를 쓰세요">' + esc(v) + '</textarea></div>';
 }
+/* 노트 높이(12/20 사용자 "슬라이드 노트는 위아래로 크기 줄일 수 있어야지"): 노트 맨 위 손잡이를 위아래로 끌기(마우스 · 손가락), 두 번 누르면 처음 높이. 이 기기에 기억(hc_presnh) */
+var PRES_NH0 = 128;
+function presNoteMax() { return Math.max(80, Math.round((window.innerHeight || 800) * .7)); }
+function presNoteH() { var v = +lsGet('hc_presnh', 0) || 0; return v ? Math.min(Math.max(v, 56), presNoteMax()) : 0; }
+var presDrag = null;
+function presDragMove(e) { if (!presDrag) return; e.preventDefault(); var h = Math.min(Math.max(presDrag.h0 + (presDrag.y0 - e.clientY), 56), presNoteMax()); presDrag.el.style.height = h + 'px'; presDrag.h = h; }
+function presDragEnd() { if (!presDrag) return; var d = presDrag; presDrag = null; document.documentElement.classList.remove('presdrag'); if (d.h != null) lsSet('hc_presnh', Math.round(d.h)); window.removeEventListener('pointermove', presDragMove, true); window.removeEventListener('pointerup', presDragEnd, true); window.removeEventListener('pointercancel', presDragEnd, true); }
 var presNoteT = 0;
 function presNoteSave(el) {
   var k = el.getAttribute('data-k'), m = meta(), cur = (m.presNote || {})[k] || ''; if (cur === el.value) return;
@@ -100,6 +112,12 @@ if (typeof document !== 'undefined') {
       var n = e.target && e.target.closest && e.target.closest('.presnote'); if (!n || !presOn()) return;
       e.stopImmediatePropagation();   // 앱의 다른 단축키 · 칸 규칙은 안 탐(브라우저 기본 쓰기는 그대로)
       if (t === 'keydown' && e.key === 'Escape') { e.preventDefault(); e.target.blur(); }
+      if (t === 'pointerdown' && e.target.classList.contains('presng') && (e.button === 0 || e.pointerType !== 'mouse')) {
+        e.preventDefault(); presDrag = { el: n, y0: e.clientY, h0: n.getBoundingClientRect().height, h: null }; document.documentElement.classList.add('presdrag');
+        window.addEventListener('pointermove', presDragMove, true); window.addEventListener('pointerup', presDragEnd, true); window.addEventListener('pointercancel', presDragEnd, true);
+      }
+      if (t === 'mousedown' && e.target.classList.contains('presng')) e.preventDefault();   // 끄는 동안 글 고르기 안 됨
+      if (t === 'dblclick' && e.target.classList.contains('presng')) { lsDel('hc_presnh'); n.style.height = ''; }
       if (t === 'input' && e.target.classList.contains('presnin')) { clearTimeout(presNoteT); var el = e.target; presNoteT = setTimeout(function () { presNoteSave(el); }, 400); }
       if (t === 'change' && e.target.classList.contains('presnin')) presNoteSave(e.target);
     }, true);
