@@ -31,11 +31,12 @@
 .mpjls>.mpjl:first-child>textarea.mpjin{padding-top:5px}
 .mpjls>.mpjl:nth-last-child(2)>textarea.mpjin{padding-bottom:5px}
 /* ":"로 시작하는 줄 = 위 줄의 하위 → 들여 쓰고 ㄴ 이음 */
-/* 줄 날짜 딱지(12/20 사용자 "모든 요소에 날짜"): 줄 맨 앞, 할 일 줄 날짜 딱지 모양. 칸이 좁으면 글이 딱지 아래로 */
-.mpjl:has(>.mpjd){display:flex;flex-wrap:wrap;align-items:flex-start}
-.mpjl>.mpjd{margin:5px 0 0 7px;cursor:default}
-.mpjl>.mpjd:hover{background:var(--s3);color:var(--s11)}
-.mpjl:has(>.mpjd)>.mpjin{flex:1 1 64px;width:auto;min-width:0;padding-left:5px}
+/* 줄 날짜 딱지(12/20 사용자 "모든 요소에 날짜" · "무조건 좌측으로 날짜를 붙여줘"): 늘 글 왼쪽 같은 줄, 넘치면 글만 딱지 폭만큼 들여 줄바꿈 */
+.mpjl:has(>.mpjd){display:flex;flex-wrap:nowrap;align-items:flex-start}
+/* 색(12/20 사용자 "약간만 더 티나면 좋겠다, 날짜 색깔이"): 회색 → 옅은 남색 면 + 진한 남색 글(글 검정과 구분, 상태 색 초록 · 노랑 · 빨강 · 주황과 안 겹침) */
+.mpjl>.mpjd{margin:5px 0 0 7px;cursor:default;background:#e3e7f3;color:#2b3a66}
+.mpjl>.mpjd:hover{background:#e3e7f3;color:#2b3a66}
+.mpjl:has(>.mpjd)>.mpjin{flex:1 1 0;width:auto;min-width:0;padding-left:5px}
 .mpjls>.mpjl:not(:first-child)>.mpjd{margin-top:3px}
 .mpjl.sub{padding-left:15px}
 .mpjl.sub::before{content:"";position:absolute;left:9px;top:4px;width:7px;height:8px;border-left:1px solid var(--sj-ink4,#8e95a3);border-bottom:1px solid var(--sj-ink4,#8e95a3);pointer-events:none}
