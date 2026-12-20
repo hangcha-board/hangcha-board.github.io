@@ -1,8 +1,8 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":156};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"]};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":157};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"]};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -5993,7 +5993,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
  * 없앤 칸 = 그 P\u004f(항차 칸은 그 항차) 자료 pjOk {열쇠: 1}에 기억(저장 칸 더하기만) → 느낌표 없음(.nb), 고르는 칸은 주황 "확인 필요" 대신 흐린 "—".
  * 열쇠 = data-fk에서 P\u004f · 항차 id를 뺀 것(복제해도 따라감). 채널 온도 [낮은] ~ [높은] = 한 짝(느낌표 하나). 모델을 빼면 뒤 모델 열쇠 번호를 당김(bangShift).
  * 값을 적으면 느낌표는 저절로 사라짐(기억은 그대로라, 다시 비워도 없앤 칸은 조용함). 색 = 상태에만: 빨강은 "빠뜨림" 하나 */
-var BANG_SEL = '.poh textarea.apf, .poh input.pgi, .poh select.pgi, .poh input.trkin';
+var BANG_SEL = '.poh textarea.apf, .poh input.pgi, .poh textarea.pgi, .poh select.pgi, .poh input.trkin';
 function bangOwner(el) { var r = el.classList.contains('poneed') ? el.closest('.poln[data-id]') : el, id = r && r.getAttribute('data-id'); return id && IX.cs[id] || null; }
 function bangKey(el) {
   if (el.classList.contains('poneed')) return 'dest';
@@ -6964,41 +6964,19 @@ function pohBrFit() {
     m.classList.remove('sb'); pohFlow(m, true);
   });
 }
-/* 왼쪽 모델마다 금액(= $…) → 오른쪽 P\u004f 합계 상자 안 그 모델 줄(12/20 사용자 "화살표 쭉 이어서 일로 이어진다 느낌으로").
- * 상자 줄 높이 = 그 모델 금액 높이(앞 빈 칸 .posgap 높이로 맞춤). 금액 줄 오른쪽에 Main Tool 칸이 걸리면 화살표가 연결 화살표 자리에서 꺾여 그 아래로 지나감.
- * 금액이 없는 모델(단가 · 수량 빈 칸)은 화살표 없이 줄만(단가 없음). */
+/* P\u004f 합계 상자 안 모델 줄 = 왼쪽 그 모델 금액(= $…)과 같은 높이(엑셀 합계처럼 옆으로 읽힘, 앞 빈 칸 .posgap 높이로 맞춤).
+ * 수주 97엔 금액 → 줄 화살표가 있었으나 12/20 사용자 "화살표만 없애자, 엑셀처럼 합계 나타내는 느낌이라 이해는 편하네" → 수주 99에서 뺌.
+ * 금액이 없는 모델(단가 · 수량 빈 칸)은 단가 칸 높이에. */
 function pohFlow(m, on) {
-  var s = m.querySelector(':scope > .posum'), svg = m.querySelector(':scope > .posfl'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
+  var s = m.querySelector(':scope > .posum'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
   [].forEach.call(G, function (g) { if (g.style.height) g.style.height = ''; });
-  if (svg && svg.firstChild) svg.innerHTML = '';
-  if (!on || !s || !svg) return;
+  if (!on || !s) return;
   var rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
-  var plan = [].map.call(rows, function (row) {
-    var a = row.querySelector('.pomprw .posub'), anc = a || row.querySelector('.pomprw'); if (!anc) return null;
-    var A = anc.getBoundingClientRect(); if (!A.height) return null;
-    var y = (A.top + A.bottom) / 2, yr = y, R = row.getBoundingClientRect(), ob = [].slice.call(row.querySelectorAll(':scope > .pomt > *, :scope > .poar')).map(function (o) { return o.getBoundingClientRect(); }).filter(function (r) { return r.width && r.height; });
-    for (var k = 0; k < 4; k++) ob.forEach(function (r) { if (r.top - 5 < yr && r.bottom + 5 > yr) yr = r.bottom + 9; });   // 걸리는 칸 아래로
-    yr = Math.min(yr, R.bottom - 5);
-    var pa = row.querySelector(':scope > .poar'), xb = pa ? pa.getBoundingClientRect().left + 8 : A.right + 16;
-    return { a: !!a, x0: A.right + 8, y: y, yr: yr, xb: xb };
+  var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'); if (!anc) return null; var A = anc.getBoundingClientRect(); return A.height ? (A.top + A.bottom) / 2 : null; });
+  [].forEach.call(G, function (g, k) {   // 앞 줄부터
+    var n = N[k]; if (Y[k] == null || !n) return;
+    var r = n.getBoundingClientRect(), d = Math.round(Y[k] - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
   });
-  [].forEach.call(G, function (g, k) {   // 앞 줄부터: 줄 가운데 = 화살표가 들어오는 높이
-    var p = plan[k], n = N[k]; if (!p || !n) return;
-    var r = n.getBoundingClientRect(), d = Math.round(p.yr - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
-  });
-  var P = m.getBoundingClientRect(), S = s.getBoundingClientRect(), x1 = Math.round(S.left - P.left) - 2, ln = '', hd = '', dot = '', f = function (v) { return Math.round(v * 2) / 2; };
-  plan.forEach(function (p, k) {
-    var n = N[k]; if (!p || !p.a || !n) return;
-    var r = n.getBoundingClientRect(), yi = f((r.top + r.bottom) / 2 - P.top), x0 = f(p.x0 - P.left), y0 = f(p.y - P.top), yr = f(p.yr - P.top), xb = f(p.xb - P.left), pts = [[x0, y0]];
-    if (yr !== y0) pts.push([xb, y0], [xb, yr]);
-    if (yi !== yr) pts.push([x1 - 14, yr], [x1 - 14, yi]);
-    pts.push([x1, yi]);
-    ln += 'M' + pts.map(function (q) { return q[0] + ' ' + q[1]; }).join('L');
-    hd += 'M' + (x1 - 7) + ' ' + (yi - 4) + 'L' + x1 + ' ' + yi + 'L' + (x1 - 7) + ' ' + (yi + 4) + 'Z';
-    dot += '<circle cx="' + x0 + '" cy="' + y0 + '" r="2"/>';
-  });
-  svg.setAttribute('width', Math.ceil(P.width)); svg.setAttribute('height', Math.ceil(P.height));
-  svg.innerHTML = ln ? '<path class="posln" d="' + ln + '"/><path class="poshd" d="' + hd + '"/>' + dot : '';
 }
 function apFitHead() {
   if (!SJ || typeof document === 'undefined') return;
@@ -7933,6 +7911,12 @@ function pohWarnCell(W) {   // 경고 = 그 줄 맨 끝에 짧게(줄 밑에 길
 function pohIn(c, i, f, v, ph, cls, lab, dc, pre, live) {
   return '<input class="pgi' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" value="' + esc(v || '') + '" size="' + Math.max(2, String(v || ph).replace(/[\u2e80-\uffff]/g, 'xx').length + 1) + '" placeholder="' + esc(ph) + '" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>';
 }
+/* 글을 쓰는 칸(비고): 칸 폭(최대 320px)에서 줄을 바꿔 다 보이고 높이가 늘어남(12/20 사용자 그림 "…구성 확"에서 잘림 "???", 상시 규칙 "어떤 폭에서도 칸 안 잘리게").
+ * 키(Enter · Tab = 저장하고 다음 칸, Esc, F2, 방향키) · 느낌표 · 엑셀 칸 고르기는 input.pgi와 같음. cols = field-sizing을 모르는 브라우저에서 처음 폭 */
+function pohTa(c, i, f, v, ph, cls, lab, dc, pre, live) {
+  var n = Math.max(6, Math.min(40, String(v || ph).replace(/[\u2e80-\uffff]/g, 'xx').length + 1));
+  return '<textarea rows="1" cols="' + n + '" class="pgi pota autoh' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" placeholder="' + esc(ph) + '" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>' + esc(v || '') + '</textarea>';
+}
 /* 고르는 칸(사용자 12/19 "Main Tool Process는 드롭다운, CVD · Etch" · "공정도 드롭다운, 고른 Process에 따라 가스 목록"):
  * 목록 밖 값이 이미 적혀 있으면 그 값도 목록에 넣어 그대로 보여 줌(바꾸지 않음). 비었을 땐 이름(흐리게), 골라 둔 뒤엔 맨 위가 "비우기".
  * 공정 목록 = Process에 따라(CVD · Etch, 비었거나 다른 Process면 둘 다 묶어서), 맨 끝 "직접 입력" = 그 자리 글 칸으로 바뀌어 적음.
@@ -8145,8 +8129,8 @@ function pohSub(x) { var u = pohNum(x.up), q = qtyBare(x.q); return u == null ||
  * 처음 보는 사람도 P\u004f 전체 합인 게 보이게 띠 작은 글 = "모델 1~n번 합". 값이 없으면 "—"(칸 자리는 그대로). 단가 · 수량이 빈 모델은 빼고 더하고 번호로 알림.
  * 자리 = 표 오른쪽 끝(카드 머리 P\u004f 종류와 같은 세로줄), 나란히 안 들어가면 "+ 모델 추가" 줄 오른쪽(52-sjap.js pohBrFit .sb)
  * 수주 97(12/20 사용자 "칸에 맞는 사이즈로 늘려 · 조금 더 구분되게 · 밑에 단가 있지 좌측에? 화살표 쭉 이어서 일로 이어진다 느낌으로"):
- *   테 두른 상자가 기본 칸 오른쪽 높이 전체(표 머리 띠 ~ "+ 모델 추가" 줄). 안 = 모델마다 한 줄(번호 · 모델명 · 수량 · 금액)을 왼쪽 그 모델 금액과 같은 높이에 +
- *   왼쪽 금액(= $…)에서 그 줄까지 화살표(svg.posfl), 맨 아래 가는 선 밑 합계(수량 · 금액 같은 세로줄). 좁아서 .sb면 한 줄 요약만(화살표 없음) */
+ *   테 두른 상자가 기본 칸 오른쪽 높이 전체(표 머리 띠 ~ "+ 모델 추가" 줄). 안 = 모델마다 한 줄(번호 · 모델명 · 수량 · 금액)을 왼쪽 그 모델 금액과 같은 높이에(엑셀 합계처럼 옆으로 읽힘).
+ *   맨 아래 가는 선 밑 합계(수량 · 금액 같은 세로줄). 금액 → 줄 화살표는 사용자 "화살표만 없애자"로 수주 99에서 뺌(줄 높이 맞춤은 그대로). 좁아서 .sb면 한 줄 요약만 */
 function pohSumHtml(M) {
   var tot = pohTotal(M), sum = 0, any = 0, miss = [], why = {};
   M.forEach(function (x, i) { var v = pohSub(x); if (v == null) { if (x.m || x.q) { miss.push(i + 1); why[pohNum(x.up) == null ? 'u' : 'q'] = 1; } } else { any = 1; sum += v; } });
@@ -8187,7 +8171,7 @@ function pohModsHtml(c, lots, kind, live) {
       return pohCell('posp', POH_SPLAB[k], (live && ui.pohOwn === fk ? pohIn(c, i, k, v, k === 'ch' ? '예: 2' : '예: 4', 'posn', lab, 'pohModSet', 'pohm', live) : pohSel(c, i, k, v, k === 'ch' ? POH_CHN : POH_INL, '', 'posn', lab, 'pohModSet', 'pohm', live, true, k === 'ch' ? pohChTxt : pohInlTxt)) + specDot(x, k), '파는 장비 사양');   // 그림 없음(사용자 12/19 밤 "그림이 영 아니다, 케이크 같아"), 숫자만
     }).join('');
     var det = (kind === 'scr' ? pohCapCell(c, M, i, x, L, live) : '') + (kind === 'chi' ? pohMChHtml(c, M, i, live) : kind === 'scr' ? pohMScHtml(c, M, i, live) : '');   // 칠러 채널 사양 · 스크러버 최대 처리 용량 · 처리 가스 = 우리 장비 쪽
-    var note = pohCell('pomxc', '비고', pohIn(c, i, 'x', x.x || specVal(x, 'x'), '예: 전면 Access Type', 'pomx', L + ' 비고', 'pohModSet', 'pohm', live) + specDot(x, 'x'), '모델별 메모 (예: 전면 Access Type)');   // 비고 = 예전 특이사양 칸 pjMods[i].x 그대로. 12/20 사용자 "비고는 옆으로 옮겨"
+    var note = pohCell('pomxc', '비고', pohTa(c, i, 'x', x.x || specVal(x, 'x'), '예: 전면 Access Type', 'pomx', L + ' 비고', 'pohModSet', 'pohm', live) + specDot(x, 'x'), '모델별 메모 (예: 전면 Access Type)');   // 비고 = 예전 특이사양 칸 pjMods[i].x 그대로. 12/20 사용자 "비고는 옆으로 옮겨"
     var price = pohPair('pompr', '단가 (USD)', 'GST 모델 한 대 값 (USD)', 'popr', '', pohIn(c, i, 'up', pohMoney(x.up), TOUCH ? '단가 USD' : '예: 25,000', 'pomup', L + ' 단가 (USD)', 'pohModSet', 'pohm', live) +
       (pohSub(x) != null ? '<span class="posub" title="판매 수량 × 단가">= $' + pohMoney(pohSub(x)) + '</span>' : ''));   // 금액 = 단가 칸 한 칸 아래 작게(12/19 밤 사용자 "한 칸 아랫줄"), 수량 1이어도 늘 보임. 12/20 "단가만 내리고"
     h += '<span class="pomc' + (x.m || x.q ? '' : ' z') + '" data-pgr="m">' +
@@ -8203,7 +8187,7 @@ function pohModsHtml(c, lots, kind, live) {
       (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="' + L + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
   });
   var ft = (live ? '<button type="button" class="poadd" data-a="pohModAdd" data-id="' + c.id + '" title="GST 모델 하나 더 (아래 줄에)" aria-label="GST 모델 더하기">+ 모델 추가</button>' : '') + pohChk(c, 'pjMods');   // 표 바로 밑 = "+ 모델 추가"만
-  return h + '</span>' + pohSumHtml(M) + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '<svg class="posfl" aria-hidden="true"></svg></span>';   // posfl = 왼쪽 금액 → P\u004f 합계 화살표(52-sjap.js pohFlow)
+  return h + '</span>' + pohSumHtml(M) + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '</span>';
 }
 var POH_DEX = { pjShip: '예: 3/2', date: '예: 4/7', pjEta: '예: 4/20' };   // 선적 줄 날짜 칸 흐린 예시(사용자 12/19 "예: ~~~ 이런 식으로 연하게")
 /* 판매 구도 · Deliver to = 선적 칸 맨 아래(12/20 사용자 "기본이 아니라 선적 제일 아랫부분에" · "딜리버랑 수요처 명확히 영역 구분 · 애매하게 붙어 있어서 가독성 떨어져" ·
@@ -8485,7 +8469,7 @@ function pohHtml(c, open, live) {
 }
 
 /* ── 키: 머리 안 칸(.pgi) = Enter · Tab 다음 칸, Shift = 앞 칸, ↑↓ = 같은 표 위 · 아래 줄, Esc = 원래 값. 순서 = 머리 → 줄 칸(textarea.apf)과 이어짐 ── */
-function pohNavList(row) { return [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, select.pgi, input.pgchk, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); }
+function pohNavList(row) { return [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.pgchk, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); }
 function pohKeyOf(x) { return x.getAttribute('data-fk') ? '[data-fk="' + x.getAttribute('data-fk') + '"]' : sjFxKey(x); }
 function pohVal(el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), dc = el.getAttribute('data-c'); if (!c) return el.value;
@@ -8578,11 +8562,11 @@ ACT.pohLotDel = function (el, e) {
  * P/O 머리 칸은 두 상태: 고르기(키로 옴 · Enter · Tab 뒤) = ←→↑↓로 옆 · 위아래 칸(화면에 보이는 자리 기준), 글을 치면 그 칸에 씀(고르기 땐 글 전체가 골라져 있어 바로 바뀜)
  * 고치기(마우스로 누름 · F2 · 글 치는 중) = 방향키는 글 안에서, Enter = 저장하고 다음 칸(고르기), Esc = 쓰던 것 버리고 그 칸 고르기. 고르기 상태 칸 = 띠 색 두꺼운 테 */
 var pohEd = null;
-function pohCellOf(t) { return t && t.closest && t.closest('.poh') && t.matches && t.matches('input.pgi, select.pgi, input.trkin, textarea.apf') ? t : null; }
+function pohCellOf(t) { return t && t.closest && t.closest('.poh') && t.matches && t.matches('input.pgi, textarea.pgi, select.pgi, input.trkin, textarea.apf') ? t : null; }
 function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('pnav'); }
 function pohGeo(el, d) {
   var box = el.closest('.poh'); if (!box) return null;
-  var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });
+  var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });
   var r = el.getBoundingClientRect(), best = null, bs = Infinity;
   L.forEach(function (x) {
     var b = x.getBoundingClientRect(), s;
@@ -8596,7 +8580,7 @@ function pohGeo(el, d) {
     if (s < bs) { bs = s; best = x; }
   });
   if (!best && (d === 'l' || d === 'r')) {   // 그 줄 끝이면 앞 · 다음 칸(다음 줄로 이어짐)
-    var A = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, select.pgi, input.trkin'), function (x) { return x.offsetParent !== null && !x.readOnly && !x.disabled; });
+    var A = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x.offsetParent !== null && !x.readOnly && !x.disabled; });
     best = A[A.indexOf(el) + (d === 'r' ? 1 : -1)] || null;
   }
   return best;
@@ -8637,6 +8621,7 @@ if (SJ && typeof window !== 'undefined') {
 /* 칸 폭 = 글만큼: field-sizing을 모르는 브라우저(사파리 · 파이어폭스 등)에서도 쓰는 동안 칸이 늘어 글이 안 잘림(12/19 밤 사용자 그림 "rown" 잘림) */
 if (typeof document !== 'undefined' && !(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) document.addEventListener('input', function (e) {
   var el = e.target; if (el && el.tagName === 'INPUT' && el.classList.contains('pgi') && el.type !== 'checkbox') el.size = Math.max(2, (el.value || el.placeholder || '').length + 1);
+  else if (el && el.tagName === 'TEXTAREA' && el.classList.contains('pota')) el.cols = Math.max(6, Math.min(40, (el.value || el.placeholder || '').length + 1));
 }, true);
 /* 쓰는 동안 글 칸이 글보다 좁아 앞 글이 잘려 보이던 것(12/19 밤 사용자 그림 "rown") = field-sizing을 못 쓰는 브라우저에서도 칸이 글만큼 늘어남 */
 document.addEventListener('input', function (e) {

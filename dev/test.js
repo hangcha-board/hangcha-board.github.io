@@ -2660,9 +2660,9 @@ T['수주 관리표: 12/20 사용자 — 기본 칸 = 표 하나(제목은 한 �
   }
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['수주 관리표: 12/20 사용자 — P\u004f 합계(총 수량 · 총 금액) = 기본 오른쪽 빈 곳 테 두른 상자(높이 전체 · 모델 줄 · 금액에서 화살표) · 수요처 · Deliver to = 선적 맨 아래 두 영역(판매 구도 화살표 | Deliver to) · End-user 드롭다운(수요처와 동일 | 직접 입력) · 예전 자료 그대로 읽음'] = async () => {
+T['수주 관리표: 12/20 사용자 — P\u004f 합계(총 수량 · 총 금액) = 기본 오른쪽 빈 곳 테 두른 상자(높이 전체 · 모델 줄 = 그 모델 금액 높이 · 화살표 없음) · 수요처 · Deliver to = 선적 맨 아래 두 영역(판매 구도 화살표 | Deliver to) · End-user 드롭다운(수요처와 동일 | 직접 입력) · 예전 자료 그대로 읽음'] = async () => {
   const d = apDoc(), A2 = d.cases.find(c => c.id === 'a2'), A1 = d.cases.find(c => c.id === 'a1');
-  A2.pjMods = [{ m: 'M-10', q: '2', up: '12500' }, { m: 'M-20', q: '3', up: '' }]; A2.pjAgent = 'Beta Corp'; A2.pjEndU = 'BETA CORP';   // 예전 자료: End-user 글 = 수요처 글(대소문자만 다름) → 수요처와 동일
+  A2.pjMods = [{ m: 'M-10', q: '2', up: '12500' }, { m: 'M-20', q: '3', up: '', x: 'M-20 Dual Model의 Bottom측 Switching 구성 확인 필요 (고객 회신 대기 중, 2차 미팅 때 재확인)' }]; A2.pjAgent = 'Beta Corp'; A2.pjEndU = 'BETA CORP';   // 2번 비고 = 긴 글(사용자 그림 "…구성 확"에서 잘림)   // 예전 자료: End-user 글 = 수요처 글(대소문자만 다름) → 수요처와 동일
   A1.pjAgent = 'Gamma'; A1.pjEndU = 'Delta';   // 예전 자료: 다르면 직접 입력 = 3자 무역
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1920, height: 1400 } }), p = h.page, Z = () => p.waitForTimeout(180); await p.waitForTimeout(400);
   const R = p.locator('.apr[data-id="a2"] .poh'), R1 = p.locator('.apr[data-id="a1"] .poh'), fk = (k) => p.locator('[data-fk="' + k + '"]').first(), cs = async (id) => (await h.doc()).cases.find(x => x.id === id);
@@ -2670,25 +2670,27 @@ T['수주 관리표: 12/20 사용자 — P\u004f 합계(총 수량 · 총 금액
   assert.equal(await R.locator('.pob1 .posum').count(), 1, 'P\u004f 합계 = 기본 칸 안');
   assert.equal(await R.locator('.posum .pobnd b').innerText(), 'P\u004f 합계'); assert.equal(await R.locator('.posum .pobnd small').innerText(), '모델 1~2번 합', '무엇의 합인지(모델 번호)');
   assert.deepEqual([await R.locator('.posum .potot .posk').innerText(), await R.locator('.posum .potot .posv').innerText(), await R.locator('.posum .poamt .posv').innerText()], ['합계', '5대', 'USD 25,000'], '맨 아래 합계 = 총 수량 · 총 금액');
-  /* 수주 97 사용자 "단가 있지 좌측에? 화살표 쭉 이어서 일로 이어진다 느낌으로": 상자 안 = 모델마다 한 줄(번호 · 모델명 · 수량 · 금액) */
+  /* 수주 97 사용자 "단가 있지 좌측에? 일로 이어진다 느낌으로" → 99 "화살표만 없애자, 엑셀처럼 합계 나타내는 느낌이라 이해는 편하네": 상자 안 = 모델마다 한 줄(번호 · 모델명 · 수량 · 금액) */
   assert.deepEqual(await R.locator('.posum .posit').evaluateAll(a => a.map(e => [...e.children].map(x => x.textContent).join('|'))), ['1|M-10|2대|$25,000', '2|M-20|3대|단가 없음'], '모델 줄 = 왼쪽 모델 번호 그대로, 단가 빈 모델은 "단가 없음"');
   assert.equal(await R.locator('.posum .poamtm').innerText(), '2번 모델 빠짐 (단가 없음)', '빠진 모델은 번호로');
   assert.equal(await R.locator('.pomft').innerText(), '+ 모델 추가', '표 바로 밑 = + 모델 추가만');
   const geo = () => R.evaluate(e => { const r = q => e.querySelector(q).getBoundingClientRect(), box = e.querySelector('.pob1 .pobc'), B = box.getBoundingClientRect(), lim = B.right - parseFloat(getComputedStyle(box).paddingRight), s = r('.posum'), hd = r('.pohend'), mh = r('.pomhd'), ad = r('.poadd');
     let tr = 0, tb = 0; e.querySelectorAll('.pomhd > .pomgt, .pomc > .pomt, .pomc > .pohx, .pomc > .pomg').forEach(x => { const q = x.getBoundingClientRect(); tr = Math.max(tr, q.right); tb = Math.max(tb, q.bottom); });
     const over = [...e.querySelectorAll('.pob1 *')].filter(x => x.offsetWidth && x.getBoundingClientRect().right > B.right + 1).length;
-    const ln = e.querySelector('.posfl .posln'), d = ln ? ln.getAttribute('d') : '', P = e.querySelector('.pomods').getBoundingClientRect(), sub = r('.pomc .posub'), n0 = e.querySelector('.posit[data-i="0"] .posno').getBoundingClientRect(), pts = (d.match(/-?[\d.]+ -?[\d.]+/g) || []).map(t => t.split(' ').map(Number));
-    const fl = pts.length ? { runs: (d.match(/M/g) || []).length, startX: Math.round(pts[0][0] + P.left - sub.right), startY: Math.round(Math.abs(pts[0][1] + P.top - (sub.top + sub.bottom) / 2)), endX: Math.round(s.left - (pts[pts.length - 1][0] + P.left)), endY: Math.round(Math.abs(pts[pts.length - 1][1] + P.top - (n0.top + n0.bottom) / 2)), flat: pts.every(q => q[1] === pts[0][1]) } : null;
-    return { sb: e.querySelector('.pomods').classList.contains('sb'), gap: Math.round(s.left - tr), rightEdge: Math.round(lim - s.right), hdRight: Math.round(Math.abs(hd.right - s.right)), top: Math.round(Math.abs(s.top - mh.top)), below: Math.round(s.top - tb), row: Math.round(Math.abs(s.top - ad.top)), addGap: Math.round(s.left - ad.right), tall: Math.round(s.bottom - ad.bottom), bd: getComputedStyle(e.querySelector('.posum')).borderTopWidth, fl, wrap: Math.round(e.querySelector('.pomxc').getBoundingClientRect().top - e.querySelector('.pomm').getBoundingClientRect().top), over, sw: document.documentElement.scrollWidth - innerWidth }; });
+    const sub = r('.pomc .posub'), n0 = e.querySelector('.posit[data-i="0"] .posno').getBoundingClientRect(), pr1 = e.querySelectorAll('.pomc')[1].querySelector('.pomprw').getBoundingClientRect(), n1 = e.querySelector('.posit[data-i="1"] .posno').getBoundingClientRect();
+    const fl = { arrows: e.querySelectorAll('.posfl, .pomods > svg, .posum svg').length, y0: Math.round(Math.abs((n0.top + n0.bottom) / 2 - (sub.top + sub.bottom) / 2)), y1: Math.round(Math.abs((n1.top + n1.bottom) / 2 - (pr1.top + pr1.bottom) / 2)), vis: n0.height > 0 };
+    return { sb: e.querySelector('.pomods').classList.contains('sb'), gap: Math.round(s.left - tr), rightEdge: Math.round(lim - s.right), hdRight: Math.round(Math.abs(hd.right - s.right)), top: Math.round(Math.abs(s.top - mh.top)), below: Math.round(s.top - tb), row: Math.round(Math.abs(s.top - ad.top)), addGap: Math.round(s.left - ad.right), tall: Math.round(s.bottom - ad.bottom), bd: getComputedStyle(e.querySelector('.posum')).borderTopWidth, fl, wrap: Math.round(e.querySelector('.pomxc').getBoundingClientRect().top - e.querySelector('.pomm').getBoundingClientRect().top), note: (x => { const t = x.getBoundingClientRect(), m = x.closest('.pomc').querySelector('.pomm').getBoundingClientRect(), k = x.closest('.pomxc').getBoundingClientRect(); return { tag: x.tagName, clipH: x.scrollHeight - x.clientHeight, clipW: x.scrollWidth - x.clientWidth, lines: Math.round((t.height - 10) / 20), w: Math.round(t.width), sameTop: Math.abs(k.top - m.top + 18) <= 1 || Math.abs(k.top - (m.bottom + 8)) <= 1 }; })(e.querySelectorAll('.pomc')[1].querySelector('[data-f="x"]')), over, sw: document.documentElement.scrollWidth - innerWidth }; });
   for (const vw of [3440, 1920, 1536, 1280]) {
     await p.setViewportSize({ width: vw, height: 1400 }); await p.waitForTimeout(400); const g = await geo();
     assert.ok(!g.over && g.sw <= 0 && g.rightEdge >= -1 && g.rightEdge <= 1, vw + ' 폭: 안 잘림 · 합계 = 카드 안쪽 오른쪽 끝 ' + JSON.stringify(g));
     assert.ok(g.wrap < 0, vw + ' 폭: 상자 때문에 표가 좁아져 비고가 다음 줄로 안 꺾임 ' + JSON.stringify(g));
-    if (vw >= 1536) {
+    assert.ok(g.note.tag === 'TEXTAREA' && g.note.clipH <= 1 && g.note.clipW <= 1 && g.note.lines >= 2 && g.note.w <= 322 && g.note.sameTop, vw + ' 폭: 긴 비고 = 칸 폭(최대 320)에서 줄바꿈, 안 잘림, 옆 칸 이름표 줄 그대로(사용자 "???" 그림 · 상시 규칙 "어떤 폭에서도 칸 안 잘리게") ' + JSON.stringify(g.note));
+    assert.ok(vw >= 1920 ? !g.sb : vw <= 1280 ? g.sb : true, vw + ' 폭: 넓으면 표 옆 상자, 좁으면 + 모델 추가 줄(1536은 표 폭 따라, 이 자료는 긴 비고로 표가 넓음) ' + JSON.stringify(g));
+    if (!g.sb) {
       assert.ok(!g.sb && g.gap >= 24 && g.top <= 1 && g.hdRight <= 2, vw + ' 폭: 표 오른쪽 빈 곳 · 표 머리 띠와 같은 높이 · 카드 머리 P\u004f 종류와 같은 세로줄 ' + JSON.stringify(g));
       assert.ok(g.tall >= -1 && g.bd === '1px', vw + ' 폭: 상자 = 테 두른 칸, 높이 = 표 머리 띠 ~ + 모델 추가 줄(사용자 "칸에 맞는 사이즈로 · 더 구분되게") ' + JSON.stringify(g));
-      assert.ok(g.fl && g.fl.runs === 1 && g.fl.startX >= 0 && g.fl.startX <= 12 && g.fl.startY <= 1 && g.fl.endX >= 0 && g.fl.endX <= 3 && g.fl.endY <= 1 && g.fl.flat, vw + ' 폭: 1번 금액(= $…) 오른쪽 → 상자 안 1번 줄까지 곧은 화살표, 금액 없는 2번은 화살표 없음 ' + JSON.stringify(g));
-    } else assert.ok(g.sb && g.below >= 0 && g.row <= 4 && g.addGap > 40 && !g.fl, vw + ' 폭: 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽 한 줄(표가 안 좁아짐, 화살표 없음) ' + JSON.stringify(g));
+      assert.ok(g.fl.arrows === 0 && g.fl.vis && g.fl.y0 <= 1 && g.fl.y1 <= 1, vw + ' 폭: 상자 안 1번 줄 = 왼쪽 1번 금액(= $…) 높이, 2번(단가 없음) = 2번 단가 칸 높이 · 화살표 없음(사용자 "화살표만 없애자") ' + JSON.stringify(g));
+    } else assert.ok(g.sb && g.below >= 0 && g.row <= 4 && g.addGap > 40 && !g.fl.vis, vw + ' 폭: 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽 한 줄(표가 안 좁아짐, 모델 줄 없음) ' + JSON.stringify(g));
   }
   await p.setViewportSize({ width: 1920, height: 1400 }); await p.waitForTimeout(300);
   /* 사용자 "기본이 아니라 선적 제일 아랫부분에" · "딜리버랑 수요처 명확히 영역 구분" */

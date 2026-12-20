@@ -1,8 +1,8 @@
 /* 수주 보드 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":98,"variant":"suju"};
-var HC_CHANGES = {"65":["End-user 칸에 업체 이름을 저절로 넣던 것 없앴어 (예전에 들어간 값도 비움)","고객사 · Deliver to를 테두리 박스로 묶었어","한 번 적은 이름은 다음에 같은 종류 칸을 누르면 목록에 떠","업무 분장 탭 · 표기 규칙 · 이상한 날짜는 저장 안 함","운송 옆 인코텀즈 · 모델 줄 단가 칸"],"66":["빨간 칸은 바로 밑에 이유 글이 늘 보여 (출하일 요일 등)","단가 · 금액을 GST 테두리 안으로 옮겼어","고객사: 같으면 = 수요처 직접 구매, 다르면 → 3자 무역","선적 도착지 = 위 Deliver to 값을 그대로 보여 줌 (입력 칸 없앰)","팹명은 비어도 경고 안 띄움"],"67":["모델 줄 '금액' → '총액', 아래 합은 'PO 합계'"],"68":["아래 Main Tool 띠 없앴어: Process · 공정은 위 [물리는 Main Tool] 박스 안에서 골라","스크러버: 처리 가스 앞에서 CVD | Etch 먼저 고르면 그쪽 가스만 떠","스크러버: 인렛 수 뒤 최대 처리 용량(SLM), 총 배기량은 Main Tool 박스 안. 용량 여유가 20% 미만이면 용량 칸 밑 빨간 글","모델 줄 총액 칸 뺌 → 단가 바로 밑에 작게 '= $금액' (수량 2 이상일 때)","왼쪽 목록 PO 줄: 3자 무역이면 번호 뒤에 '→ End-user'","업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"69":["새 탭 '제품 스펙': 엑셀처럼 [칠러 | 스크러버] · 모델명 · 방식 · 인렛/채널 수 · 최대 처리 용량 · 비고","메인에서 스펙 탭에 있는 모델명을 쓰면 빈 칸에 스펙 값이 따라 들어와 (그 PO에서 고치면 파란 점)","스펙 탭에 없는 모델은 모델명 옆 '스펙 탭에 추가'","스크러버 모델명 옆 (방식 ▾): Burn-Wet · Plasma-Wet · Heat-Wet · Wet · Dry · 직접 입력","Deliver to = 국가명 · 도시명 · 공장명 · 팹명 (국가명 새 칸, 예전 값은 그대로)","왼쪽 목록 PO 줄 끝에 'End-user(도시명)', 3자 무역이면 앞에 →","공정 · 처리 가스 = Process(CVD | Etch) 먼저 고르면 그 목록만, 안 고르면 흐린 \"Process 먼저\"","Process는 [물리는 Main Tool] 안 한 곳에서만 고름","왼쪽 목록 PO 줄 맨 앞에 CHI · SCR 딱지(항차 줄 딱지는 뺌)"],"70":["왼쪽 목록 오른쪽 경계를 누르면(두 번 눌러도) 글이 안 잘리는 가장 좁은 폭으로 맞춰","단가 밑 총액은 수량 1이어도 늘 보여","'스펙 탭에 추가' 단추 뺐어","업체 목표 칸 = 한 줄만(밑에 새 줄 칸 없음)","좁은 화면에서도 칸이 상자 밖으로 안 나가게(처리 가스 · Main Tool · 선적 줄 줄바꿈)","우클릭 메뉴 맨 위 이름(업체 · PO · 줄) 뺐어, 항목만","기본 띠 '고객사' 이름표 뺐어 (수요처 · End-user만)","고르는 칸(직접 입력 있는 칸)에서 바로 글자를 치면 그 글자부터 직접 입력"],"71":["도착 희망일이 이미 지났으면 칸 밑에 빨간 '지난 날짜 D+n'","연도 없이 적어서 다른 해로 읽었으면 칸 밑에 '연도 확인: 2027로 읽음'"],"72":["화면 디자인을 처음부터 다시 만들었어 (기능 · 칸 순서 · 문구는 그대로)","색은 상태에만: 확인 필요 = 주황, 출하일 남은 날 = 초록 · 노랑 · 빨강, 늦음 · 오류 = 빨강. 나머지는 회색","적는 칸 = 옅은 회색 면, 묶음 = 표 머리 + 줄 맞춤 + 간격 (상자 안 상자 없앰)","PO 카드: 머리에 PO No. · PO Date · 제품 · PO 종류, 그 아래 기본 · 선적 (왼쪽 회색 기둥이 구역 이름)","선적 줄: 카드가 달라도 출하일 · 도착 희망일 열이 같은 자리, 요일 틀린 출하일은 분홍 칸","Task: 할 일 적힌 칸이 더 넓게, 번호는 지금 할 일만 꽉 찬 색, 안 정한 PIC · 언제?는 회색 글","긴 우클릭 메뉴는 낮은 창에서도 안 잘리고 안에서 굴러가","앱 이름 '수주 보드' + 새 아이콘, 폰에서는 늘 PC 화면"],"73":["기본 칸: 모델마다 상자 둘로 나눔 = [우리 장비] ─연결→ [물리는 Main Tool], 상자마다 제목 띠","상자 첫 줄 = 모델명 · 방식 · 인렛(채널) 수 · 판매 수량만 크게. 용량 · 처리 가스 · 채널 사양 · 비고는 아래 줄에 하나씩","단가는 우리 장비 상자 맨 아래로 (모델과 Main Tool 사이에 안 낌)","스크러버 방식: 괄호 속 작은 글 → 이름표 '방식'이 붙은 칸, 안 골랐으면 '확인 필요'","창이 좁으면 두 상자가 위아래로 놓여"],"74":["왼쪽 목록 PO 줄: PO No.를 'Po'로 시작하는 글(예: Power …)로 적으면 앞 두 글자가 잘려 보이던 것 고침"],"75":["새 탭 'Major PJT' = 엑셀처럼 쓰는 표 (머리 줄 · 줄 번호 · 첫 열은 굴려도 그 자리)","칸 누르면 고른 상태 → 치면 새로 씀, F2 · 두 번 누르기 = 이어 씀, Enter 아래 · Tab 오른쪽, Delete = 칸 비우기, 엑셀에서 여러 칸 붙여 넣기","우클릭: 칸 = 행 추가 · 삭제하기, 머리 = 열 추가 · 삭제하기. 머리 오른쪽 끝을 끌면 열 폭(두 번 누르면 글에 맞춤)","위쪽 탭을 끌어서 좌우 순서를 바꿔 (순서 기억)","탭 모양: 고른 탭 = 흰 면 + 위 남보라 선, 안 고른 탭 사이에 가는 세로 선"],"76":["기본 칸: 모델 표를 하나로 묶음. 제목(우리 장비 | 물리는 Main Tool)은 한 번만, 모델마다 1 · 2 번호 줄, 줄 사이 가는 선","우리 장비 쪽과 Main Tool 쪽이 같은 줄 · 같은 높이. 비고는 판매 수량 옆으로, 맨 아래 줄엔 단가만 (세로 길이 줄임)","안 적은 칸마다 빨간 느낌표. 값을 적으면 사라져","빈 칸 우클릭 = '느낌표 없애기', 없앤 칸 우클릭 = '느낌표 다시 살리기' (없앤 칸은 기억)","제품 스펙 · 업무 분장 · 표기 규칙 표에 줄 번호"],"77":["빈 칸 우클릭 때 '예전에 적은 값' 목록과 메뉴가 겹쳐 뜨던 것 고침 (우클릭 = 메뉴만)"],"78":["Major PJT: 칸 안 내용을 할 일 줄처럼 한 줄씩 따로. 줄마다 눌러 고르고 고치고 지움(Delete)","칸마다 맨 아래 '여기에 입력하세요' 새 줄 칸. 쓰고 Enter = 줄 더하고 바로 다음 줄","':'로 시작하는 줄 = 위 줄의 하위(들여 씀). 줄 우클릭 = 위/아래에 줄 추가 · 하위 줄로 · 삭제하기","맨 위 탭 '판' 이름을 'Dashboard'로"],"79":["탭 줄 맨 오른쪽 '프레젠테이션': 발표용 읽기 전용 화면 (어두운 덮개 위 한 장, Esc로 닫기)","프레젠테이션에선 아무것도 못 고쳐: 누르기 · 쓰기 · 우클릭 · 붙여 넣기 막음, 굴리기만 됨","적힌 정보만 보여: 빈 칸은 이름표까지, 칸 테 · 느낌표 · + · 새 줄 칸 · 안 정한 PIC · 언제? · 안내 글은 뺌"],"80":["Major PJT만: '여기에 입력하세요' 칸 · 밑줄 · 줄 사이 점선 없앰 (칸 테만 보이게), 줄 간격 촘촘하게","새 줄은 마지막 줄에서 ↓ 또는 Enter, 아니면 줄 우클릭 '아래에 줄 추가'. 빈 칸은 그냥 눌러서 쓰면 돼"],"81":["프레젠테이션에서도 왼쪽 목록은 보이고 눌러서 업체를 고를 수 있어 (고치기 · 우클릭 · 끌기는 안 됨)","프레젠테이션: 빈 해결할 문제 · 빈 Main Tool 쪽 · 만들기 단추도 뺌"],"82":["Major PJT: '여기에 입력하세요' 새 줄 칸은 평소엔 안 보이고, 칸에 마우스를 올리면 나타나서 바로 입력"],"83":["프레젠테이션: 아이패드 · 폰에서 두 손가락으로 확대 · 축소가 돼 (PC는 Ctrl + / - 도 그대로)"],"84":["프레젠테이션 아래에 '슬라이드 노트' 칸: 여기만 쓸 수 있고, 보는 화면(전체 · 업체 · PO)마다 따로 기억해","노트에서 Esc = 노트에서만 나옴, 한 번 더 Esc = 프레젠테이션 닫기"],"85":["슬라이드 노트 높이 조절: 노트 맨 위 손잡이를 위아래로 끌기 (두 번 누르면 처음 높이, 이 기기에 기억)","프레젠테이션에서도 왼쪽 목록 접기 · 펴기: 위 띠 '목록 접기' 단추나 Ctrl+\\, 업체 ▸ 눌러 접기 · 펴기"],"86":["프레젠테이션 중에 뜬 업데이트 창의 '업데이트' 단추가 안 눌리던 것 고침","아이패드 · 폰에서 손가락으로 확대해 둔 상태여도 업데이트 창이 지금 보이는 곳 한가운데에 떠"],"87":["프레젠테이션: 아이패드 · 폰에서 두 손가락 확대 = 종이 안만 커져 (위 띠 · 슬라이드 노트 · 왼쪽 목록은 늘 그 자리)","확대한 채 한 손가락으로 밀면 종이 안에서 상하좌우로 움직여, 닫으면 원래 크기"],"88":["Major PJT: Customer · Product · Main Tool · Process · Item · Qty 빼고 모든 열의 줄마다 앞에 날짜 딱지","지금 있던 줄은 2026.12.20, 새로 쓰는 줄(붙여 넣기 포함)은 쓴 날이 자동으로 붙어. 글을 고쳐도 날짜는 그대로","날짜는 줄을 따라다녀 (줄 · 행 · 열 추가/삭제 · 하위 줄 · Ctrl+Z)"],"89":["Major PJT 날짜: 늘 글 왼쪽 같은 줄에. 글이 길면 글만 날짜 옆에서 줄바꿈","날짜 붙은 열은 날짜 폭만큼 한 번 넓힘 (좁은 열에서 글이 한 글자씩 꺾이지 않게)","날짜 색을 조금 더 진하게 (옅은 남색 면 + 진한 남색 글)"],"90":["되돌리기(Ctrl+Z · 뒤로) · 다시 하기(Ctrl+Y · 앞으로) 뒤에 고른 칸 글이 옛 글로 남아 보이던 것 고침 (자료는 돌아왔는데 화면만 안 바뀌던 것)","Major PJT: 새 줄 쓰고 Enter 친 바로 뒤 Ctrl+Z가 안 먹던 것 고침","Major PJT 지우기 · 덮기 14가지를 지우기 → Ctrl+Z → Ctrl+Y → Ctrl+Z로 매번 검사 (자동 검사로 넣음)"],"91":["지우고 Ctrl+Z · Ctrl+Y · 아래 '뒤로 · 앞으로' 단추가 업체 · PO · 항차 · Task 줄 · 하위 줄 · 모델 줄 · 칸 값 · 제품 스펙 · 업무 분장 · 표기 규칙 모두에서 맞게 되는지 검사 추가(모두 정상)","선적 항차 모델명 = 위 모델 줄에서 고르기만 (모델이 하나면 그대로 들어감, 치는 칸 없음)","선적 수량: 항차가 하나면 판매 수량 그대로, 여럿이면 마지막 항차 = 남은 대수(앞 항차를 바꾸면 따라 바뀜). 직접 고치면 그 값 그대로, 합이 안 맞으면 빨간 경고","선적 줄: 배송(운송 · 출하일 · 도착 희망일 · 도착지)을 오른쪽으로 띄우고 장비 쪽과 사이에 세로 선","출하일 → 도착 희망일: 소요일은 화살표 가운데, 화살표 길게, 항공 = 비행기 · 해운 = 배 그림","날짜 칸을 고치려고 누르면 요일 없이 '2027.3.2' 꼴로 (보여 줄 땐 요일 그대로)","느낌표 없앤 칸 = 흐린 '—'만 (예: 글 안 뜸), 다시 살리면 예: 글 다시","드롭다운의 '비우기' → '확인 필요'","슬라이드 노트를 따로 저장 (다른 기기에서 노트를 써도 제품 스펙 · 업무 분장이 되돌아가지 않게)"],"92":["프레젠테이션: 적힌 칸은 평소처럼 회색 상자 · 드롭다운 모양 그대로 (구분 그대로), 빈 칸만 뺌"],"93":["기본 칸: 총 수량 · 총 금액을 '+ 모델 추가'에서 떼어 모델 표 오른쪽 빈 곳 'PO 합계' 칸으로 (창이 좁으면 '+ 모델 추가' 줄 오른쪽)","PO 합계에 '모델 1~n번 합' 표시, 단가가 빈 모델은 번호로 '3번 모델 빠짐 (단가 없음)'","수요처 · Deliver to를 기본 칸에서 빼서 선적 칸 맨 아래로. '판매 구도' | 'Deliver to' 두 영역으로 따로","판매 구도 = 화살표로: GST → 수요처, 3자 무역이면 GST → 수요처 → End-user","End-user = 드롭다운 (수요처와 동일 | 직접 입력). 예전에 적은 값은 같으면 동일, 다르면 그 이름 그대로","고르는 칸에서 Esc 누르면 빈 칸처럼 보이던 것 고침"],"94":["선적 항차 줄: 좁은 창(1280)에서 \"모델 × 수량\"의 수량 칸이 다음 줄로 꺾이던 것 고침 (늘 한 줄)"],"95":["선적 항차 줄: 운송 그림 · +n일 · 화살표를 출하일과 도착 희망일 사이 한가운데로"],"96":["위쪽 탭에 '업데이트 내역' 추가: 버전마다 바뀐 것을 최신부터 글로 (번호 줄, 지금 버전 표시)"],"97":["PO 합계를 테 두른 상자로: 기본 칸 오른쪽 높이 전체 (표 머리 띠부터 '+ 모델 추가' 줄까지)","상자 안에 모델마다 한 줄(번호 · 모델명 · 수량 · 금액), 왼쪽 그 모델 금액(= $…)에서 화살표가 그 줄로 이어짐","맨 아래 가는 선 밑 합계: 총 수량은 수량 밑, 총 금액은 금액 밑 (더해지는 게 보이게)","단가가 빈 모델은 그 줄에 '단가 없음', 창이 좁으면 지금처럼 '+ 모델 추가' 줄 오른쪽 한 줄"],"98":["'업데이트 내역' 탭: 늘 맨 오른쪽에 고정(끌어 옮기지 않음), 다른 탭과 다른 색(옅은 남색)"]};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":99,"variant":"suju"};
+var HC_CHANGES = {"65":["End-user 칸에 업체 이름을 저절로 넣던 것 없앴어 (예전에 들어간 값도 비움)","고객사 · Deliver to를 테두리 박스로 묶었어","한 번 적은 이름은 다음에 같은 종류 칸을 누르면 목록에 떠","업무 분장 탭 · 표기 규칙 · 이상한 날짜는 저장 안 함","운송 옆 인코텀즈 · 모델 줄 단가 칸"],"66":["빨간 칸은 바로 밑에 이유 글이 늘 보여 (출하일 요일 등)","단가 · 금액을 GST 테두리 안으로 옮겼어","고객사: 같으면 = 수요처 직접 구매, 다르면 → 3자 무역","선적 도착지 = 위 Deliver to 값을 그대로 보여 줌 (입력 칸 없앰)","팹명은 비어도 경고 안 띄움"],"67":["모델 줄 '금액' → '총액', 아래 합은 'PO 합계'"],"68":["아래 Main Tool 띠 없앴어: Process · 공정은 위 [물리는 Main Tool] 박스 안에서 골라","스크러버: 처리 가스 앞에서 CVD | Etch 먼저 고르면 그쪽 가스만 떠","스크러버: 인렛 수 뒤 최대 처리 용량(SLM), 총 배기량은 Main Tool 박스 안. 용량 여유가 20% 미만이면 용량 칸 밑 빨간 글","모델 줄 총액 칸 뺌 → 단가 바로 밑에 작게 '= $금액' (수량 2 이상일 때)","왼쪽 목록 PO 줄: 3자 무역이면 번호 뒤에 '→ End-user'","업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"69":["새 탭 '제품 스펙': 엑셀처럼 [칠러 | 스크러버] · 모델명 · 방식 · 인렛/채널 수 · 최대 처리 용량 · 비고","메인에서 스펙 탭에 있는 모델명을 쓰면 빈 칸에 스펙 값이 따라 들어와 (그 PO에서 고치면 파란 점)","스펙 탭에 없는 모델은 모델명 옆 '스펙 탭에 추가'","스크러버 모델명 옆 (방식 ▾): Burn-Wet · Plasma-Wet · Heat-Wet · Wet · Dry · 직접 입력","Deliver to = 국가명 · 도시명 · 공장명 · 팹명 (국가명 새 칸, 예전 값은 그대로)","왼쪽 목록 PO 줄 끝에 'End-user(도시명)', 3자 무역이면 앞에 →","공정 · 처리 가스 = Process(CVD | Etch) 먼저 고르면 그 목록만, 안 고르면 흐린 \"Process 먼저\"","Process는 [물리는 Main Tool] 안 한 곳에서만 고름","왼쪽 목록 PO 줄 맨 앞에 CHI · SCR 딱지(항차 줄 딱지는 뺌)"],"70":["왼쪽 목록 오른쪽 경계를 누르면(두 번 눌러도) 글이 안 잘리는 가장 좁은 폭으로 맞춰","단가 밑 총액은 수량 1이어도 늘 보여","'스펙 탭에 추가' 단추 뺐어","업체 목표 칸 = 한 줄만(밑에 새 줄 칸 없음)","좁은 화면에서도 칸이 상자 밖으로 안 나가게(처리 가스 · Main Tool · 선적 줄 줄바꿈)","우클릭 메뉴 맨 위 이름(업체 · PO · 줄) 뺐어, 항목만","기본 띠 '고객사' 이름표 뺐어 (수요처 · End-user만)","고르는 칸(직접 입력 있는 칸)에서 바로 글자를 치면 그 글자부터 직접 입력"],"71":["도착 희망일이 이미 지났으면 칸 밑에 빨간 '지난 날짜 D+n'","연도 없이 적어서 다른 해로 읽었으면 칸 밑에 '연도 확인: 2027로 읽음'"],"72":["화면 디자인을 처음부터 다시 만들었어 (기능 · 칸 순서 · 문구는 그대로)","색은 상태에만: 확인 필요 = 주황, 출하일 남은 날 = 초록 · 노랑 · 빨강, 늦음 · 오류 = 빨강. 나머지는 회색","적는 칸 = 옅은 회색 면, 묶음 = 표 머리 + 줄 맞춤 + 간격 (상자 안 상자 없앰)","PO 카드: 머리에 PO No. · PO Date · 제품 · PO 종류, 그 아래 기본 · 선적 (왼쪽 회색 기둥이 구역 이름)","선적 줄: 카드가 달라도 출하일 · 도착 희망일 열이 같은 자리, 요일 틀린 출하일은 분홍 칸","Task: 할 일 적힌 칸이 더 넓게, 번호는 지금 할 일만 꽉 찬 색, 안 정한 PIC · 언제?는 회색 글","긴 우클릭 메뉴는 낮은 창에서도 안 잘리고 안에서 굴러가","앱 이름 '수주 보드' + 새 아이콘, 폰에서는 늘 PC 화면"],"73":["기본 칸: 모델마다 상자 둘로 나눔 = [우리 장비] ─연결→ [물리는 Main Tool], 상자마다 제목 띠","상자 첫 줄 = 모델명 · 방식 · 인렛(채널) 수 · 판매 수량만 크게. 용량 · 처리 가스 · 채널 사양 · 비고는 아래 줄에 하나씩","단가는 우리 장비 상자 맨 아래로 (모델과 Main Tool 사이에 안 낌)","스크러버 방식: 괄호 속 작은 글 → 이름표 '방식'이 붙은 칸, 안 골랐으면 '확인 필요'","창이 좁으면 두 상자가 위아래로 놓여"],"74":["왼쪽 목록 PO 줄: PO No.를 'Po'로 시작하는 글(예: Power …)로 적으면 앞 두 글자가 잘려 보이던 것 고침"],"75":["새 탭 'Major PJT' = 엑셀처럼 쓰는 표 (머리 줄 · 줄 번호 · 첫 열은 굴려도 그 자리)","칸 누르면 고른 상태 → 치면 새로 씀, F2 · 두 번 누르기 = 이어 씀, Enter 아래 · Tab 오른쪽, Delete = 칸 비우기, 엑셀에서 여러 칸 붙여 넣기","우클릭: 칸 = 행 추가 · 삭제하기, 머리 = 열 추가 · 삭제하기. 머리 오른쪽 끝을 끌면 열 폭(두 번 누르면 글에 맞춤)","위쪽 탭을 끌어서 좌우 순서를 바꿔 (순서 기억)","탭 모양: 고른 탭 = 흰 면 + 위 남보라 선, 안 고른 탭 사이에 가는 세로 선"],"76":["기본 칸: 모델 표를 하나로 묶음. 제목(우리 장비 | 물리는 Main Tool)은 한 번만, 모델마다 1 · 2 번호 줄, 줄 사이 가는 선","우리 장비 쪽과 Main Tool 쪽이 같은 줄 · 같은 높이. 비고는 판매 수량 옆으로, 맨 아래 줄엔 단가만 (세로 길이 줄임)","안 적은 칸마다 빨간 느낌표. 값을 적으면 사라져","빈 칸 우클릭 = '느낌표 없애기', 없앤 칸 우클릭 = '느낌표 다시 살리기' (없앤 칸은 기억)","제품 스펙 · 업무 분장 · 표기 규칙 표에 줄 번호"],"77":["빈 칸 우클릭 때 '예전에 적은 값' 목록과 메뉴가 겹쳐 뜨던 것 고침 (우클릭 = 메뉴만)"],"78":["Major PJT: 칸 안 내용을 할 일 줄처럼 한 줄씩 따로. 줄마다 눌러 고르고 고치고 지움(Delete)","칸마다 맨 아래 '여기에 입력하세요' 새 줄 칸. 쓰고 Enter = 줄 더하고 바로 다음 줄","':'로 시작하는 줄 = 위 줄의 하위(들여 씀). 줄 우클릭 = 위/아래에 줄 추가 · 하위 줄로 · 삭제하기","맨 위 탭 '판' 이름을 'Dashboard'로"],"79":["탭 줄 맨 오른쪽 '프레젠테이션': 발표용 읽기 전용 화면 (어두운 덮개 위 한 장, Esc로 닫기)","프레젠테이션에선 아무것도 못 고쳐: 누르기 · 쓰기 · 우클릭 · 붙여 넣기 막음, 굴리기만 됨","적힌 정보만 보여: 빈 칸은 이름표까지, 칸 테 · 느낌표 · + · 새 줄 칸 · 안 정한 PIC · 언제? · 안내 글은 뺌"],"80":["Major PJT만: '여기에 입력하세요' 칸 · 밑줄 · 줄 사이 점선 없앰 (칸 테만 보이게), 줄 간격 촘촘하게","새 줄은 마지막 줄에서 ↓ 또는 Enter, 아니면 줄 우클릭 '아래에 줄 추가'. 빈 칸은 그냥 눌러서 쓰면 돼"],"81":["프레젠테이션에서도 왼쪽 목록은 보이고 눌러서 업체를 고를 수 있어 (고치기 · 우클릭 · 끌기는 안 됨)","프레젠테이션: 빈 해결할 문제 · 빈 Main Tool 쪽 · 만들기 단추도 뺌"],"82":["Major PJT: '여기에 입력하세요' 새 줄 칸은 평소엔 안 보이고, 칸에 마우스를 올리면 나타나서 바로 입력"],"83":["프레젠테이션: 아이패드 · 폰에서 두 손가락으로 확대 · 축소가 돼 (PC는 Ctrl + / - 도 그대로)"],"84":["프레젠테이션 아래에 '슬라이드 노트' 칸: 여기만 쓸 수 있고, 보는 화면(전체 · 업체 · PO)마다 따로 기억해","노트에서 Esc = 노트에서만 나옴, 한 번 더 Esc = 프레젠테이션 닫기"],"85":["슬라이드 노트 높이 조절: 노트 맨 위 손잡이를 위아래로 끌기 (두 번 누르면 처음 높이, 이 기기에 기억)","프레젠테이션에서도 왼쪽 목록 접기 · 펴기: 위 띠 '목록 접기' 단추나 Ctrl+\\, 업체 ▸ 눌러 접기 · 펴기"],"86":["프레젠테이션 중에 뜬 업데이트 창의 '업데이트' 단추가 안 눌리던 것 고침","아이패드 · 폰에서 손가락으로 확대해 둔 상태여도 업데이트 창이 지금 보이는 곳 한가운데에 떠"],"87":["프레젠테이션: 아이패드 · 폰에서 두 손가락 확대 = 종이 안만 커져 (위 띠 · 슬라이드 노트 · 왼쪽 목록은 늘 그 자리)","확대한 채 한 손가락으로 밀면 종이 안에서 상하좌우로 움직여, 닫으면 원래 크기"],"88":["Major PJT: Customer · Product · Main Tool · Process · Item · Qty 빼고 모든 열의 줄마다 앞에 날짜 딱지","지금 있던 줄은 2026.12.20, 새로 쓰는 줄(붙여 넣기 포함)은 쓴 날이 자동으로 붙어. 글을 고쳐도 날짜는 그대로","날짜는 줄을 따라다녀 (줄 · 행 · 열 추가/삭제 · 하위 줄 · Ctrl+Z)"],"89":["Major PJT 날짜: 늘 글 왼쪽 같은 줄에. 글이 길면 글만 날짜 옆에서 줄바꿈","날짜 붙은 열은 날짜 폭만큼 한 번 넓힘 (좁은 열에서 글이 한 글자씩 꺾이지 않게)","날짜 색을 조금 더 진하게 (옅은 남색 면 + 진한 남색 글)"],"90":["되돌리기(Ctrl+Z · 뒤로) · 다시 하기(Ctrl+Y · 앞으로) 뒤에 고른 칸 글이 옛 글로 남아 보이던 것 고침 (자료는 돌아왔는데 화면만 안 바뀌던 것)","Major PJT: 새 줄 쓰고 Enter 친 바로 뒤 Ctrl+Z가 안 먹던 것 고침","Major PJT 지우기 · 덮기 14가지를 지우기 → Ctrl+Z → Ctrl+Y → Ctrl+Z로 매번 검사 (자동 검사로 넣음)"],"91":["지우고 Ctrl+Z · Ctrl+Y · 아래 '뒤로 · 앞으로' 단추가 업체 · PO · 항차 · Task 줄 · 하위 줄 · 모델 줄 · 칸 값 · 제품 스펙 · 업무 분장 · 표기 규칙 모두에서 맞게 되는지 검사 추가(모두 정상)","선적 항차 모델명 = 위 모델 줄에서 고르기만 (모델이 하나면 그대로 들어감, 치는 칸 없음)","선적 수량: 항차가 하나면 판매 수량 그대로, 여럿이면 마지막 항차 = 남은 대수(앞 항차를 바꾸면 따라 바뀜). 직접 고치면 그 값 그대로, 합이 안 맞으면 빨간 경고","선적 줄: 배송(운송 · 출하일 · 도착 희망일 · 도착지)을 오른쪽으로 띄우고 장비 쪽과 사이에 세로 선","출하일 → 도착 희망일: 소요일은 화살표 가운데, 화살표 길게, 항공 = 비행기 · 해운 = 배 그림","날짜 칸을 고치려고 누르면 요일 없이 '2027.3.2' 꼴로 (보여 줄 땐 요일 그대로)","느낌표 없앤 칸 = 흐린 '—'만 (예: 글 안 뜸), 다시 살리면 예: 글 다시","드롭다운의 '비우기' → '확인 필요'","슬라이드 노트를 따로 저장 (다른 기기에서 노트를 써도 제품 스펙 · 업무 분장이 되돌아가지 않게)"],"92":["프레젠테이션: 적힌 칸은 평소처럼 회색 상자 · 드롭다운 모양 그대로 (구분 그대로), 빈 칸만 뺌"],"93":["기본 칸: 총 수량 · 총 금액을 '+ 모델 추가'에서 떼어 모델 표 오른쪽 빈 곳 'PO 합계' 칸으로 (창이 좁으면 '+ 모델 추가' 줄 오른쪽)","PO 합계에 '모델 1~n번 합' 표시, 단가가 빈 모델은 번호로 '3번 모델 빠짐 (단가 없음)'","수요처 · Deliver to를 기본 칸에서 빼서 선적 칸 맨 아래로. '판매 구도' | 'Deliver to' 두 영역으로 따로","판매 구도 = 화살표로: GST → 수요처, 3자 무역이면 GST → 수요처 → End-user","End-user = 드롭다운 (수요처와 동일 | 직접 입력). 예전에 적은 값은 같으면 동일, 다르면 그 이름 그대로","고르는 칸에서 Esc 누르면 빈 칸처럼 보이던 것 고침"],"94":["선적 항차 줄: 좁은 창(1280)에서 \"모델 × 수량\"의 수량 칸이 다음 줄로 꺾이던 것 고침 (늘 한 줄)"],"95":["선적 항차 줄: 운송 그림 · +n일 · 화살표를 출하일과 도착 희망일 사이 한가운데로"],"96":["위쪽 탭에 '업데이트 내역' 추가: 버전마다 바뀐 것을 최신부터 글로 (번호 줄, 지금 버전 표시)"],"97":["PO 합계를 테 두른 상자로: 기본 칸 오른쪽 높이 전체 (표 머리 띠부터 '+ 모델 추가' 줄까지)","상자 안에 모델마다 한 줄(번호 · 모델명 · 수량 · 금액), 왼쪽 그 모델 금액(= $…)에서 화살표가 그 줄로 이어짐","맨 아래 가는 선 밑 합계: 총 수량은 수량 밑, 총 금액은 금액 밑 (더해지는 게 보이게)","단가가 빈 모델은 그 줄에 '단가 없음', 창이 좁으면 지금처럼 '+ 모델 추가' 줄 오른쪽 한 줄"],"98":["'업데이트 내역' 탭: 늘 맨 오른쪽에 고정(끌어 옮기지 않음), 다른 탭과 다른 색(옅은 남색)"],"99":["PO 합계: 왼쪽 금액에서 상자로 가던 화살표 없앰. 상자 안 모델 줄은 그 모델 금액과 같은 높이 그대로 (엑셀 합계처럼)","모델 줄 비고 칸: 긴 글이 '…구성 확'처럼 잘리던 것 고침. 칸 폭(최대 320px)에서 줄을 바꿔 다 보이고, 옆 칸 자리는 그대로"]};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -5993,7 +5993,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
  * 없앤 칸 = 그 P\u004f(항차 칸은 그 항차) 자료 pjOk {열쇠: 1}에 기억(저장 칸 더하기만) → 느낌표 없음(.nb), 고르는 칸은 주황 "확인 필요" 대신 흐린 "—".
  * 열쇠 = data-fk에서 P\u004f · 항차 id를 뺀 것(복제해도 따라감). 채널 온도 [낮은] ~ [높은] = 한 짝(느낌표 하나). 모델을 빼면 뒤 모델 열쇠 번호를 당김(bangShift).
  * 값을 적으면 느낌표는 저절로 사라짐(기억은 그대로라, 다시 비워도 없앤 칸은 조용함). 색 = 상태에만: 빨강은 "빠뜨림" 하나 */
-var BANG_SEL = '.poh textarea.apf, .poh input.pgi, .poh select.pgi, .poh input.trkin';
+var BANG_SEL = '.poh textarea.apf, .poh input.pgi, .poh textarea.pgi, .poh select.pgi, .poh input.trkin';
 function bangOwner(el) { var r = el.classList.contains('poneed') ? el.closest('.poln[data-id]') : el, id = r && r.getAttribute('data-id'); return id && IX.cs[id] || null; }
 function bangKey(el) {
   if (el.classList.contains('poneed')) return 'dest';
@@ -6964,41 +6964,19 @@ function pohBrFit() {
     m.classList.remove('sb'); pohFlow(m, true);
   });
 }
-/* 왼쪽 모델마다 금액(= $…) → 오른쪽 P\u004f 합계 상자 안 그 모델 줄(12/20 사용자 "화살표 쭉 이어서 일로 이어진다 느낌으로").
- * 상자 줄 높이 = 그 모델 금액 높이(앞 빈 칸 .posgap 높이로 맞춤). 금액 줄 오른쪽에 Main Tool 칸이 걸리면 화살표가 연결 화살표 자리에서 꺾여 그 아래로 지나감.
- * 금액이 없는 모델(단가 · 수량 빈 칸)은 화살표 없이 줄만(단가 없음). */
+/* P\u004f 합계 상자 안 모델 줄 = 왼쪽 그 모델 금액(= $…)과 같은 높이(엑셀 합계처럼 옆으로 읽힘, 앞 빈 칸 .posgap 높이로 맞춤).
+ * 수주 97엔 금액 → 줄 화살표가 있었으나 12/20 사용자 "화살표만 없애자, 엑셀처럼 합계 나타내는 느낌이라 이해는 편하네" → 수주 99에서 뺌.
+ * 금액이 없는 모델(단가 · 수량 빈 칸)은 단가 칸 높이에. */
 function pohFlow(m, on) {
-  var s = m.querySelector(':scope > .posum'), svg = m.querySelector(':scope > .posfl'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
+  var s = m.querySelector(':scope > .posum'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
   [].forEach.call(G, function (g) { if (g.style.height) g.style.height = ''; });
-  if (svg && svg.firstChild) svg.innerHTML = '';
-  if (!on || !s || !svg) return;
+  if (!on || !s) return;
   var rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
-  var plan = [].map.call(rows, function (row) {
-    var a = row.querySelector('.pomprw .posub'), anc = a || row.querySelector('.pomprw'); if (!anc) return null;
-    var A = anc.getBoundingClientRect(); if (!A.height) return null;
-    var y = (A.top + A.bottom) / 2, yr = y, R = row.getBoundingClientRect(), ob = [].slice.call(row.querySelectorAll(':scope > .pomt > *, :scope > .poar')).map(function (o) { return o.getBoundingClientRect(); }).filter(function (r) { return r.width && r.height; });
-    for (var k = 0; k < 4; k++) ob.forEach(function (r) { if (r.top - 5 < yr && r.bottom + 5 > yr) yr = r.bottom + 9; });   // 걸리는 칸 아래로
-    yr = Math.min(yr, R.bottom - 5);
-    var pa = row.querySelector(':scope > .poar'), xb = pa ? pa.getBoundingClientRect().left + 8 : A.right + 16;
-    return { a: !!a, x0: A.right + 8, y: y, yr: yr, xb: xb };
+  var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'); if (!anc) return null; var A = anc.getBoundingClientRect(); return A.height ? (A.top + A.bottom) / 2 : null; });
+  [].forEach.call(G, function (g, k) {   // 앞 줄부터
+    var n = N[k]; if (Y[k] == null || !n) return;
+    var r = n.getBoundingClientRect(), d = Math.round(Y[k] - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
   });
-  [].forEach.call(G, function (g, k) {   // 앞 줄부터: 줄 가운데 = 화살표가 들어오는 높이
-    var p = plan[k], n = N[k]; if (!p || !n) return;
-    var r = n.getBoundingClientRect(), d = Math.round(p.yr - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
-  });
-  var P = m.getBoundingClientRect(), S = s.getBoundingClientRect(), x1 = Math.round(S.left - P.left) - 2, ln = '', hd = '', dot = '', f = function (v) { return Math.round(v * 2) / 2; };
-  plan.forEach(function (p, k) {
-    var n = N[k]; if (!p || !p.a || !n) return;
-    var r = n.getBoundingClientRect(), yi = f((r.top + r.bottom) / 2 - P.top), x0 = f(p.x0 - P.left), y0 = f(p.y - P.top), yr = f(p.yr - P.top), xb = f(p.xb - P.left), pts = [[x0, y0]];
-    if (yr !== y0) pts.push([xb, y0], [xb, yr]);
-    if (yi !== yr) pts.push([x1 - 14, yr], [x1 - 14, yi]);
-    pts.push([x1, yi]);
-    ln += 'M' + pts.map(function (q) { return q[0] + ' ' + q[1]; }).join('L');
-    hd += 'M' + (x1 - 7) + ' ' + (yi - 4) + 'L' + x1 + ' ' + yi + 'L' + (x1 - 7) + ' ' + (yi + 4) + 'Z';
-    dot += '<circle cx="' + x0 + '" cy="' + y0 + '" r="2"/>';
-  });
-  svg.setAttribute('width', Math.ceil(P.width)); svg.setAttribute('height', Math.ceil(P.height));
-  svg.innerHTML = ln ? '<path class="posln" d="' + ln + '"/><path class="poshd" d="' + hd + '"/>' + dot : '';
 }
 function apFitHead() {
   if (!SJ || typeof document === 'undefined') return;
@@ -7933,6 +7911,12 @@ function pohWarnCell(W) {   // 경고 = 그 줄 맨 끝에 짧게(줄 밑에 길
 function pohIn(c, i, f, v, ph, cls, lab, dc, pre, live) {
   return '<input class="pgi' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" value="' + esc(v || '') + '" size="' + Math.max(2, String(v || ph).replace(/[\u2e80-\uffff]/g, 'xx').length + 1) + '" placeholder="' + esc(ph) + '" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>';
 }
+/* 글을 쓰는 칸(비고): 칸 폭(최대 320px)에서 줄을 바꿔 다 보이고 높이가 늘어남(12/20 사용자 그림 "…구성 확"에서 잘림 "???", 상시 규칙 "어떤 폭에서도 칸 안 잘리게").
+ * 키(Enter · Tab = 저장하고 다음 칸, Esc, F2, 방향키) · 느낌표 · 엑셀 칸 고르기는 input.pgi와 같음. cols = field-sizing을 모르는 브라우저에서 처음 폭 */
+function pohTa(c, i, f, v, ph, cls, lab, dc, pre, live) {
+  var n = Math.max(6, Math.min(40, String(v || ph).replace(/[\u2e80-\uffff]/g, 'xx').length + 1));
+  return '<textarea rows="1" cols="' + n + '" class="pgi pota autoh' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" placeholder="' + esc(ph) + '" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>' + esc(v || '') + '</textarea>';
+}
 /* 고르는 칸(사용자 12/19 "Main Tool Process는 드롭다운, CVD · Etch" · "공정도 드롭다운, 고른 Process에 따라 가스 목록"):
  * 목록 밖 값이 이미 적혀 있으면 그 값도 목록에 넣어 그대로 보여 줌(바꾸지 않음). 비었을 땐 이름(흐리게), 골라 둔 뒤엔 맨 위가 "비우기".
  * 공정 목록 = Process에 따라(CVD · Etch, 비었거나 다른 Process면 둘 다 묶어서), 맨 끝 "직접 입력" = 그 자리 글 칸으로 바뀌어 적음.
@@ -8145,8 +8129,8 @@ function pohSub(x) { var u = pohNum(x.up), q = qtyBare(x.q); return u == null ||
  * 처음 보는 사람도 P\u004f 전체 합인 게 보이게 띠 작은 글 = "모델 1~n번 합". 값이 없으면 "—"(칸 자리는 그대로). 단가 · 수량이 빈 모델은 빼고 더하고 번호로 알림.
  * 자리 = 표 오른쪽 끝(카드 머리 P\u004f 종류와 같은 세로줄), 나란히 안 들어가면 "+ 모델 추가" 줄 오른쪽(52-sjap.js pohBrFit .sb)
  * 수주 97(12/20 사용자 "칸에 맞는 사이즈로 늘려 · 조금 더 구분되게 · 밑에 단가 있지 좌측에? 화살표 쭉 이어서 일로 이어진다 느낌으로"):
- *   테 두른 상자가 기본 칸 오른쪽 높이 전체(표 머리 띠 ~ "+ 모델 추가" 줄). 안 = 모델마다 한 줄(번호 · 모델명 · 수량 · 금액)을 왼쪽 그 모델 금액과 같은 높이에 +
- *   왼쪽 금액(= $…)에서 그 줄까지 화살표(svg.posfl), 맨 아래 가는 선 밑 합계(수량 · 금액 같은 세로줄). 좁아서 .sb면 한 줄 요약만(화살표 없음) */
+ *   테 두른 상자가 기본 칸 오른쪽 높이 전체(표 머리 띠 ~ "+ 모델 추가" 줄). 안 = 모델마다 한 줄(번호 · 모델명 · 수량 · 금액)을 왼쪽 그 모델 금액과 같은 높이에(엑셀 합계처럼 옆으로 읽힘).
+ *   맨 아래 가는 선 밑 합계(수량 · 금액 같은 세로줄). 금액 → 줄 화살표는 사용자 "화살표만 없애자"로 수주 99에서 뺌(줄 높이 맞춤은 그대로). 좁아서 .sb면 한 줄 요약만 */
 function pohSumHtml(M) {
   var tot = pohTotal(M), sum = 0, any = 0, miss = [], why = {};
   M.forEach(function (x, i) { var v = pohSub(x); if (v == null) { if (x.m || x.q) { miss.push(i + 1); why[pohNum(x.up) == null ? 'u' : 'q'] = 1; } } else { any = 1; sum += v; } });
@@ -8187,7 +8171,7 @@ function pohModsHtml(c, lots, kind, live) {
       return pohCell('posp', POH_SPLAB[k], (live && ui.pohOwn === fk ? pohIn(c, i, k, v, k === 'ch' ? '예: 2' : '예: 4', 'posn', lab, 'pohModSet', 'pohm', live) : pohSel(c, i, k, v, k === 'ch' ? POH_CHN : POH_INL, '', 'posn', lab, 'pohModSet', 'pohm', live, true, k === 'ch' ? pohChTxt : pohInlTxt)) + specDot(x, k), '파는 장비 사양');   // 그림 없음(사용자 12/19 밤 "그림이 영 아니다, 케이크 같아"), 숫자만
     }).join('');
     var det = (kind === 'scr' ? pohCapCell(c, M, i, x, L, live) : '') + (kind === 'chi' ? pohMChHtml(c, M, i, live) : kind === 'scr' ? pohMScHtml(c, M, i, live) : '');   // 칠러 채널 사양 · 스크러버 최대 처리 용량 · 처리 가스 = 우리 장비 쪽
-    var note = pohCell('pomxc', '비고', pohIn(c, i, 'x', x.x || specVal(x, 'x'), '예: 전면 Access Type', 'pomx', L + ' 비고', 'pohModSet', 'pohm', live) + specDot(x, 'x'), '모델별 메모 (예: 전면 Access Type)');   // 비고 = 예전 특이사양 칸 pjMods[i].x 그대로. 12/20 사용자 "비고는 옆으로 옮겨"
+    var note = pohCell('pomxc', '비고', pohTa(c, i, 'x', x.x || specVal(x, 'x'), '예: 전면 Access Type', 'pomx', L + ' 비고', 'pohModSet', 'pohm', live) + specDot(x, 'x'), '모델별 메모 (예: 전면 Access Type)');   // 비고 = 예전 특이사양 칸 pjMods[i].x 그대로. 12/20 사용자 "비고는 옆으로 옮겨"
     var price = pohPair('pompr', '단가 (USD)', 'GST 모델 한 대 값 (USD)', 'popr', '', pohIn(c, i, 'up', pohMoney(x.up), TOUCH ? '단가 USD' : '예: 25,000', 'pomup', L + ' 단가 (USD)', 'pohModSet', 'pohm', live) +
       (pohSub(x) != null ? '<span class="posub" title="판매 수량 × 단가">= $' + pohMoney(pohSub(x)) + '</span>' : ''));   // 금액 = 단가 칸 한 칸 아래 작게(12/19 밤 사용자 "한 칸 아랫줄"), 수량 1이어도 늘 보임. 12/20 "단가만 내리고"
     h += '<span class="pomc' + (x.m || x.q ? '' : ' z') + '" data-pgr="m">' +
@@ -8203,7 +8187,7 @@ function pohModsHtml(c, lots, kind, live) {
       (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="' + L + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
   });
   var ft = (live ? '<button type="button" class="poadd" data-a="pohModAdd" data-id="' + c.id + '" title="GST 모델 하나 더 (아래 줄에)" aria-label="GST 모델 더하기">+ 모델 추가</button>' : '') + pohChk(c, 'pjMods');   // 표 바로 밑 = "+ 모델 추가"만
-  return h + '</span>' + pohSumHtml(M) + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '<svg class="posfl" aria-hidden="true"></svg></span>';   // posfl = 왼쪽 금액 → P\u004f 합계 화살표(52-sjap.js pohFlow)
+  return h + '</span>' + pohSumHtml(M) + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '</span>';
 }
 var POH_DEX = { pjShip: '예: 3/2', date: '예: 4/7', pjEta: '예: 4/20' };   // 선적 줄 날짜 칸 흐린 예시(사용자 12/19 "예: ~~~ 이런 식으로 연하게")
 /* 판매 구도 · Deliver to = 선적 칸 맨 아래(12/20 사용자 "기본이 아니라 선적 제일 아랫부분에" · "딜리버랑 수요처 명확히 영역 구분 · 애매하게 붙어 있어서 가독성 떨어져" ·
@@ -8485,7 +8469,7 @@ function pohHtml(c, open, live) {
 }
 
 /* ── 키: 머리 안 칸(.pgi) = Enter · Tab 다음 칸, Shift = 앞 칸, ↑↓ = 같은 표 위 · 아래 줄, Esc = 원래 값. 순서 = 머리 → 줄 칸(textarea.apf)과 이어짐 ── */
-function pohNavList(row) { return [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, select.pgi, input.pgchk, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); }
+function pohNavList(row) { return [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.pgchk, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); }
 function pohKeyOf(x) { return x.getAttribute('data-fk') ? '[data-fk="' + x.getAttribute('data-fk') + '"]' : sjFxKey(x); }
 function pohVal(el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), dc = el.getAttribute('data-c'); if (!c) return el.value;
@@ -8578,11 +8562,11 @@ ACT.pohLotDel = function (el, e) {
  * P/O 머리 칸은 두 상태: 고르기(키로 옴 · Enter · Tab 뒤) = ←→↑↓로 옆 · 위아래 칸(화면에 보이는 자리 기준), 글을 치면 그 칸에 씀(고르기 땐 글 전체가 골라져 있어 바로 바뀜)
  * 고치기(마우스로 누름 · F2 · 글 치는 중) = 방향키는 글 안에서, Enter = 저장하고 다음 칸(고르기), Esc = 쓰던 것 버리고 그 칸 고르기. 고르기 상태 칸 = 띠 색 두꺼운 테 */
 var pohEd = null;
-function pohCellOf(t) { return t && t.closest && t.closest('.poh') && t.matches && t.matches('input.pgi, select.pgi, input.trkin, textarea.apf') ? t : null; }
+function pohCellOf(t) { return t && t.closest && t.closest('.poh') && t.matches && t.matches('input.pgi, textarea.pgi, select.pgi, input.trkin, textarea.apf') ? t : null; }
 function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('pnav'); }
 function pohGeo(el, d) {
   var box = el.closest('.poh'); if (!box) return null;
-  var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });
+  var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });
   var r = el.getBoundingClientRect(), best = null, bs = Infinity;
   L.forEach(function (x) {
     var b = x.getBoundingClientRect(), s;
@@ -8596,7 +8580,7 @@ function pohGeo(el, d) {
     if (s < bs) { bs = s; best = x; }
   });
   if (!best && (d === 'l' || d === 'r')) {   // 그 줄 끝이면 앞 · 다음 칸(다음 줄로 이어짐)
-    var A = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, select.pgi, input.trkin'), function (x) { return x.offsetParent !== null && !x.readOnly && !x.disabled; });
+    var A = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x.offsetParent !== null && !x.readOnly && !x.disabled; });
     best = A[A.indexOf(el) + (d === 'r' ? 1 : -1)] || null;
   }
   return best;
@@ -8637,6 +8621,7 @@ if (SJ && typeof window !== 'undefined') {
 /* 칸 폭 = 글만큼: field-sizing을 모르는 브라우저(사파리 · 파이어폭스 등)에서도 쓰는 동안 칸이 늘어 글이 안 잘림(12/19 밤 사용자 그림 "rown" 잘림) */
 if (typeof document !== 'undefined' && !(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) document.addEventListener('input', function (e) {
   var el = e.target; if (el && el.tagName === 'INPUT' && el.classList.contains('pgi') && el.type !== 'checkbox') el.size = Math.max(2, (el.value || el.placeholder || '').length + 1);
+  else if (el && el.tagName === 'TEXTAREA' && el.classList.contains('pota')) el.cols = Math.max(6, Math.min(40, (el.value || el.placeholder || '').length + 1));
 }, true);
 /* 쓰는 동안 글 칸이 글보다 좁아 앞 글이 잘려 보이던 것(12/19 밤 사용자 그림 "rown") = field-sizing을 못 쓰는 브라우저에서도 칸이 글만큼 늘어남 */
 document.addEventListener('input', function (e) {

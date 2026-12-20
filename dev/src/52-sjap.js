@@ -427,41 +427,19 @@ function pohBrFit() {
     m.classList.remove('sb'); pohFlow(m, true);
   });
 }
-/* 왼쪽 모델마다 금액(= $…) → 오른쪽 P\u004f 합계 상자 안 그 모델 줄(12/20 사용자 "화살표 쭉 이어서 일로 이어진다 느낌으로").
- * 상자 줄 높이 = 그 모델 금액 높이(앞 빈 칸 .posgap 높이로 맞춤). 금액 줄 오른쪽에 Main Tool 칸이 걸리면 화살표가 연결 화살표 자리에서 꺾여 그 아래로 지나감.
- * 금액이 없는 모델(단가 · 수량 빈 칸)은 화살표 없이 줄만(단가 없음). */
+/* P\u004f 합계 상자 안 모델 줄 = 왼쪽 그 모델 금액(= $…)과 같은 높이(엑셀 합계처럼 옆으로 읽힘, 앞 빈 칸 .posgap 높이로 맞춤).
+ * 수주 97엔 금액 → 줄 화살표가 있었으나 12/20 사용자 "화살표만 없애자, 엑셀처럼 합계 나타내는 느낌이라 이해는 편하네" → 수주 99에서 뺌.
+ * 금액이 없는 모델(단가 · 수량 빈 칸)은 단가 칸 높이에. */
 function pohFlow(m, on) {
-  var s = m.querySelector(':scope > .posum'), svg = m.querySelector(':scope > .posfl'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
+  var s = m.querySelector(':scope > .posum'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
   [].forEach.call(G, function (g) { if (g.style.height) g.style.height = ''; });
-  if (svg && svg.firstChild) svg.innerHTML = '';
-  if (!on || !s || !svg) return;
+  if (!on || !s) return;
   var rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
-  var plan = [].map.call(rows, function (row) {
-    var a = row.querySelector('.pomprw .posub'), anc = a || row.querySelector('.pomprw'); if (!anc) return null;
-    var A = anc.getBoundingClientRect(); if (!A.height) return null;
-    var y = (A.top + A.bottom) / 2, yr = y, R = row.getBoundingClientRect(), ob = [].slice.call(row.querySelectorAll(':scope > .pomt > *, :scope > .poar')).map(function (o) { return o.getBoundingClientRect(); }).filter(function (r) { return r.width && r.height; });
-    for (var k = 0; k < 4; k++) ob.forEach(function (r) { if (r.top - 5 < yr && r.bottom + 5 > yr) yr = r.bottom + 9; });   // 걸리는 칸 아래로
-    yr = Math.min(yr, R.bottom - 5);
-    var pa = row.querySelector(':scope > .poar'), xb = pa ? pa.getBoundingClientRect().left + 8 : A.right + 16;
-    return { a: !!a, x0: A.right + 8, y: y, yr: yr, xb: xb };
+  var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'); if (!anc) return null; var A = anc.getBoundingClientRect(); return A.height ? (A.top + A.bottom) / 2 : null; });
+  [].forEach.call(G, function (g, k) {   // 앞 줄부터
+    var n = N[k]; if (Y[k] == null || !n) return;
+    var r = n.getBoundingClientRect(), d = Math.round(Y[k] - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
   });
-  [].forEach.call(G, function (g, k) {   // 앞 줄부터: 줄 가운데 = 화살표가 들어오는 높이
-    var p = plan[k], n = N[k]; if (!p || !n) return;
-    var r = n.getBoundingClientRect(), d = Math.round(p.yr - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
-  });
-  var P = m.getBoundingClientRect(), S = s.getBoundingClientRect(), x1 = Math.round(S.left - P.left) - 2, ln = '', hd = '', dot = '', f = function (v) { return Math.round(v * 2) / 2; };
-  plan.forEach(function (p, k) {
-    var n = N[k]; if (!p || !p.a || !n) return;
-    var r = n.getBoundingClientRect(), yi = f((r.top + r.bottom) / 2 - P.top), x0 = f(p.x0 - P.left), y0 = f(p.y - P.top), yr = f(p.yr - P.top), xb = f(p.xb - P.left), pts = [[x0, y0]];
-    if (yr !== y0) pts.push([xb, y0], [xb, yr]);
-    if (yi !== yr) pts.push([x1 - 14, yr], [x1 - 14, yi]);
-    pts.push([x1, yi]);
-    ln += 'M' + pts.map(function (q) { return q[0] + ' ' + q[1]; }).join('L');
-    hd += 'M' + (x1 - 7) + ' ' + (yi - 4) + 'L' + x1 + ' ' + yi + 'L' + (x1 - 7) + ' ' + (yi + 4) + 'Z';
-    dot += '<circle cx="' + x0 + '" cy="' + y0 + '" r="2"/>';
-  });
-  svg.setAttribute('width', Math.ceil(P.width)); svg.setAttribute('height', Math.ceil(P.height));
-  svg.innerHTML = ln ? '<path class="posln" d="' + ln + '"/><path class="poshd" d="' + hd + '"/>' + dot : '';
 }
 function apFitHead() {
   if (!SJ || typeof document === 'undefined') return;
