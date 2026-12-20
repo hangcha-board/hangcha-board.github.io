@@ -32,17 +32,19 @@ function presPaint(root) {
   if (!on) [].forEach.call((root || document).querySelectorAll('.bscroll option[data-t]'), function (op) { if (op.textContent === '—' && !(op.parentNode.classList.contains('nb'))) op.textContent = op.getAttribute('data-t'); });
 }
 /* 막기: 띠(닫기) 밖은 누르기 · 쓰기 · 우클릭 · 끌기 · 붙여 넣기 모두 무시. 굴리기(휠 · 스크롤 막대 · 방향키 · PgUp/PgDn · Space)는 됨 */
+/* 앱 밖 창(업데이트 창 등, #app 바깥)은 막지 않음 — 12/20 사용자 "업데이트 버튼 눌러도 안 넘어가" */
+function presFree(t) { return !!(t && t.closest && (t.closest('.presbar, .presnote') || (document.getElementById('app') && !t.closest('#app')))); }
 if (typeof document !== 'undefined') {
   var presBlock = function (e) {
-    if (!presOn() || (e.target && e.target.closest && e.target.closest('.presbar, .presnote'))) return;
+    if (!presOn() || presFree(e.target)) return;
     if (e.type === 'click' && e.target.closest && e.target.closest('.rail') && !e.target.closest('.radd, .rcoadd, .rmini, .rfold .ud, button.pm')) return;   // 왼쪽 목록 = 고르기 · 업체 접기/펴기(▸) · 구역 접기/펴기만(사용자 "프레젠테이션 리스트는 선택 가능하게" · "접었다 폈다"). 누름(mousedown)은 막아 끌기 · 이름 고치기 · 우클릭은 안 됨
     if (e.type === 'mousedown' || e.type === 'pointerdown') { var sc = e.target && e.target.closest && e.target.closest('.bscroll'); if (sc && e.target === sc && e.offsetX > sc.clientWidth) return; }   // 스크롤 막대 잡기
     e.preventDefault(); e.stopImmediatePropagation();
   };
   ['mousedown', 'pointerdown', 'click', 'dblclick', 'contextmenu', 'dragstart', 'drop', 'paste', 'cut', 'beforeinput', 'input', 'change'].forEach(function (t) { document.addEventListener(t, presBlock, { capture: true, passive: false }); });   // touchstart는 안 막음: 아이패드 · 폰에서 두 손가락 확대 · 축소 · 밀기 되게(사용자 12/20). 손가락 누름은 click에서 막힘
-  document.addEventListener('focusin', function (e) { if (presOn() && !(e.target.closest && e.target.closest('.presbar, .presnote')) && e.target.blur) e.target.blur(); }, true);
+  document.addEventListener('focusin', function (e) { if (presOn() && !presFree(e.target) && e.target.blur) e.target.blur(); }, true);
   window.addEventListener('keydown', function (e) {
-    if (!presOn()) return;
+    if (!presOn() || window.__hcLocked) return;   // 업데이트 창이 떠 있으면 그 창 규칙대로
     if (e.target && e.target.closest && e.target.closest('.presnote')) return;   // 슬라이드 노트 = 그냥 쓰기(Esc = 노트에서 나오기, 아래)
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ACT.presOff(); return; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'Backslash' || e.key === '\\' || e.key === '\u20a9')) { e.preventDefault(); e.stopImmediatePropagation(); ACT.presRail(); return; }   // 목록 접기 · 펴기

@@ -2825,6 +2825,8 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
     const tw = p.locator('.rail .rco .rtw').first(), ex0 = await tw.getAttribute('aria-expanded'); await tw.click(); await Z();
     assert.notEqual(await p.locator('.rail .rco .rtw').first().getAttribute('aria-expanded'), ex0, '업체 ▸ 누르면 접기 · 펴기'); await p.locator('.rail .rco .rtw').first().click(); await Z();
     assert.equal(await p.evaluate(() => document.documentElement.classList.contains('pres')), true); }
+  /* 앱 밖 창(업데이트 창)은 막지 않음(사용자 "업데이트 버튼 눌러도 안 넘어가") */
+  assert.equal(await p.evaluate(() => { const d = document.createElement('div'); d.id = 'upd'; d.innerHTML = '<button type="button">업데이트</button>'; document.body.appendChild(d); let hit = 0; d.querySelector('button').onclick = () => { hit = 1; }; d.querySelector('button').click(); d.remove(); return hit; }), 1, '업데이트 단추 눌림');
   /* Esc = 닫고 원래 판(칸 모양 · 느낌표 · 예시 글 그대로) */
   await p.keyboard.press('Escape'); await Z();
   const back = await p.evaluate(() => [document.documentElement.classList.contains('pres'), !!document.querySelector('.ctabs .ctpres'), document.querySelectorAll('.poh .bang').length > 5, document.querySelector('[data-fk="apf-a2-pjFab"]').getAttribute('placeholder'), document.querySelector('[data-fk="apf-a2-pjFab"]').readOnly, getComputedStyle(document.querySelector('.presnote') || document.body).display === 'none' || !document.querySelector('.presnote')]);
