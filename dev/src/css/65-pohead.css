@@ -371,3 +371,10 @@ html.sj select.specin.need{padding-left:24px;background-image:var(--sj-bang);bac
 .poh .podays.m-sea .poarw::before{border-top-color:#94cbc6}
 .poh .podays.m-sea .poarw::after{border-left-color:#94cbc6}
 .poh .podays.bad .poarl{color:var(--sj-bad)}
+/* 수주 104 (12/20 사용자 "좌측에 라인이 있는데 왜 우측 합계에는 라인이 없냐 · 통일성도 기본이다"): 왼쪽 모델 줄 사이 선(.pomc 위 테)과 같은 높이 · 같은 선을 PO 합계 상자에도(52-sjap.js pohFlow) */
+.poh .pomods>.posum{position:relative}
+.poh .posum>.posln{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--sj-line);pointer-events:none}
+/* (상시) "합계 전에는, 합쳐진 건 더 굵게 하든 티가 나게 · 그게 가시성의 기본": 합계 줄 위 = 줄 사이 선보다 확실히 굵고 진한 선, 합계 글 · 숫자 굵게. 소계(단가 × 수량 = 금액)도 위에 짧은 선 + 굵게 */
+.poh .post{border-top:2px solid var(--sj-ink2,#3f4653)}
+.poh .posk{font-weight:600;color:var(--sj-ink)}
+.poh .popr>.posub{margin-top:2px;padding-top:1px;border-top:1px solid var(--sj-line2,#d9dce3);font-size:12px;font-weight:600;color:var(--sj-ink2,#3f4653)}

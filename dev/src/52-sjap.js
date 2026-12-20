@@ -66,7 +66,8 @@ function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co,
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
   var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = apTk4(c, lots, open, live);
-  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4' + ((t4.match(/class="aptk k\d tkf"/g) || []).length > 1 ? ' tkm' : '') + '">' +   // 맨 위 = P\u004f 머리(55-pohead.js). tkm = 할 일 적힌 Task 칸이 둘 이상(좁은 창에선 2열로)
+  var F = ui.fold || {}, fp = !!F['pc:' + c.id], ft = !!F['tk:' + c.id];   // 수주 104 사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각" = P\u004f 카드 · Task 칸 따로 접기(이 기기에 기억)
+  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4' + ((t4.match(/class="aptk k\d tkf"/g) || []).length > 1 ? ' tkm' : '') + '">' +   // 맨 위 = P\u004f 머리(55-pohead.js). tkm = 할 일 적힌 Task 칸이 둘 이상(좁은 창에선 2열로)
     t4 + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
 }
 function apKV(lab, v, cls) { return '<div class="apkv' + (cls ? ' ' + cls : '') + '"><span class="apk">' + lab + '</span><span class="apv">' + v + '</span></div>'; }
@@ -124,7 +125,16 @@ function apC3(c, lots, open, live) {
 }
 /* Task 칸 넷(사용자 12/19 "그 열을 한 네 개 만들자, 1행 4열, 헤딩은 Task1~Task4" · "당면한 거 색칠 색깔 다르게, 동시에 task 4열 다 써도 알아보게"):
  * 칸마다 해결할 문제(Task1 = pjProb, 2~4 = pjProb2~4) + 번호 할 일(맨 윗줄 it.tk) + 쓰는 줄. 지금 할 일 색 = Task1 주황 · 2 파랑 · 3 초록 · 4 보라. 항차 할 일 묶음은 Task1 */
-function apTk4(c, lots, open, live) { return TKS.map(function (tk, i) { var h = apC4(c, i ? [] : lots, open, live, tk); return '<div class="aptk k' + (i + 1) + (/class="apu[ "]/.test(h) ? ' tkf' : '') + '" data-tk="' + tk + '"><span class="aptl">Task' + (i + 1) + '</span>' + h + '</div>'; }).join(''); }   // tkf = 할 일이 적힌 칸
+function apTk4(c, lots, open, live) { return TKS.map(function (tk, i) { var h = apC4(c, i ? [] : lots, open, live, tk); return '<div class="aptk k' + (i + 1) + (/class="apu[ "]/.test(h) ? ' tkf' : '') + '" data-tk="' + tk + '"><span class="aptl">' + (i ? '' : apFoldBtn(c, 'tk', 'Task 칸')) + 'Task' + (i + 1) + '</span>' + h + '</div>'; }).join(''); }
+/* 접기 화살표(P\u004f 카드 머리 맨 왼쪽 · Task 머리 맨 왼쪽). 접으면 머리 줄만 남음 */
+function apFoldBtn(c, k, what) {
+  var on = !!(ui.fold || {})[k + ':' + c.id];
+  return '<button type="button" class="apfold' + (on ? ' on' : '') + '" data-a="apFold" data-id="' + c.id + '" data-k="' + k + '" aria-expanded="' + !on + '" title="' + what + (on ? ' 펼치기' : ' 접기') + '" aria-label="' + what + (on ? ' 펼치기' : ' 접기') + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>';
+}
+ACT.apFold = function (el, e) {
+  if (e) e.stopPropagation(); var k = el.getAttribute('data-k') + ':' + el.getAttribute('data-id');
+  ui.fold = ui.fold || {}; if (ui.fold[k]) delete ui.fold[k]; else ui.fold[k] = 1; saveUi(); render();
+};   // tkf = 할 일이 적힌 칸
 /* Action Plan: 해결할 문제 + 번호 붙은 할 일 + 맨 아래 쓰는 줄 */
 function apC4(c, lots, open, live, tk) {
   tk = tk || ''; var ek = c.id + ':ap' + tk, show = !!ui.sjf.endOpen[ek], R = apUnits(c, show, tk);
@@ -433,12 +443,19 @@ function pohBrFit() {
 function pohFlow(m, on) {
   var s = m.querySelector(':scope > .posum'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
   [].forEach.call(G, function (g) { if (g.style.height) g.style.height = ''; });
+  if (s) [].forEach.call(s.querySelectorAll(':scope > .posln'), function (x) { x.remove(); });
   if (!on || !s) return;
   var rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
   var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'); if (!anc) return null; var A = anc.getBoundingClientRect(); return A.height ? (A.top + A.bottom) / 2 : null; });
   [].forEach.call(G, function (g, k) {   // 앞 줄부터
     var n = N[k]; if (Y[k] == null || !n) return;
     var r = n.getBoundingClientRect(), d = Math.round(Y[k] - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
+  });
+  /* 수주 104 (12/20 사용자 "좌측에 라인이 있는데 왜 우측 합계에는 라인이 없냐 · 통일성도 기본이다"): 왼쪽 모델 줄 사이 선을 PO 합계 상자에도 같은 높이 · 같은 선으로 */
+  var S = s.getBoundingClientRect(), z = window.ZM || 1, bt = parseFloat(getComputedStyle(s).borderTopWidth) || 0;
+  [].forEach.call(rows, function (row, k) {
+    if (!k) return; var t = row.getBoundingClientRect().top; if (t <= S.top || t >= S.bottom) return;
+    var ln = document.createElement('i'); ln.className = 'posln'; ln.setAttribute('aria-hidden', 'true'); ln.style.top = Math.round((t - S.top) / z - bt) + 'px'; s.appendChild(ln);
   });
 }
 function apFitHead() {

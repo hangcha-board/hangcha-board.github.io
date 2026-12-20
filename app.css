@@ -101,7 +101,7 @@ html.sj{
   --sj-bg:#eceef2;            /* 바닥 */
   --sj-card:#fff;             /* 카드 */
   --sj-edge:#c3c8d2;          /* 카드 테 */
-  --sj-head:#f4f5f8;          /* 카드 머리 · 표 머리 면 */
+  --sj-head:#dde3ee;          /* 카드 머리 · 표 머리 면 (수주 104 사용자 "헤딩이 내용 기입칸보다 더 진하고 잘 보이는 게 맞지 · 구분감은 이런 디테일에서" → 적는 칸 #eaedf2보다 진한 남회색) */
   --sj-line:#e2e5eb;          /* 구역 사이 가는 선 */
   --sj-line2:#d5d9e1;         /* 머리 면 위 칸 테 · 가지 선 */
   --sj-fill:#eaedf2;          /* 적는 칸 면 */
@@ -2588,6 +2588,13 @@ html.sj select.specin.need{padding-left:24px;background-image:var(--sj-bang);bac
 .poh .podays.m-sea .poarw::before{border-top-color:#94cbc6}
 .poh .podays.m-sea .poarw::after{border-left-color:#94cbc6}
 .poh .podays.bad .poarl{color:var(--sj-bad)}
+/* 수주 104 (12/20 사용자 "좌측에 라인이 있는데 왜 우측 합계에는 라인이 없냐 · 통일성도 기본이다"): 왼쪽 모델 줄 사이 선(.pomc 위 테)과 같은 높이 · 같은 선을 PO 합계 상자에도(52-sjap.js pohFlow) */
+.poh .pomods>.posum{position:relative}
+.poh .posum>.posln{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--sj-line);pointer-events:none}
+/* (상시) "합계 전에는, 합쳐진 건 더 굵게 하든 티가 나게 · 그게 가시성의 기본": 합계 줄 위 = 줄 사이 선보다 확실히 굵고 진한 선, 합계 글 · 숫자 굵게. 소계(단가 × 수량 = 금액)도 위에 짧은 선 + 굵게 */
+.poh .post{border-top:2px solid var(--sj-ink2,#3f4653)}
+.poh .posk{font-weight:600;color:var(--sj-ink)}
+.poh .popr>.posub{margin-top:2px;padding-top:1px;border-top:1px solid var(--sj-line2,#d9dce3);font-size:12px;font-weight:600;color:var(--sj-ink2,#3f4653)}
 
 /* 업무 분장 탭(56-duty.js): 두 열 표. 왼쪽 좁은 팀 열 = 색 다른 바탕, 오른쪽 넓은 내용 열 = 흰 바탕. 경계 분명, 사무용 */
 .dutyw{max-width:1100px}
@@ -2891,6 +2898,15 @@ html.sj .ctabs .ctab:has(+ .chlogtab)::after{display:none}
 .chlogat{font-size:11.5px;font-weight:400;color:var(--sj-ink3,#687080);font-variant-numeric:tabular-nums;white-space:nowrap}
 #upd .updv b .updat{margin-left:8px;font-size:11px;font-weight:400;color:var(--s9,#6b7280);font-variant-numeric:tabular-nums}
 #upd .updv ol{margin:2px 0 0;padding-left:20px}
+/* 수주 104 접기 화살표(사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각"): P/O 카드 머리 · Task 머리 맨 왼쪽. 접으면 머리 줄만 */
+.apfold{order:-1;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 2px 0 -6px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--sj-ink2,#3f4653);cursor:pointer}
+.apfold:hover{background:rgba(20,30,60,.08)}
+.apfold svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .12s}
+.apfold.on svg{transform:rotate(-90deg)}
+.main.sj .apr.fp .poh>:not(.pohd){display:none}
+.main.sj .apr.ft>.apg.tk4>.aptk>:not(.aptl){display:none}
+.main.sj .apr.ft>.apg.tk4>.aptk>.aptl{box-shadow:none}
+html.pres .apfold{pointer-events:auto}
 
 /* ───────── 프레젠테이션 (수주 78, 61-pres.js) ─────────
  * 탭 줄 맨 오른쪽 탭 = 다른 탭과 떨어져 오른쪽 끝, 끌어서 옮기지 않음.
