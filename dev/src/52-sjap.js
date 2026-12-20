@@ -410,40 +410,57 @@ var apRO = null, apROel = null;
 /* 모델 줄 = [우리 장비] → [물리는 Main Tool] 두 상자 나란히(12/20). 상자가 카드 오른쪽 밖으로 나가면 위아래로(.st, 화살표는 아래로) — 12/19 밤 사용자 "안 잘리게 해" */
 /* 모델 표: 두 쪽이 나란히 안 들어가면 위아래(.st). P\u004f 합계(.posum)는 표 오른쪽 끝, 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(.sb, 표가 좁아지지 않게) */
 var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
-function pohBrFit() {
-  [].forEach.call(document.querySelectorAll('.poh .pomods'), function (m) {
-    m.classList.remove('st'); m.classList.add('sb');   // 먼저 합계를 아래로 → 표가 폭을 다 씀
-    var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) + 1 : 1e9, over = false, right = 0;
+/* 재는 값(화면 px) → 쓰는 값(CSS px): 앱 확대(ZM) × 프레젠테이션 두 손가락 확대(--presz). 프레젠테이션 확대 중 다시 재면 칸 높이 · 폭이 확대 배수만큼 두 번 커지던 것 고침(12/20) */
+function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1); }
+function pohBrFit() {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
+  var M = [].slice.call(document.querySelectorAll('.poh .pomods')), fz = fitZ(); if (!M.length) return;
+  M.forEach(function (m) { m.classList.remove('st'); m.classList.add('sb'); pohFlowClear(m); });   // ① 먼저 합계를 아래로 → 표가 폭을 다 씀
+  var D = M.map(function (m) {   // ② 재기
+    var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) * fz + 1 : 1e9, over = false, right = 0;
     [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { var r = t.getBoundingClientRect(); if (r.right > lim) over = true; right = Math.max(right, r.right); });
-    if (over) { m.classList.add('st'); pohFlow(m, false); return; }
-    var s = m.querySelector(':scope > .posum'); if (!s) { m.classList.remove('sb'); return; }
+    if (over) return { k: 'st' };
+    var s = m.querySelector(':scope > .posum'); if (!s) return { k: 'nos' };
     [].forEach.call(m.querySelectorAll('.pomhd>.pomgt'), function (t) { right = Math.max(right, t.getBoundingClientRect().right); });
-    var free = Math.floor(lim - right - POH_SUMGAP) - 4;   // 4 = 소수점 폭 여유(표가 1px 모자라 비고가 다음 줄로 꺾이지 않게)
-    if (free < POH_SUMMIN) { pohFlow(m, false); return; }   // 표 옆에 상자가 안 들어감 → "+ 모델 추가" 줄 오른쪽 한 줄(.sb 그대로)
-    var w = Math.min(POH_SUMMAX, free); if (m.style.getPropertyValue('--posw') !== w + 'px') m.style.setProperty('--posw', w + 'px');
-    s.classList.toggle('nn', w < 250);   // 좁은 상자 = 모델명 빼고 번호 · 수량 · 금액만
-    m.classList.remove('sb'); pohFlow(m, true);
+    var free = Math.floor((lim - right) / fz - POH_SUMGAP) - 4;   // 4 = 소수점 폭 여유(표가 1px 모자라 비고가 다음 줄로 꺾이지 않게)
+    if (free < POH_SUMMIN) return { k: 'sb' };   // 표 옆에 상자가 안 들어감 → "+ 모델 추가" 줄 오른쪽 한 줄(.sb 그대로)
+    return { k: 'side', w: Math.min(POH_SUMMAX, free), s: s };
   });
+  var F = [];
+  M.forEach(function (m, i) {   // ③ 쓰기
+    var d = D[i];
+    if (d.k === 'st') m.classList.add('st');
+    else if (d.k === 'nos') m.classList.remove('sb');
+    else if (d.k === 'side') { if (m.style.getPropertyValue('--posw') !== d.w + 'px') m.style.setProperty('--posw', d.w + 'px'); d.s.classList.toggle('nn', d.w < 250); m.classList.remove('sb'); F.push(m); }   // 좁은 상자 = 모델명 빼고 번호 · 수량 · 금액만
+  });
+  pohFlowAll(F);
 }
 /* P\u004f 합계 상자 안 모델 줄 = 왼쪽 그 모델 금액(= $…)과 같은 높이(엑셀 합계처럼 옆으로 읽힘, 앞 빈 칸 .posgap 높이로 맞춤).
  * 수주 97엔 금액 → 줄 화살표가 있었으나 12/20 사용자 "화살표만 없애자, 엑셀처럼 합계 나타내는 느낌이라 이해는 편하네" → 수주 99에서 뺌.
  * 금액이 없는 모델(단가 · 수량 빈 칸)은 단가 칸 높이에. */
-function pohFlow(m, on) {
-  var s = m.querySelector(':scope > .posum'), G = s ? s.querySelectorAll('.posl > .posgap') : [];
-  [].forEach.call(G, function (g) { if (g.style.height) g.style.height = ''; });
-  if (s) [].forEach.call(s.querySelectorAll(':scope > .posln'), function (x) { x.remove(); });
-  if (!on || !s) return;
-  var rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
-  var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'); if (!anc) return null; var A = anc.getBoundingClientRect(); return A.height ? (A.top + A.bottom) / 2 : null; });
-  [].forEach.call(G, function (g, k) {   // 앞 줄부터
-    var n = N[k]; if (Y[k] == null || !n) return;
-    var r = n.getBoundingClientRect(), d = Math.round(Y[k] - (r.top + r.bottom) / 2); if (d > 0) g.style.height = d + 'px';
+function pohFlowClear(m) {
+  var s = m.querySelector(':scope > .posum'); if (!s) return;
+  [].forEach.call(s.querySelectorAll('.posl > .posgap'), function (g) { if (g.style.height) g.style.height = ''; });
+  [].forEach.call(s.querySelectorAll(':scope > .posln'), function (x) { x.remove(); });
+}
+function pohFlow(m, on) { pohFlowClear(m); if (on) pohFlowAll([m]); }
+function pohFlowAll(F) {   // 합계 상자 줄 높이 · 선: 모든 카드 재기 → 쓰기 → 상자 재기 → 선 쓰기
+  var z = fitZ();
+  var P = F.map(function (m) {   // ④ 재기
+    var s = m.querySelector(':scope > .posum'), G = s.querySelectorAll('.posl > .posgap'), rows = m.querySelectorAll(':scope > .pombx > .pomc'), N = s.querySelectorAll('.posl > .posit > .posno');
+    var Y = [].map.call(rows, function (row) { var anc = row.querySelector('.pomprw .posub') || row.querySelector('.pomprw'); if (!anc) return null; var A = anc.getBoundingClientRect(); return A.height ? (A.top + A.bottom) / 2 : null; });
+    var C = [].map.call(G, function (g, k) { var n = N[k]; if (!n) return null; var r = n.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
+    return { m: m, s: s, G: G, Y: Y, C: C, T: [].map.call(rows, function (row) { return row.getBoundingClientRect().top; }) };
   });
-  /* 수주 104 (12/20 사용자 "좌측에 라인이 있는데 왜 우측 합계에는 라인이 없냐 · 통일성도 기본이다"): 왼쪽 모델 줄 사이 선을 PO 합계 상자에도 같은 높이 · 같은 선으로 */
-  var S = s.getBoundingClientRect(), z = window.ZM || 1, bt = parseFloat(getComputedStyle(s).borderTopWidth) || 0;
-  [].forEach.call(rows, function (row, k) {
-    if (!k) return; var t = row.getBoundingClientRect().top; if (t <= S.top || t >= S.bottom) return;
-    var ln = document.createElement('i'); ln.className = 'posln'; ln.setAttribute('aria-hidden', 'true'); ln.style.top = Math.round((t - S.top) / z - bt) + 'px'; s.appendChild(ln);
+  P.forEach(function (o) {   // ⑤ 쓰기: 앞 줄부터, 앞 칸을 늘린 만큼 뒤 줄이 내려감(셈으로 따라감)
+    var sh = 0; [].forEach.call(o.G, function (g, k) { if (o.Y[k] == null || o.C[k] == null) return; var d = Math.round((o.Y[k] - (o.C[k] + sh)) / z); if (d > 0) { g.style.height = d + 'px'; sh += d * z; } });
+  });
+  P.forEach(function (o) { o.S = o.s.getBoundingClientRect(); o.bt = parseFloat(getComputedStyle(o.s).borderTopWidth) || 0; });   // ⑥ 상자 재기(한 번)
+  /* 수주 104 (12/20 사용자 "좌측에 라인이 있는데 왜 우측 합계에는 라인이 없냐 · 통일성도 기본이다"): 왼쪽 모델 줄 사이 선을 P\u004f 합계 상자에도 같은 높이 · 같은 선으로 */
+  P.forEach(function (o) {   // ⑦ 선 쓰기
+    o.T.forEach(function (t, k) {
+      if (!k || t <= o.S.top || t >= o.S.bottom) return;
+      var ln = document.createElement('i'); ln.className = 'posln'; ln.setAttribute('aria-hidden', 'true'); ln.style.top = Math.round((t - o.S.top) / z - o.bt) + 'px'; o.s.appendChild(ln);
+    });
   });
 }
 function apFitHead() {

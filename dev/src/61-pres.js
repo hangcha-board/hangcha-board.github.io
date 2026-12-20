@@ -60,7 +60,7 @@ if (typeof document !== 'undefined') {
 /* 빈 칸 빼기(사용자 "정보 없는 불필요한 칸들은 다 빼고" · "컴팩트하고 불필요한 건 제외"): 값이 없는 칸은 이름표까지 통째로 숨김.
  * 선적 줄 칸은 열을 맞추려고 자리만 비움. 칸이 다 빈 묶음 · 줄 · Task 칸도 숨김 */
 var PRES_F = 'input, textarea, select', PRES_CELL = '.poc, .pomdp, .pof, .pomhl, .pomdt, .pobrr, .pomc, .pob, .apgr, .aptk';
-function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
+function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return String(l.textContent || '').trim() && l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
 function presEmpty(x) { return x.type === 'checkbox' ? !x.checked : x.tagName === 'SELECT' ? !x.value : !String(x.value || '').trim(); }   // 안 고른 체크 칸 = 빈 칸
 function presTrim(root) {
   var sc = root.querySelector ? (root.querySelector('.bscroll') || root) : root; if (!sc || !sc.querySelectorAll) return;
@@ -84,13 +84,17 @@ function presTrim(root) {
   [].forEach.call(sc.querySelectorAll('.posale'), function (g) { var a = g.querySelector('.poagc'); if (a && a.classList.contains('presh')) hide(g); });
   [].forEach.call(sc.querySelectorAll('.posite .posep'), function (x) { var pv = false, n = x.previousElementSibling, nx = x.nextElementSibling; for (; n; n = n.previousElementSibling) if (n.classList.contains('poc') && !n.classList.contains('presh')) pv = true; if (!pv || !nx || nx.classList.contains('presh')) hide(x); });
   /* 글이 하나도 안 남은 줄 · 묶음(모델 표 아래 "+ 모델 추가" 줄 등) */
-  [].forEach.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { if (!g.classList.contains('presh') && !String(g.innerText || '').trim()) hide(g); });
+  /* 12/20 사용자 "프레젠테이션 들어가면 느려 · 특히 아이패드": 읽기(innerText · 높이)와 숨기기를 번갈아 하면 숨길 때마다 화면 전체를 다시 잼(관리표가 한 격자라 P\u004f 수만큼 곱절) → 먼저 다 읽고 나서 한꺼번에 숨김 */
+  var G0 = [].filter.call(sc.querySelectorAll('.pomft, .pof, .pob'), function (g) { return !g.classList.contains('presh'); }), E0 = G0.map(function (g) { return !String(g.textContent || '').trim() || !String(g.innerText || '').trim(); });   // 글이 아예 없으면 innerText(화면 재기) 안 부름
+  G0.forEach(function (g, i) { if (E0[i]) hide(g); });
   /* Task: 할 일 줄도 해결할 문제도 없는 칸은 뺌 */
-  [].forEach.call(sc.querySelectorAll('.aplot'), function (g) { if (!presLn(g)) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
-  [].forEach.call(sc.querySelectorAll('.aptk'), function (t) { var ln = presLn(t), pr = [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); if (!ln && !pr) hide(t); });
+  var AL = [].slice.call(sc.querySelectorAll('.aplot')), ALn = AL.map(presLn); AL.forEach(function (g, i) { if (!ALn[i]) hide(g); });   // 할 일 없는 항차 묶음 머리("단일 할 일" 등)
+  var TK = [].slice.call(sc.querySelectorAll('.aptk')), TKn = TK.map(function (t) { return presLn(t) || [].some.call(t.querySelectorAll('textarea'), function (y) { return !presEmpty(y); }); }); TK.forEach(function (t, i) { if (!TKn[i]) hide(t); });
   [].forEach.call(sc.querySelectorAll('.apg textarea[data-f^="pjProb"]'), function (x) { if (presEmpty(x) && x.parentNode.querySelectorAll(PRES_F).length === 1) hide(x.parentNode); });   // 빈 해결할 문제
   /* Main Tool 쪽이 다 비면: 그 줄 화살표 · (모든 줄이 비면) 머리 띠도 뺌 */
-  var mtAny = false; [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && String(t.innerText || '').trim() || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else hide(r.querySelector(':scope > .poar')); }); if (!any) hide(bx.querySelector('.pomgt.t')); });
+  var MH = [];   // 읽기 먼저 → 숨기기는 끝에 한꺼번에
+  [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && String(t.innerText || '').trim() || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else MH.push(r.querySelector(':scope > .poar')); }); if (!any) MH.push(bx.querySelector('.pomgt.t')); });
+  MH.forEach(hide);
   [].forEach.call(sc.querySelectorAll('.apg'), function (g) { if (!g.querySelector('.aptk:not(.presh)')) hide(g); });   // Task 칸이 다 비면 Task 카드째
 }
 /* 슬라이드 노트(12/20 사용자 "프레젠테이션에서만 슬라이드 노트 하나 넣어 줘 · 아래에다가"): 종이 아래 칸 하나, 여기만 쓸 수 있음.
@@ -155,16 +159,28 @@ if (typeof document !== 'undefined') {
     if (!presOn() || !e.touches || e.touches.length !== 2 || (e.target.closest && e.target.closest('.presnote, .presbar')) || !(e.target.closest && e.target.closest('.main'))) return;
     var b = document.querySelector('.bscroll'); if (!b) return; var r = b.getBoundingClientRect(), z = presZoom.z || 1;
     var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
-    presPinch = { b: b, d0: pDist(e.touches), z0: z, cx: (b.scrollLeft + mx) / z, cy: (b.scrollTop + my) / z, r: r };
+    presPinch = { b: b, d0: pDist(e.touches), z0: z, z: z, cx: (b.scrollLeft + mx) / z, cy: (b.scrollTop + my) / z, r: r, mx0: mx, my0: my, mx: mx, my: my,
+      els: [].filter.call(b.children, function (c) { return c.offsetWidth; }).map(function (c) { var q = c.getBoundingClientRect(); return { el: c, ox: (r.left + mx - q.left) / z, oy: (r.top + my - q.top) / z }; }) };
+    presPinch.els.forEach(function (o) { o.el.style.transformOrigin = o.ox + 'px ' + o.oy + 'px'; o.el.style.willChange = 'transform'; });
     e.preventDefault();
   }, { capture: true, passive: false });
   document.addEventListener('touchmove', function (e) {
     if (!presPinch || !e.touches || e.touches.length !== 2) return; e.preventDefault();
-    var P = presPinch, z = Math.min(4, Math.max(1, P.z0 * pDist(e.touches) / P.d0)); z = Math.round(z * 100) / 100; if (z < 1.03) z = 1; presZoom(z);
+    /* 12/20 사용자 "프레젠테이션 느려 · 특히 아이패드": 움직일 때마다 zoom을 바꾸면 종이 전체를 다시 배치(32 PO에서 한 번에 수 초) →
+     * 손가락이 움직이는 동안은 그림만 키우고(transform, 다시 배치 X), 손을 뗄 때 한 번만 진짜 확대 */
+    var P = presPinch, z = Math.min(4, Math.max(1, P.z0 * pDist(e.touches) / P.d0)); z = Math.round(z * 100) / 100; if (z < 1.03) z = 1;
     var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - P.r.left, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - P.r.top;
-    P.b.scrollLeft = P.cx * z - mx; P.b.scrollTop = P.cy * z - my;
+    P.z = z; P.mx = mx; P.my = my;
+    var tf = 'translate(' + (mx - P.mx0) / P.z0 + 'px,' + (my - P.my0) / P.z0 + 'px) scale(' + z / P.z0 + ')';
+    P.els.forEach(function (o) { o.el.style.transform = tf; });
   }, { capture: true, passive: false });
-  var pEnd = function (e) { if (presPinch && (!e.touches || e.touches.length < 2)) presPinch = null; };
+  var pEnd = function (e) {
+    if (!presPinch || (e.touches && e.touches.length >= 2)) return;
+    var P = presPinch; presPinch = null;
+    P.els.forEach(function (o) { o.el.style.transform = o.el.style.transformOrigin = o.el.style.willChange = ''; });
+    if (P.z !== presZoom.z) presZoom(P.z);
+    P.b.scrollLeft = P.cx * P.z - P.mx; P.b.scrollTop = P.cy * P.z - P.my;   // 두 손가락 가운데가 그 자리에 머물게
+  };
   document.addEventListener('touchend', pEnd, true); document.addEventListener('touchcancel', pEnd, true);
   ['gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { if (presOn()) e.preventDefault(); }, { capture: true, passive: false }); });   // 아이패드 사파리: 화면 전체 확대 막기
 }
