@@ -1,7 +1,7 @@
 /* ───────── P/O 카드 (55-pohead.js) — 12/20 전면 다시 씀 ─────────
  * 카드 = 머리(.pohd: 이름 · PO No. · PO Date · 제품 · PO 종류) + 구역 둘(.pob = 왼쪽 이름표 .pobl + 내용 .pobc): 기본 · 선적.
  * 체계는 00-tokens.css html.sj:  칸 = 옅은 회색 면(테 없음) / 묶음 = 표 머리 이름표 + 칸 맞춤 + 간격 / 선 = 카드 테 · 구역 선 · 가지 · 화살표 / 색 = 상태에만.
- * 그대로 지킨 동작 규칙(notes/user-rules.md): 모델마다 한 줄 · 줄끼리 칸 맞춤 / 고르는 칸 = 드롭다운, 안 고르면 주황 "확인 필요" /
+ * 그대로 지킨 동작 규칙(notes/user-rules.md): 모델마다 한 줄(= 상자 둘: 우리 장비 → 물리는 Main Tool) · 줄끼리 상자 폭 맞춤 / 고르는 칸 = 드롭다운, 안 고르면 주황 "확인 필요" /
  *   빨간 표시는 그 칸 바로 밑 이유 글 / 출하일 남은 날 줄 색 / 엑셀식 "고른 칸"(.pnav) 두꺼운 테 / 어떤 폭에서도 칸이 카드 밖으로 안 나감(52-sjap.js pohBrFit) */
 
 /* ── 1. 카드 · 구역 ── */
@@ -60,55 +60,80 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .pohd .pohmix{font-size:11.5px;color:var(--sj-ink3)}
 .pohend{display:inline-flex;align-items:center;gap:7px;margin-left:auto}
 
-/* ── 4. 기본: 모델 표. 모델마다 한 줄, 줄끼리 칸 맞춤(subgrid). [GST 제품 칸들] ──→ [물리는 Main Tool 칸들] ── */
-.poh .pomodf{flex:1 1 100%}
-.poh .pomods{display:inline-grid;grid-template-columns:repeat(var(--pomn,3),max-content);column-gap:0;row-gap:6px;align-items:start;max-width:100%}
-.poh .pomh,.poh .pomc{grid-column:1 / -1;display:flex;align-items:flex-start}
-@supports (grid-template-columns:subgrid){ .poh .pomh,.poh .pomc{display:grid;grid-template-columns:subgrid} }
-.poh .pomh>*{justify-self:start;text-align:left}
-.poh .pomh .pok{line-height:18px}
-.poh .pomh>.poar{height:18px}
-.poh .pomc{border-radius:6px}
-.poh .pomc>.g1,.poh .pomc>.g2,.poh .pomh>.g1{padding-right:12px}   /* 칸 사이 12 → 머리 이름표끼리 안 붙음("판매 수량 단가"가 한 낱말로 읽혔음) */
-.poh .pomc>.g1.gs{padding-right:6px}   /* 모델명 × 수량은 한 덩어리 */
-.poh .pomc>.g1,.poh .pomc>.g2{display:inline-flex;align-items:flex-start;gap:5px;min-width:0}
-.poh .pomc>.pox{padding:0 6px 0 0}
-.poh .pomm{min-width:7.5em;font-weight:600}   /* 모델명 칸 최소 폭 → 카드마다 수량 열 자리가 비슷 */
-.poh .pomc>.pomcl>.pgi,.poh .pomc>.pomxw>.pgi{flex:1 1 auto}   /* 같은 열 칸은 줄마다 같은 폭(열 폭 전부) */
-.poh .pomc>.popr>.pgi{align-self:stretch}
-.poh .poar{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 14px 0 8px}
-.poh .poar svg{fill:none;stroke:var(--sj-ink4);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-/* 단가 + 그 밑 작은 총액 */
-.poh .pomc>.popr{flex-direction:column;align-items:flex-end;gap:0}
+/* ── 4. 기본: 모델마다 상자 둘 = [우리 장비] ──연결──→ [물리는 Main Tool] (12/20 사용자 "다 일렬이라 한눈에 안 들어와 · 여기까지가 우리 장비, 여기까지가 Main Tool 이게 딱 안 보여") ──
+ * 상자 = 가는 테 + 제목 띠(카드 머리와 같은 옅은 면). 안은 두 단:
+ *   첫 줄(.pomhl) = 이게 무엇인지. 이름표 위 · 값 아래, 값은 한 단계 크게(15)
+ *   아래 줄(.pomdt) = 덜 급한 것. 이름표 | 값 두 열, 한 줄에 하나. 단가는 맨 아래 가는 선 밑
+ * 모델이 여럿이면 줄끼리 상자 폭 맞춤(subgrid). 두 상자가 나란히 안 들어가면 위아래로(.st, 52-sjap.js pohBrFit) */
+.poh .pomodf{flex:1 1 100%;min-width:0}
+.poh .pomods{display:grid;grid-template-columns:max-content 78px max-content max-content;justify-content:start;row-gap:12px;max-width:100%}
+.poh .pomc{grid-column:1 / -1;display:flex;align-items:flex-start;border-radius:8px}   /* 두 상자는 위를 맞추고 높이는 저마다 내용만큼(빈 상자를 늘리지 않음) */
+@supports (grid-template-columns:subgrid){ .poh .pomc{display:grid;grid-template-columns:subgrid} }
+.poh .pomg,.poh .pomt{display:flex;flex-direction:column;min-width:0;border:1px solid var(--sj-line2);border-radius:7px;background:#fff;overflow:clip}
+/* 제목 띠: 굵은 이름(무엇인지) + 옅은 풀이(처음 보는 사람용) */
+.poh .pomgt{flex:none;display:flex;align-items:baseline;gap:8px;height:26px;padding:0 12px;background:var(--sj-head);border-bottom:1px solid var(--sj-line);line-height:26px;white-space:nowrap}
+.poh .pomgt b{font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--sj-ink)}
+.poh .pomgt small{font-size:11.5px;font-weight:400;color:var(--sj-ink3)}
+/* 첫 줄: 이름표(위) + 값(아래) 칸들 */
+.poh .pomhl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;padding:9px 12px 0}
+.poh .pomhl:last-child{padding-bottom:12px}
+.poh .poc{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.poh .poc>.pok{font-size:12px;font-weight:500;line-height:16px;color:var(--sj-ink3)}
+.poh .poc>.pocv{display:inline-flex;align-items:flex-start;gap:4px;min-width:0}
+.poh .pomtp{display:contents}
+.poh .pomhl .pgi{height:28px;line-height:28px;font-size:15px;letter-spacing:-.01em}
+.poh .pomhl .powaitp{height:28px}
+.poh .pomhl .pomm,.poh .pomhl .pommt{font-weight:600}
+.poh .pomm{min-width:7.5em}   /* 모델명 칸 최소 폭 */
+.poh .pomhl>.pox{align-self:flex-end;margin:0 -6px;line-height:30px}
+.poh .pomtp.ro{display:inline-block;font-size:15px;font-weight:500;line-height:30px;color:var(--sj-ink2);white-space:nowrap}
+.poh .pomw{display:inline-flex;align-items:flex-start;gap:4px}
+.poh .pomw input.pomwin{width:7em}
+.poh .specdot{margin-top:13px}
+/* 아래 줄: 이름표 | 값 */
+.poh .pomdt{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start;gap:5px 12px;padding:12px 12px 12px}
+.poh .pomdt>.pomch{display:contents}   /* 칠러 채널 사양 · 스크러버 처리 가스 묶음 = 같은 두 열에 그대로 */
+.poh .pomck{font-size:12.5px;font-weight:500;line-height:26px;color:var(--sj-ink3);white-space:nowrap}
+.poh .pomcv{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.poh .pomsep{grid-column:1 / -1;height:0;margin:3px 0 2px;border-top:1px solid var(--sj-line)}
+.poh .pomcv.popr{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0}
 .poh input.pgi.pomup{width:6.5em;text-align:right}
-.poh .popr>.posub{padding:1px 8px 0 0;font-size:11.5px;font-weight:500;line-height:15px;color:var(--sj-ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
-/* 스크러버: 모델명 옆 작은 (방식 ▾) · 최대 처리 용량 · 총 배기량 */
-.poh .pomw{display:inline-flex;align-items:center;height:26px;margin-left:0;font-size:12px;color:var(--sj-ink3);white-space:nowrap}
-.poh .pomw select.pomwsel{height:22px;line-height:22px;padding:0 16px 0 4px;background-color:transparent;background-position:right 4px center;font-size:12px;font-weight:500;color:var(--sj-ink2)}
-.poh .pomw select.pomwsel:hover:not(:disabled){background-color:var(--sj-fill)}
-.poh .pomw.z select.pomwsel{color:var(--sj-ink4)}
-.poh .pomw input.pomwin{width:7em;font-size:12px}
+.poh .popr>.posub{align-self:flex-end;padding:1px 8px 0 0;font-size:11.5px;font-weight:500;line-height:15px;color:var(--sj-ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.poh .pomcv.popr:has(>.posub){display:inline-flex;width:max-content}
 .poh .poslm{display:inline-flex;align-items:center;gap:4px;flex:none}
 .poh .pgi.pomcap,.poh .pgi.potslm{min-width:3.6em;text-align:right}
-/* 물리는 Main Tool: 장비명 · Process · 공정 (· 총 배기량). 좁으면 이 안에서 줄바꿈(.wrap = pohBrFit) */
-.poh .pomt{flex-wrap:wrap;gap:4px 6px}
-.poh .pomt .pomtp{display:inline-flex;align-items:flex-start;gap:6px;margin-left:10px}
-.poh .pomt .pomtp.ro{font-size:12.5px;line-height:26px;color:var(--sj-ink3)}
-.poh .pomtq{display:inline-flex;align-items:flex-start;gap:6px;white-space:nowrap}   /* 이름표 + 칸 한 쌍: 좁아서 줄이 바뀌어도 쌍은 안 갈라짐("공정"만 윗줄 끝에 남는 일 없음) */
-.poh .pomt .pomtp.poslmw{flex-wrap:nowrap}
-.poh .pomc>.pomt.wrap{row-gap:4px}
-.poh .pomc>.pomt.wrap>.pomtp{margin-left:0}
-.poh .pomc>.pomt.wrap .pomtp:not(.poslmw){flex-wrap:wrap;row-gap:4px}
 .poh .powaitp{display:inline-flex;align-items:center;height:24px;padding:0 7px;border:1px dashed var(--sj-line2);border-radius:5px;font-size:12.5px;color:var(--sj-ink4);white-space:nowrap;cursor:default}   /* Process를 먼저 골라야 하는 칸 */
-/* 모델 빼기: 올리면 그 줄에 빨간 테(지울 범위 미리 보기) */
-.poh .pohx{flex:none;display:inline-grid;place-items:center;visibility:hidden;width:20px;height:20px;margin:3px 0 0 4px;padding:0;border:0;border-radius:4px;background:none;color:var(--sj-ink4);cursor:pointer}
+/* 칠러 채널별 표 · 확인 필요 메모 · 스크러버 세정 가스 체크 */
+.poh .pomch .pochs{display:grid;grid-template-columns:repeat(5,max-content);align-items:center;gap:4px 6px}
+.poh .pomch .pochr,.poh .pomch .pochh{display:contents}
+.poh .pochh>span{font-size:11.5px;font-weight:500;line-height:14px;color:var(--sj-ink3)}
+.poh .pochl{min-width:3.4em;font-size:12.5px;font-weight:500;color:var(--sj-ink2)}
+.poh .pocht{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.poh .pgi.pochi{min-width:2.2em;text-align:center}
+.poh .pomdt .pomcv:has(>.potq){contain:inline-size;display:flex}   /* 확인 필요 메모 = 상자 폭만큼(글이 길어도 상자를 안 늘림) */
+.poh .pomdt input.pgi.potq{box-sizing:border-box;flex:1 1 auto;height:26px;min-width:0;width:100%;max-width:none;text-overflow:ellipsis}
+.poh .pochk{flex:none;display:inline-flex;align-items:center;gap:5px;height:26px;margin:0 0 0 6px;font-size:13px;color:var(--sj-ink3);white-space:nowrap;cursor:pointer}
+.poh .pochk input{width:14px;height:14px;margin:0;accent-color:var(--sj-accent);cursor:pointer}
+.poh .pochk.on{color:var(--sj-ink)}
+/* 두 상자 사이 화살표: 첫 줄 값 높이에, 위에 작은 "연결" */
+.poh .poar{align-self:start;display:inline-flex;flex-direction:column;align-items:center;gap:1px;margin-top:49px;padding:0 6px}
+.poh .poar small{font-size:11px;font-weight:500;line-height:13px;color:var(--sj-ink3);white-space:nowrap}
+.poh .poar svg{display:block;fill:none;stroke:var(--sj-ink2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 모델 빼기: 올리면 그 줄(두 상자)에 빨간 테(지울 범위 미리 보기) */
+.poh .pohx{flex:none;align-self:start;display:inline-grid;place-items:center;visibility:hidden;width:20px;height:20px;margin:3px 0 0 6px;padding:0;border:0;border-radius:4px;background:none;color:var(--sj-ink4);cursor:pointer}
 .poh .pohx svg{width:10px;height:10px}
 .poh .pomc:hover>.pohx,.poh .pomc:focus-within>.pohx{visibility:visible}
 .poh .pohx:hover{background:var(--sj-bad-bg);color:var(--sj-bad)}
 .poh .pomc:has(.pohx:hover){outline:1.5px solid var(--sj-bad);outline-offset:3px}
-/* 표 아래: [+] · 총 수량 · PO 합계 */
+/* 좁은 폭: 위아래로 */
+.poh .pomods.st{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:100%}
+.poh .pomods.st>.pomc{position:relative;display:flex;flex-direction:column;align-items:stretch;max-width:100%}   /* 두 상자 폭 = 넓은 쪽에 맞춤 */
+.poh .pomods.st .poar{align-self:flex-start;flex-direction:row;align-items:center;gap:6px;height:24px;margin:0 0 0 26px;padding:0}
+.poh .pomods.st .poar svg{width:20px;transform:rotate(90deg)}
+.poh .pomods.st .pohx{position:absolute;right:6px;top:3px;margin:0}
+/* 상자들 아래: [+ 모델 추가] · 총 수량 · PO 합계 */
 .poh .pomft{grid-column:1 / -1;display:flex;align-items:center;gap:14px;min-height:24px}
-.poh .poadd{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid var(--sj-line2);border-radius:5px;background:#fff;font:inherit;font-size:15px;line-height:1;color:var(--sj-ink3);cursor:pointer}
+.poh .poadd{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border:1px solid var(--sj-line2);border-radius:5px;background:#fff;font:inherit;font-size:12.5px;font-weight:500;line-height:1;color:var(--sj-ink3);white-space:nowrap;cursor:pointer}
 .poh .poadd:hover{border-color:var(--sj-ink4);background:var(--sj-fill);color:var(--sj-ink)}
 .poh .potot,.poh .poamt{flex:none;font-size:12.5px;color:var(--sj-ink3);white-space:nowrap}
 .poh .potot b,.poh .poamt b{margin-left:5px;font-size:13.5px;font-weight:600;color:var(--sj-ink);font-variant-numeric:tabular-nums}
@@ -116,35 +141,6 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .specdot{display:inline-block;flex:none;width:5px;height:5px;margin:11px 0 0 1px;border-radius:50%;background:var(--sj-accent,#3730aa)}   /* 스펙 탭 값과 다르게 이 P/O에서 고친 칸 */
 .poh .specadd{padding:0 0 0 6px;border:0;background:none;font-size:11.5px;color:var(--sj-accent);white-space:nowrap;cursor:pointer}
 .poh .specadd:hover{text-decoration:underline}
-
-/* ── 5. 모델 줄 가지: 칠러 = 연결 · 채널별 표 · 확인 필요 / 스크러버 = 처리 가스 · NF3. 좁으면 그 줄 밑, 넓으면(1400+) 오른쪽 ── */
-.poh .pomch{grid-column:1 / -1;display:grid;grid-template-columns:max-content minmax(0,max-content);align-items:start;gap:5px 12px;margin:0 0 6px 10px;padding:1px 0 1px 12px;border-left:1px solid var(--sj-line2);contain:inline-size}   /* contain: 위 모델 줄 칸 폭을 늘리지 않음 */
-.poh .pomck{font-size:12.5px;font-weight:500;line-height:26px;color:var(--sj-ink2);white-space:nowrap}
-.poh .pomcv{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
-.poh .pomch .pochs{display:grid;grid-template-columns:repeat(5,max-content);align-items:center;gap:4px 6px}
-.poh .pomch .pochr,.poh .pomch .pochh{display:contents}
-.poh .pochh>span{font-size:11.5px;font-weight:500;line-height:14px;color:var(--sj-ink3)}
-.poh .pochl{min-width:3.4em;font-size:12.5px;font-weight:500;color:var(--sj-ink2)}
-.poh .pocht{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.poh .pgi.pochi{min-width:2.2em;text-align:center}
-.poh .pomch input.pgi.potq{box-sizing:border-box;height:26px;min-width:20em;width:min(760px,56vw);max-width:none;text-overflow:ellipsis}
-.poh .pomch.pomsc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.poh .pomch.pomsc>.pomcv+.pomck{margin-left:8px}
-.poh .pochk{flex:none;display:inline-flex;align-items:center;gap:5px;height:26px;margin:0 0 0 6px;font-size:13px;color:var(--sj-ink3);white-space:nowrap;cursor:pointer}
-.poh .pochk input{width:14px;height:14px;margin:0;accent-color:var(--sj-accent);cursor:pointer}
-.poh .pochk.on{color:var(--sj-ink)}
-@container apb (min-width: 1400px){
-  .poh .pomods.br{grid-template-columns:repeat(var(--pomn,3),max-content) max-content}
-  .poh .pomods.br>.pomc,.poh .pomods.br>.pomh{grid-column:1 / -2}
-  .poh .pomods.br>.pomch{grid-column:-2 / -1;contain:none;position:relative;margin:0 0 6px 26px}
-  .poh .pomods.br>.pomch::before{content:'';position:absolute;left:-27px;top:13px;width:26px;border-top:1px solid var(--sj-line2)}   /* 모델 줄 끝에서 가지로 이어지는 선 */
-  .poh .pomods.br>.pomch>.pomcv:has(.potq){contain:inline-size;display:flex}   /* 확인 필요 칸 = 채널 표 폭만큼(글이 길어도 가지가 안 늘어남) */
-  .poh .pomods.br>.pomch input.pgi.potq{min-width:0;width:100%}
-  /* 가지가 달리면 모델 줄 밑이 비어 다음 모델이 멀어짐 → 다음 모델 줄 위에 가는 선(이 모델 + 가지 / 다음 모델) */
-  .poh .pomods.br{overflow:clip;overflow-clip-margin:4px}
-  .poh .pomods.br>.pomch~.pomc{position:relative;margin-top:9px}
-  .poh .pomods.br>.pomch~.pomc::before{content:'';position:absolute;left:0;right:-3000px;top:-8px;border-top:1px solid var(--sj-line);pointer-events:none}
-}
 
 /* ── 6. 수요처 → End-user · Deliver to: 이름표 + 칸 한 줄씩, 두 묶음은 간격으로 나눔 ── */
 .poh .pobx{flex-wrap:wrap;align-items:center;gap:5px 6px}
