@@ -36,7 +36,28 @@ W('app.js', "/* " + (SUJU ? '수주 보드' : '항차 상황판') + " · 소스�
 /* 스타일: src/css/ 의 조각을 번호 순서대로 이어 붙임 (00 토큰 → 10 틀 → 30 목록 → 40 판 → 50 줄 → 70 뜨는 것 → 90 좁은 화면) */
 const CSSD = path.join(SRC, 'css');
 const css = fs.readdirSync(CSSD).filter(f => /^\d\d-.*\.css$/.test(f)).sort().map(f => fs.readFileSync(path.join(CSSD, f), 'utf8')).join('\n');
-W('app.css', SUJU ? sjPaths(css) : css);
+/* 관리표 판 폭 조건(@container apb)을 html 칸 이름(q-le1300 등)으로 바꿔 묶음(12/20 "프레젠테이션 느려"): 판 전체가 크기 질의 그릇이면
+ * 그리기 · 폭 바뀜마다 판 안 모든 요소 스타일을 배치 도중에 다시 셈(아이패드급 1~4초). 폭은 52-sjap.js apbQ 가 재서 html 칸 이름으로 켬. 소스는 @container 그대로 */
+const CQ = { ge: new Set(), le: new Set() };
+function cqFlat(t) {
+  let out = '', i = 0;
+  const skipC = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
+  const match = (s, k) => { let d = 0; for (let j = k; j < s.length; j++) { if (s[j] === '/' && s[j + 1] === '*') { j = s.indexOf('*/', j + 2) + 1; continue; } if (s[j] === '{') d++; else if (s[j] === '}') { d--; if (!d) return j; } } throw new Error('cqFlat: 괄호 짝 없음'); };
+  const splitTop = (s) => { const o = []; let d = 0, st = 0; for (let j = 0; j < s.length; j++) { const c = s[j]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && !d) { o.push(s.slice(st, j)); st = j + 1; } } o.push(s.slice(st)); return o; };
+  const sel = (S, w) => splitTop(S).map(x => { x = x.trim(); let d = 0, at = -1; for (let j = 0; j < x.length; j++) { const c = x[j]; if (c === '(') d++; else if (c === ')') d--; else if (!d && c === ':' && x[j + 1] === ':') { at = j; break; } } return at < 0 ? x + w : x.slice(0, at) + w + x.slice(at); }).join(',');
+  const body = (b, w) => { b = skipC(b); let o = '', k = 0; for (;;) { const ob = b.indexOf('{', k); if (ob < 0) { o += b.slice(k); break; } const head = b.slice(k, ob), cb = match(b, ob), inner = b.slice(ob + 1, cb); o += head.trim().startsWith('@') ? head + '{' + body(inner, w) + '}' : sel(head, w) + '{' + inner + '}'; k = cb + 1; } return o; };
+  for (;;) {
+    const at = t.indexOf('@container apb', i); if (at < 0) { out += t.slice(i); break; }
+    const ob = t.indexOf('{', at), cond = t.slice(at + 14, ob), cb = match(t, ob);
+    const cls = cond.split(/\band\b/).map(c => { const m = /\(\s*(min|max)-width\s*:\s*(\d+)px\s*\)/.exec(c); if (!m) throw new Error('cqFlat: 모르는 조건 ' + c); const n = +m[2]; CQ[m[1] === 'min' ? 'ge' : 'le'].add(n); return '.q-' + (m[1] === 'min' ? 'ge' : 'le') + n; }).join('');
+    out += t.slice(i, at) + '/* ' + cond.trim() + ' */' + body(t.slice(ob + 1, cb), ':where(html' + cls + ' .main.sj.ap .bscroll *)');
+    i = cb + 1;
+  }
+  return out.replace('.main.sj.ap .bscroll{container:apb / inline-size}', '');
+}
+const cssF = cqFlat(css);
+W('app.css', SUJU ? sjPaths(cssF) : cssF);
+{ const AJ = path.join(OUT, 'app.js'), A = fs.readFileSync(AJ, 'utf8'), Q = JSON.stringify({ ge: [...CQ.ge].sort((a, b) => a - b), le: [...CQ.le].sort((a, b) => a - b) }); if (A.indexOf('/*CQ_TH*/null') < 0) throw new Error('app.js 에 /*CQ_TH*/null 없음'); fs.writeFileSync(AJ, A.replace('/*CQ_TH*/null', Q)); }   // 판 폭 조건 값 → 52-sjap.js apbQ
 const T = (t) => { t = t.replace(/__BUILD__/g, cfg.build); return SUJU ? sjPaths(sjWords(t)).replace(/hc-shell-/g, 'sj-shell-') : t; };
 W('index.html', T(R('index.html')));
 /* 바뀐 내역(사용자 12/19 밤 "업데이트 창 뜰 때 뭐가 바뀌었는지 명시해"): changes.json → version.json notes(최근 20개 빌드). 실제 고객사 · 모델 · PO 번호 금지(공개 저장소) */

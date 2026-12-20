@@ -947,8 +947,8 @@ function pohMtTag(t) { return t ? '<span class="pomtt" title="물리는 Main Too
  * 출하일 열은 카드끼리 세로줄을 맞추려고 최소 폭이 있어 글 뒤가 비는데, 그 빈 곳까지 화살표 칸을 왼쪽으로 늘림(줄마다 잼) */
 /* 수주 103 (12/20 사용자 "왜 이리 띄우는 거야? 이유 없어"): 운송 · 인코텀즈 고른 값 = 글 길이만큼만(드롭다운은 원래 가장 긴 보기 "확인 필요" 폭을 차지함) → "해운 · DAP" 한 덩어리. ▾는 마우스 올림 · 고를 때 글 바로 옆에 겹쳐 나옴(옆 글은 안 움직임, 69-chlog.css) */
 var POH_MCV;
-function pohModeFit() {
-  var A = document.querySelectorAll('.poh .pomode select.pgsel'); if (!A.length) return;
+function pohModeFit(cards) {
+  var A = apQA(cards, '.poh .pomode select.pgsel'); if (!A.length) return;
   var x = POH_MCV || (POH_MCV = document.createElement('canvas').getContext('2d'));
   var W = [].map.call(A, function (el) {   // 읽기(글꼴) 먼저 다 → 쓰기는 뒤에 한꺼번에(번갈아 하면 칸마다 화면 전체를 다시 계산 — 12/20 "프레젠테이션 느려")
     if (el.classList.contains('need')) return null;
@@ -958,8 +958,8 @@ function pohModeFit() {
   [].forEach.call(A, function (el, i) { if (W[i] == null) el.style.removeProperty('--pmw'); else if (el.style.getPropertyValue('--pmw') !== W[i]) el.style.setProperty('--pmw', W[i]); });
 }
 /* 하위 가지 세로 선 = 바로 위 칸(그 x 자리에서 가장 아래 칸) 밑에서 시작(12/20 사용자 "BRANCH로 밑에 매달아"). 위 줄 높이가 칸마다 달라도(공정 밑 "○○ 공정이란?" 등) 선이 떠 보이지 않게 줄마다 잼 */
-function pohBrLineFit() {
-  var z = fitZ(), B = document.querySelectorAll('.poh .pomdt.pombr'), V = [];
+function pohBrLineFit(cards) {
+  var z = fitZ(), B = apQA(cards, '.poh .pomdt.pombr'), V = [];
   [].forEach.call(B, function (b) { b.style.removeProperty('--brt'); });   // --brt = 가지 선(::before)만 움직임 → 다 지우고 · 다 재고 · 다 씀(번갈아 하면 줄마다 화면 다시 잼)
   [].forEach.call(B, function (b) {
     var f = b.querySelector('.pobrr'), side = b.parentNode, hl = side && side.querySelector(':scope > .pomhl'); if (!f || !hl || !f.offsetWidth) return;
@@ -969,8 +969,8 @@ function pohBrLineFit() {
   });
   V.forEach(function (v) { v[0].style.setProperty('--brt', v[1]); });
 }
-function pohDaysFit() {   // 지우기 · 재기 · 쓰기를 한꺼번에(번갈아 하면 줄마다 화면 다시 잼). 폭 + 왼쪽 여백(-) = 바깥 크기 그대로라 다른 줄에 영향 없음
-  var A = document.querySelectorAll('.poh .poln .podays'), V = [], z = fitZ();
+function pohDaysFit(cards) {   // 지우기 · 재기 · 쓰기를 한꺼번에(번갈아 하면 줄마다 화면 다시 잼). 폭 + 왼쪽 여백(-) = 바깥 크기 그대로라 다른 줄에 영향 없음
+  var A = apQA(cards, '.poh .poln .podays'), V = [], z = fitZ();
   [].forEach.call(A, function (d) { d.style.marginLeft = ''; d.style.width = ''; });
   [].forEach.call(A, function (d) {
     var s = d.previousElementSibling; if (!s || !s.offsetWidth) return;
