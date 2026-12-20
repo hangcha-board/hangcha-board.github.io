@@ -3735,7 +3735,8 @@ T['수주 관리표: 12/19 저녁 사용자 — 이름표(PO No. · PO Date · G
   const pos = () => R2.locator('.pohd .pof, .pob1 .pof').evaluateAll(a => a.map(e => { const b = e.getBoundingClientRect(); return Math.round(b.left) + ',' + Math.round(b.top); }).join(' '));
   const tops = async () => (await pos()).split(' ').map(x => x.split(',')[1]);
   assert.equal(await R2.locator('[data-fk="pohp-a2-pjCuT"]').count(), 0, 'End-user | Agent 드롭다운 없음(수요처 · End-user 두 칸 + 일치 표시로)'); assert.equal(await R2.locator('.poco').count(), 0, '업체 이름 저절로 안 붙음');
-  for (const [k, v] of [['k1', 'parts'], ['k1', 'eq'], ['k2', 'scr'], ['k2', 'chi']]) { const top = async () => (await pos()).split(' ').slice(0, 4).join(' '), a = await top(); await R2.locator('[data-fk="pohp-a2-' + k + '"]').selectOption(v); await Z(); assert.equal(await top(), a, '제품 ' + v + ' 골라도 윗줄 · 모델 줄 자리 안 움직임(스크러버 사양 가지가 생기면 아래 줄만 내려감)'); }
+  /* 제품 칸이 화면에 보일 때 고름(사람이 누르는 것처럼). 수주 93부터 Deliver to가 선적 맨 아래라 위(공장명 칸)에서 화면이 내려가 있음 → 안 보이는 칸을 고르면 앱이 그 칸을 화면에 보이게 굴려 자리가 바뀐 것처럼 잼 */
+  for (const [k, v] of [['k1', 'parts'], ['k1', 'eq'], ['k2', 'scr'], ['k2', 'chi']]) { const top = async () => (await pos()).split(' ').slice(0, 4).join(' '); await R2.locator('.pohd').scrollIntoViewIfNeeded(); await Z(); const a = await top(); await R2.locator('[data-fk="pohp-a2-' + k + '"]').selectOption(v); await Z(); assert.equal(await top(), a, '제품 ' + v + ' 골라도 윗줄 · 모델 줄 자리 안 움직임(스크러버 사양 가지가 생기면 아래 줄만 내려감)'); }
   assert.equal(await R2.locator('[data-fk="pohp-a2-k2"]').evaluate(e => getComputedStyle(e).fontWeight), '500', '고른 값 = 다른 값과 같은 굵기 500(12/20 새 체계: 값은 모두 진한 글 500, 안 고른 칸만 주황 면)');
   assert.equal(await R2.locator('[data-fk="pohp-a2-pjPoKind"]').evaluate(e => e.classList.contains('need') && e.selectedOptions[0].textContent), '확인 필요', '안 고른 칸 = 잘 보이는 색 "확인 필요"(12/19 밤)');
   assert.equal(await R2.locator('[data-fk="pohp-a2-pjPoKind"] option:not([hidden])').count(), 5, '목록 안엔 "확인 필요" · "예:" 없음');
