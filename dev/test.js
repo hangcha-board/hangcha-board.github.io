@@ -2873,7 +2873,7 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
       shown: (() => { const e = document.querySelector('[data-fk="apf-a2-pjPo"]'); return !!e && e.value === '123' && e.checkVisibility({ visibilityProperty: true }); })() }; });
   assert.equal(v.cls, true); assert.deepEqual(v.cover.slice(0, 3), [0, 0, true], '판 전체를 덮음'); assert.notEqual(v.cover[3], 'rgba(0, 0, 0, 0)', '어두운 덮개');
   assert.match(v.bar, /^프레젠테이션 읽기 전용 · 고칠 수 없음 목록 접기 닫기 Esc$/, '위 띠 문구 ' + v.bar); assert.equal(v.tabs, 0, '탭 줄 대신 띠'); assert.equal(v.rail, true, '왼쪽 목록은 보임(사용자 "프레젠테이션 리스트는 선택 가능하게")');
-  assert.equal(v.deco, 0, '느낌표 · 새 줄 칸 · + · ✕ · 메모 · 안 정한 PIC · 언제? 없음'); assert.deepEqual(v.empty, [], '빈 칸은 이름표까지 숨김'); assert.equal(v.fill, 0, '적는 칸 회색 면 없음'); assert.ok(v.shown, '적힌 정보는 보임');
+  assert.equal(v.deco, 0, '느낌표 · 새 줄 칸 · + · ✕ · 메모 · 안 정한 PIC · 언제? 없음'); assert.deepEqual(v.empty, [], '빈 칸은 이름표까지 숨김'); assert.ok(v.fill > 0, '적힌 칸은 평소 회색 상자 그대로(12/20 사용자 "있는 것들은 인터페이스 그대로")'); assert.ok(v.shown, '적힌 정보는 보임');
   /* 아무것도 못 고침: 누르기 · 쓰기 · 우클릭 · 붙여 넣기 · Delete */
   const box = await p.locator('.bscroll .poh').first().boundingBox();
   await p.mouse.click(box.x + 200, box.y + 120); await p.keyboard.type('zz'); await p.keyboard.press('Delete'); await p.keyboard.press('Control+v');
