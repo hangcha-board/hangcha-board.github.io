@@ -1,7 +1,7 @@
 /* ───────── 업데이트 내역 탭 (수주 12/20 사용자: "탭 하나 만들어서 업데이트 내역 좀 텍스트로 내놔라") ─────────
- * 위쪽 크롬 탭(ui.tplView 5, 열쇠 'log'). 자료 = 빌드 때 dev/changes.json 에서 이 앱 몫을 그대로 묶어 넣은 HC_CHANGES(읽기만, 저장 X).
+ * 위쪽 크롬 탭(ui.tplView 5). 늘 맨 오른쪽 고정 · 끌어 옮기는 탭 아님 · 다른 탭과 다른 색(12/20 사용자 "항상 제일 오른쪽 탭으로 고정하고 색깔은 다른 색으로"). 자료 = 빌드 때 dev/changes.json 에서 이 앱 몫을 그대로 묶어 넣은 HC_CHANGES(읽기만, 저장 X).
  * 최신 버전부터, 버전마다 바뀐 것을 번호 줄로(사용자 "웬만하면 넘버링"). 지금 쓰는 버전엔 작은 "지금 버전" 딱지. */
-function chlogTab() { return '<button type="button" role="tab" class="ctab chlogtab" data-a="clView" data-tab="log" aria-selected="' + (ui.tplView === 5) + '" title="버전마다 바뀐 것">업데이트 내역</button>'; }
+function chlogTab() { return '<button type="button" role="tab" class="ctab chlogtab" data-a="clView" aria-selected="' + (ui.tplView === 5) + '" title="버전마다 바뀐 것">업데이트 내역</button>'; }
 function chlogList() {
   var C = (typeof HC_CHANGES === 'object' && HC_CHANGES) || {}, cur = (window.HC_CONFIG && HC_CONFIG.build) || 0;
   return Object.keys(C).map(Number).filter(function (n) { return n && n <= cur && Array.isArray(C[n]); }).sort(function (a, b) { return b - a; }).map(function (n) { return { n: n, L: C[n].map(String) }; });

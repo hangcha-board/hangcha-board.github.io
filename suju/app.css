@@ -2849,6 +2849,14 @@ html.sj .ctab.tdrag::before,html.sj .ctab.tdrag::after{display:none}
 .chlogl li{padding:1px 0}
 .chlogl li::marker{color:var(--sj-ink4,#99a);font-variant-numeric:tabular-nums}
 .chlogz{padding:14px;color:var(--sj-ink3,#667)}
+/* 탭: 늘 맨 오른쪽(프레젠테이션 오른쪽), 다른 탭과 다른 색 = 옅은 남색 면 + 진한 남색 글(Major PJT 날짜 딱지와 같은 색, 사용자가 좋다고 한 색) */
+html.sj .ctabs .ctpres{margin-right:6px}
+html.sj .ctabs .chlogtab{min-width:0;margin-right:12px;background:#e3e7f3;color:#2b3a66}
+html.sj .ctabs .chlogtab::after{display:none}
+html.sj .ctabs .chlogtab:not([aria-selected="true"]):hover{background:#d5dbee;color:#1f2b52}
+html.sj .ctabs .chlogtab[aria-selected="true"]{background:#e3e7f3;color:#2b3a66;box-shadow:inset 0 2px 0 #2b3a66}
+html.sj .ctabs .chlogtab[aria-selected="true"]::before{display:none}
+html.sj .ctabs .ctab:has(+ .ctpres)::after{display:none}   /* 프레젠테이션 앞 탭 끝 세로 선 뺌(떨어져 있음) */
 
 /* ───────── 프레젠테이션 (수주 78, 61-pres.js) ─────────
  * 탭 줄 맨 오른쪽 탭 = 다른 탭과 떨어져 오른쪽 끝, 끌어서 옮기지 않음.

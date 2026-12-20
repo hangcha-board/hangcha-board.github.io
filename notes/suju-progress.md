@@ -436,3 +436,4 @@
 ## 수주 96 · 원래 앱 154
 - 62-chlog.js · css/69-chlog.css: 탭 열쇠 'log'(TAB_KEYS 끝), ui.tplView 5, 41-lanes 분기. build.js가 changes.json 이 앱 몫을 app.js 안 `var HC_CHANGES`로 묶음(빌드 번호 이하만 보여 줌). 검사 "업데이트 내역 탭" + 탭 목록 기대값에 '업데이트 내역' 더함.
 - 수주 97 · 원래 앱 155: pohSumHtml = .posum 상자(grid 4열 [번호 | 모델명 | 수량 | 금액], 행 = 띠 · .posl(1fr, subgrid) · .post 합계(subgrid)), 모델 줄 .posit(contents) 앞 .posgap. 52-sjap.js pohBrFit: 상자 폭 --posw = min(300, 남는 폭 - 4), 190 안 되면 .sb, 250 안 되면 .nn(모델명 뺌). pohFlow(m, on): 줄마다 금액(.pomprw .posub, 없으면 .pomprw) 높이 → .posgap 높이로 상자 줄을 맞추고 svg.posfl에 화살표(Main Tool 칸이 걸리면 연결 화살표 자리에서 꺾어 그 아래로, 상자 줄이 더 아래면 상자 앞에서 꺾음). 글꼴 다 오면 pohBrFit 다시.
+- 98 · 156: 업데이트 내역 탭 TAB_KEYS에서 뺌 → sjTabStrip에서 presTab 뒤에 붙임(data-tab 없음 = 못 끔), 69-chlog.css 탭 색.
