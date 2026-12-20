@@ -40,7 +40,7 @@
 .mpjls>.mpjl:not(:first-child)>.mpjd{margin-top:3px}
 .mpjl.sub{padding-left:15px}
 .mpjl.sub::before{content:"";position:absolute;left:9px;top:4px;width:7px;height:8px;border-left:1px solid var(--sj-ink4,#8e95a3);border-bottom:1px solid var(--sj-ink4,#8e95a3);pointer-events:none}
-.mpjin.mpjnewin{height:28px;min-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpjin.mpjnewin{min-height:28px;overflow:hidden}   /* 수주 105: 긴 글도 줄바꿈(예전 nowrap + "…" 잘림) */
 /* 12/20 사용자 "눈에 안 보이게, 마우스 오버할 때 입력할 수 있게 나타나는 거": 평소엔 숨김, 칸에 마우스를 올리거나 칸 안을 고르면 "여기에 입력하세요" + 밑줄 */
 .mpjin.mpjnewin::placeholder{color:transparent}
 .mpj td:not(:hover):not(:focus-within) .mpjl.mpjnl:not(:only-child){height:0;overflow:hidden}

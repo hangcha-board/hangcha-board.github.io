@@ -32,14 +32,14 @@ function spellScan(root) {
   [].forEach.call((root || document).querySelectorAll('.spbad'), spellWarnFor);
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('input', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || (el.type && !/^(text|search)$/.test(el.type))) return; spellMark(el); spellWarnFor(el); }, true);
+  document.addEventListener('input', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || (el.type && !/^(text|search|textarea)$/.test(el.type))) return; spellMark(el); spellWarnFor(el); }, true);   // 수주 108: 글 칸(textarea)도 치는 동안 바로(새 줄 칸을 textarea로 바꾼 뒤 빠지던 것)
 }
 /* 규칙 칸(업무 분장 탭 아래): 한 줄 = 바른 표기 하나. Enter = 저장 + 다음 줄, 맨 아래 "여기에 입력하세요", 우클릭 삭제하기, Ctrl+Z */
 function spellBoxHtml() {
   var L = spellRules();
   return '<section class="mgw spw"><h3 class="sph">표기 규칙 <small>여기 적은 낱말은 앱 어디서든 이 표기 그대로(대소문자가 다르면 빨간 경고)</small></h3><div class="spt" role="list" aria-label="표기 규칙">' +
-    L.map(function (w, i) { return '<div class="spr" role="listitem" data-i="' + i + '"><span class="spno" aria-hidden="true">' + (i + 1) + '</span><input class="spin" data-fk="spell-' + i + '" data-i="' + i + '" data-c="spellSet" data-e="spellEnt" value="' + esc(w) + '" spellcheck="false" autocomplete="off" aria-label="표기 규칙 ' + (i + 1) + '"></div>'; }).join('') +
-    '<div class="spr spnew"><span class="spno z" aria-hidden="true">' + (L.length + 1) + '</span><input class="spin spnewin" data-fk="spell-new" data-e="spellNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 표기 규칙 (예: alpha)"></div></div></section>';
+    L.map(function (w, i) { return '<div class="spr" role="listitem" data-i="' + i + '"><span class="spno" aria-hidden="true">' + (i + 1) + '</span><textarea rows="1" class="spin autoh" data-fk="spell-' + i + '" data-i="' + i + '" data-c="spellSet" data-e="spellEnt" spellcheck="false" autocomplete="off" aria-label="표기 규칙 ' + (i + 1) + '">' + esc(w) + '</textarea></div>'; }).join('') +
+    '<div class="spr spnew"><span class="spno z" aria-hidden="true">' + (L.length + 1) + '</span><textarea rows="1" class="spin spnewin autoh" data-fk="spell-new" data-e="spellNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 표기 규칙 (예: alpha)"></textarea></div></div></section>';
 }
 function spellPut(L) { var m = meta(); m.spell = L.filter(function (w) { return String(w || '').trim(); }).map(function (w) { return { w: String(w).trim() }; }); touch('meta', m); }
 function spellSave(el) {
