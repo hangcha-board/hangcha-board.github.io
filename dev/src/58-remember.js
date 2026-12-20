@@ -19,7 +19,7 @@ function remRec(k, v) {
 var remBox = null, remEl = null, remHi = -1, remVals = [];
 function remHide() { if (remBox) remBox.style.display = 'none'; remEl = null; remHi = -1; remVals = []; }
 function remShow(el) {
-  var k = remKind(el); if (!k) return remHide();
+  var k = remKind(el); if (!k || (ui && ui.pop)) return remHide();   // 우클릭 메뉴가 떠 있으면 목록은 안 띄움(창 하나만, 12/20 사용자 그림)
   var q = String(el.value || '').trim().toLowerCase();
   var src = pohOwnList(k).map(function (x) { return String(x.v); }); if (k === 'model' && typeof specList === 'function') { var seen = {}; src = specList().map(function (x) { return x.m.trim(); }).concat(src).filter(function (v) { var l = v.toLowerCase(); if (!v || seen[l]) return false; seen[l] = 1; return true; }); }   // 모델명 = 제품 스펙 탭 모델 먼저
   var L = src.filter(function (v) { var l = v.toLowerCase(); return l !== q && (!q || l.indexOf(q) >= 0); }).slice(0, 10);
@@ -44,6 +44,7 @@ function remPick(el, v) {
   el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));   // 고른 값 = 바로 저장(칸 저장 규칙 그대로)
 }
 if (typeof document !== 'undefined') {
+  document.addEventListener('contextmenu', function () { remHide(); }, true);   // 우클릭 = 메뉴만, 예전에 적은 값 목록은 닫음
   document.addEventListener('focusin', function (e) { if (remKind(e.target)) { remHi = -1; remShow(e.target); } else remHide(); });
   document.addEventListener('focusout', function (e) { if (e.target === remEl) setTimeout(function () { if (document.activeElement !== remEl) remHide(); }, 0); });
   document.addEventListener('input', function (e) { if (remKind(e.target)) { remHi = -1; remShow(e.target); } });
