@@ -30,16 +30,20 @@ function pohLotWasAuto(nm, k, o) { return nm === pohLotAuto(k, o.model) || nm ==
 function sjRailLot(c) { var p = parentOf(c); return pohLotLab(c, p ? lotsOfOrder(p).indexOf(c) : 0); }
 function pohLotTag(t) { return t === '단일' ? ' one' : ''; }   // "단일" = 작은 테 딱지   // 왼쪽 목록 항차 줄 앞 작은 회색 "1항차"(가지 선 바로 뒤, 사용자 12/19 밤 그림)
 function sjPoNum(c) { return String(c.pjPo || '').trim().replace(/^p\.?\s*o(?![a-z가-힣])\.?\s*(?:no(?![a-z가-힣])\.?)?\s*[:#.]?\s*/i, ''); }   // 적은 P\u004f 번호(앞에 "P\u004f" · "P\u004f No."를 붙여 적었으면 뺌). 12/20 사용자 "왜 잘리는데 글씨": "Power Supply"의 Po를 떼던 것 → 뒤에 글자가 이어지면 안 뗌
-function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = [제품 딱지] P\u004f No. 번호, 그 밑 작은 글 = 모델마다 한 줄 "모델(n대) → 고객사(도시)"
-  /* 12/20 사용자(수주 112): "우측에 저거 어디로 가는지 띄운 거를 차라리 PO 번호 밑으로 옮기자. 바로 아래에 조금 작은 글씨로 모델명 적어 주고 예를 들어 (모델)(2대) -> (고객사)(도시)"
-   * → 오른쪽 "→ 고객사(도시)" 대신 번호 밑 줄. 고객사 = End-user(고객사와 동일이면 고객사), 3자 무역이면 "고객사 → End-user". 111의 "업체 이름과 같으면 뺌"은 이 예시대로 뺌(이름을 다시 보임) */
-  var n = sjPoNum(c), A = String(c.pjAgent || '').trim(), E = pjEuName(c), tri = pjTri(c), city = String(c.pjPlace || '').trim();
-  var co = IX.company && IX.company[c.companyId], who = tri && A && E && A !== E ? A + ' → ' + E : (E || A || (city && co ? String(co.name || '').trim() : '')), dest = who ? who + (city ? '(' + city + ')' : '') : city ? '(' + city + ')' : '';
-  var M = []; try { M = pohMods(c, lotsOfOrder(c)).filter(function (x) { return String(x.m || '').trim() || String(x.q || '').trim(); }); } catch (e) { M = []; }
-  var L = M.map(function (x) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return m + (q ? '(' + q + '대)' : ''); });
-  if (!L.length && dest) L = [''];
-  var sub = L.map(function (t) { var s = t + (dest ? (t ? ' → ' : '→ ') + dest : ''); return '<span class="rlmd" title="' + esc(s) + '">' + esc(s) + '</span>'; }).join('');
-  var top = rfqIs(c) ? '<span class="rlrfq" title="견적 요청(RFQ) 단계 · P\u004f 전">RFQ</span>' : '<span class="rlotn">P\u004f No.</span>' + (n ? '<span class="tx">' + esc(n) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</span>') + rfqRailHtml(c);
+function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = [제품 딱지] 번호, 그 밑 연한 작은 글 한 줄 "모델 ×n · 모델 ×n → 도착(도시)"
+  /* 수주 112: 사용자 "PO 번호 밑으로 · 조금 작은 글씨로 모델명 · (모델)(2대) -> (고객사)(도시)" → 번호 밑 줄.
+   * 수주 114(12/20 사용자 "너무 지저분하고 너무 글씨가 많은데"): "P\u004f No." 이름표 뺌(번호만, 빈 번호 "확인 필요"는 그대로) · 밑 줄 = 한 줄 · 한 단계 연한 회색 ·
+   * 도착 = 최종 받는 곳만(3자 무역 중간 단계 뺌), 업체 이름과 같으면(대소문자 무시) 도시만 · \ud56d\ucc28 줄이 있는 P\u004f는 밑 줄 없음(모델이 \ud56d\ucc28 줄에 나옴) */
+  var n = sjPoNum(c), A = String(c.pjAgent || '').trim(), E = pjEuName(c), city = String(c.pjPlace || '').trim(), lots = [];
+  try { lots = lotsOfOrder(c) || []; } catch (e) { lots = []; }
+  var co = IX.company && IX.company[c.companyId], cn = co ? String(co.name || '').trim().toLowerCase() : '', who = E || A;
+  if (who && who.toLowerCase() === cn) who = '';
+  var dest = who ? who + (city ? '(' + city + ')' : '') : city;
+  var M = []; if (!lots.length) { try { M = pohMods(c, lots).filter(function (x) { return String(x.m || '').trim() || String(x.q || '').trim(); }); } catch (e) { M = []; } }
+  var ms = M.map(function (x) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return m + (q ? ' ×' + q : ''); }).join(' · ');
+  var s = lots.length ? '' : ms + (dest ? (ms ? ' → ' : '→ ') + dest : '');
+  var sub = s ? '<span class="rlmd" title="' + esc(s) + '">' + esc(s) + '</span>' : '';
+  var top = rfqIs(c) ? '<span class="rlrfq" title="견적 요청(RFQ) 단계 · P\u004f 전">RFQ</span>' : (n ? '<span class="tx" title="P\u004f No. ' + esc(n) + '">' + esc(n) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</span>') + rfqRailHtml(c);
   return sjRailKinds(c) + (sub ? '<span class="rlpo"><span class="rlpo1">' + top + '</span><span class="rlmods">' + sub + '</span></span>' : top);
 }
 /* 목록 P\u004f 줄 두 번 눌러 고치기 = P\u004f 번호(머리 P\u004f No. 칸과 같은 자료, 이름도 따라감). 비우면 번호만 지움 */
