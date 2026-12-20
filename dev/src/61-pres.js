@@ -59,7 +59,7 @@ if (typeof document !== 'undefined') {
 }
 /* 빈 칸 빼기(사용자 "정보 없는 불필요한 칸들은 다 빼고" · "컴팩트하고 불필요한 건 제외"): 값이 없는 칸은 이름표까지 통째로 숨김.
  * 선적 줄 칸은 열을 맞추려고 자리만 비움. 칸이 다 빈 묶음 · 줄 · Task 칸도 숨김 */
-var PRES_F = 'input, textarea, select', PRES_CELL = '.poc, .pomdp, .pof, .pomhl, .pomdt, .pomc, .pob, .apgr, .aptk';
+var PRES_F = 'input, textarea, select', PRES_CELL = '.poc, .pomdp, .pof, .pomhl, .pomdt, .pobrr, .pomc, .pob, .apgr, .aptk';
 function presLn(g) { return [].some.call(g.querySelectorAll('.ln[data-id]'), function (l) { return l.offsetHeight > 0 && !l.querySelector('.qline') && String(l.innerText || '').trim(); }); }   // 보이는 할 일 줄이 있나
 function presEmpty(x) { return x.type === 'checkbox' ? !x.checked : x.tagName === 'SELECT' ? !x.value : !String(x.value || '').trim(); }   // 안 고른 체크 칸 = 빈 칸
 function presTrim(root) {

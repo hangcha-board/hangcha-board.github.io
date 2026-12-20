@@ -448,7 +448,7 @@ function pohFlow(m, on) {
 }
 function apFitHead() {
   if (!SJ || typeof document === 'undefined') return;
-  pohBrFit(); if (typeof pohModeFit === 'function') pohModeFit(); if (typeof pohDaysFit === 'function') pohDaysFit();
+  pohBrFit(); if (typeof pohModeFit === 'function') pohModeFit(); if (typeof pohDaysFit === 'function') pohDaysFit(); if (typeof pohBrLineFit === 'function') { pohBrLineFit(); requestAnimationFrame(pohBrLineFit); }
   var hd = document.querySelector('.main.sj.ap .colh.aph0'), t = document.querySelector('.main.sj.ap .aptb');
   if (t && typeof ResizeObserver === 'function' && apROel !== t) { if (!apRO) apRO = new ResizeObserver(function () { apFitHead(); }); if (apROel) apRO.unobserve(apROel); apRO.observe(t); apROel = t; }
   if (!hd) return;

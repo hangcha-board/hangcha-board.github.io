@@ -121,3 +121,12 @@ html.sj .specr .specc.c-k{background:#fff}
 html.sj .specin:focus{border-color:var(--sj-accent)}
 html.sj .specin.need{color:var(--sj-need-ink)}
 html.sj .dutyin.dutynewin,html.sj .spin.spnewin,html.sj .specnewin{border-bottom-color:var(--sj-line2)}
+/* 목록 P\u004f 줄 = 번호 밑 작은 글 "모델(n대) → 고객사(도시)", 모델마다 한 줄(12/20 사용자, 수주 112). 길면 잘지 않고 다음 줄로 */
+html.sj .rail .ri.k:has(>.rlpo){align-items:flex-start;padding-top:5px;padding-bottom:5px}
+html.sj .rail .ri.k:has(>.rlpo)>.pjktag{margin-top:1px}
+html.sj .rail .ri.k:has(>.rlpo)>.ud{top:14px}
+html.sj .rail .rlpo{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;gap:1px}
+html.sj .rail .rlpo1{display:flex;align-items:center;gap:4px;min-width:0;min-height:18px}
+html.sj .rail .rlmods{display:flex;flex-direction:column;min-width:0}
+html.sj .rail .rlmd{font-size:11px;font-weight:400;line-height:15px;color:var(--sj-ink3);white-space:normal;overflow-wrap:anywhere}
+html.sj .rail .ri.k.cur .rlmd{color:var(--sj-ink2)}
