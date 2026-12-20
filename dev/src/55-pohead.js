@@ -984,9 +984,9 @@ function pohSplitRows(l, live, tail) {
 var POH_INCO = [['DAP', 'DAP'], ['FCA', 'FCA']];
 function pohIncoOf(l, c) { var m = /^\s*(DAP|FCA)\b/i.exec(l.pjInco || (l !== c ? c.pjInco : '') || ''); return m ? m[1].toUpperCase() : ''; }   // 안 골랐으면 P\u004f에 적힌 조건(예: "DAP (South Korea)")의 앞말   // 인코텀즈(사용자 12/19 밤 "운송 옆에 인코텀즈 넣자. dap 또는 fca") = \ud56d\ucc28마다 l.pjInco, 안 고르면 주황 "확인 필요"
 function pohShipHtml(c, lots, live) {
-  var self = !lots.length, rows = self ? [c] : lots, prev = null, M = pohMods(c, lots), n = Math.max(1, lots.length);
+  var self = !lots.length, rows = self ? [c] : lots, prev = null, M = pohMods(c, lots), n = Math.max(1, lots.length), SB = pohSuB();
   var h = '<div class="pob pob2"><span class="pobl"><b class="pobn">2</b>선적<small>항차 · 배송</small></span><div class="pobc"><div class="polots"><span class="pon"><input class="pgi ponin" data-fk="pohn-' + c.id + '" data-id="' + c.id + '" data-c="pohLotN" value="' + n + '" inputmode="numeric" maxlength="2" aria-label="몇 \ud56d\ucc28 (숫자를 바꾸면 \ud56d\ucc28 줄이 생기거나 빠짐)" title="몇 \ud56d\ucc28? 숫자를 바꾸면 아래 \ud56d\ucc28 줄이 생기거나 뒤에서부터 빠짐 (빠진 \ud56d\ucc28는 삭제한 것에 7일 보관)" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span>\ud56d\ucc28</span></span>' +
-    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' × 수량</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">공장(GST) 예상 출하일</span><span title="출하일부터 희망 도착일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">희망 도착일</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
+    '<div class="trk polines' + (SB ? ' hassu' : '') + '" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' × 수량</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">공장(GST) 예상 출하일</span><span title="출하일부터 희망 도착일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">희망 도착일</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span>' + (SB ? pohSuHead() : '') + '</div>';
   rows.forEach(function (l, i) {
     var prom = pjDayOf(l.date), lv = live && !l.closed, W = pohRowWarn(l, i, prev), last = i === rows.length - 1, tail = last ? ' tl' : ''; prev = W.s;
     var cell = function (f) {
@@ -999,10 +999,10 @@ function pohShipHtml(c, lots, live) {
     var SH = l.closed || l.pjShipDone ? null : pohShipTone(l);   // 출하 완료 = 남은 날 색 없음
     h += '<div class="trkr poln' + (i === 0 ? ' f' : '') + (last ? ' l' : '') + (l.closed && !c.closed ? ' closed' : '') + (W.sb && !l.pjShipDone ? ' shipbad' : '') + (l.pjShipDone ? ' shipdone' : '') + (SH ? ' sh-' + SH.k : '') + (ui.sel === l.id ? ' cur' : '') + '" role="row" data-id="' + l.id + '"' + (SH ? ' title="' + SH.t + '"' : '') + '>' +
       '<span class="potr"><button type="button" class="trkn' + pohLotTag(self ? '단일' : pohLotLab(l, i)) + '" data-a="goCase" data-id="' + (self ? c.id : l.id) + '" title="' + (self ? '\ud56d\ucc28를 나누지 않은 P\u004f (한 번에 출하)' : '이 \ud56d\ucc28 고르기 (왼쪽 목록과 같음)') + '" tabindex="-1">' + esc(self ? '단일' : pohLotLab(l, i)) + '</button></span>' +
-      pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + '<span class="pomsep" aria-hidden="true">·</span>' + pohPick(l, 'pjInco', pohIncoOf(l, c), POH_INCO, (self ? '' : pohLotLab(l, i) + ' ') + '인코텀즈', lv) + '</div>' + cell('pjShip') + pohDaysCell(l) + cell('date') + pohDestCell(l, c, lv) + '<span class="powc"></span></div>' +
-      (l.pjShipDone ? pohTkRow(l, lv, self ? '' : pohLotLab(l, i) + ' ') : '') + pohSplitRows(l, lv, tail);   // 출하 완료 = 바로 밑 하위 줄 "운송장"(수주 113)
+      pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + '<span class="pomsep" aria-hidden="true">·</span>' + pohPick(l, 'pjInco', pohIncoOf(l, c), POH_INCO, (self ? '' : pohLotLab(l, i) + ' ') + '인코텀즈', lv) + '</div>' + cell('pjShip') + pohDaysCell(l) + cell('date') + pohDestCell(l, c, lv) + (SB ? pohSuIn(l, self ? '단일' : pohLotLab(l, i), live) : '') + '<span class="powc"></span></div>' +
+      (l.pjShipDone ? pohTkRow(l, lv, self ? '' : pohLotLab(l, i) + ' ') : '') + (SB ? pohSuRow(l, self ? '단일' : pohLotLab(l, i), live) : '') + pohSplitRows(l, lv, tail);   // 출하 완료 = 바로 밑 하위 줄 "운송장"(수주 113)
   });
-  return h + '</div></div>' + pohWarnHtml(c, lots) + pohCust(c, live) + '</div></div>' + pohSetupHtml(c, lots, live);   // Set-up = 3번 판(수주 110). 맨 아래 = 판매 구도 | Deliver to (12/20 사용자 "선적 제일 아랫부분에")
+  return h + '</div></div>' + pohWarnHtml(c, lots) + pohCust(c, live) + '</div></div>' + (SB ? '' : pohSetupHtml(c, lots, live));   // Set-up = 3번 판(수주 110). 맨 아래 = 판매 구도 | Deliver to (12/20 사용자 "선적 제일 아랫부분에")
 }
 /* 출하일 남은 날 → 항차 행 색(사용자 12/19 "90~60일 초록, 60~30일 노랑, 30일 미만 빨강, 지나면 짙은 회색" · "그 행을 전부"):
  * 행 전체 아주 옅게 + 출하일 칸 한 단계 진하게 + 행 왼쪽 막대. 90일 넘게 남았거나 날짜를 못 읽으면 색 없음 */
@@ -1320,17 +1320,29 @@ ACT.pohDone = function (el, e) {
  * 저장 = 항차(없으면 P\u004f) l.suWhen · suTeam · suPpl · suSt (더하기만) */
 var POH_SUST = [['plan', '예정'], ['done', '완료']];
 function pohSuTeams() { return ['글로벌CS팀']; }   // 12/20 사용자 "지원팀은 글로벌CS팀 직접입력 넣어" → 글로벌CS팀 + 직접 입력한 팀(기억, pohOwnOpts) + 직접 입력. 업무 분장 팀은 안 씀
+function pohSuCells(l, lab, live, compact) {   // Set-up 칸 다섯 [시기 · 인원 · 상태 · 고객 회신(+확정 일정) · 상세일정] = 3번 판 · 선적 줄 오른쪽(시안 B) 같은 칸
+  var lv = live && !l.closed, L = function (n) { return lab + ' Set-up ' + n; };
+  var inp = function (f, ph, cls) { return pohTa(l, 0, f, l[f] || '', ph, cls, L(cls === 'posuw' ? '시기' : cls === 'posut' ? '지원 팀' : '인원'), 'pohSuSet', 'posu', lv); };   // 글 칸 = 줄바꿈 칸(긴 글 안 잘림, 12/20 상시)
+  var st = pohSel(l, 0, 'suSt', l.suSt || '', POH_SUST.map(function (x) { return x[0]; }), '', 'posus' + (l.suSt === 'done' ? ' done' : ''), L('상태'), 'pohSuSet', 'posu', lv, false, function (v) { return (POH_SUST.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; });
+  return [sudFixed(l) ? sudFixShow(l, true) : inp('suWhen', compact ? '예: 1월 초' : '예: 1월 초 · 2027.1.12', 'posuw'), sudBoardPpl(l, lv, L), st, sudRepSel(l, lv, 'posu', L('메일 · 회신')) + sudFixIn(l, lv, 'posu', L), sudBoardLink(l)];
+}
+/* 시안 B(12/20 사용자 손그림 "SETUP을 위로 올려서" · "너무 좁아 보일까? 복잡하고?"): 3번 판 대신 선적 표 오른쪽 열(가는 세로선 + 머리 "Set-up").
+ * 넓은 창(apb ≥ 1500) = 항차 줄마다 같은 높이, 좁으면 그 항차 줄 밑 "└ Set-up" 하위 줄(운송장 줄 모양). 아직 시안: localStorage sj_sub = '1' 일 때만 */
+function pohSuB() { try { return localStorage.getItem('sj_sub') === '1'; } catch (e) { return false; } }
+function pohSuHead() { return '<span class="posuhc posuh1"><b>Set-up</b>시기</span><span class="posuhc">인원</span><span class="posuhc">상태</span><span class="posuhc">메일 · 회신</span><span class="posuhc"></span>'; }
+function pohSuIn(l, lab, live) { var X = pohSuCells(l, lab, live, true); return '<span class="posuin posui1">' + X[0] + '</span><span class="posuin">' + X[1] + '</span><span class="posuin">' + X[2] + '</span><span class="posuin posurep">' + X[3] + '</span><span class="posuin posudc">' + X[4] + '</span>'; }
+function pohSuRow(l, lab, live) {
+  var X = pohSuCells(l, lab, live, true), cell = function (k, html) { return '<span class="potkf">' + (k ? '<span class="potkl">' + k + '</span>' : '') + html + '</span>'; };
+  return '<div class="trkr poln powb posurow" role="row" data-id="' + l.id + '"><span class="potr"></span><div class="powbc"><span class="powbt">Set-up</span>' + cell('시기', X[0]) + cell('인원', X[1]) + cell('상태', X[2]) + cell('메일 · 회신', X[3]) + cell('', X[4]) + '</div></div>';
+}
 function pohSetupHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, T = pohSuTeams();
   var h = '<div class="pob pobsu"><span class="pobl"><b class="pobn">3</b>Set-up<small>현장 설치 지원</small></span><div class="pobc"><div class="trk posu" role="table" aria-label="Set-up">' +
-    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>인원</span><span>상태</span><span>고객 회신</span><span></span></div>';   // 12/20 사용자 "시기 인원 상태만 띄우고 나머진 다 상세일정으로" → 지원 팀은 상세일정 창 안
+    '<div class="posur posuh" role="row"><span></span><span>시기</span><span>인원</span><span>상태</span><span>메일 · 회신</span><span></span></div>';   // 12/20 사용자 "시기 인원 상태만 띄우고 나머진 다 상세일정으로" → 지원 팀은 상세일정 창 안
   rows.forEach(function (l, i) {
-    var lv = live && !l.closed, lab = self ? '단일' : pohLotLab(l, i), L = function (n) { return lab + ' Set-up ' + n; }, fk = function (f) { return 'posu-' + l.id + '-0-' + f; };
-    var inp = function (f, ph, cls) { return pohTa(l, 0, f, l[f] || '', ph, cls, L(cls === 'posuw' ? '시기' : cls === 'posut' ? '지원 팀' : '인원'), 'pohSuSet', 'posu', lv); };   // 글 칸 = 줄바꿈 칸(긴 글 안 잘림, 12/20 상시)
-    var st = pohSel(l, 0, 'suSt', l.suSt || '', POH_SUST.map(function (x) { return x[0]; }), '', 'posus' + (l.suSt === 'done' ? ' done' : ''), L('상태'), 'pohSuSet', 'posu', lv, false, function (v) { return (POH_SUST.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; });
+    var lab = self ? '단일' : pohLotLab(l, i), X = pohSuCells(l, lab, live);
     h += '<div class="posur' + (l.suSt === 'done' ? ' done' : '') + '" role="row" data-id="' + l.id + '"><span class="posun">' + esc(lab) + '</span>' +
-      '<span class="posuc">' + (sudFixed(l) ? sudFixShow(l, true) : inp('suWhen', '예: 1월 초 · 2027.1.12', 'posuw')) + '</span><span class="posuc">' + sudBoardPpl(l, lv, L) + '</span><span class="posuc">' + st + '</span>' +
-      '<span class="posuc posurep">' + sudRepSel(l, lv, 'posu', L('고객 회신')) + sudFixIn(l, lv, 'posu', L) + '</span><span class="posuc posudc">' + sudBoardLink(l) + '</span></div>';
+      '<span class="posuc">' + X[0] + '</span><span class="posuc">' + X[1] + '</span><span class="posuc">' + X[2] + '</span><span class="posuc posurep">' + X[3] + '</span><span class="posuc posudc">' + X[4] + '</span></div>';
   });
   return h + '</div></div></div>';
 }

@@ -4912,6 +4912,30 @@ T['수주 117: Set-up 고객 회신(12/20 사용자 "그것도 여튼 회신이 
   await p.keyboard.press('Control+z'); await Z(); assert.equal((await lot()).suFix1, undefined, 'Ctrl+Z');
   assert.deepEqual(h.errors, []); await h.close();
 };
+T['ZZ시안 Set-up 위치'] = async () => {
+  const out = process.env.SHOT; for (const B of [false, true]) for (const vw of [1280, 1536, 1920]) {
+    const d = apDoc(); const a = d.cases.find(c => c.id === 'a2l0');
+    Object.assign(a, { name: '1차 M-10 2대', mode: 'air', pjInco: 'FCA', pjShip: '2026-12-15', pjShipDone: true, pjCarr: 'FedEx', pjMawb: '180-00000000', pjHawb: 'K000000', suWhen: '1월 초', suPpl: '5', suSt: 'plan', suRep: 'wait', suRepWt: Date.parse('2026-12-14T00:00:00+09:00') });
+    d.cases.push(Object.assign({}, a, { id: 'a2l1', name: '2차 M-10 1대', qty: '1', order: 4, pjShip: '2027-02-10', pjShipDone: false, pjCarr: '', pjMawb: '', pjHawb: '', suWhen: '', suPpl: '', suSt: '', suRep: '', suRepWt: undefined, mode: 'sea', pjInco: 'DAP' }));
+    const h = await sjOpen({ doc: d, ap: true, viewport: { width: vw, height: 1100 } }), p = h.page; await p.waitForTimeout(300);
+    if (B) { await p.evaluate(() => localStorage.setItem('sj_sub', '1')); await p.click('.ctab[data-tab="chg"]'); await p.waitForTimeout(200); await p.click('.ctab[data-tab="board"]'); await p.waitForTimeout(400); }
+    const poh = p.locator('.apr[data-id="a2"] .poh'); await poh.scrollIntoViewIfNeeded();
+    const ov = await p.evaluate(() => { const r = document.querySelector('.apr[data-id="a2"] .poh').getBoundingClientRect(); return [...document.querySelectorAll('.apr[data-id="a2"] .poh *')].filter(e => e.offsetParent && e.getBoundingClientRect().right > r.right + 1).length; });
+    console.log((B ? 'B' : 'A'), vw, 'overflow', ov, 'inline', await p.locator('.posuin:visible').count(), 'subrow', await p.locator('.posurow:visible').count());
+    await poh.screenshot({ path: out + '/' + (B ? 'B' : 'A') + '-' + vw + '.png' });
+    assert.deepEqual(h.errors, []); await h.close();
+  }
+  { const d = apDoc(); Object.assign(d.cases.find(c => c.id === 'a2l0'), { suWhen: '1월 초', suPpl: '5', suSt: 'plan' });
+    const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(300);
+    const rep = p.locator('[data-fk="posu-a2l0-0-suRep"]'); console.log('opts', await rep.evaluate(e => [...e.options].map(o => o.text)));
+    await rep.selectOption('sent'); await Z(); console.log('sent', await rep.evaluate(e => e.options[e.selectedIndex].text), (await h.doc()).cases.find(c => c.id === 'a2l0').suSentAt);
+    await p.locator('.apr[data-id="a2"] .posud').click(); await Z(); await p.screenshot({ path: out + '/win-sent.png' });
+    await p.locator('[data-fk="sud-a2l0-0-suRep"]').selectOption('got'); await Z(); const L = (await h.doc()).cases.find(c => c.id === 'a2l0'); console.log('got', L.suRep, L.suSentAt, L.suRepAt);
+    await p.screenshot({ path: out + '/win-got.png' });
+    await p.evaluate(() => { window.__clip = ''; navigator.clipboard.writeText = (t) => { window.__clip = t; return Promise.resolve(); }; }); await p.locator('.sudpop [data-a="sudCopy"]').click(); await Z(); console.log(await p.evaluate(() => window.__clip));
+    await p.keyboard.press('Escape'); await Z(); await p.click('.ctab[data-tab="chg"]'); await Z(); await p.screenshot({ path: out + '/wk.png' });
+    assert.deepEqual(h.errors, []); await h.close(); }
+};
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

@@ -2,7 +2,7 @@
 .poh .posu{grid-template-columns:54px repeat(5,max-content)}
 /* 고객 회신(판 · 창 같은 칸): 안 고름 = 회색 "선택", 대기 = 주황 글(눈에 띄게, 느낌표 X), 받음 = 초록 + 확정 일정 [시작] ~ [끝] */
 .poh select.pgsel.sudrep.need{background-color:var(--sj-fill);color:var(--sj-ink3);font-weight:500}
-.poh select.pgsel.sudrep.wait{background-color:#fff1e0;color:#b45309;font-weight:600}
+.poh select.pgsel.sudrep.sent,.poh select.pgsel.sudrep.wait{background-color:#fff1e0;color:#b45309;font-weight:600}
 .poh select.pgsel.sudrep.got{background-color:#e3f3e8;color:#1f6b3a}
 .poh .posurep{gap:6px;flex-wrap:wrap}
 .poh .sudfix{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -95,3 +95,23 @@ html.sj .sudpop .sudr.sub textarea.pgi.pota{min-height:24px;padding:2px 7px;font
 .sudpop .sudft{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--sj-line,#e3e6ec)}
 .sudpop .sudft small{font-size:11.5px;color:var(--sj-ink3)}
 html.sj.pres .poh .posud,html.sj.pres .poh .posuds{display:none}
+/* 시안 B(12/20): Set-up = 선적 표 오른쪽 열. 넓으면 항차 줄 높이에 칸, 좁으면 항차 밑 "└ Set-up" 하위 줄. 아직 시안(localStorage sj_sub) */
+.poh .posuhc,.poh .posuin{display:none}
+.poh .posurow .powbt{color:var(--sj-ink2,#3f4653)}
+.poh .posurow textarea.pgi.pota{max-width:200px}
+.poh .posurow .potkf{gap:5px}
+.poh .posuin{align-items:center;min-width:0;min-height:26px}
+.poh .posuin textarea.pgi.pota{max-width:200px}
+.poh .posuhc>b{display:inline-block;margin-right:6px;padding:0 5px;border-radius:3px;background:var(--sj-ink2,#3f4653);color:#fff;font-size:11px;font-weight:600;line-height:16px}
+@container apb (min-width: 1500px){
+  .poh .polines.hassu{grid-template-columns:54px repeat(6,max-content) repeat(5,max-content) minmax(0,max-content);column-gap:10px}   /* 열 최소 폭(카드끼리 맞춤)은 빼고 내용만큼: Set-up 자리 먼저 */
+  .poh .polines.hassu .posuin .posuds{display:none}
+  .poh .polines.hassu .posuin textarea.pgi.pota{max-width:120px}
+  .poh .polines.hassu .posuin{align-self:stretch;align-items:flex-start}
+  html.sj .poh .polines.hassu .posuin textarea.pgi.pota{min-height:26px;height:26px;padding-top:3px;padding-bottom:3px;line-height:20px}
+  html.sj .poh .polines.hassu .posuin textarea.pgi.pota.bang{padding-left:25px}
+  .poh .polines.hassu .posuhc,.poh .polines.hassu .posuin{display:flex}
+  .poh .polines.hassu .posurow{display:none}
+  .poh .polines.hassu .posuh1,.poh .polines.hassu .posui1{margin-left:4px;padding-left:16px;border-left:1px solid var(--sj-line2,#c9ced8)}
+  .poh .polines.hassu .posui1{align-self:stretch;margin-top:-4px;margin-bottom:-4px;padding-top:4px;padding-bottom:4px}
+}
