@@ -30,7 +30,7 @@ function pohLotWasAuto(nm, k, o) { return nm === pohLotAuto(k, o.model) || nm ==
 function sjRailLot(c) { var p = parentOf(c); return pohLotLab(c, p ? lotsOfOrder(p).indexOf(c) : 0); }
 function pohLotTag(t) { return t === '단일' ? ' one' : ''; }   // "단일" = 작은 테 딱지   // 왼쪽 목록 항차 줄 앞 작은 회색 "1항차"(가지 선 바로 뒤, 사용자 12/19 밤 그림)
 function sjPoNum(c) { return String(c.pjPo || '').trim().replace(/^p\.?\s*o(?![a-z가-힣])\.?\s*(?:no(?![a-z가-힣])\.?)?\s*[:#.]?\s*/i, ''); }   // 적은 P\u004f 번호(앞에 "P\u004f" · "P\u004f No."를 붙여 적었으면 뺌). 12/20 사용자 "왜 잘리는데 글씨": "Power Supply"의 Po를 떼던 것 → 뒤에 글자가 이어지면 안 뗌
-function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = [제품 딱지] 번호, 그 밑 연한 작은 글 한 줄 "모델 ×n · 모델 ×n → 도착(도시)"
+function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = [제품 딱지] 번호, 그 밑 연한 작은 글 "모델(n대) · 모델(n대) → 도착(도시)" (길면 줄바꿈)
   /* 수주 112: 사용자 "PO 번호 밑으로 · 조금 작은 글씨로 모델명 · (모델)(2대) -> (고객사)(도시)" → 번호 밑 줄.
    * 수주 114(12/20 사용자 "너무 지저분하고 너무 글씨가 많은데"): "P\u004f No." 이름표 뺌(번호만, 빈 번호 "확인 필요"는 그대로) · 밑 줄 = 한 줄 · 한 단계 연한 회색 ·
    * 도착 = 최종 받는 곳만(3자 무역 중간 단계 뺌), 업체 이름과 같으면(대소문자 무시) 도시만 */
@@ -38,10 +38,12 @@ function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = [제품 딱지] 번호, 
   try { lots = lotsOfOrder(c) || []; } catch (e) { lots = []; }
   /* 수주 119(12/20 사용자 "이건 뭐야 어디로 파는지 왜 안 적어"): 항차 있는 PO도 번호 밑에 도착만 "→ 도착(도시)"(모델은 항차 줄에). 항차마다 도착이 다르면 PO 밑 대신 항차 줄 끝(sjRailLotDest). 비면 "→ 도착지 확인 필요" */
   var dest = sjRailDestOf(c, city) || '도착지 확인 필요', split = lots.length > 1 && sjRailLotSplit(c, lots);
-  var M = []; if (!lots.length) { try { M = pohMods(c, lots).filter(function (x) { return String(x.m || '').trim() || String(x.q || '').trim(); }); } catch (e) { M = []; } }
-  var ms = M.map(function (x) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return m + (q ? ' ×' + q : ''); }).join(' · ');
-  var s = split ? '' : ms + (ms ? ' → ' : '→ ') + dest;
-  var sub = s ? '<span class="rlmd" title="' + esc(s) + '">' + esc(s) + '</span>' : '';
+  /* 수주 124(12/20 사용자 "이것도 그냥 적으라고 어떤 걸 보내는지" · "(모델)(2대) 이런 식으로"): 항차가 있어도 P\u004f 모델 줄 전체 = "모델(n대)". 항차마다 도착이 다르면 모델만(도착은 항차 줄 끝) */
+  var M = []; try { M = pohMods(c, lots).filter(function (x) { return String(x.m || '').trim() || String(x.q || '').trim(); }); } catch (e) { M = []; }
+  var ms = M.map(function (x) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return m + (q ? '(' + q + '대)' : ''); }).join(' · ');
+  var s = split ? ms : ms + (ms ? ' → ' : '→ ') + dest;
+  var seg = function (t) { return '<span class="rlsg">' + esc(t) + '</span>'; };   // 좁은 목록 = 덩어리(모델 하나 · 도착) 사이에서만 줄바꿈("도착/지"처럼 낱말 중간에서 안 꺾임)
+  var sub = s ? '<span class="rlmd" title="' + esc(s) + '">' + M.map(function (x, k) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return seg(m + (q ? '(' + q + '대)' : '') + (k < M.length - 1 ? ' ·' : '')); }).join(' ') + (split ? '' : (ms ? ' ' : '') + seg('→ ' + dest)) + '</span>' : '';
   var top = rfqIs(c) ? '<span class="rlrfq" title="견적 요청(RFQ) 단계 · P\u004f 전">RFQ</span>' : (n ? '<span class="tx" title="P\u004f No. ' + esc(n) + '">' + esc(n) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</span>') + rfqRailHtml(c);
   return sjRailKinds(c) + (sub ? '<span class="rlpo"><span class="rlpo1">' + top + '</span><span class="rlmods">' + sub + '</span></span>' : top);
 }
@@ -768,7 +770,7 @@ function pohModsHtml(c, lots, kind, live) {
       '<span class="pomg" role="group" aria-label="우리 ' + thing + ' ' + (i + 1) + '"><b class="pomno" title="' + (i + 1) + '번 모델">' + (i + 1) + '</b><span class="pombd">' +
         '<span class="pomhl">' + pohCell('pomcl', pohModLab(kind), pohIn(c, i, 'm', x.m, POH_EX.m, 'pomm', L, 'pohModSet', 'pohm', live)) +
           (kind === 'scr' ? pohCell('pomwc', '방식', pohWSel(c, i, x, L, live), '스크러버 방식 (Burn-Wet · Plasma-Wet …)') : '') + spec +
-          '<span class="pox" aria-hidden="true">×</span>' + pohCell('pomcl pomqc', '판매 수량', pohIn(c, i, 'q', x.q, POH_EX.q, 'pomq', L + ' 판매 수량', 'pohModSet', 'pohm', live)) + note + '</span>' +
+          pohCell('pomcl pomqc', '판매 수량', pohIn(c, i, 'q', x.q, POH_EX.q, 'pomq', L + ' 판매 수량', 'pohModSet', 'pohm', live) + '<span class="pou pomqu">대</span>') + note + '</span>' +
         (det ? '<span class="pomdt pombr">' + (kind === 'chi' ? det : '<span class="pobrr">' + det + '</span>') + '</span>' : '') + '<span class="pomdt pomprw">' + price + '</span></span></span>' +
       '<span class="poar" aria-hidden="true"><small>연결</small><svg width="46" height="12" viewBox="0 0 46 12"><path d="M1 6h42M37 1.5 43.5 6 37 10.5"/></svg><em>물리는 Main Tool</em></span>' +
       '<span class="pomt" role="group" aria-label="' + esc(L) + ' 물리는 Main Tool">' +
@@ -871,6 +873,16 @@ function pohCust(c, live) {
 var POH_SITE = [['pjCountry', '국가명', '확인 필요'], ['pjPlace', '도시명', '확인 필요'], ['pjPlant', '공장명', '확인 필요'], ['pjFab', '팹명', '확인 필요']];   // 12/19 밤 사용자 "국가명 · 도시명 · 공장명 · 팹명"(pjCountry 새 칸, 옛 값은 나누지 않음)   // 순서 도시 → 공장 → 팹(사용자 12/19 밤)
 var POH_DEST = [['destCity', 'pjPlace', '확인 필요'], ['dest', 'pjPlant', '확인 필요'], ['destFab', 'pjFab', '확인 필요']];
 function pohSite4(c) { return POH_SITE.map(function (x, i) { return (i ? '<span class="posep" aria-hidden="true">›</span>' : '') + pohCell('posc', x[1], apF(c, x[0], x[2])); }).join(''); }
+/* 수주 124 (12/20 사용자 "야 이거 목표. PO별로 나눠. PO 목표"): 업체마다 하나이던 "목표"(co.bgl) → P\u004f마다 "P\u004f 목표"(c.pjGoal, 카드 머리 바로 밑 줄바꿈 칸).
+ * 안 고친 P\u004f(pjGoal 칸 자체가 없음) = 그 업체 목표를 처음 값으로 보여 줌(자료는 고칠 때 그 P\u004f에만 저장, co.bgl은 그대로). 비우면 빈 값 저장 + 빨간 느낌표 */
+function poGoalVal(c) {
+  if (Object.prototype.hasOwnProperty.call(c, 'pjGoal')) return String(c.pjGoal || '');
+  var co = IX.company && IX.company[c.companyId]; return co && typeof sjBg === 'function' ? sjBg(co).map(function (x) { return String(x.t || '').trim(); }).filter(Boolean).join(' / ') : '';
+}
+function poGoalHtml(c) {
+  var v = poGoalVal(c);
+  return '<div class="pogoal"><span class="pok">P\u004f 목표</span><textarea rows="1" class="apf autoh pogli" data-fk="apf-' + c.id + '-pjGoal" data-id="' + c.id + '" data-f="pjGoal" data-c="apSet" data-e="apFEnter" data-nl="1" placeholder="확인 필요" aria-label="P\u004f 목표" spellcheck="false"' + (c.closed ? ' readonly' : '') + '>' + esc(v) + '</textarea></div>';
+}
 function pohTop(c, lots, open, live) {
   var showNm = !c.pjPo || String(c.name || '').indexOf(c.pjPo) < 0, kind = pohKindCur(c, lots);
   var pd = parseDateIn(c.pjPoD || '', now(), true), pod = pd && parseRdd(pd), podTxt = pod && !pod.month ? pohWd(pod.t) : c.pjPoD || '';
@@ -880,7 +892,7 @@ function pohTop(c, lots, open, live) {
     '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="확인 필요" title="' + esc(rfqPoDTitle(c, 'P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)')) + '" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' + rfqHeadHtml(c, live)) +   // RFQ면 P\u004f No. · Date 대신 안내, P\u004f면 대조 안 한 RFQ 값 수
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +
     '<span class="pohend"><span class="pok">P\u004f 종류</span>' + pohPick(c, 'pjPoKind', pjPoKindName(c.pjPoKind) ? c.pjPoKind : '', PJ_POKIND, 'P\u004f 종류', live) + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) + '</span>' +   // 펼치기 단추 없음(사용자 12/19 "없애 그냥")
-    '</div><div class="pob pob1"><span class="pobl"><b class="pobn">1</b>기본<small>장비 · 금액</small></span><div class="pobc"><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span></div></div>';   // 기본 = 모델 표 + P\u004f 합계. 고객사 · Deliver to는 선적 맨 아래(12/20 사용자)
+    '</div>' + poGoalHtml(c) + '<div class="pob pob1"><span class="pobl"><b class="pobn">1</b>기본<small>장비 · 금액</small></span><div class="pobc"><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span></div></div>';   // 기본 = 모델 표 + P\u004f 합계. 고객사 · Deliver to는 선적 맨 아래(12/20 사용자)
 }
 CHG.pohPoD = function (el) {
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed) return false;
@@ -968,13 +980,13 @@ function pohDaysFit() {   // 지우기 · 재기 · 쓰기를 한꺼번에(번�
   V.forEach(function (v) { v[0].style.width = v[1]; v[0].style.marginLeft = v[2]; });
 }
 function pohMQ(l, live, self, M) {
-  if (self) { var t = M.filter(function (x) { return x.m || x.q; }).map(function (x) { return esc(x.m || '?') + ' <span class="pox">×</span>' + esc(x.q || '?') + pohMtTag(x.mt); }).join(' + '); return '<div class="trkc pomq ro" data-f="model">' + (t || '<span class="z">—</span>') + '</div>'; }
+  if (self) { var t = M.filter(function (x) { return x.m || x.q; }).map(function (x) { return esc(x.m || '?') + '(' + esc(x.q || '?') + '대)' + pohMtTag(x.mt); }).join(' + '); return '<div class="trkc pomq ro" data-f="model">' + (t || '<span class="z">—</span>') + '</div>'; }
   var o = IX.cs[l.parent], E = (pohLotEff(o)[l.id]) || { m: String(l.model || '').trim(), q: qtyBare(l.qty) }, ks = pohUniq(M.map(function (x) { return String(x.m || '').trim(); }).filter(Boolean));
   var opts = ks.map(function (m) { return [m, m]; }); if (E.m && !ks.some(function (m) { return pohKey(m) === pohKey(E.m); })) opts.push([E.m, E.m]);   // 위 목록에 없는 옛 값은 그대로 보여 줌(아래 경고)
   var mod = ks.length === 1 && pohKey(E.m) === pohKey(ks[0]) ? '<span class="trkro pomro" title="위 모델 줄의 모델 (하나뿐이라 그대로)">' + esc(E.m) + '</span>' :
     pohPick(l, 'model', E.m, opts, apLotName(l) + ' GST 모델명 (위 모델 줄에서 고르기)', live).replace('data-c="pohPick"', 'data-c="pohLotSet"').replace('data-fk="pohp-' + l.id + '-model"', 'data-fk="trk-' + l.id + '-model"');
   var lq = l.qty, qc; l.qty = E.q; qc = pohLotCell(l, 'qty', live, POH_EX.q); l.qty = lq;
-  return '<div class="trkc pomq" data-f="model">' + mod + '<span class="pox" aria-hidden="true">×</span>' + qc + pohMtTag(pohMtOf(M, E.m)) + '</div>';
+  return '<div class="trkc pomq" data-f="model">' + mod + qc + '<span class="pou">대</span>' + pohMtTag(pohMtOf(M, E.m)) + '</div>';   // 수주 124: "모델 × n" → "모델 [n]대"(사용자 "(모델)(2대) 이런 식으로")
 }
 function pohDestCell(l, c, live) {   // 항차 도착지 = 위 Deliver to 값을 그대로 보여 주기만(12/19 밤 사용자 "선적 도착지는 딜리버 투에서 그대로 불러와서 출력만"). 예전 항차 도착지 값(l.dest 등) · 대별 도착지(pjSplit/pjSets)는 저장만 남김
   var P = c || {}, V = POH_SITE.map(function (x) { return String(P[x[0]] || '').trim(); }).filter(Boolean);
@@ -1008,7 +1020,7 @@ function pohDoneLab(rows, k, est, done) {
 function pohShipHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, prev = null, M = pohMods(c, lots), n = Math.max(1, lots.length);
   var h = '<div class="pob pob2"><span class="pobl"><b class="pobn">2</b>선적<small>항차 · 배송</small></span><div class="pobc"><div class="polots"><span class="pon"><input class="pgi ponin" data-fk="pohn-' + c.id + '" data-id="' + c.id + '" data-c="pohLotN" value="' + n + '" inputmode="numeric" maxlength="2" aria-label="몇 \ud56d\ucc28 (숫자를 바꾸면 \ud56d\ucc28 줄이 생기거나 빠짐)" title="몇 \ud56d\ucc28? 숫자를 바꾸면 아래 \ud56d\ucc28 줄이 생기거나 뒤에서부터 빠짐 (빠진 \ud56d\ucc28는 삭제한 것에 7일 보관)" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span>\ud56d\ucc28</span></span>' +
-    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' × 수량</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">' + pohDoneLab(rows, 'pjShipDone', '공장(GST) 예상 출하일', '공장(GST) 출하일') + '</span><span title="출하일부터 희망 도착일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">' + pohDoneLab(rows, 'pjArrDone', '희망 도착일', '도착일') + '</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
+    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' · 대수</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">' + pohDoneLab(rows, 'pjShipDone', '공장(GST) 예상 출하일', '공장(GST) 출하일') + '</span><span title="출하일부터 희망 도착일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">' + pohDoneLab(rows, 'pjArrDone', '희망 도착일', '도착일') + '</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
   rows.forEach(function (l, i) {
     var prom = pjDayOf(l.date), lv = live && !l.closed, W = pohRowWarn(l, i, prev), last = i === rows.length - 1, tail = last ? ' tl' : ''; prev = W.s;
     var cell = function (f) {
@@ -1081,7 +1093,7 @@ function pohWarnHtml(c, lots) {
     /* 문구(사용자 12/19 "무슨 말이야" → "워딩만 바꿔줘"): 같은 원인(이름이 다름)은 한 줄 "모델명 불일치: 3차 X ↔ 위 Y" */
     var lone = ord.filter(function (k) { return !by[k].n; });
     odd.forEach(function (t, j) { var k = lone[j]; R.push('모델명 불일치: ' + t + (k ? ' ↔ 위 ' + by[k].m : ' (위 모델 목록에 없음)')); });
-    lone.slice(odd.length).forEach(function (k) { var x = by[k]; R.push(x.m + ' ×' + (x.poOk ? x.po : '?') + ': \ud56d\ucc28 줄이 없음'); all = false; });
+    lone.slice(odd.length).forEach(function (k) { var x = by[k]; R.push(x.m + '(' + (x.poOk ? x.po : '?') + '대): \ud56d\ucc28 줄이 없음'); all = false; });
     if (lone.length) all = false;
     ord.forEach(function (k) {
       var x = by[k];
@@ -1120,7 +1132,7 @@ function pohToolSum(x, kd) {
 }
 function pohToolsHtml(c, live) {
   var T = pohTools(c), rows = T.length ? T : [{ t: '', p: '', s: '', ch: '' }], kd = pohKindOf(c), MM = pohMods(c, pohLots(c));
-  var LK = rows.map(function (x) { var t = String(x.t || '').trim(); return t ? MM.filter(function (m) { return m.m && String(m.mt || '').trim() === t; }).map(function (m) { return m.m + (m.q ? ' ×' + m.q : ''); }).join(', ') : ''; });   // 물리는 GST 모델(기본 띠에서 고른 것)
+  var LK = rows.map(function (x) { var t = String(x.t || '').trim(); return t ? MM.filter(function (m) { return m.m && String(m.mt || '').trim() === t; }).map(function (m) { return m.m + (m.q ? '(' + m.q + '대)' : ''); }).join(', ') : ''; });   // 물리는 GST 모델(기본 띠에서 고른 것)
   var h = '<div class="pob pob3"><span class="pobl">Main Tool</span><div class="pobc"><div class="potools" role="list" aria-label="Main Tool">';
   rows.forEach(function (x, i) {
     var L = function (n) { return 'Main Tool ' + (i + 1) + ' ' + n; }, own = function (f) { return live && ui.pohOwn === 'poht-' + c.id + '-' + i + '-' + f; };

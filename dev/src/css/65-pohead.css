@@ -268,12 +268,11 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .podest .trkro{min-width:0;font-size:13.5px;font-weight:500;color:var(--sj-ink);white-space:normal;overflow-wrap:anywhere}
 .poh .poneed{display:inline-block;padding:0 8px;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 1px #edc27a;font-size:13.5px;font-weight:600;line-height:26px;color:var(--sj-need-ink);white-space:nowrap}   /* 고르는 칸이 아님(위 Deliver to가 비었다는 표시) → 주황 면 대신 주황 테: 드롭다운과 구분 */
 /* 출하일 남은 날(사용자 12/19): 90~60일 초록 · 60~30일 노랑 · 30일 미만 빨강 · 지남 회색. 줄은 옅은 면, 출하일 칸은 진한 면 */
-.poh .poln.sh-g{--sh:var(--sj-g-ink);--shr:var(--sj-g-row);--shc:var(--sj-g-chip)}
-.poh .poln.sh-y{--sh:var(--sj-y-ink);--shr:var(--sj-y-row);--shc:var(--sj-y-chip)}
-.poh .poln.sh-r{--sh:var(--sj-r-ink);--shr:var(--sj-r-row);--shc:var(--sj-r-chip)}
-.poh .poln.sh-p{--sh:var(--sj-p-ink);--shr:var(--sj-p-row);--shc:var(--sj-p-chip)}
-.poh .poln[class*=" sh-"] .trkin,.poh .poln[class*=" sh-"] .pgi:not(.need){background-color:#fff}   /* 색 면 위 칸은 흰 면 */
-.poh .poln[class*=" sh-"] .trkc[data-f="pjShip"] .trkin{background-color:var(--shc);font-weight:600}
+.poh .poln.sh-g{--sh:var(--sj-g-ink)}
+.poh .poln.sh-y{--sh:var(--sj-y-ink)}
+.poh .poln.sh-r{--sh:var(--sj-r-ink)}
+.poh .poln.sh-p{--sh:var(--sj-p-ink)}
+/* 수주 124 (12/20 사용자 "예상 출하일 색상이랑 출하 완료 색상이 동일하게 그린이라 헷갈리는데" · "색상의 문제야"): 남은 날 = 앞 "D-n" 글씨 색만. 줄 바탕 · 출하일 칸 면 색은 뺌 → 초록 면 칸 = 출하 · 도착 완료 하나 */
 .poh .poln.shipbad .trkc[data-f="pjShip"] .trkin{background-color:var(--sj-bad-bg);color:var(--sj-bad);font-weight:600}   /* 요일이 틀린 출하일 = 빨간 면(남은 날 색 면 위 빨간 글은 서로 싸움). 남은 날 색은 줄 면 · D-n에 그대로 */
 .poh .trkc.late .trkin{color:var(--sj-bad);font-weight:600}
 .poh .poln.closed{opacity:.55}
@@ -393,3 +392,10 @@ html.sj select.specin.need{padding-left:24px;background-image:var(--sj-bang);bac
 @container apb (max-width: 1300px){ .poh .poln .trkc.podays{min-width:64px} .poh .poln .trkc.podays.pond{min-width:76px} .poh .podays .poarl>.pomdq{display:none} .poh .podays.pond::after{display:none} .poh .podays .pomdq2{display:flex;justify-content:center;min-height:12px;margin:0;line-height:12px} }   /* 좁은 창: 열을 안 넓히고 양옆 틈으로 조금 넘침 */
 html.sj.pres .poh .podays :is(.pomdq,.pomdq2){display:none}
 .poh .poh0 .podlx{font-style:normal;font-size:11.5px;font-weight:400;color:var(--sj-ink3);white-space:nowrap}
+.poh .pomqc>.pocv{align-items:center}   /* 수주 124: 판매 수량 [n]대 (× 표기 뺌, 사용자 "(모델)(2대) 이런 식으로") */
+/* 수주 124: P\u004f 목표 = 카드 머리 바로 밑 한 줄(이름표 | 줄바꿈 칸, 잘림 없음) */
+.poh .pogoal{display:flex;align-items:flex-start;gap:10px;padding:6px 14px;border-bottom:1px solid var(--sj-line)}
+.poh .pogoal>.pok{flex:none;font-size:12px;font-weight:600;line-height:26px;color:var(--sj-ink2)}
+.poh .pogoal>.pogli{flex:1 1 auto;min-width:0;max-width:960px;white-space:pre-wrap;overflow-wrap:anywhere}
+html.sj.pres .poh .pogoal:has(>.pogli:placeholder-shown){display:none}
+.poh .poln .trkc.pomq>.pou{margin-left:-3px}   /* 수주 124: 수량 칸 바로 뒤 "대" (1280에서 열이 안 넓어지게) */
