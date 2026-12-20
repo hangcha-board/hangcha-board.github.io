@@ -32,7 +32,7 @@ var WK_CASE = {
   pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
   stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모',
   pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태',   // 수주 110
-  suRep: 'Set-up 메일 · 회신', suSentAt: 'Set-up 메일 보낸 날짜', suRepAt: 'Set-up 회신 받은 날짜', suBook: 'Set-up 항공권 · 호텔 예약', suFix0: 'Set-up 확정 일정 시작', suFix1: 'Set-up 확정 일정 끝',   // 수주 114 상세일정(65-sud.js)
+  suRep: 'Set-up 고객사향 일정 컨펌 메일 발송', suSentAt: 'Set-up 메일 보낸 날짜', suRepAt: 'Set-up 회신 받은 날짜', suBook: 'Set-up 항공권 · 호텔 예약', suFix0: 'Set-up 확정 일정 시작', suFix1: 'Set-up 확정 일정 끝',   // 수주 114 상세일정(65-sud.js)
   pjCarr: '운송사(선사)', pjMawb: 'MAWB', pjHawb: 'HAWB', pjBl: 'B/L 번호'   // 수주 113 운송장
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
