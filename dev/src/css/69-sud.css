@@ -1,5 +1,5 @@
 /* Set-up 상세일정 (수주 114, 65-sud.js) ─ 판 줄 끝 작은 글씨 "상세일정" + 떠 있는 창(세 덩어리 · 번호 · 하위 = 가지 · 들여쓰기 · 작은 글씨 · 합계 굵게) */
-.poh .posu{grid-template-columns:54px repeat(5,max-content)}
+.poh .posu{grid-template-columns:54px repeat(4,max-content)}
 .poh .posudc{gap:6px}
 .poh .posud{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 2px;border:0;background:none;font:inherit;font-size:12px;font-weight:500;color:#0a5cff;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(10,92,255,.35);white-space:nowrap;cursor:pointer}
 .poh .posud:hover{text-decoration-color:#0a5cff}
@@ -26,7 +26,8 @@
 .sudpop .sudk{position:relative;align-self:start;font-size:12.5px;font-weight:500;line-height:26px;color:var(--sj-ink2);white-space:nowrap}
 .sudpop .sudv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
 .sudpop .sudhint{font-size:11.5px;color:var(--sj-ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
-.sudpop .sudwarn{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;background:var(--sj-bad-bg,#fdeceb);font-size:12px;font-weight:600;color:var(--sj-bad,#c9302c);white-space:nowrap}
+.sudpop .sudwarn{font-size:12px;color:var(--sj-ink3);white-space:nowrap}   /* 회신 대기 = 회색 글(빨강 X, 사용자 "상세일정은 느낌표 없어도 돼") */
+.sudpop .sudet select.pgsel.need{background-color:var(--sj-fill);color:var(--sj-ink3);font-weight:500}   /* 안 고른 칸 = 주황 "확인 필요" 대신 회색 "선택" */
 .sudpop select.sudrep.got{background-color:#e3f3e8;color:#1f6b3a}
 .sudpop .sudr1.sub .sudk{padding-left:22px;font-size:12px;color:var(--sj-ink3)}
 .sudpop .sudr1.sub .pochk{margin:0;font-size:12.5px}

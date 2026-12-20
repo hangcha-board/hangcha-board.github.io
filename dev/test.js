@@ -4429,27 +4429,18 @@ T['수주 111: Set-up(12/20 사용자 "1월 초에 출장 셋업 있다잖아, �
   const fk = (k) => p.locator('[data-fk="' + k + '"]'), lot = async () => (await h.doc()).cases.find(c => c.id === 'a2l0');
   const B = p.locator('.apr[data-id="a2"] .pobsu');
   assert.ok(/^3\s*Set-up/.test(await B.locator('.pobl').innerText()), '3번 판 Set-up');
-  assert.deepEqual((await B.locator('.posuh span').allInnerTexts()).filter(Boolean), ['시기', '지원 팀', '인원', '상태'], '머리 줄');
+  assert.deepEqual((await B.locator('.posuh span').allInnerTexts()).filter(Boolean), ['시기', '인원', '상태'], '머리 줄(수주 116: 지원 팀은 상세일정 창 안, 사용자 "시기 인원 상태만")');
   assert.equal(await B.locator('.posur[data-id]').count(), 1, '항차마다 한 줄');
-  assert.equal(await B.locator('.posur[data-id] .bang').count(), 4, '빈 칸 4개 = 느낌표 4개');
-  const opts = (await fk('posu-a2l0-0-suTeam').locator('option:not([disabled])').allInnerTexts()).filter(t => t.trim() && t !== '—' && t !== '확인 필요'); const teams = ['글로벌CS팀'];
-  assert.deepEqual(opts, ['글로벌CS팀', '직접 입력'], '팀 목록 = 글로벌CS팀 · 직접 입력(수주 112, 사용자 "지원팀은 글로벌CS팀 직접입력 넣어") ' + opts);
+  assert.equal(await B.locator('.posur[data-id] .bang').count(), 3, '빈 칸 3개 = 느낌표 3개');
   await fk('posu-a2l0-0-suWhen').click(); await p.keyboard.type('1월 초'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  await fk('posu-a2l0-0-suTeam').selectOption(teams[0]); await Z();
   await fk('posu-a2l0-0-suSt').selectOption('plan'); await Z();
-  const L = await lot(); assert.deepEqual([L.suWhen, L.suTeam, L.suSt], ['1월 초', teams[0], 'plan'], '저장');
-  /* 직접 입력한 팀 = 기억해서 다음부터 목록에 */
-  await fk('posu-a2l0-0-suTeam').selectOption('\u0001own'); await Z(); await p.keyboard.type('설치팀'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  assert.equal((await lot()).suTeam, '설치팀', '직접 입력 저장'); assert.equal(await fk('posu-a2l0-0-suTeam').evaluate(e => e.tagName), 'SELECT', '저장하면 다시 고르는 칸');
-  const o2 = (await fk('posu-a2l0-0-suTeam').locator('option:not([disabled])').allInnerTexts()).filter(t => t.trim() && t !== '—' && t !== '확인 필요');
-  assert.deepEqual(o2, ['글로벌CS팀', '설치팀', '직접 입력'], '직접 적은 팀 기억 ' + o2);
-  await fk('posu-a2l0-0-suTeam').selectOption('글로벌CS팀'); await Z();
+  const L = await lot(); assert.deepEqual([L.suWhen, L.suSt], ['1월 초', 'plan'], '저장');
   assert.equal(await B.locator('.posur[data-id] .bang').count(), 1, '적은 칸은 느낌표 사라짐(인원만 남음)');
   const over = await p.evaluate(() => { const c = document.querySelector('.apr[data-id="a2"] .poh').getBoundingClientRect(); return [...document.querySelectorAll('.apr[data-id="a2"] .pobsu *')].filter(x => x.getBoundingClientRect().right > c.right + 0.5).length; });
   assert.equal(over, 0, '1280에서 카드 밖으로 안 넘침');
   await p.click('.ctpres'); await Z();
   const pv = await p.evaluate(() => { const r = document.querySelector('.apr[data-id="a2"] .pobsu .posur[data-id]'); return [document.querySelector('.apr[data-id="a2"] .pobsu').checkVisibility(), [...r.children].map(c => c.checkVisibility({ visibilityProperty: true }))]; });
-  assert.deepEqual(pv, [true, [true, true, true, false, true, false]], JSON.stringify(pv) + '프레젠테이션 = 빈 인원 칸만 자리 비움(열 안 어긋남)');
+  assert.deepEqual(pv, [true, [true, true, false, true, false]], JSON.stringify(pv) + '프레젠테이션 = 빈 인원 칸만 자리 비움(열 안 어긋남)');
   assert.deepEqual(h.errors, []); await h.close();
   /* Set-up이 다 비면 프레젠테이션에서 판째 뺌 */
   const g = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1536, height: 1100 } }); await g.page.waitForTimeout(300); await g.page.click('.ctpres'); await g.page.waitForTimeout(200);
@@ -4781,7 +4772,7 @@ T['수주 115: Set-up 상세일정(12/20 사용자 "이 내용 다 적어야 하
   const B = p.locator('.apr[data-id="a2"] .pobsu');
   const link = B.locator('.posur[data-id="a2l0"] .posud'); assert.equal(await link.innerText(), '상세일정', '판 줄 끝 작은 글씨 "상세일정"');
   assert.ok(parseFloat(await link.evaluate(e => getComputedStyle(e).fontSize)) <= 12.5, '작은 글씨');
-  assert.equal(await B.locator('.posuh > span').count(), 6, '머리 줄 열 = 줄 칸 수');
+  assert.equal(await B.locator('.posuh > span').count(), 5, '머리 줄 열 = 줄 칸 수'); assert.equal(await B.locator('.posur[data-id="a2l0"] [data-f="suTeam"]').count(), 0, '판에 지원 팀 칸 없음(수주 116, 상세일정 창 안)');
   await link.click(); await Z();
   assert.equal(await p.locator(W).count(), 1, '창이 뜸'); if (process.env.SHOT) await p.locator(W).screenshot({ path: process.env.SHOT + '/first-win.png' }); assert.equal(await p.locator(W + ' .prch .winmax').count(), 1, '공통 창(옮기기 · 최대화)');
   assert.deepEqual((await p.locator(W + ' .sudh').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()), ['1 출장 일정', '2 출장 인원', '3 현장 대응 계획'], '세 덩어리 번호');
@@ -4791,8 +4782,9 @@ T['수주 115: Set-up 상세일정(12/20 사용자 "이 내용 다 적어야 하
   await fk('sud-a2l0-0-suWhen').click(); await p.keyboard.type('2026.12.28'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await lot()).suWhen, '2026.12.28', '시기 저장'); assert.equal(await fk('posu-a2l0-0-suWhen').inputValue(), '2026.12.28', '판 시기 칸 = 같은 값');
   assert.equal(await p.locator(W).count(), 1, 'Enter 뒤에도 창 그대로');
-  assert.ok(/회신 대기 · Set-up D-12/.test(await p.locator(W + ' .sudwarn').innerText()), '회신 대기 + 2주 안 = 빨간 경고');
-  assert.equal(await B.locator('.posud.late .sudlate').count(), 1, '판 링크에도 빨간 !');
+  assert.ok(/회신 대기 · Set-up D-12/.test(await p.locator(W + ' .sudwarn').innerText()), '회신 대기 + 2주 안 = 안내 글');
+  assert.equal(await p.locator(W + ' .bang, ' + W + ' .sudlate').count(), 0, '창 안 = 빨간 느낌표 없음(수주 116, 사용자 "상세일정은 느낌표 없어도 돼")'); assert.equal(await B.locator('.sudlate').count(), 0, '판 링크에도 ! 없음');
+  assert.notEqual(await p.locator(W + ' .sudwarn').evaluate(e => getComputedStyle(e).color), 'rgb(201, 48, 44)', '경고 글 빨강 아님');
   if (process.env.SHOT) { await p.locator(W).screenshot({ path: process.env.SHOT + '/late-win.png' }); await p.locator(W).evaluate(e => { e.style.visibility = 'hidden'; }); await B.screenshot({ path: process.env.SHOT + '/late-board.png' }); await p.locator(W).evaluate(e => { e.style.visibility = ''; }); }
   await fk('sud-a2l0-0-suRep').selectOption('got'); await Z();
   assert.equal(await p.locator(W + ' .sudwarn').count(), 0, '받음 = 경고 없음'); assert.equal((await lot()).suRep, 'got');
@@ -4805,6 +4797,7 @@ T['수주 115: Set-up 상세일정(12/20 사용자 "이 내용 다 적어야 하
   await p.locator(W + ' [data-a="sudAdd"][data-g="crew"]').click(); await Z();
   await fk('suc-a2l0-1-t').selectOption('\u0001own'); await Z(); await p.keyboard.type('개발팀'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await lot()).suCrew[1].t, '개발팀', '직접 입력 팀'); assert.equal(await p.locator(W).count(), 1, '직접 입력 뒤에도 창 그대로');
+  assert.deepEqual((await fk('suc-a2l0-0-t').locator('option:not([disabled])').allInnerTexts()).filter(t => t.trim() && t !== '선택'), ['글로벌CS팀', '개발팀', '직접 입력'], '팀 목록 = 글로벌CS팀 · 직접 적은 팀(기억) · 직접 입력');
   await p.locator(W + ' .sudgrp').nth(1).locator('.sudr').first().hover(); await p.locator(W + ' [data-a="sudSub"][data-g="crew"][data-k="1"]').click(); await Z();
   await p.keyboard.type('시스템'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.type('2'); await p.keyboard.press('Enter'); await Z();
   await p.locator(W + ' .sudgrp').nth(1).locator('.sudr').first().hover(); await p.locator(W + ' [data-a="sudSub"][data-g="crew"][data-k="1"]').click(); await Z();
@@ -4816,9 +4809,9 @@ T['수주 115: Set-up 상세일정(12/20 사용자 "이 내용 다 적어야 하
   await fk('suc-a2l0-1-n').click(); await p.keyboard.type('4'); await p.keyboard.press('Enter'); await Z();
   assert.equal(await p.locator(W + ' .sudmis').innerText(), '세부 합 3', '팀 인원 ≠ 세부 합 = 빨간 글'); assert.equal(await p.locator(W + ' .sudtv').innerText(), '6명');
   await fk('suc-a2l0-1-n').click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await Z();
-  assert.equal(await p.locator(W + ' .sudmis').count(), 0); assert.equal(await fk('suc-a2l0-1-n').evaluate(e => e.classList.contains('bang')), false, '세부가 있으면 팀 인원 빈 칸 = 느낌표 없음(세부 합)');
+  assert.equal(await p.locator(W + ' .sudmis').count(), 0);
   /* 판 = 모은 값(읽기만) */
-  assert.deepEqual(await B.locator('.posur[data-id="a2l0"] .sudro').evaluateAll(a => a.map(e => e.value)), ['글로벌CS팀 외 1팀', '5명'], '판 지원 팀 · 인원 = 상세에서 모은 값');
+  assert.deepEqual(await B.locator('.posur[data-id="a2l0"] .sudro').evaluateAll(a => a.map(e => e.value)), ['5명'], '판 인원 = 상세 합계');
   /* 하위 = 가지 선 + 들여쓰기 + 작은 글씨 */
   const br = await p.evaluate(() => { const top = document.querySelector('.sudcrew .sudgrp:nth-of-type(2) .sudr:not(.sub)'), sub = document.querySelector('.sudcrew .sudr.sub'), q = (e) => e.getBoundingClientRect(), f = (e) => parseFloat(getComputedStyle(e).fontSize), b = sub.querySelector('.sudbr'), bs = getComputedStyle(b);
     return [q(sub.querySelector('.pgi')).left - q(top.querySelector('.pgi')).left, f(sub.querySelector('.pgi')) < f(top.querySelector('.pgi')), f(sub.querySelector('.sudno')) < f(top.querySelector('.sudno')), bs.borderLeftStyle, bs.borderBottomStyle]; });
@@ -4845,14 +4838,11 @@ T['수주 115: Set-up 상세일정(12/20 사용자 "이 내용 다 적어야 하
   assert.equal(await p.locator(W + ' .sudcrew .sudgrp').nth(1).evaluate(e => getComputedStyle(e).outlineStyle), 'solid', '× 위 = 지워질 팀 묶음 빨간 테');
   await x.click(); await Z(); assert.equal((await lot()).suCrew.length, 1, '팀 + 세부 삭제');
   await p.keyboard.press('Control+z'); await Z(); assert.equal((await lot()).suCrew.length, 4, 'Ctrl+Z로 되살림');
-  /* 창 안 빈 칸 우클릭 = 느낌표 메뉴, 창은 그대로 */
+  /* 창 안 새 빈 줄 = 느낌표 없음 · 고르는 칸 = 회색 "선택" */
   await p.locator(W + ' [data-a="sudAdd"][data-g="crew"]').click(); await Z(); await p.keyboard.press('Escape'); await Z();
-  assert.equal(await fk('suc-a2l0-4-n').evaluate(e => e.classList.contains('bang')), true, '새 팀 줄 빈 칸 = 빨간 느낌표'); await fk('suc-a2l0-4-n').click({ button: 'right' }); await Z();
-  assert.equal(await p.locator('.bangpop').count(), 1, '느낌표 메뉴'); assert.equal(await p.locator(W).count(), 1, '창 그대로');
-  await p.locator(W + ' .sudh').first().click(); await Z(); assert.equal(await p.locator('.bangpop').count(), 0, '창 안 다른 데 누르기 = 메뉴만 닫힘'); assert.equal(await p.locator(W).count(), 1, '창 그대로');
-  await fk('suc-a2l0-4-n').click({ button: 'right' }); await Z(); await p.locator('.bangpop button').click(); await Z();
-  assert.equal(await p.locator(W).count(), 1, '느낌표 없애기 뒤에도 창 그대로'); assert.equal(await fk('suc-a2l0-4-n').evaluate(e => e.classList.contains('nb')), true, '느낌표 없앰');
-  await p.locator(W + ' .sudh').first().click(); await Z(); await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator(W).count(), 0, 'Esc = 창 닫힘'); await link.click(); await Z();
+  assert.equal(await p.locator(W + ' .bang').count(), 0, '새 빈 줄에도 느낌표 없음'); assert.equal(await fk('suc-a2l0-4-t').evaluate(e => e.options[e.selectedIndex].text), '선택', '안 고른 팀 = "선택"');
+  await fk('suc-a2l0-4-n').click({ button: 'right' }); await Z(); assert.equal(await p.locator('.bangpop').count(), 0, '창 안 우클릭에 느낌표 메뉴 없음'); assert.equal(await p.locator(W).count(), 1, '창 그대로');
+  await p.locator(W + ' .sudh').first().click(); await Z();
   /* 금주 변경사항 */
   const WK = (await h.doc()).meta.filter(x => x.id.startsWith('wk:') && !x.del).map(x => x.p);
   assert.ok(WK.some(k => /^suCrew\./.test(k)) && WK.some(k => /^suPlan\./.test(k)) && WK.includes('suRep') && WK.includes('suWhen'), '금주 변경사항 기록 ' + WK);
