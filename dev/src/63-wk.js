@@ -31,7 +31,8 @@ var WK_CASE = {
   pjGoal: '궁극 목표', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: 'Task2 해결할 문제', pjProb3: 'Task3 해결할 문제', pjProb4: 'Task4 해결할 문제',
   pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
   stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모',
-  pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태'   // 수주 110
+  pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태',   // 수주 110
+  pjCarr: '운송사(선사)', pjMawb: 'MAWB', pjHawb: 'HAWB', pjBl: 'B/L 번호'   // 수주 113 운송장
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
 var WK_CO = { name: '업체 이름', memo: '업체 메모' };

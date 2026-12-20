@@ -4687,6 +4687,94 @@ T['수주: 위쪽 탭 이름 바꾸기(12/20 사용자 "탭명은 내가 바꾸�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 113: 운송장(12/20 사용자 "확정되면 트래킹 번호 공유해야 되나 봐 · 어디다 적지") — 출하 완료 항차 밑 하위 줄 · 항공 MAWB · HAWB · 운송사 / 해운 B/L · 선사 · 추적 링크 · 안내 복사 · 빈 칸 느낌표 · 금주 변경사항'] = async () => {
+  const d = apDoc(); Object.assign(d.cases.find(c => c.id === 'a2l0'), { pjShipDone: '1', mode: 'air' });
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1280, height: 1100 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
+  await p.evaluate(() => { window.__clip = ''; try { navigator.clipboard.writeText = (t) => { window.__clip = t; return Promise.resolve(); }; } catch (x) {} });
+  const fk = (k) => p.locator('[data-fk="' + k + '"]'), lot = async () => (await h.doc()).cases.find(c => c.id === 'a2l0');
+  const R = p.locator('.apr[data-id="a2"] .powb[data-id="a2l0"]');
+  assert.equal(await R.count(), 1, '출하 완료 항차 밑에 운송장 줄');
+  const g = await p.evaluate(() => { const r = document.querySelector('.powb[data-id="a2l0"]'), up = r.previousElementSibling, q = (e) => e.getBoundingClientRect(), lab = r.querySelector('.potkl'), mt = up.querySelector('.trkc'); return [up.classList.contains('poln') && up.getAttribute('data-id'), q(r.querySelector('.powbc')).left - q(up.querySelector('.potr')).left, parseFloat(getComputedStyle(lab).fontSize), getComputedStyle(r.querySelector('.powbc'), '::before').borderLeftStyle]; });
+  assert.equal(g[0], 'a2l0', '그 항차 줄 바로 밑'); assert.ok(g[1] > 40, '들여쓰기 ' + g[1]); assert.ok(g[2] < 13, '작은 글씨 ' + g[2]); assert.equal(g[3], 'solid', '가지 선');
+  assert.deepEqual(await R.locator('.potkl').allInnerTexts(), ['운송사', 'MAWB', 'HAWB'], '항공 = 운송사 · MAWB · HAWB');
+  assert.equal(await R.locator('.bang').count(), 3, '빈 칸 = 빨간 느낌표 3');
+  assert.equal(await R.locator('.potrk').count(), 0, '번호 없으면 추적 링크 없음');
+  await fk('potk-a2l0-0-pjCarr').selectOption('DHL'); await Z();
+  await fk('potk-a2l0-0-pjMawb').click(); await p.keyboard.type('000-11112222'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  await fk('potk-a2l0-0-pjHawb').click(); await p.keyboard.type('A123456'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  const L = await lot(); assert.deepEqual([L.pjCarr, L.pjMawb, L.pjHawb], ['DHL', '000-11112222', 'A123456'], '저장');
+  assert.equal(await R.locator('.bang').count(), 0, '다 적으면 느낌표 없음');
+  const a = R.locator('a.potrk'); assert.equal(await a.getAttribute('href'), 'https://www.dhl.com/kr-ko/home/tracking.html?tracking-id=A123456&submit=1', 'DHL 추적 = HAWB'); assert.equal(await a.getAttribute('target'), '_blank');
+  await R.locator('.potkcp').click(); await Z();
+  assert.equal(await p.evaluate(() => window.__clip), 'Tracking 은 아래 URL에서 확인하실 수 있습니다.\nMAWB 000-11112222 (HAWB A123456)\n추적 - DHL: https://www.dhl.com/kr-ko/home/tracking.html?tracking-id=A123456&submit=1', '안내 복사 글');
+  await p.evaluate(() => { window.__clip = ''; }); await fk('potk-a2l0-0-pjMawb').click({ button: 'right' }); await Z();
+  const mb = p.locator('.pop [data-a="pohTkCopy"]'); assert.equal(await mb.count(), 1, '우클릭 메뉴 "트래킹 안내 복사"'); await mb.click(); await Z(); assert.ok((await p.evaluate(() => window.__clip)).includes('MAWB 000-11112222'), '우클릭으로도 복사');
+  /* 해운 = 선사 · B/L */
+  await p.keyboard.press('Escape'); await fk('pohp-a2l0-mode').selectOption('sea'); await Z();
+  assert.deepEqual(await R.locator('.potkl').allInnerTexts(), ['선사', 'B/L 번호'], '해운 = 선사 · B/L 번호');
+  /* 금주 변경사항 */
+  const W = (await h.doc()).meta.filter(x => x.id.startsWith('wk:') && !x.del).map(x => x.p);
+  assert.ok(['pjCarr', 'pjMawb', 'pjHawb'].every(k => W.includes(k)), '금주 변경사항 기록 ' + W);
+  /* 출하 완료가 아니면 줄 없음 */
+  await fk('pohp-a2l0-mode').selectOption('air'); await Z();
+  await p.locator('.apr[data-id="a2"] .poln[data-id="a2l0"] .trkc[data-f="pjShip"] input').click({ button: 'right' }); await Z(); await p.locator('.pop [data-a="pohDone"]').click(); await Z();
+  assert.equal(await R.count(), 0, '예상으로 되돌리면 운송장 줄 숨김(값은 그대로)'); assert.equal((await lot()).pjMawb, '000-11112222');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 113: 떠 있는 창(12/20 사용자 "대가리 잡고 움직일 수 있어야지. esc로 꺼지는 건 좋고. 최대화도") — 공정 설명 · 고객사 관리 = 제목 줄 끌기(화면 안) · □ · 두 번 = 최대화 · 모서리 크기 · 이 기기에 기억 · Esc'] = async () => {
+  const d = apDoc(); d.cases.filter(c => c.id === 'a2' || c.id === 'a2l0').forEach(c => { c.pjKind = 'chi'; }); Object.assign(d.cases.find(c => c.id === 'a2'), { pjTool: 'Tool A', pjTools: [{ t: 'Tool A', p: 'CVD', s: 'TEOS Oxide' }], pjMods: [{ m: 'MX-100', q: '2', mt: 'Tool A' }] });
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
+  const box = (s) => p.locator(s).evaluate(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; });
+  const q = p.locator('.apr[data-id="a2"] .poprcq').first(); assert.equal(await q.innerText(), 'TEOS Oxide 공정이란?'); await q.click(); await Z();
+  const W = '.prcpop[data-win]'; assert.equal(await p.locator(W).count(), 1, '공정 설명 창');
+  assert.equal(await p.locator(W + ' .prch .winmax').count(), 1, '제목 줄 □ 단추'); assert.equal(await p.locator(W + ' .prch').evaluate(e => getComputedStyle(e).cursor), 'move', '제목 줄 = 옮기기 손');
+  /* 끌기 */
+  let b0 = await box(W); const hd = await box(W + ' .prch b');
+  await p.mouse.move(hd[0] + 5, hd[1] + 5); await p.mouse.down(); await p.mouse.move(hd[0] - 150, hd[1] + 80, { steps: 5 }); await p.mouse.up(); await Z();
+  let b1 = await box(W); assert.deepEqual([b1[0] - b0[0], b1[1] - b0[1]], [-155, 75], '끈 만큼 옮김 ' + b0 + ' → ' + b1);
+  await p.mouse.move(hd[0] - 150, hd[1] + 80); await p.mouse.down(); await p.mouse.move(-500, -500, { steps: 5 }); await p.mouse.up(); await Z();
+  b1 = await box(W); assert.deepEqual([b1[0], b1[1]], [0, 0], '화면 밖으로 안 나감 ' + b1);
+  await p.mouse.move(40, 15); await p.mouse.down(); await p.mouse.move(3000, 3000, { steps: 5 }); await p.mouse.up(); await Z();
+  b1 = await box(W); assert.ok(b1[0] + b1[2] <= 1536 && b1[1] <= 1000 - 40, '오른쪽 · 아래도 안 나감 ' + b1);
+  await p.mouse.move(40 + b1[0], 15 + b1[1]); await p.mouse.down(); await p.mouse.move(340, 115, { steps: 4 }); await p.mouse.up(); await Z();
+  /* 모서리 크기 */
+  b1 = await box(W); await p.mouse.move(b1[0] + b1[2] - 4, b1[1] + b1[3] - 4); await p.mouse.down(); await p.mouse.move(b1[0] + b1[2] + 96, b1[1] + b1[3] - 104, { steps: 5 }); await p.mouse.up(); await Z();
+  const b2 = await box(W); assert.ok(b2[2] > b1[2] + 60 && b2[3] < b1[3] - 60, '모서리 끌어 크기 ' + b1 + ' → ' + b2);
+  /* Esc 닫기 → 다시 열면 그 자리 · 크기 */
+  await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator(W).count(), 0, 'Esc = 닫힘');
+  await q.click(); await Z(); assert.deepEqual(await box(W), b2, '다시 열면 옮긴 자리 · 크기 그대로(이 기기에 기억)');
+  /* 최대화 */
+  await p.locator(W + ' .winmax').click(); await Z(); let m = await box(W); assert.ok(m[2] >= 1536 - 20 && m[3] >= 1000 - 20, '□ = 최대화 ' + m);
+  await p.locator(W + ' .prch b').dblclick(); await Z(); assert.deepEqual(await box(W), b2, '제목 줄 두 번 = 원래 크기');
+  await p.locator(W + ' .prch b').dblclick(); await Z(); m = await box(W); assert.ok(m[2] >= 1516, '두 번 = 최대화');
+  await p.locator(W + ' .prcx').click(); await Z(); assert.equal(await p.locator(W).count(), 0, '× 닫기');
+  await q.click(); await Z(); assert.ok((await box(W))[2] >= 1516, '최대화도 기억'); await p.locator(W + ' .winmax').click(); await Z(); await p.keyboard.press('Escape'); await Z();
+  /* 고객사 관리 = 같은 코드 */
+  await p.locator('[data-fk="apf-a2-pjAgent"]').selectOption('\u0001mgr'); await Z();
+  const A = '.agmgr[data-win]'; assert.equal(await p.locator(A).count(), 1, '고객사 관리 창 = 같은 창 코드'); assert.equal(await p.locator(A + ' .winmax').count(), 1);
+  const a0 = await box(A), ah = await box(A + ' .prch b'); await p.mouse.move(ah[0] + 3, ah[1] + 3); await p.mouse.down(); await p.mouse.move(ah[0] + 63, ah[1] + 43, { steps: 4 }); await p.mouse.up(); await Z();
+  const a1 = await box(A); assert.deepEqual([a1[0] - a0[0], a1[1] - a0[1]], [60, 40], '고객사 관리도 끌어 옮김');
+  await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator(A).count(), 0, 'Esc');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 113: 공정 사진(12/20 사용자 "사진이 지금 다 똑같아도 되는 거야? 공정마다?") — 같은 사진은 한 공정에만 · 파일 있음 · 출처 · 사진 없는 공정은 그림만'] = async () => {
+  const fs = require('fs'), src = fs.readFileSync(__dirname + '/src/55-pohead.js', 'utf8');
+  const of = eval('(' + /var POH_PRC_PICOF = (\{[^;]*\});/.exec(src)[1] + ')'), pic = /var POH_PRC_PIC = \{([\s\S]*?)\n\};/.exec(src)[1];
+  const used = Object.values(of); assert.equal(new Set(used).size, used.length, '같은 사진을 두 공정에 ' + JSON.stringify(of));
+  const files = [...pic.matchAll(/f: '([^']+)'/g)].map(m => m[1]);
+  used.forEach(k => { assert.ok(new RegExp("'?" + k + "'?: \\{ f: '").test(pic), '사진 정보 ' + k); });
+  files.forEach(f => assert.ok(fs.existsSync(__dirname + '/../suju/prc/' + f), '파일 ' + f));
+  assert.deepEqual(fs.readdirSync(__dirname + '/../suju/prc').sort(), files.slice().sort(), '안 쓰는 사진 파일 없음');
+  const d = apDoc(); d.cases.filter(c => c.id === 'a2' || c.id === 'a2l0').forEach(c => { c.pjKind = 'chi'; }); Object.assign(d.cases.find(c => c.id === 'a2'), { pjTool: 'Tool A', pjTools: [{ t: 'Tool A', p: 'CVD', s: 'SiN' }], pjMods: [{ m: 'MX-100', q: '2', mt: 'Tool A' }] });
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1536, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
+  await p.locator('.apr[data-id="a2"] .poprcq').first().click(); await Z();
+  assert.equal(await p.locator('.prcpop .prcfig img').count(), 1, 'SiN = 사진 하나'); assert.equal(await p.locator('.prcpop .prcfig img').getAttribute('src'), 'prc/cvd-plasma.jpg');
+  assert.ok(await p.locator('.prcpop .prcfig img').evaluate(e => e.complete && e.naturalWidth > 100), '사진이 실제로 뜸'); assert.ok(/출처/.test(await p.locator('.prcpop .prcfig:not(.prcdg) figcaption').innerText()), '출처');
+  await p.keyboard.press('Escape'); await Z();
+  await p.locator('[data-fk="poht-a2-0-s"]').selectOption('TiN'); await Z(); await p.locator('.apr[data-id="a2"] .poprcq').first().click(); await Z();
+  assert.equal(await p.locator('.prcpop img').count(), 0, '맞는 사진 없는 공정(TiN) = 그림만'); assert.equal(await p.locator('.prcpop .prcdg svg').count(), 1);
+  assert.deepEqual(h.errors, []); await h.close();
+};
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
