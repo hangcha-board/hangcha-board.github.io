@@ -17,7 +17,7 @@ function dutyBoardHtml(cos) {
   var nw = function (g) { return '<input class="dutyin dutynewin' + (g === 't' ? ' dutyk' : '') + '" data-fk="duty-new-' + g + '" data-g="' + g + '" data-e="dutyNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 줄 ' + (g === 't' ? '팀' : '맡은 일') + '">'; };
   var body = '<section class="mgw dutyw"><div class="dutyt" role="table" aria-label="업무 분장">' + rows +
     '<div class="dutyr dutynew" role="row"><div class="dutyc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="dutyc k" role="cell">' + nw('t') + '</div><div class="dutyc" role="cell">' + nw('d') + '</div></div></div></section>' + spellBoxHtml();   // 아래 = 표기 규칙(57-spell.js)
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">업무 분장</h2></div></div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('duty')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
   return '<main class="main board tplv dutyv' + (SJ ? sjMainCls() : '') + '">' + rail +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';

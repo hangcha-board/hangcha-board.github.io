@@ -49,7 +49,9 @@ function restoreDoc(s) {
 function change(fn, label) {
   snapshot();
   fn();
-  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex(); persist();   // 선적 항차 모델 · 수량 자동(55-pohead.js), 같은 되돌리기 한 번에
+  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex();
+  if (typeof wkLogAfter === 'function') wkLogAfter(undoStack[undoStack.length - 1]);   // 금주 변경사항(63-wk.js): 바뀌기 전 자료와 견줘 바뀐 칸을 기록(같은 되돌리기 한 번)
+  persist();   // 선적 항차 모델 · 수량 자동(55-pohead.js), 같은 되돌리기 한 번에
   if (label) toast(label, true);
   render(); udShow();   // 3초 "뒤로 · 앞으로" (32-undobar.js)
 }
@@ -271,15 +273,15 @@ function readImport(file, cb) {
   fr.onerror = function () { cb('파일을 못 읽었어'); };
   fr.readAsText(file);
 }
-function importMerge(d) { change(function () { doc = mergeDocs(doc, d); }, '가져온 자료를 합쳤어'); }
+function importMerge(d) { WK_SKIP = 1; try { change(function () { doc = mergeDocs(doc, d); }, '가져온 자료를 합쳤어'); } finally { WK_SKIP = 0; } }   // 가져오기는 금주 변경사항에 안 셈
 function importReplace(d) {
   if (SJ) lsSet('hc_doc_backup_' + ymd(now()), doc);   // 신규 수주: 통째로 바꾸기 전 자료를 이 PC에 한 벌 남김
-  change(function () {
+  WK_SKIP = 1; try { change(function () {
     var t = now();
     COLLS.forEach(function (c) {
       var keep = {}; d[c].forEach(function (r) { keep[r.id] = 1; r.u = t; });
       doc[c].forEach(function (r) { if (!keep[r.id] && !r.del && c !== 'meta') { r.del = 1; r.u = t; d[c].push(r); } });
     });
     doc = mergeDocs(emptyDoc(), d);
-  }, '가져온 자료로 바꿨어');
+  }, '가져온 자료로 바꿨어'); } finally { WK_SKIP = 0; }   // 가져오기는 금주 변경사항에 안 셈
 }

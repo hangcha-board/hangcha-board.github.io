@@ -917,6 +917,8 @@ function popHtml0() {
   if (ui.pop.type === 'newcase') return newCasePopHtml(ui.pop);
   if (ui.pop.type === 'blk') return blkPopHtml(ui.pop);
   if (ui.pop.type === 'duty') return dutyPopHtml(ui.pop);
+  if (ui.pop.type === 'memo') return memoPopHtml(ui.pop);   // Memo 줄 우클릭 · 탭 우클릭 이름 바꾸기 (63-wk.js)
+  if (ui.pop.type === 'tabn') return tabPopHtml(ui.pop);
   if (ui.pop.type === 'spec') return specPopHtml(ui.pop);
   if (ui.pop.type === 'pjt') return pjtPopHtml(ui.pop);   // Major PJT 표 우클릭 (59-pjt.js)
   if (ui.pop.type === 'own') return pohOwnPopHtml(ui.pop);
@@ -1231,7 +1233,7 @@ document.addEventListener('mouseover', function (e) {
 window.addEventListener('resize', function () { drawLinks(); });
 
 /* 칸에서 다른 데를 누르면(포커스가 빠지면) 쓰던 안건을 바로 저장 */
-function quietChange(fn) { snapshot(); fn(); reindex(); persist(); setTimeout(function () { if (!typing()) render(); else pendingRender = true; }, 250); }
+function quietChange(fn) { snapshot(); fn(); reindex(); if (typeof wkLogAfter === 'function') wkLogAfter(undoStack[undoStack.length - 1]); persist(); setTimeout(function () { if (!typing()) render(); else pendingRender = true; }, 250); }
 document.addEventListener('focusout', function (e) {
   if (rendering) return;   // 화면을 다시 그리느라 빠진 것은 무시
   var el = e.target, fk = el.getAttribute && el.getAttribute('data-fk'), to = e.relatedTarget;
