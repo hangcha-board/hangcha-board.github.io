@@ -1,0 +1,36 @@
+/* ───────── 프레젠테이션 (수주 78, 61-pres.js) ─────────
+ * 탭 줄 맨 오른쪽 탭 = 다른 탭과 떨어져 오른쪽 끝, 끌어서 옮기지 않음.
+ * 켜면: 판 전체를 어두운 덮개(남색 회색)가 덮고, 위에 "프레젠테이션 · 읽기 전용" 띠, 내용은 그 안 흰 종이 한 장 = 딱 봐도 다른 창 · 고칠 수 없음.
+ * 적는 칸 장식(회색 면 · 테 · 느낌표 · 화살표 · 밑줄 · 예시 글) · 단추 · 새 줄 · 빈 칸 = 숨김 → 적힌 정보만 촘촘히 */
+html.sj .ctabs .ctpres{margin-left:auto;margin-right:12px;color:var(--sj-ink2)}
+html.sj .ctabs .ctpres::after{display:none}
+html.sj .ctabs .ctpres::before{content:"";display:inline-block;width:9px;height:7px;margin-right:7px;border:1.5px solid currentColor;border-radius:1.5px;vertical-align:0}
+html.sj.pres,html.sj.pres body{overflow:hidden}
+html.sj.pres .bpane{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#23272f}
+html.sj.pres .presbar{flex:none;display:flex;align-items:center;gap:12px;height:44px;padding:0 max(20px,calc((100% - 1640px) / 2));color:#e9ebf0;font-size:13px}
+html.sj.pres .presttl{font-weight:600;font-size:14px;letter-spacing:-.01em}
+html.sj.pres .presro{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border:1px solid #4a505c;border-radius:11px;color:#b9bec9;font-size:12px}
+html.sj.pres .presro::before{content:"";width:8px;height:9px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9'%3E%3Cpath d='M2 4V2.6a2 2 0 0 1 4 0V4h.5a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5zm1 0h2V2.6a1 1 0 0 0-2 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9'%3E%3Cpath d='M2 4V2.6a2 2 0 0 1 4 0V4h.5a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5zm1 0h2V2.6a1 1 0 0 0-2 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+html.sj.pres .presx{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border:1px solid #4a505c;border-radius:6px;background:transparent;color:#e9ebf0;font:inherit;cursor:pointer}
+html.sj.pres .presx:hover{background:#30353f}
+html.sj.pres .presx kbd{font:11px/16px inherit;padding:0 5px;border:1px solid #5a606c;border-radius:4px;color:#b9bec9}
+html.sj.pres .bscroll{flex:1;margin:0 12px 12px;border-radius:8px;background:var(--sj-bg,#f4f5f7);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+/* 고칠 수 있다는 표시를 전부 뺌 */
+html.sj.pres .bscroll :is(input,textarea,select){background:transparent!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;padding-left:0;padding-right:0;cursor:default;-webkit-appearance:none;appearance:none;pointer-events:none;caret-color:transparent}
+html.sj.pres .bscroll :is(input,textarea)::placeholder{color:var(--sj-ink4);opacity:.6}
+html.sj.pres .bscroll .need{color:var(--sj-ink3)!important;background:transparent!important}
+html.sj.pres .bscroll .bang::before{display:none}
+html.sj.pres .bscroll :is(.qline,.sjnew,.spnewin,.specnewin,.poadd,.pohx,.xdel,.radd,.tsub,.lnew,.sjmore,.bend,.pcvbar,.apnew,.powaitp){display:none!important}
+html.sj.pres .bscroll :is(.ln:has(> .qline),.apqw,.qrow){display:none!important}
+html.sj.pres .presh{display:none!important}
+html.sj.pres .presv{visibility:hidden}
+html.sj.pres .bscroll *{user-select:none}
+html.sj.pres .ubar,html.sj.pres .undobar{display:none!important}
+/* 할 일 줄: 안 정한 PIC · "언제?" · 출처 원문/제안(정보 아님) · 업체 메모 단추 · 접기 화살표 · 끝 점 = 뺌. "확인"(확인할 것)은 둠 */
+html.sj.pres .bscroll :is(.appic:not(.on),.apwh.need,.apsrc.s-o,.apsrc.s-p,.ctool,.ctools,.cofold,.codot,.dot,.pjdot){display:none!important}
+html.sj.pres .bscroll .pof .pok.sub:has(+ .presh){display:none}
+html.sj.pres .bscroll .trkh small,html.sj.pres .bscroll .pohh small{display:none}
+html.sj.pres .bscroll :is(.apco .pm,.apco .ud,.comemo,.poln.poh0 small){display:none!important}
+html.sj.pres .bscroll *{pointer-events:none!important}   /* 올려도 ⋯ · 연결 단추 같은 것이 안 뜸(굴리기는 판 자체가 받음) */
+html.sj.pres .bscroll :is(.dwarn,.pown,.powu){display:none!important}   /* 쓰는 사람용 안내 · 경고 글(날짜를 확인하세요 · 매주 수·목만) = 뺌, 날짜 색은 그대로 */
+html.sj.pres .bscroll .poneed{visibility:hidden}   /* 도착지 "확인 필요"(Deliver to가 빈 것) = 빈 칸처럼 */
