@@ -2769,13 +2769,13 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
   assert.ok(r[0] > 40 && r[1] < 30, '다른 탭과 떨어져 오른쪽 끝 ' + r);
   const before = JSON.stringify((await h.doc()).cases);
   await p.click('.ctpres'); await Z();
-  const v = await p.evaluate(() => { const bp = document.querySelector('.bpane').getBoundingClientRect(), sh = (q) => [...document.querySelectorAll(q)].filter(e => e.checkVisibility({ visibilityProperty: true })).length;
-    return { cls: document.documentElement.classList.contains('pres'), cover: [bp.left, bp.top, Math.round(bp.width) === innerWidth, getComputedStyle(document.querySelector('.bpane')).backgroundColor], bar: document.querySelector('.presbar') && document.querySelector('.presbar').innerText.replace(/\s+/g, ' ').trim(), tabs: sh('.ctabs'), rail: document.querySelector('.rail') ? document.querySelector('.rail').getBoundingClientRect().width > 0 && document.elementFromPoint(40, 300).closest('.rail') !== null : false,
+  const v = await p.evaluate(() => { const bp = document.querySelector('.main').getBoundingClientRect(), sh = (q) => [...document.querySelectorAll(q)].filter(e => e.checkVisibility({ visibilityProperty: true })).length;
+    return { cls: document.documentElement.classList.contains('pres'), cover: [bp.left, bp.top, Math.round(bp.width) === innerWidth, getComputedStyle(document.querySelector('.main')).backgroundColor], bar: document.querySelector('.presbar') && document.querySelector('.presbar').innerText.replace(/\s+/g, ' ').trim(), tabs: sh('.ctabs'), rail: document.querySelector('.rail') ? document.querySelector('.rail').getBoundingClientRect().width > 0 && document.elementFromPoint(40, 300).closest('.rail') !== null : false,
       deco: sh('.bscroll .bang, .bscroll .qline, .bscroll .poadd, .bscroll .pohx, .bscroll .comemo, .bscroll .appic:not(.on), .bscroll .apwh.need'), empty: [...document.querySelectorAll('.bscroll input, .bscroll textarea, .bscroll select')].filter(e => e.offsetWidth && !e.closest('.trkc') && !e.closest('.apg') && (e.type === 'checkbox' ? !e.checked : !String(e.value || '').trim())).map(e => e.dataset.fk || e.className),
       fill: [...document.querySelectorAll('.bscroll .pgi')].filter(e => e.offsetWidth).map(e => getComputedStyle(e).backgroundColor).filter(c => c !== 'rgba(0, 0, 0, 0)').length,
       shown: (() => { const e = document.querySelector('[data-fk="apf-a2-pjPo"]'); return !!e && e.value === '123' && e.checkVisibility({ visibilityProperty: true }); })() }; });
   assert.equal(v.cls, true); assert.deepEqual(v.cover.slice(0, 3), [0, 0, true], '판 전체를 덮음'); assert.notEqual(v.cover[3], 'rgba(0, 0, 0, 0)', '어두운 덮개');
-  assert.match(v.bar, /^프레젠테이션 읽기 전용 · 고칠 수 없음 닫기 Esc$/, '위 띠 문구 ' + v.bar); assert.equal(v.tabs, 0, '탭 줄 대신 띠'); assert.equal(v.rail, false, '왼쪽 목록 안 보임');
+  assert.match(v.bar, /^프레젠테이션 읽기 전용 · 고칠 수 없음 닫기 Esc$/, '위 띠 문구 ' + v.bar); assert.equal(v.tabs, 0, '탭 줄 대신 띠'); assert.equal(v.rail, true, '왼쪽 목록은 보임(사용자 "프레젠테이션 리스트는 선택 가능하게")');
   assert.equal(v.deco, 0, '느낌표 · 새 줄 칸 · + · ✕ · 메모 · 안 정한 PIC · 언제? 없음'); assert.deepEqual(v.empty, [], '빈 칸은 이름표까지 숨김'); assert.equal(v.fill, 0, '적는 칸 회색 면 없음'); assert.ok(v.shown, '적힌 정보는 보임');
   /* 아무것도 못 고침: 누르기 · 쓰기 · 우클릭 · 붙여 넣기 · Delete */
   const box = await p.locator('.bscroll .poh').first().boundingBox();
@@ -2783,6 +2783,11 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
   await p.mouse.click(box.x + 200, box.y + 120, { button: 'right' }); await p.mouse.dblclick(box.x + 300, box.y + 40); await Z();
   assert.equal(await p.locator('.pop, .sjpop, .remlist:visible').count(), 0, '메뉴 · 목록 안 뜸'); assert.equal(await p.evaluate(() => document.activeElement === document.body), true, '칸에 안 들어감');
   await p.waitForTimeout(500); assert.equal(JSON.stringify((await h.doc()).cases), before, '자료 그대로');
+  /* 왼쪽 목록: 누르면 고르기만, 우클릭 · 두 번 누르기(이름 고치기) · 만들기 단추는 안 됨 */
+  await p.locator('.rail .rco>.ri').first().click({ button: 'right' }); await Z(); await p.locator('.rail .rco>.ri').first().dblclick(); await Z();
+  assert.deepEqual([await p.locator('.pop, .sjpop').count(), await p.locator('.rail textarea, .rail input').count(), await p.locator('.rcoadd:visible, .rmnew:visible, .coadd:visible').count()], [0, 0, 0], '목록 우클릭 · 이름 고치기 · 만들기 없음');
+  await p.locator('.rail .rco>.ri').first().click(); await Z();
+  assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('pres'), !!document.querySelector('.bscroll .poh')]), [true, true], '목록에서 고르면 프레젠테이션 그대로 그 업체');
   /* 굴리기는 됨 */
   await p.mouse.move(box.x + 300, box.y + 100); await p.mouse.wheel(0, 400); await Z(); assert.ok(await p.evaluate(() => document.querySelector('.bscroll').scrollTop) > 0, '굴리기 됨');
   /* Esc = 닫고 원래 판(칸 모양 · 느낌표 · 예시 글 그대로) */
