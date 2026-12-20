@@ -3625,6 +3625,14 @@ T['두 앱: 모든 줄에 날짜 — 줄 ⋯ "+ 날짜" · 우클릭 "날짜 적
     assert.deepEqual(h.errors, []); await h.close(); }
 };
 
+T['수주: 목록 PO 줄 — PO No.를 Po로 시작하는 글로 적어도 앞 글자가 안 잘림(12/20 사용자 "왜 잘리는데 글씨")'] = async () => {
+  const d = trkDoc(), a2 = d.cases.find(c => c.id === 'a2'); a2.pjPo = 'Power Supply';
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(400);
+  await p.locator('.rail [data-a="goCo"][data-id="ca"]').first().click(); await p.waitForTimeout(220);
+  const t = await p.locator('.rail .ri.k:not(.k2)[data-id="a2"] .tx').first().innerText();
+  assert.equal(t, 'Power Supply', '목록 = 적은 글 그대로');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['수주 관리표: 12/19 밤 사용자 — 판 위 단추 줄 없음 · 크롬 탭(판 | 모듈 틀) · P\u004f 상자 하나면 가운데 · 이름에 날짜 · n대 없음 · 목록 n\ud56d\ucc28 · 특이사양 뺌'] = async () => {
   const d = trkDoc(), a2 = d.cases.find(c => c.id === 'a2'); a2.pjPo = '4500099'; a2.name = 'P\u004f 4500099 · 2026.12.15';
   a2.pjTools = [{ t: 'Tool A', p: 'Etch', s: '', ch: '2' }]; a2.pjTool = 'Tool A'; a2.pjProc = 'Etch'; a2.pjMods = [{ m: 'M-10', q: '3', mt: 'Tool A' }];

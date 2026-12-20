@@ -29,7 +29,7 @@ function pohLotWasAuto(nm, k, o) { return nm === pohLotAuto(k, o.model) || nm ==
 /* 왼쪽 목록 이름(12/19 밤 사용자 "상위는 P\u004f No., 그 밑에는 1\ud56d\ucc28 2\ud56d\ucc28 3\ud56d\ucc28"): 보이는 글만, 저장 이름은 그대로(두 번 눌러 고치면 원래 이름) */
 function sjRailLot(c) { var p = parentOf(c); return pohLotLab(c, p ? lotsOfOrder(p).indexOf(c) : 0); }
 function pohLotTag(t) { return t === '단일' ? ' one' : ''; }   // "단일" = 작은 테 딱지   // 왼쪽 목록 항차 줄 앞 작은 회색 "1항차"(가지 선 바로 뒤, 사용자 12/19 밤 그림)
-function sjPoNum(c) { return String(c.pjPo || '').trim().replace(/^p\.?\s*o\.?\s*(?:no\.?)?\s*[:#.]?\s*/i, ''); }   // 적은 P\u004f 번호(앞에 "P\u004f" · "P\u004f No."를 붙여 적었으면 뺌)
+function sjPoNum(c) { return String(c.pjPo || '').trim().replace(/^p\.?\s*o(?![a-z가-힣])\.?\s*(?:no(?![a-z가-힣])\.?)?\s*[:#.]?\s*/i, ''); }   // 적은 P\u004f 번호(앞에 "P\u004f" · "P\u004f No."를 붙여 적었으면 뺌). 12/20 사용자 "왜 잘리는데 글씨": "Power Supply"의 Po를 떼던 것 → 뒤에 글자가 이어지면 안 뗌
 function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = 번호 뒤 회색 "End-user(도시)"(12/19 밤 사용자 "TESLA(Austin)"), End-user 비면 수요처, 3자 무역이면 앞에 →, 줄 높이 그대로 · 길면 …
   var n = sjPoNum(c), A = String(c.pjAgent || '').trim(), E = String(c.pjEndU || '').trim(), who = E || A, city = String(c.pjPlace || '').trim(), tri = A && E && A.toLowerCase() !== E.toLowerCase();
   var lab = who ? (tri ? '→ ' : '') + who + (city ? '(' + city + ')' : '') : '';
@@ -38,7 +38,7 @@ function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = 번호 뒤 회색 "End-u
 /* 목록 P\u004f 줄 두 번 눌러 고치기 = P\u004f 번호(머리 P\u004f No. 칸과 같은 자료, 이름도 따라감). 비우면 번호만 지움 */
 function sjPoRailSet(el) {
   var c = IX.cs[el.getAttribute('data-id')]; ui.railEdit = null; if (!c || isLot(c)) { render(); return; }
-  var v = keepLine(el.value).replace(/^p\.?\s*o\.?\s*(?:no\.?)?\s*[:#.]?\s*/i, '');
+  var v = keepLine(el.value).replace(/^p\.?\s*o(?![a-z가-힣])\.?\s*(?:no(?![a-z가-힣])\.?)?\s*[:#.]?\s*/i, '');
   if (!v && dropNewCase(c)) return;
   if (ui.newCase === c.id) ui.newCase = '';
   if (v === sjPoNum(c)) { render(); return; }
