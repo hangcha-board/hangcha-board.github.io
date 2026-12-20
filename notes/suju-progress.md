@@ -429,3 +429,6 @@
 
 ## 수주 94 · 원래 앱 152
 - 선적 항차 줄 `.pomq`(모델 × 수량 → Main Tool): 둘째 열 칸이 flex-wrap이라 1280 폭(모델 둘)에서 열 폭을 덜 재서 수량 칸이 다음 줄로 꺾임 → 경고 글 없을 땐 nowrap. 검사 "선적 항차 \"모델 × 수량 → Main Tool\" 한 줄"(1280 · 1536 · 1920 · 3440, 모델 하나 · 둘, 카드 밖으로 안 나감).
+
+## 수주 95 · 원래 앱 153
+- 55-pohead.js pohDaysFit(): 출하일 열(카드끼리 세로줄 맞추려고 --shmin 최소 폭)의 글 뒤 빈 곳만큼 .podays 칸을 왼쪽으로 늘림(marginLeft 음수 + width), 줄마다. 52-sjap.js apFitHead에서 pohBrFit 뒤에 부름.

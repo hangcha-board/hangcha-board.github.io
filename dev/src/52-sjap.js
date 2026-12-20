@@ -425,7 +425,7 @@ function pohBrFit() {
 }
 function apFitHead() {
   if (!SJ || typeof document === 'undefined') return;
-  pohBrFit();
+  pohBrFit(); if (typeof pohDaysFit === 'function') pohDaysFit();
   var hd = document.querySelector('.main.sj.ap .colh.aph0'), t = document.querySelector('.main.sj.ap .aptb');
   if (t && typeof ResizeObserver === 'function' && apROel !== t) { if (!apRO) apRO = new ResizeObserver(function () { apFitHead(); }); if (apROel) apRO.unobserve(apROel); apRO.observe(t); apROel = t; }
   if (!hd) return;
