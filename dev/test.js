@@ -3830,6 +3830,8 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   /* 줄 날짜(12/20 사용자 "customer, product, maintool, process, item, qty 제외한 모든 열의 모든 요소에 날짜 · 지금 있는 건 오늘 날짜로") */
   assert.deepEqual(await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"] .mpjd').allTextContents(), ['2026.12.20', '2026.12.20', '2026.12.20'], '있던 줄 = 2026.12.20');
   assert.equal(await p.locator('.mpj td[data-pc="0"] .mpjd, .mpj td[data-pc="1"] .mpjd').count(), 0, 'Customer · Qty 열은 날짜 없음');
+  const side = () => p.locator('.mpj .mpjd').evaluateAll(a => a.every(e => { const c = e.getBoundingClientRect(), t = e.nextElementSibling.getBoundingClientRect(); return t.left >= c.right - 1 && t.top <= c.top; }));
+  assert.ok(await side(), '날짜 = 늘 글 왼쪽 같은 줄(12/20 사용자 "무조건 좌측으로")');
   const nl = await p.locator('.mpj tbody .mpjnewin').evaluateAll(a => a.map(e => [getComputedStyle(e).boxShadow, getComputedStyle(e, '::placeholder').color, Math.round(e.closest('.mpjl').getBoundingClientRect().height), e.closest('.mpjls').children.length]));
   assert.ok(nl.length === 9 && nl.every(x => x[0] === 'none' && x[1] === 'rgba(0, 0, 0, 0)' && (x[3] > 1 ? x[2] === 0 : x[2] >= 26)), '평소 새 줄 칸 = 안 보임(글 · 밑줄 없음, 줄 있는 칸은 접힘) ' + JSON.stringify(nl.slice(0, 4)));
   await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"]').hover(); await Z();
@@ -3889,6 +3891,7 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   await p.keyboard.press('Control+z'); await Z(); assert.deepEqual((await D()).cols, ['Customer', 'Qty', 'Note']);
   const b = await p.locator('.mpjrz[data-pc="0"]').boundingBox(); await p.mouse.move(b.x + 4, b.y + 8); await p.mouse.down(); await p.mouse.move(b.x + 64, b.y + 8, { steps: 4 }); await p.mouse.up(); await Z();
   assert.equal((await D()).w[0], 160, '머리 끝 끌어 열 폭 ' + JSON.stringify((await D()).w) + JSON.stringify(b));
+  await p.evaluate(() => { document.querySelector('.mpj col[data-pc="2"]').style.width = '80px'; }); await Z(); assert.ok(await side(), '좁은 열에서도 날짜 옆에 글(글만 줄바꿈)');
   await ln(1, 1, 0).click(); await p.evaluate(() => { const dt = new DataTransfer(); dt.setData('text/plain', 'p\tq\nr\t"s\nt"\n'); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }); await Z();
   assert.deepEqual((await D()).rows.slice(1).map(r => r.slice(1)), [['p', 'q'], ['r', 's\nt']], '엑셀 여러 칸 붙여 넣기'); assert.deepEqual((await D0()).rows.slice(1).map(r => r.slice(1)), [['p', DT('2026-12-16', 'q')], ['r', DT('2026-12-16', 's') + '\n' + DT('2026-12-16', 't')]], '붙여 넣은 줄 = 쓴 날(Qty 열은 날짜 없음)');
   /* 탭 끌기 */

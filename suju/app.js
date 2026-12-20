@@ -1,7 +1,7 @@
 /* 수주 보드 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":88,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":89,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -8746,11 +8746,12 @@ function pjtData() {
   var r = pjtRec(), cols = r && Array.isArray(r.cols) && r.cols.length ? r.cols.map(function (x) { return String(x == null ? '' : x); }) : Array.apply(null, Array(PJT_NC0)).map(function () { return ''; });
   var n = cols.length, rows = (r && Array.isArray(r.rows) ? r.rows : []).map(function (R) { R = Array.isArray(R) ? R : []; var o = []; for (var c = 0; c < n; c++) o.push(String(R[c] == null ? '' : R[c])); return o; });
   var w = cols.map(function (x, c) { var v = r && Array.isArray(r.w) ? +r.w[c] : 0; return v >= PJT_WMIN ? Math.min(PJT_WMAX, v) : PJT_W0; });
+  if (!(r && r.dw)) w = w.map(function (x, c) { return pjtDated(cols, c) ? Math.min(PJT_WMAX, x + PJT_DW) : x; });   // 날짜 딱지가 붙은 열 = 딱지 폭만큼 한 번 넓힘(글 칸 폭은 그대로, 12/20 사용자 "무조건 좌측으로")
   if (!(r && r.dv)) rows.forEach(function (R) { R.forEach(function (v, c) { if (v && pjtDated(cols, c)) R[c] = pjtLines(v).map(function (x) { return x && !pjtLn(x).d ? pjtLnMk(PJT_D0, x) : x; }).join('\n'); }); });   // 날짜 붙기 전 자료 = 사용자가 정한 날(12/20)
   return { cols: cols, rows: rows, w: w };
 }
 /* 줄 날짜: 숨은 표시로 줄 글 앞에. 6개 열(이름)은 날짜 없음 */
-var PJT_DM = '\uE000', PJT_D0 = '2026-12-20', PJT_NODATE = /^(customer|product|main\s*tool|process|item|qty\.?)$/i;
+var PJT_DM = '\uE000', PJT_D0 = '2026-12-20', PJT_DW = 72, PJT_NODATE = /^(customer|product|main\s*tool|process|item|qty\.?)$/i;
 function pjtDated(cols, c) { return !PJT_NODATE.test(String(cols[c] || '').trim()); }
 function pjtLn(x) { var m = /^\uE000(\d{4}-\d{2}-\d{2})\uE000([\s\S]*)$/.exec(String(x)); return m ? { d: m[1], t: m[2] } : { d: '', t: String(x) }; }
 function pjtLnMk(d, t) { return d ? PJT_DM + d + PJT_DM + t : t; }
@@ -8759,7 +8760,7 @@ function pjtLnDate(d) { var a = d.split('-'); return fmtYMD(new Date(+a[0], +a[1
 function pjtPut(D) {   // 통째로 저장(change 안에서). u는 늘 앞으로만(가져오기 파일 시각이 지금보다 뒤여도 고친 것이 이김)
   var r = pjtRec() || { id: 'pjt', u: 0 }, u0 = r.u || 0;
   r.cols = D.cols.slice(); r.rows = D.rows.map(function (R) { return R.slice(); }); r.w = D.w.slice();
-  r.dv = 1; touch('meta', r); if (r.u <= u0) r.u = u0 + 1;
+  r.dv = 1; r.dw = 1; touch('meta', r); if (r.u <= u0) r.u = u0 + 1;
 }
 function pjtLines(v) { return v ? String(v).split('\n') : []; }
 function pjtJoin(L) { L = L.filter(function (x) { return x !== ''; }); return L.join('\n'); }
@@ -8877,7 +8878,7 @@ function pjtLnAdd(r, c, k) {   // 그 자리에 빈 줄 대신 새 줄 칸으로
 function pjtLnSub(r, c, k) { var D = pjtData(), L = pjtCellLines(D, r, c); if (L[k] == null) return; var o = pjtLn(L[k]); L[k] = pjtLnMk(o.d, /^\s*:/.test(o.t) ? o.t.replace(/^\s*:\s?/, '') : ': ' + o.t); ui.pop = null; ui.focus = pjtFk(r, c, k); change(function () { pjtSetCell(D, r, c, L); pjtPut(D); }); }
 function pjtAddRow(at) { var D = pjtData(); at = Math.max(0, Math.min(D.rows.length, at)); D.rows.splice(at, 0, D.cols.map(function () { return ''; })); ui.pop = null; ui.focus = pjtFk(at, 0, 0); change(function () { pjtPut(D); }); }
 function pjtDelRow(r) { var D = pjtData(); if (!D.rows[r]) return; D.rows.splice(r, 1); ui.pop = null; ui.focus = pjtFk(Math.min(r, D.rows.length), 0, 0); change(function () { pjtPut(D); }, '행을 지웠어 (Ctrl+Z로 되돌리기)'); }
-function pjtAddCol(at) { var D = pjtData(); at = Math.max(0, Math.min(D.cols.length, at)); D.cols.splice(at, 0, ''); D.w.splice(at, 0, PJT_W0); D.rows.forEach(function (R) { R.splice(at, 0, ''); }); ui.pop = null; ui.focus = pjtFk(-1, at, 0); change(function () { pjtPut(D); }); }
+function pjtAddCol(at) { var D = pjtData(); at = Math.max(0, Math.min(D.cols.length, at)); D.cols.splice(at, 0, ''); D.w.splice(at, 0, PJT_W0 + PJT_DW); D.rows.forEach(function (R) { R.splice(at, 0, ''); }); ui.pop = null; ui.focus = pjtFk(-1, at, 0); change(function () { pjtPut(D); }); }
 function pjtDelCol(c) { var D = pjtData(); if (D.cols.length < 2 || c < 0 || c >= D.cols.length) return; D.cols.splice(c, 1); D.w.splice(c, 1); D.rows.forEach(function (R) { R.splice(c, 1); }); ui.pop = null; ui.focus = pjtFk(-1, Math.min(c, D.cols.length - 1), 0); change(function () { pjtPut(D); }, '열을 지웠어 (Ctrl+Z로 되돌리기)'); }
 var PJP = function () { return ui.pop && ui.pop.type === 'pjt' ? ui.pop : null; };
 ACT.pjtRowUp = function (el, e) { if (e) e.stopPropagation(); var p = PJP(); if (p) pjtAddRow(p.r); };
