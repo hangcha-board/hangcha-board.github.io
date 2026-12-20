@@ -217,6 +217,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .trkn.one{margin-top:4px;padding:0 6px;border:1px solid var(--sj-line2);border-radius:4px;font-size:12px;font-weight:500;line-height:16px;color:var(--sj-ink3)}   /* 항차 하나 = 테 두른 "단일" */
 .poh .poln .trkc{display:flex;align-items:center;gap:4px;min-width:0;min-height:26px;white-space:nowrap}
 .poh .poln>.trkc:nth-child(2){flex-wrap:wrap;row-gap:2px}
+.poh .poln>.trkc.pomq:not(.haswarn):not(:has(>.dwarn,>.powu)){flex-wrap:nowrap}   /* 모델 × 수량 → Main Tool = 늘 한 줄(꺾이는 칸이면 열 폭을 덜 재서 1280 폭에서 수량이 다음 줄로 갔음) */
 .poh .pomq.ro{font-size:13.5px;font-weight:500}
 .poh .pomq .trkin[data-f="model"]{font-weight:600}
 .poh .pomq .trkin[data-f="qty"]{min-width:1.8em}   /* 수량 칸 = 기본 구역 판매 수량 칸과 같은 크기 */
