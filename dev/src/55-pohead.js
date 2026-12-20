@@ -1347,7 +1347,7 @@ function pohSetupHtml(c, lots, live) {
     var st = pohSel(l, 0, 'suSt', l.suSt || '', POH_SUST.map(function (x) { return x[0]; }), '', 'posus' + (l.suSt === 'done' ? ' done' : ''), L('상태'), 'pohSuSet', 'posu', lv, false, function (v) { return (POH_SUST.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; });
     h += '<div class="posur' + (l.suSt === 'done' ? ' done' : '') + '" role="row" data-id="' + l.id + '"><span class="posun">' + esc(lab) + '</span>' +
       '<span class="posuc">' + (sudFixed(l) ? sudFixShow(l, true) : inp('suWhen', '확인 필요', 'posuw')) + '</span><span class="posuc">' + sudBoardPpl(l, lv, L) + '</span><span class="posuc">' + st + '</span>' +
-      '<span class="posuc posurep">' + sudRepSel(l, lv, 'posu', L('고객사향 일정 컨펌 메일 발송')) + sudRepDateIn(l, lv, 'posu', L) + sudFixIn(l, lv, 'posu', L) + '</span><span class="posuc posudc">' + sudBoardLink(l) + '</span></div>';
+      '<span class="posuc posurep">' + sudRepSel(l, lv, 'posu', L('고객사향 일정 컨펌 메일 발송')) + sudFixIn(l, lv, 'posu', L) + '</span><span class="posuc posudc">' + sudBoardLink(l) + '</span></div>';
   });
   return h + '</div></div></div>';
 }

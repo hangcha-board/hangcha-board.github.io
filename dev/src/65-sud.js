@@ -10,7 +10,7 @@
  * 저장 = 항차(단일이면 P\u004f) 칸 더하기만: suRep('wait' | 'got') · suRepAt · suBook('1') · suCrew [{t, n, nm, lv}] · suPlan [{t, ok, lv}]. 옛 suTeam · suPpl = 상세 첫 줄로 보여 줌(지우지 않음).
  * 틀 = meta().suPlanTpl [{t, lv}]. 금주 변경사항 = 63-wk WK_SUC · WK_SUP · WK_CASE */
 var SUD_DEF = ['설비 설치 상태 및 Hook-up 점검', '초기 Turn-On 및 정상 가동 확인', 'Main Tool Interface 연동 및 운전 상태 확인', '초기 가동 중 특이사항 대응 및 설비 안정화'];   // 기본 틀(일반 설치 문구, 회사 · 고객 이름 없음)
-var SUD_REP = [['sent', '발송'], ['got', '회신 받음']];   // 수주 118: 메일 · 회신 3단계 = 미발송('') → 발송(sent) → 회신 받음(got). 옛 'wait'(대기) = 발송으로 읽음(자료는 안 고침)
+var SUD_REP = [['sent', '발송완료(회신 대기중)'], ['got', '회신 받음']];   // 수주 118: 메일 · 회신 3단계 = 미발송('') → 발송(sent) → 회신 받음(got). 옛 'wait'(대기) = 발송으로 읽음(자료는 안 고침)
 function sudN(v) { var m = /\d+/.exec(String(v == null ? '' : v)); return m ? +m[0] : null; }
 function sudCrew(l) {   // 보이는 인원 줄(읽기): 저장한 줄 → 없으면 옛 판 값(지원 팀 · 인원) 한 줄 → 그것도 없으면 빈 줄 하나
   if (Array.isArray(l.suCrew)) return l.suCrew.length ? l.suCrew : [{ t: '', n: '' }];
@@ -54,21 +54,11 @@ function sudDayT(v, ms) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseRd
 function sudSentT(l) { return sudDayT(l.suSentAt); }   // 수주 122: 날짜는 직접 적은 것만(자동 채움 · 옛 대기/받음 고른 때 안 씀, 사용자 "날짜는 직접 적게. D+ 부분은 빼")
 function sudMd(t) { return t == null ? '' : (new Date(t).getMonth() + 1) + '/' + new Date(t).getDate(); }
 function sudGotT(l) { return sudDayT(l.suRepAt); }
-function sudRepLab(l, v) {   // 사용자 12/20 "발송(12/20) 회신 대기 중 · 이렇게 나타나게. 날짜는 내가 적고"
-  if (v === 'sent') return '발송(' + (sudMd(sudSentT(l)) || '날짜 확인 필요') + ') 회신 대기 중';
-  if (v === 'got') return '회신 받음(' + (sudMd(sudGotT(l)) || '날짜 확인 필요') + ')';
-  return v;
-}
-function sudRepDateIn(l, live, pre, L, nb) {   // 고른 단계의 날짜 칸(판 = 빈 칸 느낌표 + "확인 필요", 창 = 느낌표 없음)
-  var rep = sudRepV(l); if (!rep) return '';
-  var f = rep === 'sent' ? 'suSentAt' : 'suRepAt', k = rep === 'sent' ? '보낸 날' : '받은 날';
-  if (pre === 'posu' && sudDayT(l[f]) != null) return '';   // 판: 날짜를 적으면 칸은 숨기고 고른 글 안에 (12/20) 꼴로. 고치기 = 상세일정 창
-  return '<span class="sudfix"><small>' + k + '</small>' + pohIn(l, 0, f, sudRepAtShow(l[f]), nb ? '' : '확인 필요', 'sudrepat' + (nb ? ' nobang' : ''), L(rep === 'sent' ? '메일 보낸 날짜' : '회신 받은 날짜'), 'sudSet', pre, live) + '</span>';
-}
+function sudRepLab(l, v) { return v === 'sent' ? '발송완료(회신 대기중)' : v === 'got' ? '회신 받음' : v; }   // 수주 123: 사용자 "그냥 발송완료(회신 대기중) · 회신 받음 · 끝" = 날짜 · 확인 필요 글 없이 세 개만
 function sudRepSel(l, live, pre, lab) {
   var rep = sudRepV(l);
   return pohSel(l, 0, 'suRep', rep, SUD_REP.map(function (x) { return x[0]; }), '', 'sudrep nobang' + (rep ? ' ' + rep : ''), lab, 'sudSet', pre, live, false, function (v) { return sudRepLab(l, v); }).replace(/>확인 필요<\/option>/g, '>미발송</option>')
-    .replace('<select', '<select title="고객사향 일정 컨펌 메일 발송: 미발송 → 발송 → 회신 받음. 날짜는 옆 칸에 직접 적기"');
+    .replace('<select', '<select title="고객사향 일정 컨펌 메일 발송: 미발송 → 발송완료(회신 대기중) → 회신 받음. 보낸 날 · 받은 날은 상세일정 창에서 (적고 싶을 때만)"');
 }
 /* 확정 일정(수주 117, 사용자 "이럴까?" → 회신 받으면 확정 날짜까지): 회신 = 받음이면 [시작] ~ [끝] 날짜 칸(판 · 창 같은 칸, suFix0 · suFix1 'YYYY-MM-DD').
  * 시작을 적으면 판 시기 칸 = 확정 날짜 + 초록 ✓ "확정"(출하 완료와 같은 모양). 옛 시기 글(suWhen, 예: 1월 초)은 지우지 않음(창에 "처음 시기"로, 금주 변경사항에 기록) */
