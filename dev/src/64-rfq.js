@@ -13,7 +13,7 @@ function rfqLeft(c) {   // P\u004f와 아직 대조 안 한 RFQ 값 수(P\u004f 
   if (!c || isLot(c) || rfqIs(c)) return 0;
   return rfqOwners(c).reduce(function (n, o) { var m = o.pjRfq || {}; return n + Object.keys(m).filter(function (k) { return m[k] === 2; }).length; }, 0);
 }
-function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에서 셈) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin') || !!el.closest('.sudet'); }
+function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에서 셈) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' || k === 'pohr' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin') || !!el.closest('.sudet'); }
 function rfqVal(el, live) { if (el.tagName === 'SELECT' && !live) {   /* 그린 직후엔 selected 표시가 맞고, 막 고른 칸(live)은 지금 값 */ var o = el.querySelector('option[selected]'); return o ? o.value : el.value; } return String(el.value || '').trim(); }
 /* 지금 이 P\u004f 카드에 적혀 있는 칸들 = [{o, k}] (접힌 카드도 그려서 셈) */
 function rfqFilled(c) {
@@ -63,9 +63,32 @@ function rfqPaint(el) {
   else if (el.hasAttribute('data-rt0')) { var t = el.getAttribute('data-rt0'); if (t) el.setAttribute('title', t); else el.removeAttribute('title'); el.removeAttribute('data-rt0'); }
 }
 function rfqScan(root) { if (!SJ) return; if (typeof presOn === 'function' && presOn()) { [].forEach.call((root || document).querySelectorAll('.rfqv, .rfqchk'), function (el) { el.classList.remove('rfqv', 'rfqchk'); }); return; }   /* 프레젠테이션 = 값만 */ [].forEach.call((root || document).querySelectorAll(BANG_SEL), rfqPaint); }
+/* RFQ 접수일(12/20 사용자 "rfq도 날짜 적을까 po 전환되면 리셋" → 코디 역제안: P\u004f로 바꾸면 화면에서만 숨고 자료는 남김, P\u004f Date에 마우스 올리면 RFQ → P\u004f 날수) = c.pjRfqD(연도까지, P\u004f Date와 같은 규칙 = 지난 일) */
+function rfqDT(c) { var r = parseRdd(parseDateIn(c.pjRfqD || '', now(), true) || ''); return r && !r.month ? r.t : null; }
+function rfqDays(a, b) { var x = new Date(a), y = new Date(b); x.setHours(0, 0, 0, 0); y.setHours(0, 0, 0, 0); return Math.round((y - x) / 864e5); }
+function rfqDHtml(c, live) {
+  var t = rfqDT(c), txt = t != null ? pohWd(t) : c.pjRfqD || '', n = t != null ? rfqDays(t, now()) : null, bad = c.pjRfqD && t == null;
+  return '<span class="pof popd porfqd"><span class="pok">RFQ 접수일</span><span class="dcol"><input class="pgi podin' + (txt ? '' : ' z') + '" data-fk="pohr-' + c.id + '" data-id="' + c.id + '" data-c="pohRfqD" value="' + esc(txt) + '" placeholder="예: 12/10" title="RFQ 접수일 = 견적 요청(RFQ)을 받은 날 (P\u004f로 바꾸면 숨고 기록으로 남음)" aria-label="RFQ 접수일" spellcheck="false" autocomplete="off"' + pohRO(live) + (bad ? ' aria-invalid="true"' : '') + '>' + dateWarnHtml(bad) + '</span>' +
+    (n != null ? '<span class="porfqdn" title="RFQ 받은 지 ' + Math.abs(n) + '일' + (n < 0 ? ' 남음' : '') + '">' + (n < 0 ? 'D' + n : 'D+' + n) + '</span>' : '') + '</span>';
+}
+CHG.pohRfqD = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed) return false;
+  var raw = keepLine(el.value).trim().replace(/(\d)\s*\(\s*[일월화수목금토]\s*\)/g, '$1'), dv = raw && parseDateIn(raw, now(), true), r = dv && parseRdd(dv), v = r && !r.month ? fmtYMD(r.t) : raw;
+  if (raw && !(r && !r.month)) return dateBad(el, true);   /* 날짜로 못 읽으면 저장 안 함(P\u004f Date와 같게) */
+  var sel = '[data-fk="pohr-' + c.id + '"]', shown = r && !r.month ? pohWd(r.t) : v;
+  if ((c.pjRfqD || '') === v) { showSaved(sel, shown); return false; }
+  change(function () { c.pjRfqD = v; touch('cases', c); });
+  showSaved(sel, shown); return true;
+};
+/* P\u004f Date에 마우스: "RFQ 2026.12.10(목) → P\u004f 2026.12.20(일) (10일)" */
+function rfqPoDTitle(c, def) {
+  if (!c.pjRfqD) return def;
+  var t = rfqDT(c), p = parseRdd(parseDateIn(c.pjPoD || '', now(), true) || ''), pt = p && !p.month ? p.t : null;
+  return 'RFQ ' + (t != null ? pohWd(t) : c.pjRfqD) + ' → P\u004f ' + (pt != null ? pohWd(pt) + (t != null ? ' (' + rfqDays(t, pt) + '일)' : '') : '아직') + '\n' + def;
+}
 /* 카드 머리 안내(55-pohead pohTop) */
-function rfqHeadHtml(c) {
-  if (rfqIs(c)) return '<span class="pof porfqn" title="견적 요청(RFQ)만 온 단계. 여기 적는 값은 RFQ 값으로 기록되고, P\u004f를 받아 단계를 P\u004f로 바꾸면 그 칸들에 P\u004f와 대조하라는 빨간 느낌표가 뜸">견적 요청 단계 · P\u004f 받으면 단계를 P\u004f로</span>';
+function rfqHeadHtml(c, live) {
+  if (rfqIs(c)) return rfqDHtml(c, live) + '<span class="pof porfqn" title="견적 요청(RFQ)만 온 단계. 여기 적는 값은 RFQ 값으로 기록되고, P\u004f를 받아 단계를 P\u004f로 바꾸면 그 칸들에 P\u004f와 대조하라는 빨간 느낌표가 뜸">P\u004f 받으면 단계를 P\u004f로</span>';
   var n = rfqLeft(c); return n ? '<span class="pof porfqc" title="빨간 느낌표 칸 = RFQ 때 적은 값. P\u004f와 다르면 고치고, 같으면 우클릭 → P\u004f와 같음 확인">RFQ 때 적은 값 ' + n + '개 P\u004f와 대조 안 함</span>' : '';
 }
 function rfqStgPick(c, live) { return '<span class="pof postg"><span class="pok">단계</span>' + pohPick(c, 'pjStg', rfqIs(c) ? 'rfq' : 'po', [['rfq', 'RFQ'], ['po', 'P\u004f']], 'RFQ / P\u004f 단계', live, true) + '</span>'; }

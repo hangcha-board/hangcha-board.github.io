@@ -4585,8 +4585,17 @@ T['수주: RFQ 단계(12/20 사용자 "PO가 없대" · "RFQ때 임시로 적은
   assert.ok(!('pohp-pjStg' in c.pjRfq), '단계 칸 자체는 안 셈');
   assert.equal(await p.locator('.poh .rfqv, .poh .rfqchk').count(), 0, 'RFQ 단계 = 칸엔 표시 없음(12/20 사용자 "RFQ 왜 겹치냐", 기록만)');
   assert.equal(await p.locator('[data-fk="apf-a2-pjPo"]').count(), 0, 'RFQ = P\u004f No. 칸 없음'); assert.equal(await p.locator('[data-fk="pohd-a2"]').count(), 0);
-  assert.ok(/견적 요청 단계/.test(await p.locator('.porfqn').innerText()));
+  assert.ok(/받으면 단계를/.test(await p.locator('.porfqn').innerText()));
   assert.ok(/RFQ/.test(await rail()) && !/P\u004f No\.|확인 필요/.test(await rail()), '목록 = RFQ 딱지(번호 · 느낌표 없음) ' + await rail());
+  /* RFQ 접수일(12/20 사용자 "rfq도 날짜 적을까"): 비면 느낌표, 적으면 연도 · 요일 + D+n, Ctrl+Z */
+  const rd = '[data-fk="pohr-a2"]';
+  assert.equal(await p.locator(rd).evaluate(e => e.classList.contains('bang')), true, 'RFQ 접수일 비면 느낌표');
+  await put('pohr-a2', '11/20');
+  assert.equal((await C('a2')).pjRfqD, '2026.11.20'); assert.equal(await p.locator(rd).inputValue(), '2026.11.20(금)');
+  assert.equal(await p.locator('.porfqdn').innerText(), 'D+26', '지난 날수 (오늘 12/16)');
+  await p.locator('.bscroll').click({ position: { x: 5, y: 5 } }).catch(() => {}); await p.keyboard.press('Control+z'); await Z();
+  assert.ok(!(await C('a2')).pjRfqD, 'Ctrl+Z → 빈 칸'); await p.keyboard.press('Control+y'); await Z(); assert.equal((await C('a2')).pjRfqD, '2026.11.20', 'Ctrl+Y → 다시');
+  assert.ok(!('pohr' in ((await C('a2')).pjRfq || {})), 'RFQ 접수일은 대조할 RFQ 값 아님');
   /* RFQ 단계에서 빈 칸에 새로 적은 값 = RFQ 값 */
   const ek = await p.$eval('.poh[data-id="a2"] textarea.apf.bang, .poh[data-id="a2"] input.pgi.bang', e => e.getAttribute('data-fk')); const ekey = ek.replace('-a2', '').replace(/-a2l0/, '');
   await put(ek, '7');
@@ -4601,6 +4610,9 @@ T['수주: RFQ 단계(12/20 사용자 "PO가 없대" · "RFQ때 임시로 적은
   assert.equal(await p.locator('.porfqc').innerText(), 'RFQ 때 적은 값 ' + n2 + '개 P\u004f와 대조 안 함');
   assert.ok((await rail()).includes('대조 ' + n2), '목록 P\u004f 줄 = 대조 n ' + await rail());
   assert.equal(await p.locator('[data-fk="apf-a2-pjPo"]').count(), 1, 'P\u004f No. 칸 다시');
+  assert.equal(await p.locator(rd).count(), 0, 'P\u004f면 RFQ 접수일 칸 숨김'); assert.equal((await C('a2')).pjRfqD, '2026.11.20', '자료는 그대로(기록)');
+  assert.ok((await p.locator('[data-fk="pohd-a2"]').getAttribute('title')).startsWith('RFQ 2026.11.20(금) → P\u004f 2026.12.1(화) (11일)'), 'P\u004f Date 마우스 = RFQ → P\u004f ' + await p.locator('[data-fk="pohd-a2"]').getAttribute('title'));
+  await put('pohd-a2', '12/16'); assert.ok((await p.locator('[data-fk="pohd-a2"]').getAttribute('title')).startsWith('RFQ 2026.11.20(금) → P\u004f 2026.12.16(수) (26일)'), await p.locator('[data-fk="pohd-a2"]').getAttribute('title'));
   /* 값을 고치면 풀림 */
   await put('trk-a2l0-pjShip', '2/4');
   l = await C('a2l0'); assert.ok(!(l.pjRfq || {})['trk-pjShip'], '고친 칸 = 풀림 ' + JSON.stringify(l.pjRfq));
@@ -4616,6 +4628,7 @@ T['수주: RFQ 단계(12/20 사용자 "PO가 없대" · "RFQ때 임시로 적은
   assert.equal(await p.locator('[data-fk="' + hfk + '"]').evaluate(e => e.classList.contains('rfqchk')), false, '확인한 칸 = 느낌표 없음(값 그대로)');
   /* 금주 변경사항: 단계 바꿈 · 확인 한 줄씩 */
   const W = (await h.doc()).meta.filter(x => x.id.startsWith('wk:') && !x.del);
+  assert.ok(W.some(x => x.p === 'pjRfqD' && x.l === 'RFQ 접수일' && /2026\.11\.20\(금\)/.test(x.b)), 'RFQ 접수일 기록');
   assert.deepEqual(W.filter(x => x.p === 'pjStg').map(x => [x.l, x.a, x.b]), [['RFQ / P\u004f 단계', 'P\u004f', 'RFQ'], ['RFQ / P\u004f 단계', 'RFQ', 'P\u004f']], '단계 기록 ' + JSON.stringify(W.map(x => [x.p, x.l, x.a, x.b])));
   const ok = W.filter(x => x.ev === 'ok'); assert.equal(ok.length, 1); assert.ok(/ · P\u004f와 같음 확인$/.test(ok[0].l) && ok[0].po === 'a2', JSON.stringify(ok[0]));
   /* Ctrl+Z = 확인 되돌림 */
