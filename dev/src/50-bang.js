@@ -31,15 +31,18 @@ function bangPaint(el) {
 function bangScan(root) {
   if (!SJ) return;
   [].forEach.call((root || document).querySelectorAll(BANG_SEL + ', .poh .poneed'), bangPaint);
+  if (typeof rfqScan === 'function') rfqScan(root);   // RFQ 때 적은 값 딱지 · 대조 필요 느낌표(64-rfq.js)
 }
 if (SJ && typeof document !== 'undefined') document.addEventListener('input', function (e) {
   var el = e.target; if (!el || !el.matches || !el.matches(BANG_SEL)) return;
   bangPaint(el); var hi = /-lo$/.test(el.getAttribute('data-fk') || '') && el.parentNode.querySelector('input[data-f="hi"]'); if (hi) bangPaint(hi);
 });
-function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 지우고 뒤 모델 열쇠는 한 칸씩 당김
-  if (!c.pjOk) return; var m = {};
-  Object.keys(c.pjOk).forEach(function (k) { var r = /^(pohm|pohq)-(\d+)-(.*)$/.exec(k); if (!r) { m[k] = 1; return; } if (+r[2] === i) return; m[r[1] + '-' + (+r[2] > i ? +r[2] - 1 : +r[2]) + '-' + r[3]] = 1; });
-  c.pjOk = m;
+function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 지우고 뒤 모델 열쇠는 한 칸씩 당김 (없앤 느낌표 pjOk · RFQ 값 pjRfq 둘 다)
+  ['pjOk', 'pjRfq'].forEach(function (f) {
+    if (!c[f]) return; var m = {}, M = c[f];
+    Object.keys(M).forEach(function (k) { var r = /^(pohm|pohq)-(\d+)-(.*)$/.exec(k); if (!r) { m[k] = M[k]; return; } if (+r[2] === i) return; m[r[1] + '-' + (+r[2] > i ? +r[2] - 1 : +r[2]) + '-' + r[3]] = M[k]; });
+    c[f] = m;
+  });
 }
 ACT.bangTog = function (el, e) {
   if (e) e.stopPropagation();
