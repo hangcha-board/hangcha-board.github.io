@@ -130,7 +130,7 @@ function sjDateChip(it, cls) {
   return '<button type="button" class="sjdate' + (cls ? ' ' + cls : '') + '" data-a="sjDateOpen" data-id="' + it.id + '" title="일어난 날 · 눌러서 고치기">' + (ui.sjDate === it.id ? '' : SJ && d && d.month ? new Date(d.t).getFullYear() + '.' + d.m + '월' : esc(fmtYMD(t))) + '</button>';
 }
 function sjDateIn(it) {
-  return '<input type="text" class="sjdatein" data-fk="sjd-' + it.id + '" data-id="' + it.id + '" data-c="sjDateSet" data-e="blur" value="' + esc(it.at ? dateInText(it.at, now()) : fmtMD(it.c)) + '" placeholder="예: 3/21" aria-label="일어난 날 (예: 3/21)" spellcheck="false" autocomplete="off">';
+  return '<input type="text" class="sjdatein" data-fk="sjd-' + it.id + '" data-id="' + it.id + '" data-c="sjDateSet" data-e="blur" value="' + esc(it.at ? dateInText(it.at, now()) : fmtMD(it.c)) + '" placeholder="날짜" aria-label="일어난 날" spellcheck="false" autocomplete="off">';
 }
 /* 이슈 머리: ∨ 접기 · ◆ 일어난 일 · 날짜 · 글 · (오른쪽) 진행 막대 · 끝난 층/모든 층 · 지금 누구 차례 */
 function sjHeadHtml(h, st, live, fold) {

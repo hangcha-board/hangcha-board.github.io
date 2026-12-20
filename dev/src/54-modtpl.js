@@ -96,7 +96,7 @@ function tplCardHtml(c) {
   var n = itemsOf(c.id).filter(function (x) { return !x.ended; }).length, body = '';
   if (SJ) body = sjMiniList(c);
   else { body = miniLinesHtml(c, { n: 0 }); }
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter (예: P\u004f 접수 완료)" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="mtRename" data-id="' + c.id + '" title="눌러서 이름 바꾸기">' + esc(c.name || '이름 없음') + '</button>';
   var inner = '<div class="mhd">' + nm + '<span class="tcn">' + n + '줄</span>' +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +

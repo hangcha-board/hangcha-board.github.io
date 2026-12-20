@@ -167,7 +167,7 @@ function railNum(n) { n = n || 0; return '<span class="n' + (n ? '' : ' z') + '"
 function crowHtml(c, full) {
   if (SJ) return sjCrowHtml(c, full);   // 신규 수주: 머리 한 줄 + 이슈 묶음 (44-sjboard.js)
   var ci = caseItems(c.id), lot = isLot(c) && parentOf(c), kids = !isLot(c) ? lotsOfOrder(c) : [], voy = c.kind === 'voy', folded = isFolded(c), fs = folded ? sumOf([c].concat(kids)) : null;
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="' + (SJ ? '이름을 여기에 입력하세요' : '이름을 여기에 입력하세요 (예: PO 2412)') + '"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh' + (ui.newCase === c.id ? ' cnew' : '') + '" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '"' + (ui.newCase === c.id ? '' : ' placeholder="' + (SJ ? '이름을 여기에 입력하세요' : '이름을 여기에 입력하세요') + '"') + ' aria-label="이름">' + esc(c.name) + '</textarea>' : '<strong class="nm" title="' + esc(caseTitle(c)) + '">' + esc(c.name) + '</strong>';
   var tools = '';
   if (c.closed) tools = '<span class="ctools on"><button type="button" class="ctool" data-a="caseReopen" data-id="' + c.id + '">다시 열기</button></span>';
   else if (!folded) tools = '<span class="ctools">' +
@@ -228,8 +228,8 @@ function fdate(c, f, lab, key) {
   };
   var txt = r ? show(v) : hint ? show(hint, 1) : '';
   var tip = late ? ' title="' + modeName(c.mode) + ' ' + late.lead + '일이면 도착 ' + esc(fmtMDW(parseRdd(late.exp).t)) + ' · ' + late.days + '일 늦음"' : hint ? ' title="DAP: 도착일 − 운송 일수. 실제 출하일을 넣으면 바뀜"' : '';
-  if (ui.dateEdit === c.id + '|' + f) return fc(f, lab, '<input class="fx dt" data-c="cinfoSet" data-id="' + c.id + '" data-f="' + f + '" value="' + esc(dateInText(v, now())) + '" placeholder="예: 3/21" aria-label="' + lab + ' 날짜 (예: 3/21)" spellcheck="false" autocomplete="off">', !r, 'fdate' + (key ? ' key' : ''));
-  return fc(f, lab, '<button type="button" class="fdv' + (key && r ? ' key' : '') + (hint ? ' hint' : '') + (late ? ' late' : '') + '" data-a="cinfoDate" data-id="' + c.id + '" data-f="' + f + '"' + (tip || ' title="눌러서 날짜 쓰기 (예: 3/21)"') + '>' + (txt || DASH) + '</button>', !r, 'fdate' + (key ? ' key' : ''));
+  if (ui.dateEdit === c.id + '|' + f) return fc(f, lab, '<input class="fx dt" data-c="cinfoSet" data-id="' + c.id + '" data-f="' + f + '" value="' + esc(dateInText(v, now())) + '" placeholder="날짜" aria-label="' + lab + ' 날짜" spellcheck="false" autocomplete="off">', !r, 'fdate' + (key ? ' key' : ''));
+  return fc(f, lab, '<button type="button" class="fdv' + (key && r ? ' key' : '') + (hint ? ' hint' : '') + (late ? ' late' : '') + '" data-a="cinfoDate" data-id="' + c.id + '" data-f="' + f + '"' + (tip || ' title="눌러서 날짜 쓰기"') + '>' + (txt || DASH) + '</button>', !r, 'fdate' + (key ? ' key' : ''));
 }
 /* 날짜 칸 셋: 출하 · 도착 · 운송 (FCA는 출하, DAP는 도착이 고객 약속) */
 function dateCells(c) { var pk = promiseKey(c); return fdate(c, 'ship', '출하', pk === 'ship') + fdate(c, 'date', '도착', pk === 'date') + fseg(c, 'mode', '운송', SHIPMODES); }
