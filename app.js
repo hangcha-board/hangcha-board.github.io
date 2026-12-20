@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":165};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":166};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","122":"2026.12.20 00:01","123":"2026.12.20 00:50","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -2312,7 +2312,9 @@ ACT.stepPop = function (el, e) {
 };
 function popHtml() {   // 빈 칸 우클릭(50-bang.js): 느낌표 없애기 · 다시 살리기 한 줄을 그 자리 메뉴 맨 위에
   if (ui.pop.type === 'bang') return bangPopHtml(ui.pop);
-  return ui.pop.bang ? bangInject(popHtml0(), ui.pop) : popHtml0();
+  if (ui.pop.type === 'rfq') return rfqPopHtml(ui.pop);   // RFQ 때 적은 값 "P\u004f와 같음 확인"(64-rfq.js)
+  var h = ui.pop.bang ? bangInject(popHtml0(), ui.pop) : popHtml0();
+  return ui.pop.rfq ? rfqInject(h, ui.pop) : h;
 }
 function popHtml0() {
   if (ui.pop.type === 'ef') return efPopHtml(ui.pop);
@@ -6026,15 +6028,18 @@ function bangPaint(el) {
 function bangScan(root) {
   if (!SJ) return;
   [].forEach.call((root || document).querySelectorAll(BANG_SEL + ', .poh .poneed'), bangPaint);
+  if (typeof rfqScan === 'function') rfqScan(root);   // RFQ 때 적은 값 딱지 · 대조 필요 느낌표(64-rfq.js)
 }
 if (SJ && typeof document !== 'undefined') document.addEventListener('input', function (e) {
   var el = e.target; if (!el || !el.matches || !el.matches(BANG_SEL)) return;
   bangPaint(el); var hi = /-lo$/.test(el.getAttribute('data-fk') || '') && el.parentNode.querySelector('input[data-f="hi"]'); if (hi) bangPaint(hi);
 });
-function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 지우고 뒤 모델 열쇠는 한 칸씩 당김
-  if (!c.pjOk) return; var m = {};
-  Object.keys(c.pjOk).forEach(function (k) { var r = /^(pohm|pohq)-(\d+)-(.*)$/.exec(k); if (!r) { m[k] = 1; return; } if (+r[2] === i) return; m[r[1] + '-' + (+r[2] > i ? +r[2] - 1 : +r[2]) + '-' + r[3]] = 1; });
-  c.pjOk = m;
+function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 지우고 뒤 모델 열쇠는 한 칸씩 당김 (없앤 느낌표 pjOk · RFQ 값 pjRfq 둘 다)
+  ['pjOk', 'pjRfq'].forEach(function (f) {
+    if (!c[f]) return; var m = {}, M = c[f];
+    Object.keys(M).forEach(function (k) { var r = /^(pohm|pohq)-(\d+)-(.*)$/.exec(k); if (!r) { m[k] = M[k]; return; } if (+r[2] === i) return; m[r[1] + '-' + (+r[2] > i ? +r[2] - 1 : +r[2]) + '-' + r[3]] = M[k]; });
+    c[f] = m;
+  });
 }
 ACT.bangTog = function (el, e) {
   if (e) e.stopPropagation();
@@ -7589,7 +7594,7 @@ function sjPoNum(c) { return String(c.pjPo || '').trim().replace(/^p\.?\s*o(?![a
 function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = 번호 뒤 회색 "End-user(도시)"(12/19 밤 사용자 "TESLA(Austin)"), End-user 비면 수요처, 3자 무역이면 앞에 →, 줄 높이 그대로 · 길면 …
   var n = sjPoNum(c), A = String(c.pjAgent || '').trim(), E = pjEuName(c), who = E || A, city = String(c.pjPlace || '').trim(), tri = pjTri(c);   // End-user = 수요처와 동일이면 수요처
   var lab = who ? (tri ? '→ ' : '') + who + (city ? '(' + city + ')' : '') : '';
-  return sjRailKinds(c) + '<span class="rlotn">P\u004f No.</span>' + (n ? '<span class="tx">' + esc(n) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</span>') + (lab ? '<span class="rlteu' + (tri ? ' tri' : '') + '" title="' + esc((tri ? '3자 무역: ' + A + ' → ' : '') + who + (c.pjPlace ? ' · ' + c.pjPlace : '')) + '">' + esc(lab) + '</span>' : '');
+  return sjRailKinds(c) + (rfqIs(c) ? '<span class="rlrfq" title="견적 요청(RFQ) 단계 · P\u004f 전">RFQ</span>' : '<span class="rlotn">P\u004f No.</span>' + (n ? '<span class="tx">' + esc(n) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</span>') + rfqRailHtml(c)) + (lab ? '<span class="rlteu' + (tri ? ' tri' : '') + '" title="' + esc((tri ? '3자 무역: ' + A + ' → ' : '') + who + (c.pjPlace ? ' · ' + c.pjPlace : '')) + '">' + esc(lab) + '</span>' : '');
 }
 /* 목록 P\u004f 줄 두 번 눌러 고치기 = P\u004f 번호(머리 P\u004f No. 칸과 같은 자료, 이름도 따라감). 비우면 번호만 지움 */
 function sjPoRailSet(el) {
@@ -8266,8 +8271,8 @@ function pohTop(c, lots, open, live) {
   var pd = parseDateIn(c.pjPoD || '', now(), true), pod = pd && parseRdd(pd), podTxt = pod && !pod.month ? pohWd(pod.t) : c.pjPoD || '';
   /* 카드 머리(12/20 디자인 다시): P\u004f 이름 · No. · Date · 제품 · 종류 = 이 카드가 무엇인지. 그 아래 "기본"(모델 표 · P\u004f 합계) · "선적"(항차 줄 · 판매 구도 · Deliver to) */
   return '<div class="pohd">' + apFoldBtn(c, 'pc', 'P\u004f 카드') + (showNm ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
-    '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '예: 4500012345', 'popon') + '</span>' +
-    '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="예: 12/15" title="P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' +
+    rfqStgPick(c, live) + (rfqIs(c) ? rfqHeadHtml(c) : '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '예: 4500012345', 'popon') + '</span>' +
+    '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="예: 12/15" title="P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' + rfqHeadHtml(c)) +   // RFQ면 P\u004f No. · Date 대신 안내, P\u004f면 대조 안 한 RFQ 값 수
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +
     '<span class="pohend"><span class="pok">P\u004f 종류</span>' + pohPick(c, 'pjPoKind', pjPoKindName(c.pjPoKind) ? c.pjPoKind : '', PJ_POKIND, 'P\u004f 종류', live) + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) + '</span>' +   // 펼치기 단추 없음(사용자 12/19 "없애 그냥")
     '</div><div class="pob pob1"><span class="pobl">기본</span><div class="pobc"><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span></div></div>';   // 기본 = 모델 표 + P\u004f 합계. 수요처 · Deliver to는 선적 맨 아래(12/20 사용자)
@@ -10106,11 +10111,16 @@ ACT.clView = function (el, e) {
  *   (기록마다 따로라 여러 기기에서 써도 안 섞이고 안 덮임). Ctrl+Z로 되돌리면 그 기록도 같이 빠짐(같은 되돌리기 한 번).
  * 같은 칸을 30초 안에 또 고치면(오타 고침) 한 줄로 합침. 칸마다 이번 주 흐름 전부: 36,600 → 40,000 (12.18 14:20) → 42,000 (12.19 09:10).
  * 보이는 것: 업체 > P\u004f > 항차(> 할 일 줄) 묶음, 늘 펼쳐 둔 글(접기 없음), 위에서부터 번호. 가져오기 · 모듈 틀은 기록 안 함. 12주 지난 기록은 치움 */
-var WK_KEEP = 12, WK_MERGE = 30000, WK_SKIP = 0, WK_HINT = null;
+var WK_KEEP = 12, WK_MERGE = 30000, WK_SKIP = 0, WK_HINT = null, WK_NOTE = null;
 /* 지금 고친 칸(바꿈 이벤트가 난 칸): 모델 줄 · Main Tool 카드를 처음 저장할 때 화면에만 보이던 값(기본 인렛 4, 스펙 탭 값, 옛 자리 값)이 같이 저장되는데, 그건 사람이 바꾼 게 아니라서 뺄 때 씀 */
-if (typeof document !== 'undefined') document.addEventListener('change', function (e) {
+if (typeof window !== 'undefined') window.addEventListener('change', function (e) {
   var el = e.target && e.target.closest && e.target.closest('[data-c]'); if (!el) return;
-  WK_HINT = { id: el.getAttribute('data-id') || '', k: el.getAttribute('data-k'), f: el.getAttribute('data-f') || '', j: el.getAttribute('data-j'), t: Date.now() };
+  wkHintSet(el);
+}, true);
+function wkHintSet(el) { WK_HINT = { id: el.getAttribute('data-id') || '', k: el.getAttribute('data-k'), f: el.getAttribute('data-f') || '', j: el.getAttribute('data-j'), t: Date.now(), el: el }; }
+if (typeof window !== 'undefined') window.addEventListener('keydown', function (e) {   // Enter · Tab으로 저장하는 칸(바꿈 이벤트보다 저장이 먼저, 저장 처리보다 먼저 듣게 window)
+  if ((e.key !== 'Enter' && e.key !== 'Tab') || e.isComposing) return;
+  var el = e.target && e.target.closest && e.target.closest('[data-c]'); if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) wkHintSet(el);
 }, true);
 function wkHintAt(id, i, f, j) {   // 이 칸이 지금 고친 칸인가(힌트 없으면 모름 = 참)
   var h = WK_HINT; if (!h || h.id !== id || Date.now() - h.t > 3000) return null;
@@ -10118,7 +10128,7 @@ function wkHintAt(id, i, f, j) {   // 이 칸이 지금 고친 칸인가(힌트 
   return String(h.k) === String(i) && hf === f && (j == null || h.j == null || String(h.j) === String(j));
 }
 var WK_CASE = {
-  name: '이름', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoKind: 'P\u004f 종류', pjKind: '제품', qty: '수량', model: '모델',
+  name: '이름', pjStg: 'RFQ / P\u004f 단계', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoKind: 'P\u004f 종류', pjKind: '제품', qty: '수량', model: '모델',
   date: '도착 희망일', pjShip: '공장(GST) 출하일', pjEta: '도착 예정', pjMail: '메일 일정', pjAcc: '30% 승인', pjPay1: '70% 대금', pjPay2: '30% 대금',
   mode: '운송', pjInco: '인코텀즈', pjSplit: '도착지', pjSets: '항차 수', pjAgent: '수요처', pjEndU: 'End-user', pjEuSame: 'End-user', pjCuT: '고객 구분',
   pjCountry: '국가명', pjPlace: '도시명', pjPlant: '공장명', pjFab: '팹명', pjTool: 'Main Tool', pjProc: 'Process', pjCh: '채널 수', pjInlet: '인렛 수',
@@ -10141,6 +10151,7 @@ function wkWhen(t) { return wkDay(t) + ' ' + fmtHM(t); }
 function wkEsc(v) { return v === '' ? '<span class="wkz">(빈 칸)</span>' : esc(v); }
 /* 값 → 보이는 글 */
 function wkFmt(k, v, cn) {
+  if (k === 'pjStg' && cn === 'cases') return v === 'rfq' ? 'RFQ' : 'P\u004f';   // 없으면 P\u004f
   if (v == null || v === '' || v === false) return '';
   if (Array.isArray(v)) return cn === 'items' && k === 'pids' ? v.map(function (id) { var p = IX.person && IX.person[id]; return p ? p.name : ''; }).filter(Boolean).join(', ') : v.filter(function (x) { return x !== '' && x != null && typeof x !== 'object'; }).join(', ');
   if (typeof v === 'object') return '';
@@ -10226,7 +10237,9 @@ function wkSkipCase(c) { return !c || c.companyId === (typeof TPL_CO !== 'undefi
 /* change() 끝에서: before = 바꾸기 전 자료(JSON 글) */
 function wkLogAfter(before) {
   if (!SJ || WK_SKIP || !before) return;
+  try { if (typeof rfqAfterEdit === 'function') rfqAfterEdit(WK_HINT); } catch (e) {}   // RFQ 값 표시 · 대조 풀기(64-rfq.js)
   try { wkDiff(JSON.parse(before)); } catch (e) {}
+  if (WK_NOTE) { var c = IX.cs[WK_NOTE.r], w = c && !wkSkipCase(isLot(c) ? IX.cs[c.parent] : c) && wkWhere('cases', c); if (w) { var t = now(); wkPut(Object.assign({ k: 'cases', r: c.id, p: '', l: WK_NOTE.l + ' · P\u004f와 같음 확인', a: WK_NOTE.v, b: WK_NOTE.v, ev: 'ok' }, w), t); } WK_NOTE = null; }   // 우클릭 "P\u004f와 같음 확인"(값은 그대로라 견줘서는 안 나옴)
   WK_HINT = null;
 }
 function wkDiff(P) {
@@ -10520,6 +10533,105 @@ if (typeof document !== 'undefined') {
     setTimeout(function () { if (ui.tabEd === k) tabSetName(k, v); }, 0);
   }, true);
 }
+
+/* ───────── RFQ 단계 (수주 12/20 사용자) ─────────
+ * "이건 어떡해 . P\u004f가 없대"(견적 요청만 온 건) · "R=FQ때 내가 임시로 적은게 실제 P\u004f에서 바뀔 수 있잖아. 그런데 내가 실수로 적어놓고 나중에 안바꾸면 어떻게 하지" → "해줘"
+ * P\u004f 카드 머리 맨 앞 [RFQ | P\u004f] 고르기(c.pjStg 'rfq' · 'po', 없으면 P\u004f). RFQ면 P\u004f No. · P\u004f Date 칸 대신 안내 글, 목록엔 번호 대신 RFQ 딱지(빈 번호 느낌표 없음).
+ * P\u004f를 받으면 같은 카드에서 단계만 P\u004f로 바꾸고 번호를 적음(이력 그대로).
+ * RFQ 단계에서 적은 값 = 칸 안 왼쪽 작은 "RFQ" 딱지(그 P\u004f · 항차 자료 pjRfq {느낌표 열쇠: 1}). RFQ로 바꾸는 순간 이미 적혀 있던 값도 RFQ 값.
+ * P\u004f로 바꾸면 RFQ 값 전부 = 빨간 느낌표 "P\u004f와 대조 필요"(pjRfq 열쇠: 2) + 카드 머리 "RFQ 때 적은 값 n개 P\u004f와 대조 안 함" + 목록 P\u004f 줄 느낌표(0개 될 때까지).
+ * 풀림 = 그 칸 값을 고침 · 우클릭 "P\u004f와 같음 확인"(금주 변경사항에 한 줄). 열쇠 = 느낌표와 같은 열쇠(bangKey, 모델을 빼면 bangShift가 같이 당김). 저장 칸 더하기만 */
+var RFQ_MARK = { 1: 'RFQ 때 적은 값 · P\u004f를 받으면 대조', 2: 'RFQ 때 적은 값 · P\u004f와 대조 필요 (값을 고치거나 우클릭 → P\u004f와 같음 확인)' };
+function rfqIs(c) { return !!(c && !isLot(c) && c.pjStg === 'rfq'); }
+function rfqPoOf(o) { return o ? (isLot(o) ? IX.cs[o.parent] : o) : null; }
+function rfqOwners(c) { return [c].concat(pohLots(c).filter(function (l) { return !l.del; })); }
+function rfqLeft(c) {   // P\u004f와 아직 대조 안 한 RFQ 값 수(P\u004f + 항차)
+  if (!c || isLot(c) || rfqIs(c)) return 0;
+  return rfqOwners(c).reduce(function (n, o) { var m = o.pjRfq || {}; return n + Object.keys(m).filter(function (k) { return m[k] === 2; }).length; }, 0);
+}
+function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에 딱지) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin'); }
+function rfqVal(el) { if (el.tagName === 'SELECT') { var o = el.querySelector('option[selected]'); return o ? o.value : el.value; } return String(el.value || '').trim(); }
+/* 지금 이 P\u004f 카드에 적혀 있는 칸들 = [{o, k}] (접힌 카드도 그려서 셈) */
+function rfqFilled(c) {
+  var box = document.createElement('div'), out = [];
+  try { box.innerHTML = pohHtml(c, true, true); } catch (e) { return out; }
+  [].forEach.call(box.querySelectorAll(BANG_SEL), function (el) {
+    var k = bangKey(el), id = el.getAttribute('data-id'), o = id && IX.cs[id]; if (!o || rfqSkip(el, k, o) || !rfqVal(el)) return;
+    out.push({ o: o, k: k });
+  });
+  return out;
+}
+function rfqSet(o, k, v) { var m = Object.assign({}, o.pjRfq || {}); if (v) m[k] = v; else delete m[k]; o.pjRfq = m; touch('cases', o); }
+/* 단계 고르기(머리 [RFQ | P\u004f]) */
+function rfqStgSet(el) {
+  var c = IX.cs[el.getAttribute('data-id')], v = el.value === 'rfq' ? 'rfq' : 'po'; if (!c || c.closed || isLot(c)) return false;
+  if ((c.pjStg === 'rfq' ? 'rfq' : 'po') === v) return false;
+  var F = v === 'rfq' ? rfqFilled(c) : null, n = 0;
+  ui.focus = el.getAttribute('data-fk');
+  change(function () {
+    c.pjStg = v; touch('cases', c);
+    if (v === 'rfq') F.forEach(function (x) { rfqSet(x.o, x.k, 1); });
+    else rfqOwners(c).forEach(function (o) { var m = o.pjRfq || {}, ks = Object.keys(m).filter(function (k) { return m[k] === 1; }); if (!ks.length) return; var q = Object.assign({}, m); ks.forEach(function (k) { q[k] = 2; n++; }); o.pjRfq = q; touch('cases', o); });
+  }, v === 'rfq' ? 'RFQ 단계로: 지금 적힌 값' + (F.length ? ' ' + F.length + '개' : '') + '에 RFQ 딱지 (Ctrl+Z로 되돌리기)' : 'P\u004f 단계로' + (n ? ': RFQ 때 적은 값 ' + n + '개 P\u004f와 대조 필요 (빨간 느낌표)' : '') + ' (Ctrl+Z로 되돌리기)');
+  return true;
+}
+if (typeof CHG !== 'undefined') (function () {
+  var base = CHG.pohPick;
+  CHG.pohPick = function (el) { return el.getAttribute('data-f') === 'pjStg' ? rfqStgSet(el) : base(el); };
+})();
+/* 칸을 고친 change() 끝에서(63-wk.js wkLogAfter): RFQ 단계면 RFQ 값으로 표시(비우면 뺌), P\u004f 단계면 대조 필요 표시를 풂 */
+function rfqAfterEdit(h) {
+  if (!SJ || !h || !h.el || Date.now() - h.t > 3000) return;
+  var el = h.el; if (!el.matches || !el.matches(BANG_SEL)) return;
+  var o = bangOwner(el), k = bangKey(el), c = rfqPoOf(o); if (!o || !c || o.closed || rfqSkip(el, k, o)) return;
+  var m = o.pjRfq || {}, has = !!rfqVal(el);
+  if (rfqIs(c)) { if (has && m[k] !== 1) rfqSet(o, k, 1); else if (!has && m[k]) rfqSet(o, k, 0); }
+  else if (m[k] === 2) rfqSet(o, k, 0);
+}
+/* 칠하기(30-core render → 50-bang bangScan 끝) */
+function rfqPaint(el) {
+  var k = bangKey(el), o = k && bangOwner(el), st = o && !o.closed && !rfqSkip(el, k, o) && rfqVal(el) && !el.classList.contains('bang') ? (o.pjRfq || {})[k] || 0 : 0, c = st && rfqPoOf(o);
+  if (st === 2 && rfqIs(c)) st = 1;   // 다시 RFQ로 돌린 카드 = 딱지
+  if (st === 1 && c && !rfqIs(c)) st = 2;
+  el.classList.toggle('rfqv', st === 1); el.classList.toggle('rfqchk', st === 2);
+  if (st) { if (!el.hasAttribute('data-rt0')) el.setAttribute('data-rt0', el.getAttribute('title') || ''); el.setAttribute('title', RFQ_MARK[st]); }
+  else if (el.hasAttribute('data-rt0')) { var t = el.getAttribute('data-rt0'); if (t) el.setAttribute('title', t); else el.removeAttribute('title'); el.removeAttribute('data-rt0'); }
+}
+function rfqScan(root) { if (!SJ) return; if (typeof presOn === 'function' && presOn()) { [].forEach.call((root || document).querySelectorAll('.rfqv, .rfqchk'), function (el) { el.classList.remove('rfqv', 'rfqchk'); }); return; }   /* 프레젠테이션 = 값만 */ [].forEach.call((root || document).querySelectorAll(BANG_SEL), rfqPaint); }
+/* 카드 머리 안내(55-pohead pohTop) */
+function rfqHeadHtml(c) {
+  if (rfqIs(c)) return '<span class="pof porfqn" title="견적 요청(RFQ)만 온 단계. 여기 적는 값엔 작은 RFQ 딱지가 붙고, P\u004f를 받아 단계를 P\u004f로 바꾸면 P\u004f와 대조하라는 빨간 느낌표로 바뀜">견적 요청 단계 · P\u004f 받으면 단계를 P\u004f로</span>';
+  var n = rfqLeft(c); return n ? '<span class="pof porfqc" title="빨간 느낌표 칸 = RFQ 때 적은 값. P\u004f와 다르면 고치고, 같으면 우클릭 → P\u004f와 같음 확인">RFQ 때 적은 값 ' + n + '개 P\u004f와 대조 안 함</span>' : '';
+}
+function rfqStgPick(c, live) { return '<span class="pof postg"><span class="pok">단계</span>' + pohPick(c, 'pjStg', rfqIs(c) ? 'rfq' : 'po', [['rfq', 'RFQ'], ['po', 'P\u004f']], 'RFQ / P\u004f 단계', live, true) + '</span>'; }
+/* 왼쪽 목록 P\u004f 줄(55-pohead sjRailPo) */
+function rfqRailHtml(c) { var n = rfqLeft(c); return n ? '<span class="rlrfqc" title="RFQ 때 적은 값 ' + n + '개 P\u004f와 대조 안 함">대조 ' + n + '</span>' : ''; }
+/* 우클릭 "P\u004f와 같음 확인": 빨간 느낌표(대조 필요) 칸에서만. 그 자리 원래 메뉴(항차 · 직접 입력한 값)가 뜨면 그 맨 위에 한 줄, 없으면 이 한 줄만 */
+var RFQ_CTX = null;
+ACT.rfqOk = function (el, e) {
+  if (e) e.stopPropagation();
+  var o = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-k'), v = el.getAttribute('data-v') || ''; ui.pop = null; if (!o || o.closed || !k || (o.pjRfq || {})[k] !== 2) { render(); return; }
+  WK_NOTE = { r: o.id, l: el.getAttribute('data-l') || '값', v: v };
+  change(function () { rfqSet(o, k, 0); }, 'P\u004f와 같음 확인 (Ctrl+Z로 되돌리기)');
+  WK_NOTE = null;
+};
+function rfqLab(el) { return (el.getAttribute('aria-label') || el.getAttribute('data-rt0') || '').replace(/ 고르기$/, '').trim(); }
+function rfqBtn(R) { return '<button type="button" class="pbang prfq" data-a="rfqOk" data-id="' + esc(R.id) + '" data-k="' + esc(R.k) + '" data-l="' + esc(R.l) + '" data-v="' + esc(R.v) + '"><i class="pbangi" aria-hidden="true"></i>P\u004f와 같음 확인</button>'; }
+function rfqPopHtml(P) { return '<div class="pop blkpop bangpop" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px">' + rfqBtn(P.rfq) + '</div>'; }
+function rfqInject(h, P) { return h ? h.replace(/^(<div class="pop[^>]*>)(<div class="ph[^>]*>[\s\S]*?<\/div>)?/, function (m) { return m + rfqBtn(P.rfq); }) : rfqPopHtml(P); }
+if (SJ && typeof window !== 'undefined') window.addEventListener('contextmenu', function (e) {
+  RFQ_CTX = null;
+  var t = e.target, el = t && t.closest && t.closest(BANG_SEL); if (!el || !el.classList.contains('rfqchk') || ui.modal || ui.linkFrom) return;
+  var o = bangOwner(el), k = bangKey(el); if (!o || !k || o.closed) return;
+  var sel = el.tagName === 'SELECT' && el.selectedOptions && el.selectedOptions[0], ctx = RFQ_CTX = { id: o.id, k: k, l: rfqLab(el), v: sel ? sel.textContent : String(el.value || '').trim() }, p0 = ui.pop, z = window.ZM || 1, x = e.clientX, y = e.clientY;
+  e.preventDefault();
+  setTimeout(function () {   // 다른 우클릭 처리가 다 끝난 뒤(이 이벤트가 끝난 다음): 메뉴가 새로 떴으면 그 맨 위에, 아니면 이 한 줄 메뉴
+    if (RFQ_CTX !== ctx) return; RFQ_CTX = null;
+    if (ui.pop && ui.pop !== p0) ui.pop.rfq = ctx;
+    else { ui.menu = false; ui.pop = { type: 'rfq', x: Math.max(8, Math.min(x, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(y, window.innerHeight - 80 * z)), rfq: ctx }; }
+    render();
+  }, 0);
+}, true);
 
 /* ───────── 시작 ───────── */
 function finishLogin(interactive) {
