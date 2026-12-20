@@ -2302,7 +2302,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 /* 줄 번호: 첫 줄 값 높이에 */
 .poh .pomno{margin-top:18px;height:28px;font-size:15px;font-weight:600;line-height:28px;color:var(--sj-ink);font-variant-numeric:tabular-nums}
 /* 첫 줄: 이름표(위) + 값(아래) 칸들 */
-.poh .pomhl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;min-width:0}
+.poh .pomhl{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 14px;min-width:0}   /* 위 맞춤: 비고가 두 줄이 돼도 옆 칸 이름표 · 값 자리 그대로 */
 .poh .poc{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .poh .poc>.pok{font-size:12px;font-weight:500;line-height:16px;color:var(--sj-ink3)}
 .poh .poc>.pocv{display:inline-flex;align-items:flex-start;gap:4px;min-width:0}
@@ -2311,8 +2311,11 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .pomhl .powaitp{height:30px}   /* 옆 고르는 칸(28 + 테 2)과 같은 높이: 이름표 줄이 안 어긋남 */
 .poh .pomhl .pomm,.poh .pomhl .pommt{font-weight:600}
 .poh .pomm{min-width:7.5em}   /* 모델명 칸 최소 폭 */
-.poh .pomhl>.pox{align-self:flex-end;margin:0 -6px;line-height:30px}
-.poh .pomhl .pgi.pomx{font-size:13.5px}   /* 비고 = 무엇인지가 아니라 메모: 글은 한 단계 작게 */
+.poh .pomhl>.pox{align-self:flex-start;margin:18px -6px 0;line-height:30px}   /* 18 = 이름표 16 + 사이 2 → 값 줄 높이에 */
+.poh .pomhl .pgi.pomx{font-size:13.5px}
+/* 글 칸(비고 textarea.pota): 최대 320px 폭에서 줄바꿈, 높이 = 글만큼(autoH). 한 줄일 땐 옆 칸과 같은 높이 30 */
+.poh textarea.pgi.pota{display:block;box-sizing:border-box;min-width:6em;max-width:320px;height:30px;min-height:30px;padding:4px 7px;line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;resize:none}   /* 비고 = 무엇인지가 아니라 메모: 글은 한 단계 작게 */
+.poh textarea.pgi.pota.bang{padding-left:25px}   /* 느낌표 자리(다른 칸과 같게) */
 .poh .pomtp.ro{display:inline-block;font-size:15px;font-weight:500;line-height:30px;color:var(--sj-ink2);white-space:nowrap}
 .poh .pomw{display:inline-flex;align-items:flex-start;gap:4px}
 .poh .pomw input.pomwin{width:7em}
@@ -2396,14 +2399,10 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .poamt>.posv{grid-column:4}
 .poh .posr.z .posv{font-weight:400;color:var(--sj-ink4)}
 .poh .posum .poamtm{grid-column:1 / -1;justify-self:end;font-size:11.5px;line-height:15px;color:var(--sj-need-ink);white-space:nowrap}
-/* 왼쪽 금액 → 상자 줄 화살표(pohFlow가 그림): 가는 회색 선, 시작 = 작은 점, 끝 = 상자 테에 닿는 화살촉 */
-.poh .posfl{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.poh .posfl .posln{fill:none;stroke:var(--sj-ink4);stroke-width:1.25;stroke-linejoin:round}
-.poh .posfl .poshd,.poh .posfl circle{fill:var(--sj-ink4);stroke:none}
 /* 표 옆에 안 들어가면(.sb) "+ 모델 추가" 줄 오른쪽에 한 줄 상자: 머리 띠 · 총 수량 · 총 금액 · 빠진 모델(모델 줄 · 화살표 없음) */
 .poh .pomods.sb>.posum{display:flex;align-items:center;width:auto;padding:0 12px 0 0;align-self:start}
 .poh .pomods.sb>.posum>.pobnd{margin:0 4px 0 0;border-bottom:0;border-radius:5px 0 0 5px}
-.poh .pomods.sb .posl,.poh .pomods.sb .posfl{display:none}
+.poh .pomods.sb .posl{display:none}
 .poh .pomods.sb .post{display:flex;align-items:center;gap:0 16px;margin:0;padding:0 0 0 12px;border-top:0}
 .poh .pomods.sb .posk{display:none}
 .poh .pomods.sb .posv{line-height:26px}

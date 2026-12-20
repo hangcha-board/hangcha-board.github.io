@@ -5,7 +5,7 @@
  * 없앤 칸 = 그 P\u004f(항차 칸은 그 항차) 자료 pjOk {열쇠: 1}에 기억(저장 칸 더하기만) → 느낌표 없음(.nb), 고르는 칸은 주황 "확인 필요" 대신 흐린 "—".
  * 열쇠 = data-fk에서 P\u004f · 항차 id를 뺀 것(복제해도 따라감). 채널 온도 [낮은] ~ [높은] = 한 짝(느낌표 하나). 모델을 빼면 뒤 모델 열쇠 번호를 당김(bangShift).
  * 값을 적으면 느낌표는 저절로 사라짐(기억은 그대로라, 다시 비워도 없앤 칸은 조용함). 색 = 상태에만: 빨강은 "빠뜨림" 하나 */
-var BANG_SEL = '.poh textarea.apf, .poh input.pgi, .poh select.pgi, .poh input.trkin';
+var BANG_SEL = '.poh textarea.apf, .poh input.pgi, .poh textarea.pgi, .poh select.pgi, .poh input.trkin';
 function bangOwner(el) { var r = el.classList.contains('poneed') ? el.closest('.poln[data-id]') : el, id = r && r.getAttribute('data-id'); return id && IX.cs[id] || null; }
 function bangKey(el) {
   if (el.classList.contains('poneed')) return 'dest';
