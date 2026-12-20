@@ -3903,6 +3903,60 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   await p.reload(); await p.waitForTimeout(500); assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙'], '새로 고쳐도 기억');
   assert.deepEqual(h.errors, []); await h.close();
 };
+T['수주: Major PJT 지우기 · 덮기 → 바로 Ctrl+Z · Ctrl+Y · 아래 뒤로 · 앞으로 = 늘 똑같이 되살아남(12/20 사용자 "삭제하고 컨트롤지 하는데 바로 항상 잘 되살려지는지 확인부터" · "ctrl z, ctrl y")'] = async () => {
+  const d = trkDoc(); d.meta = (d.meta || []).concat([{ id: 'pjt', u: 1, cols: ['Customer', 'Qty', 'Note', 'Memo'], rows: [['A-1', '1', '- a1\n: a1s\n- a2', 'm1\nm2'], ['B-2', '2', '- b1', 'x'], ['C-3', '3', '- c1\n- c2', '']], w: [100, 60, 260, 200] }]);
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(400);
+  await p.click('.ctab[data-tab="pjt"]'); await Z();
+  const ln = (r, c, k) => p.locator('[data-fk="pjt-' + r + '-' + c + '-' + k + '"]');
+  const snap = async () => { const r = (await h.doc()).meta.find(x => x.id === 'pjt'); return JSON.stringify([r.cols, r.rows, r.w]); };
+  const scr = () => p.locator('.mpj').evaluate(t => [...t.querySelectorAll('thead .mpjin, tbody textarea')].map(e => e.value).join('|'));
+  const paste = (txt) => p.evaluate((t) => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, txt);
+  const menuDel = async (loc) => { await loc.click({ button: 'right' }); await Z(); await p.locator('.pop [data-a="pjtDel"]').click(); await Z(); };
+  const CASES = [
+    ['Delete 키 = 줄', async () => { await ln(0, 2, 0).click(); await p.keyboard.press('Delete'); }],
+    ['Backspace 키 = 줄', async () => { await ln(0, 3, 1).click(); await p.keyboard.press('Backspace'); }],
+    ['하위 줄(":") Delete', async () => { await ln(0, 2, 1).click(); await p.keyboard.press('Delete'); }],
+    ['칸의 하나뿐인 줄 Delete(칸이 빔)', async () => { await ln(1, 2, 0).click(); await p.keyboard.press('Delete'); }],
+    ['줄 우클릭 → 삭제하기', async () => { await menuDel(ln(2, 2, 1)); }],
+    ['행 우클릭(줄 번호) → 삭제하기', async () => { await menuDel(p.locator('.mpj td.mpjn[data-pr="1"]')); }],
+    ['열 우클릭(머리) → 삭제하기', async () => { await menuDel(ln(-1, 2, 0)); }],
+    ['머리 칸 Delete = 열 이름 지움', async () => { await ln(-1, 3, 0).click(); await p.keyboard.press('Delete'); }],
+    ['글 다 지우고 Enter = 줄 지움', async () => { await ln(0, 2, 2).click(); await p.keyboard.press('F2'); await p.keyboard.press('Control+a'); await p.keyboard.press('Backspace'); await p.keyboard.press('Enter'); }],
+    ['잘라내기(Ctrl+X) = 줄', async () => { await ln(2, 2, 0).click(); await p.evaluate(() => { const dt = new DataTransfer(); document.activeElement.dispatchEvent(new ClipboardEvent('cut', { clipboardData: dt, bubbles: true, cancelable: true })); }); }],
+    ['엑셀 여러 칸 붙여 넣기로 덮기', async () => { await ln(0, 2, 0).click(); await paste('P\tQ\nR\tS\n'); }],
+    ['여러 줄 글 붙여 넣기로 줄 덮기', async () => { await ln(0, 3, 0).click(); await paste('n1\nn2\nn3'); }],
+    ['새 줄 쓰고 Enter 직후(쓰는 중)', async () => { await ln(1, 3, 0).click(); await p.keyboard.press('ArrowDown'); await p.keyboard.type('new'); await p.keyboard.press('Enter'); }],
+    ['줄 고치고 Enter 직후', async () => { await ln(1, 3, 0).click(); await p.keyboard.type('zz'); await p.keyboard.press('Enter'); }],
+  ];
+  const bad = [];
+  for (const [name, act] of CASES) {
+    for (const how of ['key', 'bar']) {
+      const s0 = await snap(), v0 = await scr();
+      await act(); await Z(); const s1 = await snap(), v1 = await scr();
+      if (s1 === s0) { bad.push(name + ' (' + how + '): 지우기 자체가 안 됨'); continue; }
+      const U = async () => { if (how === 'key') await p.keyboard.press('Control+z'); else await p.locator('#udbar.on [data-a="udUndo"]').click({ timeout: 1500 }); await Z(); };
+      const R = async () => { if (how === 'key') await p.keyboard.press('Control+y'); else await p.locator('#udbar.on [data-a="udRedo"]').click({ timeout: 1500 }); await Z(); };
+      const chk = async (want, wv, step) => { const s = await snap(), v = await scr(); if (s !== want || v !== wv) { let i = 0; const A = s !== want ? s : v, B = s !== want ? want : wv; while (A[i] === B[i]) i++; bad.push(name + ' (' + how + '): ' + step + (process.env.DBG ? ' [' + (s !== want ? '자료' : '화면') + ' ' + JSON.stringify(A.slice(i - 10, i + 30)) + ' ≠ ' + JSON.stringify(B.slice(i - 10, i + 30)) + ' ' + (await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-fk') + ' ' + document.activeElement.className)) + ']' : '')); } return s === want; };
+      try {
+        if (!(await chk(s1, v1, '지운 뒤'))) continue;
+        await U(); if (!(await chk(s0, v0, '되돌리기'))) { await p.keyboard.press('Escape'); continue; }
+        await R(); await chk(s1, v1, '다시 하기');
+        await U(); await chk(s0, v0, '또 되돌리기');
+      } catch (e) { bad.push(name + ' (' + how + '): ' + String(e.message).split('\n')[0]); }
+      await p.keyboard.press('Escape'); await p.mouse.move(5, 700); await Z();
+      if (await snap() !== s0) { bad.push(name + ' (' + how + '): 처음으로 안 돌아옴'); break; }
+    }
+  }
+  /* 연달아 여러 번: 지우기 3번 → Ctrl+Z 3번 → Ctrl+Y 3번 → Ctrl+Z 3번 */
+  const a0 = await snap(); const st = [a0];
+  for (let i = 0; i < 3; i++) { await ln(0, 2, 0).click(); await p.keyboard.press('Delete'); await Z(); st.push(await snap()); }
+  for (let i = 3; i > 0; i--) { await p.keyboard.press('Control+z'); await Z(); if (await snap() !== st[i - 1]) bad.push('연달아 되돌리기 ' + (4 - i) + '번째'); }
+  for (let i = 1; i <= 3; i++) { await p.keyboard.press('Control+y'); await Z(); if (await snap() !== st[i]) bad.push('연달아 다시 하기 ' + i + '번째'); }
+  for (let i = 3; i > 0; i--) { await p.keyboard.press('Control+z'); await Z(); }
+  if (await snap() !== a0) bad.push('연달아 끝에 처음으로 안 돌아옴');
+  assert.deepEqual(bad, [], '안 되는 것: ' + bad.join(' / '));
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['수주: 목록 PO 줄 — PO No.를 Po로 시작하는 글로 적어도 앞 글자가 안 잘림(12/20 사용자 "왜 잘리는데 글씨")'] = async () => {
   const d = trkDoc(), a2 = d.cases.find(c => c.id === 'a2'); a2.pjPo = 'Power Supply';
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(400);

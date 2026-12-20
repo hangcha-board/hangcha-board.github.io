@@ -264,6 +264,7 @@ if (typeof document !== 'undefined') {
       return;
     }
     /* 쓰는 중 */
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(k) && String(el.value) === (a.nw || a.ins ? '' : el.defaultValue)) { if (a.ins) { ui.pjtIns = null; ui.pjtEd = ''; } pjtSel(el); return; }   // 아직 안 고친 칸에서 Ctrl+Z · Y = 앱 되돌리기 · 다시 하기(방금 Enter로 더한 줄 등, 12/20 사용자 "컨트롤지 하는데 바로")
     if (k === 'Enter') {
       stop();
       if (a.r < 0) { pjtMove(el, 'dn'); return; }
