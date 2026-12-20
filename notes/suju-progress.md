@@ -391,3 +391,14 @@
 - 52-sjap.js pohBrFit: 두 상자가 `.pobc` 오른쪽 밖으로 나가면 `.pomods.st`(위아래). 65-pohead.css 4절 다시 씀, 66-duty.css 옛 `.pomw` 작은 글 규칙 뺌.
 - 저장 칸 그대로(pjMods · pjTools 손 안 댐). 검사: 새 검사 '기본 칸 = 모델마다 상자 둘' + 키 순서 · 자리 검사 고침.
 
+## 수주 76 · 원래 앱 134 (12/20 아침) — 모델 표 하나 + 번호 · 안 적은 칸 빨간 느낌표
+사용자 말 = notes/user-rules.md 맨 끝 절. (수주 74 · 원래 앱 132는 다른 스레드의 목록 PO 번호 고침)
+- 모델 표(55-pohead.js pohModsHtml): `.pomods > .pombx`(grid: auto 78px auto 24px) > `.pomhd`(머리 띠 둘 `.pomgt.g` · `.pomgt.t`) + 모델마다 `.pomc`(subgrid, 줄 사이 가는 선) = `.pomg`(번호 `.pomno` + `.pombd`: 첫 줄 `.pomhl` · 사양 `.pomdt` · 단가 `.pomdt.pomprw`) · `.poar`(연결 화살표) · `.pomt`(Main Tool) · `.pohx`. 안쪽 상자 테 없음, 두 쪽은 같은 줄이라 높이 같음.
+- 아래 줄 짝 = `pohPair(cls, 이름표, 풀이, 값 class, 값 속성, 내용)` → `.pomdp`(이름표 `.pomck` + 값 `.pomcv`), 옆으로 흐름. 칠러 `.pomch` = 두 줄(`.pomdl`: 연결 · 확인 필요 메모 / 채널별 표), 스크러버 `.pomch.pomsc` = display:contents(최대 처리 용량과 같은 흐름).
+- 폭: 두 쪽 열이 auto라 모자라면 칸이 쪽 안에서 줄바꿈(1280에서 스크러버 비고가 다음 줄). 그래도 넘치면 `.st`(pohBrFit) = 위아래.
+- 빈 칸 느낌표(새 파일 50-bang.js): 그린 뒤 `bangScan`(30-core.js render 끝) → 빈 칸에 `.bang`, 없앤 칸에 `.nb`. 열쇠 = data-fk에서 id를 뺀 것, 저장 = 그 PO/항차 `pjOk {열쇠:1}`(새 칸). 온도 lo · hi는 한 짝(`…-chT`). 모델 빼기 = `bangShift`로 뒤 모델 열쇠 당김. 우클릭 = capture 리스너가 그 자리 원래 메뉴(pohlot · own · blk)를 고르고 `ui.pop.bang`을 얹음 → `popHtml`이 `bangInject`로 맨 위에 단추 한 줄(`ACT.bangTog`). 그림 = 토큰 `--sj-bang`(SVG).
+- 줄 번호: 제품 스펙 `.specc.specno`(grid 맨 앞 44px 열) · 업무 분장 `.dutyc.n`(38px 열) · 표기 규칙 `.spno`.
+- 선적 표: 판 폭 1300 밑에서 column-gap 8(느낌표만큼 칸이 넓어져서).
+- 검사: "사용자 상시 규칙 지킴이"(test.js) = 화면에서 잴 수 있는 옛 규칙 묶음(금지 글 · 메뉴 머리글 · 삭제하기 · 굵기 · 폭). 느낌표 검사는 목록 PO 줄까지(업체를 먼저 펴야 줄이 보임: `.rail [data-a="goCo"]`).
+- 잔손질: 첫 줄 "Process 먼저" 칸 높이 30(옆 고르는 칸과 같게, 이름표 2px 어긋남 고침).
+

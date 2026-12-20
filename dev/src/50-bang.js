@@ -1,0 +1,62 @@
+/* ───────── 안 적은 칸 = 빨간 느낌표 (수주 76, 12/20 사용자) ─────────
+ * "확인 필요만 써놓은 것들은 니가 하이라이트해놓은 거랑 비교가 안 돼. 내가 해야 할 걸 안 한 거지 … 경각심을 느끼게 빨간 느낌표를 붙여줘"
+ * "기본적으로 모든 것들은 내가 기입 안 하면 빨간 느낌표를 뜨게 해주고, 우클릭해서 느낌표 없애기, 느낌표 다시 살리기 이런 버튼만 만들어줘"
+ * 대상 = P\u004f 카드(.poh) 안 적는 칸 · 고르는 칸 전부(끝난 P\u004f처럼 못 고치는 칸은 빼고). 비어 있으면 칸 안 왼쪽에 빨간 느낌표(.bang).
+ * 없앤 칸 = 그 P\u004f(항차 칸은 그 항차) 자료 pjOk {열쇠: 1}에 기억(저장 칸 더하기만) → 느낌표 없음(.nb), 고르는 칸은 주황 "확인 필요" 대신 흐린 "—".
+ * 열쇠 = data-fk에서 P\u004f · 항차 id를 뺀 것(복제해도 따라감). 채널 온도 [낮은] ~ [높은] = 한 짝(느낌표 하나). 모델을 빼면 뒤 모델 열쇠 번호를 당김(bangShift).
+ * 값을 적으면 느낌표는 저절로 사라짐(기억은 그대로라, 다시 비워도 없앤 칸은 조용함). 색 = 상태에만: 빨강은 "빠뜨림" 하나 */
+var BANG_SEL = '.poh textarea.apf, .poh input.pgi, .poh select.pgi, .poh input.trkin';
+function bangOwner(el) { var r = el.classList.contains('poneed') ? el.closest('.poln[data-id]') : el, id = r && r.getAttribute('data-id'); return id && IX.cs[id] || null; }
+function bangKey(el) {
+  if (el.classList.contains('poneed')) return 'dest';
+  var fk = el.getAttribute('data-fk') || '', id = el.getAttribute('data-id') || ''; if (!fk || !id) return '';
+  return fk.replace('-' + id, '').replace(/-(lo|hi)$/, '-chT');
+}
+function bangIsOff(o, k) { return !!(o && k && o.pjOk && o.pjOk[k]); }
+function bangPaint(el) {
+  var on = false, off = false, need = el.classList.contains('poneed');
+  if (need || (!el.readOnly && !el.disabled && !el.classList.contains('ponin') && !String(el.value || '').trim())) {
+    var o = bangOwner(el), k = bangKey(el);
+    if (o && k && !o.closed) { if (bangIsOff(o, k)) off = true; else on = true; }
+    if (on && /-hi$/.test(el.getAttribute('data-fk') || '')) { var lo = el.parentNode && el.parentNode.querySelector('input[data-f="lo"]'); if (lo && !String(lo.value || '').trim()) on = false; }   // 온도 두 칸이 다 비면 느낌표는 앞 칸 하나
+  }
+  el.classList.toggle('bang', on); el.classList.toggle('nb', off);
+  if (need) el.textContent = off ? '—' : '확인 필요';
+  else if (el.tagName === 'SELECT' && !el.value) { var op = el.querySelector('option[value=""]'); if (op) { if (!op.hasAttribute('data-t')) op.setAttribute('data-t', op.textContent); op.textContent = off ? '—' : op.getAttribute('data-t'); } }
+}
+function bangScan(root) {
+  if (!SJ) return;
+  [].forEach.call((root || document).querySelectorAll(BANG_SEL + ', .poh .poneed'), bangPaint);
+}
+if (SJ && typeof document !== 'undefined') document.addEventListener('input', function (e) {
+  var el = e.target; if (!el || !el.matches || !el.matches(BANG_SEL)) return;
+  bangPaint(el); var hi = /-lo$/.test(el.getAttribute('data-fk') || '') && el.parentNode.querySelector('input[data-f="hi"]'); if (hi) bangPaint(hi);
+});
+function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 지우고 뒤 모델 열쇠는 한 칸씩 당김
+  if (!c.pjOk) return; var m = {};
+  Object.keys(c.pjOk).forEach(function (k) { var r = /^(pohm|pohq)-(\d+)-(.*)$/.exec(k); if (!r) { m[k] = 1; return; } if (+r[2] === i) return; m[r[1] + '-' + (+r[2] > i ? +r[2] - 1 : +r[2]) + '-' + r[3]] = 1; });
+  c.pjOk = m;
+}
+ACT.bangTog = function (el, e) {
+  if (e) e.stopPropagation();
+  var o = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-k'), off = el.getAttribute('data-v') === '1'; ui.pop = null; if (!o || o.closed || !k) { render(); return; }
+  change(function () { var m = Object.assign({}, o.pjOk || {}); if (off) m[k] = 1; else delete m[k]; o.pjOk = m; touch('cases', o); }, off ? '느낌표를 없앴어 (Ctrl+Z로 되돌리기)' : '느낌표를 다시 살렸어 (Ctrl+Z로 되돌리기)');
+};
+function bangBtn(B) { return '<button type="button" class="pbang" data-a="bangTog" data-id="' + esc(B.id) + '" data-k="' + esc(B.k) + '" data-v="' + (B.off ? '0' : '1') + '"><i class="pbangi' + (B.off ? '' : ' x') + '" aria-hidden="true"></i>' + (B.off ? '느낌표 다시 살리기' : '느낌표 없애기') + '</button>'; }
+function bangPopHtml(P) { return '<div class="pop blkpop bangpop" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px">' + bangBtn(P.bang) + '</div>'; }
+function bangInject(h, P) { return h ? h.replace(/^(<div class="pop[^>]*>)(<div class="ph[^>]*>[\s\S]*?<\/div>)?/, function (m) { return m + bangBtn(P.bang); }) : bangPopHtml(P); }   // 그 자리의 다른 메뉴(항차 삭제하기 · 직접 입력한 값 · P\u004f 메뉴) 맨 위에 한 줄
+/* 우클릭: 빈 칸(느낌표가 있거나 없앤 칸)에서만. 그 자리에 원래 뜨던 메뉴가 있으면 그 맨 위에 한 줄로 끼움 */
+if (SJ && typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
+  var t = e.target; if (!t || !t.closest || ui.modal || ui.linkFrom) return;
+  var el = t.closest(BANG_SEL + ', .poh .poneed'); if (!el || !(el.classList.contains('bang') || el.classList.contains('nb'))) {
+    var pr = t.closest && t.closest('.poh .pocht'), hi = pr && pr.querySelector('input.bang, input.nb'); if (!hi || !t.matches || !t.matches('input') || String(t.value || '').trim()) return; el = hi;   // 온도 짝의 다른 빈 칸
+  }
+  var o = bangOwner(el), k = bangKey(el); if (!o || !k || o.closed) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var z = window.ZM || 1, base = null, r = el.closest('.poh .poln[data-id]:not(.poh0)'), l = r && IX.cs[r.getAttribute('data-id')], po = l && IX.cs[l.parent], f = el.getAttribute('data-f');
+  if (l && po && isLot(l) && !l.del && !po.closed) base = { type: 'pohlot', id: l.id, k: -1 };
+  else if (el.tagName === 'SELECT' && el.querySelector('option[value="' + POH_OWN + '"]') && pohOwnList(pohOwnK(f)).length) base = { type: 'own', k: pohOwnK(f) };
+  else if (el.tagName === 'SELECT' || el.classList.contains('poneed')) { var b = el.closest('.apr[data-id]:not(.apnew)'); if (b && IX.cs[b.getAttribute('data-id')]) base = { type: 'blk', k: 'case', id: b.getAttribute('data-id'), rail: 0 }; }
+  ui.menu = false; ui.pop = Object.assign(base || { type: 'bang' }, { x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 160 * z)), bang: { id: o.id, k: k, off: el.classList.contains('nb') } });
+  render();
+}, true);

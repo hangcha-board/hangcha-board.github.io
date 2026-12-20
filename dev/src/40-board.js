@@ -907,7 +907,11 @@ ACT.stepPop = function (el, e) {
   if (ui.tab === 'work') ui.selStep = ui.pop.stepId;
   render();
 };
-function popHtml() {
+function popHtml() {   // 빈 칸 우클릭(50-bang.js): 느낌표 없애기 · 다시 살리기 한 줄을 그 자리 메뉴 맨 위에
+  if (ui.pop.type === 'bang') return bangPopHtml(ui.pop);
+  return ui.pop.bang ? bangInject(popHtml0(), ui.pop) : popHtml0();
+}
+function popHtml0() {
   if (ui.pop.type === 'ef') return efPopHtml(ui.pop);
   if (ui.pop.type === 'coMemo' || ui.pop.type === 'fact') return '';   // 빌드 62: 업체 메모 · 고정 메모는 떠 있는 상자 없이 그 자리에서 (41-lanes.js factsSpot · comemoin)
   if (ui.pop.type === 'newcase') return newCasePopHtml(ui.pop);
