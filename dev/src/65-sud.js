@@ -47,24 +47,28 @@ function sudRepAtShow(v) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseR
 /* 고객 회신 [대기 | 받음] = 판 Set-up 줄 · 상세일정 창 같은 자료 suRep(수주 117, 사용자 "그것도 여튼 회신이 필요한 사항인거야" · "거기 공간도 많으니까").
  * 보이는 글: 대기 = "대기 · D+n"(대기로 바꾼 날부터 지난 날, suRepWt), 받음 = "받음 · 받은 날"(창에 적은 날 suRepAt, 없으면 받음으로 바꾼 날 suRepGt). 대기 = 주황 글, 빨간 느낌표 없음 */
 /* 수주 118(12/20 사용자 "내가 메일 보냈는지 체크하고 그 다음 회신 왔는지를 하는 게 맞겠다"): 한 칸 "메일 · 회신" 3단계.
- * ① 미발송(회색) → ② 발송 · 보낸 날 · D+n(주황, 보낸 날부터) → ③ 회신 받음 · 받은 날(초록, 확정 일정 칸 열림). 고르면 날짜 = 오늘(suSentAt · suRepAt 'YYYY-MM-DD', 창에서 고침).
+ * ① 미발송(회색) → ② 발송(주황) → ③ 회신 받음(초록, 확정 일정 칸 열림). 옆 날짜 칸(보낸 날 suSentAt · 받은 날 suRepAt)은 직접 적음(수주 122: 자동 채움 · D+n 뺌).
  * 옛 자료: 'wait' = 발송, 보낸 날 = 대기로 바꾼 때(suRepWt). 옛 받음 날 = suRepAt 없으면 suRepGt. 칸은 더하기만 */
 function sudRepV(l) { return l.suRep === 'got' ? 'got' : l.suRep === 'sent' || l.suRep === 'wait' ? 'sent' : ''; }
 function sudDayT(v, ms) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseRdd(v); return r ? r.t : ms ? +ms : null; }
-function sudSentT(l) { return sudDayT(l.suSentAt, l.suRepWt); }
-function sudGotT(l) { return sudDayT(l.suRepAt, l.suRepGt); }
+function sudSentT(l) { return sudDayT(l.suSentAt); }   // 수주 122: 날짜는 직접 적은 것만(자동 채움 · 옛 대기/받음 고른 때 안 씀, 사용자 "날짜는 직접 적게. D+ 부분은 빼")
 function sudMd(t) { return t == null ? '' : (new Date(t).getMonth() + 1) + '/' + new Date(t).getDate(); }
-function sudRepDn(l) { var t = sudSentT(l); if (t == null) return ''; var a = new Date(now()), b = new Date(t); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return 'D+' + Math.max(0, Math.round((a - b) / 864e5)); }
-function sudRepGotDay(l) { return sudMd(sudGotT(l)) || String(l.suRepAt || ''); }
-function sudRepLab(l, v) {
-  if (v === 'sent') { var t = sudSentT(l); return '발송' + (t != null ? ' · ' + sudMd(t) + ' · ' + sudRepDn(l) : ''); }
-  if (v === 'got') { var g = sudRepGotDay(l); return '회신 받음' + (g ? ' · ' + g : ''); }
+function sudGotT(l) { return sudDayT(l.suRepAt); }
+function sudRepLab(l, v) {   // 사용자 12/20 "발송(12/20) 회신 대기 중 · 이렇게 나타나게. 날짜는 내가 적고"
+  if (v === 'sent') return '발송(' + (sudMd(sudSentT(l)) || '날짜 확인 필요') + ') 회신 대기 중';
+  if (v === 'got') return '회신 받음(' + (sudMd(sudGotT(l)) || '날짜 확인 필요') + ')';
   return v;
+}
+function sudRepDateIn(l, live, pre, L, nb) {   // 고른 단계의 날짜 칸(판 = 빈 칸 느낌표 + "확인 필요", 창 = 느낌표 없음)
+  var rep = sudRepV(l); if (!rep) return '';
+  var f = rep === 'sent' ? 'suSentAt' : 'suRepAt', k = rep === 'sent' ? '보낸 날' : '받은 날';
+  if (pre === 'posu' && sudDayT(l[f]) != null) return '';   // 판: 날짜를 적으면 칸은 숨기고 고른 글 안에 (12/20) 꼴로. 고치기 = 상세일정 창
+  return '<span class="sudfix"><small>' + k + '</small>' + pohIn(l, 0, f, sudRepAtShow(l[f]), nb ? '' : '확인 필요', 'sudrepat' + (nb ? ' nobang' : ''), L(rep === 'sent' ? '메일 보낸 날짜' : '회신 받은 날짜'), 'sudSet', pre, live) + '</span>';
 }
 function sudRepSel(l, live, pre, lab) {
   var rep = sudRepV(l);
   return pohSel(l, 0, 'suRep', rep, SUD_REP.map(function (x) { return x[0]; }), '', 'sudrep nobang' + (rep ? ' ' + rep : ''), lab, 'sudSet', pre, live, false, function (v) { return sudRepLab(l, v); }).replace(/>확인 필요<\/option>/g, '>미발송</option>')
-    .replace('<select', '<select title="메일 · 회신: 미발송 → 발송(보낸 날부터 D+n) → 회신 받음. 날짜는 고른 날로 들어가고, 상세일정 창에서 고침"');
+    .replace('<select', '<select title="고객사향 일정 컨펌 메일 발송: 미발송 → 발송 → 회신 받음. 날짜는 옆 칸에 직접 적기"');
 }
 /* 확정 일정(수주 117, 사용자 "이럴까?" → 회신 받으면 확정 날짜까지): 회신 = 받음이면 [시작] ~ [끝] 날짜 칸(판 · 창 같은 칸, suFix0 · suFix1 'YYYY-MM-DD').
  * 시작을 적으면 판 시기 칸 = 확정 날짜 + 초록 ✓ "확정"(출하 완료와 같은 모양). 옛 시기 글(suWhen, 예: 1월 초)은 지우지 않음(창에 "처음 시기"로, 금주 변경사항에 기록) */
@@ -119,14 +123,14 @@ function sudHead(n, t, sub) { return '<h4 class="sudh"><b class="sudn">' + n + '
 function sudSec1(l, live, L) {
   var rep = sudRepV(l), late = sudLate(l), t = sudWhenT(l.suWhen);
   var hint = t != null ? '<small class="sudhint">' + (/^\d/.test(String(l.suWhen || '').trim()) && !/월/.test(l.suWhen) ? '' : '≈ ' + pohWd(t) + ' · ') + sudDn(sudDays(t)) + '</small>' : '';
-  var repSel = sudRepSel(l, live, 'sud', L('메일 · 회신'));
+  var repSel = sudRepSel(l, live, 'sud', L('고객사향 일정 컨펌 메일 발송'));
   var h = '<section class="sudsec">' + sudHead(1, '출장 일정') + '<div class="sudkv">' +
     (sudFixed(l) ? '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + sudFixShow(l) + '<small class="sudhint">' + sudDn(sudDays(sudFixT(l.suFix0))) + '</small></span></div>' +
       '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>처음 적은 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '', 'sudwhen', L('처음 적은 시기'), 'sudSet', 'sud', live) + '</span></div>'
     : '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '', 'sudwhen', L('시기'), 'sudSet', 'sud', live) + hint + '</span></div>') +
-    '<div class="sudr1"><span class="sudk">메일 · 회신</span><span class="sudv">' + repSel +
-      (rep ? '<span class="sudfix"><small>보낸 날</small>' + pohIn(l, 0, 'suSentAt', sudRepAtShow(l.suSentAt), l.suRepWt && !l.suSentAt ? sudMd(+l.suRepWt) + ' (대기로 표시한 날)' : '', 'sudrepat nobang', L('메일 보낸 날짜'), 'sudSet', 'sud', live) + '</span>' : '') +
-      (rep === 'got' ? '<span class="sudfix"><small>받은 날</small>' + pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), l.suRepGt && !l.suRepAt ? sudRepGotDay(l) + ' (받음 고른 날)' : '', 'sudrepat nobang', L('회신 받은 날짜'), 'sudSet', 'sud', live) + '</span>' + sudFixIn(l, live, 'sud', L) : '') +
+    '<div class="sudr1"><span class="sudk">고객사향 일정 컨펌 메일 발송</span><span class="sudv">' + repSel +
+      (rep ? '<span class="sudfix"><small>보낸 날</small>' + pohIn(l, 0, 'suSentAt', sudRepAtShow(l.suSentAt), '', 'sudrepat nobang', L('메일 보낸 날짜'), 'sudSet', 'sud', live) + '</span>' : '') +
+      (rep === 'got' ? '<span class="sudfix"><small>받은 날</small>' + pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), '', 'sudrepat nobang', L('회신 받은 날짜'), 'sudSet', 'sud', live) + '</span>' + sudFixIn(l, live, 'sud', L) : '') +
       (late != null ? '<span class="sudwarn" title="고객사 일정 회신이 아직 없는데 Set-up 시기가 2주 안이야">' + (rep ? '회신 대기' : '메일 미발송') + ' · Set-up ' + sudDn(late) + '</span>' : '') + '</span></div>';   // 회색 글만(빨간 느낌표 X, 사용자 "상세일정은 느낌표 없어도 돼")
   if (rep === 'got') h += '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>항공권 · 호텔 예약</span><span class="sudv"><label class="pochk' + (l.suBook ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="sud-' + l.id + '-0-suBook" data-id="' + l.id + '" data-k="0" data-f="suBook" data-c="sudSet"' + (l.suBook ? ' checked' : '') + (live ? '' : ' disabled') + '>예약 끝</label></span></div>';
   return h + '</div></section>';
@@ -191,7 +195,7 @@ CHG.sudSet = function (el) {
   if ((f === 'suRepAt' || f === 'suSentAt') && v) { var d = parseDateIn(v.replace(/\([^)]*\)/g, ''), now(), true); if (d) v = d; }   // 받은 날 = 지난 일(연도 규칙 past)
   if (String(o[f] || '') === v) { if (f === 'suRepAt' || f === 'suSentAt') el.value = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv = sudFixT(v); if (tv != null) el.value = pohWd(tv); } showSaved('[data-fk="' + fk + '"]', v); return false; }
   if (f !== 'suBook') ui.focus = ui.focus || fk;
-  change(function () { if (v) o[f] = v; else delete o[f]; if (f === 'suRep' && v === 'sent' && !o.suSentAt && !o.suRepWt) o.suSentAt = ymd(now()); if (f === 'suRep' && v === 'got' && !o.suRepAt && !o.suRepGt) o.suRepAt = ymd(now()); touch('cases', o); });   // 대기 · 받음으로 바꾼 때 = 기록(D+n · 받은 날)
+  change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });   // 날짜는 자동으로 안 채움(수주 122)
   var sv = v; if ((f === 'suRepAt' || f === 'suSentAt') && v) sv = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv2 = sudFixT(v); if (tv2 != null) sv = pohWd(tv2); }   // 칸엔 보이는 모양(요일까지)
   showSaved('[data-fk="' + fk + '"]', sv); return true;
 };

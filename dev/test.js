@@ -4437,7 +4437,7 @@ T['수주 111: Set-up(12/20 사용자 "1월 초에 출장 셋업 있다잖아, �
   const fk = (k) => p.locator('[data-fk="' + k + '"]'), lot = async () => (await h.doc()).cases.find(c => c.id === 'a2l0');
   const B = p.locator('.apr[data-id="a2"] .pobsu');
   assert.ok(/^3\s*Set-up/.test(await B.locator('.pobl').innerText()), '3번 판 Set-up');
-  assert.deepEqual((await B.locator('.posuh span').allInnerTexts()).filter(Boolean), ['시기', '인원', '상태', '메일 · 회신'], '머리 줄(수주 116: 지원 팀은 상세일정 창 안, 사용자 "시기 인원 상태만")');
+  assert.deepEqual((await B.locator('.posuh span').allInnerTexts()).filter(Boolean), ['시기', '인원', '상태', '고객사향 일정 컨펌 메일 발송'], '머리 줄(수주 116: 지원 팀은 상세일정 창 안, 사용자 "시기 인원 상태만")');
   assert.equal(await B.locator('.posur[data-id]').count(), 1, '항차마다 한 줄');
   assert.equal(await B.locator('.posur[data-id] .bang').count(), 3, '빈 칸 3개 = 느낌표 3개');
   await fk('posu-a2l0-0-suWhen').click(); await p.keyboard.type('1월 초'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
@@ -4811,7 +4811,7 @@ T['수주 115: Set-up 상세일정(12/20 사용자 "이 내용 다 적어야 하
   if (process.env.SHOT) { await p.locator(W).screenshot({ path: process.env.SHOT + '/late-win.png' }); await p.locator(W).evaluate(e => { e.style.visibility = 'hidden'; }); await B.screenshot({ path: process.env.SHOT + '/late-board.png' }); await p.locator(W).evaluate(e => { e.style.visibility = ''; }); }
   await fk('sud-a2l0-0-suRep').selectOption('got'); await Z();
   assert.equal(await p.locator(W + ' .sudwarn').count(), 0, '받음 = 경고 없음'); assert.equal((await lot()).suRep, 'got');
-  assert.equal((await lot()).suRepAt, '2026-12-16', '회신 받음 = 받은 날 오늘(수주 121)'); await fk('sud-a2l0-0-suRepAt').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('12/15'); await p.keyboard.press('Enter'); await Z();
+  assert.equal((await lot()).suRepAt, undefined, '회신 받음 = 날짜 자동 X(수주 122)'); await fk('sud-a2l0-0-suRepAt').click(); await p.keyboard.type('12/15'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await lot()).suRepAt, '2026-12-15', '받은 날짜(지난 일)');
   const bk = p.locator(W + ' .sudr1.sub'); assert.ok(/항공권 · 호텔 예약/.test(await bk.innerText()), '받음 = 하위 줄 "항공권 · 호텔 예약"');
   await bk.locator('input[type=checkbox]').check(); await Z(); assert.equal((await lot()).suBook, '1');
@@ -4882,22 +4882,26 @@ T['수주 117 · 121: Set-up 메일 · 회신(12/20 사용자 "그것도 여튼 
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1280, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
   const fk = (k) => p.locator('[data-fk="' + k + '"]'), lot = async () => (await h.doc()).cases.find(c => c.id === 'a2l0'), W = '.sudpop[data-win]', B = p.locator('.apr[data-id="a2"] .pobsu');
   const rep = fk('posu-a2l0-0-suRep'); assert.equal(await rep.evaluate(e => e.options[e.selectedIndex].text), '미발송', '수주 121: 안 고름 = 회색 "미발송"'); assert.equal(await rep.evaluate(e => e.classList.contains('bang')), false, '느낌표 없음');
-  assert.deepEqual(await rep.evaluate(e => [...e.options].map(o => o.text)), ['미발송', '발송', '회신 받음'], '3단계: 미발송 → 발송 → 회신 받음');
+  assert.deepEqual(await rep.evaluate(e => [...e.options].map(o => o.text)), ['미발송', '발송(날짜 확인 필요) 회신 대기 중', '회신 받음(날짜 확인 필요)'], '3단계: 미발송 → 발송 → 회신 받음');
   await rep.selectOption('sent'); await Z();
-  assert.deepEqual([(await lot()).suRep, (await lot()).suSentAt], ['sent', '2026-12-16'], '발송 = 보낸 날 오늘'); assert.equal(await rep.evaluate(e => e.options[e.selectedIndex].text), '발송 · 12/16 · D+0', '발송 · 보낸 날 · D+n');
+  assert.deepEqual([(await lot()).suRep, (await lot()).suSentAt], ['sent', undefined], '발송 = 날짜 자동으로 안 채움(수주 122)'); assert.equal(await rep.evaluate(e => e.options[e.selectedIndex].text), '발송(날짜 확인 필요) 회신 대기 중', '발송 · 날짜 없음(D+n 없음, 수주 122)');
+  const sd = fk('posu-a2l0-0-suSentAt'); assert.equal(await sd.getAttribute('placeholder'), '확인 필요', '판 보낸 날 칸 = 비면 확인 필요'); assert.equal(await sd.evaluate(e => e.classList.contains('bang')), true, '빈 날짜 = 느낌표');
+  await sd.click(); await p.keyboard.type('12/16'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.equal((await lot()).suSentAt, '2026-12-16', '판에서 바로 날짜 적기'); assert.equal(await fk('posu-a2l0-0-suRep').evaluate(e => e.options[e.selectedIndex].text), '발송(12/16) 회신 대기 중', '사용자 꼴 "발송(12/20) 회신 대기 중"'); assert.equal(await fk('posu-a2l0-0-suSentAt').count(), 0, '적으면 판 날짜 칸 숨김');
   assert.equal(await rep.evaluate(e => getComputedStyle(e).color), 'rgb(180, 83, 9)', '발송 = 주황 글'); assert.equal(await rep.evaluate(e => e.classList.contains('bang')), false, '회신 칸 느낌표 없음');
   await p.clock.fastForward(3 * 864e5); await p.click('.ctab[data-tab="chg"]'); await Z(); await p.click('.ctab[data-tab="board"]'); await Z();
-  assert.equal(await fk('posu-a2l0-0-suRep').evaluate(e => e.options[e.selectedIndex].text), '발송 · 12/16 · D+3', '날이 지나면 D+n(보낸 날부터)');
+  assert.equal(await fk('posu-a2l0-0-suRep').evaluate(e => e.options[e.selectedIndex].text), '발송(12/16) 회신 대기 중', '날이 지나도 D+n 없음'); assert.equal(await B.evaluate(e => /D\+/.test(e.innerText)), false, 'Set-up 판 어디에도 D+ 없음');
   if (process.env.SHOT) { await B.scrollIntoViewIfNeeded(); await B.screenshot({ path: process.env.SHOT + '/rep-wait-1280.png' }); }
   /* 창 = 같은 값 */
   await B.locator('.posud').click(); await Z();
   assert.equal(await fk('sud-a2l0-0-suRep').inputValue(), 'sent', '창 회신 칸 = 판과 같은 값');
   await fk('sud-a2l0-0-suSentAt').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('12/15'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await lot()).suSentAt, '2026-12-15', '보낸 날 고침(창)');
-  await fk('sud-a2l0-0-suRep').selectOption('got'); await Z(); assert.equal((await lot()).suRepAt, '2026-12-19', '회신 받음 = 받은 날 오늘');
+  await fk('sud-a2l0-0-suRep').selectOption('got'); await Z(); assert.equal((await lot()).suRepAt, undefined, '회신 받음 = 날짜 자동 X');
+  await fk('sud-a2l0-0-suRepAt').click(); await p.keyboard.type('12/19'); await p.keyboard.press('Enter'); await Z(); assert.equal((await lot()).suRepAt, '2026-12-19', '받은 날 직접 적기');
   assert.equal((await lot()).suRep, 'got'); await p.keyboard.press('Escape'); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal(await fk('posu-a2l0-0-suRep').inputValue(), 'got', '창에서 바꾸면 판도');
-  assert.equal(await fk('posu-a2l0-0-suRep').evaluate(e => e.options[e.selectedIndex].text), '회신 받음 · 12/19', '회신 받음 · 받은 날짜');
+  assert.equal(await fk('posu-a2l0-0-suRep').evaluate(e => e.options[e.selectedIndex].text), '회신 받음(12/19)', '회신 받음(12/22) 꼴');
   /* 확정 일정 */
   assert.equal(await fk('posu-a2l0-0-suFix0').count(), 1, '받음 = 확정 일정 칸이 바로 뜸');
   if (process.env.SHOT) { await B.scrollIntoViewIfNeeded(); await B.screenshot({ path: process.env.SHOT + '/rep-got-1280.png' }); }
@@ -4917,10 +4921,10 @@ T['수주 117 · 121: Set-up 메일 · 회신(12/20 사용자 "그것도 여튼 
   await p.keyboard.press('Control+z'); await Z(); assert.equal((await lot()).suFix1, undefined, 'Ctrl+Z');
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['수주 121: 메일 · 회신 — 옛 "대기" = 발송(날짜 = 대기로 표시한 날, 자료는 안 고침)'] = async () => {
+T['수주 121 · 122: 메일 발송 — 옛 "대기" = 발송(날짜는 비움, 자료는 안 고침)'] = async () => {
   const d = apDoc(); Object.assign(d.cases.find(c => c.id === 'a2l0'), { suWhen: '1월 초', suRep: 'wait', suRepWt: Date.parse('2026-12-14T09:00:00+09:00') });
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1280, height: 1000 } }), p = h.page; await p.waitForTimeout(300);
-  const rep = p.locator('[data-fk="posu-a2l0-0-suRep"]'); assert.equal(await rep.inputValue(), 'sent'); assert.equal(await rep.evaluate(e => e.options[e.selectedIndex].text), '발송 · 12/14 · D+2');
+  const rep = p.locator('[data-fk="posu-a2l0-0-suRep"]'); assert.equal(await rep.inputValue(), 'sent'); assert.equal(await rep.evaluate(e => e.options[e.selectedIndex].text), '발송(날짜 확인 필요) 회신 대기 중'); assert.equal(await p.locator('[data-fk="posu-a2l0-0-suSentAt"]').inputValue(), '', '옛 대기 = 날짜 비움(직접 적기, 수주 122)');
   assert.equal((await h.doc()).cases.find(c => c.id === 'a2l0').suRep, 'wait', '저장된 값은 그대로');
   assert.equal(await p.locator('[data-a="sudCopy"], [data-a="pohTkCopy"]').count(), 0, '안내 복사 없음');
   assert.deepEqual(h.errors, []); await h.close();
