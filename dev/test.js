@@ -2617,7 +2617,7 @@ T['수주 관리표: 12/20 사용자 — 인코텀즈(운송 옆 DAP | FCA) · �
   await fk('pohm-a2-0-q').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('1'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal(await R.locator('.pomc .popr .posub').first().innerText(), '= $12,500', '수량 1이어도 총액 늘 보임(12/19 밤 사용자 "단가 밑으로 빼라 했을 텐데")');
   await p.keyboard.press('Control+z'); await Z();
-  assert.match(await R.locator('.poamt').innerText(), /P\u004f 합계\s*USD 25,000/);
+  assert.equal(await R.locator('.posum .poamt .posv').innerText(), 'USD 25,000', 'P\u004f 합계 = 총 금액');
   const a = await R.evaluate(e => [e.querySelector('.poh').getBoundingClientRect().bottom, e.querySelector('.apg.tk4').getBoundingClientRect().top]);
   assert.ok(a[1] - a[0] >= 12, 'Task 상자 = P/O 상자 밖, 간격 ' + JSON.stringify(a));
   assert.deepEqual(h.errors, []); await h.close();
@@ -2658,6 +2658,66 @@ T['수주 관리표: 12/20 사용자 — 기본 칸 = 표 하나(제목은 한 �
     const over = await R.evaluate(e => { const box = e.querySelector('.pob1 .pobc').getBoundingClientRect(); return [...e.querySelectorAll('.pob1 .pombx *')].filter(x => x.offsetWidth && x.getBoundingClientRect().right > box.right + 1).length; });
     assert.equal(over, 0, vw + ' 폭: 잘리는 칸 없음');
   }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 관리표: 12/20 사용자 — P\u004f 합계(총 수량 · 총 금액) = 기본 오른쪽 빈 곳 요약 칸 · 수요처 · Deliver to = 선적 맨 아래 두 영역(판매 구도 화살표 | Deliver to) · End-user 드롭다운(수요처와 동일 | 직접 입력) · 예전 자료 그대로 읽음'] = async () => {
+  const d = apDoc(), A2 = d.cases.find(c => c.id === 'a2'), A1 = d.cases.find(c => c.id === 'a1');
+  A2.pjMods = [{ m: 'M-10', q: '2', up: '12500' }, { m: 'M-20', q: '3', up: '' }]; A2.pjAgent = 'Beta Corp'; A2.pjEndU = 'BETA CORP';   // 예전 자료: End-user 글 = 수요처 글(대소문자만 다름) → 수요처와 동일
+  A1.pjAgent = 'Gamma'; A1.pjEndU = 'Delta';   // 예전 자료: 다르면 직접 입력 = 3자 무역
+  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1920, height: 1400 } }), p = h.page, Z = () => p.waitForTimeout(180); await p.waitForTimeout(400);
+  const R = p.locator('.apr[data-id="a2"] .poh'), R1 = p.locator('.apr[data-id="a1"] .poh'), fk = (k) => p.locator('[data-fk="' + k + '"]').first(), cs = async (id) => (await h.doc()).cases.find(x => x.id === id);
+  /* 사용자 "아예 우측 넓은 데로 빼든가" · 코디 "처음 보는 사람이 봐도 P/O 전체 합계인 게 한눈에" */
+  assert.equal(await R.locator('.pob1 .posum').count(), 1, 'P\u004f 합계 = 기본 칸 안');
+  assert.equal(await R.locator('.posum .pobnd b').innerText(), 'P\u004f 합계'); assert.equal(await R.locator('.posum .pobnd small').innerText(), '모델 1~2번 합', '무엇의 합인지(모델 번호)');
+  assert.deepEqual([await R.locator('.posum .potot .posk').innerText(), await R.locator('.posum .potot .posv').innerText()], ['총 수량', '5대']);
+  assert.deepEqual([await R.locator('.posum .poamt .posk').innerText(), await R.locator('.posum .poamt .posv').innerText()], ['총 금액', 'USD 25,000']);
+  assert.equal(await R.locator('.posum .poamtm').innerText(), '2번 모델 빠짐 (단가 없음)', '빠진 모델은 번호로');
+  assert.equal(await R.locator('.pomft').innerText(), '+ 모델 추가', '표 바로 밑 = + 모델 추가만');
+  const geo = () => R.evaluate(e => { const r = q => e.querySelector(q).getBoundingClientRect(), box = e.querySelector('.pob1 .pobc'), B = box.getBoundingClientRect(), lim = B.right - parseFloat(getComputedStyle(box).paddingRight), s = r('.posum'), hd = r('.pohend'), mh = r('.pomhd'), ad = r('.poadd');
+    let tr = 0, tb = 0; e.querySelectorAll('.pomhd > .pomgt, .pomc > .pomt, .pomc > .pohx, .pomc > .pomg').forEach(x => { const q = x.getBoundingClientRect(); tr = Math.max(tr, q.right); tb = Math.max(tb, q.bottom); });
+    const over = [...e.querySelectorAll('.pob1 *')].filter(x => x.offsetWidth && x.getBoundingClientRect().right > B.right + 1).length;
+    return { sb: e.querySelector('.pomods').classList.contains('sb'), gap: Math.round(s.left - tr), rightEdge: Math.round(lim - s.right), hdRight: Math.round(Math.abs(hd.right - s.right)), top: Math.round(Math.abs(s.top - mh.top)), below: Math.round(s.top - tb), row: Math.round(Math.abs(s.top - ad.top)), addGap: Math.round(s.left - ad.right), over, sw: document.documentElement.scrollWidth - innerWidth }; });
+  for (const vw of [3440, 1920, 1536, 1280]) {
+    await p.setViewportSize({ width: vw, height: 1400 }); await p.waitForTimeout(400); const g = await geo();
+    assert.ok(!g.over && g.sw <= 0 && g.rightEdge >= -1 && g.rightEdge <= 1, vw + ' 폭: 안 잘림 · 합계 = 카드 안쪽 오른쪽 끝 ' + JSON.stringify(g));
+    if (vw >= 1536) assert.ok(!g.sb && g.gap >= 24 && g.top <= 1 && g.hdRight <= 2, vw + ' 폭: 표 오른쪽 빈 곳 · 표 머리 띠와 같은 높이 · 카드 머리 P\u004f 종류와 같은 세로줄 ' + JSON.stringify(g));
+    else assert.ok(g.sb && g.below >= 0 && g.row <= 4 && g.addGap > 40, vw + ' 폭: 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(표가 안 좁아짐) ' + JSON.stringify(g));
+  }
+  await p.setViewportSize({ width: 1920, height: 1400 }); await p.waitForTimeout(300);
+  /* 사용자 "기본이 아니라 선적 제일 아랫부분에" · "딜리버랑 수요처 명확히 영역 구분" */
+  assert.equal(await p.locator('.pob1 :is(.posale, .posite, [data-f="pjAgent"], [data-f="pjEndU"], [data-f="pjFab"])').count(), 0, '기본 칸엔 수요처 · Deliver to 없음');
+  const pl = await R.evaluate(e => { const s = e.querySelector('.pob2 .pobc'), t = e.querySelector('.pob2 .popty'), L = e.querySelector('.pob2 .polots').getBoundingClientRect(), T = t.getBoundingClientRect(), a = e.querySelector('.posale').getBoundingClientRect(), b = e.querySelector('.posite').getBoundingClientRect();
+    return { last: s.lastElementChild === t, below: Math.round(T.top - L.bottom), side: Math.round(b.left - a.right), sameTop: Math.round(Math.abs(a.top - b.top)) }; });
+  assert.ok(pl.last && pl.below >= 12, '선적 맨 아래(항차 줄 · 경고 밑) ' + JSON.stringify(pl));
+  assert.ok(pl.side >= 40 && pl.sameTop <= 1, '두 영역이 따로(사이 40 넘게, 같은 높이) ' + JSON.stringify(pl));
+  assert.deepEqual(await R.locator('.popty .pobnd b').allInnerTexts(), ['판매 구도', 'Deliver to'], '영역마다 머리 띠 이름');
+  assert.deepEqual(await R.locator('.posite .poc > .pok').allInnerTexts(), ['국가명', '도시명', '공장명', '팹명'], 'Deliver to = 국가 › 도시 › 공장 › 팹'); assert.equal(await R.locator('.posite .posep').count(), 3);
+  assert.equal(await p.locator('.poh').evaluateAll(a => a.filter(e => /고객사/.test(e.innerText)).length), 0, '"고객사" 이름표 없음');
+  /* 사용자 "GST -> 수요처 이렇게 딱 판매 구도 · 엔드유저는 동일 또는 직접 입력으로. 드롭다운 · 중요한 건 화살표로 구도가 드러나길" */
+  const eu = fk('apf-a2-pjEndU');
+  assert.deepEqual(await eu.evaluate(e => [e.tagName, e.value, [...e.options].filter(o => !o.hidden).map(o => o.textContent)]), ['SELECT', 'same', ['확인 필요', '수요처와 동일', '직접 입력']], '예전 자료(같은 글) = 수요처와 동일');
+  assert.equal(await R.locator('.posale .pogst').innerText(), 'GST'); assert.deepEqual(await R.locator('.posale .posar small').allInnerTexts(), ['판매'], '동일 = GST → 수요처 하나'); assert.equal(await R.locator('.posale .pobnd small').innerText(), '직접 판매');
+  const ar = await R.evaluate(e => { const g = e.querySelector('.pogst').getBoundingClientRect(), a = e.querySelector('.posar').getBoundingClientRect(), q = e.querySelector('[data-f="pjAgent"]').getBoundingClientRect(); return [g.right <= a.left + 1 && a.right <= q.left + 1, Math.round(Math.abs((a.top + a.bottom) / 2 + 6 - (q.top + q.bottom) / 2))]; });
+  assert.ok(ar[0] && ar[1] <= 8, 'GST ─→ 수요처 칸 차례로, 화살표 = 칸 높이 ' + JSON.stringify(ar));
+  assert.deepEqual(await fk('apf-a1-pjEndU').evaluate(e => [e.value, e.selectedOptions[0].textContent]), ['cur', 'Delta'], '예전 자료(다른 글) = 직접 입력 값');
+  assert.deepEqual(await R1.locator('.posale .posar small').allInnerTexts(), ['판매', '재판매'], '3자 무역 = GST → 수요처 → End-user'); assert.equal(await R1.locator('.posale .pobnd small').innerText(), '3자 무역');
+  /* 예전 자료(같은 글)에서 수요처를 고쳐도 계속 "수요처와 동일" */
+  await fk('apf-a2-pjAgent').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('Beta Inc'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.deepEqual(await cs('a2').then(c => [c.pjAgent, c.pjEuSame, c.pjEndU]), ['Beta Inc', '1', 'BETA CORP'], '동일 그대로 · 적어 둔 글은 안 지움'); assert.equal(await fk('apf-a2-pjEndU').inputValue(), 'same');
+  /* 직접 입력 → 글 칸 → 3자 무역, Ctrl+Z · 다시 동일 */
+  await fk('apf-a2-pjEndU').selectOption({ label: '직접 입력' }); await Z();
+  assert.equal(await p.evaluate(() => document.activeElement.tagName + ':' + document.activeElement.getAttribute('data-fk')), 'TEXTAREA:apf-a2-pjEndU', '직접 입력 = 그 자리 글 칸, 바로 씀');
+  await p.keyboard.press('Control+a'); await p.keyboard.type('Omega Fab'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.deepEqual(await cs('a2').then(c => [c.pjEndU, c.pjEuSame]), ['Omega Fab', '']); assert.deepEqual(await R.locator('.posale .posar small').allInnerTexts(), ['판매', '재판매']);
+  assert.equal(await fk('apf-a2-pjEndU').evaluate(e => e.tagName + ':' + e.selectedOptions[0].textContent), 'SELECT:Omega Fab', '저장하면 다시 드롭다운(적은 이름이 보임)');
+  await p.keyboard.press('Control+z'); await Z(); assert.equal(await fk('apf-a2-pjEndU').inputValue(), 'same', 'Ctrl+Z = 동일로');
+  await p.keyboard.press('Control+y'); await Z(); assert.equal(await fk('apf-a2-pjEndU').inputValue(), 'cur');
+  await fk('apf-a2-pjEndU').selectOption('same'); await Z(); assert.deepEqual(await cs('a2').then(c => [c.pjEuSame, c.pjEndU]), ['1', 'Omega Fab'], '동일로 바꿔도 적은 글은 남음');
+  /* 안 고르면 확인 필요 + 빨간 느낌표, 비우기 */
+  await fk('apf-a2-pjEndU').selectOption(''); await Z(); assert.deepEqual(await fk('apf-a2-pjEndU').evaluate(e => [e.value, e.classList.contains('bang'), e.selectedOptions[0].textContent]), ['', true, '확인 필요']);
+  /* 왼쪽 목록 P\u004f 줄 뒤 이름 = 실제 End-user(동일이면 수요처), 3자 무역이면 → */
+  if (!(await p.locator('.rail .rlteu').count())) { await p.locator('.rail .ri', { hasText: 'ALPHA (AUSTIN)' }).first().click(); await Z(); }
+  assert.ok((await p.locator('.rail .rlteu').allInnerTexts()).some(t => t.startsWith('→ Delta')), '3자 무역이면 → End-user ' + (await p.locator('.rail .rlteu').allInnerTexts()));
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주 관리표: 12/20 사용자 — 안 적은 칸 = 빨간 느낌표(기본, 모든 칸) · 적으면 사라짐 · 우클릭 "느낌표 없애기" / "느낌표 다시 살리기" · 없앤 칸은 저장 · 그 자리 다른 메뉴(삭제하기)도 그대로 · 목록 P\u004f 줄도 같이'] = async () => {
@@ -2730,6 +2790,8 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
   const scan = () => p.evaluate(() => { const bad = [], vis = e => e.offsetWidth > 0 && e.offsetHeight > 0;
     document.querySelectorAll('.poh').forEach(e => { const t = e.innerText; ['고객사', '챔버', '도착 예정', '펼치기', '유일항차'].forEach(w => { if (t.indexOf(w) >= 0) bad.push('관리표에 "' + w + '" 글'); }); });
     document.querySelectorAll('.poh .pomt, .poh .pomgt.t').forEach(e => { if (/인렛/.test(e.innerText)) bad.push('Main Tool 쪽에 "인렛"'); });
+    document.querySelectorAll('.poh .pob1').forEach(e => { if (e.querySelector('.posale, .posite, [data-f="pjAgent"], [data-f="pjEndU"], [data-f="pjFab"]')) bad.push('기본 칸에 수요처 · Deliver to(12/20 사용자 "선적 제일 아랫부분에")'); });
+    document.querySelectorAll('.poh textarea[data-f="pjEndU"]:not(:focus)').forEach(() => bad.push('End-user = 드롭다운(수요처와 동일 | 직접 입력, 12/20 사용자)'));
     document.querySelectorAll('select option').forEach(o => { if (/예\s*:/.test(o.textContent)) bad.push('드롭다운 목록에 "예:" — ' + o.textContent); });
     document.querySelectorAll('.poh *, .rail *').forEach(e => { if (!vis(e)) return; const s = getComputedStyle(e);
       if (/line-through/.test(s.textDecorationLine)) bad.push('취소선 ' + e.className);
@@ -3593,7 +3655,7 @@ T['수주 관리표: 12/19 저녁 사용자 — 이름표(PO No. · PO Date · G
   const cs = async (id) => (await h.doc()).cases.find(c => c.id === id);
   assert.equal(await p.locator('.trkold, s').count(), 0, '고친 흔적(옛 값 취소선) 화면에 없음(사용자 12/19 "지워진 표시 다 없애")');
   /* 이름표 · 예시 */
-  const labs = await R2.locator('.pohd .pok, .pob1 .pok').allInnerTexts();
+  const labs = await R2.locator('.pohd .pok, .pob1 .pok, .popty .pok, .popty .pobnd b').allInnerTexts();   // 수요처 · Deliver to = 선적 맨 아래(12/20)
   for (const t of ['P\u004f No.', 'P\u004f Date', '제품', 'GST 칠러 모델명', '판매 수량', '수요처', 'End-user', 'Deliver to', '국가명', '팹명', '공장명', '도시명']) assert.ok(labs.includes(t), '이름표 ' + t);
   assert.ok(!labs.includes('고객'), '"고객" → "고객사"');
   const phs = await R2.locator('.pohd [placeholder], .pob1 [placeholder]').evaluateAll(a => a.map(e => e.getAttribute('placeholder')));
@@ -3688,7 +3750,7 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await R2.locator('.pob1 .poadd').click(); await Z(); assert.equal(await act(), 'pohm-a2-1-m', '+ = 새 모델 칸');
   await p.keyboard.type('M-20'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohm-a2-1-ch', 'Tab = 옆 칸(채널 수)'); await p.keyboard.press('Tab'); await Z(); assert.equal(await act(), 'pohm-a2-1-q', 'Tab = 그다음 칸(판매 수량)');
   await p.keyboard.type('1'); await p.keyboard.press('Enter'); await Z();
-  assert.ok((await reds()).some(t => /M-20 ×\d+: 항차 줄이 없음/.test(t)), '항차에 없는 모델 = 빨강'); assert.equal(await R2.locator('.potot').innerText(), '총 수량 5대');
+  assert.ok((await reds()).some(t => /M-20 ×\d+: 항차 줄이 없음/.test(t)), '항차에 없는 모델 = 빨강'); assert.equal(await R2.locator('.posum .potot .posv').innerText(), '5대', 'P\u004f 합계 총 수량');
   await p.keyboard.press('Escape'); await Z();
   await fk('pohm-a2-0-m').click(); await p.keyboard.type('zz'); await p.keyboard.press('Escape'); await Z();
   assert.equal(await fk('pohm-a2-0-m').inputValue(), 'M-10', 'Esc = 원래 값'); assert.equal((await cs('a2')).pjMods[0].m, 'M-10');
@@ -3715,15 +3777,16 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await R2.locator('.pohd [data-fk="pohp-a2-k2"]').selectOption('chi'); await Z();
   assert.ok((await R2.locator('.pomg .pomhl .pok').allInnerTexts()).includes('채널 수'));
   assert.equal(await fk('pohm-a2-0-ch').evaluate(e => e.tagName), 'SELECT', '칠러 모델 줄 = 채널 수 드롭다운'); assert.equal(await R2.locator('[data-fk^="pohm-a2-"][data-fk$="-in"]').count(), 0);
-  /* 고객사 박스 = 수요처 · End-user (12/19 밤 사용자 "수요처랑 엔드유저 일치하면 일치, 다르면 3자 무역"), 저절로 채우지 않음 */
+  /* 판매 구도 = 선적 맨 아래(12/20 사용자 "GST → 수요처 이렇게 판매 구도 · End-user는 동일 또는 직접 입력, 드롭다운"), 저절로 채우지 않음 */
   assert.equal((await cs('a2')).pjEndU || '', '', 'End-user 저절로 안 채움("엔드유저는 왜 니 멋대로 적어?")');
-  assert.equal(await R2.locator('.pocu.pobx [data-fk="apf-a2-pjAgent"]').count() + await R2.locator('.pocu.pobx [data-fk="apf-a2-pjEndU"]').count(), 2, '고객사 테두리 안 = 수요처 · End-user');
-  assert.equal(await R2.locator('.pocu .pocar .poarl').innerText(), '', '한쪽이 비면 글 없음(화살표만)');
+  assert.equal(await R2.locator('.pob2 .posale [data-fk="apf-a2-pjAgent"]').count() + await R2.locator('.pob2 .posale select[data-fk="apf-a2-pjEndU"]').count(), 2, '판매 구도 = 수요처 칸 · End-user 드롭다운');
+  assert.equal(await R2.locator('.posale .pobnd small').innerText(), 'GST가 누구에게 파는지', '안 정했으면 구도 이름 없음');
   await R2.locator('[data-fk="apf-a2-pjAgent"]').click(); await p.keyboard.type('Beta Corp'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  await R2.locator('[data-fk="apf-a2-pjEndU"]').click(); await p.keyboard.type('beta corp'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  assert.equal((await cs('a2')).pjEndU, 'beta corp'); assert.equal(await R2.locator('.pocu .pocar.same .poarl').innerText(), '수요처 직접 구매', '같으면(대소문자 무시) 일치');
-  await R2.locator('[data-fk="apf-a2-pjEndU"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('End Co'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  assert.equal((await cs('a2')).pjEndU, 'End Co'); assert.equal(await R2.locator('.pocu .pocar.tri .poarl').innerText(), '3자 무역', '다르면 3자 무역');
+  await fk('apf-a2-pjEndU').selectOption('same'); await Z();
+  assert.equal((await cs('a2')).pjEuSame, '1'); assert.equal(await R2.locator('.posale .pobnd small').innerText(), '직접 판매', '동일 = 직접 판매'); assert.equal(await R2.locator('.posale .posar').count(), 1, 'GST → 수요처 화살표 하나');
+  await fk('apf-a2-pjEndU').selectOption({ label: '직접 입력' }); await Z(); await p.keyboard.type('End Co'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.equal((await cs('a2')).pjEndU, 'End Co'); assert.equal((await cs('a2')).pjEuSame, ''); assert.equal(await R2.locator('.posale .pobnd small').innerText(), '3자 무역', '다르면 3자 무역');
+  assert.deepEqual(await R2.locator('.posale .posar small').allInnerTexts(), ['판매', '재판매'], 'GST → 수요처 → End-user 화살표 둘');
   if (!(await p.locator('.rail .rlteu').count())) { await p.locator('.rail .ri', { hasText: 'ALPHA (AUSTIN)' }).first().click(); await Z(); }
   assert.ok((await p.locator('.rail .rlteu').allInnerTexts()).some(t => t.startsWith('→ End Co')), '왼쪽 목록 P/O 줄 뒤 End-user(도시), 3자 무역이면 →');
   /* 한 번 적은 값 = 다음에 그 종류 칸 누르면 목록(글로 걸러짐 · 고를 때만 들어감) */
@@ -3733,7 +3796,7 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   await p.keyboard.type('end'); assert.deepEqual(await p.locator('.remlist .remv').allInnerTexts(), ['End Co'], '쓰는 글로 걸러짐');
   await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
   assert.equal((await cs('a2')).pjAgent, 'End Co', '↓ Enter = 목록 값 넣고 저장');
-  const dl = await R2.locator('.pob1 .posite .pok').allInnerTexts(); assert.deepEqual(dl.filter(t => /명$/.test(t)), ['국가명', '도시명', '공장명', '팹명'], 'Deliver to 순서 = 국가 → 도시 → 공장 → 팹');
+  const dl = await R2.locator('.pob2 .posite .pok').allInnerTexts(); assert.deepEqual(dl.filter(t => /명$/.test(t)), ['국가명', '도시명', '공장명', '팹명'], 'Deliver to 순서 = 국가 → 도시 → 공장 → 팹');
   /* Main Tool(사용자 12/19): 장비명 · Process(CVD | Etch, 칠러는 Etch · 스크러버는 CVD 맨 위, 미리 안 고름) · 칠러 = 채널 수 → 채널 줄 [ ] ~ [ ] ℃ / 스크러버 = 가스(Process별 + 직접 입력), + = 한 줄 더 */
   const opts = async (k) => (await fk(k).locator('option').allTextContents()), CVD = ['TEOS', 'SiH4', 'DCS', 'WF6', 'TiCl4', 'TMA', 'NH3'], ETCH = ['CF4', 'C4F8', 'NF3', 'SF6', 'CHF3', 'Cl2', 'HBr', 'BCl3'];
   assert.equal(await fk('poht-a2-0-p').count(), 0, 'Main Tool 안 고르면 Process · 공정 칸 없음');

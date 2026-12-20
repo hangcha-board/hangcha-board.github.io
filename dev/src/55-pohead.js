@@ -5,7 +5,7 @@
  *   → 몇 항차? [n] 항차 → 항차 줄(묶음 선) = 항차 · 모델 · Qty · 출하일 · 도착 희망일 · 도착지 · 도착 예정 · 70% · 30% 승인 · 대금
  *   날짜 = 요일까지 자동(2027.3.15(월)). 출하일은 월 · 화만(사용자 12/19) → 아니면 그 줄 밑 빨간 경고. 도착지가 대마다 다르면 항차 안에서 나눔(#1 → 도착지), 원하면 다른 항차로 떼기.
  *   맨 아래 경고: 빨강 = 모델별 항차 합 ≠ P\u004f 대수 · 항차 모델이 P\u004f에 없음, 노랑 = 출하 순서가 항차 순서와 뒤집힘
- * 자료(더하기만): P\u004f c.pjMods [{m, q, in, ch, u, x}] · c.pjFab · c.pjTools [{t, p, s}] · c.pjCuT('end'|'agent') · c.pjEndU · c.pjAgent(Agent사), 항차 l.dest(도착지), 사양 이름 meta().pohLab.
+ * 자료(더하기만): P\u004f c.pjMods [{m, q, in, ch, u, x}] · c.pjFab · c.pjTools [{t, p, s}] · c.pjCuT('end'|'agent') · c.pjEndU · c.pjEuSame(End-user = 수요처와 동일, 12/20) · c.pjAgent(수요처), 항차 l.dest(도착지), 사양 이름 meta().pohLab.
  *   항차가 없는 P\u004f = 자기 자신이 1차 한 줄. 모델을 고치면 c.model(이름 + 이름) · c.qty(합)도 같이. 항차가 있으면 c.pjMods(없으면 항차에서 모아 보여 줌).
  *   Main Tool 표를 고치면 c.pjTool · c.pjProc도 같이(펼친 카드 · 보고 그대로). 예전 칸(Product · Main Tool · Process · Qty. · Ship Date · Place · 담당자 · P\u004f No. · 날짜)은 여기로 옮김 */
 var POH_SHIPW = '매주 수·목만 선적 가능 (공휴일?)';
@@ -31,7 +31,7 @@ function sjRailLot(c) { var p = parentOf(c); return pohLotLab(c, p ? lotsOfOrder
 function pohLotTag(t) { return t === '단일' ? ' one' : ''; }   // "단일" = 작은 테 딱지   // 왼쪽 목록 항차 줄 앞 작은 회색 "1항차"(가지 선 바로 뒤, 사용자 12/19 밤 그림)
 function sjPoNum(c) { return String(c.pjPo || '').trim().replace(/^p\.?\s*o(?![a-z가-힣])\.?\s*(?:no(?![a-z가-힣])\.?)?\s*[:#.]?\s*/i, ''); }   // 적은 P\u004f 번호(앞에 "P\u004f" · "P\u004f No."를 붙여 적었으면 뺌). 12/20 사용자 "왜 잘리는데 글씨": "Power Supply"의 Po를 떼던 것 → 뒤에 글자가 이어지면 안 뗌
 function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = 번호 뒤 회색 "End-user(도시)"(12/19 밤 사용자 "TESLA(Austin)"), End-user 비면 수요처, 3자 무역이면 앞에 →, 줄 높이 그대로 · 길면 …
-  var n = sjPoNum(c), A = String(c.pjAgent || '').trim(), E = String(c.pjEndU || '').trim(), who = E || A, city = String(c.pjPlace || '').trim(), tri = A && E && A.toLowerCase() !== E.toLowerCase();
+  var n = sjPoNum(c), A = String(c.pjAgent || '').trim(), E = pjEuName(c), who = E || A, city = String(c.pjPlace || '').trim(), tri = pjTri(c);   // End-user = 수요처와 동일이면 수요처
   var lab = who ? (tri ? '→ ' : '') + who + (city ? '(' + city + ')' : '') : '';
   return sjRailKinds(c) + '<span class="rlotn">P\u004f No.</span>' + (n ? '<span class="tx">' + esc(n) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</span>') + (lab ? '<span class="rlteu' + (tri ? ' tri' : '') + '" title="' + esc((tri ? '3자 무역: ' + A + ' → ' : '') + who + (c.pjPlace ? ' · ' + c.pjPlace : '')) + '">' + esc(lab) + '</span>' : '');
 }
@@ -592,9 +592,18 @@ function pohMScHtml(c, M, i, live) {
 function pohNum(v) { var s = String(v == null ? '' : v).replace(/[^\d.]/g, ''); return s && !isNaN(+s) ? +s : null; }
 function pohMoney(v) { var n = pohNum(v); return n == null ? '' : n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 function pohSub(x) { var u = pohNum(x.up), q = qtyBare(x.q); return u == null || !/^\d+$/.test(q) ? null : u * +q; }
-function pohAmtHtml(M) {
-  var any = 0, sum = 0, miss = 0; M.forEach(function (x) { var v = pohSub(x); if (v == null) { if (x.m || x.q) miss++; } else { any = 1; sum += v; } });
-  return any ? '<span class="poamt" title="모델마다 단가 × 판매 수량을 더한 값">P\u004f 합계 <b>USD ' + pohMoney(sum) + '</b>' + (miss ? '<small class="poamtm">단가 · 수량 빈 모델 ' + miss + '개 빠짐</small>' : '') + '</span>' : '';
+/* P\u004f 합계(12/20 사용자 "아예 우측 넓은 데로 빼든가"): 모델 표 오른쪽 빈 곳에 요약 칸 = 머리 띠 "P\u004f 합계" + 총 수량 · 총 금액(USD).
+ * 처음 보는 사람도 P\u004f 전체 합인 게 보이게 띠 작은 글 = "모델 1~n번 합". 값이 없으면 "—"(칸 자리는 그대로). 단가 · 수량이 빈 모델은 빼고 더하고 번호로 알림.
+ * 자리 = 표 오른쪽 끝(카드 머리 P\u004f 종류와 같은 세로줄), 나란히 안 들어가면 "+ 모델 추가" 줄 오른쪽(52-sjap.js pohBrFit .sb) */
+function pohSumHtml(M) {
+  var tot = pohTotal(M), sum = 0, any = 0, miss = [], why = {};
+  M.forEach(function (x, i) { var v = pohSub(x); if (v == null) { if (x.m || x.q) { miss.push(i + 1); why[pohNum(x.up) == null ? 'u' : 'q'] = 1; } } else { any = 1; sum += v; } });
+  var n = M.length, W = why.u && why.q ? '단가 · 수량' : why.q ? '수량' : '단가';
+  return '<span class="posum" role="group" aria-label="P\u004f 합계">' +
+    '<span class="pobnd"><b>P\u004f 합계</b><small>' + (n > 1 ? '모델 1~' + n + '번 합' : '모델 1번') + '</small></span>' +
+    '<span class="posr potot' + (tot ? '' : ' z') + '"><span class="posk">총 수량</span><b class="posv">' + (tot || '—') + '</b></span>' +
+    '<span class="posr poamt' + (any ? '' : ' z') + '" title="모델마다 단가 × 판매 수량을 더한 값"><span class="posk">총 금액</span><b class="posv">' + (any ? 'USD ' + pohMoney(sum) : '—') + '</b></span>' +
+    (any && miss.length ? '<small class="poamtm">' + miss.join(' · ') + '번 모델 빠짐 (' + W + ' 없음)</small>' : '') + '</span>';
 }
 function pohModLab(kind) { return kind === 'chi' ? 'GST 칠러 모델명' : kind === 'scr' ? 'GST 스크러버 모델명' : kind === 'parts' ? 'GST 파츠명' : 'GST 모델명'; }
 var POH_EX = { m: '예: M-10', q: '예: 4', 'in': '예: 4', ch: '예: 4', u: '예: 2', x: '예: 전면 액세스' };
@@ -635,33 +644,62 @@ function pohModsHtml(c, lots, kind, live) {
         (kind === 'scr' ? '<span class="pomdt">' + pohMSlm(c, M, i, live) + '</span>' : '') + '</span>' +
       (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="' + L + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
   });
-  var tot = pohTotal(M), ft = (live ? '<button type="button" class="poadd" data-a="pohModAdd" data-id="' + c.id + '" title="GST 모델 하나 더 (아래 줄에)" aria-label="GST 모델 더하기">+ 모델 추가</button>' : '') + (tot && M.length > 1 ? '<span class="potot">총 수량 <b>' + tot + '</b></span>' : '') + pohAmtHtml(M) + pohChk(c, 'pjMods');
-  return h + '</span>' + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '</span>';
+  var ft = (live ? '<button type="button" class="poadd" data-a="pohModAdd" data-id="' + c.id + '" title="GST 모델 하나 더 (아래 줄에)" aria-label="GST 모델 더하기">+ 모델 추가</button>' : '') + pohChk(c, 'pjMods');   // 표 바로 밑 = "+ 모델 추가"만
+  return h + '</span>' + pohSumHtml(M) + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '</span>';
 }
 var POH_DEX = { pjShip: '예: 3/2', date: '예: 4/7', pjEta: '예: 4/20' };   // 선적 줄 날짜 칸 흐린 예시(사용자 12/19 "예: ~~~ 이런 식으로 연하게")
+/* 판매 구도 · Deliver to = 선적 칸 맨 아래(12/20 사용자 "기본이 아니라 선적 제일 아랫부분에" · "딜리버랑 수요처 명확히 영역 구분 · 애매하게 붙어 있어서 가독성 떨어져" ·
+ *   "GST → 수요처 이렇게 딱 판매 구도 드러나게 · 수요처가 엔드유저와 일치하지 않을 수 있으니 엔드유저는 동일 또는 직접 입력, 드롭다운 · 중요한 건 화살표로 구도가 드러나는 것").
+ * 두 영역 = 머리 띠 둘(판매 구도 | Deliver to, 모델 표 머리 띠와 같은 모양) + 띠 아래 칸 한 줄.
+ * 판매 구도: [GST] ─판매→ 수요처 [ ] · End-user [수요처와 동일 ▾]  →  다르면 [GST] ─판매→ 수요처 [ ] ─재판매→ End-user [이름 ▾] (머리 띠 작은 글 = 직접 판매 / 3자 무역).
+ * End-user = 수요처와 동일(c.pjEuSame '1', 새 칸) | 직접 입력(c.pjEndU). 예전 자료는 그대로 읽음: End-user가 수요처와 같으면(대소문자 무시) 동일, 다르면 직접 입력. 안 고르면 확인 필요 + 느낌표.
+ * Deliver to: 국가명 › 도시명 › 공장명 › 팹명(큰 곳 → 작은 곳). "고객사" 이름표 금지 · 안 적은 값 자동으로 안 채움 그대로 */
+function pjEuSame(c) { var A = String(c.pjAgent || '').trim(), E = String(c.pjEndU || '').trim(); return c.pjEuSame === '1' || !!(A && E && A.toLowerCase() === E.toLowerCase()); }
+function pjEuName(c) { return pjEuSame(c) ? String(c.pjAgent || '').trim() : String(c.pjEndU || '').trim(); }   // 실제 End-user 이름(동일이면 수요처)
+function pjTri(c) { return !pjEuSame(c) && !!String(c.pjAgent || '').trim() && !!String(c.pjEndU || '').trim(); }   // 3자 무역 = 수요처 ≠ End-user
+function pohEuSel(c, live) {
+  var fk = 'apf-' + c.id + '-pjEndU', same = pjEuSame(c), E = String(c.pjEndU || '').trim(), v = same ? 'same' : E ? 'cur' : '';   // cur = 직접 적은 이름
+  if (live && ui.pohOwn === fk) return apF(c, 'pjEndU', '예: 최종 사용처', 'poeuin');   // "직접 입력" = 그 자리 글 칸(예전에 적은 값 목록도 뜸)
+  return '<select class="pgi pgsel poeu' + (v ? '' : ' need') + '" data-fk="' + fk + '" data-id="' + c.id + '" data-f="pjEndU" data-c="pohEu" aria-label="End-user" title="End-user 고르기"' + (live ? '' : ' disabled tabindex="-1"') + '>' +
+    (v ? '<option value="">확인 필요</option>' : '<option value="" selected hidden>확인 필요</option>') +   // 드롭다운 "비우기" 대신 "확인 필요"(수주 91 사용자)
+    '<option value="same"' + (same ? ' selected' : '') + '>수요처와 동일</option>' + (v === 'cur' ? '<option value="cur" selected>' + esc(E) + '</option>' : '') + '<option value="' + POH_OWN + '">직접 입력</option></select>';
+}
+CHG.pohEu = function (el) {
+  if (el.tagName !== 'SELECT') return CHG.apSet(el);
+  var c = IX.cs[el.getAttribute('data-id')], v = el.value, fk = el.getAttribute('data-fk'); if (!c || c.closed) return false;
+  if (v === POH_OWN) { ui.pohOwn = fk; ui.focus = fk; render(); var q = document.querySelector('[data-fk="' + fk + '"]'); if (q && q.select) q.select(); return false; }
+  if (v === 'same') { if (c.pjEuSame === '1') return false; ui.focus = fk; change(function () { c.pjEuSame = '1'; pohDqOff(c, 'pjEndU'); touch('cases', c); }, 'End-user: 수요처와 동일'); return true; }   // 적어 둔 End-user 글은 지우지 않음(다시 직접 입력하면 그대로 보임)
+  if (v === '' && (pjEuSame(c) || String(c.pjEndU || '').trim())) { ui.focus = fk; change(function () { c.pjEuSame = ''; c.pjEndU = ''; touch('cases', c); }, 'End-user 비움'); return true; }
+  return false;
+};
+function pohArr(t) { return '<span class="poar posar" aria-hidden="true"><small>' + t + '</small><svg width="40" height="12" viewBox="0 0 40 12"><path d="M1 6h36M31 1.5 37.5 6 31 10.5"/></svg></span>'; }
 function pohCust(c, live) {
-  var sub = function (t) { return '<span class="pok sub">' + t + '</span>'; }, A = String(c.pjAgent || '').trim(), E = String(c.pjEndU || '').trim();
-  var same = A && E && A.toLowerCase() === E.toLowerCase(), tri = A && E && !same, lab = same ? '수요처 직접 구매' : tri ? '3자 무역' : '';
-  var mk = '<span class="pocar' + (same ? ' same' : tri ? ' tri' : ' z') + '" title="' + (same ? '수요처 = End-user' : tri ? '수요처와 End-user가 다름' : '수요처 · End-user를 적으면 직접 구매 / 3자 무역') + '"><span class="poarl">' + lab + '</span>' + (same ? '<span class="poeq" aria-hidden="true">=</span>' : '<span class="poarw" aria-hidden="true"></span>') + '</span>';   // 같으면 "=" 위 "수요처 직접 구매", 다르면 → 위 "3자 무역"(12/19 밤 사용자)
-  return '<span class="pof pocu pobx" role="group" aria-label="수요처 · End-user">' +   // 12/19 밤 사용자 "고객사도 바운더리" · "수요처랑 엔드유저 일치하면 일치, 다르면 3자 무역". [End-user | Agent] 드롭다운(c.pjCuT)은 이 표시로 대신(값은 그대로 보관)
-    sub('수요처') + apF(c, 'pjAgent', '예: P\u004f 낸 회사', 'poag') + mk + sub('End-user') + apF(c, 'pjEndU', '예: 최종 사용처') + '</span>' +
-    '<span class="pof posite pobx"><span class="pok">Deliver to</span>' + pohSite3(c) + pohChk(c, 'pjPlace') + '</span>';   // 12/19 밤 사용자 "Deliver to 박스 … 도시명 · 공장명 · 팹명 순서"
+  var same = pjEuSame(c), own = !same && !!String(c.pjEndU || '').trim(), kind = same ? '직접 판매' : own ? '3자 무역' : 'GST가 누구에게 파는지';
+  return '<div class="popty">' +
+    '<div class="pof posale' + (own ? ' tri' : '') + '" role="group" aria-label="판매 구도">' +
+      '<span class="pobnd"><b>판매 구도</b><small>' + kind + '</small></span>' +
+      '<span class="posrow">' + pohCell('pogstc', '우리 회사', '<b class="pogst" title="파는 쪽 = GST">GST</b>') + pohArr('판매') + pohCell('poagc', '수요처', apF(c, 'pjAgent', '예: P\u004f 낸 회사', 'poag'), 'GST에서 사는 회사 (P\u004f 낸 회사)') +
+        (own ? pohArr('재판매') : '<span class="poeusp"></span>') + pohCell('poeuc', 'End-user', pohEuSel(c, live), '장비를 실제로 쓰는 회사') + '</span></div>' +
+    '<div class="pof posite" role="group" aria-label="Deliver to">' +
+      '<span class="pobnd"><b>Deliver to</b><small>장비가 도착하는 곳</small></span>' +
+      '<span class="posrow">' + pohSite4(c) + pohChk(c, 'pjPlace') + '</span></div>' +
+  '</div>';
 }
 /* 사이트 · 도착지 = 팹명 → 공장명 → 도시명 세 칸(사용자 12/19 "처음에 팹명, 그다음 공장명, 그다음 도시명 이렇게 적을 수 있게").
  * P\u004f: 팹명 c.pjFab · 공장명 c.pjPlant(새) · 도시명 c.pjPlace(예전 "지역"). 항차 도착지: l.destFab(새) · l.dest(공장명, 예전 도착지 글) · l.destCity(새), 비면 P\u004f 사이트를 흐리지 않은 회색으로 물려받아 보여 줌 */
 var POH_SITE = [['pjCountry', '국가명', '예: USA'], ['pjPlace', '도시명', '예: Austin'], ['pjPlant', '공장명', '예: PLNT NORTH'], ['pjFab', '팹명', '예: FAB2']];   // 12/19 밤 사용자 "국가명 · 도시명 · 공장명 · 팹명"(pjCountry 새 칸, 옛 값은 나누지 않음)   // 순서 도시 → 공장 → 팹(사용자 12/19 밤)
 var POH_DEST = [['destCity', 'pjPlace', '예: Austin, TX'], ['dest', 'pjPlant', '예: PLNT NORTH'], ['destFab', 'pjFab', '예: FAB2']];
-function pohSite3(c) { return POH_SITE.map(function (x) { return '<span class="pok sub">' + x[1] + '</span>' + apF(c, x[0], x[2]); }).join(''); }
+function pohSite4(c) { return POH_SITE.map(function (x, i) { return (i ? '<span class="posep" aria-hidden="true">›</span>' : '') + pohCell('posc', x[1], apF(c, x[0], x[2])); }).join(''); }
 function pohTop(c, lots, open, live) {
   var showNm = !c.pjPo || String(c.name || '').indexOf(c.pjPo) < 0, kind = pohKindCur(c, lots);
   var pd = parseDateIn(c.pjPoD || '', now(), true), pod = pd && parseRdd(pd), podTxt = pod && !pod.month ? pohWd(pod.t) : c.pjPoD || '';
-  /* 카드 머리(12/20 디자인 다시): P\u004f 이름 · No. · Date · 제품 · 종류 = 이 카드가 무엇인지. 그 아래 "기본"(모델 표 · 수요처 · Deliver to) */
+  /* 카드 머리(12/20 디자인 다시): P\u004f 이름 · No. · Date · 제품 · 종류 = 이 카드가 무엇인지. 그 아래 "기본"(모델 표 · P\u004f 합계) · "선적"(항차 줄 · 판매 구도 · Deliver to) */
   return '<div class="pohd">' + (showNm ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
     '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '예: 4500012345', 'popon') + '</span>' +
     '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="예: 12/15" title="P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' +
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +
     '<span class="pohend"><span class="pok">P\u004f 종류</span>' + pohPick(c, 'pjPoKind', pjPoKindName(c.pjPoKind) ? c.pjPoKind : '', PJ_POKIND, 'P\u004f 종류', live) + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) + '</span>' +   // 펼치기 단추 없음(사용자 12/19 "없애 그냥")
-    '</div><div class="pob pob1"><span class="pobl">기본</span><div class="pobc"><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span>' + pohCust(c, live) + '</div></div>';   // 줄 셋: P\u004f · 제품 / 장비 모델명 / 고객사 · 담당 · 사이트 (칩을 눌러 칸이 늘어도 다른 줄로 안 넘어감)
+    '</div><div class="pob pob1"><span class="pobl">기본</span><div class="pobc"><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span></div></div>';   // 기본 = 모델 표 + P\u004f 합계. 수요처 · Deliver to는 선적 맨 아래(12/20 사용자)
 }
 CHG.pohPoD = function (el) {
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed) return false;
@@ -723,7 +761,7 @@ function pohMQ(l, live, self, M) {
 }
 function pohDestCell(l, c, live) {   // 항차 도착지 = 위 Deliver to 값을 그대로 보여 주기만(12/19 밤 사용자 "선적 도착지는 딜리버 투에서 그대로 불러와서 출력만"). 예전 항차 도착지 값(l.dest 등) · 대별 도착지(pjSplit/pjSets)는 저장만 남김
   var P = c || {}, V = POH_SITE.map(function (x) { return String(P[x[0]] || '').trim(); }).filter(Boolean);
-  return '<div class="trkc podest ro" data-f="dest" title="위 기본 띠 Deliver to 값 (거기서 고침)">' + (V.length ? '<span class="trkro">' + esc(V.join(' · ')) + '</span>' : '<span class="poneed">확인 필요</span>') + '</div>';
+  return '<div class="trkc podest ro" data-f="dest" title="아래 Deliver to 값 (거기서 고침)">' + (V.length ? '<span class="trkro">' + esc(V.join(' · ')) + '</span>' : '<span class="poneed">확인 필요</span>') + '</div>';
 }
 function pohSplitRows(l, live, tail) {
   return '';   // 대별 도착지 줄 = 화면에서 뺌(도착지는 Deliver to 하나, 12/19 밤)
@@ -758,7 +796,7 @@ function pohShipHtml(c, lots, live) {
       pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + pohPick(l, 'pjInco', pohIncoOf(l, c), POH_INCO, (self ? '' : pohLotLab(l, i) + ' ') + '인코텀즈', lv) + '</div>' + cell('pjShip') + pohDaysCell(l) + cell('date') + pohDestCell(l, c, lv) + '<span class="powc"></span></div>' +
       pohSplitRows(l, lv, tail);
   });
-  return h + '</div></div>' + pohWarnHtml(c, lots) + '</div></div>';
+  return h + '</div></div>' + pohWarnHtml(c, lots) + pohCust(c, live) + '</div></div>';   // 맨 아래 = 판매 구도 | Deliver to (12/20 사용자 "선적 제일 아랫부분에")
 }
 /* 출하일 남은 날 → 항차 행 색(사용자 12/19 "90~60일 초록, 60~30일 노랑, 30일 미만 빨강, 지나면 짙은 회색" · "그 행을 전부"):
  * 행 전체 아주 옅게 + 출하일 칸 한 단계 진하게 + 행 왼쪽 막대. 90일 넘게 남았거나 날짜를 못 읽으면 색 없음 */
@@ -889,6 +927,7 @@ function pohVal(el) {
   if (dc === 'pohChTSet') return pohChSplit(((pohTools(c)[k] || {}).chT || [])[parseInt(el.getAttribute('data-j'), 10)])[f] || '';
   if (dc === 'pohLotN') return String(Math.max(1, pohLots(c).length));
   if (dc === 'pohPoD') { var r = parseRdd(parseDateIn(c.pjPoD || '', now(), true) || ''); return r && !r.month ? pohWd(r.t) : c.pjPoD || ''; }
+  if (el.tagName === 'SELECT') { var o0 = el.querySelector('option[selected]'); return o0 ? o0.value : ''; }   // 고르는 칸 Esc = 그린 때 고른 값(select엔 defaultValue가 없어 빈 칸으로 보이던 것)
   return el.defaultValue;
 }
 function pohVert(el, d) {

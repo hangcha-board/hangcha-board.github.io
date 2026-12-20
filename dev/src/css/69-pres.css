@@ -73,3 +73,6 @@ html.sj.pres.preszm .bscroll :is(.colh,.bstick,.cohr){position:static}   /* 확�
 html.sj.pres .poh :is(.pgi,.trkin,textarea.apf)[readonly]{background-color:var(--sj-fill)}
 html.sj.pres .pohd :is(.pgi,textarea.apf)[readonly]{background-color:#fff;border-color:var(--sj-line2)}
 html.sj.pres .poh .poln[class*=" sh-"] :is(.pgi,.trkin)[readonly]{background-color:#fff}
+/* P/O 합계: 값 없는 줄(—)은 뺌, 둘 다 없으면 요약 칸째 */
+html.sj.pres .bscroll .posum .posr.z{display:none}
+html.sj.pres .bscroll .posum:not(:has(.posr:not(.z))){display:none}

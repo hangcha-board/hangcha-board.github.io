@@ -2280,14 +2280,20 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
  *   다음 줄(.pomdt) = 사양. 이름표 + 값 짝(.pomdp)이 옆으로 흐르다 좁으면 다음 줄. 맨 아래 = 단가만
  * 폭이 모자라면 칸이 쪽 안에서 줄바꿈, 그래도 안 되면 위아래로(.st, 52-sjap.js pohBrFit) */
 .poh .pomodf{flex:1 1 100%;min-width:0}
-.poh .pomods{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;max-width:100%}
+.poh .pomodf{display:block}
+/* 표 | (빈 곳) | P/O 합계. 합계가 표 옆에 안 들어가면 .sb = "+ 모델 추가" 줄 오른쪽(52-sjap.js pohBrFit) */
+.poh .pomods{display:grid;grid-template-columns:minmax(0,max-content) minmax(24px,1fr) max-content;grid-template-areas:"tb . sum" "ft . sum";align-items:start;row-gap:10px;width:100%;min-width:0;max-width:100%}
+.poh .pomods>.pombx{grid-area:tb}
+.poh .pomods>.posum{grid-area:sum}
+.poh .pomods>.pomft{grid-area:ft}
+.poh .pomods.sb{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"tb tb" "ft sum"}
 .poh .pombx{display:grid;grid-template-columns:auto 78px auto 24px;justify-content:start;min-width:0;max-width:100%}
 .poh .pomhd{grid-column:1 / -1;display:grid;grid-template-columns:subgrid}
-.poh .pomgt{display:flex;align-items:baseline;gap:8px;min-width:0;height:26px;padding:0 12px;border-radius:5px;background:var(--sj-head);line-height:26px;white-space:nowrap;overflow:hidden}
+.poh .pomgt,.poh .pobnd{display:flex;align-items:baseline;gap:8px;min-width:0;height:26px;padding:0 12px;border-radius:5px;background:var(--sj-head);line-height:26px;white-space:nowrap;overflow:hidden}   /* 머리 띠 = 그 영역 이름(모델 표 · P/O 합계 · 판매 구도 · Deliver to 같은 모양) */
 .poh .pomgt.g{grid-column:1}
 .poh .pomgt.t{grid-column:3}
-.poh .pomgt b{font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--sj-ink)}
-.poh .pomgt small{font-size:11.5px;font-weight:400;color:var(--sj-ink3);overflow:hidden;text-overflow:ellipsis}
+.poh .pomgt b,.poh .pobnd b{font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--sj-ink)}
+.poh .pomgt small,.poh .pobnd small{font-size:11.5px;font-weight:400;color:var(--sj-ink3);overflow:hidden;text-overflow:ellipsis}
 .poh .pomc{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;align-items:stretch;border-top:1px solid var(--sj-line)}
 .poh .pomhd+.pomc{border-top:0}
 .poh .pomg{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;min-width:0;padding:9px 12px 12px}
@@ -2365,31 +2371,36 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .pomft{display:flex;align-items:center;gap:14px;min-height:24px}
 .poh .poadd{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border:1px solid var(--sj-line2);border-radius:5px;background:#fff;font:inherit;font-size:12.5px;font-weight:500;line-height:1;color:var(--sj-ink3);white-space:nowrap;cursor:pointer}
 .poh .poadd:hover{border-color:var(--sj-ink4);background:var(--sj-fill);color:var(--sj-ink)}
-.poh .potot,.poh .poamt{flex:none;font-size:12.5px;color:var(--sj-ink3);white-space:nowrap}
-.poh .potot b,.poh .poamt b{margin-left:5px;font-size:13.5px;font-weight:600;color:var(--sj-ink);font-variant-numeric:tabular-nums}
-.poh .poamtm{margin-left:6px;font-size:11.5px;color:var(--sj-need-ink)}
+/* P/O 합계(12/20 사용자 "아예 우측 넓은 데로"): 표 오른쪽 끝 요약 칸 = 머리 띠 + 이름표 | 값(오른쪽 맞춤) */
+.poh .posum{display:grid;grid-template-columns:auto auto;align-content:start;column-gap:20px;min-width:0}
+.poh .posum>.pobnd{grid-column:1 / -1;margin-bottom:5px}
+.poh .posr{display:contents}
+.poh .posk{padding-left:12px;font-size:12.5px;font-weight:500;line-height:28px;color:var(--sj-ink3);white-space:nowrap}
+.poh .posv{padding-right:12px;font-size:15px;font-weight:600;line-height:28px;letter-spacing:-.01em;color:var(--sj-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.poh .posr.z .posv{font-weight:400;color:var(--sj-ink4)}
+.poh .posum .poamtm{grid-column:1 / -1;justify-self:end;padding:0 12px 0 0;font-size:11.5px;line-height:15px;color:var(--sj-need-ink);white-space:nowrap}
+.poh .pomods.sb>.posum{grid-template-columns:auto auto auto auto auto;column-gap:0;align-items:center;min-width:0}   /* 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽에 한 줄로(세로로 안 길어지게) */
+.poh .pomods.sb>.posum>.pobnd{grid-column:auto;margin:0 4px 0 0}
+.poh .pomods.sb .posk{padding-left:16px;padding-right:8px;line-height:26px}
+.poh .pomods.sb .posv{padding-right:0;line-height:26px}
 .specdot{display:inline-block;flex:none;width:5px;height:5px;margin:11px 0 0 1px;border-radius:50%;background:var(--sj-accent,#3730aa)}   /* 스펙 탭 값과 다르게 이 P/O에서 고친 칸 */
 .poh .specadd{padding:0 0 0 6px;border:0;background:none;font-size:11.5px;color:var(--sj-accent);white-space:nowrap;cursor:pointer}
 .poh .specadd:hover{text-decoration:underline}
 
-/* ── 6. 수요처 → End-user · Deliver to: 이름표 + 칸 한 줄씩, 두 묶음은 간격으로 나눔 ── */
-.poh .pobx{flex-wrap:wrap;align-items:center;gap:5px 6px}
-.main.sj .poh .posite textarea.apf{flex:0 0 auto;max-width:100%}
-.poh .posite>.pok.sub{margin-left:14px}   /* 이름표 ↔ 제 칸 6, 칸 ↔ 다음 이름표 20 → 쌍으로 읽힘 */
-.poh .posite>.pok:first-child+.pok.sub{margin-left:0}
-/* 수요처와 End-user 사이: 같으면 "=" 위 "수요처 직접 구매", 다르면 → 위 "3자 무역" */
-.poh .pocar{flex:none;align-self:center;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:60px;margin:-3px 0;padding:0 2px}
-.poh .pocar::after,.poh .poln .trkc.podays::after{content:'';flex:none;height:12px}   /* 위 작은 글(12)만큼 아래도 비움 → 화살표 선이 옆 칸 가운데 높이에 */
-.poh .pocar .poarl{min-height:12px;font-size:11px;font-weight:500;line-height:12px;color:var(--sj-ink3);white-space:nowrap}
-.poh .pocar .poarw{position:relative;display:block;width:100%;height:7px}
-.poh .pocar .poarw::before{content:'';position:absolute;left:0;right:3px;top:3px;border-top:1.5px solid var(--sj-ink4)}
-.poh .pocar .poarw::after{content:'';position:absolute;right:0;top:0;border:3.5px solid transparent;border-left:5px solid var(--sj-ink4);border-right:0}
-.poh .pocar.z .poarw::before{border-top-style:dashed;border-top-color:var(--sj-line2)}
-.poh .pocar.z .poarw::after{border-left-color:var(--sj-line2)}
-.poh .pocar.tri .poarl{font-weight:600;color:var(--sj-need-ink)}
-.poh .pocar.tri .poarw::before{border-top-color:var(--sj-need-ink)}
-.poh .pocar.tri .poarw::after{border-left-color:var(--sj-need-ink)}
-.poh .pocar .poeq{height:7px;font-size:15px;font-weight:500;line-height:7px;color:var(--sj-ink3)}
+/* ── 6. 선적 맨 아래: 판매 구도 | Deliver to (12/20 사용자 "선적 제일 아랫부분에 · 명확히 영역 구분 · GST → 수요처 판매 구도가 화살표로") ──
+ * 영역마다 머리 띠(모델 표 띠와 같은 모양) + 띠 아래 칸 한 줄(이름표 위 · 값 아래). 두 영역 사이 48 */
+.poh .popty{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 48px;margin-top:18px}
+.poh .popty>.pof{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;max-width:100%;min-height:0}
+.poh .posrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 12px;min-width:0;padding:0 12px}
+.poh .posrow .poc>.pocv{align-items:center}
+.main.sj .poh .popty textarea.apf{flex:0 1 auto;max-width:300px}
+.poh .pogst{display:block;height:26px;padding:0 2px;font-size:15px;font-weight:600;line-height:26px;letter-spacing:.01em;color:var(--sj-ink);cursor:default}   /* 파는 쪽 = 우리 회사(고칠 수 없는 이름, 글만) */
+.poh .posar{margin-top:11px;padding:0 2px}   /* 화살표 = 칸 값 높이에, 위 작은 글 = 판매 · 재판매 */
+.poh .posale.tri .posar small{color:var(--sj-ink2)}
+.poh .poeusp{flex:none;width:8px}   /* 동일 · 안 고름 = 화살표 없이 수요처 옆 */
+.poh .posep{flex:none;margin-top:18px;padding:0 1px;font-size:14px;line-height:26px;color:var(--sj-ink4)}   /* 국가 › 도시 › 공장 › 팹 = 큰 곳 → 작은 곳 */
+.poh .posite .trkb.chk{margin-top:18px}
+.poh .poln .trkc.podays::after{content:'';flex:none;height:12px}   /* 위 작은 글(12)만큼 아래도 비움 → 화살표 선이 옆 칸 가운데 높이에 */
 
 /* ── 7. 선적: [n] 항차 ┬ 항차마다 한 줄 = 항차 · 모델 × 수량 · 운송 · 인코텀즈 · D-n 출하일 ─ +n일 → 도착 희망일 · 도착지 ── */
 .poh .polots{display:flex;align-items:center;width:100%;min-width:0}
@@ -2877,6 +2888,9 @@ html.sj.pres.preszm .bscroll :is(.colh,.bstick,.cohr){position:static}   /* 확�
 html.sj.pres .poh :is(.pgi,.trkin,textarea.apf)[readonly]{background-color:var(--sj-fill)}
 html.sj.pres .pohd :is(.pgi,textarea.apf)[readonly]{background-color:#fff;border-color:var(--sj-line2)}
 html.sj.pres .poh .poln[class*=" sh-"] :is(.pgi,.trkin)[readonly]{background-color:#fff}
+/* P/O 합계: 값 없는 줄(—)은 뺌, 둘 다 없으면 요약 칸째 */
+html.sj.pres .bscroll .posum .posr.z{display:none}
+html.sj.pres .bscroll .posum:not(:has(.posr:not(.z))){display:none}
 
 /* ═════════ 뜨는 것 · 상태: 우클릭 메뉴 · 지울 범위 표시 · 끌기 · 잇기 ═════════ */
 /* 메뉴 (우클릭 · 고르기) */
