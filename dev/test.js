@@ -2579,6 +2579,7 @@ T['수주: 12/19 밤 사용자 — 업무 분장 탭(팀 | 내용 두 열, Enter
   await p.click('.ctab[data-a="dtView"]'); await Z();
   const rows = () => p.locator('.dutyr[data-i]').evaluateAll(a => a.map(r => [...r.querySelectorAll('textarea')].map(t => t.value)));
   assert.deepEqual(await rows(), [['개발 1팀', '시스템'], ['개발 2팀', '피지컬(몸통 · 장비)'], ['개발 3팀', '전장']], '기본 세 줄');
+  assert.deepEqual(await p.locator('.dutyt .dutyhd .dutyh').allInnerTexts(), ['No.', '팀', '맡은 일'], '표 머리 줄(수주 128: 처음 보는 사람도 열 뜻을 알게)');
   assert.deepEqual(await p.locator('.dutyt .dutyc.n').allInnerTexts(), ['1', '2', '3', '4'], '줄 번호(12/20 사용자 "세상 모든 건 웬만하면 넘버링"), 새 줄 = 다음 번호');
   const bg = await p.locator('.dutyr[data-i="0"] .dutyc:not(.n)').evaluateAll(a => a.map(e => getComputedStyle(e).backgroundColor)); assert.notEqual(bg[0], bg[1], '팀 열 바탕 = 내용 열과 다름');
   const w = await p.locator('.dutyr[data-i="0"] .dutyc:not(.n)').evaluateAll(a => a.map(e => e.getBoundingClientRect().width)); assert.ok(w[1] > w[0] * 2, '팀 열 좁고 내용 열 넓음');
@@ -4538,9 +4539,15 @@ T['수주 112: 모든 "직접 입력" 칸 = 첫 글자가 안 사라짐("Brown" 
     const d = apDoc(); d.cases.filter(c => c.id === 'a2' || c.id === 'a2l0').forEach(c => { c.pjKind = kind; }); Object.assign(d.cases.find(c => c.id === 'a2'), { pjTools: [{ t: 'Tool A', p: 'CVD' }], pjMods: [{ m: 'MX-100', q: '2', mt: 'Tool A', ch: kind === 'chi' ? '2' : '' }] });
     const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1920, height: 1500 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
     const fks = await p.evaluate(o => [...document.querySelectorAll('.poh select[data-fk]')].filter(e => e.querySelector('option[value="' + o + '"]') && !e.disabled).map(e => e.getAttribute('data-fk')), OWN);
-    for (const fk of fks) for (const way of ['pick', 'drop', 'type']) {
+    for (const fk of fks) for (const way of ['pick', 'drop', 'type', 'focus']) {
       const s = p.locator('[data-fk="' + fk + '"]'); if (!(await s.count()) || !(await s.evaluate(e => e.tagName === 'SELECT'))) continue;
       if (way === 'type') { await s.focus(); await p.keyboard.type('Brown'); }
+      else if (way === 'focus') {   /* 수주 128(네 번째, 사용자 그림 "▯own" · "계속 나오네"): 마우스로 고르면 고르는 칸에 초점이 있는 채 다시 그림 → 옛 칸 값(직접 입력 표시 글)이 새 글 칸으로 옮겨 붙었음. 열린 글 칸엔 표시 글이 없어야 함 */
+        await s.click(); await s.selectOption(OWN); await Z();   // 눌러서 연 채(초점 = 고르는 칸, 키로 고른 상태 아님) 고름
+        const v0 = await p.evaluate(k => { const e = document.querySelector('[data-fk="' + k + '"]'); return e ? e.tagName + ':' + e.value : 'none'; }, fk);
+        if (!/^(INPUT|TEXTAREA):/.test(v0) || /\u0001|own$/.test(v0)) bad.push(kind + ' ' + fk + ' focus(열자마자) → ' + JSON.stringify(v0));
+        await p.keyboard.type('Brown');
+      }
       else { await s.selectOption(OWN); await Z(); if (way === 'drop') { const w = await p.evaluate(() => { const a = document.activeElement, t0 = a ? a.tagName + '.' + a.getAttribute('data-fk') : '-'; if (a && a !== document.body) a.replaceWith(a.cloneNode(true)); return t0 + ' / ' + document.activeElement.tagName; }); if (process.env.DBG) console.log(fk, w); }   /* 다시 그리기로 초점이 바닥에 떨어짐(글 칸은 그대로, blur 없이) */ await p.keyboard.type('Brown'); }
       await Z(); total++;
       const v = await p.evaluate(k => { const e = document.querySelector('[data-fk="' + k + '"]'); return e ? e.tagName + ':' + e.value : 'none'; }, fk);

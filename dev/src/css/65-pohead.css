@@ -28,13 +28,12 @@
 .poh .pgi[readonly],.poh .pgi:disabled,.poh .trkin[readonly],.main.sj .poh textarea.apf[readonly]{background-color:transparent;cursor:default}   /* 못 고치는 칸(끝난 P/O) = 글만 */
 .poh .pgi::placeholder,.poh .trkin::placeholder,.main.sj .poh textarea.apf::placeholder{color:var(--sj-ink4);font-weight:400;opacity:1}
 .poh .pgi.bad,.poh .trkin.bad,.poh input[aria-invalid="true"]{background:var(--sj-bad-bg)!important;box-shadow:inset 0 0 0 1px var(--sj-bad)!important;color:var(--sj-bad)}   /* 오류 칸 = 분홍 면 + 빨간 글 한 모양. 못 읽는 값(저장 안 됨)은 가는 빨간 테 하나 더 */
-/* 고르는 칸(드롭다운): 고른 값 = 다른 값과 같은 진한 글, 안 고른 칸 = 주황 면 "확인 필요" */
+/* 고르는 칸(드롭다운): 고른 값 = 다른 값과 같은 진한 글, 안 고른 칸 = 안 적은 칸과 같은 회색 면 + 느낌표 "확인 필요" */
 select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh select.pgsel.pgi{padding:0 22px 0 7px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23687080' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
 .poh select.pgsel.pgi:disabled{padding-right:7px;background-image:none;cursor:default;opacity:1}
 .poh select.pgsel.z{color:var(--sj-ink4);font-weight:400}
-.poh select.pgsel.need{background-color:var(--sj-need);color:var(--sj-need-ink);font-weight:600}
-.poh select.pgsel.need:hover:not(:disabled){background-color:var(--sj-need-h)}
+.poh select.pgsel.need{color:var(--sj-ink3);font-weight:400}   /* 수주 128: 안 고른 칸 = 안 적은 칸과 같은 회색 면 + 빨간 느낌표(주황 면은 일정 임박 노랑과 헷갈리고 화면이 얼룩져 보여서 뺌. 빠뜨림 표시는 느낌표 하나로) */
 .poh select.pgsel option{background:#fff;color:var(--sj-ink);font-weight:400}
 /* 이름표 위계: 구역 이름(.pobl 13/600 진한 글) > 값(14/500 · 면) > 칸 이름표(12.5/500 진한 회색) > 딸린 이름표(옅은 회색). 이름표가 값보다 굵으면 값이 묻힘 */
 .poh .pok{flex:none;font-size:12.5px;font-weight:500;line-height:26px;color:var(--sj-ink2);white-space:nowrap}
@@ -53,7 +52,6 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .pohd .pgi,.main.sj .pohd textarea.apf{background-color:#fff;border-color:var(--sj-line2)}   /* 옅은 면 위에서는 흰 칸 + 가는 테 */
 .pohd .pgi:hover:not([readonly]):not(:disabled),.main.sj .pohd textarea.apf:hover:not([readonly]){background-color:#fff;border-color:var(--sj-ink4)}
 .pohd .pgi[readonly],.pohd .pgi:disabled,.main.sj .pohd textarea.apf[readonly]{background-color:transparent;border-color:transparent}
-.pohd select.pgsel.need{background-color:var(--sj-need);border-color:transparent}
 .main.sj .pohd textarea.apf.popon{font-weight:600}
 .main.sj .pohd:not(:has(.aptn)) textarea.apf.popon{font-size:15px;letter-spacing:-.012em}   /* 이름 없는 P/O는 'PO No. 번호'가 곧 카드 제목 */
 .pohd:not(:has(.aptn)) .popo>.pok{font-size:13.5px;font-weight:600;color:var(--sj-ink)}
@@ -126,7 +124,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .pgi.pomcap,.poh .pgi.potslm{min-width:3.6em;text-align:right}
 .poh .powaitp{display:inline-flex;align-items:center;height:24px;padding:0 7px;border:1px dashed var(--sj-line2);border-radius:5px;font-size:12.5px;color:var(--sj-ink4);white-space:nowrap;cursor:default}   /* Process를 먼저 골라야 하는 칸 */
 /* 칠러 채널별 표 · 확인 필요 메모 · 스크러버 세정 가스 체크 */
-.poh .pomch .pochs{display:grid;grid-template-columns:repeat(5,max-content);align-items:center;gap:4px 6px}
+.poh .pomch .pochs{display:grid;grid-template-columns:max-content minmax(108px,max-content) minmax(140px,max-content) minmax(97px,max-content) minmax(97px,max-content);align-items:center;gap:4px 6px}   /* 수주 128: 열 최소 폭 = 가장 넓은 보통 값(Bottom(ESC) · 빈 온도 칸 · 확인 필요) → 모델이 달라도 위치 · 온도 · 제어 · Switching 열이 같은 자리 */
 .poh .pomch .pochr,.poh .pomch .pochh{display:contents}
 .poh .pochh>span{font-size:11.5px;font-weight:500;line-height:14px;color:var(--sj-ink3)}
 .poh .pochl{min-width:3.4em;font-size:12.5px;font-weight:500;color:var(--sj-ink2)}
@@ -252,8 +250,9 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .poln .pomq .pomtt{flex:none;white-space:nowrap;overflow-wrap:normal}   /* 선적 줄 '→ Main Tool' = 한 줄(1280에서 'Tool A'가 한 글자씩 세로로 꺾였음) */   /* → 물리는 Main Tool(기본에서 고른 값) */
 .poh .pomode{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .poh .pomode .pgsel{min-width:3.2em}
+.poh .podd.podd0{display:none}   /* D-n 없는 줄의 빈 자리 = 넓은 판(1500 위)에서만(좁은 판에선 자리 안 차지) */
 .poh .podd{flex:none;margin-right:2px;font-size:12px;font-weight:600;color:var(--sh,var(--sj-ink3));font-variant-numeric:tabular-nums;white-space:nowrap}   /* 출하일 앞 D-n */
-.poh .trkb{flex:none;font-size:11.5px}
+.poh .trkb{flex:none;height:16px;padding:0 4px;font-size:11px;line-height:16px}   /* 수주 128: 12px 상자에 11.5px 글이라 글자가 테 밖으로 삐져나왔음 → 상자 16px */
 /* 출하일 ─ +n일 → 도착 희망일 */
 .poh .poln .trkc.podays{position:relative;flex-direction:column;justify-content:center;gap:0;min-width:64px;margin:-3px 0;padding:0 2px}
 .poh .podays .poarl{min-height:12px;font-size:11px;font-weight:500;line-height:12px;color:var(--sj-ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -266,7 +265,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 /* 도착지 = 위 Deliver to 값(읽기만), 비면 "확인 필요" */
 .poh .podest{flex-wrap:wrap;gap:4px;white-space:normal}
 .poh .podest .trkro{min-width:0;font-size:13.5px;font-weight:500;color:var(--sj-ink);white-space:normal;overflow-wrap:anywhere}
-.poh .poneed{display:inline-block;padding:0 8px;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 1px #edc27a;font-size:13.5px;font-weight:600;line-height:26px;color:var(--sj-need-ink);white-space:nowrap}   /* 고르는 칸이 아님(위 Deliver to가 비었다는 표시) → 주황 면 대신 주황 테: 드롭다운과 구분 */
+.poh .poneed{display:inline-block;padding:0 8px;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 1px var(--sj-line2);font-size:13.5px;font-weight:400;line-height:26px;color:var(--sj-ink3);white-space:nowrap}   /* 고르는 칸이 아님(위 Deliver to가 비었다는 표시) → 면 대신 가는 테: 드롭다운과 구분 (수주 128: 주황 테 → 회색 테, 빠뜨림 표시는 느낌표 하나로) */
 /* 출하일 남은 날(사용자 12/19): 90~60일 초록 · 60~30일 노랑 · 30일 미만 빨강 · 지남 회색. 줄은 옅은 면, 출하일 칸은 진한 면 */
 .poh .poln.sh-g{--sh:var(--sj-g-ink)}
 .poh .poln.sh-y{--sh:var(--sj-y-ink)}
@@ -287,7 +286,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .poln .trkc>.dwarn,.poh .poln .trkc>.powu{contain:inline-size;box-sizing:border-box;flex-basis:100%;width:100%;min-width:0;white-space:normal}   /* 칸 폭 안에서 줄바꿈(칸을 넓히지 않음) */
 .poh .poln .trkc .powu .pown{white-space:normal}
 .poh .poln .trkc:has(>.dwarn)>.powu{display:none}   /* 이유 글은 칸마다 하나: 날짜를 못 읽었으면 그것부터(읽히면 요일 글이 뜸) */
-@container apb (min-width: 1500px){ .poh .polines{--shmin:15em;--mqmin:250px;--mdmin:172px} }   /* + 모델 · 운송 열 최소 폭 → 카드가 달라도 출하일 · 도착 희망일 열이 같은 자리(위아래로 훑어 읽힘) */
+@container apb (min-width: 1500px){ .poh .polines{--shmin:15em;--mqmin:250px;--mdmin:172px} .poh .podd{min-width:36px} .poh .podd.podd0{display:inline-block} }   /* + 모델 · 운송 열 최소 폭 → 카드가 달라도 출하일 · 도착 희망일 열이 같은 자리(위아래로 훑어 읽힘) */
 .poh .dwarn{word-break:keep-all}
 /* --shmin: 넓은 창에서 출하일 열 최소 15em → 밑 이유 글이 한두 줄에(이유 글 자체는 열 폭을 안 늘림 — 예전엔 칸 + 글 폭이 더해져 열이 400px로 벌어졌음) */
 .poh .dcol>.dwarn,.poh .poln .trkc>.dwarn{position:static;margin-top:2px;padding:0;border:0;background:none;box-shadow:none;font-size:12px;font-weight:500;line-height:16px;color:var(--sj-bad)}
@@ -348,6 +347,7 @@ html.sj select.specin.need{padding-left:24px;background-image:var(--sj-bang);bac
 .pop .pbangi{flex:none;width:14px;height:14px;background:var(--sj-bang) center/14px 14px no-repeat}
 .pop .pbangi.x{filter:grayscale(1);opacity:.55}
 .pop.bangpop{min-width:150px}
+.poh :is(input,textarea).bang::placeholder{color:var(--sj-ink3)}   /* 안 적은 칸 글 = 안 고른 칸 글과 같은 회색 */
 .poh :is(input,textarea).nb::placeholder{color:var(--sj-ink4)}   /* 느낌표 없앤 칸 = 흐린 "—" */
 
 /* 선적 줄 = [장비: 항차 · 모델 × 수량 → Main Tool] | [배송: 운송 · 출하일 → 도착 희망일 · 도착지] (12/20 사용자 "운송은 어느 장비에 물리는지랑 다른 내용, 우측에 · 세로 선으로 구분")
@@ -389,7 +389,7 @@ html.sj select.specin.need{padding-left:24px;background-image:var(--sj-bang);bac
 .poh .podays.m-sea .poarw::after,.poh .podays.m-sea.z .poarw::after{border-left-color:#1d4a9c}
 .poh .podays.bad .poarl{color:var(--sj-bad)}
 .poh .podays .pomdq2{display:none}
-@container apb (max-width: 1300px){ .poh .poln .trkc.podays{min-width:64px} .poh .poln .trkc.podays.pond{min-width:76px} .poh .podays .poarl>.pomdq{display:none} .poh .podays.pond::after{display:none} .poh .podays .pomdq2{display:flex;justify-content:center;min-height:12px;margin:0;line-height:12px} }   /* 좁은 창: 열을 안 넓히고 양옆 틈으로 조금 넘침 */
+@container apb (max-width: 1300px){ .poh .podest .podgo.poneed{padding:0 4px} .poh .podest .podgo.poneed.bang::before{margin:0 3px 0 -1px} .poh .poln .trkc.podays{min-width:64px} .poh .poln .trkc.podays.pond{min-width:76px} .poh .podays .poarl>.pomdq{display:none} .poh .podays.pond::after{display:none} .poh .podays .pomdq2{display:flex;justify-content:center;min-height:12px;margin:0;line-height:12px} }   /* 좁은 창: 열을 안 넓히고 양옆 틈으로 조금 넘침 */
 html.sj.pres .poh .podays :is(.pomdq,.pomdq2){display:none}
 .poh .poh0 .podlx{font-style:normal;font-size:11.5px;font-weight:400;color:var(--sj-ink3);white-space:nowrap}
 .poh .pomqc>.pocv{align-items:center}   /* 수주 124: 판매 수량 [n]대 (× 표기 뺌, 사용자 "(모델)(2대) 이런 식으로") */
@@ -397,5 +397,6 @@ html.sj.pres .poh .podays :is(.pomdq,.pomdq2){display:none}
 .poh .pogoal{display:flex;align-items:flex-start;gap:10px;padding:6px 14px;border-bottom:1px solid var(--sj-line)}
 .poh .pogoal>.pok{flex:none;font-size:12px;font-weight:600;line-height:26px;color:var(--sj-ink2)}
 .poh .pogoal>.pogli{flex:1 1 auto;min-width:0;max-width:960px;white-space:pre-wrap;overflow-wrap:anywhere}
+.main.sj .poh .pogoal>textarea.apf.pogli{max-width:100%}   /* 수주 128(사용자 "우측에 공간이 많은데 왜 굳이 두 줄로"): 다른 글 칸 최대 폭 360이 먼저 먹어 일찍 꺾였음 → 카드 오른쪽 끝까지 한 줄, 넘칠 때만 줄바꿈 */
 html.sj.pres .poh .pogoal:has(>.pogli:placeholder-shown){display:none}
 .poh .poln .trkc.pomq>.pou{margin-left:-3px}   /* 수주 124: 수량 칸 바로 뒤 "대" (1280에서 열이 안 넓어지게) */

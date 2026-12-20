@@ -66,6 +66,7 @@ function wkFmt(k, v, cn) {
   if ((k === 'pjPay1' || k === 'pjPay2') && typeof PJ_PAY_O !== 'undefined') { var q = PJ_PAY_O.filter(function (x) { return x[0] === s; })[0]; if (q) return q[1]; }
   if (k === 'stage' && typeof sjStageName === 'function') return sjStageName(s) || s;
   if (k === 'pjHl' && typeof pjHlName === 'function') return pjHlName(s) || s;
+  if (/^\d+$/.test(s)) { if (k === 'ch' || k === 'pjCh') return s + '채널'; if (k === 'in' || k === 'inl' || k === 'pjInlet') return s + '인렛'; if (k === 'chm') return s + '챔버'; }   // 수주 128: 화면 칸과 같은 글(2 → 2채널)
   if (k === 'up') { var n = typeof pohNum === 'function' ? pohNum(s) : +s; return n == null || isNaN(n) ? s : '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   if (k === 'due' || k === 'ended' || (typeof v === 'number' && v > 1e12)) return wkDay(+v);
   if (/^\d{4}[-.]\d{1,2}[-.]\d{1,2}$/.test(s)) { var a = s.split(/[-.]/); return wkDay(new Date(+a[0], +a[1] - 1, +a[2]).getTime()); }   // 날짜 = 연도 · 요일까지

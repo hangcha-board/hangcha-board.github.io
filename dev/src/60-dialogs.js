@@ -25,7 +25,7 @@ ACT.adopt = function () { ui.modal = null; adoptLocal(); };
 ACT.caseNew = function (el) {
   closeFloat();
   var cur = IX.cs[ui.sel], cos = companies();
-  var co = (el && el.getAttribute('data-co')) || (cur && cur.companyId) || (cos[0] && cos[0].id) || '__new';
+  var co = (el && el.getAttribute('data-co')) || (cur && cur.companyId) || (ui.co && IX.company[ui.co] ? ui.co : '') || (cos[0] && cos[0].id) || '__new';   // 수주 128: 업체 화면에서 더보기 → PO 추가 = 지금 보는 업체가 처음 값(예전엔 늘 첫 업체)
   ui.modal = { type: 'case', id: '', companyId: co, newCo: '', kind: 'voy', tplId: '', name: '', date: '', desc: '', ref: '', qty: '', cnt: '1', ship: '', lots: [{ qty: '', rdd: '', ship: '' }] };
   ui.focus = co === '__new' ? 'newCo' : 'cname'; render();
 };

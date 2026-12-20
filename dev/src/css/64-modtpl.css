@@ -9,6 +9,7 @@
 
 /* 틀 화면 */
 .tplh .btitle{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-right:330px}
+.tplh .btitle>.tplnew{align-self:center}
 .tplb kbd{display:inline-block;min-width:15px;height:15px;margin:0 1px;padding:0 3px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--s7);background:#fff;font:inherit;font-size:11px;font-weight:600;line-height:15px;text-align:center;color:var(--c-text2)}
 .tgw{margin-top:14px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,380px));gap:12px;align-items:start}
