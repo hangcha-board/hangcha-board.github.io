@@ -466,3 +466,29 @@ function boardCols() {
 }
 var lastCols = 0;
 window.addEventListener('resize', function () { applyZoom(); if (mode && ui.tab === 'board' && boardCols() !== lastCols) { if (typing()) pendingRender = true; else render(); } });
+
+/* ── 글을 고치는 중 ↑ ↓ = 칸 안에서만(수주 105, 12/20 사용자 "방향키 위 눌렀는데 왜 앞에 칸으로 옮겨짐? 이 텍스트 내에서 제일 앞으로 가야지 HOME버튼처럼") ──
+ * 커서가 첫 줄에서 ↑ = 글 맨 앞(Home), 끝 줄에서 ↓ = 글 맨 끝(End). 한 줄 글 = 늘 그 줄. 여러 줄 글 가운데 = 브라우저가 줄 사이로. Shift = 거기까지 고르기.
+ * 돌려주는 값: 'move' = 커서를 맨 앞 · 맨 끝으로 옮김(키 막음) / 'in' = 글 안 줄 이동(브라우저에 맡김) / 'edge' = 이미 맨 앞 · 맨 끝.
+ * 칸 사이 이동은 고른 칸 상태(엑셀처럼 테만, pnav)에서만. 고른 상태가 없는 칸(스펙 · 업무 분장 · 할 일 줄 등)만 'edge'에서 한 번 더 누르면 옆 칸 */
+function txtWrapped(el, at, dir) {   // 칸 폭에서 접힌 줄이 커서 위 · 아래에 더 있는지(커서 자리 높이로 봄)
+  if (!el.value || el.tagName !== 'TEXTAREA') return false;
+  var cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || 20, pad = parseFloat(cs.paddingTop) || 0;
+  var m = document.createElement('div');
+  m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;box-sizing:border-box;width:' + el.clientWidth + 'px;font:' + cs.font + ';letter-spacing:' + cs.letterSpacing + ';padding:' + cs.padding;
+  m.textContent = el.value.slice(0, at); var sp = document.createElement('span'); sp.textContent = '\u200b'; m.appendChild(sp); document.body.appendChild(m);
+  var y = sp.offsetTop - pad, total = el.scrollHeight - pad * 2; document.body.removeChild(m);
+  return dir < 0 ? y >= lh - 2 : y + lh < total - 2;
+}
+function txtArrow(el, e) {
+  var up = e.key === 'ArrowUp'; if (!up && e.key !== 'ArrowDown') return '';
+  var s = el.selectionStart, t = el.selectionEnd, v = String(el.value || ''), n = v.length; if (s == null) return 'edge';
+  var back = el.selectionDirection === 'backward', head = e.shiftKey ? (back ? s : t) : (up ? s : t);
+  var line = el.tagName !== 'TEXTAREA' || (up ? head === 0 || v.lastIndexOf('\n', head - 1) < 0 && !txtWrapped(el, head, -1) : v.indexOf('\n', head) < 0 && !txtWrapped(el, head, 1));
+  if (!line) return 'in';
+  var to = up ? 0 : n; e.preventDefault();
+  if (s === to && t === to) return 'edge';
+  if (e.shiftKey) { var anc = back ? t : s; el.setSelectionRange(Math.min(anc, to), Math.max(anc, to), to < anc ? 'backward' : 'forward'); }
+  else el.setSelectionRange(to, to);
+  return 'move';
+}

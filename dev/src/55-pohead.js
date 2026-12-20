@@ -215,11 +215,12 @@ function pohToolsPut(c, T) {
   pohDqOff(c, 'pjTools');
 }
 CHG.pohToolSet = function (el) {
-  var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), f = el.getAttribute('data-f'); if (!c || c.closed || !(i >= 0) || !/^(t|p|s|sp|ch|inl|cn|slm|chQ)$/.test(f)) return false;
+  var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), f = el.getAttribute('data-f'); if (!c || c.closed || !(i >= 0) || !/^(t|p|s|sp|ch|inl|cn|slm|chQ|chm)$/.test(f)) return false;
   var T = pohTools(c), v = keepLine(el.value).trim(), fk = 'poht-' + c.id + '-' + i + '-' + f, sel = '[data-fk="' + fk + '"]';
   if (el.value === POH_OWN) { ui.pohOwn = fk; ui.focus = fk; render(); var q = document.querySelector(sel); if (q && q.select) q.select(); return false; }   // 직접 입력 → 그 자리 글 칸(적힌 값 골라 둠 = 치면 바뀜)
   if (f === 'ch') v = v.replace(/\s*(ch|채널|개)$/i, '');
   if (f === 'inl') v = v.replace(/\s*(inlet|인렛|개)$/i, '');
+  if (f === 'chm') v = v.replace(/\s*(chamber|챔버|개)$/i, '');
   if (f === 'slm') v = v.replace(/\s*slm$/i, '').replace(/[^\d.,]/g, '');   // 총 배기량 = 숫자만(사용자 12/19)
   if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; pohOwnRec(f, v); if (((T[i] || {})[f] || '') === v) { render(); return false; } }
   while (T.length <= i) T.push({ t: '', p: '', s: '', ch: '' });
@@ -409,6 +410,32 @@ function pohKindOf(c) { return c ? pohKindCur(c, pohLots(c)) : ''; }
 function pohProcOrd(c) { return pohKindOf(c) === 'chi' ? ['Etch', 'CVD'] : POH_PROC.slice(); }
 function pohGasEx(p, c) { return (POH_GAS[p] || POH_GAS[pohProcOrd(c)[0]])[0]; }
 /* 공정(사용자 12/19 "가장 많이 쓰이는 거 몇 개 추천해서 드롭다운"): Process별 흔한 공정 + 맨 끝 직접 입력. Process 비면 둘 다(그 P\u004f 제품 쪽 Process 먼저) */
+/* 수주 105 공정 설명(사용자 "공정 고르면 옆에 'TEOS 공정이란?' 띄워 놓고 누르면 작은 창에 · ~할 때 ~함 · 아주 간단히 · 에치든 CVD든 · 볼 때마다 익히게").
+ * 일반적인 반도체 공정 지식만(회사 · 고객 자료 아님). 처리 가스 = 그 공정에서 스크러버가 받는 대표 원료 가스(POH_PRC_GAS). 막 종류마다 다른 ALD는 가스를 정하지 않음 */
+var POH_PRC_INFO = {
+  'TEOS Oxide': ['TEOS(액체 실리콘 원료)를 기화해 산소 · 오존과 반응시켜 산화막(SiO2)을 쌓음', '배선 사이 절연막, 좁은 틈 메우기(갭필)에 씀', '배기에 TEOS 찌꺼기 · SiO2 가루가 나와 스크러버로 처리'],
+  'SiN': ['SiH4(실레인) + NH3(암모니아)로 질화막(SiN)을 쌓음 (고온 LPCVD는 DCS + NH3)', '보호막(패시베이션), 식각 멈춤막, 하드마스크로 씀'],
+  'W': ['WF6(육불화텅스텐)를 H2 · SiH4로 환원해 텅스텐을 쌓음', '콘택 · 비아 구멍을 금속으로 채울 때(W 플러그)', '배기에 HF 같은 불소 화합물이 나옴'],
+  'TiN': ['TiCl4 + NH3(또는 유기 원료 TDMAT)로 질화티타늄을 쌓음', 'W · 구리를 넣기 전 확산 방지막 · 접착막으로 씀'],
+  'ALD': ['원료 가스와 반응 가스를 번갈아 넣어 원자층을 한 겹씩 쌓음', '아주 얇고 고른 막이 필요할 때(고유전막 · 스페이서 등)', '원료 가스는 막마다 다름 (예: Al2O3 = TMA + H2O)'],
+  'Poly': ['폴리실리콘(게이트 · 배선용 실리콘)을 깎을 때', 'Cl2 · HBr 같은 염소 · 브롬 계열 가스 플라즈마로 깎음'],
+  'Oxide': ['산화막(SiO2)을 깎을 때', 'CF4 · C4F8 · CHF3 같은 불화탄소 가스 플라즈마로 깎음'],
+  'Nitride': ['질화막(SiN)을 깎을 때', 'CF4 · CHF3 같은 불화탄소 가스를 질화막이 더 잘 깎이게 섞어 씀'],
+  'Metal': ['알루미늄 배선 같은 금속을 깎을 때', 'Cl2 · BCl3 같은 염소 계열 가스로 깎음'],
+  'Contact/Via': ['절연막에 위아래를 잇는 구멍을 뚫을 때 (콘택 = 소자 ↔ 금속, 비아 = 금속 ↔ 금속)', '산화막 식각처럼 C4F8 · CF4 같은 불화탄소 가스를 씀'],
+  'HARC': ['High Aspect Ratio Contact = 아주 깊고 좁은 구멍을 뚫을 때 (메모리 등)', '센 플라즈마 + C4F8 · C4F6 같은 불화탄소 가스로 오래 깎음']
+};
+var POH_PRC_GAS = { 'TEOS Oxide': 'TEOS', 'SiN': 'SiH4 · NH3', 'W': 'WF6', 'TiN': 'TiCl4 · NH3', 'Poly': 'Cl2 · HBr', 'Oxide': 'CF4 · C4F8 · CHF3', 'Nitride': 'CF4 · CHF3', 'Metal': 'Cl2 · BCl3', 'Contact/Via': 'C4F8 · CF4', 'HARC': 'C4F8' };
+function pohPrcQ(v) { v = String(v || '').trim(); return POH_PRC_INFO[v] ? '<button type="button" class="poprcq" data-a="prcInfo" data-v="' + esc(v) + '" tabindex="-1" title="' + esc(v) + ' 공정 설명 보기">' + esc(v) + ' 공정이란?</button>' : ''; }
+ACT.prcInfo = function (el, e) {
+  if (e) e.stopPropagation(); var v = el.getAttribute('data-v'); if (ui.pop && ui.pop.type === 'prc' && ui.pop.v === v) { closeFloat(); render(); return; }
+  closeFloat(); var r = el.getBoundingClientRect(), z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'prc', v: v, x: Math.max(8, Math.min(r.left, window.innerWidth - 340 * z)), y: Math.min(r.bottom + 4, window.innerHeight - 160 * z) }; render();
+};
+function pohPrcPopHtml(p) {
+  var L = POH_PRC_INFO[p.v]; if (!L) return '';
+  return '<div class="pop prcpop" role="dialog" aria-label="' + esc(p.v) + ' 공정이란?" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="prch"><b>' + esc(p.v) + ' 공정이란?</b><button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></div><ul>' + L.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+}
+ACT.prcClose = function (el, e) { if (e) e.stopPropagation(); closeFloat(); render(); };
 var POH_PRC = { Etch: ['Poly', 'Oxide', 'Nitride', 'Metal', 'Contact/Via', 'HARC'], CVD: ['TEOS Oxide', 'SiN', 'W', 'TiN', 'ALD'] };
 function pohPrcOpts(p, c) { return POH_PRC[p] ? POH_PRC[p].slice() : []; }   // 12/19 밤 사용자 "CVD 에칭 고르고 그다음 선택하게": Process 안 고르면 목록 없음(섞어 보여 주지 않음)
 /* Process(CVD | Etch)에 따라 거르는 칸(공정 · 처리 가스) = Process 안 골랐고 값도 없으면 흐린 "Process 먼저"(고를 수 없음). 이미 적힌 값은 그대로 보여 줌 */
@@ -427,7 +454,9 @@ function pohMtPrc(c, M, i, live, seen) {
   seen[k] = 1;
   var tag = function (h) { return h.replace(/ data-c="pohToolSet"/g, ' data-mt="' + esc(mt) + '" data-c="pohToolSet"'); };
   var prc = kd === 'scr' ? (own('sp') ? pohIn(c, k, 'sp', t.sp, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !t.p && !t.sp ? pohWaitHtml(L('공정')) : pohSel(c, k, 'sp', t.sp || '', pohPrcOpts(t.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true)) : pohPrcCell(c, k, t, L, own, live);
-  return tag('<span class="pomtp">' + pohCell('pomtq', 'Process', pohSel(c, k, 'p', t.p, pohProcOrd(c), '예: ' + pohProcOrd(c)[0], 'potp', L('Process'), 'pohToolSet', 'poht', live)) + pohCell('pomtq', '공정', prc) + '</span>');   // Process(CVD | Etch) 한 곳 = 여기. 공정 · 처리 가스는 이 값을 따름(12/19 밤 사용자 "CVD 에칭 고르고 그다음 선택")
+  /* 수주 105 사용자 "스크러버 골랐을 때 우리 장비가 4 인렛이잖아. 메인툴에서 사용 챔버 수도 하나 선택할 수 있으면 좋겠다. 장비명 다음에" = 스크러버일 때만, 1~6 + 직접 입력, 자동으로 안 채움(빈 칸 = 빨간 느낌표). 저장 pjTools[k].chm(새 칸) */
+  var chm = kd === 'scr' ? pohCell('pomtq pochm', '사용 챔버 수', own('chm') ? pohIn(c, k, 'chm', t.chm, '예: 4', 'pochmi', L('사용 챔버 수'), 'pohToolSet', 'poht', live) : pohSel(c, k, 'chm', t.chm || '', ['1', '2', '3', '4', '5', '6'], '', 'pochms', L('사용 챔버 수'), 'pohToolSet', 'poht', live, true, function (x) { return x + '챔버'; }), 'Main Tool에서 우리 스크러버에 물리는 챔버 수') : '';
+  return tag('<span class="pomtp">' + chm + pohCell('pomtq', 'Process', pohSel(c, k, 'p', t.p, pohProcOrd(c), '예: ' + pohProcOrd(c)[0], 'potp', L('Process'), 'pohToolSet', 'poht', live)) + pohCell('pomtq pomtqs', '공정' + pohPrcQ(kd === 'scr' ? t.sp : t.s), prc) + '</span>');   // "○○ 공정이란?" = 이름표 줄 오른쪽(칸 폭을 안 늘림)   // Process(CVD | Etch) 한 곳 = 여기. 공정 · 처리 가스는 이 값을 따름(12/19 밤 사용자 "CVD 에칭 고르고 그다음 선택")
 }
 function pohPrcCell(c, i, x, L, own, live) { return own('s') ? pohIn(c, i, 's', x.s, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !x.p && !x.s ? pohWaitHtml(L('공정')) : pohSel(c, i, 's', x.s, pohPrcOpts(x.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true); }
 function pohGasOpts(p, c) { return POH_GAS[p] ? POH_GAS[p].slice() : []; }
@@ -529,7 +558,7 @@ function pohMChHtml(c, M, i, live) {
   var x = M[i], nC = Math.min(parseInt(pohModSpecV(c, x, 'ch'), 10) || 0, 12); if (!nC) return '';
   var S = pohMChOf(c, M, i), A = S.chT || [], L = function (n) { return 'GST 모델명 ' + (i + 1) + ' ' + n; }, st = '', h = '';
   h += '<span class="pomdl">'; if (nC >= 2) h += pohPair('', '연결', '채널들이 어디에 물리는지', '', ' data-mr', pohMSel(c, i, null, 'cn', S.cn || '', POH_CN, '', L('채널 연결'), live));
-  h += pohPair('w', '확인 필요', '채널 사양에서 아직 확인할 것 (메모)', '', ' data-mr', '<input class="pgi potq' + (S.chQ ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '--chQ" data-id="' + c.id + '" data-k="' + i + '" data-f="chQ" data-c="pohMChSet" value="' + esc(S.chQ || '') + '" placeholder="예: 전환 대상(온도 설정 / 물길) 기술팀 확인" aria-label="' + esc(L('확인 필요')) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>');
+  h += pohPair('w', '확인 필요', '채널 사양에서 아직 확인할 것 (메모)', '', ' data-mr', '<textarea rows="1" class="pgi potq pota autoh' + (S.chQ ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '--chQ" data-id="' + c.id + '" data-k="' + i + '" data-f="chQ" data-c="pohMChSet" placeholder="예: 전환 대상(온도 설정 / 물길) 기술팀 확인" aria-label="' + esc(L('확인 필요')) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>' + esc(S.chQ || '') + '</textarea>');   // 수주 105: 메모 = 줄바꿈 글 칸(12/20 사용자 "…기술팀 확인..." 잘림 그림 "아씨", 99 비고와 같게)
   h += '</span>';   // 12/20 사용자 "너무 세로로 길다" → 연결 · 확인 필요 메모를 한 줄에, 그 아래 채널별 표
   for (var j = 0; j < nC; j++) {
     var lh = pohChSplit(A[j]), LJ = function (n) { return L('채널 ' + (j + 1) + ' ' + n); };
@@ -590,7 +619,14 @@ function pohMScHtml(c, M, i, live) {
   var gfk = 'pohq-' + c.id + '-' + i + '--gs';
   var gas = live && ui.pohOwn === gfk ? '<input class="pgi pomgs" data-fk="' + gfk + '" data-id="' + c.id + '" data-k="' + i + '" data-f="gs" data-c="pohMScSet" value="' + esc(S.gs) + '" placeholder="예: ' + esc(pohGasEx(p, c)) + '" aria-label="' + esc(L('처리 가스')) + '" spellcheck="false" autocomplete="off">' :
     !p && !S.gs ? pohWaitHtml(L('처리 가스')) : pohSel(c, i, 'gs', S.gs, pohGasOpts(p, c), '', 'pomgs', L('처리 가스'), 'pohMScSet', 'pohq', live, true).replace('data-fk="pohq-' + c.id + '-' + i + '-gs"', 'data-fk="' + gfk + '"');
-  h += pohPair('', '처리 가스', '스크러버가 처리하는 가스', '', ' data-mr', proc + gas +
+  /* 수주 105 (사용자 "처리 가스는 장비명 · 공정 입력하면 되는 거 아니야? 공정 선택하라고 하고, 공정을 — 해 버리면 얘도 — · 세정 가스 포함인지만 살려 둬"):
+   * 처리 가스 = Main Tool 공정을 따라 읽기만(POH_PRC_GAS). 공정 없음 = "공정을 선택하세요 →", 공정 느낌표 없앰 = "—". 가스를 정할 수 없는 공정(ALD · 직접 입력)은 예전처럼 고르는 칸. 옛 S.gs 저장 값은 그대로 둠 */
+  var spv = String(T.sp || '').trim(), gfix = POH_PRC_GAS[spv];
+  if (!(live && ui.pohOwn === gfk)) {
+    if (gfix) gas = '<span class="pogsro" title="Main Tool 공정(' + esc(spv) + ')에 따라 정해짐 · 공정을 바꾸면 따라 바뀜">' + esc(gfix) + '</span>';
+    else if (!spv) gas = tool && k < TT.length && bangIsOff(c, 'poht-' + k + '-sp') ? '<span class="pogsro z">—</span>' : '<span class="pogswait" title="처리 가스는 Main Tool 공정에 따라 정해짐">공정을 선택하세요 →</span>';
+  }
+  h += pohPair('', '처리 가스', '스크러버가 처리하는 가스 (Main Tool 공정에 따라)', '', ' data-mr', proc + gas +
     (p === 'CVD' || S.nf ? '<label class="pochk' + (S.nf ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="pohq-' + c.id + '-' + i + '--nf" data-id="' + c.id + '" data-k="' + i + '" data-f="nf" data-c="pohMScChk"' + (S.nf ? ' checked' : '') + (live ? '' : ' disabled') + '>세정 가스(NF3) 포함</label>' : ''));
   return '<span class="pomch pomsc" role="group" aria-label="' + esc((x.m || L('')) + ' 스크러버 사양') + '">' + h + '</span>';
 }
@@ -672,6 +708,55 @@ var POH_DEX = { pjShip: '예: 3/2', date: '예: 4/7', pjEta: '예: 4/20' };   //
 function pjEuSame(c) { var A = String(c.pjAgent || '').trim(), E = String(c.pjEndU || '').trim(); return c.pjEuSame === '1' || !!(A && E && A.toLowerCase() === E.toLowerCase()); }
 function pjEuName(c) { return pjEuSame(c) ? String(c.pjAgent || '').trim() : String(c.pjEndU || '').trim(); }   // 실제 End-user 이름(동일이면 수요처)
 function pjTri(c) { return !pjEuSame(c) && !!String(c.pjAgent || '').trim() && !!String(c.pjEndU || '').trim(); }   // 3자 무역 = 수요처 ≠ End-user
+/* 수주 105 수요처 = 드롭다운(사용자 "수요처 이런 거 누르면 드롭다운으로 뜨게 하자. 맨 아래에 수요처 관리(톱니바퀴) 누르면 작게 팝업 떠서 더하고 빼고"):
+ * 목록 = 따로 기록 meta 'ag'(L: 이름 배열, 'meta' 한 기록을 덮어쓰는 옛 기기 문제를 피해 따로). 처음엔 모든 P\u004f에 적힌 수요처로 채워 보여 줌(관리 창에서 고치는 순간 저장).
+ * [확인 필요] [이름들] [직접 입력] [⚙ 수요처 관리]. 직접 입력한 새 이름은 목록에 더해짐. 지금 값이 목록에 없으면 그 값도 보임(지우지 않음) */
+var POH_AGMGR = '\u0001mgr';
+function pohAgRec() { return doc.meta.filter(function (r) { return r.id === 'ag'; })[0] || null; }
+function pohAgList() {
+  var r = pohAgRec(); if (r && Array.isArray(r.L)) return r.L.slice();
+  var seen = {}, out = []; Object.keys(IX.cs).forEach(function (id) { var v = String(IX.cs[id].pjAgent || '').trim(); if (v && !seen[v.toLowerCase()]) { seen[v.toLowerCase()] = 1; out.push(v); } });
+  return out.sort(function (a, b) { return a.localeCompare(b); });
+}
+function pohAgSave(L) { var r = pohAgRec(); if (!r) { r = { id: 'ag', u: 0, L: [] }; doc.meta.push(r); } r.L = L; touch('meta', r); }
+function pohAgSel(c, live) {
+  var fk = 'apf-' + c.id + '-pjAgent', v = String(c.pjAgent || '').trim();
+  if (live && ui.pohOwn === fk) return apF(c, 'pjAgent', '예: P\u004f 낸 회사', 'poag').replace('data-c="apSet"', 'data-c="pohAg"');
+  var L = pohAgList(); if (v && !L.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) L.unshift(v);
+  return '<select class="pgi pgsel poags' + (v ? '' : ' need') + '" data-fk="' + fk + '" data-id="' + c.id + '" data-f="pjAgent" data-c="pohAg" aria-label="수요처" title="수요처 고르기"' + (live ? '' : ' disabled tabindex="-1"') + '>' +
+    (v ? '<option value="">확인 필요</option>' : '<option value="" selected hidden>확인 필요</option>') +
+    L.map(function (x) { return '<option value="' + esc(x) + '"' + (x.toLowerCase() === v.toLowerCase() ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
+    '<option value="' + POH_OWN + '">직접 입력</option><option value="' + POH_AGMGR + '">⚙ 수요처 관리</option></select>';
+}
+CHG.pohAg = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], fk = el.getAttribute('data-fk'); if (!c || c.closed) return false;
+  if (el.tagName !== 'SELECT') {   // 직접 입력 글 칸 → 저장 + 목록에 더함
+    var nv = keepLine(el.value).trim(); ui.pohOwn = '';
+    if (nv) { var L0 = pohAgList(); if (!L0.some(function (x) { return x.toLowerCase() === nv.toLowerCase(); })) { L0.push(nv); pohAgSave(L0); } }
+    if (String(c.pjAgent || '').trim() === nv) { render(); return false; }
+    return CHG.apSet(el);
+  }
+  var v = el.value;
+  if (v === POH_OWN) { ui.pohOwn = fk; ui.focus = fk; render(); var q = document.querySelector('[data-fk="' + fk + '"]'); if (q && q.select) q.select(); return false; }
+  if (v === POH_AGMGR) { var r = el.getBoundingClientRect(), z = window.ZM || 1; closeFloat(); ui.pop = { type: 'agmgr', x: Math.max(8, Math.min(r.left, window.innerWidth - 300 * z)), y: Math.min(r.bottom + 4, window.innerHeight - 320 * z) }; render(); return false; }
+  if ((c.pjAgent || '') === v) return false;
+  ui.focus = fk; change(function () { c.pjAgent = v; touch('cases', c); }, v ? '수요처: ' + v : '수요처 비움'); return true;
+};
+function pohAgMgrHtml(p) {
+  var L = pohAgList();
+  return '<div class="pop agmgr" role="dialog" aria-label="수요처 관리" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="prch"><b>⚙ 수요처 관리</b><button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></div>' +
+    '<div class="agl" role="list">' + L.map(function (x, i) { return '<div class="agr" role="listitem"><span class="agno">' + (i + 1) + '</span><span class="agn" title="' + esc(x) + '">' + esc(x) + '</span><button type="button" class="agdel" data-a="pohAgDel" data-v="' + esc(x) + '" title="목록에서만 빠짐 (이미 적힌 P\u004f는 그대로)">삭제하기</button></div>'; }).join('') + '</div>' +
+    (L.length ? '' : '<p class="agz">아직 없어. 아래에 더해.</p>') +
+    '<div class="agadd"><input class="agin" data-fk="agadd" data-e="pohAgAdd" placeholder="새 수요처 이름" spellcheck="false" autocomplete="off" aria-label="새 수요처 이름"><button type="button" class="btn sm" data-a="pohAgAddBtn">더하기</button></div></div>';
+}
+ACT.pohAgDel = function (el, e) { if (e) e.stopPropagation(); var v = String(el.getAttribute('data-v') || '').toLowerCase(); change(function () { pohAgSave(pohAgList().filter(function (x) { return x.toLowerCase() !== v; })); }, '수요처 목록에서 뺐어 (Ctrl+Z로 되돌리기)'); };
+function pohAgAddDo() {
+  var q = document.querySelector('.agmgr .agin'), v = q ? keepLine(q.value).trim() : ''; if (!v) { if (q) q.focus(); return; }
+  var L = pohAgList(); if (L.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) { q.value = ''; q.focus(); return; }
+  q.value = ''; L.push(v); change(function () { pohAgSave(L); }, '수요처 더했어: ' + v); setTimeout(function () { var n = document.querySelector('.agmgr .agin'); if (n) n.focus(); }, 0);
+}
+ENT.pohAgAdd = function () { pohAgAddDo(); };
+ACT.pohAgAddBtn = function (el, e) { if (e) e.stopPropagation(); pohAgAddDo(); };
 function pohEuSel(c, live) {
   var fk = 'apf-' + c.id + '-pjEndU', same = pjEuSame(c), E = String(c.pjEndU || '').trim(), v = same ? 'same' : E ? 'cur' : '';   // cur = 직접 적은 이름
   if (live && ui.pohOwn === fk) return apF(c, 'pjEndU', '예: 최종 사용처', 'poeuin');   // "직접 입력" = 그 자리 글 칸(예전에 적은 값 목록도 뜸)
@@ -693,7 +778,7 @@ function pohCust(c, live) {
   return '<div class="popty">' +
     '<div class="pof posale' + (own ? ' tri' : '') + '" role="group" aria-label="판매 구도">' +
       '<span class="pobnd"><b>판매 구도</b><small>' + kind + '</small></span>' +
-      '<span class="posrow">' + pohCell('pogstc', '우리 회사', '<b class="pogst" title="파는 쪽 = GST">GST</b>') + pohArr('판매') + pohCell('poagc', '수요처', apF(c, 'pjAgent', '예: P\u004f 낸 회사', 'poag'), 'GST에서 사는 회사 (P\u004f 낸 회사)') +
+      '<span class="posrow">' + pohCell('pogstc', '우리 회사', '<b class="pogst" title="파는 쪽 = GST">GST</b>') + pohArr('판매') + pohCell('poagc', '수요처', pohAgSel(c, live), 'GST에서 사는 회사 (P\u004f 낸 회사)') +
         (own ? pohArr('재판매') : '<span class="poeusp"></span>') + pohCell('poeuc', 'End-user', pohEuSel(c, live), '장비를 실제로 쓰는 회사') + '</span></div>' +
     '<div class="pof posite" role="group" aria-label="Deliver to">' +
       '<span class="pobnd"><b>Deliver to</b><small>장비가 도착하는 곳</small></span>' +
@@ -714,7 +799,7 @@ function pohTop(c, lots, open, live) {
     '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="예: 12/15" title="P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' + rfqHeadHtml(c)) +   // RFQ면 P\u004f No. · Date 대신 안내, P\u004f면 대조 안 한 RFQ 값 수
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +
     '<span class="pohend"><span class="pok">P\u004f 종류</span>' + pohPick(c, 'pjPoKind', pjPoKindName(c.pjPoKind) ? c.pjPoKind : '', PJ_POKIND, 'P\u004f 종류', live) + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) + '</span>' +   // 펼치기 단추 없음(사용자 12/19 "없애 그냥")
-    '</div><div class="pob pob1"><span class="pobl">기본</span><div class="pobc"><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span></div></div>';   // 기본 = 모델 표 + P\u004f 합계. 수요처 · Deliver to는 선적 맨 아래(12/20 사용자)
+    '</div><div class="pob pob1"><span class="pobl"><b class="pobn">1</b>기본<small>장비 · 금액</small></span><div class="pobc"><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span></div></div>';   // 기본 = 모델 표 + P\u004f 합계. 수요처 · Deliver to는 선적 맨 아래(12/20 사용자)
 }
 CHG.pohPoD = function (el) {
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed) return false;
@@ -797,8 +882,12 @@ function pohMQ(l, live, self, M) {
 }
 function pohDestCell(l, c, live) {   // 항차 도착지 = 위 Deliver to 값을 그대로 보여 주기만(12/19 밤 사용자 "선적 도착지는 딜리버 투에서 그대로 불러와서 출력만"). 예전 항차 도착지 값(l.dest 등) · 대별 도착지(pjSplit/pjSets)는 저장만 남김
   var P = c || {}, V = POH_SITE.map(function (x) { return String(P[x[0]] || '').trim(); }).filter(Boolean);
-  return '<div class="trkc podest ro" data-f="dest" title="아래 Deliver to 값 (거기서 고침)">' + (V.length ? '<span class="trkro">' + esc(V.join(' · ')) + '</span>' : '<span class="poneed">확인 필요</span>') + '</div>';
+  return '<div class="trkc podest ro" data-f="dest" title="아래 Deliver to 값 (거기서 고침)">' + (V.length ? '<span class="trkro">' + esc(V.join(' · ')) + '</span>' : '<button type="button" class="podgo poneed" data-t="↓ 공장명 입력" data-a="pohDestGo" data-id="' + P.id + '" title="이 칸은 아래 Deliver to 값을 보여 주기만 해. 누르면 Deliver to 공장명 칸으로">↓ 공장명 입력</button>') + '</div>';   // 수주 105 사용자 "여기는 확인 필요 떠 있는데 내가 수정이 불가하잖아. 아래 공장명 입력하라고 해놔"
 }
+ACT.pohDestGo = function (el, e) {
+  if (e) e.stopPropagation(); var id = el.getAttribute('data-id'), q = document.querySelector('[data-fk="apf-' + id + '-pjPlant"]'); if (!q) return;
+  if (q.scrollIntoView) q.scrollIntoView({ block: 'nearest' }); q.focus(); if (typeof pohEdit === 'function') pohEdit(q);
+};
 function pohSplitRows(l, live, tail) {
   return '';   // 대별 도착지 줄 = 화면에서 뺌(도착지는 Deliver to 하나, 12/19 밤)
   var q = Math.min(pjN(qtyBare(l.qty)), PJ_CH_MAX); if (l.pjSplit !== '1' || q < 2) return '';
@@ -816,7 +905,7 @@ var POH_INCO = [['DAP', 'DAP'], ['FCA', 'FCA']];
 function pohIncoOf(l, c) { var m = /^\s*(DAP|FCA)\b/i.exec(l.pjInco || (l !== c ? c.pjInco : '') || ''); return m ? m[1].toUpperCase() : ''; }   // 안 골랐으면 P\u004f에 적힌 조건(예: "DAP (South Korea)")의 앞말   // 인코텀즈(사용자 12/19 밤 "운송 옆에 인코텀즈 넣자. dap 또는 fca") = \ud56d\ucc28마다 l.pjInco, 안 고르면 주황 "확인 필요"
 function pohShipHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, prev = null, M = pohMods(c, lots), n = Math.max(1, lots.length);
-  var h = '<div class="pob pob2"><span class="pobl">선적</span><div class="pobc"><div class="polots"><span class="pon"><input class="pgi ponin" data-fk="pohn-' + c.id + '" data-id="' + c.id + '" data-c="pohLotN" value="' + n + '" inputmode="numeric" maxlength="2" aria-label="몇 \ud56d\ucc28 (숫자를 바꾸면 \ud56d\ucc28 줄이 생기거나 빠짐)" title="몇 \ud56d\ucc28? 숫자를 바꾸면 아래 \ud56d\ucc28 줄이 생기거나 뒤에서부터 빠짐 (빠진 \ud56d\ucc28는 삭제한 것에 7일 보관)" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span>\ud56d\ucc28</span></span>' +
+  var h = '<div class="pob pob2"><span class="pobl"><b class="pobn">2</b>선적<small>항차 · 배송</small></span><div class="pobc"><div class="polots"><span class="pon"><input class="pgi ponin" data-fk="pohn-' + c.id + '" data-id="' + c.id + '" data-c="pohLotN" value="' + n + '" inputmode="numeric" maxlength="2" aria-label="몇 \ud56d\ucc28 (숫자를 바꾸면 \ud56d\ucc28 줄이 생기거나 빠짐)" title="몇 \ud56d\ucc28? 숫자를 바꾸면 아래 \ud56d\ucc28 줄이 생기거나 뒤에서부터 빠짐 (빠진 \ud56d\ucc28는 삭제한 것에 7일 보관)" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span>\ud56d\ucc28</span></span>' +
     '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' × 수량</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">공장(GST) 출하일</span><span title="출하일부터 도착 희망일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">도착 희망일</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
   rows.forEach(function (l, i) {
     var prom = pjDayOf(l.date), lv = live && !l.closed, W = pohRowWarn(l, i, prev), last = i === rows.length - 1, tail = last ? ' tl' : ''; prev = W.s;
@@ -982,6 +1071,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
   var isSel = el.tagName === 'SELECT';
   if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); el.value = pohVal(el); el.classList.remove('bad'); el.blur(); return; }
   if (isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.altKey && !pohVert(el, k === 'ArrowUp' ? -1 : 1)) { e.preventDefault(); return; }   // 끝 줄에서 값이 몰래 바뀌지 않게
+  if (!isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.ctrlKey && !e.metaKey && !e.altKey) { txtArrow(el, e); e.stopPropagation(); return; }   // 고치는 중 ↑ ↓ = 글 안에서만(맨 앞 · 맨 끝, 수주 105 사용자 "HOME버튼처럼"). 칸 이동은 고른 칸 상태(위 window 처리)에서만
   if (k === 'F2') { if (isSel) return; e.preventDefault(); var n0 = el.value.length; try { el.setSelectionRange(n0, n0); } catch (x) {} return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   var row = el.closest('.apr'), to = '', go = 0;

@@ -206,6 +206,9 @@ if (SJ) document.addEventListener('keydown', function (e) {
   var k = e.key, dr = 0, dc = 0;
   if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); el.value = trkVal(el); dateClear(el); el.blur(); return; }
   if (k === 'F2') { e.preventDefault(); e.stopPropagation(); var n = el.value.length; el.setSelectionRange(n, n); return; }
+  if ((k === 'ArrowUp' || k === 'ArrowDown') && !el.classList.contains('pnav')) {   // 수주 105(사용자 "HOME버튼처럼"): 고치는 중 = 먼저 글 맨 앞 · 맨 끝. P\u004f 카드 칸은 칸 이동을 고른 칸 상태에서만, 고른 상태가 없는 칸(카드 밖)은 이미 맨 앞 · 맨 끝일 때 한 번 더 = 위 · 아래 줄
+    var ta = txtArrow(el, e); if (ta !== 'edge' || el.closest('.poh')) { e.stopPropagation(); return; }
+  }
   if (k === 'Enter') dr = e.shiftKey ? -1 : 1; else if (k === 'ArrowDown') dr = 1; else if (k === 'ArrowUp') dr = -1; else if (k === 'Tab') dc = e.shiftKey ? -1 : 1; else return;
   e.preventDefault(); e.stopPropagation();
   var to = trkGo(el, dr, dc);

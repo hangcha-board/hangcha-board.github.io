@@ -21,7 +21,7 @@ function bangPaint(el) {
     if (on && /-hi$/.test(el.getAttribute('data-fk') || '')) { var lo = el.parentNode && el.parentNode.querySelector('input[data-f="lo"]'); if (lo && !String(lo.value || '').trim()) on = false; }   // 온도 두 칸이 다 비면 느낌표는 앞 칸 하나
   }
   el.classList.toggle('bang', on); el.classList.toggle('nb', off);
-  if (need) el.textContent = off ? '—' : '확인 필요';
+  if (need) el.textContent = off ? '—' : el.getAttribute('data-t') || '확인 필요';   // 도착지 = "↓ 아래 공장명 입력"(수주 105 사용자 "아래 공장명 입력하라고 해놔")
   else if (el.tagName !== 'SELECT') {   // 없앤 칸 = 흐린 "—"만(예시 글 안 띄움, 12/20 사용자 "헷갈려"), 다시 살리면 예시 글 다시
     if (off && !el.hasAttribute('data-bph')) { el.setAttribute('data-bph', el.getAttribute('placeholder') || ''); el.setAttribute('placeholder', '—'); }
     else if (!off && el.hasAttribute('data-bph')) { el.setAttribute('placeholder', el.getAttribute('data-bph')); el.removeAttribute('data-bph'); }

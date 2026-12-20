@@ -340,23 +340,11 @@ if (SJ) document.addEventListener('keydown', function (e) {
   if (!el.classList.contains('apf') && !el.classList.contains('fx')) return;
   if (e.key === 'Escape' && el.classList.contains('apf')) { el.value = el.defaultValue; return; }   // 그다음 앱 Esc 처리가 칸을 빠져나감
   if (e.key === 'Tab' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.stopImmediatePropagation(); apTab(el, e.shiftKey ? -1 : 1); return; }
-  /* 방향키 = 모든 칸(사용자 규칙): 쓰는 중에도 글 맨 앞에서 ↑ = 위 칸, 맨 끝에서 ↓ = 아래 칸 (같은 P\u004f 줄 안 칸 순서) */
-  if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing && e.keyCode !== 229 && el.tagName === 'TEXTAREA') {
-    var a0 = el.selectionStart, a1 = el.selectionEnd, n = el.value.length;
-    if (a0 !== a1) return;
-    if (e.key === 'ArrowUp' ? a0 === 0 || el.value.lastIndexOf('\n', a0 - 1) < 0 && !apWrapped(el, a0, -1) : a0 === n || el.value.indexOf('\n', a0) < 0 && !apWrapped(el, a0, 1)) { e.preventDefault(); e.stopImmediatePropagation(); apTab(el, e.key === 'ArrowUp' ? -1 : 1); }
-  }
+  /* 고치는 중 ↑ ↓ = 글 안에서만(수주 105, 12/20 사용자 "이 텍스트 내에서 제일 앞으로 가야지 HOME버튼처럼"): 첫 줄 ↑ = 맨 앞, 끝 줄 ↓ = 맨 끝.
+   * 예전(12/17)엔 맨 앞 · 맨 끝에서 위 · 아래 칸으로 나갔음 → 이제 칸 이동은 고른 칸 상태(Enter · Esc 뒤, 55-pohead window 처리)에서만 */
+  if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing && e.keyCode !== 229 && el.tagName === 'TEXTAREA' && !el.classList.contains('pnav')) { txtArrow(el, e); e.stopImmediatePropagation(); }
 }, true);
-/* 칸 안에서 접힌 줄이 위 · 아래에 더 있는지(맨 윗줄 · 맨 아랫줄에서만 옆 칸으로): 커서 자리 높이로 봄 */
-function apWrapped(el, at, dir) {
-  if (!el.value) return false;
-  var lh = parseFloat(getComputedStyle(el).lineHeight) || 20, pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
-  var m = document.createElement('div'), cs = getComputedStyle(el);
-  m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;box-sizing:border-box;width:' + el.clientWidth + 'px;font:' + cs.font + ';letter-spacing:' + cs.letterSpacing + ';padding:' + cs.padding;
-  m.textContent = el.value.slice(0, at); var sp = document.createElement('span'); sp.textContent = '\u200b'; m.appendChild(sp); document.body.appendChild(m);
-  var y = sp.offsetTop - pad, total = el.scrollHeight - pad * 2; document.body.removeChild(m);
-  return dir < 0 ? y >= lh - 2 : y + lh < total - 2;
-}
+function apWrapped(el, at, dir) { return txtWrapped(el, at, dir); }   // 30-core txtWrapped로 옮김
 /* 펼치기 · 접기 (하나 · 모두) */
 ACT.apOpen = function (el, e) { if (e) e.stopPropagation(); ACT.goCase(el); };   // 항차 이름 등을 누르면 그 P\u004f를 골라 깊은 내용까지(왼쪽 목록에서 고른 것과 같음)
 ACT.apAll = function (el, e) { if (e) e.stopPropagation(); window.__flip = true; ui.sjf.apAll = !ui.sjf.apAll; ui.sjf.apOpen = {}; sjSaveUi(); render(); };
