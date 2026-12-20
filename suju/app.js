@@ -1,7 +1,7 @@
 /* 수주 보드 · 소스는 dev/src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":72,"variant":"suju"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":73,"variant":"suju"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -6868,21 +6868,13 @@ function apStamp(o, v, lv) { return SJ && !lv && o && IX.cs[o.id] === o && v && 
  * 표(.aptb)는 칸마다 fit-content(지금 비율 폭)라 내용이 짧으면 칸이 좁아지고 표 전체도 줄어듦. 칸 머리는 표 밖(업체 안에선 위 고정 띠)에 있어서
  * 표가 실제로 잡은 칸 폭을 읽어 그대로 씀. 다시 그릴 때 · 창 폭 · 표 폭이 바뀔 때(칸에 글을 쓰다 칸이 넓어질 때) 다시 맞춤 */
 var apRO = null, apROel = null;
-/* 모델 줄 오른쪽 가지(칠러 채널 · 스크러버 처리 가스)가 P\u004f 상자 밖으로 넘치면 가지를 모델 줄 밑으로(12/19 밤 사용자 "안 잘리게 해") */
+/* 모델 줄 = [우리 장비] → [물리는 Main Tool] 두 상자 나란히(12/20). 상자가 카드 오른쪽 밖으로 나가면 위아래로(.st, 화살표는 아래로) — 12/19 밤 사용자 "안 잘리게 해" */
 function pohBrFit() {
-  var limOf = function (el) { var box = el.closest('.pobc'); return box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) : 1e9; };
-  /* [물리는 Main Tool] 테두리가 상자 오른쪽 밖으로 나가면 그 테두리 폭을 남은 자리로 줄이고 안에서 줄바꿈(Process · 공정 · 총 배기량 묶음째) */
-  [].forEach.call(document.querySelectorAll('.poh .pomc>.pomt'), function (t) {
-    t.style.maxWidth = ''; t.classList.remove('wrap');
-    var tail = 0, n = t.nextElementSibling; while (n) { if (n.offsetWidth) tail += n.getBoundingClientRect().width + 6; n = n.nextElementSibling; }
-    var lim = limOf(t) - tail, R = t.getBoundingClientRect();
-    if (R.right > lim + 1) { t.classList.add('wrap'); t.style.maxWidth = Math.max(120, Math.floor(lim - R.left)) + 'px'; }
-  });
-  /* 모델 줄 오른쪽 가지(칠러 채널 · 스크러버 처리 가스)가 P\u004f 상자 밖으로 넘치면 가지를 모델 줄 밑으로(12/19 밤 사용자 "안 잘리게 해") */
-  [].forEach.call(document.querySelectorAll('.poh .pomods.chi, .poh .pomods.scr'), function (m) {
-    m.classList.add('br'); var lim = limOf(m) + 1, over = false;
-    [].forEach.call(m.children, function (ch) { if (ch.getBoundingClientRect().right > lim) over = true; });
-    if (over) m.classList.remove('br');
+  [].forEach.call(document.querySelectorAll('.poh .pomods'), function (m) {
+    m.classList.remove('st');
+    var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) + 1 : 1e9, over = false;
+    [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { if (t.getBoundingClientRect().right > lim) over = true; });
+    if (over) m.classList.add('st');
   });
 }
 function apFitHead() {
@@ -7825,16 +7817,17 @@ function pohWaitP(v) { return !v; }
 function pohWaitHtml(lab) { return '<span class="powaitp" role="note" title="Process (CVD | Etch)를 먼저 고르세요" aria-label="' + esc(lab + ': Process 먼저') + '">Process 먼저</span>'; }
 /* 기본 띠 [물리는 Main Tool] 테두리 안 = 장비명 뒤 Process · 공정(그 장비 카드 자료 pjTools[k].p · s/sp 그대로). 같은 장비를 두 모델이 물면 첫 줄에서만 고름 */
 function pohToolIdx(T, tool) { if (!tool) return -1; var n = String(tool.t || '').trim(), k = T.indexOf(tool); if (k < 0) for (var j = 0; j < T.length; j++) if (String(T[j].t || '').trim() === n) { k = j; break; } return k; }   // pohTools가 새 배열을 줘서 이름으로 찾음
+function pohCell(cls, lab, body, tip) { return '<span class="poc' + (cls ? ' ' + cls : '') + '"><span class="pok"' + (tip ? ' title="' + tip + '"' : '') + '>' + lab + '</span><span class="pocv">' + body + '</span></span>'; }   // 상자 첫 줄 칸 = 이름표(위) + 값(아래)
 function pohMtPrc(c, M, i, live, seen) {
   var x = M[i] || {}, mt = String(x.mt || '').trim(), T = pohTools(c), tool = pohMTool(c, M, i), k = pohToolIdx(T, tool), kd = pohKindOf(c);
   if (!tool && !mt) return '';
   if (k < 0) k = T.length;
   var t = tool || { t: mt, p: '', s: '', sp: '' }, L = function (n) { return 'Main Tool ' + (mt || k + 1) + ' ' + n; }, own = function (f) { return live && ui.pohOwn === 'poht-' + c.id + '-' + k + '-' + f; };
-  if (seen[k]) return '<span class="pomtp ro">' + esc([t.p, kd === 'scr' ? t.sp : t.s].filter(Boolean).join(' · ')) + '</span>';
+  if (seen[k]) { var ro = [t.p, kd === 'scr' ? t.sp : t.s].filter(Boolean).join(' · '); return ro ? pohCell('pomtq', 'Process · 공정', '<span class="pomtp ro" title="같은 Main Tool = 위 줄에서 고침">' + esc(ro) + '</span>') : ''; }
   seen[k] = 1;
   var tag = function (h) { return h.replace(/ data-c="pohToolSet"/g, ' data-mt="' + esc(mt) + '" data-c="pohToolSet"'); };
   var prc = kd === 'scr' ? (own('sp') ? pohIn(c, k, 'sp', t.sp, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !t.p && !t.sp ? pohWaitHtml(L('공정')) : pohSel(c, k, 'sp', t.sp || '', pohPrcOpts(t.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true)) : pohPrcCell(c, k, t, L, own, live);
-  return tag('<span class="pomtp"><span class="pomtq"><span class="pok sub">Process</span>' + pohSel(c, k, 'p', t.p, pohProcOrd(c), '예: ' + pohProcOrd(c)[0], 'potp', L('Process'), 'pohToolSet', 'poht', live) + '</span><span class="pomtq"><span class="pok sub">공정</span>' + prc + '</span></span>');   // .pomtq = 이름표 + 칸 한 쌍(좁아서 줄이 바뀌어도 쌍은 안 갈라짐)   // Process(CVD | Etch) 한 곳 = 여기. 공정 · 처리 가스는 이 값을 따름(12/19 밤 사용자 "CVD 에칭 고르고 그다음 선택")
+  return tag('<span class="pomtp">' + pohCell('pomtq', 'Process', pohSel(c, k, 'p', t.p, pohProcOrd(c), '예: ' + pohProcOrd(c)[0], 'potp', L('Process'), 'pohToolSet', 'poht', live)) + pohCell('pomtq', '공정', prc) + '</span>');   // Process(CVD | Etch) 한 곳 = 여기. 공정 · 처리 가스는 이 값을 따름(12/19 밤 사용자 "CVD 에칭 고르고 그다음 선택")
 }
 function pohPrcCell(c, i, x, L, own, live) { return own('s') ? pohIn(c, i, 's', x.s, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !x.p && !x.s ? pohWaitHtml(L('공정')) : pohSel(c, i, 's', x.s, pohPrcOpts(x.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true); }
 function pohGasOpts(p, c) { return POH_GAS[p] ? POH_GAS[p].slice() : []; }
@@ -7972,22 +7965,22 @@ CHG.pohMScChk = function (el) { var c = IX.cs[el.getAttribute('data-id')], i = p
 /* 최대 처리 용량(SLM, pjMods[i].cap): 총 배기량이 있고 용량 < 총 배기량 × 1.2면 칸 바로 밑 빨간 글(12/19 밤 사용자, 문구는 코디가 뜻 맞게 고친 것) */
 var POH_CAPW = '최대 처리 용량 여유가 총 배기량 대비 20% 미만입니다';
 /* 스크러버 방식(사용자 12/19 밤 "모델명 옆 괄호 열고 작은 글씨로 burn-wet · wet · plasma 드롭다운"): pjMods[i].w, 비면 스펙 탭 값, 안 골랐으면 흐린 (방식) */
-function pohWSel(c, i, x, L, live) {
+function pohWSel(c, i, x, L, live) {   // 12/20 사용자 "어떤 방식의 스크러버인지 한눈에" → 모델명 바로 옆 제 칸(이름표 "방식"), 안 골랐으면 다른 고르는 칸처럼 "확인 필요"
   var fk = 'pohm-' + c.id + '-' + i + '-w', v = String(x.w || '') || specVal(x, 'w'), lab = L + ' 스크러버 방식';
-  if (live && ui.pohOwn === fk) return '<span class="pomw">(' + pohIn(c, i, 'w', x.w, '방식 이름', 'pomwin', lab, 'pohModSet', 'pohm', live) + ')</span>';
-  return '<span class="pomw' + (v ? '' : ' z') + '">(<select class="pgi pgsel pomwsel" data-fk="' + fk + '" data-id="' + c.id + '" data-k="' + i + '" data-f="w" data-c="pohModSet" aria-label="' + esc(lab) + '"' + (live ? '' : ' disabled') + '><option value="" hidden' + (v ? '' : ' selected') + '>방식</option>' + (v ? '<option value="">비우기</option>' : '') +
-    specWOpts(v).map(function (o) { return '<option value="' + esc(o) + '"' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '<option value="' + POH_OWN + '">직접 입력</option></select>)' + specDot(x, 'w') + '</span>';
+  if (live && ui.pohOwn === fk) return '<span class="pomw">' + pohIn(c, i, 'w', x.w, '방식 이름', 'pomwin', lab, 'pohModSet', 'pohm', live) + '</span>';
+  return '<span class="pomw' + (v ? '' : ' z') + '"><select class="pgi pgsel pomwsel' + (v ? '' : ' need') + '" data-fk="' + fk + '" data-id="' + c.id + '" data-k="' + i + '" data-f="w" data-c="pohModSet" aria-label="' + esc(lab) + '" title="' + esc(lab + ' 고르기') + '"' + (live ? '' : ' disabled') + '><option value="" hidden' + (v ? '' : ' selected') + '>확인 필요</option>' + (v ? '<option value="">비우기</option>' : '') +
+    specWOpts(v).map(function (o) { return '<option value="' + esc(o) + '"' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '<option value="' + POH_OWN + '">직접 입력</option></select>' + specDot(x, 'w') + '</span>';
 }
-function pohCapCell(c, M, i, x, L, live, gc) {
+function pohCapCell(c, M, i, x, L, live) {   // 아래 줄(이름표 | 값) 한 줄
   var cap = x.cap || specVal(x, 'cap'), cv = pohNum(cap), sv = pohNum(pohMScOf(c, M, i).slm), low = cv != null && sv != null && cv < sv * 1.2;
   var inp = pohIn(c, i, 'cap', cap, '예: 300', 'pomcap', L + ' 최대 처리 용량 (SLM)', 'pohModSet', 'pohm', live).replace('class="pgi', 'inputmode="decimal" class="pgi');
   if (low) inp = inp.replace('<input ', '<input aria-invalid="true" ');
-  return '<span class="posp pocap' + gc + '"><small class="pomlb">최대 처리 용량</small><span class="dcol"><span class="poslm">' + inp + '<span class="pou">SLM</span>' + specDot(x, 'cap') + '</span>' + (low ? '<span class="dwarn" role="note">' + POH_CAPW + '</span>' : '') + '</span></span>';
+  return '<span class="pomck" title="파는 스크러버 최대 처리 용량">최대 처리 용량</span><span class="pomcv pocap"><span class="dcol"><span class="poslm">' + inp + '<span class="pou">SLM</span>' + specDot(x, 'cap') + '</span>' + (low ? '<span class="dwarn" role="note">' + POH_CAPW + '</span>' : '') + '</span></span>';
 }
 /* 총 배기량(slm) = Main Tool 쪽 값(챔버 모두 합친 배기량, 12/19 밤 사용자) → [물리는 Main Tool] 테두리 안. 저장은 예전 그대로 pjMods[i].slm. 최대 처리 용량보다 크면 칸 밑 빨간 글 */
-function pohMSlm(c, M, i, live) {
-  var x = M[i] || {}, S = pohMScOf(c, M, i), L = function (n) { return 'GST 모델명 ' + (i + 1) + ' ' + n; }, over = false;
-  return '<span class="pomtp poslmw"><span class="pok sub">총 배기량</span><span class="dcol"><span class="poslm"><input class="pgi potslm' + (S.slm ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '--slm" data-id="' + c.id + '" data-k="' + i + '" data-f="slm" data-c="pohMScSet" value="' + esc(S.slm) + '" size="' + Math.max(3, String(S.slm || '').length) + '" placeholder="예: 300" inputmode="decimal" aria-label="' + esc(L('Main Tool 총 배기량 (slm)')) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + (over ? ' aria-invalid="true"' : '') + '><span class="pou">slm</span></span>' + (over ? '<span class="dwarn" role="note">최대 처리 용량 초과</span>' : '') + '</span></span>';
+function pohMSlm(c, M, i, live) {   // [물리는 Main Tool] 상자 아래 줄(이름표 | 값)
+  var x = M[i] || {}, S = pohMScOf(c, M, i), L = function (n) { return 'GST 모델명 ' + (i + 1) + ' ' + n; };
+  return '<span class="pomck" title="Main Tool 챔버를 모두 합친 배기량">총 배기량</span><span class="pomcv poslmw"><span class="poslm"><input class="pgi potslm' + (S.slm ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '--slm" data-id="' + c.id + '" data-k="' + i + '" data-f="slm" data-c="pohMScSet" value="' + esc(S.slm) + '" size="' + Math.max(3, String(S.slm || '').length) + '" placeholder="예: 300" inputmode="decimal" aria-label="' + esc(L('Main Tool 총 배기량 (slm)')) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span class="pou">slm</span></span></span>';
 }
 function pohMScHtml(c, M, i, live) {
   var x = M[i], S = pohMScOf(c, M, i), tool = pohMTool(c, M, i), T = tool || {}, p = T.p || '', L = function (n) { return 'GST 모델명 ' + (i + 1) + ' ' + n; }, h = '';
@@ -8010,38 +8003,41 @@ function pohAmtHtml(M) {
 }
 function pohModLab(kind) { return kind === 'chi' ? 'GST 칠러 모델명' : kind === 'scr' ? 'GST 스크러버 모델명' : kind === 'parts' ? 'GST 파츠명' : 'GST 모델명'; }
 var POH_EX = { m: '예: M-10', q: '예: 4', 'in': '예: 4', ch: '예: 4', u: '예: 2', x: '예: 전면 액세스' };
-/* 모델 줄(사용자 12/19 밤): [ GST 모델명 × 판매 수량 · 인렛 수(채널 수) ] ──→ [ 물리는 Main Tool 장비명 ]  단가 · 금액,
- * 두 묶음은 테 하나씩(줄 칸 맞춤 subgrid 그대로, 칸마다 위아래 테 + 묶음 처음 · 끝에 옆 테), 사이는 화살표. 챔버 수 칸은 안 만듦(사용자 12/19 밤 "그냥 적지 마", 인렛이 다른 장비에서 올 수 있음)
- * 칠러 · 스크러버 사양 묶음은 그 줄 오른쪽 가지(좁으면 밑) */
+/* 모델 줄(12/20 사용자 "다 일렬이라 한눈에 안 들어와 · 가격이 중간에 껴 있고 · 여기까지가 우리 장비, 여기까지가 Main Tool 이게 딱 안 보여 · 아무것도 모르는 사람이 봐도"):
+ * 모델마다 상자 둘 = [우리 장비] ──연결──→ [물리는 Main Tool]. 상자마다 제목 띠(무엇인지 + 처음 보는 사람용 한 줄 풀이).
+ *   첫 줄(크게, 이름표 위 · 값 아래) = 이게 무엇인지: 우리 장비 = 모델명 · 방식 · 인렛(채널) 수 × 판매 수량 / Main Tool = 장비명 · Process · 공정
+ *   아래 줄(이름표 | 값 두 열) = 덜 급한 것: 최대 처리 용량 · 처리 가스 · 채널 사양 · 비고, 맨 아래 가는 선 밑에 단가(= 금액) / Main Tool = 총 배기량
+ * 12/19 규칙 그대로: 단가 · 금액은 우리 장비 쪽("메인툴 단가야?") · 금액은 단가 칸 바로 밑 작게 · 인렛 수 → 최대 처리 용량 → 비고 순서 · 챔버 수 칸 없음 · 칠러 채널 사양 / 스크러버 처리 가스는 우리 장비 쪽.
+ * 좁아서 두 상자가 나란히 안 들어가면 위아래로(.st = 52-sjap.js pohBrFit), 화살표는 아래로 */
 function pohModsHtml(c, lots, kind, live) {
   var M = pohMods(c, lots), del = live && M.length > 1, TN = pohUniq(pohTools(c).map(function (x) { return String(x.t || '').trim(); }));   // 물리는 Main Tool 목록 = 아래 카드 장비명
-  var K = pohSpecKeys(kind), g1 = function (j, n) { return ' g1' + (j === 0 ? ' gs' : '') + (j === n - 1 ? ' ge' : ''); }, CP = kind === 'scr' ? 1 : 0, n1 = 5 + K.length + CP;   // 스크러버 = 인렛 수 뒤 최대 처리 용량(SLM, 12/19 밤 사용자 "내가 파는 스크러버는 최대 처리 용량")   // 왼쪽 GST 테두리 = 모델명 × 판매 수량 · 단가 · 금액 · 사양 · 비고(12/19 밤 "메인툴 단가야?" → 단가 · 금액은 GST 쪽)
-  var h = '<span class="pomods' + (kind === 'chi' ? ' chi br' : kind === 'scr' ? ' scr br' : '') + '" role="group" aria-label="GST 모델명 · 판매 수량" style="--pomn:' + (7 + K.length + CP + (del ? 1 : 0)) + '">' +
-    '<span class="pomh"><span class="pok' + g1(0, n1) + '">' + pohModLab(kind) + '</span><span class="' + g1(1, n1) + '"></span><span class="pok' + g1(2, n1) + '">판매 수량</span>' + '<span class="pok popr' + g1(3, n1) + '" title="GST 모델 한 대 값 (USD)">단가 (USD)</span>' +
-    K.map(function (k, j) { return '<span class="pok posph' + g1(4 + j, n1) + '" title="파는 장비 사양">' + POH_SPLAB[k] + '</span>'; }).join('') + (CP ? '<span class="pok posph' + g1(4 + K.length, n1) + '" title="파는 스크러버 최대 처리 용량">최대 처리 용량 <small>SLM</small></span>' : '') + '<span class="pok' + g1(n1 - 1, n1) + '" title="모델별 메모 (예: 전면 Access Type)">비고</span>' +
-    '<span class="poar"></span><span class="pok g2 gs ge" title="이 모델이 물리는 Main Tool (아래 Main Tool 카드 이름에서 고름)">물리는 Main Tool</span>' +
-    (del ? '<span></span>' : '') + '</span>';
-  var seenT = {};
+  var K = pohSpecKeys(kind), thing = kind === 'parts' ? '파츠' : '장비', kn = kind === 'chi' ? '칠러' : kind === 'scr' ? '스크러버' : thing;
+  var gt = function (b, s, i) { return '<span class="pomgt"><b>' + b + '</b>' + (i ? '' : '<small>' + s + '</small>') + '</span>'; };   // 풀이 글은 첫 모델에만(줄마다 되풀이하지 않음)
+  var h = '<span class="pomods' + (kind === 'chi' ? ' chi' : kind === 'scr' ? ' scr' : '') + '" role="group" aria-label="GST 모델명 · 판매 수량">', seenT = {};
   M.forEach(function (x, i) {
     var L = 'GST 모델명 ' + (i + 1), mfk = 'pohm-' + c.id + '-' + i + '-mt';
+    var spec = K.map(function (k) {
+      var v = pohModSpecV(c, x, k), fk = 'pohm-' + c.id + '-' + i + '-' + k, lab = L + ' ' + POH_SPLAB[k];
+      return pohCell('posp', POH_SPLAB[k], (live && ui.pohOwn === fk ? pohIn(c, i, k, v, k === 'ch' ? '예: 2' : '예: 4', 'posn', lab, 'pohModSet', 'pohm', live) : pohSel(c, i, k, v, k === 'ch' ? POH_CHN : POH_INL, '', 'posn', lab, 'pohModSet', 'pohm', live, true, k === 'ch' ? pohChTxt : pohInlTxt)) + specDot(x, k), '파는 장비 사양');   // 그림 없음(사용자 12/19 밤 "그림이 영 아니다, 케이크 같아"), 숫자만
+    }).join('');
+    var det = (kind === 'scr' ? pohCapCell(c, M, i, x, L, live) : '') + (kind === 'chi' ? pohMChHtml(c, M, i, live) : kind === 'scr' ? pohMScHtml(c, M, i, live) : '') +   // 칠러 채널 사양 · 스크러버 처리 가스 = 우리 장비 쪽
+      '<span class="pomck" title="모델별 메모 (예: 전면 Access Type)">비고</span><span class="pomcv pomxw">' + pohIn(c, i, 'x', x.x || specVal(x, 'x'), '예: 전면 Access Type', 'pomx', L + ' 비고', 'pohModSet', 'pohm', live) + specDot(x, 'x') + '</span>' +   // 비고 = 예전 특이사양 칸 pjMods[i].x 그대로
+      '<i class="pomsep" aria-hidden="true"></i>' +
+      '<span class="pomck" title="GST 모델 한 대 값 (USD)">단가 (USD)</span><span class="pomcv popr">' + pohIn(c, i, 'up', pohMoney(x.up), TOUCH ? '단가 USD' : '예: 25,000', 'pomup', L + ' 단가 (USD)', 'pohModSet', 'pohm', live) +
+        (pohSub(x) != null ? '<span class="posub" title="판매 수량 × 단가">= $' + pohMoney(pohSub(x)) + '</span>' : '') + '</span>';   // 금액 = 단가 칸 한 칸 아래 작게(12/19 밤 사용자 "한 칸 아랫줄"), 수량 1이어도 늘 보임
     h += '<span class="pomc' + (x.m || x.q ? '' : ' z') + '" data-pgr="m">' +
-      '<span class="pomcl' + g1(0, n1) + '">' + pohIn(c, i, 'm', x.m, POH_EX.m, 'pomm', L, 'pohModSet', 'pohm', live) + (kind === 'scr' ? pohWSel(c, i, x, L, live) : '') + '' + '</span>' +
-      '<span class="pox' + g1(1, n1) + '" aria-hidden="true">×</span>' +
-      '<span class="pomcl' + g1(2, n1) + '">' + pohIn(c, i, 'q', x.q, POH_EX.q, 'pomq', L + ' 판매 수량', 'pohModSet', 'pohm', live) + '</span>' +
-      '<span class="popr' + g1(3, n1) + '"><small class="pomlb">단가 (USD)</small>' + pohIn(c, i, 'up', pohMoney(x.up), TOUCH ? '단가 USD' : '예: 25,000', 'pomup', L + ' 단가 (USD)', 'pohModSet', 'pohm', live) +
-        (pohSub(x) != null ? '<span class="posub" title="판매 수량 × 단가">= $' + pohMoney(pohSub(x)) + '</span>' : '') + '</span>' +   // 총액 = 단가 칸 한 칸 아래 작게(12/19 밤 사용자 "한 칸 아랫줄"), 수량 1이어도 늘 보임(12/19 밤 사용자 "단가 밑으로 빼라 했을 텐데")
-      K.map(function (k, j) {
-        var v = pohModSpecV(c, x, k), fk = 'pohm-' + c.id + '-' + i + '-' + k, lab = L + ' ' + POH_SPLAB[k];
-        return '<span class="posp' + g1(4 + j, n1) + '"><small class="pomlb">' + POH_SPLAB[k] + '</small>' + (live && ui.pohOwn === fk ? pohIn(c, i, k, v, k === 'ch' ? '예: 2' : '예: 4', 'posn', lab, 'pohModSet', 'pohm', live) : pohSel(c, i, k, v, k === 'ch' ? POH_CHN : POH_INL, '', 'posn', lab, 'pohModSet', 'pohm', live, true, k === 'ch' ? pohChTxt : pohInlTxt)) + specDot(x, k) + '</span>';   // 그림 없음(사용자 12/19 밤 "그림이 영 아니다, 케이크 같아"), 숫자만
-      }).join('') +
-      (CP ? pohCapCell(c, M, i, x, L, live, g1(4 + K.length, n1)) : '') +
-      '<span class="pomxw' + g1(n1 - 1, n1) + '"><small class="pomlb">비고</small>' + pohIn(c, i, 'x', x.x || specVal(x, 'x'), '예: 전면 Access Type', 'pomx', L + ' 비고', 'pohModSet', 'pohm', live) + specDot(x, 'x') + '</span>' +   // 비고(사용자 12/19 밤 "인렛 수 다음 비고") = 예전 특이사양 칸 pjMods[i].x 그대로
-      '<span class="poar" aria-hidden="true"><svg width="30" height="10" viewBox="0 0 30 10"><path d="M1 5h26M23 1.5 27.5 5 23 8.5"/></svg></span>' +
-      '<span class="pomt g2 gs ge"><small class="pomlb">Main Tool</small>' + (live && ui.pohOwn === mfk ? pohIn(c, i, 'mt', x.mt, '예: Tool A', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live) : pohSel(c, i, 'mt', x.mt || '', TN, '', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live, true)) + pohMtPrc(c, M, i, live, seenT) + (kind === 'scr' ? pohMSlm(c, M, i, live) : '') + '</span>' +
-      (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="' + L + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>' +
-      (kind === 'chi' ? pohMChHtml(c, M, i, live) : kind === 'scr' ? pohMScHtml(c, M, i, live) : '');   // 칠러 채널 사양 · 스크러버 사양 = 그 모델 줄 오른쪽 가지(좁으면 밑)
+      '<span class="pomg" role="group" aria-label="우리 ' + thing + ' ' + (i + 1) + '">' + gt('우리 ' + thing, 'GST가 파는 ' + kn, i) +
+        '<span class="pomhl">' + pohCell('pomcl', pohModLab(kind), pohIn(c, i, 'm', x.m, POH_EX.m, 'pomm', L, 'pohModSet', 'pohm', live)) +
+          (kind === 'scr' ? pohCell('pomwc', '방식', pohWSel(c, i, x, L, live), '스크러버 방식 (Burn-Wet · Plasma-Wet …)') : '') + spec +
+          '<span class="pox" aria-hidden="true">×</span>' + pohCell('pomcl pomqc', '판매 수량', pohIn(c, i, 'q', x.q, POH_EX.q, 'pomq', L + ' 판매 수량', 'pohModSet', 'pohm', live)) + '</span>' +
+        '<span class="pomdt">' + det + '</span></span>' +
+      '<span class="poar" aria-hidden="true"><small>연결</small><svg width="46" height="12" viewBox="0 0 46 12"><path d="M1 6h42M37 1.5 43.5 6 37 10.5"/></svg></span>' +
+      '<span class="pomt" role="group" aria-label="' + esc(L) + ' 물리는 Main Tool">' + gt('물리는 Main Tool', '우리 ' + thing + '가 연결되는 공정 장비', i) +
+        '<span class="pomhl">' + pohCell('pomtn', '장비명', live && ui.pohOwn === mfk ? pohIn(c, i, 'mt', x.mt, '예: Tool A', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live) : pohSel(c, i, 'mt', x.mt || '', TN, '', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live, true), '이 모델이 물리는 Main Tool 이름') + pohMtPrc(c, M, i, live, seenT) + '</span>' +
+        (kind === 'scr' ? '<span class="pomdt">' + pohMSlm(c, M, i, live) + '</span>' : '') + '</span>' +
+      (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="' + L + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
   });
-  var tot = pohTotal(M), ft = (live ? '<button type="button" class="poadd" data-a="pohModAdd" data-id="' + c.id + '" title="GST 모델 하나 더 (아래 줄에)" aria-label="GST 모델 더하기">+</button>' : '') + (tot && M.length > 1 ? '<span class="potot">총 수량 <b>' + tot + '</b></span>' : '') + pohAmtHtml(M) + pohChk(c, 'pjMods');
+  var tot = pohTotal(M), ft = (live ? '<button type="button" class="poadd" data-a="pohModAdd" data-id="' + c.id + '" title="GST 모델 하나 더 (아래 줄에)" aria-label="GST 모델 더하기">+ 모델 추가</button>' : '') + (tot && M.length > 1 ? '<span class="potot">총 수량 <b>' + tot + '</b></span>' : '') + pohAmtHtml(M) + pohChk(c, 'pjMods');
   return h + (ft ? '<span class="pomft">' + ft + '</span>' : '') + '</span>';
 }
 /* 둘째 줄 = 고객사 · 담당 · 사이트 (+ Agent면 맨 끝 End-user). 사용자 12/19 "End-user / Agent 누르면 다음 줄로 넘어감" → 줄을 나눠 고정, 눌러도 아무것도 안 움직임 */

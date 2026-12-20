@@ -384,3 +384,10 @@
 - 65-pohead.css에서 뺀 죽은 규칙: Main Tool 카드(.potl*), 머리 칩(.pjsb · .pjseg), #k 도착지 줄(.posc · .posn), .pohlab, .pohsp, .pocm, 폰 전용 줄. JS 쪽 pohToolsHtml · pohSplitRows 몸통은 그대로 남음(안 불림).
 - 확인: node test.js 128개 모두 통과(12/20 새벽, 마지막 묶음 기준) · 실제 자료 화면을 1280 · 1536 · 1920 · 3440 폭 그림으로 확인 · 그림만 보는 독립 검수 2회(1차 15개 중 13개, 2차 12개 중 10개 반영) · 폰은 흉내(390 × 844 터치)로 PC 화면이 뜨는 것만 확인. 못 한 것: 실제 폰 · 회사 PC에서 직접 보기.
 
+## 수주 73 · 원래 앱 131 (12/20 아침) — 기본 칸: [우리 장비] ─연결→ [물리는 Main Tool] 두 상자
+- 사용자 지적(72 평가): 기본 칸이 다 일렬 · 가격이 중간에 낌 · 우리 장비와 Main Tool 경계가 안 보임 · 처음 보는 사람도 알게. 규칙 = user-rules.md 맨 끝 절.
+- 55-pohead.js pohModsHtml 다시 씀: `.pomc`(모델 한 줄) = `.pomg`(우리 장비 상자) + `.poar`(연결 화살표) + `.pomt`(물리는 Main Tool 상자) + `.pohx`. 상자 = `.pomgt`(제목 띠: b + small 풀이) + `.pomhl`(첫 줄, 칸 = pohCell → `.poc` 이름표 위 · 값 아래) + `.pomdt`(아래 줄, `.pomck` 이름표 | `.pomcv` 값 두 열 grid). 칠러 채널 · 스크러버 가스 묶음(`.pomch`)은 display:contents로 같은 두 열에 들어감. 단가 줄 앞 `.pomsep`. 옛 표 머리 `.pomh` · 칸 묶음 `.g1 .g2` · 가지 `.br` 없앰.
+- pohMtPrc = 첫 줄 칸 둘(Process · 공정), 같은 Main Tool이 윗줄에 있으면 읽기만 "Process · 공정" 한 칸. pohCapCell · pohMSlm = 아래 줄 한 줄. pohWSel = 괄호 없음 + 안 골랐으면 .need "확인 필요".
+- 52-sjap.js pohBrFit: 두 상자가 `.pobc` 오른쪽 밖으로 나가면 `.pomods.st`(위아래). 65-pohead.css 4절 다시 씀, 66-duty.css 옛 `.pomw` 작은 글 규칙 뺌.
+- 저장 칸 그대로(pjMods · pjTools 손 안 댐). 검사: 새 검사 '기본 칸 = 모델마다 상자 둘' + 키 순서 · 자리 검사 고침.
+
