@@ -2887,7 +2887,7 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
     document.querySelectorAll('select option').forEach(o => { if (/예\s*:/.test(o.textContent)) bad.push('드롭다운 목록에 "예:" — ' + o.textContent); });
     if (/예\s*:/.test(document.body.innerText)) bad.push('화면 글에 "예:"');
     if (/×\s*\d|\d\s*×/.test(document.querySelector('.bpane, .main').innerText + document.querySelector('.rail').innerText)) bad.push('수량 "×n" 표기(수주 121 사용자 "(모델)(2대) 이런 식으로")');   // 수주 120: 드롭다운만이 아니라 모든 칸(사용자 12/19 "예 들어간 거 다 빼", 12/20 희망 도착일 "예: 4/7" 그림)
-    document.querySelectorAll('[placeholder],[title],[aria-label],[data-bph]').forEach(e => { const t = ['placeholder', 'title', 'aria-label', 'data-bph'].map(k => e.getAttribute(k) || '').join(' '); if (/예\s*:/.test(t)) bad.push('흐린 글 · 풀이에 "예:" — ' + t.trim().slice(0, 40)); });
+    document.querySelectorAll('[placeholder],[title],[aria-label],[data-bph]').forEach(e => { const t = ['placeholder', 'title', 'aria-label', 'data-bph'].map(k => k === 'placeholder' && e.classList.contains('fmtph') && /^예: [\d/.]+$/.test(e.getAttribute(k) || '') ? '' : e.getAttribute(k) || '').join(' ');   /* 수주 130: 날짜를 적는 칸(.fmtph)의 꼴 안내 "예: 1/1"만 허용(사용자 12/20 "기입하는 형식을 알려줘야지") */ if (/예\s*:/.test(t)) bad.push('흐린 글 · 풀이에 "예:" — ' + t.trim().slice(0, 40)); });
     document.querySelectorAll('.poh *, .rail *').forEach(e => { if (!vis(e)) return; const s = getComputedStyle(e);
       if (/line-through/.test(s.textDecorationLine)) bad.push('취소선 ' + e.className);
       if (parseInt(s.fontWeight, 10) > 600 && e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())) bad.push('굵기 ' + s.fontWeight + ' ' + e.className); });
@@ -2896,7 +2896,7 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
   assert.deepEqual(await scan(), [], '화면에 있으면 안 되는 글 · 꾸밈');
   /* 수주 120: 화면에 안 뜬 칸 · 창 · 대화창까지 = 소스에서 주석 밖 "예:" 없음 */
   { const fs = require('fs'), path = require('path'), dir = path.join(__dirname, 'src'), hit = [];
-    fs.readdirSync(dir).filter(f => /\.js$/.test(f)).forEach(f => fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((ln, i) => { const code = ln.replace(/^\s*\/?\*.*$/, '').replace(/\s\/\/\s.*$/, ''); if (/예\s*:/.test(code)) hit.push(f + ':' + (i + 1)); }));
+    fs.readdirSync(dir).filter(f => /\.js$/.test(f)).forEach(f => fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((ln, i) => { const code = ln.replace(/^\s*\/?\*.*$/, '').replace(/\s\/\/\s.*$/, '').replace(/'예: [\d/.]+', '[^']*\bfmtph\b/g, ''); if (/예\s*:/.test(code)) hit.push(f + ':' + (i + 1)); }));
     assert.deepEqual(hit, [], '소스 주석 밖 "예:" 안내 글'); }
   /* 우클릭 메뉴: 어디서 열어도 머리글(업체명 등) 없음, 지우는 글은 늘 "삭제하기" */
   const menu = async (loc, name) => { await loc.click({ button: 'right' }); await Z();
@@ -4969,6 +4969,24 @@ T['수주 117 · 121: Set-up 메일 · 회신(12/20 사용자 "그것도 여튼 
   await p.keyboard.press('Escape'); await Z();
   await p.click('.ctpres'); await Z(); assert.ok(await fx.evaluate(e => e.checkVisibility({ visibilityProperty: true })), '프레젠테이션에도 확정 날짜'); await p.keyboard.press('Escape'); await Z();
   await p.keyboard.press('Control+z'); await Z(); assert.equal((await lot()).suFix1, undefined, 'Ctrl+Z');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 130: 할 일 줄 우클릭 메뉴 정리(12/20 사용자 "보여준 애들만 다 지워") · 날짜 칸 적는 꼴(사용자 "기입하는 형식을 알려줘야지 예: 1/1")'] = async () => {
+  const d = apDoc(); Object.assign(d.cases.find(c => c.id === 'a2l0'), { suWhen: '1월 초', suRep: 'got' });
+  const h = await sjOpen({ doc: d, ap: true, fullMenu: false, viewport: { width: 1920, height: 1200 } }), p = h.page; await p.waitForTimeout(300);
+  const ln = p.locator('.apl .ln .tx').first(); await ln.click({ button: 'right' }); await p.waitForTimeout(250);
+  const m = await p.locator('.pop.ipop').innerText();
+  for (const w of ['부서', '시점', '출처', '종류', '결과', '다음 칸 잇기', '안 되면', '끝난 것으로', '연결하기', '모듈 틀로 저장', '지금 할 일로']) assert.ok(!m.includes(w), '우클릭에 "' + w + '" 없음: ' + m);
+  for (const w of ['복제', '누구 차례', '하위 항목 추가', '삭제하기']) assert.ok(m.includes(w), '"' + w + '"는 남음');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.locator('.apl .ln .apdp').first().click(); await p.waitForTimeout(250);
+  const c = await p.locator('.pop.ipop').innerText();
+  for (const w of ['부서', '시점', '출처']) assert.ok(c.includes(w), '딱지 누르면 "' + w + '": ' + c);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  const ph = await p.$$eval('input.fmtph', a => a.map(e => e.placeholder));
+  assert.ok(ph.length >= 2 && ph.every(x => /^예: [\d/]+$/.test(x)), '날짜 칸 흐린 글 = 적는 꼴 ' + JSON.stringify(ph));
+  assert.ok(ph.includes('예: 1/1'), '확정 일정 시작 = 예: 1/1');
+  assert.equal(await p.locator('select option', { hasText: '예:' }).count(), 0, '드롭다운 안 "예:"는 여전히 없음');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주 121 · 122: 메일 발송 — 옛 "대기" = 발송(날짜는 비움, 자료는 안 고침)'] = async () => {

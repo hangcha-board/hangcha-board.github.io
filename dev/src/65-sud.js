@@ -73,10 +73,11 @@ function sudFixTxt(l) {
 }
 function sudFixDone(l) { return sudFixed(l) && /^\d{4}-\d{2}-\d{2}$/.test(l.suFix1 || ''); }   // 시작 · 끝 다 적음 = 판에선 확정 칸 숨김(시기 칸이 보여 줌)
 function sudFixShow(l, board) { return '<span class="sudfixed"' + (board ? ' data-a="suOpen" data-id="' + l.id + '" role="button"' : '') + ' title="고객 회신으로 확정된 Set-up 일정' + (String(l.suWhen || '').trim() ? ' (처음 적은 시기: ' + esc(l.suWhen) + ')' : '') + (board ? ' · 누르면 상세일정에서 고침' : '') + '"><span class="podone"><i aria-hidden="true">✓</i>확정</span>' + esc(sudFixTxt(l)) + '</span>'; }
+/* 수주 130(12/20 23:58 사용자 "기입하는 형식을 알려줘야지 예: 1/1"): 날짜를 직접 적는 칸(확정 일정 · 보낸 날 · 받은 날)은 빈 칸 흐린 글 = 적는 꼴(.fmtph). 드롭다운 목록 안 "예:"는 여전히 금지 */
 function sudFixIn(l, live, pre, L) {
   if (sudRepV(l) !== 'got' || (pre === 'posu' && sudFixDone(l))) return '';
   var v = function (f) { var t = sudFixT(l[f]); return t != null ? pohWd(t) : String(l[f] || ''); };
-  return '<span class="sudfix"><small>확정 일정</small>' + pohIn(l, 0, 'suFix0', v('suFix0'), '시작', 'sudfix0 nobang', L('확정 일정 시작'), 'sudSet', pre, live) + '<small>~</small>' + pohIn(l, 0, 'suFix1', v('suFix1'), '끝', 'sudfix1 nobang', L('확정 일정 끝'), 'sudSet', pre, live) + '</span>';
+  return '<span class="sudfix"><small>확정 일정</small>' + pohIn(l, 0, 'suFix0', v('suFix0'), '예: 1/1', 'sudfix0 nobang fmtph', L('확정 일정 시작'), 'sudSet', pre, live) + '<small>~</small>' + pohIn(l, 0, 'suFix1', v('suFix1'), '예: 1/5', 'sudfix1 nobang fmtph', L('확정 일정 끝'), 'sudSet', pre, live) + '</span>';
 }
 /* ── 판 줄(55-pohead pohSetupHtml이 부름) ── */
 function sudBoardPpl(l, lv, L) {
@@ -121,8 +122,8 @@ function sudSec1(l, live, L) {
       '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>처음 적은 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '', 'sudwhen', L('처음 적은 시기'), 'sudSet', 'sud', live) + '</span></div>'
     : '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '', 'sudwhen', L('시기'), 'sudSet', 'sud', live) + hint + '</span></div>') +
     '<div class="sudr1"><span class="sudk">고객사향 일정 컨펌 메일 발송</span><span class="sudv">' + repSel +
-      (rep ? '<span class="sudfix"><small>보낸 날</small>' + pohIn(l, 0, 'suSentAt', sudRepAtShow(l.suSentAt), '', 'sudrepat nobang', L('메일 보낸 날짜'), 'sudSet', 'sud', live) + '</span>' : '') +
-      (rep === 'got' ? '<span class="sudfix"><small>받은 날</small>' + pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), '', 'sudrepat nobang', L('회신 받은 날짜'), 'sudSet', 'sud', live) + '</span>' + sudFixIn(l, live, 'sud', L) : '') +
+      (rep ? '<span class="sudfix"><small>보낸 날</small>' + pohIn(l, 0, 'suSentAt', sudRepAtShow(l.suSentAt), '예: 12/20', 'sudrepat nobang fmtph', L('메일 보낸 날짜'), 'sudSet', 'sud', live) + '</span>' : '') +
+      (rep === 'got' ? '<span class="sudfix"><small>받은 날</small>' + pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), '예: 12/20', 'sudrepat nobang fmtph', L('회신 받은 날짜'), 'sudSet', 'sud', live) + '</span>' + sudFixIn(l, live, 'sud', L) : '') +
       (late != null ? '<span class="sudwarn" title="고객사 일정 회신이 아직 없는데 Set-up 시기가 2주 안이야">' + (rep ? '회신 대기' : '메일 미발송') + ' · Set-up ' + sudDn(late) + '</span>' : '') + '</span></div>';   // 회색 글만(빨간 느낌표 X, 사용자 "상세일정은 느낌표 없어도 돼")
   if (rep === 'got') h += '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>항공권 · 호텔 예약</span><span class="sudv"><label class="pochk' + (l.suBook ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="sud-' + l.id + '-0-suBook" data-id="' + l.id + '" data-k="0" data-f="suBook" data-c="sudSet"' + (l.suBook ? ' checked' : '') + (live ? '' : ' disabled') + '>예약 끝</label></span></div>';
   return h + '</div></section>';

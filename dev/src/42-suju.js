@@ -31,28 +31,32 @@ function sjSeg(label, act, id, opts, cur, dis) {
 }
 function sjItemPop(it) {
   var r = sjRole(it), id = it.id, P = ui.pop;
+  /* 수주 128(12/20 23:56 사용자 그림 + "지금 보여준 애들만 다 지워"): 우클릭 메뉴에서 부서 · 시점 · 출처 · 종류 · 결과 · 다음 칸 잇기 · 안 되면(플랜 B) · 끝 · 연결하기 · 모듈 틀로 저장 · 지금 할 일 뺌.
+   * 부서 · 시점 · 출처는 줄의 딱지(부서 · 언제?)를 누르면 뜨는 작은 창에서만(P.chip). 이미 이어진 연결 끊기 · 하위 항목 · 행 추가 · 급한 정도 · 삭제하기는 그대로 */
+  var lean = SJ && !window.__fullMenu;
   var h = '<div class="pop ipop sjpop" data-ay="' + (P.ay != null ? P.ay : -1) + '" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px"><div class="ph tx" style="max-width:300px">' + esc(itemText(it)) + '</div>' + urgRowHtml('item', id, urgOwn(it));
   var del = '<button class="pdel" data-a="' + (r === 'head' ? 'sjIssueDel' : 'itDelete') + '" data-id="' + id + '">' + '삭제하기 <span class="mut">(Ctrl+Z로 되돌리기)</span></button></div>';   // 사용자 12/18: 대상 이름 없이 그냥 "삭제하기"
   /* 연결하기 · 끊기 = 모든 줄 종류 같은 메뉴(사용자 12/17). 폰은 길게 누르면 이 메뉴 */
-  var lk = '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>' + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
+  var lk = (lean ? '' : '<button data-a="linkStart" data-id="' + id + '">연결하기 (이을 줄을 눌러)</button>') + (predIds(it).some(function (x) { return IX.item[x] && !IX.item[x].del; }) ? '<button data-a="unlink" data-id="' + id + '">들어오는 연결 끊기</button>' : '') +
     ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
-  del = lk + tplSaveBtn(it) + del;
+  del = lk + (lean ? '' : tplSaveBtn(it)) + del;
+  if (P.chip && P.ap) return h + apPopHtml(it) + '</div>';   // 딱지 누름 = 누구 차례 · PIC · 부서 · 시점 · 출처만
   if (r === 'head') return h + sjRowBtns('sjRowAdd', id) + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' +
-    sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
-    '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>' + del;
+    (lean ? '' : sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
+    '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>') + del;
   var k = sjK(it), kc = r === 'if' ? 'if' : k === 'ev' ? 'ev' : '', dis = {};
-  h += sjRowBtns('sjRowAdd', id) + nowMenuHtml(it);   // 지금 할 일로 지정 · 자동으로. 위 · 아래에 행 추가: 모든 줄 종류 맨 위(사용자 12/17 "엑셀처럼")
-  if (P.ap && k !== 'ev') h += apPopHtml(it); else if (k !== 'ev') h += lnDateMenuBtn(it);   // 관리표 줄은 시점(apPopHtml)에 날짜가 있음   // 관리표 줄: 누구 차례 · 부서 · 시점 · 출처
+  h += sjRowBtns('sjRowAdd', id) + (lean ? '' : nowMenuHtml(it));   // 지금 할 일로 지정 · 자동으로. 위 · 아래에 행 추가: 모든 줄 종류 맨 위(사용자 12/17 "엑셀처럼")
+  if (P.ap && k !== 'ev') h += apPopHtml(it, lean); else if (k !== 'ev') h += lnDateMenuBtn(it);   // 관리표 줄은 시점(apPopHtml)에 날짜가 있음   // 관리표 줄: 누구 차례 · 부서 · 시점 · 출처
   if (kc !== 'if' && !sjIfTarget(it)) dis['if'] = '바로 위에 붙일 할 일이 없어';
-  h += sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], kc, dis);
-  if (k !== 'ev') {
+  if (!lean) h += sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], kc, dis);
+  if (k !== 'ev' && !lean) {
     var rc = sjDone(it) ? 'done' : it.fail ? 'fail' : '', ck = colKey(it);
     h += sjSeg('결과', 'sjRes', id, [['', '아직'], ['done', '됨'], ['fail', '안 됨']], rc) +
       sjSeg('다음 칸 잇기', 'sjNext', id, [['in', '← 내부'], ['me', '내 차례'], ['cu', '고객 →']], '');   // 사용자 12/17: 칸 순서대로, 누르면 이 줄을 옮기지 않고 그 칸에 화살표로 이은 다음 줄 + 입력칸(원래 앱 itWait · itToMe 규칙, 앞 줄 체크 안 함)
-  } else h += '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>';
-  if (k !== 'ev') h += (r !== 'sub' ? planbBtn(it) : '') + '<button data-a="addSub" data-id="' + id + '">하위 항목 추가</button>';
+  } else if (k === 'ev') h += '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>';
+  if (k !== 'ev') h += (r !== 'sub' && !lean ? planbBtn(it) : '') + '<button data-a="addSub" data-id="' + id + '">하위 항목 추가</button>';
   if (r === 'seq' && k !== 'ev' && sjParOk(it)) h += '<button data-a="sjPar" data-id="' + id + '" aria-pressed="' + !!it.par + '">' + (it.par ? '✓ ' : '') + '윗줄과 동시에</button>';
-  return h + '<button data-a="itEnd" data-id="' + id + '">끝 (끝난 것으로 치우기)</button>' + del;
+  return h + (lean ? '' : '<button data-a="itEnd" data-id="' + id + '">끝 (끝난 것으로 치우기)</button>') + del;
 }
 /* 만약으로 바꿀 때 붙을 줄: 순서 줄 · 이슈 없는 줄은 바로 위 할 일, 하위 줄은 지금 윗줄 */
 function sjIfTarget(it) {

@@ -370,16 +370,16 @@ document.addEventListener('focusout', function (e) { var el = e.target; if (!SJ 
 ACT.apMenu = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var id = el.getAttribute('data-id'); if (!IX.item[id]) return;
-  var lr = el.getBoundingClientRect(); ui.pop = { type: 'item', id: id, ap: 1, x: Math.max(8, Math.min(lr.left, window.innerWidth - 300)), y: Math.max(8, lr.bottom + 4), ay: lr.top }; render();
+  var lr = el.getBoundingClientRect(); ui.pop = { type: 'item', id: id, ap: 1, chip: 1, x: Math.max(8, Math.min(lr.left, window.innerWidth - 300)), y: Math.max(8, lr.bottom + 4), ay: lr.top }; render();
 };
-function apPopHtml(it) {
+function apPopHtml(it, lean) {   // lean = 우클릭 메뉴(수주 128 사용자 "지금 보여준 애들만 다 지워": 부서 · 시점 · 출처 뺌 → 딱지 누를 때만)
   var id = it.id, D = String(it.dept || '').split('·').filter(Boolean);
   var dept = '<div class="psub"><span class="psl">부서</span><span class="pseg">' + AP_DEPTS.map(function (d) { var on = D.indexOf(d) >= 0; return '<button type="button" data-a="apDept" data-id="' + id + '" data-v="' + d + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + d + '</button>'; }).join('') + '</span></div>';
   var w = it.when || '', wv = w || (it.due ? (new Date(it.due).getMonth() + 1) + '/' + new Date(it.due).getDate() : '');
   var when = '<div class="psub"><span class="psl">시점</span><span class="pseg">' + AP_WHEN.map(function (x) { return '<button type="button" data-a="apWhen" data-id="' + id + '" data-v="' + x + '"' + (w === x ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + x + '</button>'; }).join('') + '</span></div>' +
     '<div class="psub apwi"><span class="psl"></span><input class="apwin" data-fk="apwin" data-id="' + id + '" data-c="apWhenSet" data-e="blur" value="' + esc(wv) + '" placeholder="직접: 12/20 · 1월 중 · 회신 오면 (비우면 없음)" aria-label="시점 직접 쓰기" spellcheck="false" autocomplete="off"></div>';
   var ps = pidsOf(it), pic = '<div class="psub"><span class="psl">PIC</span><span class="pseg"><button type="button" data-a="apPic" data-id="' + id + '"' + (ps.length ? ' class="on"' : '') + '>' + (ps.length ? esc(ps.map(function (x) { return IX.person[x].name; }).join(', ')) + ' · 바꾸기' : '담당자 정하기') + '</button></span></div>';
-  return sjSeg('누구 차례', 'sideSet', id, [['in', '← 내부'], ['me', '내 차례'], ['cu', '고객 →']], colKey(it)) + pic + dept + when + sjSeg('출처', 'apSrc', id, [['', '없음']].concat(AP_SRC), it.src || '');
+  return sjSeg('누구 차례', 'sideSet', id, [['in', '← 내부'], ['me', '내 차례'], ['cu', '고객 →']], colKey(it)) + pic + (lean ? '' : dept + when + sjSeg('출처', 'apSrc', id, [['', '없음']].concat(AP_SRC), it.src || ''));
 }
 ACT.apDept = function (el, e) {
   if (e) e.stopPropagation();
