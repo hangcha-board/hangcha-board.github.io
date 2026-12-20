@@ -410,3 +410,4 @@
 - 막기 = capture 리스너(누르기 · 우클릭 · 끌기 · 붙여 넣기 · 입력 · 키), 굴리기만. 칸 readOnly · placeholder "—"(data-ph0에 원래 값), 닫으면 bangScan 앞에서 되돌림(30-core).
 - presTrim: 빈 칸 = 이름표까지 .presh, 선적 줄 빈 칸 = .presv(열 자리), 빈 묶음 · 글 없는 줄 · 할 일 없는 Task 칸 · 빈 Task 카드 숨김. Task 카드 안은 줄 단위만(새 줄 칸 하나 때문에 목록째 숨던 것 막음).
 - 81: 프레젠테이션 = .main 전체 고정 덮개(목록 + 판 두 장), 목록은 click만 통과(mousedown 막아 끌기 · 이름 고치기 X). 빈 해결할 문제 · 빈 Main Tool 쪽(화살표 · 머리 띠) 숨김.
+- 83: 프레젠테이션 touchstart 막기 뺌(두 손가락 확대), touch-action manipulation, Ctrl +/- 통과.

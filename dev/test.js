@@ -2788,6 +2788,11 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
   assert.deepEqual([await p.locator('.pop, .sjpop').count(), await p.locator('.rail textarea, .rail input').count(), await p.locator('.rcoadd:visible, .rmnew:visible, .coadd:visible').count()], [0, 0, 0], '목록 우클릭 · 이름 고치기 · 만들기 없음');
   await p.locator('.rail .rco>.ri').first().click(); await Z();
   assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('pres'), !!document.querySelector('.bscroll .poh')]), [true, true], '목록에서 고르면 프레젠테이션 그대로 그 업체');
+  /* 손가락(아이패드 · 폰, 사용자 12/20 "확대 축소 손가락으로"): 손가락 닿음은 안 막음 · 두 손가락 확대 막는 touch-action 없음 · Ctrl +/- 확대도 그대로 */
+  const tch = await p.evaluate(() => { const t = document.querySelector('.bscroll .poh'), ev = new Event('touchstart', { bubbles: true, cancelable: true }); const ok = t.dispatchEvent(ev);
+    const k = new KeyboardEvent('keydown', { key: '+', ctrlKey: true, bubbles: true, cancelable: true }); const kok = document.body.dispatchEvent(k);
+    return [ok, kok, [document.querySelector('.main'), document.querySelector('.bscroll')].map(e => getComputedStyle(e).touchAction)]; });
+  assert.deepEqual(tch, [true, true, ['manipulation', 'manipulation']], '손가락 확대 · 축소 막지 않음 ' + JSON.stringify(tch));
   /* 굴리기는 됨 */
   await p.mouse.move(box.x + 300, box.y + 100); await p.mouse.wheel(0, 400); await Z(); assert.ok(await p.evaluate(() => document.querySelector('.bscroll').scrollTop) > 0, '굴리기 됨');
   /* Esc = 닫고 원래 판(칸 모양 · 느낌표 · 예시 글 그대로) */
