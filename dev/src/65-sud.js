@@ -46,14 +46,6 @@ function sudDn(n) { return n > 0 ? 'D-' + n : n === 0 ? 'D-day' : 'D+' + -n; }
 function sudRepAtShow(v) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseRdd(v); return r ? pohWd(r.t) : String(v || ''); }
 
 /* ── 판 줄(55-pohead pohSetupHtml이 부름) ── */
-function sudBoardTeam(l, i, lv, L, fk) {
-  if (!sudSimple(l)) {
-    var G = sudGroups(sudCrew(l)), nm = String(G[0].r.t || '').trim() || '팀 미정';
-    return sudRoCell(l, nm + (G.length > 1 ? ' 외 ' + (G.length - 1) + '팀' : ''), L('지원 팀'));
-  }
-  var v = String(sudCrew(l)[0].t || '');
-  return lv && ui.pohOwn === fk('suTeam') ? pohTa(l, 0, 'suTeam', v, '팀 이름', 'posut', L('지원 팀'), 'pohSuSet', 'posu', lv) : pohSel(l, 0, 'suTeam', v, pohSuTeams(), '', 'posut', L('지원 팀'), 'pohSuSet', 'posu', lv, true);
-}
 function sudBoardPpl(l, lv, L) {
   if (!sudSimple(l)) { var t = sudTotal(l); return sudRoCell(l, t == null ? '' : t + '명', L('인원')); }
   return pohTa(l, 0, 'suPpl', String(sudCrew(l)[0].n || ''), '예: 2명', 'posup', L('인원'), 'pohSuSet', 'posu', lv);
@@ -64,7 +56,7 @@ function sudRoCell(l, v, lab) {   // 상세에서 모은 값 = 읽기만(누르�
 function sudBoardLink(l) {
   var t = sudTotal(l), P = sudPlan(l).filter(function (x) { return String(x.t || '').trim(); }), late = sudLate(l), S = [];
   if (t != null) S.push(t + '명'); if (P.length) S.push('계획 ' + P.length + '개');
-  return '<button type="button" class="posud' + (late != null ? ' late' : '') + '" data-a="suOpen" data-id="' + l.id + '" title="출장 일정 · 출장 인원 · 현장 대응 계획 (우클릭 = Set-up 안내 복사)">' + (late != null ? '<i class="sudlate" title="고객사 일정 회신 대기 · Set-up ' + sudDn(late) + '">!</i>' : '') + '상세일정</button>' +
+  return '<button type="button" class="posud" data-a="suOpen" data-id="' + l.id + '" title="지원 팀 · 출장 일정 · 출장 인원 · 현장 대응 계획 (우클릭 = Set-up 안내 복사)">상세일정</button>' +   // 12/20 사용자 "설치 상세일정은 느낌표 없어도 돼" → 링크에 빨간 ! 안 붙임
     (S.length ? '<small class="posuds">' + esc(S.join(' · ')) + '</small>' : '');
 }
 ACT.suOpen = function (el, e) {
@@ -83,7 +75,7 @@ function sudPopHtml(p) {
   var L = function (n) { return lab + ' Set-up ' + n; };
   return '<div class="pop sudpop" role="dialog" aria-label="Set-up 상세일정"' + winAttr('sud', p.x, p.y) + '>' +
     '<div class="prch"><b>Set-up 상세일정<small>' + esc((po && po.pjPo ? 'P\u004f ' + String(po.pjPo).trim() + ' · ' : pono ? pono + ' · ' : '') + lab) + '</small></b><span class="winbs">' + winBtns('sud') + '<button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></span></div>' +
-    '<div class="prcb poh sudet" data-id="' + l.id + '">' + sudSec1(l, live, L) + sudSec2(l, live, L) + sudSec3(l, live, L) + '</div>' +
+    '<div class="prcb poh sudet" data-id="' + l.id + '">' + (sudSec1(l, live, L) + sudSec2(l, live, L) + sudSec3(l, live, L)).replace(/>확인 필요<\/option>/g, '>선택</option>') + '</div>' +   // 창 안 = 느낌표 · "확인 필요" 없이(사용자 "상세일정은 느낌표 없어도 돼", 50-bang 이 .sudet 건너뜀)
     '<div class="sudft"><button type="button" class="btn sm" data-a="sudCopy" data-id="' + l.id + '" title="출장 일정 · 출장 인원 · 현장 대응 계획을 메일에 붙일 글로 복사">Set-up 안내 복사</button><small>메일에 붙일 글 (1 · 2 · 3 그대로)</small></div>' +
   '</div>' + (p.menu ? bangPopHtml(p.menu) : '');
 }
@@ -96,7 +88,7 @@ function sudSec1(l, live, L) {
     '<div class="sudr1"><span class="sudk">Set-up 시기</span><span class="sudv">' + pohTa(l, 0, 'suWhen', l.suWhen || '', '예: 1월 초 · 2027.1.12', 'sudwhen', L('시기'), 'sudSet', 'sud', live) + hint + '</span></div>' +
     '<div class="sudr1"><span class="sudk">고객사 일정 회신</span><span class="sudv">' + repSel +
       (rep === 'got' ? pohIn(l, 0, 'suRepAt', sudRepAtShow(l.suRepAt), '받은 날짜 예: 12/22', 'sudrepat', L('회신 받은 날짜'), 'sudSet', 'sud', live) : '') +
-      (late != null ? '<span class="sudwarn" title="고객사 일정 회신이 아직 없는데 Set-up 시기가 2주 안이야">회신 대기 · Set-up ' + sudDn(late) + '</span>' : '') + '</span></div>';
+      (late != null ? '<span class="sudwarn" title="고객사 일정 회신이 아직 없는데 Set-up 시기가 2주 안이야">회신 대기 · Set-up ' + sudDn(late) + '</span>' : '') + '</span></div>';   // 회색 글만(빨간 느낌표 X, 사용자 "상세일정은 느낌표 없어도 돼")
   if (rep === 'got') h += '<div class="sudr1 sub"><span class="sudk"><i class="sudbr" aria-hidden="true"></i>항공권 · 호텔 예약</span><span class="sudv"><label class="pochk' + (l.suBook ? ' on' : '') + '"><input type="checkbox" class="pgchk" data-fk="sud-' + l.id + '-0-suBook" data-id="' + l.id + '" data-k="0" data-f="suBook" data-c="sudSet"' + (l.suBook ? ' checked' : '') + (live ? '' : ' disabled') + '>예약 끝</label></span></div>';
   return h + '</div></section>';
 }

@@ -15,7 +15,7 @@ function bangKey(el) {
 function bangIsOff(o, k) { return !!(o && k && o.pjOk && o.pjOk[k]); }
 function bangPaint(el) {
   var on = false, off = false, need = el.classList.contains('poneed');
-  if (need || (!el.readOnly && !el.disabled && !el.classList.contains('ponin') && !el.classList.contains('nobang') && !String(el.value || '').trim())) {
+  if (need || (!el.readOnly && !el.disabled && !el.classList.contains('ponin') && !el.classList.contains('nobang') && !el.closest('.sudet') && !String(el.value || '').trim())) {
     var o = bangOwner(el), k = bangKey(el);
     if (o && k && !o.closed) { if (bangIsOff(o, k)) off = true; else on = true; }
     if (on && /-hi$/.test(el.getAttribute('data-fk') || '')) { var lo = el.parentNode && el.parentNode.querySelector('input[data-f="lo"]'); if (lo && !String(lo.value || '').trim()) on = false; }   // 온도 두 칸이 다 비면 느낌표는 앞 칸 하나
