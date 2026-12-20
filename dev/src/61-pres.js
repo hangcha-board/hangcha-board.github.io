@@ -6,7 +6,7 @@
 function presTab() { return SJ ? '<button type="button" class="ctab ctpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)">프레젠테이션</button>' : ''; }
 function presBar() {
   return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +
-    '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>';
+    '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>' + presNoteHtml();
 }
 ACT.presOn = function (el, e) {
   if (e) e.stopPropagation(); closeFloat(); tplLeave(); ui.pop = null; ui.menu = false; ui.editCase = ''; ui.editItem = ''; ui.add = null; ui.linkFrom = ''; ui.cur = null; ui.pres = 1;
@@ -31,15 +31,16 @@ function presPaint(root) {
 /* 막기: 띠(닫기) 밖은 누르기 · 쓰기 · 우클릭 · 끌기 · 붙여 넣기 모두 무시. 굴리기(휠 · 스크롤 막대 · 방향키 · PgUp/PgDn · Space)는 됨 */
 if (typeof document !== 'undefined') {
   var presBlock = function (e) {
-    if (!presOn() || (e.target && e.target.closest && e.target.closest('.presbar'))) return;
+    if (!presOn() || (e.target && e.target.closest && e.target.closest('.presbar, .presnote'))) return;
     if (e.type === 'click' && e.target.closest && e.target.closest('.rail') && !e.target.closest('.radd, .rcoadd, .rmini, .rsech, .rfold, button.pm, [data-a="railFold"]')) return;   // 왼쪽 목록 = 고르기만(사용자 "프레젠테이션 리스트는 선택 가능하게"). 누름(mousedown)은 막아 끌기 · 이름 고치기 · 우클릭은 안 됨
     if (e.type === 'mousedown' || e.type === 'pointerdown') { var sc = e.target && e.target.closest && e.target.closest('.bscroll'); if (sc && e.target === sc && e.offsetX > sc.clientWidth) return; }   // 스크롤 막대 잡기
     e.preventDefault(); e.stopImmediatePropagation();
   };
   ['mousedown', 'pointerdown', 'click', 'dblclick', 'contextmenu', 'dragstart', 'drop', 'paste', 'cut', 'beforeinput', 'input', 'change'].forEach(function (t) { document.addEventListener(t, presBlock, { capture: true, passive: false }); });   // touchstart는 안 막음: 아이패드 · 폰에서 두 손가락 확대 · 축소 · 밀기 되게(사용자 12/20). 손가락 누름은 click에서 막힘
-  document.addEventListener('focusin', function (e) { if (presOn() && !(e.target.closest && e.target.closest('.presbar')) && e.target.blur) e.target.blur(); }, true);
+  document.addEventListener('focusin', function (e) { if (presOn() && !(e.target.closest && e.target.closest('.presbar, .presnote')) && e.target.blur) e.target.blur(); }, true);
   window.addEventListener('keydown', function (e) {
     if (!presOn()) return;
+    if (e.target && e.target.closest && e.target.closest('.presnote')) return;   // 슬라이드 노트 = 그냥 쓰기(Esc = 노트에서 나오기, 아래)
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ACT.presOff(); return; }
     var nav = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey;
     if (nav) { var b = document.querySelector('.bscroll'); if (b) { e.preventDefault(); var h = b.clientHeight * .9, d = { ArrowUp: -60, ArrowDown: 60, PageUp: -h, PageDown: h, ' ': e.shiftKey ? -h : h }[e.key]; if (e.key === 'Home') b.scrollTop = 0; else if (e.key === 'End') b.scrollTop = b.scrollHeight; else b.scrollTop += d; } }
@@ -78,4 +79,30 @@ function presTrim(root) {
   /* Main Tool 쪽이 다 비면: 그 줄 화살표 · (모든 줄이 비면) 머리 띠도 뺌 */
   var mtAny = false; [].forEach.call(sc.querySelectorAll('.pombx'), function (bx) { var any = false; [].forEach.call(bx.querySelectorAll('.pomc'), function (r) { var t = r.querySelector(':scope > .pomt'), on = t && String(t.innerText || '').trim() || (t && [].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })); if (on) any = true; else hide(r.querySelector(':scope > .poar')); }); if (!any) hide(bx.querySelector('.pomgt.t')); });
   [].forEach.call(sc.querySelectorAll('.apg'), function (g) { if (!g.querySelector('.aptk:not(.presh)')) hide(g); });   // Task 칸이 다 비면 Task 카드째
+}
+/* 슬라이드 노트(12/20 사용자 "프레젠테이션에서만 슬라이드 노트 하나 넣어 줘 · 아래에다가"): 종이 아래 칸 하나, 여기만 쓸 수 있음.
+ * 슬라이드 = 지금 보는 화면(전체 / 업체 / PO)마다 따로 기억 → meta().presNote[열쇠] (새 칸, 더하기만). 쓰는 대로 저장(화면은 안 다시 그림) */
+function presKey() { return ui.only ? 'po:' + ui.only : ui.co ? 'co:' + ui.co : 'all'; }
+function presSlideName() { var c = ui.only && IX.cs[ui.only], co = ui.co && IX.company[ui.co]; return c ? caseTitle(c) : co ? co.name : '전체'; }
+function presNoteHtml() {
+  var v = ((meta().presNote || {})[presKey()] || '');
+  return '<div class="presnote"><div class="presnh"><b>슬라이드 노트</b><span>' + esc(presSlideName()) + '</span><small>여기만 쓸 수 있어 · 이 화면에만 붙음</small></div>' +
+    '<textarea class="presnin" data-fk="presnote-' + esc(presKey()) + '" data-k="' + esc(presKey()) + '" spellcheck="false" placeholder="발표할 때 볼 메모를 쓰세요">' + esc(v) + '</textarea></div>';
+}
+var presNoteT = 0;
+function presNoteSave(el) {
+  var k = el.getAttribute('data-k'), m = meta(), cur = (m.presNote || {})[k] || ''; if (cur === el.value) return;
+  m.presNote = Object.assign({}, m.presNote || {}); if (el.value) m.presNote[k] = el.value; else delete m.presNote[k]; touch('meta', m); persist();   // 저장만(화면 다시 그리기 · 되돌리기 칸 없음)
+}
+if (typeof document !== 'undefined') {
+  ['input', 'change', 'keydown', 'paste', 'cut', 'beforeinput', 'mousedown', 'pointerdown', 'click', 'dblclick', 'contextmenu', 'drop'].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      var n = e.target && e.target.closest && e.target.closest('.presnote'); if (!n || !presOn()) return;
+      e.stopImmediatePropagation();   // 앱의 다른 단축키 · 칸 규칙은 안 탐(브라우저 기본 쓰기는 그대로)
+      if (t === 'keydown' && e.key === 'Escape') { e.preventDefault(); e.target.blur(); }
+      if (t === 'input' && e.target.classList.contains('presnin')) { clearTimeout(presNoteT); var el = e.target; presNoteT = setTimeout(function () { presNoteSave(el); }, 400); }
+      if (t === 'change' && e.target.classList.contains('presnin')) presNoteSave(e.target);
+    }, true);
+  });
+  document.addEventListener('focusout', function (e) { if (e.target && e.target.classList && e.target.classList.contains('presnin')) { clearTimeout(presNoteT); presNoteSave(e.target); } }, true);
 }

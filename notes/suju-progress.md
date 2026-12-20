@@ -411,3 +411,4 @@
 - presTrim: 빈 칸 = 이름표까지 .presh, 선적 줄 빈 칸 = .presv(열 자리), 빈 묶음 · 글 없는 줄 · 할 일 없는 Task 칸 · 빈 Task 카드 숨김. Task 카드 안은 줄 단위만(새 줄 칸 하나 때문에 목록째 숨던 것 막음).
 - 81: 프레젠테이션 = .main 전체 고정 덮개(목록 + 판 두 장), 목록은 click만 통과(mousedown 막아 끌기 · 이름 고치기 X). 빈 해결할 문제 · 빈 Main Tool 쪽(화살표 · 머리 띠) 숨김.
 - 83: 프레젠테이션 touchstart 막기 뺌(두 손가락 확대), touch-action manipulation, Ctrl +/- 통과.
+- 84: 슬라이드 노트 = presNoteHtml(presBar 뒤, order 2), meta().presNote[all | co:id | po:id], 쓰는 대로 touch + persist(다시 그리기 X). 막기 리스너는 .presnote 통과.

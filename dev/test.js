@@ -2795,10 +2795,21 @@ T['수주: 프레젠테이션(12/20 사용자 "발표할 때 한눈에 컴팩트
   assert.deepEqual(tch, [true, true, ['manipulation', 'manipulation']], '손가락 확대 · 축소 막지 않음 ' + JSON.stringify(tch));
   /* 굴리기는 됨 */
   await p.mouse.move(box.x + 300, box.y + 100); await p.mouse.wheel(0, 400); await Z(); assert.ok(await p.evaluate(() => document.querySelector('.bscroll').scrollTop) > 0, '굴리기 됨');
+  /* 슬라이드 노트(사용자 "프레젠테이션에서만 슬라이드 노트 · 아래에다가"): 종이 아래, 여기만 쓸 수 있음, 화면(전체 / 업체)마다 따로 기억 */
+  const nb = await p.evaluate(() => { const n = document.querySelector('.presnote').getBoundingClientRect(), b = document.querySelector('.bscroll').getBoundingClientRect(); return [n.top >= b.bottom - 1, Math.round(n.bottom) <= innerHeight]; });
+  assert.deepEqual(nb, [true, true], '노트 = 종이 아래');
+  await p.click('.presnin'); await p.keyboard.type('첫 줄 메모'); await p.keyboard.press('Enter'); await p.keyboard.type('둘째 줄'); await p.waitForTimeout(700);
+  const meta = async () => ((await h.doc()).meta.find(r => r.id === 'meta') || {}).presNote || {};
+  const k0 = await p.locator('.presnin').getAttribute('data-k'), m1 = await meta(); assert.equal(m1[k0], '첫 줄 메모\n둘째 줄', '쓰는 대로 저장 ' + JSON.stringify(m1));
+  await p.keyboard.press('Escape'); await Z(); assert.deepEqual([await p.evaluate(() => document.documentElement.classList.contains('pres')), await p.evaluate(() => document.activeElement.classList.contains('presnin'))], [true, false], '노트에서 Esc = 노트에서만 나옴');
+  await p.locator('.rail .ri.rall:not(.rmini) .tx, .rail .ri.rall:not(.rmini)').first().click(); await Z(); const k1 = await p.locator('.presnin').getAttribute('data-k');
+  assert.ok(k1 !== k0 && await p.locator('.presnin').inputValue() === '', '다른 화면 = 다른 노트 ' + k0 + ' ' + k1);
+  await p.locator('.rail .rco>.ri').first().click(); await Z(); assert.equal(await p.locator('.presnin').getAttribute('data-k'), k0); if (true) assert.equal(await p.locator('.presnin').inputValue(), '첫 줄 메모\n둘째 줄', '돌아오면 그 노트');
+  { const B = JSON.parse(before), A = (await h.doc()).cases, df = A.map(c => { const o = B.find(x => x.id === c.id) || {}; return Object.keys(Object.assign({}, o, c)).filter(k => k !== 'u' && k !== 'name' && JSON.stringify(o[k]) !== JSON.stringify(c[k])).map(k => c.id + '.' + k); }).flat(); assert.deepEqual(df, [], '노트를 써도 다른 자료는 그대로(이름은 앱이 읽을 때 고친 옛 자동 이름이 처음 저장될 때 같이 들어감) ' + JSON.stringify(df) + ' n' + A.length + '/' + B.length); }
   /* Esc = 닫고 원래 판(칸 모양 · 느낌표 · 예시 글 그대로) */
   await p.keyboard.press('Escape'); await Z();
-  const back = await p.evaluate(() => [document.documentElement.classList.contains('pres'), !!document.querySelector('.ctabs .ctpres'), document.querySelectorAll('.poh .bang').length > 5, document.querySelector('[data-fk="apf-a2-pjFab"]').getAttribute('placeholder'), document.querySelector('[data-fk="apf-a2-pjFab"]').readOnly]);
-  assert.deepEqual(back, [false, true, true, '예: FAB2', false], 'Esc = 원래 판 그대로 ' + JSON.stringify(back));
+  const back = await p.evaluate(() => [document.documentElement.classList.contains('pres'), !!document.querySelector('.ctabs .ctpres'), document.querySelectorAll('.poh .bang').length > 5, document.querySelector('[data-fk="apf-a2-pjFab"]').getAttribute('placeholder'), document.querySelector('[data-fk="apf-a2-pjFab"]').readOnly, getComputedStyle(document.querySelector('.presnote') || document.body).display === 'none' || !document.querySelector('.presnote')]);
+  assert.deepEqual(back, [false, true, true, '예: FAB2', false, true], 'Esc = 원래 판 그대로 ' + JSON.stringify(back));
   await p.click('.ctpres'); await Z(); await p.click('.presx'); await Z(); assert.equal(await p.evaluate(() => document.documentElement.classList.contains('pres')), false, '닫기 단추');
   assert.deepEqual(h.errors, []); await h.close();
 };
