@@ -77,7 +77,7 @@ function sudFixShow(l, board) { return '<span class="sudfixed"' + (board ? ' dat
 function sudFixIn(l, live, pre, L) {
   if (sudRepV(l) !== 'got' || (pre === 'posu' && sudFixDone(l))) return '';
   var v = function (f) { var t = sudFixT(l[f]); return t != null ? pohWd(t) : String(l[f] || ''); };
-  return '<span class="sudfix"><small>확정 일정</small>' + pohIn(l, 0, 'suFix0', v('suFix0'), '예: 1/1', 'sudfix0 nobang fmtph', L('확정 일정 시작'), 'sudSet', pre, live) + '<small>~</small>' + pohIn(l, 0, 'suFix1', v('suFix1'), '예: 1/5', 'sudfix1 nobang fmtph', L('확정 일정 끝'), 'sudSet', pre, live) + '</span>';
+  return '<span class="sudfix"><small>확정 일정</small>' + pohIn(l, 0, 'suFix0', v('suFix0'), '예: 1/1', 'sudfix0 nobang fmtph', L('확정 일정 시작'), 'sudSet', pre, live) + '<small>~</small>' + pohIn(l, 0, 'suFix1', v('suFix1'), '1/5', 'sudfix1 nobang fmtph', L('확정 일정 끝'), 'sudSet', pre, live) + '</span>';
 }
 /* ── 판 줄(55-pohead pohSetupHtml이 부름) ── */
 function sudBoardPpl(l, lv, L) {

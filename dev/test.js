@@ -2887,7 +2887,7 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
     document.querySelectorAll('select option').forEach(o => { if (/예\s*:/.test(o.textContent)) bad.push('드롭다운 목록에 "예:" — ' + o.textContent); });
     if (/예\s*:/.test(document.body.innerText)) bad.push('화면 글에 "예:"');
     if (/×\s*\d|\d\s*×/.test(document.querySelector('.bpane, .main').innerText + document.querySelector('.rail').innerText)) bad.push('수량 "×n" 표기(수주 121 사용자 "(모델)(2대) 이런 식으로")');   // 수주 120: 드롭다운만이 아니라 모든 칸(사용자 12/19 "예 들어간 거 다 빼", 12/20 희망 도착일 "예: 4/7" 그림)
-    document.querySelectorAll('[placeholder],[title],[aria-label],[data-bph]').forEach(e => { const t = ['placeholder', 'title', 'aria-label', 'data-bph'].map(k => k === 'placeholder' && e.classList.contains('fmtph') && /^예: [\d/.]+$/.test(e.getAttribute(k) || '') ? '' : e.getAttribute(k) || '').join(' ');   /* 수주 130: 날짜를 적는 칸(.fmtph)의 꼴 안내 "예: 1/1"만 허용(사용자 12/20 "기입하는 형식을 알려줘야지") */ if (/예\s*:/.test(t)) bad.push('흐린 글 · 풀이에 "예:" — ' + t.trim().slice(0, 40)); });
+    document.querySelectorAll('[placeholder],[title],[aria-label],[data-bph]').forEach(e => { const t = ['placeholder', 'title', 'aria-label', 'data-bph'].map(k => k === 'placeholder' && e.classList.contains('fmtph') && /^(예: )?[\d/.]+$/.test(e.getAttribute(k) || '') ? '' : e.getAttribute(k) || '').join(' ');   /* 수주 130: 날짜를 적는 칸(.fmtph)의 꼴 안내 "예: 1/1"만 허용(사용자 12/20 "기입하는 형식을 알려줘야지") */ if (/예\s*:/.test(t)) bad.push('흐린 글 · 풀이에 "예:" — ' + t.trim().slice(0, 40)); });
     document.querySelectorAll('.poh *, .rail *').forEach(e => { if (!vis(e)) return; const s = getComputedStyle(e);
       if (/line-through/.test(s.textDecorationLine)) bad.push('취소선 ' + e.className);
       if (parseInt(s.fontWeight, 10) > 600 && e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())) bad.push('굵기 ' + s.fontWeight + ' ' + e.className); });
@@ -4984,8 +4984,9 @@ T['수주 130: 할 일 줄 우클릭 메뉴 정리(12/20 사용자 "보여준 �
   for (const w of ['부서', '시점', '출처']) assert.ok(c.includes(w), '딱지 누르면 "' + w + '": ' + c);
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   const ph = await p.$$eval('input.fmtph', a => a.map(e => e.placeholder));
-  assert.ok(ph.length >= 2 && ph.every(x => /^예: [\d/]+$/.test(x)), '날짜 칸 흐린 글 = 적는 꼴 ' + JSON.stringify(ph));
+  assert.ok(ph.length >= 2 && ph.every(x => /^(예: )?[\d/]+$/.test(x)), '날짜 칸 흐린 글 = 적는 꼴 ' + JSON.stringify(ph));
   assert.ok(ph.includes('예: 1/1'), '확정 일정 시작 = 예: 1/1');
+  assert.ok(ph.includes('1/5') && !ph.includes('예: 1/5'), '끝 칸은 "1/5"만 = 이어 읽으면 "예: 1/1 ~ 1/5"(코디 12/21)');
   assert.equal(await p.locator('select option', { hasText: '예:' }).count(), 0, '드롭다운 안 "예:"는 여전히 없음');
   assert.deepEqual(h.errors, []); await h.close();
 };
