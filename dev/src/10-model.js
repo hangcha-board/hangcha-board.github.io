@@ -72,7 +72,8 @@ function normDoc(d) {
   var out = mergeDocs(emptyDoc(), o);
   out.templates.forEach(function (t) { if (t.name === '항차 (장비 납품)' || t.name === '주문 (장비 납품)') t.name = '장비 납품 전체 (한 줄로)'; });
   if (SJ) { var CN = {}; out.companies.forEach(function (x) { CN[x.id] = String(x.name || '').trim().toLowerCase(); });
-    out.cases.forEach(function (c) { sjNameFix(c); if (c.pjEndU && !c.pjEndUMe && CN[c.companyId] && String(c.pjEndU).trim().toLowerCase() === CN[c.companyId]) c.pjEndU = ''; }); }   // 예전에 업체 이름을 End-user 칸에 저절로 넣었던 값은 비움(사용자가 직접 적은 값 = pjEndUMe)
+    out.cases.forEach(function (c) { sjNameFix(c); Object.keys(c).forEach(function (k) { if (/^pj/.test(k) && c[k] === 'rown') c[k] = ''; });   /* 수주 104: 첫 글자가 사라진 채 저장된 "rown"(직접 입력 칸 바로 치기 버그, 55-pohead.js) = 빈 칸으로(빨간 느낌표 → 다시 적기) */
+      if (c.pjEndU && !c.pjEndUMe && CN[c.companyId] && String(c.pjEndU).trim().toLowerCase() === CN[c.companyId]) c.pjEndU = ''; }); }   // 예전에 업체 이름을 End-user 칸에 저절로 넣었던 값은 비움(사용자가 직접 적은 값 = pjEndUMe)
   return out;
 }
 /* 수주 12/19 밤 사용자: "제목에 날짜는 지우고 P\u004f No.만" · "우측에 대수 있는데 왜 필요해? 지워" → 자동 이름에서 날짜 · n대를 뺌(사람이 붙인 이름은 그대로) */
