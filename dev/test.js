@@ -2891,6 +2891,16 @@ T['수주: 지우고 Ctrl+Z → 그대로 되살아남 · Ctrl+Y → 다시 지�
   await cycle('제품 스펙 줄 (우클릭 삭제하기)', async () => { await rc(p.locator('.specr[data-i="0"] .c-m'), 'specDel'); });
   assert.deepEqual(bad, [], '안 되는 곳: ' + JSON.stringify(bad, null, 1)); assert.deepEqual(h.errors, []); await h.close();
 };
+T['수주 관리표: 선적 항차 "모델 × 수량 → Main Tool" 한 줄 (1280 ~ 3440 폭에서 수량 칸이 다음 줄로 안 꺾임)'] = async () => {
+  for (const two of [false, true]) for (const width of [1280, 1536, 1920, 3440]) {
+    const d = apDoc(); const a2 = d.cases.find(c => c.id === 'a2'); a2.pjMods = two ? [{ m: 'MX-100', q: '3', mt: 'Tool-A' }, { m: 'SC-20', q: '2', mt: 'Tool-B' }] : [{ m: 'MX-100', q: '3', mt: 'Tool-A' }];
+    const h = await sjOpen({ doc: d, ap: true, viewport: { width, height: 1200 } }), p = h.page; await p.waitForTimeout(300);
+    const r = await p.evaluate(() => [...document.querySelectorAll('.poh .poln[data-id] .pomq')].map(q => { const k = [...q.children].filter(c => c.getBoundingClientRect().width > 0 && !c.classList.contains('pomtt')).map(c => c.getBoundingClientRect()); const L = q.closest('.polines'); return { over: L.getBoundingClientRect().right - L.closest('.poh').getBoundingClientRect().right, dbg: [getComputedStyle(L).gridTemplateColumns, Math.round(L.getBoundingClientRect().width), Math.round(L.parentElement.getBoundingClientRect().width), [...q.children].map(c => c.className + ':' + Math.round(c.getBoundingClientRect().top) + '/' + Math.round(c.getBoundingClientRect().width))].join(' | '), n: k.length, spread: k.length ? Math.max(...k.map(b => b.top)) - Math.min(...k.map(b => b.top)) : 0 }; }));
+    if (!r.length) throw new Error('항차 줄 없음');
+    r.forEach(x => assert.ok(x.spread < 6, width + ' 폭' + (two ? ' (모델 둘)' : '') + ': 모델 · × · 수량이 한 줄이 아님 (위아래 차이 ' + x.spread + 'px) ' + (process.env.DBG ? x.dbg : ''))); r.forEach(x => assert.ok(x.over <= 0.5, width + ' 폭: 선적 줄이 카드 밖으로 ' + x.over + 'px'));
+    assert.deepEqual(h.errors, []); await h.close();
+  }
+};
 T['수주 관리표: 선적 항차 모델 · 수량 = 위 모델 줄에서(12/20 사용자 "위에서 정한 값은 아래에서 다시 치게 하지 마, 고르게만 · 반드시 기억해") — 모델 하나면 그대로 · 여럿이면 드롭다운(모델 줄 모델만), 수량 = 항차 하나면 판매 수량 · 마지막 항차 = 남은 대수(따라 바뀜) · 직접 고치면 그 값 · 배송 묶음 세로 선 · 소요일 가운데 · 날짜 칸 고칠 땐 요일 빼고'] = async () => {
   const mk = (mods, lots) => { const d = apDoc(); const a2 = d.cases.find(c => c.id === 'a2'); a2.pjMods = mods; d.cases = d.cases.filter(c => c.id !== 'a2l0'); lots.forEach((l, i) => d.cases.push(Object.assign({ u: 1, companyId: 'ca', kind: 'lot', tplId: 'tpl-lot', parent: 'a2', name: (i + 1) + '차', date: '', desc: '', ref: '', order: 3 + i, closed: false, steps: [] }, l))); return d; };
   /* 모델 하나 · 항차 둘 */

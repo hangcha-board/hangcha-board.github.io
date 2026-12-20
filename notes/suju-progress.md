@@ -426,3 +426,6 @@
 - pohVal: select Esc = option[selected] 값(전엔 defaultValue undefined라 빈 칸처럼 보였음, 모든 pgi 드롭다운).
 - 61-pres.js: 칸 오르기에 .posrow, 그룹 숨김 .posale/.posite, 수요처 없으면 판매 구도째 숨김, Deliver to 빈 칸 옆 › 숨김. 69-pres.css: 빈 .posr · 빈 .posum 숨김.
 - test '합계(총 수량' 새로, 지킴이에 "기본 칸에 수요처 · Deliver to 없음" · "End-user 글 칸은 고를 때만".
+
+## 수주 94 · 원래 앱 152
+- 선적 항차 줄 `.pomq`(모델 × 수량 → Main Tool): 둘째 열 칸이 flex-wrap이라 1280 폭(모델 둘)에서 열 폭을 덜 재서 수량 칸이 다음 줄로 꺾임 → 경고 글 없을 땐 nowrap. 검사 "선적 항차 \"모델 × 수량 → Main Tool\" 한 줄"(1280 · 1536 · 1920 · 3440, 모델 하나 · 둘, 카드 밖으로 안 나감).
