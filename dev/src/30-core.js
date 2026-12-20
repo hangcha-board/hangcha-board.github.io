@@ -70,7 +70,7 @@ function render() {
   var fsel = !fk && a && root.contains(a) ? focusSel(a) : '';
   if (fk || fsel) { val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }
   var sc = {};
-  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { sc[el.getAttribute('data-sc')] = el.scrollTop; });
+  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { sc[el.getAttribute('data-sc')] = el.scrollTop; if (el.scrollLeft) sc['<' + el.getAttribute('data-sc')] = el.scrollLeft; });
   if (ui.sel && !IX.cs[ui.sel]) ui.sel = '';
   if (ui.openItem && !IX.item[ui.openItem]) ui.openItem = '';
   applyZoom();
@@ -83,7 +83,7 @@ function render() {
   if (!SJ && typeof laneFit === 'function') laneFit();   // 원래 앱 세 칸 폭 = 내용만큼 (41-lanes.js). 칸 높이 재기 전에(폭이 바뀌면 줄바꿈도 바뀜)
   autoHAll(root, kept);   // 12/17 버벅임: 칸마다 재고 쓰기를 번갈아 하면 칸 수만큼 화면 배치를 다시 계산함 → 한 번에 재고 한 번에 씀
   if (SJ && typeof apFitHead === 'function') apFitHead();   // 관리표 칸 머리 폭 = 표 칸 폭 (스크롤 되돌리기 전에)
-  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; });
+  [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; if (sc['<' + k]) el.scrollLeft = sc['<' + k]; });   // 가로 = Major PJT 표
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
     var el = root.querySelector('[data-fk="' + want + '"]');
