@@ -195,8 +195,6 @@ html.sj .poh .powb select.pgi{padding-top:0;padding-bottom:0}
 .poh .powbh{font-size:12px;color:var(--sj-ink3,#687080);white-space:nowrap}
 .poh .potrk{font-size:12px;font-weight:600;color:#0a5cff;text-decoration:none;white-space:nowrap}
 .poh .potrk:hover{text-decoration:underline}
-.poh .potkcp{height:22px;padding:0 8px;border:1px solid var(--sj-line2,#c9ced8);border-radius:4px;background:#fff;font:inherit;font-size:12px;color:var(--sj-ink2,#3f4653);cursor:pointer;white-space:nowrap}
-.poh .potkcp:hover{border-color:#0a5cff;color:#0a5cff}
 /* 수주 113: 떠 있는 창 공통(33-win.js) = 제목 줄 잡고 옮기기 · □ 최대화 · 오른쪽 아래 모서리 크기 */
 .pop[data-win]{resize:both;overflow:hidden;min-width:240px;min-height:120px;max-width:calc(100vw - 16px)}
 .pop[data-win][data-max]{resize:none;border-radius:4px}

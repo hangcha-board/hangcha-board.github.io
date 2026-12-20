@@ -4932,7 +4932,7 @@ T['ZZ시안 Set-up 위치'] = async () => {
     await p.locator('.apr[data-id="a2"] .posud').click(); await Z(); await p.screenshot({ path: out + '/win-sent.png' });
     await p.locator('[data-fk="sud-a2l0-0-suRep"]').selectOption('got'); await Z(); const L = (await h.doc()).cases.find(c => c.id === 'a2l0'); console.log('got', L.suRep, L.suSentAt, L.suRepAt);
     await p.screenshot({ path: out + '/win-got.png' });
-    await p.evaluate(() => { window.__clip = ''; navigator.clipboard.writeText = (t) => { window.__clip = t; return Promise.resolve(); }; }); await p.locator('.sudpop [data-a="sudCopy"]').click(); await Z(); console.log(await p.evaluate(() => window.__clip));
+    console.log('copy left', await p.locator('[data-a="sudCopy"], [data-a="pohTkCopy"], .sudft').count());
     await p.keyboard.press('Escape'); await Z(); await p.click('.ctab[data-tab="chg"]'); await Z(); await p.screenshot({ path: out + '/wk.png' });
     assert.deepEqual(h.errors, []); await h.close(); }
 };

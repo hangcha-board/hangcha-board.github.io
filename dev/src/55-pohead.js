@@ -1294,13 +1294,12 @@ document.addEventListener('input', function (e) {
 var POH_DONE = { pjShip: ['pjShipDone', '출하 완료'], date: ['pjArrDone', '도착 완료'] };
 function pohDoneChip(f) { var D = POH_DONE[f]; return '<span class="podone" title="' + D[1] + ' (우클릭 → 예상으로 되돌리기)"><i aria-hidden="true">✓</i>' + D[1] + '</span>'; }
 function pohDoneCtx(t) {
-  var tk = t && t.closest && t.closest('.poh .powb[data-id]'); if (tk) { var ok = IX.cs[tk.getAttribute('data-id')]; return ok && !ok.del ? { id: ok.id, f: 'trk', on: false } : null; }   // 운송장 줄 = "트래킹 안내 복사"(수주 113)
   var cell = t && t.closest && t.closest('.poh .poln[data-id]:not(.poh0) .trkc[data-f="pjShip"], .poh .poln[data-id]:not(.poh0) .trkc[data-f="date"]'); if (!cell) return null;
   var r = cell.closest('.poln[data-id]'), o = r && IX.cs[r.getAttribute('data-id')], f = cell.getAttribute('data-f'); if (!o || o.closed || o.del) return null;
   var on = !!o[POH_DONE[f][0]]; if (!on && !String(o[f] || '').trim()) return null;   // 날짜가 비면 완료 표시 안 띄움(빈 칸 = 느낌표 메뉴만)
   return { id: o.id, f: f, on: on };
 }
-function pohDoneBtn(D) { if (D.f === 'trk') return '<button type="button" class="pdone tkcp" data-a="pohTkCopy" data-id="' + esc(D.id) + '">트래킹 안내 복사</button>'; var L = POH_DONE[D.f]; return '<button type="button" class="pdone' + (D.on ? '' : ' on') + '" data-a="pohDone" data-id="' + esc(D.id) + '" data-f="' + D.f + '" data-v="' + (D.on ? '0' : '1') + '">' + (D.on ? '예상으로 되돌리기' : '<i aria-hidden="true">✓</i>' + L[1] + '로 표시') + '</button>'; }
+function pohDoneBtn(D) { var L = POH_DONE[D.f]; return '<button type="button" class="pdone' + (D.on ? '' : ' on') + '" data-a="pohDone" data-id="' + esc(D.id) + '" data-f="' + D.f + '" data-v="' + (D.on ? '0' : '1') + '">' + (D.on ? '예상으로 되돌리기' : '<i aria-hidden="true">✓</i>' + L[1] + '로 표시') + '</button>'; }
 function pohDoneInject(h, P) { return h ? h.replace(/^(<div class="pop[^>]*>)(<div class="ph[^>]*>[\s\S]*?<\/div>)?/, function (m) { return m + pohDoneBtn(P.done); }) : '<div class="pop blkpop donepop" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px">' + pohDoneBtn(P.done) + '</div>'; }
 function pohDoneMenu(e, D) {   // 50-bang 우클릭(빈 칸 느낌표)이 먼저 봄 → 날짜가 적힌 칸은 여기로. 항차 줄이면 그 줄 삭제하기 메뉴 맨 위에 한 줄
   e.preventDefault(); e.stopImmediatePropagation();
@@ -1348,7 +1347,7 @@ function pohSetupHtml(c, lots, live) {
 }
 /* ── 운송장 · 트래킹(수주 113, 12/20 사용자 "확정되면 트래킹 번호 공유해야 되나 봐 · 어디다 적지", 고객 메일 그림 = MAWB · HAWB · 추적 링크) ──
  * 출하 완료로 표시한 항차 바로 밑 하위 줄(가지 선 · 한 단계 작은 글씨). 항공 = 운송사 · MAWB · HAWB, 해운 = 선사 · B/L 번호. 운송 방식을 안 골랐으면 안내 글만.
- * 번호를 적으면 옆에 "추적 ↗"(운송사별 주소 틀 POH_TRK, 틀이 없는 운송사는 검색), "안내 복사" = 메일에 붙일 글(우클릭에도). 빈 칸 = 빨간 느낌표(50-bang 그대로).
+ * 번호를 적으면 옆에 "추적 ↗"(운송사별 주소 틀 POH_TRK, 틀이 없는 운송사는 검색). "안내 복사"는 수주 118에서 뺌. 빈 칸 = 빨간 느낌표(50-bang 그대로).
  * 저장 = 항차(단일이면 P\u004f) l.pjCarr · pjMawb · pjHawb · pjBl (더하기만). 금주 변경사항 = 63-wk WK_CASE */
 var POH_CARR = { air: ['DHL', 'FedEx', 'UPS'], sea: ['Maersk', 'MSC'] };
 var POH_TRK = {   // 운송사 이름 → 추적 주소 틀({n} = 번호). 회사 · 고객 이름은 넣지 않음
@@ -1378,8 +1377,7 @@ function pohTkRow(l, live, pre) {
     h += cell(cl, pohSel(l, 0, 'pjCarr', I.carr, POH_CARR[md], '', 'potkc', L(cl), 'pohTkSet', 'potk', live, true));
     if (md === 'air') h += cell('MAWB', pohIn(l, 0, 'pjMawb', l.pjMawb || '', '예: 000-00000000', 'potkn', L('MAWB'), 'pohTkSet', 'potk', live)) + cell('HAWB', pohIn(l, 0, 'pjHawb', l.pjHawb || '', '예: A000000', 'potkn', L('HAWB'), 'pohTkSet', 'potk', live));
     else h += cell('B/L 번호', pohIn(l, 0, 'pjBl', l.pjBl || '', '예: ABCD0000000', 'potkn', L('B/L 번호'), 'pohTkSet', 'potk', live));
-    if (I.no) h += '<a class="potrk" href="' + esc(I.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(I.known ? I.carr + ' 추적 페이지 (새 창)' : '이 운송사 추적 주소는 앱에 없어서 검색으로 (새 창)') + '">추적' + (I.known ? '' : '(검색)') + ' ↗</a>' +
-      '<button type="button" class="potkcp" data-a="pohTkCopy" data-id="' + l.id + '" title="메일에 붙일 글로 복사 (번호 · 추적 링크). 우클릭에도 있음" tabindex="-1">안내 복사</button>';
+    if (I.no) h += '<a class="potrk" href="' + esc(I.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(I.known ? I.carr + ' 추적 페이지 (새 창)' : '이 운송사 추적 주소는 앱에 없어서 검색으로 (새 창)') + '">추적' + (I.known ? '' : '(검색)') + ' ↗</a>';   // "안내 복사" 뺌(수주 118, 사용자 "안내 복사 이거 전체에서 다 빼")
   }
   return h + '</div></div>';
 }
@@ -1391,14 +1389,6 @@ CHG.pohTkSet = function (el) {
   if (String(o[f] || '') === v) { if (wasOwn) render(); showSaved('[data-fk="' + fk + '"]', v); return false; }
   change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });
   showSaved('[data-fk="' + fk + '"]', v); return true;
-};
-ACT.pohTkCopy = function (el, e) {
-  if (e) e.stopPropagation(); ui.pop = null;
-  var o = IX.cs[el.getAttribute('data-id')]; if (!o) { render(); return; }
-  var I = pohTkInfo(o); if (!I.lines.length) { render(); toast(I.mode ? '운송장 번호를 먼저 적어 줘' : '운송 방식(해운 | 항공)을 먼저 골라 줘'); return; }
-  var t = 'Tracking 은 아래 URL에서 확인하실 수 있습니다.\n' + I.lines.join('\n'), ok = function () { toast('트래킹 안내를 복사했어 (메일에 붙여 넣기)'); };
-  render();
-  try { navigator.clipboard.writeText(t).then(ok, function () { wkCopyOld(t); ok(); }); } catch (x) { wkCopyOld(t); ok(); }
 };
 CHG.pohSuSet = function (el) {
   var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(suWhen|suTeam|suPpl|suSt)$/.test(f)) return false;

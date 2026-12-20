@@ -92,8 +92,6 @@ html.sj .sudpop .sudr.sub textarea.pgi.pota{min-height:24px;padding:2px 7px;font
 .sudpop .sudab{height:24px;padding:0 8px;border:1px dashed var(--sj-line2,#c9ced8);border-radius:4px;background:#fff;font:inherit;font-size:12px;color:var(--sj-ink2);cursor:pointer}
 .sudpop .sudab:hover{border-style:solid;color:var(--sj-ink)}
 .sudpop .sudz{margin:2px 0 4px 38px;font-size:12px;color:var(--sj-ink3)}
-.sudpop .sudft{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--sj-line,#e3e6ec)}
-.sudpop .sudft small{font-size:11.5px;color:var(--sj-ink3)}
 html.sj.pres .poh .posud,html.sj.pres .poh .posuds{display:none}
 /* 시안 B(12/20): Set-up = 선적 표 오른쪽 열. 넓으면 항차 줄 높이에 칸, 좁으면 항차 밑 "└ Set-up" 하위 줄. 아직 시안(localStorage sj_sub) */
 .poh .posuhc,.poh .posuin{display:none}

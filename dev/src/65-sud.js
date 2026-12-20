@@ -6,7 +6,6 @@
  *   2 출장 인원 = 팀 줄 여러 개(번호 · 팀 = 글로벌CS팀 · 직접 적은 팀(기억) · 직접 입력 · 인원 · 이름(선택, 쉼표 · "외 n명")) + 팀 밑 세부 줄(예: 시스템 2 · 전장 1).
  *     세부 인원을 적으면 팀 인원 칸이 비어도 세부 합으로 셈, 직접 적은 팀 인원과 세부 합이 다르면 빨간 "세부 합 n". 맨 아래 합계 = 굵은 선 + 굵은 숫자(상시 "합계는 굵게").
  *   3 현장 대응 계획 = 번호 붙은 할 일 줄(체크 · 하위 줄). 처음엔 빈 목록, "틀 깔기" = 저장한 틀(없으면 기본 4줄, 일반 문구만)을 한 번에. "지금 목록을 틀로 저장" = 다음부터 이 목록.
- *   맨 아래 "Set-up 안내 복사" = 세 덩어리를 메일 글로(판 Set-up 줄 우클릭에도).
  * 판 줄: 팀이 하나 · 세부 없음 · 이름 없음이면 판의 지원 팀 · 인원 칸 = 창 첫 줄과 같은 자료(고치면 같이). 그보다 많으면 판엔 "글로벌CS팀 외 1팀" · "5명"(읽기만, 누르면 창).
  * 저장 = 항차(단일이면 P\u004f) 칸 더하기만: suRep('wait' | 'got') · suRepAt · suBook('1') · suCrew [{t, n, nm, lv}] · suPlan [{t, ok, lv}]. 옛 suTeam · suPpl = 상세 첫 줄로 보여 줌(지우지 않음).
  * 틀 = meta().suPlanTpl [{t, lv}]. 금주 변경사항 = 63-wk WK_SUC · WK_SUP · WK_CASE */
@@ -94,7 +93,7 @@ function sudRoCell(l, v, lab) {   // 상세에서 모은 값 = 읽기만(누르�
 function sudBoardLink(l) {
   var t = sudTotal(l), P = sudPlan(l).filter(function (x) { return String(x.t || '').trim(); }), late = sudLate(l), S = [];
   if (t != null) S.push(t + '명'); if (P.length) S.push('계획 ' + P.length + '개');
-  return '<button type="button" class="posud" data-a="suOpen" data-id="' + l.id + '" title="지원 팀 · 출장 일정 · 출장 인원 · 현장 대응 계획 (우클릭 = Set-up 안내 복사)">상세일정</button>' +   // 12/20 사용자 "설치 상세일정은 느낌표 없어도 돼" → 링크에 빨간 ! 안 붙임
+  return '<button type="button" class="posud" data-a="suOpen" data-id="' + l.id + '" title="지원 팀 · 출장 일정 · 출장 인원 · 현장 대응 계획">상세일정</button>' +   // 12/20 사용자 "설치 상세일정은 느낌표 없어도 돼" → 링크에 빨간 ! 안 붙임
     (S.length ? '<small class="posuds">' + esc(S.join(' · ')) + '</small>' : '');
 }
 ACT.suOpen = function (el, e) {
@@ -114,7 +113,6 @@ function sudPopHtml(p) {
   return '<div class="pop sudpop" role="dialog" aria-label="Set-up 상세일정"' + winAttr('sud', p.x, p.y) + '>' +
     '<div class="prch"><b>Set-up 상세일정<small>' + esc((po && po.pjPo ? 'P\u004f ' + String(po.pjPo).trim() + ' · ' : pono ? pono + ' · ' : '') + lab) + '</small></b><span class="winbs">' + winBtns('sud') + '<button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></span></div>' +
     '<div class="prcb poh sudet" data-id="' + l.id + '">' + (sudSec1(l, live, L) + sudSec2(l, live, L) + sudSec3(l, live, L)).replace(/>확인 필요<\/option>/g, '>선택</option>') + '</div>' +   // 창 안 = 느낌표 · "확인 필요" 없이(사용자 "상세일정은 느낌표 없어도 돼", 50-bang 이 .sudet 건너뜀)
-    '<div class="sudft"><button type="button" class="btn sm" data-a="sudCopy" data-id="' + l.id + '" title="출장 일정 · 출장 인원 · 현장 대응 계획을 메일에 붙일 글로 복사">Set-up 안내 복사</button><small>메일에 붙일 글 (1 · 2 · 3 그대로)</small></div>' +
   '</div>' + (p.menu ? bangPopHtml(p.menu) : '');
 }
 function sudHead(n, t, sub) { return '<h4 class="sudh"><b class="sudn">' + n + '</b>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</h4>'; }
@@ -248,35 +246,8 @@ ACT.sudTplSave = function (el, e) {
   change(function () { var m = meta(); m.suPlanTpl = T; touch('meta', m); }, '틀로 저장했어: ' + T.length + '줄 (다음부터 "틀 깔기"로 이 목록)');
 };
 
-/* ── Set-up 안내 복사 (메일 '설치 대응 인력 준비' 꼴: 덩어리 = ". 제목", 줄 = "•", 하위 = "-") ── */
-function sudCrewText(l) {
-  return sudGroups(sudCrew(l)).map(function (g) {
-    var N = sudGN(g), nm = String(g.r.t || '').trim(), who = String(g.r.nm || '').trim(), subs = g.subs.map(function (s) { var t = String(s.r.t || '').trim(), n = sudN(s.r.n); return t || n != null ? (t + (n != null ? ' ' + n + '인' : '')).trim() : ''; }).filter(Boolean);
-    if (!nm && !N.has && !who && !subs.length) return '';
-    var inner = [who, subs.join(', ')].filter(Boolean).join('; ');
-    return ((nm || '팀 미정') + (N.has ? ' ' + N.eff + '인' : '')) + (inner ? '(' + inner + ')' : '');
-  }).filter(Boolean).join(', ');
-}
-function sudMail(l) {
-  var B = '    •  ', S = '         - ', when = sudFixed(l) ? sudFixTxt(l) : String(l.suWhen || '').trim(), crew = sudCrewText(l), tot = sudTotal(l), L = ['설치 대응 인력 준비'];
-  var one = [];
-  if (when) one.push(B + '출장 일정 : ' + when + ' Set-up 일정에 맞춰 대응 예정' + (sudRepV(l) === 'got' ? '' : ' (고객사 요구 일정을 미리 회신해 주시면, 사전에 항공권 및 호텔 예약을 준비할 수 있도록 하겠습니다.)'));
-  if (crew) one.push(B + '예상 출장 인원 : ' + crew + (tot != null && sudGroups(sudCrew(l)).length > 1 ? ' — 총 ' + tot + '인' : ''));
-  if (one.length) L.push(' . 출장 일정 및 인원'), L.push.apply(L, one);
-  var P = sudPlan(l).filter(function (x) { return String(x.t || '').trim(); });
-  if (P.length) { L.push(' . 현장 대응 계획'); P.forEach(function (x) { L.push((x.lv ? S : B) + String(x.t).trim().replace(/\s*\n\s*/g, ' ')); }); }
-  if (L.length === 1) return '';
-  L.push('', '위 내용으로 확인 해주시기 바랍니다.');
-  return L.join('\n');
-}
-ACT.sudCopy = function (el, e) {
-  if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')]; if (!o) return;
-  if (ui.pop && ui.pop.type === 'sudctx') { ui.pop = null; render(); }
-  var t = sudMail(o); if (!t) { toast('적힌 게 없어 (시기 · 인원 · 계획 중 하나는 적어 줘)'); return; }
-  var ok = function () { toast('Set-up 안내를 복사했어 (메일에 붙여 넣기)'); };
-  try { navigator.clipboard.writeText(t).then(ok, function () { wkCopyOld(t); ok(); }); } catch (x) { wkCopyOld(t); ok(); }
-};
-/* 판 Set-up 줄 우클릭 = 상세일정 열기 · Set-up 안내 복사 (빈 칸 우클릭 = 느낌표 메뉴가 먼저) */
+/* 수주 118: "Set-up 안내 복사"(메일 글 복사) 전부 뺌 — 12/20 사용자 "안내 복사 이거 전체에서 다 빼. 아무것도 필요 없어" */
+/* 판 Set-up 줄 우클릭 = 상세일정 열기 (빈 칸 우클릭 = 느낌표 메뉴가 먼저) */
 if (SJ && typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
   var r = e.target && e.target.closest && e.target.closest('.poh .posur[data-id]'); if (!r || ui.modal || ui.linkFrom || e.defaultPrevented) return;
   var t = e.target; if ((t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.selectionStart !== t.selectionEnd && !t.readOnly) return;   // 글을 골라 둔 칸 = 브라우저 메뉴(복사)
@@ -287,7 +258,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('contextmen
 function sudCtxHtml(p) {
   var o = IX.cs[p.id]; if (!o) return '';
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx">' + esc(sudLab(o)) + ' Set-up</div>' +
-    '<button type="button" data-a="suOpen" data-id="' + o.id + '">상세일정 열기</button><button type="button" data-a="sudCopy" data-id="' + o.id + '">Set-up 안내 복사</button></div>';
+    '<button type="button" data-a="suOpen" data-id="' + o.id + '">상세일정 열기</button></div>';
 }
 /* 창 안 빈 칸 우클릭 = 느낌표 메뉴를 창 위에 따로(창은 그대로). 다른 데를 누르면 그 메뉴만 닫힘 */
 if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
