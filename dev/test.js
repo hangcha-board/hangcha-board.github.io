@@ -2766,7 +2766,7 @@ T['수주 관리표: 12/20 사용자 — 안 적은 칸 = 빨간 느낌표(기�
   const lid = await md.getAttribute('data-id'); await p.click('.pop .pbang'); await Z(); await p.waitForTimeout(500);
   assert.deepEqual((await cs(lid)).pjOk, { 'pohp-mode': 1 }, '항차 칸은 그 항차 자료에'); assert.equal(await p.locator('.poln[data-id="' + lid + '"]').count(), 1, '삭제는 안 됨');
   /* 도착지(Deliver to를 그대로 보여 주는 칸)도 비면 느낌표, 없애면 "—" */
-  const ds = R.locator('.poln[data-id="' + lid + '"] .poneed'); assert.deepEqual(await ds.evaluate(e => [e.classList.contains('bang'), e.textContent]), [true, '↓ 아래 공장명 입력']);   // 수주 105 사용자 "여기는 확인 필요 떠 있는데 내가 수정이 불가하잖아. 아래 공장명 입력하라고 해놔"
+  const ds = R.locator('.poln[data-id="' + lid + '"] .poneed'); assert.deepEqual(await ds.evaluate(e => [e.classList.contains('bang'), e.textContent]), [true, '↓ 공장명 입력']);   // 수주 105 사용자 "여기는 확인 필요 떠 있는데 내가 수정이 불가하잖아. 아래 공장명 입력하라고 해놔"
   await ds.click({ button: 'right' }); await Z(); await p.click('.pop .pbang'); await Z(); assert.deepEqual(await ds.evaluate(e => [e.classList.contains('bang'), e.textContent]), [false, '—']);
   /* 모델을 빼면 뒤 모델의 "없앤 칸" 기억이 그 모델을 따라감 */
   await R.locator('.poadd').click(); await Z(); await p.keyboard.type('MX-200'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
@@ -2860,7 +2860,7 @@ T['수주: 모든 글 칸에 긴 글 = 잘림(…) 없이 다 보임(12/20 사�
       });
       return bad; }, [where, W]);
     let bad = await scan('판');
-    for (const [sel, nm] of [['.ctab[data-tab="pjt"]', 'Major PJT'], ['.ctab.spectab', '스펙'], ['.ctab.dutytab', '업무 분장']]) {
+    for (const [sel, nm] of [['.ctab[data-tab="pjt"]', 'Major PJT'], ['.ctab.spectab', '스펙'], ['.ctab.dutytab', '업무 분장'], ['.ctab.memotab', 'Memo']]) {
       const t = p.locator(sel).first(); if (!(await t.count())) { bad.push(nm + ' 탭 없음'); continue; } await t.click(); await Z(); bad = bad.concat(await scan(nm));
     }
     if (bad.length) console.log([...new Set(bad)].join('\n')); assert.deepEqual([...new Set(bad)], [], '긴 글이 잘리는 글 칸');
@@ -2907,7 +2907,7 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
     const g = await p.evaluate(() => { const out = []; let wmax = 0; document.querySelectorAll('.poh').forEach(c => { const b = c.getBoundingClientRect(); wmax = Math.max(wmax, b.width);
       c.querySelectorAll('textarea, input, select, .pomck, .pohk, .poneed, button').forEach(x => { if (!x.offsetWidth) return; const r = x.getBoundingClientRect(); if (r.right > b.right + 1 || r.left < b.left - 1) out.push((x.dataset.fk || x.className) + ' ' + Math.round(r.right - b.right)); }); });
       return { out: out, wmax: Math.round(wmax), hs: document.documentElement.scrollWidth - window.innerWidth }; });
-    assert.deepEqual(g.out, [], vw + ' 폭: 카드 밖으로 나간 칸 없음'); assert.ok(g.hs <= 0, vw + ' 폭: 가로 스크롤 없음 ' + g.hs); assert.ok(g.wmax <= 1642, vw + ' 폭: 카드 폭 1640 이하 ' + g.wmax);
+    assert.deepEqual(g.out, [], vw + ' 폭: 카드 밖으로 나간 칸 없음 ' + JSON.stringify(g.out)); assert.ok(g.hs <= 0, vw + ' 폭: 가로 스크롤 없음 ' + g.hs); assert.ok(g.wmax <= 1642, vw + ' 폭: 카드 폭 1640 이하 ' + g.wmax);
     assert.deepEqual(await scan(), [], vw + ' 폭: 글 · 꾸밈 규칙 그대로');
   }
   /* 12/20 사용자 "왜 이리 띄우는 거야": 운송 · 인코텀즈 고른 값 = 글 길이만큼(가장 긴 보기 폭 X) */
@@ -3799,7 +3799,7 @@ T['수주 관리표: 12/19 저녁 사용자 — 이름표(PO No. · PO Date · G
   const ab = await R2.locator('.trkr[data-id="a2l0"]:not(.posub)').evaluate(r => { const g = s => r.querySelector('.trkc[data-f="' + s + '"]').getBoundingClientRect(); const sh = r.querySelector('.trkc[data-f="pjShip"]'), sR = Math.max(...[...sh.children].filter(c => !c.matches('.dwarn,.powu') && c.offsetWidth).map(c => c.getBoundingClientRect().right)); return [sR <= g('days').left + 1, g('days').right <= g('date').left + 1]; });   /* 95부터 소요일 칸은 출하일 글 끝 뒤 빈 곳까지 늘어남 */
   assert.deepEqual(ab, [true, true], '화살표가 두 날짜 사이');
   /* 항차 도착지 = 위 Deliver to 값 그대로 보여 주기만(12/19 밤 사용자 "출력만") */
-  assert.equal(await R2.locator('.trkr.poln[data-id="a2l0"] .podest').innerText(), '↓ 아래 공장명 입력', 'Deliver to 비면 아래 공장명 입력 안내(수주 105 사용자)');
+  assert.equal(await R2.locator('.trkr.poln[data-id="a2l0"] .podest').innerText(), '↓ 공장명 입력', 'Deliver to 비면 아래 공장명 입력 안내(수주 105 사용자)');
   await R2.locator('[data-fk="apf-a2-pjPlant"]').click(); await p.keyboard.type('Plant N'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await cs('a2')).pjPlant, 'Plant N'); assert.equal(await act(), 'apf-a2-pjFab:nav', 'Enter = 다음 칸(팹명, 순서 도시 → 공장 → 팹) 고르기 상태');
   await p.keyboard.press('Escape'); await Z();
@@ -4144,7 +4144,7 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   assert.deepEqual(await p.locator('.mpj thead .mpjin').evaluateAll(a => a.map(e => e.value)), ['Customer', 'Qty', 'Note'], '머리 줄 = 열 이름');
   assert.equal(await p.locator('.mpj tbody tr').count(), 3, '두 행 + 맨 아래 새 행');
   /* 칸 = 줄 목록. 새 줄 칸 = 글 · 밑줄 없음(12/20 사용자 "pjt에 한해서 여기에 입력하세요 숨기자. 너무 구분 안 된다 선들이"): 줄 있는 칸에선 접힘, 빈 칸은 칸 전체 */
-  assert.deepEqual(await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"] textarea').evaluateAll(a => a.map(e => e.value)), ['- first', ': sub', '- second'], '줄마다 따로(글 그대로)');
+  assert.deepEqual(await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"] textarea:not(.mpjnewin)').evaluateAll(a => a.map(e => e.value)), ['- first', ': sub', '- second'], '줄마다 따로(글 그대로)');   // 수주 108: 새 줄 칸도 textarea(긴 글 줄바꿈) → 빼고 셈
   assert.deepEqual(await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"] .mpjl').evaluateAll(a => a.map(e => e.className)), ['mpjl', 'mpjl sub', 'mpjl', 'mpjl mpjnl'], '":" 줄 = 하위 줄');
   /* 줄 날짜(12/20 사용자 "customer, product, maintool, process, item, qty 제외한 모든 열의 모든 요소에 날짜 · 지금 있는 건 오늘 날짜로") */
   assert.deepEqual(await p.locator('.mpj tr[data-pr="0"] td[data-pc="2"] .mpjd').allTextContents(), ['2026.12.20', '2026.12.20', '2026.12.20'], '있던 줄 = 2026.12.20');

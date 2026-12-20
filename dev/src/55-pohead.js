@@ -882,7 +882,7 @@ function pohMQ(l, live, self, M) {
 }
 function pohDestCell(l, c, live) {   // 항차 도착지 = 위 Deliver to 값을 그대로 보여 주기만(12/19 밤 사용자 "선적 도착지는 딜리버 투에서 그대로 불러와서 출력만"). 예전 항차 도착지 값(l.dest 등) · 대별 도착지(pjSplit/pjSets)는 저장만 남김
   var P = c || {}, V = POH_SITE.map(function (x) { return String(P[x[0]] || '').trim(); }).filter(Boolean);
-  return '<div class="trkc podest ro" data-f="dest" title="아래 Deliver to 값 (거기서 고침)">' + (V.length ? '<span class="trkro">' + esc(V.join(' · ')) + '</span>' : '<button type="button" class="podgo poneed" data-t="↓ 아래 공장명 입력" data-a="pohDestGo" data-id="' + P.id + '" title="이 칸은 아래 Deliver to 값을 보여 주기만 해. 누르면 Deliver to 공장명 칸으로">↓ 아래 공장명 입력</button>') + '</div>';   // 수주 105 사용자 "여기는 확인 필요 떠 있는데 내가 수정이 불가하잖아. 아래 공장명 입력하라고 해놔"
+  return '<div class="trkc podest ro" data-f="dest" title="아래 Deliver to 값 (거기서 고침)">' + (V.length ? '<span class="trkro">' + esc(V.join(' · ')) + '</span>' : '<button type="button" class="podgo poneed" data-t="↓ 공장명 입력" data-a="pohDestGo" data-id="' + P.id + '" title="이 칸은 아래 Deliver to 값을 보여 주기만 해. 누르면 Deliver to 공장명 칸으로">↓ 공장명 입력</button>') + '</div>';   // 수주 105 사용자 "여기는 확인 필요 떠 있는데 내가 수정이 불가하잖아. 아래 공장명 입력하라고 해놔"
 }
 ACT.pohDestGo = function (el, e) {
   if (e) e.stopPropagation(); var id = el.getAttribute('data-id'), q = document.querySelector('[data-fk="apf-' + id + '-pjPlant"]'); if (!q) return;
