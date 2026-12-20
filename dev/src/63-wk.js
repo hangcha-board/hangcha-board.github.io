@@ -7,11 +7,16 @@
  *   (기록마다 따로라 여러 기기에서 써도 안 섞이고 안 덮임). Ctrl+Z로 되돌리면 그 기록도 같이 빠짐(같은 되돌리기 한 번).
  * 같은 칸을 30초 안에 또 고치면(오타 고침) 한 줄로 합침. 칸마다 이번 주 흐름 전부: 36,600 → 40,000 (12.18 14:20) → 42,000 (12.19 09:10).
  * 보이는 것: 업체 > P\u004f > 항차(> 할 일 줄) 묶음, 늘 펼쳐 둔 글(접기 없음), 위에서부터 번호. 가져오기 · 모듈 틀은 기록 안 함. 12주 지난 기록은 치움 */
-var WK_KEEP = 12, WK_MERGE = 30000, WK_SKIP = 0, WK_HINT = null;
+var WK_KEEP = 12, WK_MERGE = 30000, WK_SKIP = 0, WK_HINT = null, WK_NOTE = null;
 /* 지금 고친 칸(바꿈 이벤트가 난 칸): 모델 줄 · Main Tool 카드를 처음 저장할 때 화면에만 보이던 값(기본 인렛 4, 스펙 탭 값, 옛 자리 값)이 같이 저장되는데, 그건 사람이 바꾼 게 아니라서 뺄 때 씀 */
-if (typeof document !== 'undefined') document.addEventListener('change', function (e) {
+if (typeof window !== 'undefined') window.addEventListener('change', function (e) {
   var el = e.target && e.target.closest && e.target.closest('[data-c]'); if (!el) return;
-  WK_HINT = { id: el.getAttribute('data-id') || '', k: el.getAttribute('data-k'), f: el.getAttribute('data-f') || '', j: el.getAttribute('data-j'), t: Date.now() };
+  wkHintSet(el);
+}, true);
+function wkHintSet(el) { WK_HINT = { id: el.getAttribute('data-id') || '', k: el.getAttribute('data-k'), f: el.getAttribute('data-f') || '', j: el.getAttribute('data-j'), t: Date.now(), el: el }; }
+if (typeof window !== 'undefined') window.addEventListener('keydown', function (e) {   // Enter · Tab으로 저장하는 칸(바꿈 이벤트보다 저장이 먼저, 저장 처리보다 먼저 듣게 window)
+  if ((e.key !== 'Enter' && e.key !== 'Tab') || e.isComposing) return;
+  var el = e.target && e.target.closest && e.target.closest('[data-c]'); if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) wkHintSet(el);
 }, true);
 function wkHintAt(id, i, f, j) {   // 이 칸이 지금 고친 칸인가(힌트 없으면 모름 = 참)
   var h = WK_HINT; if (!h || h.id !== id || Date.now() - h.t > 3000) return null;
@@ -19,7 +24,7 @@ function wkHintAt(id, i, f, j) {   // 이 칸이 지금 고친 칸인가(힌트 
   return String(h.k) === String(i) && hf === f && (j == null || h.j == null || String(h.j) === String(j));
 }
 var WK_CASE = {
-  name: '이름', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoKind: 'P\u004f 종류', pjKind: '제품', qty: '수량', model: '모델',
+  name: '이름', pjStg: 'RFQ / P\u004f 단계', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjPoKind: 'P\u004f 종류', pjKind: '제품', qty: '수량', model: '모델',
   date: '도착 희망일', pjShip: '공장(GST) 출하일', pjEta: '도착 예정', pjMail: '메일 일정', pjAcc: '30% 승인', pjPay1: '70% 대금', pjPay2: '30% 대금',
   mode: '운송', pjInco: '인코텀즈', pjSplit: '도착지', pjSets: '항차 수', pjAgent: '수요처', pjEndU: 'End-user', pjEuSame: 'End-user', pjCuT: '고객 구분',
   pjCountry: '국가명', pjPlace: '도시명', pjPlant: '공장명', pjFab: '팹명', pjTool: 'Main Tool', pjProc: 'Process', pjCh: '채널 수', pjInlet: '인렛 수',
@@ -42,6 +47,7 @@ function wkWhen(t) { return wkDay(t) + ' ' + fmtHM(t); }
 function wkEsc(v) { return v === '' ? '<span class="wkz">(빈 칸)</span>' : esc(v); }
 /* 값 → 보이는 글 */
 function wkFmt(k, v, cn) {
+  if (k === 'pjStg' && cn === 'cases') return v === 'rfq' ? 'RFQ' : 'P\u004f';   // 없으면 P\u004f
   if (v == null || v === '' || v === false) return '';
   if (Array.isArray(v)) return cn === 'items' && k === 'pids' ? v.map(function (id) { var p = IX.person && IX.person[id]; return p ? p.name : ''; }).filter(Boolean).join(', ') : v.filter(function (x) { return x !== '' && x != null && typeof x !== 'object'; }).join(', ');
   if (typeof v === 'object') return '';
@@ -127,7 +133,9 @@ function wkSkipCase(c) { return !c || c.companyId === (typeof TPL_CO !== 'undefi
 /* change() 끝에서: before = 바꾸기 전 자료(JSON 글) */
 function wkLogAfter(before) {
   if (!SJ || WK_SKIP || !before) return;
+  try { if (typeof rfqAfterEdit === 'function') rfqAfterEdit(WK_HINT); } catch (e) {}   // RFQ 값 표시 · 대조 풀기(64-rfq.js)
   try { wkDiff(JSON.parse(before)); } catch (e) {}
+  if (WK_NOTE) { var c = IX.cs[WK_NOTE.r], w = c && !wkSkipCase(isLot(c) ? IX.cs[c.parent] : c) && wkWhere('cases', c); if (w) { var t = now(); wkPut(Object.assign({ k: 'cases', r: c.id, p: '', l: WK_NOTE.l + ' · P\u004f와 같음 확인', a: WK_NOTE.v, b: WK_NOTE.v, ev: 'ok' }, w), t); } WK_NOTE = null; }   // 우클릭 "P\u004f와 같음 확인"(값은 그대로라 견줘서는 안 나옴)
   WK_HINT = null;
 }
 function wkDiff(P) {

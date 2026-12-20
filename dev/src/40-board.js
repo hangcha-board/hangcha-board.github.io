@@ -909,7 +909,9 @@ ACT.stepPop = function (el, e) {
 };
 function popHtml() {   // 빈 칸 우클릭(50-bang.js): 느낌표 없애기 · 다시 살리기 한 줄을 그 자리 메뉴 맨 위에
   if (ui.pop.type === 'bang') return bangPopHtml(ui.pop);
-  return ui.pop.bang ? bangInject(popHtml0(), ui.pop) : popHtml0();
+  if (ui.pop.type === 'rfq') return rfqPopHtml(ui.pop);   // RFQ 때 적은 값 "P\u004f와 같음 확인"(64-rfq.js)
+  var h = ui.pop.bang ? bangInject(popHtml0(), ui.pop) : popHtml0();
+  return ui.pop.rfq ? rfqInject(h, ui.pop) : h;
 }
 function popHtml0() {
   if (ui.pop.type === 'ef') return efPopHtml(ui.pop);
