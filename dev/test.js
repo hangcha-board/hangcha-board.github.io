@@ -2563,8 +2563,8 @@ T['수주: 12/19 밤 사용자 — 업무 분장 탭(팀 | 내용 두 열, Enter
   const pd = R.locator('input.podin'), old = (await cs('a2')).pjPoD || '';
   await pd.click(); await p.keyboard.press('Control+a'); await p.keyboard.type('21/11'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await cs('a2')).pjPoD || '', old, '저장 안 함'); assert.equal(await act(), 'pohd-a2', '커서 그대로');
-  assert.equal(await pd.getAttribute('aria-invalid'), 'true'); assert.equal(await R.locator('.pohd .dwarn').innerText(), '날짜를 확인하세요 (3/15 · 2026-03-15 꼴)', '칸 아래 빨간 글(창 없음)');
-  const wb = await R.locator('.pohd .dwarn').boundingBox(), ib = await pd.boundingBox(); assert.ok(wb.y >= ib.y + ib.height - 1, '칸 바로 아래');
+  assert.equal(await pd.getAttribute('aria-invalid'), 'true'); assert.equal(await R.locator('.pohd .dwarn').innerText(), '날짜 확인 (3/15 꼴)', '수주 147: 머리 띠는 칸 오른쪽 짧은 글'); assert.ok(await R.locator('.pohd .dwarn').evaluate(w => { const i = w.parentElement.querySelector('input').getBoundingClientRect(), r = w.getBoundingClientRect(); return r.left >= i.right && r.top < i.bottom; }), '칸 오른쪽 같은 줄(띠 안 늘어남)'); assert.equal(await R.locator('.pohd .dwarn').getAttribute('title'), '날짜를 확인하세요 (3/15 · 2026-03-15 꼴)', '칸 아래 빨간 글(창 없음)');
+  const wb = await R.locator('.pohd .dwarn').boundingBox(), ib = await pd.boundingBox(); assert.ok(wb.x >= ib.x + ib.width - 1 && wb.y < ib.y + ib.height, '수주 147: 칸 바로 오른쪽(띠 안 늘어남)');
   await p.keyboard.press('Control+a'); await p.keyboard.type('2026-12-15'); await p.keyboard.press('Enter'); await Z();
   assert.equal((await cs('a2')).pjPoD, '2026.12.15', '바른 날짜는 저장'); assert.equal(await R.locator('.dwarn').count(), 0, '경고 사라짐');
   await R.locator('[data-fk="trk-a2l0-pjShip"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('2/31'); await p.keyboard.press('Enter'); await Z();
@@ -5270,6 +5270,20 @@ T['수주 146: 떠 있는 동그란 단추(사용자 "누르면 업체 리스트
   await p.click('#cofab'); await Z(); await p.mouse.click(600, 600); await Z(); assert.equal(await M(), 0, '밖 누르면 닫힘');
   await p.click('#cofab'); await Z(); const nm = await p.locator('#cofabm .cfi').nth(1).locator('.cft').textContent(); await p.locator('#cofabm .cfi').nth(1).click(); await Z();
   assert.equal(await M(), 0, '고르면 닫힘'); assert.equal(await p.locator('.bttl').first().inputValue(), nm, '고른 업체로 감');
+  const bs = await p.locator('#cofab').boundingBox(); await p.mouse.move(bs.x + 22, bs.y + 22); await p.mouse.down(); await p.mouse.move(bs.x + 22 - 300, bs.y + 22 - 200, { steps: 6 }); await p.mouse.up(); await Z();
+  assert.equal(await M(), 0, '끌기는 팝업 안 엶'); const b1 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b1.x - (bs.x - 300)) < 4 && Math.abs(b1.y - (bs.y - 200)) < 4, '끈 자리로 ' + JSON.stringify([b1, bs]));
+  await p.reload(); await p.waitForTimeout(800); const b2 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b2.x - b1.x) < 4 && Math.abs(b2.y - b1.y) < 4, '자리 기억');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 147: 배율 110% 에서도 동그란 단추 처음 자리 = 할 일 판 바로 왼쪽 · 수주 146: 떠 있는 동그란 단추(사용자 "누르면 업체 리스트가 툭 팝업으로" · "드래그하면 위치 바꿀 수 있는") — 누르면 업체 목록 · 고르면 그 업체 · Esc · 밖 누르면 닫힘 · 끌면 자리 옮김 + 기억'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1914, height: 875 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(400); await p.evaluate(() => { const u = JSON.parse(localStorage.getItem('sj_ui') || '{}'); u.zoom = 1.1; localStorage.setItem('sj_ui', JSON.stringify(u)); }); await p.reload(); await p.waitForTimeout(900); assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).zoom), '1.1', '배율 110%');
+  const M = () => p.evaluate(() => { const m = document.getElementById('cofabm'); return m && !m.hidden ? m.querySelectorAll('.cfi').length : 0; });
+  const k = await p.locator('.tkp').boundingBox(), b0 = await p.locator('#cofab').boundingBox(); assert.ok(b0 && b0.x + b0.width <= k.x + 2 && b0.x > k.x - 80, '처음 자리 = 할 일 판 바로 왼쪽 ' + JSON.stringify([b0, k.x]));
+  await p.click('#cofab'); await Z(); const n = await M(); assert.ok(n >= 2, '누르면 업체 목록(전체 + 업체) ' + n);
+  await p.keyboard.press('Escape'); await Z(); assert.equal(await M(), 0, 'Esc = 닫힘');
+  await p.click('#cofab'); await Z(); await p.mouse.click(600, 600); await Z(); assert.equal(await M(), 0, '밖 누르면 닫힘');
+  await p.click('#cofab'); await Z(); const nm = await p.locator('#cofabm .cfi').nth(1).locator('.cft').textContent(); await p.locator('#cofabm .cfi').nth(1).click(); await Z();
+  assert.equal(await M(), 0, '고르면 닫힘'); assert.equal(await p.locator('.bttl').first().inputValue(), nm, '고른 업체로 감'); const hh = await p.locator('.bhead').first().evaluate(e => [e.getBoundingClientRect().height, getComputedStyle(e).display]); assert.ok(hh[0] < 44 && hh[1] === 'flex', '수주 147: 업체 머리 한 줄(전체 › + 제목, 높이 절반) ' + hh); assert.equal(await p.locator('.bcrumb .bcur').isVisible(), false, '경로 끝 업체 이름(제목과 같음) 숨김');
   const bs = await p.locator('#cofab').boundingBox(); await p.mouse.move(bs.x + 22, bs.y + 22); await p.mouse.down(); await p.mouse.move(bs.x + 22 - 300, bs.y + 22 - 200, { steps: 6 }); await p.mouse.up(); await Z();
   assert.equal(await M(), 0, '끌기는 팝업 안 엶'); const b1 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b1.x - (bs.x - 300)) < 4 && Math.abs(b1.y - (bs.y - 200)) < 4, '끈 자리로 ' + JSON.stringify([b1, bs]));
   await p.reload(); await p.waitForTimeout(800); const b2 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b2.x - b1.x) < 4 && Math.abs(b2.y - b1.y) < 4, '자리 기억');

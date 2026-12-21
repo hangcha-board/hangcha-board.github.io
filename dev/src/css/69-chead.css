@@ -1,0 +1,10 @@
+/* 수주 147: 업체 머리 높이 절반 (12/21 사용자 "높이를 절반으로 줄여 · 이렇게 공간이 필요 없다고")
+ * 경로 줄(전체 › 업체)을 제목 줄 왼쪽으로 합침 → 한 줄. 업체만 고른 화면은 경로 끝 업체 이름(바로 옆 제목과 같음)을 숨겨 "전체 ›  AMAT". 위 여백 18 → 6 */
+html.sj:not(.tnav) .main.sj .bhead:has(>.bcrumb){display:flex;align-items:center;gap:8px;padding:6px 2px 0}
+html.sj:not(.tnav) .main.sj .bhead>.bcrumb{flex:none;margin:0}
+html.sj:not(.tnav) .main.sj .bhead>.bcrumb .bcur{display:none}
+html.sj:not(.tnav) .main.sj .bhead>.btop{flex:1;min-width:0}
+html.sj:not(.tnav) .main.sj.ap:not(.ph) .bstick:has(.bcrumb)>.pjtop>.pjbar{top:5px}   /* 프레젠테이션 · 찾기 = 제목 줄 높이 */
+/* 수주 147: P\004f 머리 띠(P\004f Date · RFQ 접수일) 날짜 경고 = 칸 오른쪽 한 줄(띠 높이 안 늘어남, 사용자 "여기도 이렇게 늘어나지 않게 해"). 긴 설명은 마우스 올리면 */
+.poh .pohd .dcol{flex-direction:row;align-items:center;gap:6px}
+.poh .pohd .dcol>.dwarn{margin-top:0;white-space:nowrap}
