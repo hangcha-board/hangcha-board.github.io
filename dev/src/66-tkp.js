@@ -13,7 +13,7 @@ var TKP = 0, TKPM = '', TKPZ = 1, TKPH = 0;   // 이번에 그린 할 일 판: �
  *   ② 카드를 84% 까지만 줄이면 됨 = 옆 판 420 + P\u004f 카드 쪽만 조금 작게(--tkp-z, 선적 줄이 1068 밑으로는 못 줄어서)
  *   ③ 그보다 좁음(노트북 1280 · 1366 · 1440 · 1536) = 화면 아래에 붙는 판(.tkdock): 높이 --tkp-h, 위 경계를 끌어 조절(이 기기에 기억 hc_tkph), 안은 Task1~4 가로 4열(예전 Task 카드 그대로)
  *   없음 = (수주 136: 손가락 기기도 PC와 같음, 사용자 "뭐든 똑같이") · 판 자리 760 미만 · 높이 380 미만 · 프레젠테이션 · 간단히 보기 · 다른 탭 · 인쇄 */
-var TKP_LW = 1144, TKP_BOARD = TKP_LW + 24, TKP_MIN = 420, TKP_MAX = 520, TKP_ZMIN = 0.8, TKP_DOCKW = 760, TKP_DOCKH = 380;
+var TKP_LW = 1144, TKP_BOARD = TKP_LW + 24, TKP_MIN = 300, TKP_MAX = 400, TKP_ZMIN = 0.8, TKP_ZLAST = 0.55, TKP_DOCKW = 760, TKP_DOCKH = 380;
 function tkpPane() { var b = document.querySelector('.main.board > .bpane'); return b && b.clientWidth && !document.documentElement.classList.contains('pres') ? b : null; }
 function tkpAvail() {
   var b = tkpPane(); if (b) return b.clientWidth;
@@ -35,8 +35,9 @@ function tkpCalc() {   // → { m, w, z, h }
   if (!SJ || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
   var a = tkpAvail(), pref = tkpPref(), w = pref;   // 판 폭 = 정한 폭 그대로(기본 520), 가운데 칸이 0.8배 밑으로 가야 할 때만 판을 420(직접 더 좁혔으면 그 폭)까지 줄임
   if ((a - w) / TKP_BOARD < TKP_ZMIN) w = Math.max(Math.min(TKP_MIN, pref), Math.floor(a - TKP_BOARD * TKP_ZMIN));
-  var z = Math.min(1, Math.floor((a - w) / TKP_BOARD * 1000) / 1000);
+  var z = Math.min(1, Math.floor(Math.min((a - w) / TKP_BOARD, (a - w - 24) / TKP_LW) * 1000) / 1000);   // 수주 151: 판 안 여백(24)은 줄지 않으니 많이 줄일 땐 따로 뺌(1366 에서 3px 넘침)
   if (z >= TKP_ZMIN) return { m: 's', w: w, z: z, h: 0 };
+  if (z >= TKP_ZLAST) return { m: 's', w: w, z: z, h: 0 };   // 수주 151(12/21 사용자 "할일쪽 폭을 못줄이나? · 자꾸 이런 짓 하지 마" = 아래로 내려간 할 일 판): 판을 300까지 줄이고도 모자라면 가운데 칸을 0.55배까지 더 줄여서라도 늘 오른쪽. 아래 판은 그보다 좁을 때만(최후)
   var H = tkpAvailH(); if (a < TKP_DOCKW || H < TKP_DOCKH) return off;
   return { m: 'd', w: 0, z: Math.min(1, Math.floor(a / TKP_BOARD * 1000) / 1000), h: tkpDockH(H) };
 }

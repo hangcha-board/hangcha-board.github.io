@@ -465,3 +465,6 @@
 - 수주 148 · 원래 앱 206: 69-chead.css 항차 줄 .trkc 경고 nowrap 옆으로, 55-pohead pohDaysFit 화살표 시작 = 경고 글 뒤(경고도 잼), DATE_SHORT. 검사 '수주 148', 옛 '출하일 칸 바로 아래' 검사 → 오른쪽
 - 수주 149 · 원래 앱 207: 30-core headerHtml SJ = '' · sjTools(톱니) · menuHtml sjmenu 맨 위 sync+zoom, 54-modtpl sjTabStrip 끝에 sjTools, css/69-ctools.css · 69-tone.css. 항차 줄 경고 옆 한 줄은 판 1500 미만이면 칸 밑(1280 카드 넘침 막음)
 - 수주 150 · 원래 앱 208: 30-core SJ_THEMES · sjTheme, 68-cofab ACT.sjTheme, css/69-tone.css 테마 변수, 41-lanes hc_railfix150, 55-pohead pohDaysFit wbelow, changes.json sujuAt 144 채움
+
+## 수주 151
+- 66-tkp.js: TKP_MIN 300 · TKP_MAX 400 · TKP_ZLAST 0.55(이 위면 옆 판 유지, z 는 판 폭 빼고 계산). 52-sjap apMDs(올해 M/D). css/69-tkp.css 끝 = 판 안 간소화 + 꼬리 단추 바로 보이기(.tkp .ln:hover>.tail). 검사 '수주 151', 132 는 노트북 폭 옆 판 · 1100 아래 판.

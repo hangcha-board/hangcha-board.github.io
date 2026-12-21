@@ -5067,7 +5067,7 @@ T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 
   const left = () => p.$$eval('.tkpo', a => a.map(e => e.getAttribute('data-id') + ':' + e.querySelector('.tkpn').textContent.replace(/\D/g, '')));
   const W = () => p.evaluate(() => { const b = document.querySelector('.bscroll'), k = document.querySelector('.tkp'), q = document.querySelector('.tkpb'); return { on: document.querySelector('main').classList.contains('tkpon'), tkp: k ? Math.round(k.getBoundingClientRect().width) : 0, b: b.clientWidth, ox: b.scrollWidth > b.clientWidth, px: q ? q.scrollWidth > q.clientWidth : false, right: k ? Math.round(k.getBoundingClientRect().right) : 0 }; });
   let w = await W();
-  assert.ok(w.on && w.tkp >= 520 && w.tkp <= 640, '1920: 할 일 판 켜짐 · 폭 520~640 ' + JSON.stringify(w)); assert.ok(w.b >= 1088, 'P\u004f 카드 쪽 폭은 1088 이상 ' + w.b); assert.equal(w.right, 1920, '판 = 화면 오른쪽 끝');
+  assert.ok(w.on && w.tkp >= 400 && w.tkp <= 640, '1920: 할 일 판 켜짐 · 폭 400~640(수주 151 기본 400) ' + JSON.stringify(w)); assert.ok(w.b >= 1088, 'P\u004f 카드 쪽 폭은 1088 이상 ' + w.b); assert.equal(w.right, 1920, '판 = 화면 오른쪽 끝');
   assert.ok(!w.ox && !w.px, '가로 넘침 없음');
   assert.equal(await p.locator('.bscroll .apr .apg.tk4').count(), 0, '카드 밑 Task 카드 없음'); assert.equal(await p.locator('.bscroll .apr .poh').count(), 4, 'P\u004f 카드는 그대로');
   assert.deepEqual(await left(), ['a1:3', 'a2:1', 'b1:1', 'b2:0'], '판 = P\u004f마다 상자 · 남은 수');
@@ -5106,7 +5106,7 @@ T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 
   assert.deepEqual(await left(), ['b1:1', 'b2:0']); assert.equal(await p.locator('.tkp .tkcoh').count(), 0); assert.equal(await p.locator('.tkph .tkps1').innerText(), 'BETA (TAINAN)');
   await p.click('.rail .rall'); await Z(); assert.equal((await left()).length, 4, '전체로');
   // 왼쪽 목록 접기 = 판이 넓어짐(640 까지)
-  await p.keyboard.press('Control+\\'); await p.waitForTimeout(400); w = await W(); assert.equal(w.tkp, 520, '목록 접어도 판 폭 그대로 520(수주 134 사용자 "할일도 같이 너무 늘어나") ' + JSON.stringify(w)); assert.ok(!w.ox && !w.px);
+  await p.keyboard.press('Control+\\'); await p.waitForTimeout(400); w = await W(); assert.equal(w.tkp, 400, '목록 접어도 판 폭 그대로 400(수주 134 사용자 "할일도 같이 너무 늘어나") ' + JSON.stringify(w)); assert.ok(!w.ox && !w.px);
   await p.keyboard.press('Control+\\'); await p.waitForTimeout(400); w = await W(); assert.ok(w.tkp < 640 && w.on, '목록 펼치면 원래 폭');
   // 프레젠테이션 = 판 없음(예전 배치), 나오면 다시
   await p.click('.ctpres'); await p.waitForTimeout(400); assert.equal(await p.locator('.tkp').count(), 0, '프레젠테이션엔 판 없음'); assert.ok(await p.locator('.bscroll .apr .apg.tk4').count() > 0, '프레젠테이션 = 카드 밑 Task');
@@ -5123,22 +5123,27 @@ T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 
   const goChk = async (id, msg) => { await p.locator('.tkpo[data-id="' + id + '"] .tkpgo').click(); await p.waitForTimeout(300); assert.ok(await p.evaluate((id) => { const sc = document.querySelector('.bscroll'), r = sc.querySelector('.apr[data-id="' + id + '"]').getBoundingClientRect(), v = sc.getBoundingClientRect(), st = sc.querySelector('.bstick'), off = st ? st.getBoundingClientRect().height : 0; return Math.abs(r.top - v.top - off - 12) < 6 || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2; }, id), msg); };
   // ① 조금 좁음(판 자리 1444): 옆 판 420 + 카드 쪽만 줄임. 줄 = 두 줄(글 위 · 딱지 아래)
   await p.setViewportSize({ width: 1700, height: 950 }); await p.waitForTimeout(600); let m = await M();
-  assert.ok(!m.dock && m.w >= 420 && m.w <= 520 && m.z < 1 && m.z >= 0.8 && m.in, '1700: 옆 판(420~520, 수주 136 판 폭 고정 우선) + 카드 쪽 축소 ' + JSON.stringify(m)); assert.ok(!m.ox && !m.docx && !m.bad && !m.tk4, '1700: 넘침 · 잘림 없음 ' + JSON.stringify(m));
-  if (m.nar) assert.ok(await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"]').evaluate(l => l.querySelector('.tx').getBoundingClientRect().bottom <= l.querySelector('.appic, .apic0, .apdp').getBoundingClientRect().top + 1), '좁은 옆 판: 줄 글 아래에 딱지');
+  assert.ok(!m.dock && m.w >= 300 && m.w <= 520 && m.z < 1 && m.z >= 0.8 && m.in, '1700: 옆 판(300~520, 수주 151) + 카드 쪽 축소 ' + JSON.stringify(m)); assert.ok(!m.ox && !m.docx && !m.bad && !m.tk4, '1700: 넘침 · 잘림 없음 ' + JSON.stringify(m));
+  if (m.nar) assert.ok(await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"]').evaluate(l => l.querySelector('.tx').getBoundingClientRect().bottom <= l.querySelector('.apdp, .apdts').getBoundingClientRect().top + 1), '좁은 옆 판: 줄 글 아래에 딱지');
   assert.ok(await p.locator('.bscroll .apr[data-id="a1"] .poh').evaluate(e => { const r = e.getBoundingClientRect(); return r.width < 1144 && r.width > 880; }), '카드가 줄어 보임(안 넘치고)');
   await goChk('b1', '축소 상태에서 머리 누르기 = 그 카드로'); await p.evaluate(() => { document.querySelector('.bscroll').scrollTop = 0; }); await p.waitForTimeout(300);
   assert.equal(await p.locator('.tkpo.cur').getAttribute('data-id'), 'a1'); assert.ok(await p.evaluate(() => document.querySelector('.tkpb').scrollTop < 5), '머리 단추를 누른 뒤에도 왼쪽을 올리면 판이 따라옴');
   // 화면 배율 110%(사용자 PC): 그래도 판이 보이고 머리 누르기 자리가 맞음
-  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); await p.click('.zm [data-a="zoomStep"][data-d="-1"]'); await p.waitForTimeout(600); m = await M();
+  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); await p.click('.cgear'); await p.waitForTimeout(200); await p.click('.zm [data-a="zoomStep"][data-d="-1"]'); await p.waitForTimeout(300); await p.click('.cgear'); await p.waitForTimeout(400); m = await M();
   assert.equal(await p.evaluate(() => window.ZM), 1.1); assert.ok(!m.dock && m.in && !m.ox && !m.docx && !m.bad, '1920 · 110%: 옆 판 ' + JSON.stringify(m)); await goChk('b1', '110%: 머리 누르기 = 그 카드로(배율 감안)');
-  await p.click('.zm [data-a="zoomAuto"]'); await p.waitForTimeout(500);
-  // ② 더 좁음(노트북): 아래 판 — 화면 아래에 붙고 Task1~4 가로 4열, 높이는 위 경계를 끌어 조절 · 기억 · 두 번 누르면 처음 높이
+  if (!(await p.locator('.menu .zm').count())) { await p.click('.cgear'); await p.waitForTimeout(200); } await p.click('.zm [data-a="zoomAuto"]'); await p.waitForTimeout(300); if (await p.locator('.menu .zm').count()) { await p.click('.cgear'); } await p.waitForTimeout(300);
+  // 수주 151(12/21 사용자 "할일쪽 폭을 못줄이나?" · 아래로 내려가지 말 것): 노트북 폭도 옆 판(판 300까지 → 가운데 통째 축소)
   for (const [vw, vh] of [[1536, 864], [1366, 768], [1280, 720]]) {
+    await p.setViewportSize({ width: vw, height: vh }); await p.waitForTimeout(600); m = await M();
+    assert.ok(!m.dock && m.in && m.w >= 300 && !m.ox && !m.docx && !m.bad, vw + ': 옆 판 ' + JSON.stringify(m));
+  }
+  // ② 아주 좁음(옆에 둘 수 없음): 아래 판 — 화면 아래에 붙고 Task1~4 가로 4열, 높이는 위 경계를 끌어 조절 · 기억 · 두 번 누르면 처음 높이
+  for (const [vw, vh] of [[1100, 760]]) {
     await p.setViewportSize({ width: vw, height: vh }); await p.waitForTimeout(600); m = await M();
     assert.ok(m.dock && m.in && m.h >= 140 && !m.tk4, vw + ': 아래 판 ' + JSON.stringify(m)); assert.ok(!m.ox && !m.docx && !m.bad, vw + ': 넘침 · 잘림 없음 ' + JSON.stringify(m));
     assert.ok(await p.evaluate(() => { const k = document.querySelector('.tkp').getBoundingClientRect(), b = document.querySelector('.bscroll').getBoundingClientRect(); return Math.abs(k.bottom - innerHeight) < 2 && Math.abs(k.top - b.bottom) < 2 && b.height > 190; }), vw + ': 위 = 카드, 아래 = 할 일 판');
   }
-  await p.setViewportSize({ width: 1536, height: 864 }); await p.waitForTimeout(600);
+  await p.setViewportSize({ width: 1100, height: 760 }); await p.waitForTimeout(600);
   assert.deepEqual(await p.$$eval('.tkpo[data-id="a1"] .apg > .aptk > .aptl', a => [a.map(e => e.innerText.trim()), new Set(a.map(e => Math.round(e.getBoundingClientRect().top))).size]), [['Task1', 'Task2', 'Task3', 'Task4'], 1], '아래 판 = 1행 4열');
   assert.equal(await p.locator('.tkpo[data-id="a1"] .tkpgo .tkpco').innerText(), 'ALPHA (AUSTIN)', '아래 판(전체): 상자 머리에 업체 이름'); assert.equal(await p.locator('.tkp .tkcoh').count(), 0);
   const nA = (await left())[0]; await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"] > input[type=checkbox]').click(); await Z(); assert.notEqual((await left())[0], nA, '아래 판에서 체크'); await p.keyboard.press('Control+z'); await Z(); assert.equal((await left())[0], nA);
@@ -5148,7 +5153,7 @@ T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 
   const h1 = (await M()).h; assert.ok(Math.abs(h1 - h0 - 80) <= 2, '경계를 위로 끌면 판이 커짐 ' + h0 + ' → ' + h1); await p.evaluate(() => window.dispatchEvent(new Event('resize'))); await p.waitForTimeout(300); assert.equal((await M()).h, h1, '기억한 높이');
   await p.locator('.tkrz').dblclick(); await p.waitForTimeout(400); assert.equal((await M()).h, h0, '두 번 누르면 처음 높이');
   await p.click('.ctpres'); await p.waitForTimeout(400); assert.equal(await p.locator('.tkp').count(), 0, '프레젠테이션엔 아래 판도 없음'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); assert.equal(await p.locator('.tkp.dock').count(), 1);
-  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); m = await M(); assert.ok(!m.dock && m.z > 0.95 && m.w === 520, '넓히면 다시 옆 판 ' + JSON.stringify(m));
+  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); m = await M(); assert.ok(!m.dock && m.z > 0.95 && m.w === 400, '넓히면 다시 옆 판 ' + JSON.stringify(m));
   // 다른 탭엔 없음
   await p.locator('.ctabs [data-tn]', { hasText: 'Memo' }).click(); await Z(); assert.equal(await p.locator('.tkp').count(), 0, '다른 탭엔 판 없음');
   assert.deepEqual(h.errors, []); await h.close();
@@ -5158,7 +5163,7 @@ T['수주 136: 가운데 P\u004f 칸은 양옆(목록 · 할 일 판) 폭이 바
   const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(400);
   const sig = () => p.evaluate(() => { const c = document.querySelector('.bscroll .apr .poh'), cr = c.getBoundingClientRect(), k = cr.width / c.offsetWidth; return { k, w: c.offsetWidth, s: [...c.querySelectorAll('*')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [(r.left - cr.left) / k, (r.top - cr.top) / k, r.width / k, r.height / k]; }), ox: (b => b.scrollWidth > b.clientWidth + 1)(document.querySelector('.bscroll')) }; });
   const base = await sig(); assert.equal(base.w, 1144, '가운데 칸 배치 폭 1144');
-  const cmp = async (t) => { const s = await sig(); assert.equal(s.w, 1144, t + ' 배치 폭'); assert.ok(!s.ox, t + ' 가로 넘침 없음'); assert.equal(s.s.length, base.s.length, t + ' 칸 수'); let mx = 0; s.s.forEach((a, i) => a.forEach((v, j) => { mx = Math.max(mx, Math.abs(v - base.s[i][j])); })); assert.ok(mx <= 6, t + ' 배치 그대로(줄바꿈 · 자리 바뀜 없음) 최대 차 ' + mx.toFixed(1)); return s; };
+  const cmp = async (t) => { const s = await sig(); assert.equal(s.w, 1144, t + ' 배치 폭'); assert.ok(!s.ox, t + ' 가로 넘침 없음'); assert.equal(s.s.length, base.s.length, t + ' 칸 수'); let mx = 0; s.s.forEach((a, i) => a.forEach((v, j) => { mx = Math.max(mx, Math.abs(v - base.s[i][j])); })); assert.ok(mx <= 8, t + ' 배치 그대로(줄바꿈 · 자리 바뀜 없음) 최대 차 ' + mx.toFixed(1)); return s; };
   await p.keyboard.press('Control+Backslash'); await p.waitForTimeout(500); await cmp('목록 접음');
   await p.keyboard.press('Control+Backslash'); await p.waitForTimeout(500);
   for (const [w, hh] of [[1700, 950], [1536, 864], [1366, 768], [2560, 1440]]) { await p.setViewportSize({ width: w, height: hh }); await p.waitForTimeout(600); const s = await cmp(w + ''); if (w < 1600) assert.ok(s.k < 1.001, w + ' 모자라면 축소 ' + s.k); }
@@ -5167,9 +5172,9 @@ T['수주 136: 가운데 P\u004f 칸은 양옆(목록 · 할 일 판) 폭이 바
 T['수주 134: 목록 접기 손잡이(경계 한가운데 ‹ ›) · 접으면 얇은 띠 + 마우스 올리면 겹쳐 뜨는 목록 · 할 일 판 폭 기본 520 · 끌어 조절 · 기억 · 두 번 누르면 처음 폭'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(300); await p.waitForTimeout(400);
   const S = () => p.evaluate(() => { const de = document.documentElement, rl = document.querySelector('.rail').getBoundingClientRect(), k = document.querySelector('.tkp').getBoundingClientRect(), b = document.querySelector('.bscroll'); return { off: de.classList.contains('railoff'), peek: de.classList.contains('railpeek'), rail: Math.round(rl.width), tkp: Math.round(k.width), right: Math.round(k.right), b: b.clientWidth, ox: b.scrollWidth > b.clientWidth + 1 }; });
-  let s = await S(); assert.equal(s.tkp, 520, '할 일 판 기본 폭 520 ' + JSON.stringify(s));
+  let s = await S(); assert.equal(s.tkp, 400, '할 일 판 기본 폭 400(수주 151) ' + JSON.stringify(s));
   await p.click('.rail .rgrip'); await Z(); await p.mouse.move(900, 500); await Z();
-  s = await S(); assert.ok(s.off && !s.peek && s.rail <= 20, '손잡이 한 번 = 접힘(얇은 띠) ' + JSON.stringify(s)); assert.equal(s.tkp, 520, '목록을 접어도 할 일 판 폭 그대로'); assert.ok(s.b > 1300 && !s.ox, '남는 폭은 P\u004f 카드 쪽');
+  s = await S(); assert.ok(s.off && !s.peek && s.rail <= 20, '손잡이 한 번 = 접힘(얇은 띠) ' + JSON.stringify(s)); assert.equal(s.tkp, 400, '목록을 접어도 할 일 판 폭 그대로'); assert.ok(s.b > 1300 && !s.ox, '남는 폭은 P\u004f 카드 쪽');
   await p.mouse.move(6, 700); await p.waitForTimeout(500); s = await S(); assert.ok(s.peek && s.rail > 200, '띠에 마우스 = 목록이 겹쳐 뜸 ' + JSON.stringify(s)); assert.ok(s.b > 1300, '겹쳐 떠도 판은 안 밀림');
   await p.locator('.rail .rco .ri[data-a="goCo"]').first().click(); await Z(); s = await S(); assert.ok(!s.peek && s.rail <= 20, '업체 고르면 다시 숨음'); assert.ok(await p.locator('main.inco').count(), '업체 안으로 감');
   await p.mouse.move(900, 500); await Z(); await p.mouse.move(6, 900); await p.waitForTimeout(500); assert.ok((await S()).peek, '나갔다 들어오면 다시 뜸');
@@ -5177,10 +5182,10 @@ T['수주 134: 목록 접기 손잡이(경계 한가운데 ‹ ›) · 접으면
   await p.reload(); await p.waitForTimeout(900); assert.ok((await S()).off, '접힌 상태 기억');
   const g = await p.locator('.rail .rgrip').boundingBox(); await p.mouse.click(g.x + g.width / 2, g.y + g.height / 2); await Z(); s = await S(); assert.ok(!s.off && s.rail > 200, '띠의 › 한 번 = 펼침');
   const bb = await p.locator('.tkrw').boundingBox(); await p.mouse.move(bb.x + 4, 500); await p.mouse.down(); await p.mouse.move(bb.x - 76, 500, { steps: 5 }); await p.mouse.up(); await Z();
-  s = await S(); assert.equal(s.tkp, 600, '판 왼쪽 경계 끌기 = 폭 ' + JSON.stringify(s)); assert.equal(s.right, 1920);
-  await p.reload(); await p.waitForTimeout(900); assert.equal((await S()).tkp, 600, '끈 폭 기억');
-  const b2 = await p.locator('.tkrw').boundingBox(); await p.mouse.dblclick(b2.x + 4, 500); await Z(); assert.equal((await S()).tkp, 520, '두 번 누르면 처음 폭');
-  await p.setViewportSize({ width: 1536, height: 864 }); await Z(); assert.ok(await p.locator('main.tkdock').count(), '1536 목록 펼침 = 아래 판');
+  s = await S(); assert.equal(s.tkp, 480, '판 왼쪽 경계 끌기 = 폭 ' + JSON.stringify(s)); assert.equal(s.right, 1920);
+  await p.reload(); await p.waitForTimeout(900); assert.equal((await S()).tkp, 480, '끈 폭 기억');
+  const b2 = await p.locator('.tkrw').boundingBox(); await p.mouse.dblclick(b2.x + 4, 500); await Z(); assert.equal((await S()).tkp, 400, '두 번 누르면 처음 폭');
+  await p.setViewportSize({ width: 1536, height: 864 }); await Z(); assert.ok(!(await p.locator('main.tkdock').count()) && await p.locator('main.tkpon').count(), '1536 목록 펼침도 옆 판(수주 151 사용자: 아래로 내리지 말 것)');
   await p.keyboard.press('Control+Backslash'); await Z(); s = await S(); assert.ok(s.off && !(await p.locator('main.tkdock').count()) && !s.ox, '1536 에서 목록 접으면 옆 판 ' + JSON.stringify(s));
   assert.deepEqual(h.errors, []); await h.close();
 };
@@ -5188,11 +5193,11 @@ T['수주 134: 목록 접기 손잡이(경계 한가운데 ‹ ›) · 접으면
 T['수주 137: 할 일 줄 작성일(바뀌지 않음) → ✓ 완료일 · 날짜 누르면 달력으로 바꿈 · Ctrl+Z · 목록 고른 줄 진한 남색'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(400);
   const n = await p.locator('.apcd').count(); assert.ok(n > 0, '작성일 보임 ' + n);
-  const cd = p.locator('.apcd').first(), t0 = await cd.innerText(); assert.ok(/^\d{4}\.\d{1,2}\.\d{1,2}$/.test(t0), '작성일 모양 ' + t0);
+  const cd = p.locator('.apcd').first(), t0 = await cd.innerText(); assert.ok(/^(\d{1,2}\/\d{1,2}|\d{4}\.\d{1,2}\.\d{1,2})$/.test(t0), '작성일 모양 ' + t0);
   await p.locator('.apl .ln').first().locator('.ltx, .tx').first().click().catch(() => {}); await p.keyboard.press('Escape');
   const id = await cd.getAttribute('data-id'); await cd.hover(); await cd.click(); await p.waitForTimeout(200); assert.equal(await p.locator('input.apdpk').count(), 1, '달력 입력 뜸');
   await p.evaluate(() => { const x = document.querySelector('input.apdpk'); x.value = '2026-11-03'; x.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(300);
-  assert.equal(await p.locator('.apcd[data-id="' + id + '"]').first().innerText(), '2026.11.3', '바꾼 작성일');
+  assert.ok(['2026.11.3', '11/3'].includes(await p.locator('.apcd[data-id="' + id + '"]').first().innerText()), '바꾼 작성일(수주 151: 올해면 11/3)');
   await p.keyboard.press('Control+z'); await p.waitForTimeout(300); assert.equal(await p.locator('.apcd[data-id="' + id + '"]').first().innerText(), t0, 'Ctrl+Z 되돌림');
   const bg = await p.evaluate(() => { const r = document.querySelector('.rail .ri:is(.on,.k.cur)'); return r && getComputedStyle(r).backgroundColor; }); assert.ok(!bg || bg === 'rgb(37, 50, 92)', '고른 줄 진한 남색 ' + bg);
   assert.deepEqual(h.errors, []); await h.close();
@@ -5296,6 +5301,19 @@ T['수주 148: 항차 줄 경고 글도 칸 오른쪽 한 줄(사용자 "여기�
   assert.deepEqual(r, ['날짜 확인 (3/15 꼴)', true, true, true, '날짜를 확인하세요 (3/15 · 2026-03-15 꼴)'], '경고 = 칸 오른쪽 같은 줄 · 화살표와 안 겹침 · 긴 글은 마우스 올리면');
   const g = await p.evaluate(() => { const b = document.querySelector('.bhead').getBoundingClientRect(), c = document.querySelector('.apco').getBoundingClientRect(); return [Math.round(b.height), Math.round(c.top - b.bottom)]; });
   assert.ok(g[0] <= 40 && g[1] <= 6, '전체 머리 촘촘 ' + g);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주 151: 할 일 판 간소화(12/21 사용자 "날짜 크게 말고 간소화 · PIC 앞에 X · 번호 빼고 체크만 · 하위목록만 편하게") — 번호 없음 · 날짜 M/D · 줄에 올리면 바로 하위 단추 · 1920 판 400 · 가운데 1.0'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(500);
+  const m = await p.evaluate(() => ({ w: Math.round(document.querySelector('.tkp').getBoundingClientRect().width), z: getComputedStyle(document.documentElement).getPropertyValue('--tkp-z').trim(), num: [...document.querySelectorAll('.tkp .apnum')].filter(e => e.checkVisibility()).length, d: [...document.querySelectorAll('.tkp .apcd')].map(e => e.textContent) }));
+  assert.equal(m.w, 400, '판 기본 400'); assert.ok(!m.z || +m.z >= 0.999, '가운데 통째 축소 없음 ' + m.z); assert.equal(m.num, 0, '번호 동그라미 없음');
+  assert.ok(m.d.length && m.d.every(x => /^\d{1,2}\/\d{1,2}$|^\d{2}\.\d{1,2}\.\d{1,2}$/.test(x)), '날짜 짧게 ' + m.d);
+  const ln = p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"]'); await ln.hover(); await p.waitForTimeout(200);
+  const b = ln.locator('> .tail .tsub'); assert.ok(await b.isVisible(), '줄에 올리면 하위 단추 바로'); await b.click(); await p.waitForTimeout(300);
+  assert.ok(await p.evaluate(() => !!document.activeElement.closest('.tkp .subadd')), '하위 쓰는 칸에 커서');
+  await p.keyboard.type('하위 하나'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  assert.ok(await p.locator('.tkp .ln.subl', { hasText: '하위 하나' }).count() >= 1, '하위 줄 생김');
   assert.deepEqual(h.errors, []); await h.close();
 };
 

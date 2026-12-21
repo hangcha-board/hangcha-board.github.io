@@ -94,3 +94,22 @@ html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk.tkf{flex-grow:4}   /* 할 �
 .tkrw::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .12s}
 .tkrw:hover::after,html.tkrwing .tkrw::after{background:var(--sj-ink4)}
 html.tkrwing,html.tkrwing *{cursor:col-resize!important;user-select:none}
+/* 수주 151: 할 일 판 간소화(12/21 사용자 "날짜 크게 말고 훨씬 간소화 · PIC 앞에 붙이지 말고 · 번호 빼고 체크만 · 최대한 작게") — 판 안에서만.
+ * 번호 동그라미 · 빈 PIC · 빈 "언제?" · 판 머리 안내 글 뺌. 정한 PIC 은 글 뒤 작게. 날짜 = 12/17 → ✓12/21(52-sjap apMDs). 기본 폭 400 */
+.tkp .ln .apnum,.tkp .apnew .apnum,.tkp .ln:not(:hover)>.appic:not(.on),.tkp .ln .apwh.need,.tkp .tkhint{display:none}
+.tkp .ln>*{order:2}
+.tkp .ln>input[type="checkbox"],.tkp .ln>.tx{order:0}
+.tkp .ln>.appic.on{order:1;min-width:0!important;height:14px;padding:0 3px;font-size:10.5px;box-shadow:none;color:var(--sj-ink3)}
+html.sj .main.sj.ap .tkp .apl .ln{column-gap:5px;padding:3px 5px;font-size:12.5px;line-height:16px}
+.tkp .ln .apdts{font-size:11.5px}
+.tkp .apqw .apnum{display:none}
+/* 하위 줄 쉽게(사용자 "하위목록만 편하게 잘 들어가면 돼"): 판 안 줄에 올리면 ⋯ 거치지 않고 오른쪽 위에 바로 [↳ 하위] [연결] [✕] 아이콘.
+ * 담당자 · 방식 단추는 판에선 뺌(PIC 은 줄에 올리면 뒤에 흐린 PIC). 따로 뜨던 [연결하기] 글 단추는 꼬리 아이콘과 겹쳐 숨김 */
+.tkp .ln>.sjlkw,.tkp .ln>.tail::after,.tkp .ln>.tail .who,.tkp .ln>.tail .how,.tkp .ln>.tail .tsep{display:none!important}
+.tkp .ln>.tail{right:3px;padding:0 0 0 12px}
+.tkp .ln:hover>.tail{pointer-events:auto;background:linear-gradient(90deg,transparent,var(--lnbg,#fff) 12px)}
+.tkp .ln:hover>.tail>*{visibility:visible}
+.tkp .ln>.tail .tt{display:none!important}
+.tkp .ln>.tail .ti{display:inline-grid!important}
+.tkp .ln>.tail button{min-width:20px;padding:0 3px}
+.tkp .ln>.tail .tsub{color:var(--c-accent-t)}
