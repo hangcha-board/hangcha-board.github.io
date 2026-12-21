@@ -341,7 +341,7 @@ function railOpen(id) { return !!(ui.railOpen && ui.railOpen[id]); }
 /* 신규 수주: 왼쪽 목록 접기 · 펴기 (사용자 12/17 "좌측 리스트 접었다 폈다"). 머리 띠 "목록" 단추 · Ctrl+\, 이 기기에 기억. 원래 앱은 그대로 */
 var TNAV = !!SJ && !!window.__tnOn;   // 수주 143(12/21 사용자 "그냥 롤백해서 원래대로 폴더 리스트 … 안되겠다"): 위 두 줄 탭 끔 = 왼쪽 폴더 목록 + 접기 손잡이로 되돌림. 코드는 남김(__tnOn = 검사용)   // 수주 138: 목록을 위 두 줄 탭으로(67-topnav.js). __tnOff = 검사용(예전 왼쪽 목록 — 기존 검사는 예전 배치 기준, 두 줄 탭 검사는 harness tn: true)
 if (TNAV) document.documentElement.classList.add('tnav');
-function railOff() { return SJ && !TNAV && !!lsGet('hc_railoff', 0); }
+function railOff() { return SJ && !TNAV && !!lsGet('hc_railoff', 0) && typeof presOn === 'function' && presOn(); }   // 수주 144(사용자 "누가 접었다 폈다 하래?"): 평소엔 접기 없음(목록 늘 펼침). 프레젠테이션 띠의 목록 접기만 그대로
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
 applyRailOff();
 var ICO_RAIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2.2"/><path d="M6 3v10"/><path class="rp" d="M2.5 4.2c0-.5.4-.9.9-.9H5.4v9.4H3.4c-.5 0-.9-.4-.9-.9z"/></svg>';
@@ -354,6 +354,7 @@ function railTogHtml(inRail) {
 }
 ACT.railTog = function (el, e) {
   if (e) e.stopPropagation(); if (!SJ) return;
+  if (!TNAV && !(typeof presOn === 'function' && presOn())) { ACT.railBig(); return; }   // 수주 144: 평소 Ctrl+\ = 목록 크게 보기
   if (TNAV) { if (tnOn()) tnListSet(!ui.tnList); return; }   // 수주 138: [목록] = 겹친 목록 열고 닫기
   var de = document.documentElement; if (railOff()) lsDel('hc_railoff'); else lsSet('hc_railoff', 1);
   railPeek(false); railPk.hold = 0; de.classList.add('railanim'); applyRailOff();
@@ -366,7 +367,27 @@ ACT.railTog = function (el, e) {
 /* 수주 134 (12/21 사용자 "목록 접기 펼치기 누르기가 좀 불편한데 더 간단하게"): 목록 오른쪽 경계 한가운데 작은 손잡이 ‹ · › = 한 번 누르면 접기 · 펼치기.
  * 접으면 왼쪽에 얇은 띠(18px)만 남고, 띠에 마우스를 올리면 목록이 판 위에 겹쳐 뜸(판은 안 밀림) → 업체 · 항차를 누르거나 마우스가 나가면 다시 숨음.
  * 경계를 끌어 폭 · 누르면 가장 좁은 폭(12/19 사용자 규칙)은 그대로 = 손잡이 밖 경계에서만 */
+/* 수주 144 (12/21 사용자 "원래대로 폴더 리스트 만들고 클릭해서 키우는 버튼" · "누가 접었다 폈다 하래?" · "동그란 버튼 하나 만들라고"):
+ * 목록은 늘 펼친 그대로. 오른쪽 경계 한가운데 동그란 단추 하나 = 누르면 목록이 판 위로 넓게 커짐(가운데 PO 칸은 안 움직임), 다시 누르거나 · 고르거나 · 밖을 누르거나 · Esc = 원래 폭 */
+ACT.railBig = function (el, e) {
+  if (e) e.stopPropagation(); var de = document.documentElement, on = !de.classList.contains('railbig'); de.classList.toggle('railbig', on);
+  var g = document.querySelector('.rail .rbig'); if (g) { g.setAttribute('aria-pressed', on); g.title = on ? '목록 원래 크기로 (Ctrl+\\ · Esc)' : '목록 크게 보기 (Ctrl+\\)'; }
+};
+function railBigOff() { document.documentElement.classList.remove('railbig'); var g = document.querySelector('.rail .rbig'); if (g) g.setAttribute('aria-pressed', 'false'); }
+if (SJ) {
+  document.addEventListener('click', function (e) {
+    if (!document.documentElement.classList.contains('railbig') || !e.target.closest || e.target.closest('.rbig')) return;
+    var rl = e.target.closest('.main.board>.rail');
+    if (rl) { if (e.target.closest('.ri[data-a="goCo"], .ri[data-a="goCase"], .ri[data-a="goMini"]') && !e.target.closest('.redit, .rtw')) setTimeout(railBigOff, 0); return; }
+    if (!e.target.closest('.ctx, .menu, .modal, .pop')) railBigOff();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.documentElement.classList.contains('railbig') && !ui.modal && !ui.pop && !ui.railEdit) railBigOff(); });
+}
 function railGripHtml() {
+  if (SJ && !TNAV) { var bg = document.documentElement.classList.contains('railbig'); return '<button type="button" class="rbig" data-a="railBig" aria-pressed="' + bg + '" title="' + (bg ? '목록 원래 크기로 (Ctrl+\\ · Esc)' : '목록 크게 보기 (Ctrl+\\)') + '" aria-label="목록 크게 보기"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 1.5h3v3M10.5 1.5 7 5M4.5 10.5h-3v-3M1.5 10.5 5 7"/></svg></button>'; }
+  return railGripOld();
+}
+function railGripOld() {
   var off = railOff(), t = off ? '목록 펼치기' : '목록 접기';
   return '<button type="button" class="rgrip" data-a="railTog" title="' + t + ' (Ctrl+\\)" aria-label="왼쪽 ' + t + '"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="' + (off ? 'M2.5 2l3.5 4-3.5 4' : 'M5.5 2L2 6l3.5 4') + '"/></svg></button>';
 }
@@ -408,7 +429,8 @@ function railHtml(cos) {   // 수주 138: 수주는 [목록]을 눌렀을 때만
   return railHtml0(cos);
 }
 function railHtml0(cos) {
-  var h = '<nav class="rail" data-sc="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
+  if (SJ) applyRailOff();   // 수주 144: 접기는 프레젠테이션에서만 → 들어가고 나올 때 맞춤
+  var h = '<nav class="rail" data-sc="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ && TNAV ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
   cos.forEach(function (co, ci) {
     var OT = openTree(casesOf(co.id, false).filter(function (c) { return !inMini(c); })), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
     var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 PO는 위 "간단 버전 목록"에
