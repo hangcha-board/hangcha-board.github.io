@@ -77,3 +77,4 @@ function cofabClose() { COF.open = false; var m = document.getElementById('cofab
 document.addEventListener('pointerdown', function (e) { if (COF.open && !e.target.closest('#cofabm, #cofab')) cofabClose(); }, true);
 document.addEventListener('keydown', function (e) { if (COF.open && e.key === 'Escape') { e.stopPropagation(); cofabClose(); } }, true);
 window.addEventListener('resize', function () { if (SJ) cofabPlace(); });
+ACT.sjTheme = function (el) { lsSet('hc_sjtheme', el.getAttribute('data-v')); document.documentElement.setAttribute('data-sjt', sjTheme()); render(); };   // 수주 150: 설정 → 화면 색(30-core SJ_THEMES)

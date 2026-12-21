@@ -2933,9 +2933,13 @@ html.sj:not(.tnav) .main.sj.ap:not(.ph) .bstick:has(.bcrumb)>.pjtop>.pjbar{top:5
 html.sj:not(.tnav) .main.sj .bhead:not(:has(>.bcrumb)){padding-top:6px}
 html.sj .main.sj.ap .apcog:first-of-type{margin-top:4px}
 html.sj .main.sj.ap .apcog>.apr:first-of-type,html.sj .main.sj.ap .apco+.apr,html.sj .main.sj.ap .apcobg+.apr{margin-top:6px}
-/* 좁은 판(1500 미만, 1280 같은 폭)에선 옆에 둘 자리가 없어 예전처럼 칸 밑(카드 밖으로 안 나가게). 사용자 기준 폭(1920 · 1914)은 옆 한 줄 */
-/* (max-width: 1499px) */.poh .poln .trkc.haswarn:where(html.q-le1499 .main.sj.ap .bscroll *),.poh .poln .trkc:has(>.dwarn):where(html.q-le1499 .main.sj.ap .bscroll *),.poh .poln .trkc:has(>.powu):where(html.q-le1499 .main.sj.ap .bscroll *){flex-wrap:wrap;row-gap:2px}.poh .poln .trkc>.dwarn:where(html.q-le1499 .main.sj.ap .bscroll *),.poh .poln .trkc>.powu:where(html.q-le1499 .main.sj.ap .bscroll *){contain:inline-size;flex-basis:100%;width:100%;margin:2px 0 0;white-space:normal}
-
+/* 수주 150: 경고 글은 칸 옆 최대 12em, 넘치면 그 자리에서 두 줄(줄 높이 = 칸 높이 안). 좁은 판(1280)에서도 카드 밖으로 안 나감. 149의 '좁으면 칸 밑'은 사용자 PC(110%)에서도 밑으로 가서 뺌 */
+.poh .poln .trkc>.dwarn,.poh .poln .trkc>.powu{max-width:12em;white-space:normal;line-height:14px}
+.poh .poln .trkc .powu{flex-wrap:wrap}
+.poh .poln .trkc .powu .pown{white-space:normal}
+/* (max-width: 1300px) */.poh .poln .trkc>.dwarn:where(html.q-le1300 .main.sj.ap .bscroll *),.poh .poln .trkc>.powu:where(html.q-le1300 .main.sj.ap .bscroll *){max-width:6.5em;font-size:11px;line-height:12px}.poh .poln .trkc .powu .pown:where(html.q-le1300 .main.sj.ap .bscroll *){font-size:11px;line-height:12px}    /* 판이 좁으면(사용자 PC 110% · 1280) 옆 글을 좁게 접어 카드 밖으로 안 나가게 */
+.poh .polines.wbelow .poln .trkc.haswarn,.poh .polines.wbelow .poln .trkc:has(>.dwarn),.poh .polines.wbelow .poln .trkc:has(>.powu){flex-wrap:wrap;row-gap:2px}
+.poh .polines.wbelow .poln .trkc>.dwarn,.poh .polines.wbelow .poln .trkc>.powu{contain:inline-size;flex-basis:100%;width:100%;max-width:none;margin:2px 0 0}
 
 /* 업데이트 내역 탭 (62-chlog.js) — 읽기만. 왼쪽 버전 | 오른쪽 번호 줄, 버전 사이 가는 선 */
 .chlogw{max-width:1100px;border:1px solid var(--s7);border-radius:5px;background:#fff;overflow:clip}
@@ -3561,19 +3565,38 @@ html.tnav .bcrumb{display:none!important}
 html.tnav .main.sj .bhead{padding-top:10px}
 html.tnav.sj .main.sj.ap:not(.ph) .bstick:has(.bcrumb)>.pjtop>.pjbar{top:8px}   /* 경로 줄이 빠진 만큼 프레젠테이션 · 찾기도 제목 줄로 */
 
-/* 수주 149: 전체 색 눈부심 줄임(12/21 사용자 "전체 색상이 너무 허여멀건해서 눈 아파"). 라이트 모드 그대로, 바닥 · 옆 판을 한 단계 짙은 회색으로,
- * 카드는 아주 살짝 덜 흰색, 테 · 선 · 흐린 글을 진하게 → 카드와 바닥 구분이 분명하고 흰 면이 덜 번쩍임 */
+/* 수주 149 · 150: 전체 색 눈부심 줄임(12/21 사용자 "전체 색상이 너무 허여멀건해서 눈 아파" · "다른 색은 없지..").
+ * 라이트 모드 그대로 바닥 · 옆 판 · 카드를 한 단계 짙게. 색 바탕 3가지(설정 → 화면 색): 청회색(기본) · 따뜻한 회색 · 녹회색 */
 html.sj{
   --sj-bg:#cdd2da; --sj-card:#f4f5f7; --sj-edge:#a5acba; --sj-head:#cfd6e3;
   --sj-line:#d5d9e1; --sj-line2:#c3c9d4; --sj-fill:#e1e5eb; --sj-fill-h:#d6dbe3; --sj-hover:#eaecf0;
   --sj-ink2:#313845; --sj-ink3:#545c6b; --sj-ink4:#767e8d;
+  --sj-rail:#e1e4ea; --sj-rail2:#d6dae1; --sj-tabs:#c3c9d2; --sj-badge:#cfd4dd;
+}
+html.sj[data-sjt="warm"]{
+  --sj-bg:#d5d1ca; --sj-card:#f6f4f0; --sj-edge:#ada69b; --sj-head:#ddd7cc;
+  --sj-line:#dcd7cf; --sj-line2:#cbc5bb; --sj-fill:#e8e4dd; --sj-fill-h:#dcd7cf; --sj-hover:#efece7;
+  --sj-ink2:#38342e; --sj-ink3:#5c5750; --sj-ink4:#7d776e;
+  --sj-rail:#e6e2db; --sj-rail2:#dbd6ce; --sj-tabs:#c9c3b9; --sj-badge:#d6d0c6;
+}
+html.sj[data-sjt="sage"]{
+  --sj-bg:#cbd4ce; --sj-card:#f3f6f4; --sj-edge:#a0ada5; --sj-head:#d0dcd5;
+  --sj-line:#d2dad5; --sj-line2:#bfc9c3; --sj-fill:#e0e7e3; --sj-fill-h:#d4ddd8; --sj-hover:#e9eeeb;
+  --sj-ink2:#2f3833; --sj-ink3:#525c56; --sj-ink4:#737e77;
+  --sj-rail:#dfe6e2; --sj-rail2:#d3dbd6; --sj-tabs:#bfcac3; --sj-badge:#ccd6d0;
 }
 html.sj body,html.sj .main.board{background:var(--sj-bg)}
-html.sj .rail{background:#e1e4ea;border-right-color:#c3c9d4}
-html.sj.railoff:not(.pres) .main.board>.rail{background:#e2e5eb}
-html.sj.railoff.railpeek:not(.pres) .main.board>.rail{background:#eef0f4}
-html.sj .ctabs{background:#c3c9d2}
-html.sj .rail .ri .n:not(.z){background:#cfd4dd}
+html.sj .rail{background:var(--sj-rail);border-right-color:var(--sj-line2)}
+html.sj.railoff:not(.pres) .main.board>.rail{background:var(--sj-rail2)}
+html.sj.railoff.railpeek:not(.pres) .main.board>.rail{background:var(--sj-rail)}
+html.sj .ctabs{background:var(--sj-tabs)}
+html.sj .rail .ri .n:not(.z){background:var(--sj-badge)}
+/* 설정 메뉴 화면 색 고르기 */
+html.sj .menu.sjmenu .mthm{display:flex;align-items:center;gap:6px}
+html.sj .menu.sjmenu .mthm button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 6px;border:1px solid var(--sj-line2);border-radius:6px;background:#fff;font-size:12px;color:var(--sj-ink2)}
+html.sj .menu.sjmenu .mthm button i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.15)}
+html.sj .menu.sjmenu .mthm button[aria-pressed="true"]{border-color:#25325c;box-shadow:inset 0 0 0 1px #25325c;font-weight:600}
+html.sj .menu.sjmenu .mthl{padding-bottom:0;font-size:12px;color:var(--sj-ink3)}
 
 /* 금주 변경사항 탭 (63-wk.js) — 읽기만. 위 = 주 고르기 줄, 아래 = 업체 > P/O > 항차 묶음, 줄마다 번호 | 칸 | 흐름(옛 값 → 새 값 날짜 · 시간) */
 .wkw{max-width:1240px;border:1px solid var(--s7);border-radius:5px;background:#fff;overflow:clip}

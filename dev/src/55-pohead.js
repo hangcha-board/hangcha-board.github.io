@@ -972,6 +972,11 @@ function pohBrLineFit(cards) {
 }
 function pohDaysFit(cards) {   // 지우기 · 재기 · 쓰기를 한꺼번에(번갈아 하면 줄마다 화면 다시 잼). 폭 + 왼쪽 여백(-) = 바깥 크기 그대로라 다른 줄에 영향 없음
   var A = apQA(cards, '.poh .poln .podays'), V = [], z = fitZ();
+  [].forEach.call(apQA(cards, '.poh .polines'), function (t) {   /* 수주 150: 경고 글은 칸 옆 한 줄이 기본, 그러면 카드 밖으로 나가는 표만 예전처럼 칸 밑(좁은 창) */
+    t.classList.remove('wbelow'); var c = t.closest('.poh'); if (!c) return;
+    var cr = c.getBoundingClientRect().right, over = false; [].forEach.call(t.querySelectorAll('.poln>*'), function (x) { if (x.offsetWidth && x.getBoundingClientRect().right > cr + 1) over = true; });
+    if (over && t.querySelector('.poln .trkc>.dwarn, .poln .trkc>.powu')) t.classList.add('wbelow');
+  });
   [].forEach.call(A, function (d) { d.style.marginLeft = ''; d.style.width = ''; });
   [].forEach.call(A, function (d) {
     var s = d.previousElementSibling; if (!s || !s.offsetWidth) return;
