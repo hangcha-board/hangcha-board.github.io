@@ -352,12 +352,43 @@ function railTogHtml(inRail) {
 ACT.railTog = function (el, e) {
   if (e) e.stopPropagation(); if (!SJ) return;
   var de = document.documentElement; if (railOff()) lsDel('hc_railoff'); else lsSet('hc_railoff', 1);
-  de.classList.add('railanim'); applyRailOff();
+  railPeek(false); railPk.hold = 0; de.classList.add('railanim'); applyRailOff();
+  var g = document.querySelector('.rail .rgrip'); if (g) g.outerHTML = railGripHtml();
   var b = document.querySelector('.hd .rtog'); if (b) b.outerHTML = railTogHtml();   // 다시 그리지 않음(쓰던 칸 그대로)
   clearTimeout(ACT.railTog.t); ACT.railTog.t = setTimeout(function () {   // 폭이 바뀐 뒤 칸 높이 · 화살표 다시 잼
     de.classList.remove('railanim'); var m = document.querySelector('.main'); if (m) autoHAll(m); if (typeof sjArrows === 'function') sjArrows(); window.dispatchEvent(new Event('resize'));
   }, 240);
 };
+/* 수주 134 (12/21 사용자 "목록 접기 펼치기 누르기가 좀 불편한데 더 간단하게"): 목록 오른쪽 경계 한가운데 작은 손잡이 ‹ · › = 한 번 누르면 접기 · 펼치기.
+ * 접으면 왼쪽에 얇은 띠(14px)만 남고, 띠에 마우스를 올리면 목록이 판 위에 겹쳐 뜸(판은 안 밀림) → 업체 · 항차를 누르거나 마우스가 나가면 다시 숨음.
+ * 경계를 끌어 폭 · 누르면 가장 좁은 폭(12/19 사용자 규칙)은 그대로 = 손잡이 밖 경계에서만 */
+function railGripHtml() {
+  var off = railOff(), t = off ? '목록 펼치기' : '목록 접기';
+  return '<button type="button" class="rgrip" data-a="railTog" title="' + t + ' (Ctrl+\\)" aria-label="왼쪽 ' + t + '"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="' + (off ? 'M2.5 2l3.5 4-3.5 4' : 'M5.5 2L2 6l3.5 4') + '"/></svg></button>';
+}
+var railPk = { t: 0, hold: 0 };
+function railPeek(on) {
+  var de = document.documentElement; clearTimeout(railPk.t);
+  if (!on) { de.classList.remove('railpeek'); return; }
+  if (!railOff() || de.classList.contains('pres') || de.classList.contains('railpeek')) return;
+  de.classList.add('railpeek');
+}
+document.addEventListener('mouseover', function (e) {
+  if (!SJ || !railOff() || TOUCH) return;
+  var inR = !!(e.target.closest && e.target.closest('.main.board>.rail'));
+  clearTimeout(railPk.t);
+  if (!inR) { railPk.hold = 0; if (document.documentElement.classList.contains('railpeek')) railPk.t = setTimeout(function () { railPeek(false); }, 220); return; }
+  if (railPk.hold) return;
+  if (!document.documentElement.classList.contains('railpeek') && !(e.target.closest('.rgrip'))) railPk.t = setTimeout(function () { railPeek(true); }, 120);
+});
+document.addEventListener('mouseleave', function () { railPk.hold = 0; railPeek(false); });
+document.addEventListener('click', function (e) {   // 겹쳐 뜬 목록에서 업체 · PO · 항차를 고르면 다시 숨음(마우스가 나갔다 들어오면 다시 뜸). 손가락 기기 = 띠를 누르면 뜸
+  if (!SJ || !railOff() || !e.target.closest) return;
+  var de = document.documentElement, rl = e.target.closest('.main.board>.rail');
+  if (rl && de.classList.contains('railpeek') && e.target.closest('.ri[data-a], .rco .ri, .rk, .rall')) { railPk.hold = 1; setTimeout(function () { railPeek(false); }, 0); }
+  else if (rl && !de.classList.contains('railpeek') && !e.target.closest('.rgrip, [data-a="railTog"]')) railPeek(true);
+  else if (!rl && de.classList.contains('railpeek') && !e.target.closest('.ctx, .menu, .modal')) railPeek(false);
+});
 document.addEventListener('keydown', function (e) {
   if (!SJ || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.code === 'Backslash' || e.key === '\\' || e.key === '\u20a9') || ui.modal) return;
   e.preventDefault(); e.stopPropagation(); ACT.railTog();
@@ -392,7 +423,7 @@ function railHtml(cos) {
     }
   });
   return h + coAddHtml() + '</div>'   // 수주 넓은 화면: 맨 아래 단추는 CSS로 숨김("본 버전 목록" 머리 옆 "+ 업체 추가하기"), 머리가 없는 좁은 화면은 그대로
-     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 · 누르면 글이 안 겹치는 가장 좁은 폭" aria-hidden="true"></div></nav>';
+     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 · 누르면 글이 안 겹치는 가장 좁은 폭" aria-hidden="true"></div>' + (SJ ? railGripHtml() : '') + '</nav>';
 }
 /* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · PO · 항차를 7일 보관, "되살리기"로 원래 자리에 ─────────
  * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
@@ -751,11 +782,11 @@ document.addEventListener('mouseup', function () {
 document.addEventListener('click', function (e) { if (Date.now() - railJustDragged < 300 && e.target.closest && e.target.closest('.rail')) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 /* 왼쪽 목록 폭: 오른쪽 경계를 잡아 좌우로. 이 기기에 기억 */
-function applyRailW() { var w = +lsGet('hc_railw', 0); if (w) document.documentElement.style.setProperty('--rail-w', w + 'px'); else document.documentElement.style.removeProperty('--rail-w'); }
+function applyRailW() { var w = +lsGet('hc_railw', 0), ds = document.documentElement.style; if (w) { ds.setProperty('--rail-w', w + 'px'); ds.setProperty('--rail-wo', w + 'px'); } else { ds.removeProperty('--rail-w'); ds.removeProperty('--rail-wo'); } }
 applyRailW();
 var rsz = null;
-document.addEventListener('mousedown', function (e) { if (e.button !== 0 || !e.target.closest || !e.target.closest('.rsz')) return; e.preventDefault(); var r = document.querySelector('.rail').getBoundingClientRect(); rsz = { x: e.clientX, w: r.width / (window.ZM || 1) }; document.documentElement.classList.add('resizing'); });
-document.addEventListener('mousemove', function (e) { if (!rsz) return; e.preventDefault(); var w = Math.round(Math.max(160, Math.min(480, rsz.w + (e.clientX - rsz.x) / (window.ZM || 1)))); rsz.cur = w; document.documentElement.style.setProperty('--rail-w', w + 'px'); });
+document.addEventListener('mousedown', function (e) { if (e.button !== 0 || !e.target.closest || !e.target.closest('.rsz') || railOff()) return; e.preventDefault(); var r = document.querySelector('.rail').getBoundingClientRect(); rsz = { x: e.clientX, w: r.width / (window.ZM || 1) }; document.documentElement.classList.add('resizing'); });
+document.addEventListener('mousemove', function (e) { if (!rsz) return; e.preventDefault(); var w = Math.round(Math.max(160, Math.min(480, rsz.w + (e.clientX - rsz.x) / (window.ZM || 1)))); rsz.cur = w; document.documentElement.style.setProperty('--rail-w', w + 'px'); document.documentElement.style.setProperty('--rail-wo', w + 'px'); });
 document.addEventListener('mouseup', function () { if (!rsz) return; var moved = rsz.cur; if (moved) lsSet('hc_railw', rsz.cur); rsz = null; document.documentElement.classList.remove('resizing'); railJustDragged = Date.now(); if (!moved) railFitW(); if (typeof tkpFix === 'function') setTimeout(tkpFix, 0); });   // 목록 폭이 바뀌면 오른쪽 할 일 판 폭 다시(66-tkp.js)
 /* 목록 오른쪽 경계를 누르면(끌지 않고) = 글이 안 겹치고 안 잘리는 가장 좁은 폭(엑셀 열 경계 두 번 누르기처럼, 12/19 밤 사용자 "딱 안 겹치는 최소 크기로").
  * 잴 때만 줄 안 칸을 안 줄이고 오른쪽 몰기(margin auto)를 풀어 글 본래 길이를 잼 → 가장 긴 줄 + 오른쪽 숫자 자리 */
@@ -773,6 +804,6 @@ function railFitW() {
   rail.classList.remove('rmeas');
   if (!need) return;
   var w = Math.round(Math.max(160, Math.min(480, need / Z)));
-  lsSet('hc_railw', w); document.documentElement.style.setProperty('--rail-w', w + 'px');
+  lsSet('hc_railw', w); document.documentElement.style.setProperty('--rail-w', w + 'px'); document.documentElement.style.setProperty('--rail-wo', w + 'px');
 }
-document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.rsz')) { railFitW(); if (typeof tkpFix === 'function') setTimeout(tkpFix, 0); } });
+document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.rsz') && !railOff()) { railFitW(); if (typeof tkpFix === 'function') setTimeout(tkpFix, 0); } });

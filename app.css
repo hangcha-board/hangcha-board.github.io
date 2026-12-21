@@ -1457,6 +1457,23 @@ html.railanim .main.board>.rail{overflow:hidden}
 .ri.on .rtog.rin2{color:var(--t3)}
 @media (max-width:900px){.rall .rtog.rin2 .tt{display:none}}
 
+/* 수주 134 (12/21 사용자 "목록 접기 펼치기 더 간단하게"): 목록 오른쪽 경계 한가운데 손잡이 ‹ · › 한 번 누르기 = 접기 · 펼치기.
+ * 접으면 얇은 띠(14px) + ›, 띠에 마우스 = 목록이 판 위에 겹쳐 뜸(html.railpeek, 판은 안 밀림) */
+.rail .rgrip{position:absolute;top:50%;right:-1px;z-index:6;display:grid;place-items:center;width:13px;height:34px;margin-top:-17px;padding:0;border:1px solid var(--line-2);border-right:0;border-radius:5px 0 0 5px;background:#fff;color:var(--t3);cursor:pointer;opacity:.75;transition:opacity .12s,color .12s,background .12s}
+.rail .rgrip svg{width:7px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail:hover .rgrip{opacity:1}
+.rail .rgrip:hover{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-line)}
+html.sj.railoff:not(.pres){--rail-w:14px !important}
+html.sj.railoff:not(.pres) .main.board>.rail{visibility:visible;padding:0;overflow:hidden;border-right:1px solid var(--line);background:#F7F8FA;cursor:pointer}
+html.sj.railoff:not(.pres):not(.railpeek) .main.board>.rail>:not(.rgrip){visibility:hidden}
+html.sj.railoff:not(.pres) .main.board>.rail .rgrip{right:auto;left:0;width:13px;border:0;border-radius:0;background:transparent;opacity:1}
+html.sj.railoff:not(.pres) .main.board>.rail .rsz{display:none}
+html.sj.railoff.railpeek:not(.pres) .main.board>.rail{width:var(--rail-wo,256px);z-index:40;padding:14px 9px 21px;overflow-y:auto;background:#fff;box-shadow:6px 0 18px rgba(24,27,34,.14);cursor:auto}
+html.sj.railoff.railpeek:not(.pres) .main.board>.rail .rgrip{position:absolute;left:auto;right:0;width:13px;border:1px solid var(--line-2);border-right:0;border-radius:5px 0 0 5px;background:#fff}
+@media (max-width:900px){html.sj.railoff:not(.pres) .main.board>.rail{display:none}}
+@media print{.rail .rgrip{display:none}}
+html.pres .rail .rgrip{display:none}
+
 /* ═════════ 신규 수주: 판에 엑셀 장점 (51-sjproj.js) — 원래 앱 app.css에도 묶이므로 모두 .main.sj 안으로 ═════════
  * 판 위 = 상황 합계 · 챙길 것 · 찾기 한 줄. 카드 = 머리에 상황 · 출하, 머리 밑 한 줄 고정 정보, 맨 아래 소식 · 이력 띠 */
 .main.sj .s-bad,.main.sj .hl-bad{--hc:var(--u-r);--hf:var(--u-r-face)}
@@ -3325,7 +3342,7 @@ html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk+.aptk,html.sj .main.sj .apr.tkpo>.apg.
 html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.aptl{height:28px;padding:0 10px;background:transparent;box-shadow:none;font-size:12.5px}
 html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.apc4{padding:0 10px 8px}
 /* 아무것도 안 적힌 Task = 맨 아래 한 줄에 나란히(이름 + 쓰는 칸) */
-html.sj .main.sj.ap .apr.tkpo>.apg.tk4>.tkes{display:flex;flex-wrap:wrap;overflow:hidden;padding:0;background:#fafbfc}   /* 셋까지 한 줄, 넷(아무 Task도 안 쓴 P/O) · 좁은 판은 두 줄 — "여기에 입력하세요"가 안 꺾이는 폭 */
+html.sj .main.sj.ap .apr.tkpo>.apg.tk4>.tkes{display:flex;flex-wrap:wrap;overflow:hidden;padding:0;background:#fafbfc}   /* 판 폭에 따라 한 줄 또는 두 줄 — "여기에 입력하세요"가 안 꺾이는 폭 */
 .tkes>.aptk{flex:1 1 172px;min-width:0;display:flex;align-items:center;gap:6px;padding:2px 6px 2px 10px;box-shadow:-1px 0 0 var(--sj-line),0 -1px 0 var(--sj-line)}
 .tkes>.aptk>.aptl{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sj-ink2)}
 .tkes>.aptk>.aptl::before{content:'';flex:none;width:7px;height:7px;border-radius:2px;background:var(--tkc)}
@@ -3366,6 +3383,13 @@ html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk>.aptl>.apfold{display:none}
 html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk>.apc4{padding:6px 8px 8px}
 html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk.tkf{flex-grow:4}   /* 할 일이 적힌 칸을 넓게(빈 칸은 쓰는 칸만 들어가면 됨) */
 @media print{ .tkp{display:none} }
+
+/* 수주 134: 옆 판 왼쪽 경계 끌기 = 판 폭(기억), 두 번 누르면 처음 폭 */
+.tkp:not(.dock){position:relative}
+.tkrw{position:absolute;top:0;bottom:0;left:-4px;width:8px;z-index:3;cursor:col-resize}
+.tkrw::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .12s}
+.tkrw:hover::after,html.tkrwing .tkrw::after{background:var(--sj-ink4)}
+html.tkrwing,html.tkrwing *{cursor:col-resize!important;user-select:none}
 
 /* 금주 변경사항 탭 (63-wk.js) — 읽기만. 위 = 주 고르기 줄, 아래 = 업체 > P/O > 항차 묶음, 줄마다 번호 | 칸 | 흐름(옛 값 → 새 값 날짜 · 시간) */
 .wkw{max-width:1240px;border:1px solid var(--s7);border-radius:5px;background:#fff;overflow:clip}
