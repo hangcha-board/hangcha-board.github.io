@@ -1936,7 +1936,8 @@ const sjAudit = () => {
 const sjSizes = [['1536x740', { width: 1536, height: 740 }], ['712x900 펼친 폴드', { width: 712, height: 900 }], ['360x780 접은 폴드', { width: 360, height: 780 }]];
 T['수주: 좁은 창 · 폰 — 1536×740 · 약 712 · 약 360에서 판 가로 넘침 · 글자 잘림 없음'] = async () => {
   for (const [nm, vp] of sjSizes) {
-    const touch = vp.width < 900, h = await sjOpen({ seed: 'sj', viewport: vp, touch }), p = h.page; await p.waitForTimeout(300);
+    // 수주 154: 폰 · 폴드는 실제처럼 PC 버전(12/20 사용자 "모바일용으로 만들지 마") — 사용자에게 안 보이는 옛 폰 배치(hcpcv '0')로 재지 않음
+    const touch = vp.width < 900, h = await sjOpen({ seed: 'sj', viewport: vp, touch, pcv: true }), p = h.page; await p.waitForTimeout(300);
     for (const tab of ['board']) {
       // 구상 · 보고 탭은 12/19 밤 없앰(사용자 "쓸데없는 거 다 없애")
       const bad = await p.evaluate(sjAudit);
@@ -3220,7 +3221,7 @@ T['수주 관리표: 할 일 = 원래 판 조작 — 쓰고 Enter(부서 · 시�
   assert.ok((await h.doc()).items.some(x => x.id === b.id && !x.del), 'Ctrl+Z');
   /* 체크 → ✓ 끝낸 날, 다음 번호가 지금 */
   await apLn(p, 'n1').locator('> input[type=checkbox]').click(); await Z();
-  assert.equal(await apLn(p, 'n1').locator('.apdd').innerText(), '✓ 2026.12.16'); assert.equal(await apLn(p, 'n2').locator('.apnum.n').count(), 1, '2번이 지금');
+  assert.equal(await apLn(p, 'n1').locator('.apdd').innerText(), '✓12/16'); assert.equal(await apLn(p, 'n2').locator('.apnum.n').count(), 1, '2번이 지금');
   /* 우클릭: 부서 · 시점 · 출처 · 하위 항목 추가 */
   await apLn(p, 'n2').click({ button: 'right' }); await Z();
   assert.equal(await p.locator('.sjpop [data-a="apDept"]').count(), 5); await p.click('.sjpop [data-a="apDept"][data-v="품질"]'); await Z();
@@ -3415,7 +3416,7 @@ T['수주 관리표: 끝낸 줄은 연하게 — 글 · 체크 · 딱지 회색,
   assert.ok(lum(dt.c) > 150, '끝낸 글 연한 회색 ' + dt.c); assert.ok(lum(ot.c) < 80, '안 끝난 글 진함 ' + ot.c); assert.equal(dt.td, 'none', '취소선 없음');
   const dp = await st('n1', '.apdp'); assert.ok(/grayscale/.test(dp.f) && dp.o <= 0.6, '부서 딱지 흐림 ' + JSON.stringify(dp));
   const cb = await apLn(p, 'n1').locator('input[type="checkbox"]').evaluate(e => getComputedStyle(e).backgroundColor); assert.ok(lum(cb) > 170, '체크 칸 연회색 ' + cb);
-  const dd = await st('n1', '.apdd'); assert.match(await apLn(p, 'n1').locator('.apdd').innerText(), /✓ 2026\.12\.10/); assert.ok(dd.o === 1 && !/grayscale/.test(dd.f), '✓ 날짜는 또렷');
+  const dd = await st('n1', '.apdd'); assert.match(await apLn(p, 'n1').locator('.apdd').innerText(), /✓12\/10/); assert.ok(dd.o === 1 && !/grayscale/.test(dd.f), '✓ 날짜는 또렷');
   await apLn(p, 'n1').locator('.tx').hover(); await p.waitForTimeout(250);
   assert.ok(lum((await st('n1', '.tx')).c) < lum(dt.c) - 20, '올리면 조금 진해짐');
   assert.deepEqual(h.errors, []); await h.close();
