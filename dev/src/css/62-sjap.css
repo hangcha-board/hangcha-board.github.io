@@ -368,3 +368,14 @@ html.sj.pres .bscroll .apic0{display:none!important}
 .main.sj .apl .ln.sjif .tx{font-size:12px}
 
 @media print{.aptb>.apcog>.apr{content-visibility:visible}}   /* 인쇄는 다 */
+/* 수주 137: 줄 작성일 · 완료일 ("2026.12.15 → ✓ 2026.12.20"), 누르면 달력 */
+.main.sj.ap .apdts{flex:none;display:inline-flex;align-items:center;gap:3px;margin-top:0;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.main.sj.ap .apdts>button{height:16px;padding:0 3px;margin:0 -3px;border:0;border-radius:3px;background:transparent;font:inherit;cursor:pointer}
+.main.sj.ap .apdts>button:hover{background:var(--sj-fill-h,#e6e9ef)}
+.main.sj.ap .apcd{font-size:10.5px;color:var(--sj-ink4)}
+.main.sj.ap .apdar{font-size:10px;color:var(--sj-ink4)}
+.main.sj.ap .apdts .apdd{margin:0 -3px}
+/* 작성일 · 완료일은 줄에 올리면 뜨는 [연결] 단추보다 위 — 날짜 누르면 늘 달력. 날짜 위에 있을 땐 [연결] 단추 숨김 */
+.main.sj.ap .apdts{position:relative;z-index:4;background:var(--lnbg,#fff);border-radius:3px}
+.main.sj .ln:has(.apdts:hover)>.sjlkw{visibility:hidden}
+.main.sj.ap .ln>.tail{z-index:5}   /* ⋯ 는 날짜보다 위(맨 끝 20px) */

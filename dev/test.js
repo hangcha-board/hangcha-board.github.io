@@ -5185,6 +5185,19 @@ T['수주 134: 목록 접기 손잡이(경계 한가운데 ‹ ›) · 접으면
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 137: 할 일 줄 작성일(바뀌지 않음) → ✓ 완료일 · 날짜 누르면 달력으로 바꿈 · Ctrl+Z · 목록 고른 줄 진한 남색'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(400);
+  const n = await p.locator('.apcd').count(); assert.ok(n > 0, '작성일 보임 ' + n);
+  const cd = p.locator('.apcd').first(), t0 = await cd.innerText(); assert.ok(/^\d{4}\.\d{1,2}\.\d{1,2}$/.test(t0), '작성일 모양 ' + t0);
+  await p.locator('.apl .ln').first().locator('.ltx, .tx').first().click().catch(() => {}); await p.keyboard.press('Escape');
+  const id = await cd.getAttribute('data-id'); await cd.hover(); await cd.click(); await p.waitForTimeout(200); assert.equal(await p.locator('input.apdpk').count(), 1, '달력 입력 뜸');
+  await p.evaluate(() => { const x = document.querySelector('input.apdpk'); x.value = '2026-11-03'; x.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(300);
+  assert.equal(await p.locator('.apcd[data-id="' + id + '"]').first().innerText(), '2026.11.3', '바꾼 작성일');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(300); assert.equal(await p.locator('.apcd[data-id="' + id + '"]').first().innerText(), t0, 'Ctrl+Z 되돌림');
+  const bg = await p.evaluate(() => { const r = document.querySelector('.rail .ri:is(.on,.k.cur)'); return r && getComputedStyle(r).backgroundColor; }); assert.ok(!bg || bg === 'rgb(37, 50, 92)', '고른 줄 진한 남색 ' + bg);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

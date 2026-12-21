@@ -313,3 +313,11 @@ html.pres .rail .rgrip{display:none}
  * 앱은 안쪽 칸만 굴러가므로 문서 자체는 못 굴러가게 고정(PC 화면은 그대로) */
 html.sj,html.sj body{overflow:hidden;overscroll-behavior:none}
 html.sj body{position:fixed;inset:0}
+
+/* 수주 137 (12/21 사용자 "선택한 란이 너무 안 보여 · 훨씬 더"): 목록에서 고른 줄 = 진한 남색 면 + 흰 글씨 */
+html.sj .rail .ri:is(.on,.k.cur),html.sj .rail .ri:is(.on,.k.cur):hover{background:#25325c!important;color:#fff!important;box-shadow:none!important}
+html.sj .rail .ri:is(.on,.k.cur) :is(.tx,.rcon,.rlotn,.rlot,b,strong,span:not(.n):not(.pjktag)){color:#fff!important}
+html.sj .rail .ri:is(.on,.k.cur) :is(.rlmd,.rldst,.rcon,.rlotn){color:#c9d1ea!important}
+html.sj .rail .ri:is(.on,.k.cur) .n,html.sj .rail .ri:is(.on,.k.cur) .n:not(.z){background:#fff!important;color:#25325c!important}
+html.sj .rail .ri:is(.on,.k.cur)::before{background:#25325c!important}
+html.sj .rail .ri:is(.on,.k.cur) .pjktag{background:#fff!important}

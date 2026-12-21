@@ -63,7 +63,7 @@ html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.apc4{min-width:0}
 /* 좁은 옆 판의 할 일 줄 = 두 줄: 윗줄 [번호 · 체크 · 글], 아랫줄 [PIC · 부서 · 시점 · 끝낸 날 · 출처] — 글이 판 폭을 다 써서 서너 줄로 꺾이지 않게. 딱지는 다 그대로(누르는 것도) */
 html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox]){flex-wrap:wrap;row-gap:3px}
 html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>.tx{order:1;flex:1 1 calc(100% - 50px);min-width:0}
-html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>:is(.appic,.apic0,.apdp,.apwh,.apdd,.apsrc){order:2}
+html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>:is(.appic,.apic0,.apdp,.apwh,.apdd,.apdts,.apsrc){order:2}
 html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>:is(.appic,.apic0){margin-left:37px}
 html.sj .main.sj.ap .tkp.nar .apl .ln>.apic0{width:0;min-width:0;margin-right:-6px}
 
