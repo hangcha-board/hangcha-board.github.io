@@ -153,12 +153,12 @@ ENT.mtNameDone = function (el) {   // 이름 Enter = 저장하고 그 틀의 할
   if (!nf && IX.cs[id]) { ui.focus = (SJ ? 'apq-' : 'mq-') + id; render(); }
 };
 /* 판의 줄 우클릭 → "모듈 틀로 저장" */
-function tplSaveBtn(it) { return it && !tplIsCase(it.caseId) ? '<button data-a="mtSave" data-id="' + it.id + '">모듈 틀로 저장 <span class="mut">이 줄 + 딸린 줄</span></button>' : ''; }
+function tplSaveBtn(it) { return it && !tplIsCase(it.caseId) ? '<button data-a="mtSave" data-id="' + it.id + '">' + (SJ ? '모듈로 추가' : '모듈 틀로 저장') + ' <span class="mut">이 줄 + 딸린 줄</span></button>' : ''; }
 ACT.mtSave = function (el, e) {
   if (e) e.stopPropagation();
   var it = IX.item[el.getAttribute('data-id')]; ui.pop = null; if (!it) { render(); return; }
   var tc; ui.tplHot = Date.now();
-  change(function () { tc = tplFromItem(it); }, '모듈 틀로 저장했어: ' + (String(itemText(it) || '').split('\n')[0]));
+  change(function () { tc = tplFromItem(it); }, (SJ ? '모듈로 추가했어 (모듈 틀 탭): ' : '모듈 틀로 저장했어: ') + (String(itemText(it) || '').split('\n')[0]));
   setTimeout(function () { if (ui.tplHot && Date.now() - ui.tplHot >= 1600) { ui.tplHot = 0; var t = document.querySelector('.tpltab.hot'); if (t) t.classList.remove('hot'); } }, 1700);
 };
 /* 할 일 쓰는 칸 오른쪽 "모듈 틀" 단추 (칸이 비었을 때 올리거나 쓰는 중에만 보임) */
@@ -198,7 +198,7 @@ function tpDraw() {
   var box = document.getElementById('tplpk'); if (!box) { box = document.createElement('div'); box.id = 'tplpk'; box.className = 'tplpk'; box.setAttribute('role', 'listbox'); document.body.appendChild(box); }
   var L = tpItems(); if (TP.i >= L.length) TP.i = L.length - 1; if (TP.i < 0) TP.i = 0;
   var h = '<div class="tpkh"><b>모듈 틀</b>' + (TP.passive ? '<span>골라서 한 번에 깔기 · 그냥 쓰면 새 모듈 머리</span>' : '<span>↑↓ 고르기 · Enter 넣기 · Esc 닫기</span>') + '</div>';
-  if (!L.length) h += '<div class="tpke">' + (tplList().length ? '"' + esc(TP.q) + '" 이(가) 든 틀이 없어' : '저장한 틀이 없어. ' + (SJ ? 'Dashboard' : '판') + '의 줄 우클릭 → 모듈 틀로 저장') + '</div>';
+  if (!L.length) h += '<div class="tpke">' + (tplList().length ? '"' + esc(TP.q) + '" 이(가) 든 틀이 없어' : '저장한 틀이 없어. ' + (SJ ? 'Dashboard' : '판') + '의 줄 우클릭 → ' + (SJ ? '모듈로 추가' : '모듈 틀로 저장')) + '</div>';
   h += L.map(function (c, k) {
     var n = itemsOf(c.id).filter(function (x) { return !x.ended; }).length, tops = tpTops(c);
     if (tops.length === 1 && String(itemText(tops[0]) || '').split('\n')[0].trim() === String(c.name || '').trim())   // 머리 줄 = 틀 이름이면 미리 보기는 그 밑 줄들

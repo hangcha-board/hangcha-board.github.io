@@ -4977,7 +4977,10 @@ T['수주 130: 할 일 줄 우클릭 메뉴 정리(12/20 사용자 "보여준 �
   const ln = p.locator('.apl .ln .tx').first(); await ln.click({ button: 'right' }); await p.waitForTimeout(250);
   const m = await p.locator('.pop.ipop').innerText();
   for (const w of ['부서', '시점', '출처', '종류', '결과', '다음 칸 잇기', '안 되면', '끝난 것으로', '연결하기', '모듈 틀로 저장', '지금 할 일로']) assert.ok(!m.includes(w), '우클릭에 "' + w + '" 없음: ' + m);
-  for (const w of ['복제', '누구 차례', '하위 항목 추가', '삭제하기']) assert.ok(m.includes(w), '"' + w + '"는 남음');
+  for (const w of ['복제', '누구 차례', '하위 항목 추가', '삭제하기', '모듈로 추가']) assert.ok(m.includes(w), '"' + w + '"는 남음');
+  const nT = await p.evaluate(() => (document.querySelector('.tpltab') || {}).textContent || ''); await p.locator('.pop.ipop [data-a="mtSave"]').click(); await p.waitForTimeout(300);
+  assert.notEqual(await p.evaluate(() => (document.querySelector('.tpltab') || {}).textContent || ''), nT, '모듈로 추가 = 모듈 틀 수 늘어남 (수주 152)'); await p.keyboard.press('Control+z'); await p.waitForTimeout(250);
+  await ln.click({ button: 'right' }); await p.waitForTimeout(250);
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   await p.locator('.apl .ln .apdp').first().click(); await p.waitForTimeout(250);
   const c = await p.locator('.pop.ipop').innerText();
@@ -5314,6 +5317,8 @@ T['수주 151: 할 일 판 간소화(12/21 사용자 "날짜 크게 말고 간�
   assert.ok(await p.evaluate(() => !!document.activeElement.closest('.tkp .subadd')), '하위 쓰는 칸에 커서');
   await p.keyboard.type('하위 하나'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   assert.ok(await p.locator('.tkp .ln.subl', { hasText: '하위 하나' }).count() >= 1, '하위 줄 생김');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200); await ln.locator('> .tx').click({ button: 'right' }); await p.waitForTimeout(250);
+  assert.ok((await p.locator('.pop.ipop').innerText()).includes('모듈로 추가'), '판 줄 우클릭에 모듈로 추가 (수주 152)'); await p.keyboard.press('Escape');
   assert.deepEqual(h.errors, []); await h.close();
 };
 
