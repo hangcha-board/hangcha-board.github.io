@@ -17,6 +17,7 @@ var AP_LONG = { pjWhy: 1, pjProb: 1, pjProb2: 1, pjProb3: 1, pjProb4: 1, pjGoal:
 function apOn() { return SJ && !ui.sjf.apOff; }
 /* 날짜: 올해면 12.17, 다른 해면 '27.01.30 (관리표 모양) */
 function apMD(t) { return fmtYMD(t); }   // 날짜는 어디서나 연도까지 2026.12.17 (사용자 규칙 12/17: 같은 종류는 같은 규칙)
+function apMDs(t) { var d = new Date(t); return d.getFullYear() === new Date(now()).getFullYear() ? (d.getMonth() + 1) + '/' + d.getDate() : apMD(t); }   // 수주 151: 할 일 줄 날짜는 짧게(올해면 12/17, 다른 해면 연도까지) — 사용자 "날짜를 저렇게 크게 말고 훨씬 간소화". 긴 날짜는 마우스 올리면
 function apToday() { return apMD(now()); }
 function apDateTxt(v) { var r = parseRdd(v || ''); return r && !r.month ? apMD(r.t) : String(v || '').replace(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g, function (m, y, mo, dd) { return y + '.' + (+mo) + '.' + (+dd); }); }   // 글 속 2026-07-09도 2026.7.9로
 var AP_DATE_RE = /^(?:'?\d{2,4}[./-])?\d{1,2}[./]\d{1,2}(?![\d])|^\d{4}-\d{1,2}-\d{1,2}|^\d{1,2}\s*월/;
@@ -255,7 +256,7 @@ function apDoneHtml(it) {
   if (sjK(it) === 'ev') return '';
   var c = apCDay(it), dn = sjDone(it) && it.doneAt, ro = tplIsCase(it.caseId);
   var b = function (k, t, cls, tt) { return ro ? '<span class="' + cls + '" title="' + tt + '">' + t + '</span>' : '<button type="button" class="' + cls + '" data-a="apDate" data-k="' + k + '" data-id="' + it.id + '" title="' + tt + ' (누르면 달력)">' + t + '</button>'; };
-  return (c || dn ? '<span class="apdts">' : '') + (c ? b('c', apMD(c), 'apcd', '작성일') : '') + (dn ? (c ? '<span class="apdar" aria-hidden="true">→</span>' : '') + b('d', '✓ ' + apMD(it.doneAt), 'apdd', '완료일') : '') + (c || dn ? '</span>' : '');
+  return (c || dn ? '<span class="apdts">' : '') + (c ? b('c', apMDs(c), 'apcd', '작성일 ' + apMD(c)) : '') + (dn ? (c ? '<span class="apdar" aria-hidden="true">→</span>' : '') + b('d', '✓' + apMDs(it.doneAt), 'apdd', '완료일 ' + apMD(it.doneAt)) : '') + (c || dn ? '</span>' : '');
 }
 function ymdIn(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 ACT.apDate = function (el, e) {
