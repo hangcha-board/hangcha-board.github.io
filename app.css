@@ -1488,17 +1488,6 @@ html.sj .rail .ri:is(.on,.k.cur) :is(.rlmd,.rldst,.rcon,.rlotn){color:#c9d1ea!im
 html.sj .rail .ri:is(.on,.k.cur) .n,html.sj .rail .ri:is(.on,.k.cur) .n:not(.z){background:#fff!important;color:#25325c!important}
 html.sj .rail .ri:is(.on,.k.cur)::before{background:#25325c!important}
 html.sj .rail .ri:is(.on,.k.cur) .pjktag{background:#fff!important}
-/* 수주 144: 목록 크게 보기 = 동그란 단추(목록 오른쪽 경계 한가운데). 커지면 판 위로 겹쳐(가운데 PO 칸 안 움직임) */
-.rail .rbig{position:absolute;top:50%;right:6px;z-index:8;display:grid;place-items:center;width:30px;height:30px;margin-top:-15px;padding:0;border:1px solid var(--sj-line2,#d5d9e1);border-radius:50%;background:#fff;color:var(--sj-ink2,#3c4352);box-shadow:0 1px 3px rgba(24,27,34,.12);cursor:pointer}
-.rail .rbig svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.rail .rbig:hover,.rail .rbig[aria-pressed="true"]{background:#25325c;border-color:#25325c;color:#fff}
-html.sj .main.board{position:relative}
-html.sj .main.board>.rail{overflow-x:hidden}
-html.sj .main.board>.bpane{grid-column:2}
-html.sj.railbig:not(.pres) .main.board>.rail{position:absolute;left:0;top:0;bottom:0;z-index:40;width:min(620px,calc(100vw - 40px));box-shadow:8px 0 24px rgba(24,27,34,.16)}
-html.sj.railbig:not(.pres) .main.board>.rail .rsz{display:none}
-html.pres .rail .rbig{display:none}
-@media print{.rail .rbig{display:none}}
 
 /* ═════════ 신규 수주: 판에 엑셀 장점 (51-sjproj.js) — 원래 앱 app.css에도 묶이므로 모두 .main.sj 안으로 ═════════
  * 판 위 = 상황 합계 · 챙길 것 · 찾기 한 줄. 카드 = 머리에 상황 · 출하, 머리 밑 한 줄 고정 정보, 맨 아래 소식 · 이력 띠 */
