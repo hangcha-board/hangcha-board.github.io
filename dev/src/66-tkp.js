@@ -17,12 +17,12 @@ var TKP_LW = 1144, TKP_BOARD = TKP_LW + 24, TKP_MIN = 420, TKP_MAX = 520, TKP_ZM
 function tkpPane() { var b = document.querySelector('.main.board > .bpane'); return b && b.clientWidth && !document.documentElement.classList.contains('pres') ? b : null; }
 function tkpAvail() {
   var b = tkpPane(); if (b) return b.clientWidth;
-  var rw = railOff() ? 18 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;   // 처음 그리기 전 · 프레젠테이션에서 나올 때 = 어림(그린 뒤 tkpFix 가 실제 폭으로 다시 봄)
+  var rw = TNAV ? 0 : railOff() ? 18 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;   // 처음 그리기 전 · 프레젠테이션에서 나올 때 = 어림(그린 뒤 tkpFix 가 실제 폭으로 다시 봄)
   return window.innerWidth / curZoom() - rw;
 }
 function tkpAvailH() {   // 탭 줄 아래 높이
-  var b = tkpPane(), t = b && b.querySelector('.ctabs');
-  return b ? b.clientHeight - (t ? t.offsetHeight : 0) : window.innerHeight / curZoom() - 74;
+  var b = tkpPane(), t = b && b.querySelector('.ctabs'), n = b && b.querySelector('.tn');   // 수주 138: 위 두 줄 탭(.tn)도 뺌
+  return b ? b.clientHeight - (t ? t.offsetHeight : 0) - (n ? n.offsetHeight : 0) : window.innerHeight / curZoom() - 74 - 76;
 }
 /* 옆 판 폭(수주 134, 12/21 사용자 "할일 크기를 직접 조절하고 한번 조절한 사이즈로 고정 · 디폴트를 너무 넓지 않게"): 기본 520, 왼쪽 경계(.tkrw)를 끌면 그 폭을 기억(hc_tkpw).
  * 목록을 접어 자리가 남아도 판은 이 폭 그대로, 남는 폭은 P\u004f 카드 쪽. 자리가 모자라면 420(직접 더 좁혔으면 그 폭)까지 줄고 그다음은 카드 축소 → 아래 판.

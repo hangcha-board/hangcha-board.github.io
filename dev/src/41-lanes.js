@@ -339,18 +339,22 @@ function coConHtml(co) {
 function railOpen(id) { return !!(ui.railOpen && ui.railOpen[id]); }
 /* 업체 이름 → 작은 색 딱지(첫 글자). 같은 이름은 늘 같은 색 */
 /* 신규 수주: 왼쪽 목록 접기 · 펴기 (사용자 12/17 "좌측 리스트 접었다 폈다"). 머리 띠 "목록" 단추 · Ctrl+\, 이 기기에 기억. 원래 앱은 그대로 */
-function railOff() { return SJ && !!lsGet('hc_railoff', 0); }
+var TNAV = !!SJ && !window.__tnOff;   // 수주 138: 목록을 위 두 줄 탭으로(67-topnav.js). __tnOff = 검사용(예전 왼쪽 목록 — 기존 검사는 예전 배치 기준, 두 줄 탭 검사는 harness tn: true)
+if (TNAV) document.documentElement.classList.add('tnav');
+function railOff() { return SJ && !TNAV && !!lsGet('hc_railoff', 0); }
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
 applyRailOff();
 var ICO_RAIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2.2"/><path d="M6 3v10"/><path class="rp" d="M2.5 4.2c0-.5.4-.9.9-.9H5.4v9.4H3.4c-.5 0-.9-.4-.9-.9z"/></svg>';
 function railTogHtml(inRail) {
   var off = railOff(), t = off ? '목록 펼치기' : '목록 접기';
-  if (inRail) return '<span class="rtog rin2" role="button" data-a="railTog" title="왼쪽 목록 접기 (Ctrl+\\)" aria-label="왼쪽 목록 접기">' + ICO_RAIL + '<span class="tt">목록 접기</span></span>';   // 12/18 사용자: 목록 접기는 "전체" 줄 오른쪽에
+  if (inRail) return TNAV ? '<span class="rtog rin2" role="button" data-a="railTog" title="목록 닫기 (Ctrl+\\ · Esc)" aria-label="목록 닫기">' + ICO_RAIL + '<span class="tt">닫기</span></span>'
+    : '<span class="rtog rin2" role="button" data-a="railTog" title="왼쪽 목록 접기 (Ctrl+\\)" aria-label="왼쪽 목록 접기">' + ICO_RAIL + '<span class="tt">목록 접기</span></span>';   // 12/18 사용자: 목록 접기는 "전체" 줄 오른쪽에
   if (!off) return '<span class="rtog hdph" hidden></span>';   // 펴진 동안 머리 띠엔 없음(접으면 그 자리에 "목록 펴기")
   return '<button type="button" class="rtog' + (off ? ' off' : '') + '" data-a="railTog" aria-pressed="' + off + '" title="왼쪽 목록 ' + (off ? '펼치기' : '접기') + ' (Ctrl+\\)" aria-label="왼쪽 ' + t + '">' + ICO_RAIL + '<span class="tt">' + t + '</span></button>';
 }
 ACT.railTog = function (el, e) {
   if (e) e.stopPropagation(); if (!SJ) return;
+  if (TNAV) { if (tnOn()) tnListSet(!ui.tnList); return; }   // 수주 138: [목록] = 겹친 목록 열고 닫기
   var de = document.documentElement; if (railOff()) lsDel('hc_railoff'); else lsSet('hc_railoff', 1);
   railPeek(false); railPk.hold = 0; de.classList.add('railanim'); applyRailOff();
   var g = document.querySelector('.rail .rgrip'); if (g) g.outerHTML = railGripHtml();
@@ -399,7 +403,11 @@ var ICO_FOLD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d="
 var ICO_FOPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fb" d="M3 7.2C3 6 4 5 5.2 5h4.1c.6 0 1.1.2 1.5.6l1.3 1.3c.4.4.9.6 1.5.6h5.2C20 7.5 21 8.5 21 9.7V11H3z"/><path class="ff" d="M5.1 10.4c.2-.8.9-1.4 1.8-1.4h13.4c1.2 0 2.1 1.2 1.8 2.4l-1.3 5.8c-.3 1-1.1 1.8-2.2 1.8H5.2C4 19 3 18 3 16.8V12z"/></svg>';
 function coInit(name) { var m = String(name || '').trim().match(/[0-9A-Za-z가-힣]/); return m ? m[0].toUpperCase() : '·'; }
 var ICO_ALL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.3"/></svg>';
-function railHtml(cos) {
+function railHtml(cos) {   // 수주 138: 수주는 [목록]을 눌렀을 때만(겹친 목록)
+  if (TNAV) return '';   // 수주 138: 겹친 목록은 위 두 줄 탭 안(tnHtml)
+  return railHtml0(cos);
+}
+function railHtml0(cos) {
   var h = '<nav class="rail" data-sc="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
   cos.forEach(function (co, ci) {
     var OT = openTree(casesOf(co.id, false).filter(function (c) { return !inMini(c); })), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
@@ -423,7 +431,7 @@ function railHtml(cos) {
     }
   });
   return h + coAddHtml() + '</div>'   // 수주 넓은 화면: 맨 아래 단추는 CSS로 숨김("본 버전 목록" 머리 옆 "+ 업체 추가하기"), 머리가 없는 좁은 화면은 그대로
-     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 · 누르면 글이 안 겹치는 가장 좁은 폭" aria-hidden="true"></div>' + (SJ ? railGripHtml() : '') + '</nav>';
+     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 · 누르면 글이 안 겹치는 가장 좁은 폭" aria-hidden="true"></div>' + (SJ && !TNAV ? railGripHtml() : '') + '</nav>';
 }
 /* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · PO · 항차를 7일 보관, "되살리기"로 원래 자리에 ─────────
  * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
@@ -663,7 +671,7 @@ function boardHtml() {
   if (SJ && cos.length) banner += pjTopHtml();   // 신규 수주: 칸 머리 위에 상황 합계 · 챙길 것 · 찾기 (51-sjproj.js)
   lastCols = 1;
   return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + (TKPM ? ' tkpon' + (TKPM === 'd' ? ' tkdock' : '') + '" style="' + tkpStyle() : '') + '">' + railHtml(cos) +
-    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + (TKPM ? '<div class="tkps">' : '') + '<div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
+    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + (tnOn() ? tnHtml(cos) : '') + (TKPM ? '<div class="tkps">' : '') + '<div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
     pcvBar() + '<div class="bend" aria-hidden="true"></div></div>' + (TKPM ? tkpHtml(list, full) + '</div>' : '') + '</section>' +   // 수주 132: 오른쪽 할 일 판(66-tkp.js)
     '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';
 }

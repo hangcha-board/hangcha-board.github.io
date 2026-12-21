@@ -89,7 +89,8 @@ async function open(o) {
   await ctx.exposeFunction('__fakeTok', (prompt) => G.tok(prompt));
   await ctx.route(/https:\/\/(accounts\.google\.com|www\.googleapis\.com|oauth2\.googleapis\.com)\//, G.handle);
   if (!o.lazy) await ctx.addInitScript(() => { window.__apSync = 1; });
-  if (!o.tkp) await ctx.addInitScript(() => { window.__tkpOff = 1; });   // 수주 132: 오른쪽 할 일 판(66-tkp.js) 끔 = 예전 배치(카드 밑 Task 카드). 기존 검사는 이 배치 기준, 할 일 판 검사는 tkp: true
+  if (!o.tkp) await ctx.addInitScript(() => { window.__tkpOff = 1; });
+  if (!o.tn) await ctx.addInitScript(() => { window.__tnOff = 1; });   // 수주 138: 위 두 줄 탭(67-topnav.js) 끔 = 예전 왼쪽 목록. 두 줄 탭 검사는 tn: true   // 수주 132: 오른쪽 할 일 판(66-tkp.js) 끔 = 예전 배치(카드 밑 Task 카드). 기존 검사는 이 배치 기준, 할 일 판 검사는 tkp: true
   if (o.fullMenu !== false) await ctx.addInitScript(() => { window.__fullMenu = 1; });   // 수주 130: 우클릭 메뉴에서 뺀 항목(종류 · 결과 · 플랜 B · 끝 · 지금 할 일 …)의 기능 검사용. 실제 메뉴는 검사 '수주 130'   // 관리표 P\u004f 줄 맞추기를 그리기 때 다 바로(화면 밖 줄 나중에 맞추기는 o.lazy 로 따로 검사)
   const page = await ctx.newPage(), errors = []; if (process.env.HC_TO) page.setDefaultTimeout(+process.env.HC_TO);
   page.on('pageerror', e => errors.push(String(e)));

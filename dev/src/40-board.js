@@ -1066,6 +1066,7 @@ function blkTarget(t) {
   if (!t.closest || t.closest('input,textarea,.pop,.menu,.dlg')) return null;
   var b;
   if ((b = t.closest('.band[data-ids]'))) return { k: 'band', id: b.getAttribute('data-ids'), el: b };
+  if ((b = t.closest('.tn [data-id]:is([data-a="goCo"],[data-a="goCase"])')) && b.getAttribute('data-id')) return { k: b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id: b.getAttribute('data-id'), el: b, rail: 1 };   // 수주 138 위 두 줄 탭 = 예전 목록과 같은 메뉴
   if ((b = t.closest('.rail .ri[data-id]:not(.rall)'))) return { k: b.getAttribute('data-a') === 'goCase' ? 'case' : 'co', id: b.getAttribute('data-id'), el: b, rail: 1 };
   if ((b = t.closest('.crow[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b.querySelector('.cs') || b };
   if ((b = t.closest('.bd .mcard[data-id]'))) return { k: 'case', id: b.getAttribute('data-id'), el: b };   // 간단히 보기 카드(줄 밖 자리)
@@ -1111,6 +1112,7 @@ ACT.urgCycle = function (el, e) {
 };
 ACT.blkRename = function () {
   var p = ui.pop; ui.pop = null; if (!p) { render(); return; }
+  if (TNAV && !ui.tnList) { ui.tnList = true; render(); }   // 수주 138: 이름 바꾸기는 겹친 목록에서(두 번 눌러 고치기와 같은 칸)
   var el = document.querySelector('.rail .ri[data-id="' + p.id + '"]'); if (!el || !railEditStart(el)) render();
 };
 ACT.blkDel = function () {
