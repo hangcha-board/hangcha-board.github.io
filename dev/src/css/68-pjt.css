@@ -68,3 +68,9 @@ html.sj .ctab[aria-selected="true"][data-tab]{cursor:default}
 html.sj .ctabs.tdragging .ctab{cursor:grabbing}
 html.sj .ctab.tdrag{z-index:4;transition:none;background:#fff;color:var(--sj-ink,#181b22);box-shadow:0 2px 8px rgba(20,24,40,.18),inset 0 2px 0 var(--sj-accent,#3730aa)}
 html.sj .ctab.tdrag::before,html.sj .ctab.tdrag::after{display:none}
+/* 수주 139: Scrap Paper 탭 = 빨간 탭(사용자 "빨간색 탭"). 안 고르면 빨간 면 + 흰 글, 고르면 판에 붙는 흰 탭 + 빨간 글 · 위 빨간 선 */
+html.sj .ctab.scraptab{background:#d93636;color:#fff}
+html.sj .ctab.scraptab:not([aria-selected="true"]):hover{background:#c02a2a;color:#fff}
+html.sj .ctab.scraptab::after{display:none}
+html.sj .ctab.scraptab[aria-selected="true"]{background:var(--c-bg);color:#c62828;box-shadow:inset 0 3px 0 #d93636}
+html.sj .ctab.scraptab[aria-selected="true"]::before,html.sj .ctab.scraptab[aria-selected="true"]::after{display:block}

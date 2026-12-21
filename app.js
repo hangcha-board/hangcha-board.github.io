@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":196};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":197};
+var HC_CHANGES = {};
+var HC_CHANGES_AT = {};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -3771,7 +3771,7 @@ function boardHtml() {
   BAND_I = 0; if (typeof tkpSet === 'function') tkpSet();   // 할 일 판 배치(TKPM 옆 · 아래 · 없음, 66-tkp.js). 아래 sjMainCls · apRowHtml 이 이 값을 봄
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
   if (!cos.length) ui.miniView = 0;
-  if (ui.tplView) return SJ && ui.tplView === 2 ? dutyBoardHtml(cos) : SJ && ui.tplView === 3 ? specBoardHtml(cos) : SJ && ui.tplView === 4 ? pjtBoardHtml(cos) : SJ && ui.tplView === 5 ? chlogBoardHtml(cos) : SJ && ui.tplView === 6 ? wkBoardHtml(cos) : SJ && ui.tplView === 7 ? memoBoardHtml(cos) : tplBoardHtml(cos);   // 2 = 업무 분장 (56-duty.js)   // 위쪽 탭 "모듈 틀" (54-modtpl.js)
+  if (ui.tplView) return SJ && ui.tplView === 2 ? dutyBoardHtml(cos) : SJ && ui.tplView === 3 ? specBoardHtml(cos) : SJ && ui.tplView === 4 ? pjtBoardHtml(cos) : SJ && ui.tplView === 5 ? chlogBoardHtml(cos) : SJ && ui.tplView === 6 ? wkBoardHtml(cos) : SJ && (ui.tplView === 7 || ui.tplView === 8) ? memoBoardHtml(cos) : tplBoardHtml(cos);   // 2 = 업무 분장 (56-duty.js)   // 위쪽 탭 "모듈 틀" (54-modtpl.js)
   var full = !!ui.co, list = full ? [IX.company[ui.co]] : ui.miniView ? [] : cos, body = '', head, AP = SJ && cos.length && apOn();   // 신규 수주: 판 = 관리표 메인(52-sjap.js)
   (AP ? [] : list).forEach(function (co) {
     var cs = casesOf(co.id, false), coOpen = full || !(ui.coFold && ui.coFold[co.id]);
@@ -7594,7 +7594,7 @@ function sjTabStrip() {
   var T = {   // 순서 = 사용자가 끌어 놓은 대로(59-pjt.js tabOrder)
     board: '<button type="button" role="tab" class="ctab" data-a="mtBack" data-tab="board" aria-selected="' + !ui.tplView + '">Dashboard</button>',
     tpl: '<button type="button" role="tab" class="ctab tpltab' + (hot ? ' hot' : '') + '" data-a="mtView" data-tab="tpl" aria-selected="' + (ui.tplView === 1) + '" title="자주 쓰는 할 일 묶음(모듈 틀) 만들기 · 고치기">모듈 틀<small>' + n + '</small></button>',
-    duty: dutyTab(), spec: specTab(), pjt: pjtTab(), chg: wkTab(), memo: memoTab() };
+    duty: dutyTab(), spec: specTab(), pjt: pjtTab(), chg: wkTab(), memo: memoTab(), scrap: scrapTab() };
   if (typeof presOn === 'function' && presOn()) return presBar();   // 프레젠테이션(61-pres.js): 탭 줄 대신 읽기 전용 띠
   return '<div class="ctabs" role="tablist">' + tabOrder().map(function (k) { return tabWrap(k, T[k] || ''); }).join('') + (typeof presTab === 'function' ? presTab() : '') + (typeof chlogTab === 'function' && SJ ? tabWrap('chlog', chlogTab()) : '') + '</div>';   // 맨 오른쪽 고정 = 업데이트 내역(12/20 사용자 "항상 제일 오른쪽 탭으로 고정")   // 맨 오른쪽 = 프레젠테이션(끌어 옮기는 탭 아님)
 }
@@ -9807,7 +9807,7 @@ function pjtFit(c) {
 
 /* ───────── 위쪽 탭 순서: 끌어서 좌우로 (12/20 사용자 "탭들도 내가 좌우로 움직일 수 있게") ─────────
  * 순서 = meta().tabs ['board', 'tpl', 'duty', 'spec', 'pjt'] (모든 기기 같이). 크롬 탭처럼 잡은 탭이 따라오고 다른 탭이 밀려남. Ctrl+Z 됨 */
-var TAB_KEYS = ['board', 'tpl', 'duty', 'spec', 'pjt', 'chg', 'memo'];   // chg = 금주 변경사항 · memo = Memo(63-wk.js, 12/20). 새 탭은 기억된 순서 맨 끝에 붙음   // 업데이트 내역(62-chlog.js)은 끄는 탭 아님 = 늘 맨 오른쪽
+var TAB_KEYS = ['board', 'tpl', 'duty', 'spec', 'pjt', 'chg', 'memo', 'scrap'];   // scrap = Scrap Paper(수주 139)   // chg = 금주 변경사항 · memo = Memo(63-wk.js, 12/20). 새 탭은 기억된 순서 맨 끝에 붙음   // 업데이트 내역(62-chlog.js)은 끄는 탭 아님 = 늘 맨 오른쪽
 function tabOrder() {
   var m = meta(), o = Array.isArray(m.tabs) ? m.tabs.filter(function (k, i, a) { return TAB_KEYS.indexOf(k) >= 0 && a.indexOf(k) === i; }) : [];
   TAB_KEYS.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); });
@@ -10999,10 +10999,15 @@ function wkCopyOld(t) { var a = document.createElement('textarea'); a.value = t;
  * 위쪽 크롬 탭(ui.tplView 7). 줄마다 번호 · 쓴 날짜 · 시간(상시 "일잘러는 웬만한 건 시간 · 날짜, 넘버링은 기본") · 글.
  * 맨 아래 "여기에 입력하세요"에 쓰고 Enter = 한 줄 더하고 그 칸에 그대로(연달아 씀). 줄을 누르면 고침(Enter 저장, Shift+Enter · Alt+Enter 줄바꿈, Esc 취소), 고쳐도 쓴 날짜 그대로.
  * 우클릭 = 삭제하기(올리면 지울 줄 빨간 테), Ctrl+Z. 자료 = doc.meta 안 따로 된 기록 { id: 'memo', L: [{id, t, at}] }(공용 meta 기록과 안 섞이게) */
-function memoRec() { for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === 'memo' && !doc.meta[i].del) return doc.meta[i]; return null; }
+/* 수주 139 (12/21 사용자 "탭 하나만 더 추가해줘. Scrap Paper 이라고 이름 적고 빨간색 탭" · "지금 있는 memo처럼 막 적는 거"): Memo 와 같은 줄 방식, 자료만 따로 { id: 'scrap' }, 화면 = ui.tplView 8 */
+function memoK() { return ui.tplView === 8 ? 'scrap' : 'memo'; }
+function memoDef() { return memoK() === 'scrap' ? 'Scrap Paper' : 'Memo'; }
+function memoRec() { var k = memoK(); for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === k && !doc.meta[i].del) return doc.meta[i]; return null; }
 function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0, ed: +x.ed || 0 }; }); }
-function memoPut(L) { var r = memoRec() || { id: 'memo', u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { var o = { id: x.id, t: x.t, at: x.at }; if (x.ed) o.ed = x.ed; return o; });   /* ed = 마지막 업데이트 시각(12/20 사용자 "수정하면 최근 수정시각으로 떠야지") */ touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
-function memoTab() { return '<button type="button" role="tab" class="ctab memotab" data-a="memoView" data-tab="memo" aria-selected="' + (ui.tplView === 7) + '" title="아무거나 한 줄씩 적는 곳">' + esc(tabLab('memo', 'Memo')) + '</button>'; }
+function memoPut(L) { var r = memoRec() || { id: memoK(), u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { var o = { id: x.id, t: x.t, at: x.at }; if (x.ed) o.ed = x.ed; return o; });   /* ed = 마지막 업데이트 시각(12/20 사용자 "수정하면 최근 수정시각으로 떠야지") */ touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
+function memoTab() { return '<button type="button" role="tab" class="ctab memotab" data-a="memoView" data-tab="memo" aria-selected="' + (ui.tplView === 7) + '" title="아무거나 한 줄씩 적는 곳">' + esc(tabLab(memoK(), memoDef())) + '</button>'; }
+function scrapTab() { return '<button type="button" role="tab" class="ctab memotab scraptab" data-a="scrapView" data-tab="scrap" aria-selected="' + (ui.tplView === 8) + '" title="아무거나 막 적는 곳 (Memo 와 따로)">' + esc(tabLab('scrap', 'Scrap Paper')) + '</button>'; }
+ACT.scrapView = function (el, e) { ACT.memoView(el, e, 8); };
 function memoBoardHtml(cos) {
   var L = memoList();
   var rows = L.map(function (x, i) {
@@ -11010,12 +11015,12 @@ function memoBoardHtml(cos) {
       '<div class="memoc" role="cell"><textarea class="memoin autoh" rows="1" data-fk="memo-' + i + '" data-i="' + i + '" data-c="memoSet" data-e="memoEnt" data-nl="1" spellcheck="false" aria-label="' + (i + 1) + '번 메모">' + esc(x.t) + '</textarea></div>' +
       '<div class="memoc memodc" role="cell">' + memoWhenHtml(x) + '</div></div>';   // 쓴 시각 = 맨 뒤 작은 회색 글(12/20 사용자 "헷갈리자나 날짜 열 뭔데 · 뒤로 보내")
   }).join('');
-  var body = '<section class="mgw memow"><div class="memot" role="table" aria-label="' + esc(tabLab('memo', 'Memo')) + '">' +
+  var body = '<section class="mgw memow"><div class="memot" role="table" aria-label="' + esc(tabLab(memoK(), memoDef())) + '">' +
     '<div class="memor memoh" role="row"><div class="memoc n" role="columnheader">No.</div><div class="memoc memohc" role="columnheader">메모</div><div class="memoc memodc memohc" role="columnheader">마지막 업데이트 시각</div></div>' + rows +
     '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="memoc memonc" role="cell"><textarea rows="1" class="memoin memonewin autoh" data-fk="memo-new" data-e="memoNew" data-c="memoNewC" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 메모 줄"></textarea></div></div></div></section>';
-  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('memo', 'Memo')) + '</h2></div></div>';
+  var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab(memoK(), memoDef())) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
-  return '<main class="main board tplv memov' + (SJ ? sjMainCls() : '') + '">' + rail +
+  return '<main class="main board tplv memov' + (memoK() === 'scrap' ? ' scrapv' : '') + (SJ ? sjMainCls() : '') + '">' + rail +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + '<div class="scroll bscroll bd" data-sc="board">' + head + body + pcvBar() + '<div class="bend" aria-hidden="true"></div></div></section></main>';
 }
 /* 시각 칸 = 최근 수정 시각. 고친 줄은 앞에 작게 "수정", 처음 쓴 시각은 마우스를 올리면 */
@@ -11023,9 +11028,9 @@ function memoWhenHtml(x) {
   var t = x.ed || x.at; if (!t) return '';
   return '<time class="memod" title="' + (x.at ? '처음 쓴 시각 ' + wkWhen(x.at) : '') + (x.ed ? (x.at ? ' · ' : '') + '마지막 업데이트 ' + wkWhen(x.ed) : '') + '">' + (x.ed ? '<span class="memoed">수정</span>' : '') + wkWhen(t) + '</time>';
 }
-ACT.memoView = function (el, e) {
+ACT.memoView = function (el, e, v) {
   if (e) e.stopPropagation();
-  closeFloat(); ui.tplView = 7; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0;
+  closeFloat(); ui.tplView = v === 8 ? 8 : 7; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0;
   render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0;
 };
 function memoSave(el) {
@@ -11093,7 +11098,7 @@ if (typeof document !== 'undefined') {
 /* ───────── 위쪽 탭 이름 바꾸기 (수주 12/20 사용자: "탭명은 내가 바꾸게 · 우클릭해서 이름바꾸기") ─────────
  * 모든 탭(업데이트 내역 포함) 우클릭 → "이름 바꾸기"(바꾼 탭은 "원래 이름으로"도). 그 자리 탭이 글 칸이 됨: Enter · 다른 곳 누름 = 저장, Esc = 취소, 비우면 원래 이름.
  * 저장 = meta().tabN { 열쇠: 이름 } (안의 열쇠 · 순서 · 고정 자리는 그대로). Ctrl+Z 됨 */
-var TAB_DEF = { board: 'Dashboard', tpl: '모듈 틀', duty: '업무 분장', spec: '제품 스펙', pjt: 'Major PJT', chg: '금주 변경사항', memo: 'Memo', chlog: '업데이트 내역' };
+var TAB_DEF = { board: 'Dashboard', tpl: '모듈 틀', duty: '업무 분장', spec: '제품 스펙', pjt: 'Major PJT', chg: '금주 변경사항', memo: 'Memo', scrap: 'Scrap Paper', chlog: '업데이트 내역' };
 function tabLab(k, def) { var m = meta(), N = m.tabN && typeof m.tabN === 'object' ? m.tabN : {}, v = String(N[k] || '').trim(); return v || def || TAB_DEF[k] || k; }
 /* 탭 단추 글을 바꾼 이름으로(글 뒤 작은 숫자 등은 그대로) + 우클릭 열쇠 data-tn. 고치는 중이면 그 자리 글 칸 */
 function tabWrap(k, h) {
