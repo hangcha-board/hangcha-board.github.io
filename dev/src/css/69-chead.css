@@ -8,3 +8,12 @@ html.sj:not(.tnav) .main.sj.ap:not(.ph) .bstick:has(.bcrumb)>.pjtop>.pjbar{top:5
 /* 수주 147: P\004f 머리 띠(P\004f Date · RFQ 접수일) 날짜 경고 = 칸 오른쪽 한 줄(띠 높이 안 늘어남, 사용자 "여기도 이렇게 늘어나지 않게 해"). 긴 설명은 마우스 올리면 */
 .poh .pohd .dcol{flex-direction:row;align-items:center;gap:6px}
 .poh .pohd .dcol>.dwarn{margin-top:0;white-space:nowrap}
+/* 수주 148: 항차 줄(출하일 · 희망 도착일 · 약속일 등) 경고 · 이유 글도 같은 규칙 = 칸 오른쪽 한 줄(줄 높이 안 늘어남). 긴 설명은 마우스 올리면 */
+.poh .poln .trkc.haswarn,.poh .poln .trkc:has(>.dwarn),.poh .poln .trkc:has(>.powu){flex-wrap:nowrap;row-gap:0}
+.poh .poln .trkc>.dwarn,.poh .poln .trkc>.powu{contain:none;flex:none;flex-basis:auto;width:auto;margin:0 0 0 6px;white-space:nowrap}
+.poh .poln .trkc .powu{flex-wrap:nowrap}
+.poh .poln .trkc .powu .pown{white-space:nowrap}
+/* 수주 148: 전체 화면 머리도 같은 규칙(사용자 "전체도 줄여야지") — 위 여백 18 → 6, 첫 업체 띠 위 10 → 4, 띠 밑 첫 P\004f 14 → 6 */
+html.sj:not(.tnav) .main.sj .bhead:not(:has(>.bcrumb)){padding-top:6px}
+html.sj .main.sj.ap .apcog:first-of-type{margin-top:4px}
+html.sj .main.sj.ap .apcog>.apr:first-of-type,html.sj .main.sj.ap .apco+.apr,html.sj .main.sj.ap .apcobg+.apr{margin-top:6px}

@@ -3930,7 +3930,7 @@ T['수주 관리표: P\u004f 머리(사용자 12/19 손그림) — 기본 · 선
   assert.equal(await fk('trk-a2l0-date').inputValue(), '2027.2.20(토)', '도착 희망일 요일');
   assert.equal(await fk('pohd-a2').inputValue(), '2026.12.1(화)', 'P\u004f 날짜 요일');
   assert.deepEqual(await R2.locator('.trkr:not(.posub)[data-id="a2l0"] .trkc[data-f="pjShip"] .powu .pown').allInnerTexts(), [W], '토요일 출하 = 출하일 칸 바로 밑 빨강 하나 (도착 희망일 토요일은 경고 없음)');
-  assert.ok(await R2.locator('.trkr:not(.posub)[data-id="a2l0"] .trkc[data-f="pjShip"]').evaluate(c => { const i = c.querySelector('input').getBoundingClientRect(), w = c.querySelector('.powu').getBoundingClientRect(); return w.top >= i.bottom - 1 && w.top - i.bottom < 8 && Math.abs(w.left - c.getBoundingClientRect().left) < 4; }), '경고 글 = 출하일 칸 바로 아래(12/19 밤 사용자)');
+  assert.ok(await R2.locator('.trkr:not(.posub)[data-id="a2l0"] .trkc[data-f="pjShip"]').evaluate(c => { const i = c.querySelector('input').getBoundingClientRect(), w = c.querySelector('.powu').getBoundingClientRect(); return w.left >= i.right - 1 && w.top < i.bottom; }), '경고 글 = 출하일 칸 바로 오른쪽 한 줄(수주 148 사용자 "늘어나지 않게", 12/19 "칸 바로 아래"를 바꿈)');
   assert.equal(await R2.locator('.trkr[data-id="a2l0"]').first().evaluate(e => e.classList.contains('shipbad')), true);
   const w1 = await R2.locator('.trkr:not(.posub)[data-id="a2l1"] .trkc[data-f="pjShip"] .powu .pown.y').allInnerTexts(), r1 = await R2.locator('.trkr:not(.posub)[data-id="a2l1"] .trkc[data-f="pjShip"] .powu .pown.r').allInnerTexts();
   assert.deepEqual(w1, ['앞 항차보다 빠름'], '앞 항차보다 빠른 출하 = 노랑, 짧게 ' + w1);
@@ -5287,6 +5287,15 @@ T['수주 147: 배율 110% 에서도 동그란 단추 처음 자리 = 할 일 �
   const bs = await p.locator('#cofab').boundingBox(); await p.mouse.move(bs.x + 22, bs.y + 22); await p.mouse.down(); await p.mouse.move(bs.x + 22 - 300, bs.y + 22 - 200, { steps: 6 }); await p.mouse.up(); await Z();
   assert.equal(await M(), 0, '끌기는 팝업 안 엶'); const b1 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b1.x - (bs.x - 300)) < 4 && Math.abs(b1.y - (bs.y - 200)) < 4, '끈 자리로 ' + JSON.stringify([b1, bs]));
   await p.reload(); await p.waitForTimeout(800); const b2 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b2.x - b1.x) < 4 && Math.abs(b2.y - b1.y) < 4, '자리 기억');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 148: 항차 줄 경고 글도 칸 오른쪽 한 줄(사용자 "여기도 이렇게 늘어나지 않게") · 화살표는 경고 뒤에서 시작 · 전체 화면 머리 촘촘(사용자 "전체도 줄여야지")'] = async () => {
+  const d = apDoc(); const lots = d.cases.filter(c => c.kind === 'lot'); assert.ok(lots.length, '항차 있음'); lots[0].pjShip = '몰라';
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(700);
+  const r = await p.evaluate(() => { const w = document.querySelector('.poln .trkc>.dwarn'); if (!w) return null; const i = w.parentElement.querySelector('input').getBoundingClientRect(), q = w.getBoundingClientRect(), dy = w.parentElement.nextElementSibling.getBoundingClientRect(); return [w.textContent, q.left >= i.right, q.top < i.bottom, dy.left >= q.right - 1, w.title]; });
+  assert.deepEqual(r, ['날짜 확인 (3/15 꼴)', true, true, true, '날짜를 확인하세요 (3/15 · 2026-03-15 꼴)'], '경고 = 칸 오른쪽 같은 줄 · 화살표와 안 겹침 · 긴 글은 마우스 올리면');
+  const g = await p.evaluate(() => { const b = document.querySelector('.bhead').getBoundingClientRect(), c = document.querySelector('.apco').getBoundingClientRect(); return [Math.round(b.height), Math.round(c.top - b.bottom)]; });
+  assert.ok(g[0] <= 40 && g[1] <= 6, '전체 머리 촘촘 ' + g);
   assert.deepEqual(h.errors, []); await h.close();
 };
 

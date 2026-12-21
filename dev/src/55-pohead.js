@@ -890,7 +890,7 @@ function pohTop(c, lots, open, live) {
   /* 카드 머리(12/20 디자인 다시): P\u004f 이름 · No. · Date · 제품 · 종류 = 이 카드가 무엇인지. 그 아래 "기본"(모델 표 · P\u004f 합계) · "선적"(항차 줄 · 판매 구도 · Deliver to) */
   return '<div class="pohd">' + apFoldBtn(c, 'pc', 'P\u004f 카드') + (showNm ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
     rfqStgPick(c, live) + (rfqIs(c) ? rfqHeadHtml(c, live) : '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '확인 필요', 'popon') + '</span>' +
-    '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="확인 필요" title="' + esc(rfqPoDTitle(c, 'P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)')) + '" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD), 1) + '</span></span>' + rfqHeadHtml(c, live)) +   // RFQ면 P\u004f No. · Date 대신 안내, P\u004f면 대조 안 한 RFQ 값 수
+    '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="확인 필요" title="' + esc(rfqPoDTitle(c, 'P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)')) + '" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' + rfqHeadHtml(c, live)) +   // RFQ면 P\u004f No. · Date 대신 안내, P\u004f면 대조 안 한 RFQ 값 수
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +
     '<span class="pohend"><span class="pok">P\u004f 종류</span>' + pohPick(c, 'pjPoKind', pjPoKindName(c.pjPoKind) ? c.pjPoKind : '', PJ_POKIND, 'P\u004f 종류', live) + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) + '</span>' +   // 펼치기 단추 없음(사용자 12/19 "없애 그냥")
     '</div>' + poGoalHtml(c) + '<div class="pob pob1"><span class="pobl"><b class="pobn">1</b>기본<small>장비 · 금액</small></span><div class="pobc"><span class="pof pomodf">' + pohModsHtml(c, lots, kind === 'mix' ? '' : kind, live) + '</span></div></div>';   // 기본 = 모델 표 + P\u004f 합계. 고객사 · Deliver to는 선적 맨 아래(12/20 사용자)
@@ -975,7 +975,7 @@ function pohDaysFit(cards) {   // 지우기 · 재기 · 쓰기를 한꺼번에(
   [].forEach.call(A, function (d) { d.style.marginLeft = ''; d.style.width = ''; });
   [].forEach.call(A, function (d) {
     var s = d.previousElementSibling; if (!s || !s.offsetWidth) return;
-    var R = 0; [].forEach.call(s.children, function (c) { if (c.matches('.dwarn,.powu') || !c.offsetWidth) return; R = Math.max(R, c.getBoundingClientRect().right); });
+    var R = 0; [].forEach.call(s.children, function (c) { if (!c.offsetWidth) return; /* 수주 148: 경고 글도 칸 옆 한 줄이라 화살표는 그 뒤에서 시작 */ R = Math.max(R, c.getBoundingClientRect().right); });
     var gap = (s.getBoundingClientRect().right - R) / z; if (R && gap > 1) { gap = Math.floor(gap); V.push([d, (d.getBoundingClientRect().width / z + gap) + 'px', -gap + 'px']); }
   });
   V.forEach(function (v) { v[0].style.width = v[1]; v[0].style.marginLeft = v[2]; });

@@ -151,7 +151,7 @@ ACT.trkOk = function (el, e) {
 /* 12/20 사용자 "날짜 이상하면 입력 안 되게 해 · 경고창 · 경고 문구 아래에 빨갛게": 모든 날짜 칸 공통.
  * 날짜로 못 읽는 값(21/11 · 2/31 · 글자 섞임)은 저장 안 함 → 칸에 빨간 테 + 칸 바로 아래 빨간 글(팝업 없음), 커서는 그 칸 그대로. Esc = 원래 값.
  * 이미 저장된 이상한 값은 지우지 않고 빨간 테 + 같은 글(그릴 때 dateWarnHtml). approx = 출하 · 도착 칸처럼 "5월 초"도 받는 칸 */
-var DATE_BAD = '날짜를 확인하세요 (3/15 · 2026-03-15 꼴)';
+var DATE_BAD = '날짜를 확인하세요 (3/15 · 2026-03-15 꼴)', DATE_SHORT = '날짜 확인 (3/15 꼴)';   // 수주 148: 화면 글은 어디서나 짧게(칸 옆 한 줄), 긴 글은 마우스 올리면
 function dateOk(v, approx) {
   v = String(v == null ? '' : v).replace(/(\d)\s*\(\s*[일월화수목금토]\s*\)/g, '$1').trim(); if (!v) return true;
   if (parseDateIn(v, now())) return true;
@@ -159,7 +159,7 @@ function dateOk(v, approx) {
   if (!approx || /\d\s*[.\/\-]\s*\d|\d\s*일/.test(v)) return false;
   return !!trkLoose(v);
 }
-function dateWarnHtml(bad, sh) { return bad ? '<span class="dwarn" role="alert"' + (sh ? ' title="' + DATE_BAD + '"' : '') + '>' + (sh ? '날짜 확인 (3/15 꼴)' : DATE_BAD) + '</span>' : ''; }   // sh = P\u004f 머리 띠: 칸 오른쪽 한 줄(수주 147, 사용자 "여기도 이렇게 늘어나지 않게")
+function dateWarnHtml(bad) { return bad ? '<span class="dwarn" role="alert" title="' + DATE_BAD + '">' + DATE_SHORT + '</span>' : ''; }   // sh = P\u004f 머리 띠: 칸 오른쪽 한 줄(수주 147, 사용자 "여기도 이렇게 늘어나지 않게")
 function dateClear(el) {
   if (!el || !el.classList) return;
   var n = el.nextElementSibling; if (n && n.classList.contains('dwarn')) n.remove();
@@ -168,7 +168,7 @@ function dateClear(el) {
 function dateBad(el, back) {
   if (!el || !document.contains(el)) return false;
   dateClear(el); el.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); el.title = DATE_BAD;
-  var w = document.createElement('span'); w.className = 'dwarn'; w.setAttribute('role', 'alert'); var sh = !!el.closest('.pohd'); w.textContent = sh ? '날짜 확인 (3/15 꼴)' : DATE_BAD; if (sh) w.title = DATE_BAD;
+  var w = document.createElement('span'); w.className = 'dwarn'; w.setAttribute('role', 'alert'); w.textContent = DATE_SHORT; w.title = DATE_BAD;
   el.insertAdjacentElement('afterend', w);
   w.style.left = el.offsetLeft + 'px'; w.style.top = (el.offsetTop + el.offsetHeight + 2) + 'px';
   var sel = function () { try { el.select(); } catch (x) {} };
