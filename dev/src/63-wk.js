@@ -299,20 +299,21 @@ function wkCopyOld(t) { var a = document.createElement('textarea'); a.value = t;
 function memoK() { return ui.tplView === 8 ? 'scrap' : 'memo'; }
 function memoDef() { return memoK() === 'scrap' ? 'Scrap Paper' : 'Memo'; }
 function memoRec() { var k = memoK(); for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === k && !doc.meta[i].del) return doc.meta[i]; return null; }
-function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0, ed: +x.ed || 0 }; }); }
-function memoPut(L) { var r = memoRec() || { id: memoK(), u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { var o = { id: x.id, t: x.t, at: x.at }; if (x.ed) o.ed = x.ed; return o; });   /* ed = 마지막 업데이트 시각(12/20 사용자 "수정하면 최근 수정시각으로 떠야지") */ touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
+function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0, ed: +x.ed || 0, dn: +x.dn || 0 }; }); }
+function memoPut(L) { var r = memoRec() || { id: memoK(), u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { var o = { id: x.id, t: x.t, at: x.at }; if (x.ed) o.ed = x.ed; if (x.dn) o.dn = x.dn; return o; });   /* ed = 마지막 업데이트 시각(12/20 사용자 "수정하면 최근 수정시각으로 떠야지") */ touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
 function memoTab() { return '<button type="button" role="tab" class="ctab memotab" data-a="memoView" data-tab="memo" aria-selected="' + (ui.tplView === 7) + '" title="아무거나 한 줄씩 적는 곳">' + esc(tabLab(memoK(), memoDef())) + '</button>'; }
 function scrapTab() { return '<button type="button" role="tab" class="ctab memotab scraptab" data-a="scrapView" data-tab="scrap" aria-selected="' + (ui.tplView === 8) + '" title="아무거나 막 적는 곳 (Memo 와 따로)">' + esc(tabLab('scrap', 'Scrap Paper')) + '</button>'; }
 ACT.scrapView = function (el, e) { ACT.memoView(el, e, 8); };
 function memoBoardHtml(cos) {
   var L = memoList();
   var rows = L.map(function (x, i) {
-    return '<div class="memor" role="row" data-i="' + i + '"><div class="memoc n" role="rowheader">' + (i + 1) + '</div>' +
+    return '<div class="memor' + (x.dn ? ' dn' : '') + '" role="row" data-i="' + i + '"><div class="memoc n" role="rowheader">' + (i + 1) + '</div>' +
+      '<div class="memoc memokc" role="cell"><input type="checkbox" class="memock" data-a="memoChk" data-i="' + i + '"' + (x.dn ? ' checked' : '') + ' title="' + (x.dn ? '끝냄 ' + wkWhen(x.dn) + ' · 누르면 체크 풀기' : '끝냈으면 체크') + '" aria-label="' + (i + 1) + '번 끝냄"></div>' +   // 수주 140(사용자 "체크표시 넣어줘야지")
       '<div class="memoc" role="cell"><textarea class="memoin autoh" rows="1" data-fk="memo-' + i + '" data-i="' + i + '" data-c="memoSet" data-e="memoEnt" data-nl="1" spellcheck="false" aria-label="' + (i + 1) + '번 메모">' + esc(x.t) + '</textarea></div>' +
       '<div class="memoc memodc" role="cell">' + memoWhenHtml(x) + '</div></div>';   // 쓴 시각 = 맨 뒤 작은 회색 글(12/20 사용자 "헷갈리자나 날짜 열 뭔데 · 뒤로 보내")
   }).join('');
   var body = '<section class="mgw memow"><div class="memot" role="table" aria-label="' + esc(tabLab(memoK(), memoDef())) + '">' +
-    '<div class="memor memoh" role="row"><div class="memoc n" role="columnheader">No.</div><div class="memoc memohc" role="columnheader">메모</div><div class="memoc memodc memohc" role="columnheader">마지막 업데이트 시각</div></div>' + rows +
+    '<div class="memor memoh" role="row"><div class="memoc n" role="columnheader">No.</div><div class="memoc memokc" role="columnheader" aria-label="끝냄">✓</div><div class="memoc memohc" role="columnheader">메모</div><div class="memoc memodc memohc" role="columnheader">마지막 업데이트 시각</div></div>' + rows +
     '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (L.length + 1) + '</div><div class="memoc memonc" role="cell"><textarea rows="1" class="memoin memonewin autoh" data-fk="memo-new" data-e="memoNew" data-c="memoNewC" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 메모 줄"></textarea></div></div></div></section>';
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab(memoK(), memoDef())) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
@@ -324,6 +325,14 @@ function memoWhenHtml(x) {
   var t = x.ed || x.at; if (!t) return '';
   return '<time class="memod" title="' + (x.at ? '처음 쓴 시각 ' + wkWhen(x.at) : '') + (x.ed ? (x.at ? ' · ' : '') + '마지막 업데이트 ' + wkWhen(x.ed) : '') + '">' + (x.ed ? '<span class="memoed">수정</span>' : '') + wkWhen(t) + '</time>';
 }
+/* 수주 140: 줄 체크 = 끝냄(dn = 체크한 시각). 체크한 줄은 글을 흐리게(취소선 X). Ctrl+Z */
+ACT.memoChk = function (el, e) {
+  if (e) e.stopPropagation();
+  var L = memoList(), i = +el.getAttribute('data-i'); if (!L[i]) { render(); return; }
+  var a = document.activeElement; if (a && a.classList && a.classList.contains('memoin') && a.getAttribute('data-c')) memoSave(a);
+  L = memoList(); if (!L[i]) { render(); return; }
+  change(function () { L[i].dn = L[i].dn ? 0 : now(); memoPut(L); }, L[i].dn ? '체크 풀었어' : '체크했어 (Ctrl+Z로 되돌리기)');
+};
 ACT.memoView = function (el, e, v) {
   if (e) e.stopPropagation();
   closeFloat(); ui.tplView = v === 8 ? 8 : 7; ui.add = null; ui.editCase = ''; ui.editItem = ''; ui.linkFrom = ''; ui.cur = null; ui.tplHot = 0;

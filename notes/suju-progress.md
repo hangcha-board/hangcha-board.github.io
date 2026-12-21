@@ -455,3 +455,4 @@
 - 수주 137 · 원래 앱 195: 52-sjap apDoneHtml = .apdts(.apcd 작성일 · .apdar → · .apdd ✓ 완료일, 단추 data-a apDate) + ACT.apDate(숨은 input.apdpk type=date, showPicker, change → it.cday | it.doneAt). 날짜는 [연결] 단추(z 3) 위(z 4), ⋯ tail 은 z 5. 60-suju.css 목록 고른 줄 남색. 검사 '수주 137'
 - 수주 138 · 원래 앱 196: 41-lanes TNAV(= SJ && !__tnOff, html.tnav) · railOff 는 TNAV 면 false · railHtml = TNAV 면 '' (railHtml0 = 예전 목록) · railTog = 겹친 목록(ui.tnList). 67-topnav.js tnHtml(.tn .tnr1/.tnr2, 겹친 목록 = .tn .rail.tnpop) · ACT.tnTrash. 40-board blkTarget '.tn [data-id]' · blkRename 이 겹친 목록 엶. css/69-tn.css. 66-tkp rw 0 · 높이에서 .tn 뺌. harness tn: true(기본은 예전 목록). 검사 '수주 138'
 - 수주 139 · 원래 앱 197: 63-wk.js memoK()(ui.tplView 8 = 'scrap') · scrapTab · ACT.scrapView, TAB_KEYS 끝 'scrap', 68-pjt.css .scraptab. 검사 '수주 139'
+- 수주 140 · 원래 앱 198: 63-wk.js memoList dn · ACT.memoChk, 69-wk.css .memot 4열(체크 30px). 검사 '수주 140'
