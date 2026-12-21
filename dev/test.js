@@ -5203,11 +5203,11 @@ T['수주 138: 목록을 위 두 줄 탭으로 — 고른 업체 탭 + 아랫줄
   assert.equal(await p.locator('.main.board>.rail').count(), 0, '왼쪽 목록 자리 없음'); assert.ok(await p.locator('.tn .tnr1').count(), '위 탭 줄');
   const bg = s => p.evaluate(s => { const e = document.querySelector(s); return e && getComputedStyle(e).backgroundColor; }, s);
   await p.locator('.tn .tnco[data-a="goCo"][data-id]:not([data-id=""])').first().click(); await Z();
-  assert.equal(await bg('.tn .tnco.on'), 'rgb(37, 50, 92)', '고른 업체 탭 남색'); assert.equal(await bg('.tn .tnr2'), 'rgb(37, 50, 92)', '아랫줄도 같은 남색');
+  assert.equal(await bg('.tn .tnco.on'), 'rgb(37, 50, 92)', '고른 업체 탭 남색'); assert.equal(await bg('.tn .tncoall.on'), 'rgb(37, 50, 92)', '2줄 업체 칸 = 같은 남색(P\u004f 안 고름 = 업체 전체)');
   assert.notEqual(await bg('.tn .tnco:not(.on):not(.tnall):not(.tnmini)'), 'rgb(37, 50, 92)', '안 고른 업체는 남색 아님');
   const po = p.locator('.tn .tnpo').first(), pid = await po.getAttribute('data-id'); await po.click(); await Z();
-  assert.equal(await bg('.tn .tnpo.on'), 'rgb(255, 255, 255)', '고른 P\u004f = 흰 면'); assert.equal(await p.locator('.tn .tnpo.on').getAttribute('data-id'), pid);
-  if (await p.locator('.tn .tnlot').count()) { await p.locator('.tn .tnlot').first().click(); await Z(); assert.equal(await p.locator('.tn .tnlot.on').count(), 1, '고른 \ud56d\ucc28 표시'); }
+  assert.equal(await bg('.tn .tnpo.on'), 'rgb(24, 100, 171)', '고른 P\u004f = 파랑(수주 141 단계마다 다른 색)'); assert.equal(await bg('.tn .tncoall.on'), null, '업체 칸은 고름 풀림'); assert.equal(await p.locator('.tn .tnpo.on').getAttribute('data-id'), pid);
+  if (await p.locator('.tn .tnlot').count()) { await p.locator('.tn .tnlot').first().click(); await Z(); assert.equal(await p.locator('.tn .tnlot.on').count(), 1, '고른 \ud56d\ucc28 표시'); assert.equal(await bg('.tn .tnlot.on'), 'rgb(11, 114, 133)', '고른 \ud56d\ucc28 = 청록'); }
   await p.locator('.tn .tnco.on').click({ button: 'right' }); await Z(); assert.ok(await p.locator('.blkpop [data-a="railAdd"]').count(), '업체 탭 우클릭 = + P\u004f 추가하기'); await p.keyboard.press('Escape'); await Z(); await p.mouse.click(1000, 700); await Z();
   await p.click('.tn .tnlist'); await Z(); assert.ok(await p.locator('.tn .rail.tnpop').isVisible(), '[목록] = 겹친 목록'); assert.ok(await p.locator('.tn .rail.tnpop .rs-mini').count(), '간단 버전 목록도 그 안에');
   await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator('.tn .rail').count(), 0, 'Esc 닫힘');
