@@ -339,7 +339,7 @@ function coConHtml(co) {
 function railOpen(id) { return !!(ui.railOpen && ui.railOpen[id]); }
 /* 업체 이름 → 작은 색 딱지(첫 글자). 같은 이름은 늘 같은 색 */
 /* 신규 수주: 왼쪽 목록 접기 · 펴기 (사용자 12/17 "좌측 리스트 접었다 폈다"). 머리 띠 "목록" 단추 · Ctrl+\, 이 기기에 기억. 원래 앱은 그대로 */
-var TNAV = !!SJ && !window.__tnOff;   // 수주 138: 목록을 위 두 줄 탭으로(67-topnav.js). __tnOff = 검사용(예전 왼쪽 목록 — 기존 검사는 예전 배치 기준, 두 줄 탭 검사는 harness tn: true)
+var TNAV = !!SJ && !!window.__tnOn;   // 수주 143(12/21 사용자 "그냥 롤백해서 원래대로 폴더 리스트 … 안되겠다"): 위 두 줄 탭 끔 = 왼쪽 폴더 목록 + 접기 손잡이로 되돌림. 코드는 남김(__tnOn = 검사용)   // 수주 138: 목록을 위 두 줄 탭으로(67-topnav.js). __tnOff = 검사용(예전 왼쪽 목록 — 기존 검사는 예전 배치 기준, 두 줄 탭 검사는 harness tn: true)
 if (TNAV) document.documentElement.classList.add('tnav');
 function railOff() { return SJ && !TNAV && !!lsGet('hc_railoff', 0); }
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
