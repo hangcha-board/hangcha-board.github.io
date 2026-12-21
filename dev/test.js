@@ -2050,7 +2050,7 @@ T['수주: 판 위 띠 — 표 탭 없음 · 소식 · 이력 띠 없음(자료�
   const h = await sjOpen({ seed: 'sjp', now: '2026-12-17T13:40:00+09:00' }), p = h.page; await p.waitForTimeout(300);
   const D = async () => { await p.waitForTimeout(400); return p.evaluate(() => JSON.parse(localStorage.getItem('sj_doc:local'))); };
   assert.equal(await p.locator('.sjtab, .sjtg, .sjbar').count(), 0, '판 위 단추 줄 없음(12/19 밤 사용자 "쓸데없는 거 다 없애")');
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT', '금주 변경사항', 'Memo'], '크롬 탭 판 | 모듈 틀 | 업무 분장 | 제품 스펙 | Major PJT'); assert.equal(await p.locator('.ctab[aria-selected="true"]').innerText(), 'Dashboard');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT', '금주 변경사항', 'Memo', 'Scrap Paper'], '크롬 탭 판 | 모듈 틀 | 업무 분장 | 제품 스펙 | Major PJT'); assert.equal(await p.locator('.ctab[aria-selected="true"]').innerText(), 'Dashboard');
   assert.equal(await p.locator('.pjtop .pjsum, .pjw, .apleg').count(), 0, '상황 합계 · 챙길 것 · 범례 없음(12/19 밤 사용자 "이딴 거 빼 쓸데없는 거")');
   assert.equal(await p.locator('.pjhb, .pjnin, [data-a="pjSugAdd"], [data-a="pjEvFx"]').count(), 0, '소식 · 이력 띠 없음');
   let d = await D(); assert.ok((seed.hist || []).length > 0); assert.equal((d.hist || []).length, (seed.hist || []).length, '이력 자료는 그대로 둠');
@@ -2575,7 +2575,7 @@ T['수주: 12/19 밤 사용자 — 업무 분장 탭(팀 | 내용 두 열, Enter
   await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('sj_doc:local')); d.cases.find(c => c.id === 'a2').pjPoD = '21/11'; localStorage.setItem('sj_doc:local', JSON.stringify(d)); }); await p.reload(); await p.waitForTimeout(500);
   assert.equal(await p.locator('.apr[data-id="a2"] input.podin').inputValue(), '21/11', '지우지 않음'); assert.equal(await p.locator('.apr[data-id="a2"] input.podin').getAttribute('aria-invalid'), 'true'); assert.equal(await p.locator('.apr[data-id="a2"] .pohd .dwarn').count(), 1);
   /* 업무 분장 탭 */
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT', '금주 변경사항', 'Memo']);
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', 'Major PJT', '금주 변경사항', 'Memo', 'Scrap Paper']);
   await p.click('.ctab[data-a="dtView"]'); await Z();
   const rows = () => p.locator('.dutyr[data-i]').evaluateAll(a => a.map(r => [...r.querySelectorAll('textarea')].map(t => t.value)));
   assert.deepEqual(await rows(), [['개발 1팀', '시스템'], ['개발 2팀', '피지컬(몸통 · 장비)'], ['개발 3팀', '전장']], '기본 세 줄');
@@ -4286,10 +4286,10 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   /* 탭 끌기 */
   const t = await p.locator('.ctab[data-tab="pjt"]').boundingBox(), t0 = await p.locator('.ctab[data-tab="board"]').boundingBox();
   await p.mouse.move(t.x + 20, t.y + 10); await p.mouse.down(); await p.mouse.move(t.x - 60, t.y + 10, { steps: 4 }); await p.mouse.move(t0.x + 2, t.y + 10, { steps: 6 }); await p.mouse.up(); await Z();
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', '금주 변경사항', 'Memo'], '끌어 놓은 자리로');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', '금주 변경사항', 'Memo', 'Scrap Paper'], '끌어 놓은 자리로');
   assert.equal(await p.locator('.mpjv').count(), 1, '끌고 놓아도 그 탭이 눌리지 않음(화면 그대로)');
-  assert.deepEqual((await h.doc()).meta.find(x => x.id === 'meta').tabs, ['pjt', 'board', 'tpl', 'duty', 'spec', 'chg', 'memo'], '순서 저장');
-  await p.reload(); await p.waitForTimeout(500); assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', '금주 변경사항', 'Memo'], '새로 고쳐도 기억');
+  assert.deepEqual((await h.doc()).meta.find(x => x.id === 'meta').tabs, ['pjt', 'board', 'tpl', 'duty', 'spec', 'chg', 'memo', 'scrap'], '순서 저장');
+  await p.reload(); await p.waitForTimeout(500); assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').allTextContents(), ['Major PJT', 'Dashboard', '모듈 틀0', '업무 분장', '제품 스펙', '금주 변경사항', 'Memo', 'Scrap Paper'], '새로 고쳐도 기억');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주: Major PJT 지우기 · 덮기 → 바로 Ctrl+Z · Ctrl+Y · 아래 뒤로 · 앞으로 = 늘 똑같이 되살아남(12/20 사용자 "삭제하고 컨트롤지 하는데 바로 항상 잘 되살려지는지 확인부터" · "ctrl z, ctrl y")'] = async () => {
@@ -4359,7 +4359,7 @@ T['수주 관리표: 12/19 밤 사용자 — 판 위 단추 줄 없음 · 크롬
   a2.pjTools = [{ t: 'Tool A', p: 'Etch', s: '', ch: '2' }]; a2.pjTool = 'Tool A'; a2.pjProc = 'Etch'; a2.pjMods = [{ m: 'M-10', q: '3', mt: 'Tool A' }];
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 3440, height: 1300 } }), p = h.page, Z = () => p.waitForTimeout(220); await p.waitForTimeout(400);
   assert.equal(await p.locator('.sjtg, .sjtab, [data-a="apPrint"], [data-a="sjBgAll"], [data-a="sjIfAll"]').count(), 0, '인쇄 · 배경 · 만약 줄 · 구상 · 보고 없음');
-  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').evaluateAll(a => a.map(e => e.textContent + ':' + e.getAttribute('aria-selected'))), ['Dashboard:true', '모듈 틀0:false', '업무 분장:false', '제품 스펙:false', 'Major PJT:false', '금주 변경사항:false', 'Memo:false'], '크롬 탭 다섯(판 | 모듈 틀 | 업무 분장 | 제품 스펙)');
+  assert.deepEqual(await p.locator('.ctabs .ctab[data-tab]').evaluateAll(a => a.map(e => e.textContent + ':' + e.getAttribute('aria-selected'))), ['Dashboard:true', '모듈 틀0:false', '업무 분장:false', '제품 스펙:false', 'Major PJT:false', '금주 변경사항:false', 'Memo:false', 'Scrap Paper:false'], '크롬 탭 다섯(판 | 모듈 틀 | 업무 분장 | 제품 스펙)');
   /* 이름: 자동 이름에서 날짜 · n대 뺌(자료 읽을 때), 사람이 지은 이름은 그대로 */
   await p.locator('.rail [data-a="goCo"][data-id="ca"]').first().click(); await Z();
   const rail = await p.locator('.rail').innerText();
@@ -5220,6 +5220,22 @@ T['수주 138: 목록을 위 두 줄 탭으로 — 고른 업체 탭 + 아랫줄
   assert.ok(await p.locator('.tn .rail .rin').count(), '이름 바꾸기 = 겹친 목록의 이름 칸'); await p.keyboard.press('Control+a'); await p.keyboard.type('새이름'); await p.keyboard.press('Enter'); await Z();
   assert.match(await p.locator('.tn .tnco.on .tx').innerText(), /새이름/, '탭 이름 바뀜');
   for (const [w, hh] of [[1536, 864], [1366, 768]]) { await p.setViewportSize({ width: w, height: hh }); await p.waitForTimeout(600); const m = await p.evaluate(() => { const b = document.querySelector('.bscroll'); return { side: !!document.querySelector('main.tkpon:not(.tkdock)'), ox: b.scrollWidth > b.clientWidth + 1 }; }); assert.ok(m.side && !m.ox, w + ' 옆 판 · 넘침 없음 ' + JSON.stringify(m)); }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주 139: Scrap Paper 탭(사용자 "빨간색 탭" · "memo처럼 막 적는 거") — Memo 와 같은 줄 방식, 자료는 따로 · 빨간 탭'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tn: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
+  const R = async k => ((await h.doc()).meta.find(x => x.id === k) || { L: [] }).L.map(x => x.t);
+  const tb = p.locator('.ctab[data-tab="scrap"]'); assert.equal(await tb.innerText(), 'Scrap Paper'); assert.equal(await tb.evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(217, 54, 54)', '빨간 탭');
+  await p.click('.ctab[data-tab="memo"]'); await Z(); await p.click('.memonewin'); await p.keyboard.type('메모 줄'); await p.keyboard.press('Enter'); await Z();
+  await tb.click(); await Z(); assert.equal(await p.locator('h2.big').innerText(), 'Scrap Paper'); assert.equal(await p.locator('.memor[data-i]').count(), 0, 'Memo 줄 안 섞임');
+  await p.click('.memonewin'); await p.keyboard.type('막 적기 1'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.type('막 적기 2'); await p.keyboard.press('Enter'); await Z();
+  assert.deepEqual(await R('scrap'), ['막 적기 1', '막 적기 2']); assert.deepEqual(await R('memo'), ['메모 줄'], 'Memo 자료 그대로');
+  assert.equal(await tb.evaluate(e => getComputedStyle(e).color), 'rgb(198, 40, 40)', '고른 탭 = 빨간 글');
+  await p.click('.memor[data-i="0"] .memoc.n', { button: 'right' }); await Z(); await p.click('.pop [data-a="memoDel"]'); await Z(); assert.deepEqual(await R('scrap'), ['막 적기 2'], '우클릭 삭제하기');
+  await p.keyboard.press('Control+z'); await Z(); assert.deepEqual(await R('scrap'), ['막 적기 1', '막 적기 2'], 'Ctrl+Z');
+  await p.reload(); await p.waitForTimeout(800); await p.click('.ctab[data-tab="scrap"]'); await Z(); assert.equal(await p.locator('.memor[data-i]').count(), 2, '다시 열어도 남음');
+  await p.click('.ctab[data-tab="board"]'); await Z(); assert.ok(await p.locator('.tn').count(), 'Dashboard 로 돌아감');
   assert.deepEqual(h.errors, []); await h.close();
 };
 
