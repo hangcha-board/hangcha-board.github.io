@@ -462,3 +462,4 @@
 - 수주 145 · 원래 앱 203: PR 153 revert(144 코드 · 검사 되돌림)
 - 수주 146 · 원래 앱 204: 68-cofab.js · css/69-cofab.css. 단추 · 팝업은 #app 밖 body 에 한 번 만들고 render 끝(30-core cofabSync)에서 자리 · 내용만 맞춤. 처음 자리 = .tkp(옆 판) 왼쪽 34px, 세로 가운데(아래 판이면 화면 오른쪽 끝). 배율(ZM) 나눠 left · top. 검사 '수주 146'
 - 수주 147 · 원래 앱 205: css/69-chead.css(업체 머리 한 줄 · 머리 띠 날짜 경고 옆으로), 53-dates dateWarnHtml(bad, sh) · dateBad .pohd 짧은 글, 41-lanes 경로 끝 .bcur, 68-cofab getBoundingClientRect 는 이미 화면 px. 검사 '수주 147'(배율 110%)
+- 수주 148 · 원래 앱 206: 69-chead.css 항차 줄 .trkc 경고 nowrap 옆으로, 55-pohead pohDaysFit 화살표 시작 = 경고 글 뒤(경고도 잼), DATE_SHORT. 검사 '수주 148', 옛 '출하일 칸 바로 아래' 검사 → 오른쪽

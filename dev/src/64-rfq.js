@@ -68,7 +68,7 @@ function rfqDT(c) { var r = parseRdd(parseDateIn(c.pjRfqD || '', now(), true) ||
 function rfqDays(a, b) { var x = new Date(a), y = new Date(b); x.setHours(0, 0, 0, 0); y.setHours(0, 0, 0, 0); return Math.round((y - x) / 864e5); }
 function rfqDHtml(c, live) {
   var t = rfqDT(c), txt = t != null ? pohWd(t) : c.pjRfqD || '', n = t != null ? rfqDays(t, now()) : null, bad = c.pjRfqD && t == null;
-  return '<span class="pof popd porfqd"><span class="pok">RFQ 접수일</span><span class="dcol"><input class="pgi podin' + (txt ? '' : ' z') + '" data-fk="pohr-' + c.id + '" data-id="' + c.id + '" data-c="pohRfqD" value="' + esc(txt) + '" placeholder="확인 필요" title="RFQ 접수일 = 견적 요청(RFQ)을 받은 날 (P\u004f로 바꾸면 숨고 기록으로 남음)" aria-label="RFQ 접수일" spellcheck="false" autocomplete="off"' + pohRO(live) + (bad ? ' aria-invalid="true"' : '') + '>' + dateWarnHtml(bad, 1) + '</span>' +
+  return '<span class="pof popd porfqd"><span class="pok">RFQ 접수일</span><span class="dcol"><input class="pgi podin' + (txt ? '' : ' z') + '" data-fk="pohr-' + c.id + '" data-id="' + c.id + '" data-c="pohRfqD" value="' + esc(txt) + '" placeholder="확인 필요" title="RFQ 접수일 = 견적 요청(RFQ)을 받은 날 (P\u004f로 바꾸면 숨고 기록으로 남음)" aria-label="RFQ 접수일" spellcheck="false" autocomplete="off"' + pohRO(live) + (bad ? ' aria-invalid="true"' : '') + '>' + dateWarnHtml(bad) + '</span>' +
     (n != null ? '<span class="porfqdn" title="RFQ 받은 지 ' + Math.abs(n) + '일' + (n < 0 ? ' 남음' : '') + '">' + (n < 0 ? 'D' + n : 'D+' + n) + '</span>' : '') + '</span>';
 }
 CHG.pohRfqD = function (el) {
