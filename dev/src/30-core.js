@@ -212,16 +212,21 @@ function later() { if (typing()) pendingRender = true; else if (appHtml() !== la
 
 /* ───────── 머리줄 ───────── */
 function syncHtml() {
-  if (mode === 'local') return '<button class="sync off" data-a="menu" title="로그인하면 구글 드라이브에도 저장돼"><i></i>이 PC에만 저장</button>';
+  if (mode === 'local') return '<button class="sync off" data-a="' + (SJ ? 'noop' : 'menu') + '" title="로그인하면 구글 드라이브에도 저장돼"><i></i>이 PC에만 저장</button>';
   var st = SY.state, cls = st === 'ok' ? '' : st === 'err' || st === 'auth' || st === 'noapi' ? 'err' : 'wait';
   var tx = st === 'ok' ? '저장됨 ' + fmtHM(SY.at) : st === 'busy' ? '저장 중' : st === 'auth' ? '구글 연결 끊김' : st === 'noapi' ? '드라이브 저장 꺼짐' : st === 'err' ? '저장 문제' : (syncInfo.dirty ? '저장 대기' : '확인 중');
-  return '<button class="sync ' + cls + '" data-a="menu" title="' + esc(SY.msg || auth.email || '') + '"><i></i>' + tx + '</button>';
+  return '<button class="sync ' + cls + '" data-a="' + (SJ ? 'noop' : 'menu') + '" title="' + esc(SY.msg || auth.email || '') + '"><i></i>' + tx + '</button>';
+}
+function sjTools() {   // 수주 149: 탭 줄 오른쪽 끝 = 설정(톱니바퀴, 예전 '더보기') 하나만(사용자 "더보기만 설정 톱니바퀴로 바꿔서 살려"). 저장 상태 · 배율은 설정 안. 저장 문제면 톱니에 빨간 점
+  var st = SY.state, bad = mode !== 'local' && (st === 'err' || st === 'auth' || st === 'noapi');
+  return '<button type="button" class="btn cgear' + (bad ? ' bad' : '') + '" data-a="menu" aria-label="설정" title="설정' + (bad ? ' (저장 문제)' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg></button>';
 }
 function paintSync() { var el = document.getElementById('sync'); if (el) el.innerHTML = syncHtml(); }
 /* 수주 앱 그림(12/20 새로): 남보라 바탕 + 할 일 세 줄, 맨 위 = 지금 할 일 주황 점 (아이콘 파일은 dev/icons.js가 같은 그림으로 만듦) */
 var LOGO = SJ ? '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#3730AA"/><circle cx="138" cy="164" r="36" fill="#FF7A45"/><rect x="206" y="140" width="204" height="48" rx="24" fill="#fff"/><circle cx="138" cy="256" r="27" fill="none" stroke="#fff" stroke-width="14" opacity=".78"/><rect x="206" y="232" width="158" height="48" rx="24" fill="#fff" opacity=".78"/><circle cx="138" cy="348" r="27" fill="none" stroke="#fff" stroke-width="14" opacity=".5"/><rect x="206" y="324" width="112" height="48" rx="24" fill="#fff" opacity=".5"/></svg>'
   : '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16115E"/><circle cx="150" cy="176" r="54" fill="#fff"/><circle cx="362" cy="336" r="54" fill="#FF653F"/><path d="M204 176 C270 176 270 336 276 336" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M244 300 L284 336 L244 372" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function headerHtml() {
+  if (SJ) return '';   // 수주 149: 맨 위 띠 없앰(12/21 사용자 "이것도 다 없애 · 공간 최대한 활용 · 수주보드랑 목록펼치기는 없어도 돼") → 저장 상태 · 배율 · 설정(톱니) = 탭 줄 오른쪽 끝(sjTools)
   var n = new Date(now());
   return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="승훈스 진행사항, 처음 화면으로">' + LOGO + '<h1>승훈스 진행사항</h1></button>' + (SJ ? railTogHtml() : '') +
     '<div class="hr"><span id="sync">' + syncHtml() + '</span>' +
@@ -237,7 +242,7 @@ function barsHtml() {
 }
 function menuHtml() {
   var ex = meta().lastExport;
-  return '<div class="menu" data-stop="1">' +
+  return '<div class="menu' + (SJ ? ' sjmenu' : '') + '" data-stop="1">' + (SJ ? '<div class="mi mtop"><span id="sync">' + syncHtml() + '</span>' + zoomCtl() + '</div><hr>' : '') +
     (mode === 'google' ? '<div class="mi">' + esc(auth.email || '') + ' 로 로그인함</div>' : '<div class="mi">로그인 없이 이 PC에만 저장 중</div>') +
     (mode === 'local' ? '<button data-a="login">구글로 로그인해서 드라이브에도 저장</button>' : '') +
     '<hr>' +

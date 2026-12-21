@@ -1,0 +1,13 @@
+/* 수주 149: 전체 색 눈부심 줄임(12/21 사용자 "전체 색상이 너무 허여멀건해서 눈 아파"). 라이트 모드 그대로, 바닥 · 옆 판을 한 단계 짙은 회색으로,
+ * 카드는 아주 살짝 덜 흰색, 테 · 선 · 흐린 글을 진하게 → 카드와 바닥 구분이 분명하고 흰 면이 덜 번쩍임 */
+html.sj{
+  --sj-bg:#cdd2da; --sj-card:#f4f5f7; --sj-edge:#a5acba; --sj-head:#cfd6e3;
+  --sj-line:#d5d9e1; --sj-line2:#c3c9d4; --sj-fill:#e1e5eb; --sj-fill-h:#d6dbe3; --sj-hover:#eaecf0;
+  --sj-ink2:#313845; --sj-ink3:#545c6b; --sj-ink4:#767e8d;
+}
+html.sj body,html.sj .main.board{background:var(--sj-bg)}
+html.sj .rail{background:#e1e4ea;border-right-color:#c3c9d4}
+html.sj.railoff:not(.pres) .main.board>.rail{background:#e2e5eb}
+html.sj.railoff.railpeek:not(.pres) .main.board>.rail{background:#eef0f4}
+html.sj .ctabs{background:#c3c9d2}
+html.sj .rail .ri .n:not(.z){background:#cfd4dd}
