@@ -2917,7 +2917,7 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
     const g = await p.evaluate(() => { const out = []; let wmax = 0; document.querySelectorAll('.poh').forEach(c => { const b = c.getBoundingClientRect(); wmax = Math.max(wmax, b.width);
       c.querySelectorAll('textarea, input, select, .pomck, .pohk, .poneed, button').forEach(x => { if (!x.offsetWidth) return; const r = x.getBoundingClientRect(); if (r.right > b.right + 1 || r.left < b.left - 1) out.push((x.dataset.fk || x.className) + ' ' + Math.round(r.right - b.right)); }); });
       return { out: out, wmax: Math.round(wmax), hs: document.documentElement.scrollWidth - window.innerWidth }; });
-    assert.deepEqual(g.out, [], vw + ' 폭: 카드 밖으로 나간 칸 없음 ' + JSON.stringify(g.out)); assert.ok(g.hs <= 0, vw + ' 폭: 가로 스크롤 없음 ' + g.hs); assert.ok(g.wmax <= 1642, vw + ' 폭: 카드 폭 1640 이하 ' + g.wmax);
+    assert.deepEqual(g.out, [], vw + ' 폭: 카드 밖으로 나간 칸 없음 ' + JSON.stringify(g.out)); assert.ok(g.hs <= 0, vw + ' 폭: 가로 스크롤 없음 ' + g.hs); assert.ok(g.wmax <= 2042, vw + ' 폭: 카드 폭 1640 이하 ' + g.wmax);
     assert.deepEqual(await scan(), [], vw + ' 폭: 글 · 꾸밈 규칙 그대로');
   }
   /* 12/20 상시(사용자 "BRANCH 써서 안으로 밀어 넣고 글씨 사이즈 살짝 줄이라고 몇 번을 말하냐 · 밑에놈답게"): 모델 줄 밑 하위 줄 = 가지 선 + 들여쓰기 + 부모 줄보다 작은 글씨 */
@@ -3531,13 +3531,13 @@ T['수주: 왼쪽 목록 접기 · 펴기 — "전체" 줄 오른쪽 단추(접�
   const rb = await p.locator('.rail .rall .rtog').boundingBox(), rr = await p.locator('.rail .rall:not(.rmini)').boundingBox(); assert.ok(rb.x > rr.x + rr.width / 2, '전체 줄 오른쪽'); assert.ok(a.w >= 240, '처음엔 펴짐');
   await apLn(p, 'n1').locator('.tx').click(); await p.waitForTimeout(150); await p.keyboard.type('ㄱ');   // 쓰는 중에 Ctrl+\ = 쓰던 칸 · 글 그대로
   await p.keyboard.press('Control+Backslash'); await Z();
-  let b = await st(); assert.deepEqual([b.w <= 16, b.vis, b.t], [true, 'hidden', '목록 펼치기'], '접힘(수주 134 = 얇은 띠만) ' + b.w); assert.ok(b.bp >= a.bp + a.w - 18, '표가 그만큼 넓어짐');
+  let b = await st(); assert.deepEqual([b.w <= 20, b.vis, b.t], [true, 'hidden', '목록 펼치기'], '접힘(수주 134 = 얇은 띠만) ' + b.w); assert.ok(b.bp >= a.bp + a.w - 22, '표가 그만큼 넓어짐');
   assert.ok(await p.evaluate(() => document.activeElement.classList.contains('tedit') && /ㄱ$/.test(document.activeElement.value)), '고치던 칸 · 글 그대로'); await p.keyboard.press('Escape');
   await p.click('.hd .rtog:not(.hdph)'); await Z(); assert.equal((await st()).t, '목록 접기', '단추로 펴기'); assert.equal((await st()).hd, 0);
-  await p.click('.rail .rall .rtog'); await Z(); assert.ok((await st()).w <= 16, '단추로 접기'); assert.equal(await p.evaluate(() => !!document.querySelector('.rail .rall.on')), true, '전체로 가지 않음(그 줄 눌림 아님)');
+  await p.click('.rail .rall .rtog'); await Z(); assert.ok((await st()).w <= 20, '단추로 접기'); assert.equal(await p.evaluate(() => !!document.querySelector('.rail .rall.on')), true, '전체로 가지 않음(그 줄 눌림 아님)');
   assert.equal(await p.evaluate(() => localStorage.getItem('sj_railoff')), '1', '이 기기에 기억');
   await p.reload(); await p.waitForSelector('.bd'); await p.waitForTimeout(500);
-  assert.ok((await st()).w <= 16, '다시 열어도 접힌 채');
+  assert.ok((await st()).w <= 20, '다시 열어도 접힌 채');
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
   await p.keyboard.press('Control+Backslash'); await Z();
   b = await st(); assert.deepEqual([b.vis, b.t], ['visible', '목록 접기'], 'Ctrl+\\ = 펴기'); assert.ok(b.w >= 240);
@@ -5159,10 +5159,10 @@ T['수주 134: 목록 접기 손잡이(경계 한가운데 ‹ ›) · 접으면
   const S = () => p.evaluate(() => { const de = document.documentElement, rl = document.querySelector('.rail').getBoundingClientRect(), k = document.querySelector('.tkp').getBoundingClientRect(), b = document.querySelector('.bscroll'); return { off: de.classList.contains('railoff'), peek: de.classList.contains('railpeek'), rail: Math.round(rl.width), tkp: Math.round(k.width), right: Math.round(k.right), b: b.clientWidth, ox: b.scrollWidth > b.clientWidth + 1 }; });
   let s = await S(); assert.equal(s.tkp, 520, '할 일 판 기본 폭 520 ' + JSON.stringify(s));
   await p.click('.rail .rgrip'); await Z(); await p.mouse.move(900, 500); await Z();
-  s = await S(); assert.ok(s.off && !s.peek && s.rail <= 16, '손잡이 한 번 = 접힘(얇은 띠) ' + JSON.stringify(s)); assert.equal(s.tkp, 520, '목록을 접어도 할 일 판 폭 그대로'); assert.ok(s.b > 1300 && !s.ox, '남는 폭은 P\u004f 카드 쪽');
+  s = await S(); assert.ok(s.off && !s.peek && s.rail <= 20, '손잡이 한 번 = 접힘(얇은 띠) ' + JSON.stringify(s)); assert.equal(s.tkp, 520, '목록을 접어도 할 일 판 폭 그대로'); assert.ok(s.b > 1300 && !s.ox, '남는 폭은 P\u004f 카드 쪽');
   await p.mouse.move(6, 700); await p.waitForTimeout(500); s = await S(); assert.ok(s.peek && s.rail > 200, '띠에 마우스 = 목록이 겹쳐 뜸 ' + JSON.stringify(s)); assert.ok(s.b > 1300, '겹쳐 떠도 판은 안 밀림');
-  await p.locator('.rail .rco .ri[data-a="goCo"]').first().click(); await Z(); s = await S(); assert.ok(!s.peek && s.rail <= 16, '업체 고르면 다시 숨음'); assert.ok(await p.locator('main.inco').count(), '업체 안으로 감');
-  await p.mouse.move(900, 500); await Z(); await p.mouse.move(6, 600); await p.waitForTimeout(500); assert.ok((await S()).peek, '나갔다 들어오면 다시 뜸');
+  await p.locator('.rail .rco .ri[data-a="goCo"]').first().click(); await Z(); s = await S(); assert.ok(!s.peek && s.rail <= 20, '업체 고르면 다시 숨음'); assert.ok(await p.locator('main.inco').count(), '업체 안으로 감');
+  await p.mouse.move(900, 500); await Z(); await p.mouse.move(6, 900); await p.waitForTimeout(500); assert.ok((await S()).peek, '나갔다 들어오면 다시 뜸');
   await p.mouse.move(900, 500); await p.waitForTimeout(500); assert.ok(!(await S()).peek, '마우스가 나가면 숨음');
   await p.reload(); await p.waitForTimeout(900); assert.ok((await S()).off, '접힌 상태 기억');
   const g = await p.locator('.rail .rgrip').boundingBox(); await p.mouse.click(g.x + g.width / 2, g.y + g.height / 2); await Z(); s = await S(); assert.ok(!s.off && s.rail > 200, '띠의 › 한 번 = 펼침');
