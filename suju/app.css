@@ -1481,6 +1481,14 @@ html.pres .rail .rgrip{display:none}
 html.sj,html.sj body{overflow:hidden;overscroll-behavior:none}
 html.sj body{position:fixed;inset:0}
 
+/* 수주 137 (12/21 사용자 "선택한 란이 너무 안 보여 · 훨씬 더"): 목록에서 고른 줄 = 진한 남색 면 + 흰 글씨 */
+html.sj .rail .ri:is(.on,.k.cur),html.sj .rail .ri:is(.on,.k.cur):hover{background:#25325c!important;color:#fff!important;box-shadow:none!important}
+html.sj .rail .ri:is(.on,.k.cur) :is(.tx,.rcon,.rlotn,.rlot,b,strong,span:not(.n):not(.pjktag)){color:#fff!important}
+html.sj .rail .ri:is(.on,.k.cur) :is(.rlmd,.rldst,.rcon,.rlotn){color:#c9d1ea!important}
+html.sj .rail .ri:is(.on,.k.cur) .n,html.sj .rail .ri:is(.on,.k.cur) .n:not(.z){background:#fff!important;color:#25325c!important}
+html.sj .rail .ri:is(.on,.k.cur)::before{background:#25325c!important}
+html.sj .rail .ri:is(.on,.k.cur) .pjktag{background:#fff!important}
+
 /* ═════════ 신규 수주: 판에 엑셀 장점 (51-sjproj.js) — 원래 앱 app.css에도 묶이므로 모두 .main.sj 안으로 ═════════
  * 판 위 = 상황 합계 · 챙길 것 · 찾기 한 줄. 카드 = 머리에 상황 · 출하, 머리 밑 한 줄 고정 정보, 맨 아래 소식 · 이력 띠 */
 .main.sj .s-bad,.main.sj .hl-bad{--hc:var(--u-r);--hf:var(--u-r-face)}
@@ -2103,6 +2111,17 @@ html.sj.pres .bscroll .apic0{display:none!important}
 .main.sj .apl .ln.sjif .tx{font-size:12px}
 
 @media print{.aptb>.apcog>.apr{content-visibility:visible}}   /* 인쇄는 다 */
+/* 수주 137: 줄 작성일 · 완료일 ("2026.12.15 → ✓ 2026.12.20"), 누르면 달력 */
+.main.sj.ap .apdts{flex:none;display:inline-flex;align-items:center;gap:3px;margin-top:0;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.main.sj.ap .apdts>button{height:16px;padding:0 3px;margin:0 -3px;border:0;border-radius:3px;background:transparent;font:inherit;cursor:pointer}
+.main.sj.ap .apdts>button:hover{background:var(--sj-fill-h,#e6e9ef)}
+.main.sj.ap .apcd{font-size:10.5px;color:var(--sj-ink4)}
+.main.sj.ap .apdar{font-size:10px;color:var(--sj-ink4)}
+.main.sj.ap .apdts .apdd{margin:0 -3px}
+/* 작성일 · 완료일은 줄에 올리면 뜨는 [연결] 단추보다 위 — 날짜 누르면 늘 달력. 날짜 위에 있을 땐 [연결] 단추 숨김 */
+.main.sj.ap .apdts{position:relative;z-index:4;background:var(--lnbg,#fff);border-radius:3px}
+.main.sj .ln:has(.apdts:hover)>.sjlkw{visibility:hidden}
+.main.sj.ap .ln>.tail{z-index:5}   /* ⋯ 는 날짜보다 위(맨 끝 20px) */
 
 /* ───────── 줄마다 날짜 (53-dates.js, 두 앱) ─────────
  * 날짜 딱지 = 글 바로 앞 작은 회색 딱지(경과 · 일어난 일처럼 날짜가 맨 앞)(오늘 = 강조색, 지남 = 빨강), 누르면 그 자리에서 쓰는 칸. 꼬리 "+ 날짜"는 다른 꼬리 단추와 같은 규칙 */
@@ -3366,7 +3385,7 @@ html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.apc4{min-width:0}
 /* 좁은 옆 판의 할 일 줄 = 두 줄: 윗줄 [번호 · 체크 · 글], 아랫줄 [PIC · 부서 · 시점 · 끝낸 날 · 출처] — 글이 판 폭을 다 써서 서너 줄로 꺾이지 않게. 딱지는 다 그대로(누르는 것도) */
 html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox]){flex-wrap:wrap;row-gap:3px}
 html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>.tx{order:1;flex:1 1 calc(100% - 50px);min-width:0}
-html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>:is(.appic,.apic0,.apdp,.apwh,.apdd,.apsrc){order:2}
+html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>:is(.appic,.apic0,.apdp,.apwh,.apdd,.apdts,.apsrc){order:2}
 html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>:is(.appic,.apic0){margin-left:37px}
 html.sj .main.sj.ap .tkp.nar .apl .ln>.apic0{width:0;min-width:0;margin-right:-6px}
 

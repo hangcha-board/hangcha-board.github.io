@@ -248,7 +248,32 @@ function apWhenHtml(it, ap, ro) {
   if (ap && ap.n && !sjDone(it) && !it.ended && !ro && !tplIsCase(it.caseId)) return '<button type="button" class="apwh need" data-a="apMenu" data-id="' + it.id + '" title="언제 할지 정하기 (즉시 · 이번 주 · 날짜)">언제?</button>';
   return '';
 }
-function apDoneHtml(it) { return sjDone(it) && it.doneAt ? '<span class="apdd" title="끝낸 날">✓ ' + apMD(it.doneAt) + '</span>' : ''; }
+/* 수주 137 (12/21 사용자 "내가 작성한 날짜(수정 말고)가 딱 박히게 · 날짜 누르면 달력 떠서 바꿀 수 있게" · "일단 생성일을 날짜로, 완료일도 적으면 좋은데"):
+ * 줄마다 작성일(it.cday 직접 고친 값 > it.c 만든 시각), 끝냈으면 뒤에 "→ ✓ 완료일"(it.doneAt). 둘 다 누르면 달력 */
+function apCDay(it) { return it.cday || it.c || 0; }
+function apDoneHtml(it) {
+  if (sjK(it) === 'ev') return '';
+  var c = apCDay(it), dn = sjDone(it) && it.doneAt, ro = tplIsCase(it.caseId);
+  var b = function (k, t, cls, tt) { return ro ? '<span class="' + cls + '" title="' + tt + '">' + t + '</span>' : '<button type="button" class="' + cls + '" data-a="apDate" data-k="' + k + '" data-id="' + it.id + '" title="' + tt + ' (누르면 달력)">' + t + '</button>'; };
+  return (c || dn ? '<span class="apdts">' : '') + (c ? b('c', apMD(c), 'apcd', '작성일') : '') + (dn ? (c ? '<span class="apdar" aria-hidden="true">→</span>' : '') + b('d', '✓ ' + apMD(it.doneAt), 'apdd', '완료일') : '') + (c || dn ? '</span>' : '');
+}
+function ymdIn(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+ACT.apDate = function (el, e) {
+  if (e) e.stopPropagation();
+  var it = IX.item[el.getAttribute('data-id')], k = el.getAttribute('data-k'); if (!it) return;
+  var cur = k === 'd' ? it.doneAt : apCDay(it), r = el.getBoundingClientRect(), Z = window.ZM || 1;
+  var x = document.createElement('input'); x.type = 'date'; x.className = 'apdpk'; x.value = cur ? ymdIn(cur) : '';
+  x.style.cssText = 'position:fixed;left:' + Math.round(r.left / Z) + 'px;top:' + Math.round(r.bottom / Z) + 'px;width:1px;height:1px;opacity:0;border:0;padding:0';
+  document.body.appendChild(x);
+  var done = false, end = function () { if (done) return; done = true; setTimeout(function () { if (x.parentNode) x.parentNode.removeChild(x); }, 0); };
+  x.addEventListener('change', function () {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(x.value); end(); if (!m) return;
+    var old = new Date(cur || now()), t = new Date(+m[1], +m[2] - 1, +m[3], old.getHours(), old.getMinutes()).getTime();
+    change(function () { if (k === 'd') it.doneAt = t; else it.cday = t; touch('items', it); }, k === 'd' ? '완료일' : '작성일');
+  });
+  x.addEventListener('blur', end);
+  try { x.focus(); if (x.showPicker) x.showPicker(); else x.click(); } catch (er) { x.click(); }
+};
 function apSrcHtml(it) { for (var i = 0; i < AP_SRC.length; i++) if (AP_SRC[i][0] === it.src) return '<span class="apsrc s-' + it.src + '">' + AP_SRC[i][1] + '</span>'; return ''; }
 function apPre(it, ap) {
   if (!ap || ap.n == null || ap.n === '') return '';
