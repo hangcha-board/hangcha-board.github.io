@@ -464,3 +464,4 @@
 - 수주 147 · 원래 앱 205: css/69-chead.css(업체 머리 한 줄 · 머리 띠 날짜 경고 옆으로), 53-dates dateWarnHtml(bad, sh) · dateBad .pohd 짧은 글, 41-lanes 경로 끝 .bcur, 68-cofab getBoundingClientRect 는 이미 화면 px. 검사 '수주 147'(배율 110%)
 - 수주 148 · 원래 앱 206: 69-chead.css 항차 줄 .trkc 경고 nowrap 옆으로, 55-pohead pohDaysFit 화살표 시작 = 경고 글 뒤(경고도 잼), DATE_SHORT. 검사 '수주 148', 옛 '출하일 칸 바로 아래' 검사 → 오른쪽
 - 수주 149 · 원래 앱 207: 30-core headerHtml SJ = '' · sjTools(톱니) · menuHtml sjmenu 맨 위 sync+zoom, 54-modtpl sjTabStrip 끝에 sjTools, css/69-ctools.css · 69-tone.css. 항차 줄 경고 옆 한 줄은 판 1500 미만이면 칸 밑(1280 카드 넘침 막음)
+- 수주 150 · 원래 앱 208: 30-core SJ_THEMES · sjTheme, 68-cofab ACT.sjTheme, css/69-tone.css 테마 변수, 41-lanes hc_railfix150, 55-pohead pohDaysFit wbelow, changes.json sujuAt 144 채움
