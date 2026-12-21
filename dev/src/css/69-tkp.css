@@ -2,8 +2,8 @@
  * 판 자리(.bpane) = 탭 줄 아래를 [P/O 카드(.bscroll) | 할 일 판(.tkp)] 둘로. 둘 다 따로 스크롤.
  * 옆 판: 폭 --tkp-w(420~640), 자리가 모자라면 카드 쪽만 --tkp-z 배로 줄여 그림. 더 좁으면 아래 판(.tkdock, 높이 --tkp-h) */
 html.sj .main.board.tkpon .tkps{flex:1;min-height:0;min-width:0;display:flex;justify-content:center}   /* 아주 넓은 화면: [카드 | 할 일 판]을 한 덩어리로 가운데(카드와 판 사이가 벌어지지 않게) */
-html.sj .main.board.tkpon .tkps>.bscroll.bd{flex:0 1 calc(var(--board-max) + 20px);min-width:0;min-height:0;padding:0 10px}
-html.sj .main.board.tkpon:not(.tkdock) .tkps>.bscroll.bd>*{zoom:var(--tkp-z,1)}   /* 카드 쪽 줄이기(1 이면 그대로). 재는 코드는 52-sjap fitZ · apbQ 가 이 배수를 감안 */
+html.sj .main.board.tkpon .tkps>.bscroll.bd{flex:1 1 0;min-width:0;min-height:0;padding:0 10px}
+html.sj .main.board.tkpon .tkps>.bscroll.bd>*{zoom:var(--tkp-z,1);width:var(--tkp-lw);max-width:none;margin-left:auto;margin-right:auto;box-sizing:border-box}   /* 수주 136: 가운데 칸 = 늘 같은 폭으로 배치, 모자라면 통째로 축소(줄바꿈 · 자리 바뀜 없음) */   /* 카드 쪽 줄이기(1 이면 그대로). 재는 코드는 52-sjap fitZ · apbQ 가 이 배수를 감안 */
 .tkp{flex:none;width:var(--tkp-w);min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--sj-edge);background:var(--sj-bg)}
 .tkph{flex:none;display:flex;align-items:baseline;gap:8px;padding:14px 14px 8px;box-shadow:0 1px 0 var(--sj-line2);position:relative;z-index:1}
 .tkph h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em;line-height:30px;color:var(--sj-ink)}
@@ -69,7 +69,7 @@ html.sj .main.sj.ap .tkp.nar .apl .ln>.apic0{width:0;min-width:0;margin-right:-6
 
 /* 아래 판(좁은 화면): 화면 아래에 붙음. 위 = P/O 카드, 아래 = 지금 보는 P/O 의 Task1~4(가로 4열) */
 html.sj .main.board.tkdock .tkps{flex-direction:column;justify-content:flex-start}
-html.sj .main.board.tkdock .tkps>.bscroll.bd{flex:1 1 0;padding:0 max(var(--pad),calc((100% - var(--board-max)) / 2))}
+html.sj .main.board.tkdock .tkps>.bscroll.bd{flex:1 1 0;padding:0 10px}
 .tkp.dock{width:auto;height:var(--tkp-h);position:relative;border-left:0;border-top:1px solid var(--sj-edge);box-shadow:0 -2px 6px rgba(24,27,34,.06)}
 .tkrz{position:absolute;left:0;right:0;top:-4px;height:8px;z-index:3;cursor:row-resize}
 .tkrz::after{content:'';position:absolute;left:50%;top:5px;width:36px;height:3px;margin-left:-18px;border-radius:2px;background:var(--sj-line2)}

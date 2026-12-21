@@ -8,7 +8,7 @@ if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'ob
 function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, more: ui.sjf.more || {}, apAll: !!ui.sjf.apAll, apOpen: ui.sjf.apOpen || {}, apOff: !!ui.sjf.apOff, mtf: ui.sjf.mtf || {}, pv: 1 }); }
 var SJC = { 'in': 5, me: 7, cu: 9 }, SJ_COLS = ['in', 'me', 'cu'];
 /* 창 폭에 따른 판 모양 (명세 5-7): w = 넓음(배경 = 왼쪽 칸) · nb = 1560 이하(배경 = 이슈 머리 밑 가로 띠) · ph = 폰 700 이하(한 줄로 세우기) */
-function sjLay() { var w = window.innerWidth - (TKPM === 's' ? TKP * curZoom() : 0);   // 수주 132: 오른쪽 할 일 판이 있으면 그만큼 좁은 판으로 봄
+function sjLay() { if (TKPM) return 'nb';   /* 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭(1144) 배치 */ var w = window.innerWidth - (TKPM === 's' ? TKP * curZoom() : 0);   // 수주 132: 오른쪽 할 일 판이 있으면 그만큼 좁은 판으로 봄
   return w <= 700 ? 'ph' : w / curZoom() <= 1560 ? 'nb' : 'w'; }
 ui.sjLay = '';
 function sjMainCls() { var l = ui.sjLay = sjLay(); return ' sj' + (l !== 'w' ? ' nb' : '') + (l === 'ph' ? ' ph' : '') + (apOn() ? ' ap' : ''); }
