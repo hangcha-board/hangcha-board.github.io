@@ -5261,6 +5261,20 @@ T['수주 142: 업체 머리 — 정식 이름 · 담당자 줄 없음 · (위 �
   const r = await p.evaluate(() => { const b = document.querySelector('.pjbar'), c = document.querySelector('.bscroll .apr'); return b && c ? [b.getBoundingClientRect().bottom, c.getBoundingClientRect().top] : null; }); assert.ok(!r || r[0] <= r[1] + 1, '프레젠테이션 · 찾기가 카드 위에 안 겹침 ' + r);
   assert.deepEqual(h.errors, []); await h.close();
 };
+T['수주 146: 떠 있는 동그란 단추(사용자 "누르면 업체 리스트가 툭 팝업으로" · "드래그하면 위치 바꿀 수 있는") — 누르면 업체 목록 · 고르면 그 업체 · Esc · 밖 누르면 닫힘 · 끌면 자리 옮김 + 기억'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(400);
+  const M = () => p.evaluate(() => { const m = document.getElementById('cofabm'); return m && !m.hidden ? m.querySelectorAll('.cfi').length : 0; });
+  const k = await p.locator('.tkp').boundingBox(), b0 = await p.locator('#cofab').boundingBox(); assert.ok(b0 && b0.x + b0.width <= k.x + 2 && b0.x > k.x - 80, '처음 자리 = 할 일 판 바로 왼쪽 ' + JSON.stringify([b0, k.x]));
+  await p.click('#cofab'); await Z(); const n = await M(); assert.ok(n >= 2, '누르면 업체 목록(전체 + 업체) ' + n);
+  await p.keyboard.press('Escape'); await Z(); assert.equal(await M(), 0, 'Esc = 닫힘');
+  await p.click('#cofab'); await Z(); await p.mouse.click(600, 600); await Z(); assert.equal(await M(), 0, '밖 누르면 닫힘');
+  await p.click('#cofab'); await Z(); const nm = await p.locator('#cofabm .cfi').nth(1).locator('.cft').textContent(); await p.locator('#cofabm .cfi').nth(1).click(); await Z();
+  assert.equal(await M(), 0, '고르면 닫힘'); assert.equal(await p.locator('.bttl').first().inputValue(), nm, '고른 업체로 감');
+  const bs = await p.locator('#cofab').boundingBox(); await p.mouse.move(bs.x + 22, bs.y + 22); await p.mouse.down(); await p.mouse.move(bs.x + 22 - 300, bs.y + 22 - 200, { steps: 6 }); await p.mouse.up(); await Z();
+  assert.equal(await M(), 0, '끌기는 팝업 안 엶'); const b1 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b1.x - (bs.x - 300)) < 4 && Math.abs(b1.y - (bs.y - 200)) < 4, '끈 자리로 ' + JSON.stringify([b1, bs]));
+  await p.reload(); await p.waitForTimeout(800); const b2 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b2.x - b1.x) < 4 && Math.abs(b2.y - b1.y) < 4, '자리 기억');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 
 (async () => {
   const only = process.argv[2]; let fail = 0;
