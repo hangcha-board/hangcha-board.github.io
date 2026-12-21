@@ -456,3 +456,4 @@
 - 수주 138 · 원래 앱 196: 41-lanes TNAV(= SJ && !__tnOff, html.tnav) · railOff 는 TNAV 면 false · railHtml = TNAV 면 '' (railHtml0 = 예전 목록) · railTog = 겹친 목록(ui.tnList). 67-topnav.js tnHtml(.tn .tnr1/.tnr2, 겹친 목록 = .tn .rail.tnpop) · ACT.tnTrash. 40-board blkTarget '.tn [data-id]' · blkRename 이 겹친 목록 엶. css/69-tn.css. 66-tkp rw 0 · 높이에서 .tn 뺌. harness tn: true(기본은 예전 목록). 검사 '수주 138'
 - 수주 139 · 원래 앱 197: 63-wk.js memoK()(ui.tplView 8 = 'scrap') · scrapTab · ACT.scrapView, TAB_KEYS 끝 'scrap', 68-pjt.css .scraptab. 검사 '수주 139'
 - 수주 140 · 원래 앱 198: 63-wk.js memoList dn · ACT.memoChk, 69-wk.css .memot 4열(체크 30px). 검사 '수주 140'
+- 수주 141 · 원래 앱 199: 67-topnav tnGroup 이름표(.tncap) · tnCoAll(2줄 업체 칸), 69-tn.css 2줄 = 밝은 띠 + 위 남색 선, --tnco/--tnpo/--tnlt

@@ -18,11 +18,14 @@ function tnCoBtn(co, ci) {
   var on = !ui.miniView && ui.co === co.id;
   return '<button type="button" class="tnco' + (on ? ' on' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (우클릭 = + P\u004f 추가하기 · 이름 바꾸기 · 삭제하기)">' + urgDot(urgOfCo(co), 'tnud') + '<span class="tnci">' + (ci + 1) + '.</span><span class="tx">' + esc(co.name) + '</span>' + railNum(tnN(co)) + '</button>';
 }
+/* 수주 141 (12/21 사용자 "너무 실망스러운데?" · "업체명 항차명 po명" · "모두 같은 색으로 하는 …"): 2줄 = 단계마다 다른 색 · 앞에 작은 이름표
+ *   업체 = 남색(1줄 고른 탭과 같은 색) · P\u004f = 파랑 · 항차 = 청록. 안 고른 것 = 흰 칸 + 그 색 테 · 글, 고른 것 = 그 색으로 꽉 채움 + 흰 글 */
 function tnGroup(c, i, lotOn) {
   var L = tnLots(c), poOn = ui.only === c.id && !lotOn, has = poOn || L.some(function (l) { return l.id === lotOn; });
-  return '<span class="tng' + (has ? ' has' : '') + '"><button type="button" class="tnpo' + (poOn ? ' on' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (이 P\u004f만 보기)">' + urgDot(urgOfCase(c), 'tnud') + '<span class="tnpi">' + (i + 1) + '</span>' + sjRailKinds(c) + tnPoLab(c) + (L.length > 1 ? '' : '<span class="tnsm">' + tnSum(c) + '</span>') + '</button>' +
-    (L.length > 1 ? L.map(function (l) { return '<button type="button" class="tnlot' + (l.id === lotOn ? ' on' : '') + '" data-a="goCase" data-id="' + l.id + '" title="' + esc(caseTitle(l)) + '"><span class="tnl">' + esc(sjRailLot(l)) + '</span>' + esc(sjRailName(l)) + '</button>'; }).join('') : '') + '</span>';
+  return '<span class="tng' + (has ? ' has' : '') + '"><button type="button" class="tnpo' + (poOn ? ' on' : '') + '" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' (이 P\u004f만 보기)">' + urgDot(urgOfCase(c), 'tnud') + '<span class="tncap">P\u004f ' + (i + 1) + '</span>' + sjRailKinds(c) + tnPoLab(c) + (L.length > 1 ? '' : '<span class="tnsm">' + tnSum(c) + '</span>') + '</button>' +
+    (L.length > 1 ? '<span class="tnarr" aria-hidden="true">›</span>' + L.map(function (l) { return '<button type="button" class="tnlot' + (l.id === lotOn ? ' on' : '') + '" data-a="goCase" data-id="' + l.id + '" title="' + esc(caseTitle(l)) + '"><span class="tncap">' + esc(sjRailLot(l)) + '</span>' + esc(sjRailName(l)) + '</button>'; }).join('') : '') + '</span>';
 }
+function tnCoAll(co, n) { return '<button type="button" class="tncoall' + (ui.only ? '' : ' on') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' P\u004f 전부 보기"><span class="tncap">업체</span><b>' + esc(co.name) + '</b><span class="tnsm">P\u004f ' + n + '개 전체</span></button>'; }
 function tnHtml(cos) {
   var all = !ui.co && !ui.miniView, M = miniAll(), t = trashRoots().length, lotOn = tnSelOf();
   var h = '<nav class="tn' + (ui.miniView ? ' mini' : all ? ' all' : '') + '" aria-label="업체 · P\u004f · \ud56d\ucc28"><div class="tnr1">' +
@@ -33,8 +36,8 @@ function tnHtml(cos) {
     '<button type="button" class="tnco tnmini' + (ui.miniView ? ' on' : '') + '" data-a="goMini" title="간단 버전 P\u004f를 작은 카드로 모아 보기">간단 버전' + railNum(M.length ? miniOpenN(M) : 0) + '</button>' +
     (t ? '<button type="button" class="tnu" data-a="tnTrash" title="지운 업체 · P\u004f · \ud56d\ucc28 (7일 보관, 되살리기)">삭제한 것 <b>' + t + '</b></button>' : '') + '</div>';
   var body = '';
-  if (ui.miniView) body = M.map(function (c, i) { var co = IX.company[c.companyId]; return '<span class="tng"><button type="button" class="tnpo" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + '"><span class="tnpi">' + (i + 1) + '</span><b>' + esc(c.name) + '</b>' + (co ? '<span class="tnsm">' + esc(co.name) + '</span>' : '') + '</button></span>'; }).join('') || '<span class="tnem">간단 버전 카드가 없어</span>';
-  else if (ui.co && IX.company[ui.co]) { var P = tnPos(IX.company[ui.co]); body = P.map(function (c, i) { return tnGroup(c, i, lotOn); }).join('') || '<span class="tnem">P\u004f 없음 · 업체 탭 우클릭 → + P\u004f 추가하기</span>'; }
+  if (ui.miniView) body = M.map(function (c, i) { var co = IX.company[c.companyId]; return '<span class="tng"><button type="button" class="tnpo" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + '"><span class="tncap">' + (i + 1) + '</span><b>' + esc(c.name) + '</b>' + (co ? '<span class="tnsm">' + esc(co.name) + '</span>' : '') + '</button></span>'; }).join('') || '<span class="tnem">간단 버전 카드가 없어</span>';
+  else if (ui.co && IX.company[ui.co]) { var P = tnPos(IX.company[ui.co]); body = tnCoAll(IX.company[ui.co], P.length) + (P.map(function (c, i) { return tnGroup(c, i, lotOn); }).join('') || '<span class="tnem">P\u004f 없음 · 업체 탭 우클릭 → + P\u004f 추가하기</span>'); }
   return h + (body ? '<div class="tnr2">' + body + '</div>' : '') + (ui.tnList ? railHtml0(cos).replace('<nav class="rail"', '<div class="rail tnpop"').replace(/<\/nav>$/, '</div>') : '') + '</nav>';
 }
 /* 겹친 목록(예전 왼쪽 목록 그대로): [목록] · Ctrl+\ 로 열고 닫음. 밖을 누르거나 Esc · 업체 · P\u004f · \ud56d\ucc28를 고르면 닫힘 */
