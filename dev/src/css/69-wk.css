@@ -66,3 +66,11 @@
 html.sj .ctabs .ctab.ctabed{padding:0 6px;cursor:text}
 html.sj .ctabs .ctab.ctabed::after{display:none}
 .ctabin{width:150px;height:22px;box-sizing:border-box;padding:0 6px;border:1px solid var(--sj-accent,#3b5bdb);border-radius:3px;background:#fff;font:inherit;font-size:13px;font-weight:500;color:var(--sj-ink,#181b22);outline:0}
+/* 수주 140: 줄 체크(사용자 "체크표시 넣어줘야지") = No. 뒤 칸. 체크한 줄은 글 흐리게 */
+.memot{grid-template-columns:38px 30px minmax(0,1fr) 196px}
+.memoc.memokc{justify-content:center;align-items:flex-start;padding-top:9px;border-right:1px solid var(--sj-line,#e2e5eb)}
+.memoh>.memoc.memokc{padding:0;align-items:center;font-size:12px}
+.memoc.memonc{grid-column:2 / span 3}
+.memock{width:15px;height:15px;margin:0;cursor:pointer;accent-color:var(--sj-ok,#2f9e44)}
+.memor.dn .memoin{color:var(--sj-ink4,#8e95a3)}
+.memor.dn>.memoc.n{color:var(--sj-ink4,#8e95a3)}

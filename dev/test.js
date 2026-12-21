@@ -4712,7 +4712,7 @@ T['수주: Memo 탭(12/20 사용자 "아무거나 적을 수 있게 한줄한줄
   await p.click('[data-fk="memo-0"]'); await p.keyboard.press('End'); await p.keyboard.type(' 고침'); await p.keyboard.press('Enter'); await Z();
   L = await M(); assert.equal(L[0].t, '첫 메모 고침'); assert.equal(L[0].at, at0, '처음 쓴 시각은 그대로 남음'); assert.ok(L[0].ed >= L[1].at, '고친 시각 기록');
   assert.ok(/^수정2026\.12\.16\(수\) \d\d:\d\d$/.test(await p.locator('.memor[data-i="0"] .memod').innerText()), '시각 칸 = 마지막 업데이트 시각 + "수정"(12/20 사용자 "수정하면 최근 수정시각으로 떠야지")');
-  assert.deepEqual(await p.$$eval('.memoh .memoc', a => a.map(e => e.textContent)), ['No.', '메모', '마지막 업데이트 시각'], '표 머리 = 번호 | 메모 | 마지막 업데이트 시각(사용자)');
+  assert.deepEqual(await p.$$eval('.memoh .memoc', a => a.map(e => e.textContent)), ['No.', '✓', '메모', '마지막 업데이트 시각'], '표 머리 = 번호 | 메모 | 마지막 업데이트 시각(사용자)');
   await p.keyboard.press('Escape'); await p.locator('.bhead').click(); await Z();
   await p.click('.memor[data-i="1"] .memoc.n', { button: 'right' }); await Z();
   const del = p.locator('.pop [data-a="memoDel"]'); assert.equal((await del.innerText()).split(/\s/)[0], '삭제하기');
@@ -5236,6 +5236,21 @@ T['수주 139: Scrap Paper 탭(사용자 "빨간색 탭" · "memo처럼 막 적�
   await p.keyboard.press('Control+z'); await Z(); assert.deepEqual(await R('scrap'), ['막 적기 1', '막 적기 2'], 'Ctrl+Z');
   await p.reload(); await p.waitForTimeout(800); await p.click('.ctab[data-tab="scrap"]'); await Z(); assert.equal(await p.locator('.memor[data-i]').count(), 2, '다시 열어도 남음');
   await p.click('.ctab[data-tab="board"]'); await Z(); assert.ok(await p.locator('.tn').count(), 'Dashboard 로 돌아감');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주 140: Memo · Scrap Paper 줄 체크(사용자 "체크표시 넣어줘야지") — 체크 = 끝냄 시각 저장 · 글 흐리게 · 다시 누르면 풀림 · Ctrl+Z · 자료 따로'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tn: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(400);
+  const R = async k => ((await h.doc()).meta.find(x => x.id === k) || { L: [] }).L;
+  for (const k of ['scrap', 'memo']) {
+    await p.click('.ctab[data-tab="' + k + '"]'); await Z(); await p.click('.memonewin'); await p.keyboard.type(k + ' 하나'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.type(k + ' 둘'); await p.keyboard.press('Enter'); await Z();
+    await p.click('.memor[data-i="0"] .memock'); await Z(); let L = await R(k); assert.ok(L[0].dn > 0 && !L[1].dn, k + ' 체크 저장 ' + JSON.stringify(L));
+    assert.ok(await p.locator('.memor.dn[data-i="0"] .memock:checked').count(), k + ' 체크 보임'); const c = await p.locator('.memor[data-i="0"] .memoin').evaluate(e => getComputedStyle(e).textDecorationLine + '|' + getComputedStyle(e).color); assert.ok(/^none\|/.test(c) && !/rgb\(0, 0, 0\)/.test(c), '흐리게 · 취소선 X ' + c);
+    await p.keyboard.press('Control+z'); await Z(); assert.ok(!(await R(k))[0].dn, k + ' Ctrl+Z');
+    await p.click('.memor[data-i="1"] .memock'); await Z(); await p.click('.memor[data-i="1"] .memock'); await Z(); assert.ok(!(await R(k))[1].dn, k + ' 다시 누르면 풀림');
+    await p.click('.memor[data-i="1"] .memock'); await Z();
+  }
+  assert.deepEqual((await R('scrap')).map(x => !!x.dn), [false, true]); assert.deepEqual((await R('memo')).map(x => !!x.dn), [false, true]);
   assert.deepEqual(h.errors, []); await h.close();
 };
 
