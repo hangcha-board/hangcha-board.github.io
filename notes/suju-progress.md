@@ -460,3 +460,4 @@
 - 수주 142 · 원래 앱 200: 41-lanes 업체 머리 SJ = .bsub 없음, TNAV = .bcrumb hidden, 69-tn.css bhead padding · pjbar top 8px. 검사 '수주 142'
 - 수주 143 · 원래 앱 201: 41-lanes TNAV = SJ && __tnOn(기본 끔), harness tn: true 일 때만 켬
 - 수주 145 · 원래 앱 203: PR 153 revert(144 코드 · 검사 되돌림)
+- 수주 146 · 원래 앱 204: 68-cofab.js · css/69-cofab.css. 단추 · 팝업은 #app 밖 body 에 한 번 만들고 render 끝(30-core cofabSync)에서 자리 · 내용만 맞춤. 처음 자리 = .tkp(옆 판) 왼쪽 34px, 세로 가운데(아래 판이면 화면 오른쪽 끝). 배율(ZM) 나눠 left · top. 검사 '수주 146'
