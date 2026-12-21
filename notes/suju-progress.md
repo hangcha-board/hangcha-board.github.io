@@ -457,3 +457,4 @@
 - 수주 139 · 원래 앱 197: 63-wk.js memoK()(ui.tplView 8 = 'scrap') · scrapTab · ACT.scrapView, TAB_KEYS 끝 'scrap', 68-pjt.css .scraptab. 검사 '수주 139'
 - 수주 140 · 원래 앱 198: 63-wk.js memoList dn · ACT.memoChk, 69-wk.css .memot 4열(체크 30px). 검사 '수주 140'
 - 수주 141 · 원래 앱 199: 67-topnav tnGroup 이름표(.tncap) · tnCoAll(2줄 업체 칸), 69-tn.css 2줄 = 밝은 띠 + 위 남색 선, --tnco/--tnpo/--tnlt
+- 수주 142 · 원래 앱 200: 41-lanes 업체 머리 SJ = .bsub 없음, TNAV = .bcrumb hidden, 69-tn.css bhead padding · pjbar top 8px. 검사 '수주 142'

@@ -5254,6 +5254,14 @@ T['수주 140: Memo · Scrap Paper 줄 체크(사용자 "체크표시 넣어줘�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 142: 업체 머리 — 정식 이름 · 담당자 줄 없음 · (위 탭 켜면) 경로 줄 숨김 · 프레젠테이션 단추가 카드에 안 겹침'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, tn: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(400);
+  await p.locator('.tn .tnco[data-a="goCo"][data-id]:not([data-id=""])').first().click(); await p.waitForTimeout(400);
+  assert.equal(await p.locator('.bhead .bsub, .bhead .bcon, .bhead .bfull').count(), 0, '정식 이름 · 담당자 없음'); assert.ok(!(await p.locator('.bcrumb').isVisible()), '경로 줄 숨김');
+  const r = await p.evaluate(() => { const b = document.querySelector('.pjbar'), c = document.querySelector('.bscroll .apr'); return b && c ? [b.getBoundingClientRect().bottom, c.getBoundingClientRect().top] : null; }); assert.ok(!r || r[0] <= r[1] + 1, '프레젠테이션 · 찾기가 카드 위에 안 겹침 ' + r);
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

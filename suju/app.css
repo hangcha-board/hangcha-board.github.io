@@ -3503,6 +3503,10 @@ html.sj.tnav .main.board>.rail{display:none!important}
 .tn .rail.tnpop .rkids,.tn .rail.tnpop .rtw,.tn .rail.tnpop .rsep{display:revert}
 @media print{.tn{display:none}}
 html.pres .tn .tnlist,html.pres .tn .tnadd,html.pres .tn .tnu{display:none}
+/* 수주 142 (사용자 "불필요한 공간 없애 · 칸이나 아껴"): 위 탭이 경로를 보여 주니 "전체 › 업체" 줄 숨김, 머리 위 여백 줄임 */
+html.tnav .bcrumb{display:none!important}
+html.tnav .main.sj .bhead{padding-top:10px}
+html.tnav.sj .main.sj.ap:not(.ph) .bstick:has(.bcrumb)>.pjtop>.pjbar{top:8px}   /* 경로 줄이 빠진 만큼 프레젠테이션 · 찾기도 제목 줄로 */
 
 /* 금주 변경사항 탭 (63-wk.js) — 읽기만. 위 = 주 고르기 줄, 아래 = 업체 > P/O > 항차 묶음, 줄마다 번호 | 칸 | 흐름(옛 값 → 새 값 날짜 · 시간) */
 .wkw{max-width:1240px;border:1px solid var(--s7);border-radius:5px;background:#fff;overflow:clip}
