@@ -254,7 +254,7 @@ input[type=checkbox]:checked{border-color:var(--accent);background:var(--accent)
 .efp .dsel{width:100%}
 .meta{display:grid;flex:none;align-items:center;justify-items:end;min-height:15px}
 .meta>*{grid-area:1/1}
-@media (hover:none){
+@media (hover:hover) and (hover:none){
   .meta{display:inline-flex;gap:3px}}
 textarea.autoh{display:block;resize:none;overflow:hidden;padding-top:1px;padding-bottom:1px;line-height:16px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-family:inherit}
 [data-sc="board"]{position:relative}
@@ -976,7 +976,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ud.inh[data-a]:hover{box-shadow:inset 0 0 0 2.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
 .ud.u-0[data-a]:hover{--uc:#80838D;box-shadow:inset 0 0 0 1.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px rgba(128,131,141,.22)}
 .crow:hover>.cs .ud.u-0,.cs:focus-within .ud.u-0,.cohr:hover .ud.u-0,.cohr:focus-within .ud.u-0,.btitle:hover .ud.u-0,.btitle:focus-within .ud.u-0{visibility:visible}
-@media (hover:none){.bd .ud.u-0{visibility:visible}}      /* 손가락 화면: 올릴 수가 없으니 판의 빈 원은 늘 보임 */
+@media (hover:hover) and (hover:none){.bd .ud.u-0{visibility:visible}}      /* 손가락 화면: 올릴 수가 없으니 판의 빈 원은 늘 보임 */
 
 /* ═════════ 줄: 세 칸 · 칸 홈 · 흐름 묶음 · 줄 타일 · 꼬리 단추 · 딱지 · 새 줄 칸 ═════════
  * 칸 홈(.well) = 줄이 있는 칸에서만, 첫 줄부터 마지막 줄까지 감싸는 옅은 면. 빈 칸은 흰 종이 그대로 둠(빈 회색 상자 없음).
@@ -1476,6 +1476,11 @@ html.sj.railoff.railpeek:not(.pres) .main.board>.rail .rgrip{position:absolute;l
 @media print{.rail .rgrip{display:none}}
 html.pres .rail .rgrip{display:none}
 
+/* 수주 136 (12/21 아이패드 사용자 그림: 머리 줄이 흐리게 뭉개짐): 아이패드 사파리는 문서가 조금이라도 굴러 위 탭 줄 밑으로 들어가면 그 부분을 흐리게 덮음.
+ * 앱은 안쪽 칸만 굴러가므로 문서 자체는 못 굴러가게 고정(PC 화면은 그대로) */
+html.sj,html.sj body{overflow:hidden;overscroll-behavior:none}
+html.sj body{position:fixed;inset:0}
+
 /* ═════════ 신규 수주: 판에 엑셀 장점 (51-sjproj.js) — 원래 앱 app.css에도 묶이므로 모두 .main.sj 안으로 ═════════
  * 판 위 = 상황 합계 · 챙길 것 · 찾기 한 줄. 카드 = 머리에 상황 · 출하, 머리 밑 한 줄 고정 정보, 맨 아래 소식 · 이력 띠 */
 .main.sj .s-bad,.main.sj .hl-bad{--hc:var(--u-r);--hf:var(--u-r-face)}
@@ -1899,7 +1904,7 @@ html:has(.main.sj){--rail-w:256px}
 .main.sj .apl .ln.apck{--tile:#fffbea;--lnbg:#fffbea}
 .main.sj .apl .ln.u-r,.main.sj .apl .ln.u-y,.main.sj .apl .ln.u-g{box-shadow:0 0 0 1px var(--tile-edge)}
 .main.sj .apl .ln>input[type=checkbox]{width:12px;height:12px;margin:2px 0 0}
-@media (hover:none){.main.sj .apl .ln>input[type=checkbox]{position:static;margin:2px 0 0}}   /* 폰: 체크 칸이 번호 위에 겹치던 것(손가락 화면 공통 규칙이 체크 칸을 띄웠음) → PC처럼 번호 옆 */
+@media (hover:hover) and (hover:none){.main.sj .apl .ln>input[type=checkbox]{position:static;margin:2px 0 0}}   /* 폰: 체크 칸이 번호 위에 겹치던 것(손가락 화면 공통 규칙이 체크 칸을 띄웠음) → PC처럼 번호 옆 */
 .main.sj .apl .ln .tx{font-weight:500}
 .main.sj .apl .ln.subl{margin-left:min(calc(55px + 32px * (var(--sd,1) - 1)),45%)}   /* 12/20 사용자 "모든 게 들여쓰기가 없어서 구분이 안 되네 · 밑에놈답게"(상시): 하위 줄 = 체크 칸 · PIC · 부서 · 글 통째로 오른쪽(체크 칸이 윗줄 PIC 밑), 한 단계마다 32px 더 */
 .main.sj .apl .ln.subl::after{left:-23px;width:19px}   /* └ 가지 = 윗줄 체크 칸 가운데에서 내려옴 */
@@ -2178,7 +2183,7 @@ input[aria-invalid="true"]{box-shadow:0 0 0 2px var(--red9)!important;background
 .apqw:hover>.tplb,.apqw:focus-within>.tplb,.qlw:hover>.tplb,.qlw:focus-within>.tplb,.mq:hover>.tplb,.mq:focus-within>.tplb{visibility:visible}
 .apqw:has(textarea:not(:placeholder-shown))>.tplb,.qlw:has(textarea:not(:placeholder-shown))>.tplb,.mq:has(textarea:not(:placeholder-shown))>.tplb{visibility:hidden}
 .linking .tplb,.dragging .tplb{display:none}
-@media (hover:none){.apqw:focus-within>.tplb,.qlw:focus-within>.tplb,.mq:focus-within>.tplb{visibility:visible}}
+@media (hover:hover) and (hover:none){.apqw:focus-within>.tplb,.qlw:focus-within>.tplb,.mq:focus-within>.tplb{visibility:visible}}
 @media print{.tplb,.tplpk{display:none !important}}
 
 /* 고르기 창 */
@@ -3300,8 +3305,8 @@ html.sj.pres .poh .posud,html.sj.pres .poh .posuds{display:none}
  * 판 자리(.bpane) = 탭 줄 아래를 [P/O 카드(.bscroll) | 할 일 판(.tkp)] 둘로. 둘 다 따로 스크롤.
  * 옆 판: 폭 --tkp-w(420~640), 자리가 모자라면 카드 쪽만 --tkp-z 배로 줄여 그림. 더 좁으면 아래 판(.tkdock, 높이 --tkp-h) */
 html.sj .main.board.tkpon .tkps{flex:1;min-height:0;min-width:0;display:flex;justify-content:center}   /* 아주 넓은 화면: [카드 | 할 일 판]을 한 덩어리로 가운데(카드와 판 사이가 벌어지지 않게) */
-html.sj .main.board.tkpon .tkps>.bscroll.bd{flex:0 1 calc(var(--board-max) + 20px);min-width:0;min-height:0;padding:0 10px}
-html.sj .main.board.tkpon:not(.tkdock) .tkps>.bscroll.bd>*{zoom:var(--tkp-z,1)}   /* 카드 쪽 줄이기(1 이면 그대로). 재는 코드는 52-sjap fitZ · apbQ 가 이 배수를 감안 */
+html.sj .main.board.tkpon .tkps>.bscroll.bd{flex:1 1 0;min-width:0;min-height:0;padding:0 10px}
+html.sj .main.board.tkpon .tkps>.bscroll.bd>*{zoom:var(--tkp-z,1);width:var(--tkp-lw);max-width:none;margin-left:auto;margin-right:auto;box-sizing:border-box}   /* 수주 136: 가운데 칸 = 늘 같은 폭으로 배치, 모자라면 통째로 축소(줄바꿈 · 자리 바뀜 없음) */   /* 카드 쪽 줄이기(1 이면 그대로). 재는 코드는 52-sjap fitZ · apbQ 가 이 배수를 감안 */
 .tkp{flex:none;width:var(--tkp-w);min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--sj-edge);background:var(--sj-bg)}
 .tkph{flex:none;display:flex;align-items:baseline;gap:8px;padding:14px 14px 8px;box-shadow:0 1px 0 var(--sj-line2);position:relative;z-index:1}
 .tkph h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em;line-height:30px;color:var(--sj-ink)}
@@ -3367,7 +3372,7 @@ html.sj .main.sj.ap .tkp.nar .apl .ln>.apic0{width:0;min-width:0;margin-right:-6
 
 /* 아래 판(좁은 화면): 화면 아래에 붙음. 위 = P/O 카드, 아래 = 지금 보는 P/O 의 Task1~4(가로 4열) */
 html.sj .main.board.tkdock .tkps{flex-direction:column;justify-content:flex-start}
-html.sj .main.board.tkdock .tkps>.bscroll.bd{flex:1 1 0;padding:0 max(var(--pad),calc((100% - var(--board-max)) / 2))}
+html.sj .main.board.tkdock .tkps>.bscroll.bd{flex:1 1 0;padding:0 10px}
 .tkp.dock{width:auto;height:var(--tkp-h);position:relative;border-left:0;border-top:1px solid var(--sj-edge);box-shadow:0 -2px 6px rgba(24,27,34,.06)}
 .tkrz{position:absolute;left:0;right:0;top:-4px;height:8px;z-index:3;cursor:row-resize}
 .tkrz::after{content:'';position:absolute;left:50%;top:5px;width:36px;height:3px;margin-left:-18px;border-radius:2px;background:var(--sj-line2)}
@@ -3610,7 +3615,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
  * 701 ~ 1100px  : 정보 칸이 카드 위쪽으로 올라가고 그 아래 세 칸이 나란히 (폴드 펼침 · 태블릿 · 좁은 창)
  * ~ 700px       : 한 줄로 쌓음. 칸 이름표(내 차례 · 내부 회신 대기 · 고객 회신 대기)가 칸마다 붙음 (폰 · 폴드 접음)
  * 손가락 화면(hover 없음): 마우스를 올려야 보이던 것(도구 · 줄 단추 · 새 줄 칸)을 늘 보이게. 넘기기 · 지우기는 길게 누르는 메뉴로 */
-@media (hover:none){
+@media (hover:hover) and (hover:none){
   .ctools,.cohr>.coadd,.cohr>.comemo.comemo,.lg>.ltools>*{visibility:visible}
   .qrow{opacity:1}
   /* 새 줄 칸: 안내글 대신 흐린 + 하나 (칸마다 같은 글이 줄줄이 보이지 않게). 누르면 안내글 */
@@ -3821,7 +3826,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .mcard.delmark,.mcard.ctxmark{outline-offset:2px}
 .dragging .mhd{cursor:grabbing}
 
-@media (hover:none){.bd .mcard .ln{padding-left:6px}.bd .mcard .ln>input[type=checkbox]{position:static;margin:2px 0 0}.mhd>.xdel{visibility:visible}}
+@media (hover:hover) and (hover:none){.bd .mcard .ln{padding-left:6px}.bd .mcard .ln>input[type=checkbox]{position:static;margin:2px 0 0}.mhd>.xdel{visibility:visible}}
 @media (max-width:1100px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.mgrid{grid-template-columns:minmax(0,1fr);gap:9px}.mcard{min-height:0}}
 /* 왼쪽 목록 두 구역(12/18 사용자): 간단 버전 목록 / 본 버전 목록, 머리를 누르면 접고 폄 */

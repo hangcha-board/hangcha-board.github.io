@@ -308,3 +308,8 @@ html.sj.railoff.railpeek:not(.pres) .main.board>.rail .rgrip{position:absolute;l
 @media (max-width:900px){html.sj.railoff:not(.pres) .main.board>.rail{display:none}}
 @media print{.rail .rgrip{display:none}}
 html.pres .rail .rgrip{display:none}
+
+/* 수주 136 (12/21 아이패드 사용자 그림: 머리 줄이 흐리게 뭉개짐): 아이패드 사파리는 문서가 조금이라도 굴러 위 탭 줄 밑으로 들어가면 그 부분을 흐리게 덮음.
+ * 앱은 안쪽 칸만 굴러가므로 문서 자체는 못 굴러가게 고정(PC 화면은 그대로) */
+html.sj,html.sj body{overflow:hidden;overscroll-behavior:none}
+html.sj body{position:fixed;inset:0}

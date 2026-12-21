@@ -413,7 +413,7 @@ var apRO = null, apROel = null;
 /* 모델 표: 두 쪽이 나란히 안 들어가면 위아래(.st). P\u004f 합계(.posum)는 표 오른쪽 끝, 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(.sb, 표가 좁아지지 않게) */
 var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
 /* 재는 값(화면 px) → 쓰는 값(CSS px): 앱 확대(ZM) × 프레젠테이션 두 손가락 확대(--presz). 프레젠테이션 확대 중 다시 재면 칸 높이 · 폭이 확대 배수만큼 두 번 커지던 것 고침(12/20) */
-function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1) * (TKPM === 's' ? TKPZ : 1); }   // 수주 133: 옆 할 일 판 때문에 P\u004f 카드 쪽을 줄인 배수(66-tkp.js --tkp-z)
+function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1) * (TKPM ? TKPZ : 1); }   // 수주 133: 옆 할 일 판 때문에 P\u004f 카드 쪽을 줄인 배수(66-tkp.js --tkp-z)
 function apQA(cards, sel) { if (!cards) return [].slice.call(document.querySelectorAll(sel)); var o = []; cards.forEach(function (c) { o.push.apply(o, c.querySelectorAll(sel)); }); return o; }   // 이 P\u004f 줄들 안에서만(없으면 화면 전체)
 function pohBrFit(cards) {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
   var M = apQA(cards, '.poh .pomods'), fz = fitZ(); if (!M.length) return;
@@ -477,7 +477,7 @@ var CQ_TH = /*CQ_TH*/null, apbRO = null, apbEl = null;
 function apbQ() {
   var b = document.querySelector('.main.sj.ap .bscroll'), de = document.documentElement; if (!b || !CQ_TH) return;
   if (typeof ResizeObserver === 'function' && apbEl !== b) { if (!apbRO) apbRO = new ResizeObserver(function () { if (apbQ()) apFitHead(); }); if (apbEl) apbRO.unobserve(apbEl); apbRO.observe(b); apbEl = b; }
-  var cs = getComputedStyle(b), w = (b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)) / (TKPM === 's' ? TKPZ : 1), ch = false;   // 카드 쪽을 줄여 그리면(66-tkp.js) 안쪽 폭은 그만큼 넓음
+  var cs = getComputedStyle(b), w = TKPM ? TKP_LW : (b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)), ch = false;   // 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭으로 배치(66-tkp.js TKP_LW)   // 카드 쪽을 줄여 그리면(66-tkp.js) 안쪽 폭은 그만큼 넓음
   CQ_TH.ge.forEach(function (n) { var on = w >= n; if (de.classList.contains('q-ge' + n) !== on) { de.classList.toggle('q-ge' + n, on); ch = true; } });
   CQ_TH.le.forEach(function (n) { var on = w <= n; if (de.classList.contains('q-le' + n) !== on) { de.classList.toggle('q-le' + n, on); ch = true; } });
   return ch;

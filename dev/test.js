@@ -5123,9 +5123,9 @@ T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 
   const goChk = async (id, msg) => { await p.locator('.tkpo[data-id="' + id + '"] .tkpgo').click(); await p.waitForTimeout(300); assert.ok(await p.evaluate((id) => { const sc = document.querySelector('.bscroll'), r = sc.querySelector('.apr[data-id="' + id + '"]').getBoundingClientRect(), v = sc.getBoundingClientRect(), st = sc.querySelector('.bstick'), off = st ? st.getBoundingClientRect().height : 0; return Math.abs(r.top - v.top - off - 12) < 6 || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2; }, id), msg); };
   // ① 조금 좁음(판 자리 1444): 옆 판 420 + 카드 쪽만 줄임. 줄 = 두 줄(글 위 · 딱지 아래)
   await p.setViewportSize({ width: 1700, height: 950 }); await p.waitForTimeout(600); let m = await M();
-  assert.ok(!m.dock && m.w === 420 && m.z < 1 && m.z >= 0.84 && m.in && m.nar, '1700: 옆 판 420 + 카드 쪽 축소 ' + JSON.stringify(m)); assert.ok(!m.ox && !m.docx && !m.bad && !m.tk4, '1700: 넘침 · 잘림 없음 ' + JSON.stringify(m));
-  assert.ok(await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"]').evaluate(l => l.querySelector('.tx').getBoundingClientRect().bottom <= l.querySelector('.appic, .apic0, .apdp').getBoundingClientRect().top + 1), '좁은 옆 판: 줄 글 아래에 딱지');
-  assert.ok(await p.locator('.bscroll .apr[data-id="a1"] .poh').evaluate(e => { const r = e.getBoundingClientRect(); return r.width < 1068 && r.width > 880; }), '카드가 줄어 보임(안 넘치고)');
+  assert.ok(!m.dock && m.w >= 420 && m.w <= 520 && m.z < 1 && m.z >= 0.8 && m.in, '1700: 옆 판(420~520, 수주 136 판 폭 고정 우선) + 카드 쪽 축소 ' + JSON.stringify(m)); assert.ok(!m.ox && !m.docx && !m.bad && !m.tk4, '1700: 넘침 · 잘림 없음 ' + JSON.stringify(m));
+  if (m.nar) assert.ok(await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"]').evaluate(l => l.querySelector('.tx').getBoundingClientRect().bottom <= l.querySelector('.appic, .apic0, .apdp').getBoundingClientRect().top + 1), '좁은 옆 판: 줄 글 아래에 딱지');
+  assert.ok(await p.locator('.bscroll .apr[data-id="a1"] .poh').evaluate(e => { const r = e.getBoundingClientRect(); return r.width < 1144 && r.width > 880; }), '카드가 줄어 보임(안 넘치고)');
   await goChk('b1', '축소 상태에서 머리 누르기 = 그 카드로'); await p.evaluate(() => { document.querySelector('.bscroll').scrollTop = 0; }); await p.waitForTimeout(300);
   assert.equal(await p.locator('.tkpo.cur').getAttribute('data-id'), 'a1'); assert.ok(await p.evaluate(() => document.querySelector('.tkpb').scrollTop < 5), '머리 단추를 누른 뒤에도 왼쪽을 올리면 판이 따라옴');
   // 화면 배율 110%(사용자 PC): 그래도 판이 보이고 머리 누르기 자리가 맞음
@@ -5148,12 +5148,22 @@ T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 
   const h1 = (await M()).h; assert.ok(Math.abs(h1 - h0 - 80) <= 2, '경계를 위로 끌면 판이 커짐 ' + h0 + ' → ' + h1); await p.evaluate(() => window.dispatchEvent(new Event('resize'))); await p.waitForTimeout(300); assert.equal((await M()).h, h1, '기억한 높이');
   await p.locator('.tkrz').dblclick(); await p.waitForTimeout(400); assert.equal((await M()).h, h0, '두 번 누르면 처음 높이');
   await p.click('.ctpres'); await p.waitForTimeout(400); assert.equal(await p.locator('.tkp').count(), 0, '프레젠테이션엔 아래 판도 없음'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); assert.equal(await p.locator('.tkp.dock').count(), 1);
-  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); m = await M(); assert.ok(!m.dock && m.z === 1 && m.w > 480, '넓히면 다시 옆 판 ' + JSON.stringify(m));
+  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); m = await M(); assert.ok(!m.dock && m.z > 0.95 && m.w === 520, '넓히면 다시 옆 판 ' + JSON.stringify(m));
   // 다른 탭엔 없음
   await p.locator('.ctabs [data-tn]', { hasText: 'Memo' }).click(); await Z(); assert.equal(await p.locator('.tkp').count(), 0, '다른 탭엔 판 없음');
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 136: 가운데 P\u004f 칸은 양옆(목록 · 할 일 판) 폭이 바뀌어도 배치 그대로(사용자 "TEOS Oxide 가 좁히면 아랫줄 · 늘리면 올라오는 거 싫어") — 통째로 축소만'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page; await p.waitForTimeout(400);
+  const sig = () => p.evaluate(() => { const c = document.querySelector('.bscroll .apr .poh'), cr = c.getBoundingClientRect(), k = cr.width / c.offsetWidth; return { k, w: c.offsetWidth, s: [...c.querySelectorAll('*')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [(r.left - cr.left) / k, (r.top - cr.top) / k, r.width / k, r.height / k]; }), ox: (b => b.scrollWidth > b.clientWidth + 1)(document.querySelector('.bscroll')) }; });
+  const base = await sig(); assert.equal(base.w, 1144, '가운데 칸 배치 폭 1144');
+  const cmp = async (t) => { const s = await sig(); assert.equal(s.w, 1144, t + ' 배치 폭'); assert.ok(!s.ox, t + ' 가로 넘침 없음'); assert.equal(s.s.length, base.s.length, t + ' 칸 수'); let mx = 0; s.s.forEach((a, i) => a.forEach((v, j) => { mx = Math.max(mx, Math.abs(v - base.s[i][j])); })); assert.ok(mx <= 6, t + ' 배치 그대로(줄바꿈 · 자리 바뀜 없음) 최대 차 ' + mx.toFixed(1)); return s; };
+  await p.keyboard.press('Control+Backslash'); await p.waitForTimeout(500); await cmp('목록 접음');
+  await p.keyboard.press('Control+Backslash'); await p.waitForTimeout(500);
+  for (const [w, hh] of [[1700, 950], [1536, 864], [1366, 768], [2560, 1440]]) { await p.setViewportSize({ width: w, height: hh }); await p.waitForTimeout(600); const s = await cmp(w + ''); if (w < 1600) assert.ok(s.k < 1.001, w + ' 모자라면 축소 ' + s.k); }
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['수주 134: 목록 접기 손잡이(경계 한가운데 ‹ ›) · 접으면 얇은 띠 + 마우스 올리면 겹쳐 뜨는 목록 · 할 일 판 폭 기본 520 · 끌어 조절 · 기억 · 두 번 누르면 처음 폭'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(300); await p.waitForTimeout(400);
   const S = () => p.evaluate(() => { const de = document.documentElement, rl = document.querySelector('.rail').getBoundingClientRect(), k = document.querySelector('.tkp').getBoundingClientRect(), b = document.querySelector('.bscroll'); return { off: de.classList.contains('railoff'), peek: de.classList.contains('railpeek'), rail: Math.round(rl.width), tkp: Math.round(k.width), right: Math.round(k.right), b: b.clientWidth, ox: b.scrollWidth > b.clientWidth + 1 }; });

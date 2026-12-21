@@ -12,8 +12,8 @@ var TKP = 0, TKPM = '', TKPZ = 1, TKPH = 0;   // 이번에 그린 할 일 판: �
  *   ① a ≥ 1088 + 420            = 옆 판(폭 420~640), 카드 그대로
  *   ② 카드를 84% 까지만 줄이면 됨 = 옆 판 420 + P\u004f 카드 쪽만 조금 작게(--tkp-z, 선적 줄이 1068 밑으로는 못 줄어서)
  *   ③ 그보다 좁음(노트북 1280 · 1366 · 1440 · 1536) = 화면 아래에 붙는 판(.tkdock): 높이 --tkp-h, 위 경계를 끌어 조절(이 기기에 기억 hc_tkph), 안은 Task1~4 가로 4열(예전 Task 카드 그대로)
- *   없음 = 손가락 기기(폰 · 태블릿 = 예전 배치) · 판 자리 760 미만 · 높이 380 미만 · 프레젠테이션 · 간단히 보기 · 다른 탭 · 인쇄 */
-var TKP_BOARD = 1088, TKP_MIN = 420, TKP_MAX = 520, TKP_ZMIN = 0.84, TKP_DOCKW = 760, TKP_DOCKH = 380;
+ *   없음 = (수주 136: 손가락 기기도 PC와 같음, 사용자 "뭐든 똑같이") · 판 자리 760 미만 · 높이 380 미만 · 프레젠테이션 · 간단히 보기 · 다른 탭 · 인쇄 */
+var TKP_LW = 1144, TKP_BOARD = TKP_LW + 24, TKP_MIN = 420, TKP_MAX = 520, TKP_ZMIN = 0.8, TKP_DOCKW = 760, TKP_DOCKH = 380;
 function tkpPane() { var b = document.querySelector('.main.board > .bpane'); return b && b.clientWidth && !document.documentElement.classList.contains('pres') ? b : null; }
 function tkpAvail() {
   var b = tkpPane(); if (b) return b.clientWidth;
@@ -32,15 +32,19 @@ function tkpPref() { var v = +lsGet('hc_tkpw', 0); return v ? Math.max(TKP_WMIN,
 function tkpDockH(H) { var sv = +lsGet('hc_tkph', 0) || Math.round(H * 0.42); return Math.max(140, Math.min(H - 200, sv)); }
 function tkpCalc() {   // → { m, w, z, h }
   var off = { m: '', w: 0, z: 1, h: 0 };
-  if (!SJ || window.__tkpOff || tkpPrint || TOUCH || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
-  var a = tkpAvail(), pref = tkpPref(), w = Math.max(Math.min(TKP_MIN, pref), Math.min(pref, Math.floor(a - TKP_BOARD * (lsGet('hc_tkpw', 0) ? TKP_ZMIN : 1)))), z = Math.min(1, Math.floor((a - w) / TKP_BOARD * 1000) / 1000);
+  if (!SJ || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
+  var a = tkpAvail(), pref = tkpPref(), w = pref;   // 판 폭 = 정한 폭 그대로(기본 520), 가운데 칸이 0.8배 밑으로 가야 할 때만 판을 420(직접 더 좁혔으면 그 폭)까지 줄임
+  if ((a - w) / TKP_BOARD < TKP_ZMIN) w = Math.max(Math.min(TKP_MIN, pref), Math.floor(a - TKP_BOARD * TKP_ZMIN));
+  var z = Math.min(1, Math.floor((a - w) / TKP_BOARD * 1000) / 1000);
   if (z >= TKP_ZMIN) return { m: 's', w: w, z: z, h: 0 };
   var H = tkpAvailH(); if (a < TKP_DOCKW || H < TKP_DOCKH) return off;
-  return { m: 'd', w: 0, z: 1, h: tkpDockH(H) };
+  return { m: 'd', w: 0, z: Math.min(1, Math.floor(a / TKP_BOARD * 1000) / 1000), h: tkpDockH(H) };
 }
 function tkpKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + k.h; }
 function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH = k.h; return k; }
-function tkpStyle() { return TKPM === 'd' ? '--tkp-h:' + TKPH + 'px' : '--tkp-w:' + TKP + 'px;--tkp-z:' + TKPZ; }
+/* 수주 136 (12/21 사용자 상시 "중간 그 내용 열은 무슨일이 있어도 양옆칸에 밀려서 레이아웃이 바뀌면 싫어 — TEOS Oxide 가 좁히면 아랫줄, 늘리면 다시 올라오는 거"):
+ * 가운데 P\u004f 칸은 늘 같은 폭(TKP_LW 1144)으로 배치하고, 자리가 모자라면 통째로 --tkp-z 배 축소만(남으면 가운데). 옆 판 · 아래 판 둘 다 */
+function tkpStyle() { return (TKPM === 'd' ? '--tkp-h:' + TKPH + 'px' : '--tkp-w:' + TKP + 'px') + ';--tkp-z:' + TKPZ + ';--tkp-lw:' + TKP_LW + 'px'; }
 /* 그린 뒤: 실제 판 폭으로 다시 따져 달라졌으면 한 번 더 그림(목록 접기 · 목록 폭 끌기 · 프레젠테이션 나오기) */
 var tkpPrint = 0;   // 인쇄(Ctrl+P)하는 동안 = 예전 배치(P\u004f 카드 밑 Task 카드)로 종이에
 if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM) { tkpPrint = 1; render(); } }); window.addEventListener('afterprint', function () { if (tkpPrint) { tkpPrint = 0; render(); } }); }

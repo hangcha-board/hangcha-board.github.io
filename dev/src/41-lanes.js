@@ -374,7 +374,7 @@ function railPeek(on) {
   de.classList.add('railpeek');
 }
 document.addEventListener('mouseover', function (e) {
-  if (!SJ || !railOff() || TOUCH) return;
+  if (!SJ || !railOff() || TOUCH || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
   var inR = !!(e.target.closest && e.target.closest('.main.board>.rail'));
   clearTimeout(railPk.t);
   if (!inR) { railPk.hold = 0; if (document.documentElement.classList.contains('railpeek')) railPk.t = setTimeout(function () { railPeek(false); }, 220); return; }

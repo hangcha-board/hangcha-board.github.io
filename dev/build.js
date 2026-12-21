@@ -55,7 +55,8 @@ function cqFlat(t) {
   }
   return out.replace('.main.sj.ap .bscroll{container:apb / inline-size}', '');
 }
-const cssF = cqFlat(css);
+/* 수주(12/21 사용자 "그냥 뭐든 똑같이 보이게 하라고"): 손가락 기기(hover:none)만 다르게 그리던 규칙을 수주 묶음에선 끔 → PC · 아이패드 · 폰 같은 모양(폭에 따라 축소만) */
+const cssF = SUJU ? cqFlat(css).replace(/\(\s*hover\s*:\s*none\s*\)/g, '(hover:hover) and (hover:none)') : cqFlat(css);
 W('app.css', SUJU ? sjPaths(cssF) : cssF);
 { const AJ = path.join(OUT, 'app.js'), A = fs.readFileSync(AJ, 'utf8'), Q = JSON.stringify({ ge: [...CQ.ge].sort((a, b) => a - b), le: [...CQ.le].sort((a, b) => a - b) }); if (A.indexOf('/*CQ_TH*/null') < 0) throw new Error('app.js 에 /*CQ_TH*/null 없음'); fs.writeFileSync(AJ, A.replace('/*CQ_TH*/null', Q)); }   // 판 폭 조건 값 → 52-sjap.js apbQ
 const T = (t) => { t = t.replace(/__BUILD__/g, cfg.build); return SUJU ? sjPaths(sjWords(t)).replace(/hc-shell-/g, 'sj-shell-') : t; };
