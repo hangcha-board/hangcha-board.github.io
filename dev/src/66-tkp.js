@@ -13,22 +13,27 @@ var TKP = 0, TKPM = '', TKPZ = 1, TKPH = 0;   // 이번에 그린 할 일 판: �
  *   ② 카드를 84% 까지만 줄이면 됨 = 옆 판 420 + P\u004f 카드 쪽만 조금 작게(--tkp-z, 선적 줄이 1068 밑으로는 못 줄어서)
  *   ③ 그보다 좁음(노트북 1280 · 1366 · 1440 · 1536) = 화면 아래에 붙는 판(.tkdock): 높이 --tkp-h, 위 경계를 끌어 조절(이 기기에 기억 hc_tkph), 안은 Task1~4 가로 4열(예전 Task 카드 그대로)
  *   없음 = 손가락 기기(폰 · 태블릿 = 예전 배치) · 판 자리 760 미만 · 높이 380 미만 · 프레젠테이션 · 간단히 보기 · 다른 탭 · 인쇄 */
-var TKP_BOARD = 1088, TKP_MIN = 420, TKP_MAX = 640, TKP_ZMIN = 0.84, TKP_DOCKW = 760, TKP_DOCKH = 380;
+var TKP_BOARD = 1088, TKP_MIN = 420, TKP_MAX = 520, TKP_ZMIN = 0.84, TKP_DOCKW = 760, TKP_DOCKH = 380;
 function tkpPane() { var b = document.querySelector('.main.board > .bpane'); return b && b.clientWidth && !document.documentElement.classList.contains('pres') ? b : null; }
 function tkpAvail() {
   var b = tkpPane(); if (b) return b.clientWidth;
-  var rw = railOff() ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;   // 처음 그리기 전 · 프레젠테이션에서 나올 때 = 어림(그린 뒤 tkpFix 가 실제 폭으로 다시 봄)
+  var rw = railOff() ? 14 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;   // 처음 그리기 전 · 프레젠테이션에서 나올 때 = 어림(그린 뒤 tkpFix 가 실제 폭으로 다시 봄)
   return window.innerWidth / curZoom() - rw;
 }
 function tkpAvailH() {   // 탭 줄 아래 높이
   var b = tkpPane(), t = b && b.querySelector('.ctabs');
   return b ? b.clientHeight - (t ? t.offsetHeight : 0) : window.innerHeight / curZoom() - 74;
 }
+/* 옆 판 폭(수주 134, 12/21 사용자 "할일 크기를 직접 조절하고 한번 조절한 사이즈로 고정 · 디폴트를 너무 넓지 않게"): 기본 520, 왼쪽 경계(.tkrw)를 끌면 그 폭을 기억(hc_tkpw).
+ * 목록을 접어 자리가 남아도 판은 이 폭 그대로, 남는 폭은 P\u004f 카드 쪽. 자리가 모자라면 420(직접 더 좁혔으면 그 폭)까지 줄고 그다음은 카드 축소 → 아래 판.
+ * 직접 끈 폭은 카드를 줄여서라도(0.84배까지) 지킴 */
+var TKP_WMIN = 340, TKP_WMAX = 760;
+function tkpPref() { var v = +lsGet('hc_tkpw', 0); return v ? Math.max(TKP_WMIN, Math.min(TKP_WMAX, v)) : TKP_MAX; }
 function tkpDockH(H) { var sv = +lsGet('hc_tkph', 0) || Math.round(H * 0.42); return Math.max(140, Math.min(H - 200, sv)); }
 function tkpCalc() {   // → { m, w, z, h }
   var off = { m: '', w: 0, z: 1, h: 0 };
   if (!SJ || window.__tkpOff || tkpPrint || TOUCH || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
-  var a = tkpAvail(), w = Math.max(TKP_MIN, Math.min(TKP_MAX, Math.floor(a - TKP_BOARD))), z = Math.min(1, Math.floor((a - w) / TKP_BOARD * 1000) / 1000);
+  var a = tkpAvail(), pref = tkpPref(), w = Math.max(Math.min(TKP_MIN, pref), Math.min(pref, Math.floor(a - TKP_BOARD * (lsGet('hc_tkpw', 0) ? TKP_ZMIN : 1)))), z = Math.min(1, Math.floor((a - w) / TKP_BOARD * 1000) / 1000);
   if (z >= TKP_ZMIN) return { m: 's', w: w, z: z, h: 0 };
   var H = tkpAvailH(); if (a < TKP_DOCKW || H < TKP_DOCKH) return off;
   return { m: 'd', w: 0, z: 1, h: tkpDockH(H) };
@@ -81,7 +86,7 @@ function tkpHtml(list, full) {
       (shut ? '' : P.length ? P.map(tkpBlockHtml).join('') : '<p class="tknone">보이는 P\u004f가 없어</p>') + '</section>';
   });
   var name = full ? esc(IX.company[ui.co].name) : '전체';
-  return '<aside class="tkp' + (TKPM === 'd' ? ' dock' : TKP < 480 ? ' nar' : '') + '" aria-label="할 일">' + (TKPM === 'd' ? '<div class="tkrz" title="끌어서 높이 조절 · 두 번 누르면 처음 높이" aria-hidden="true"></div>' : '') + '<header class="tkph"><h3>할 일</h3><span class="tkps1">' + name + '</span><span class="tkpn1">남은 ' + tot + '개</span><span class="tkhint">P\u004f 줄을 누르면 ' + (TKPM === 'd' ? '위' : '왼쪽') + '가 그 P\u004f로</span></header>' +
+  return '<aside class="tkp' + (TKPM === 'd' ? ' dock' : TKP < 480 ? ' nar' : '') + '" aria-label="할 일">' + (TKPM === 'd' ? '<div class="tkrz" title="끌어서 높이 조절 · 두 번 누르면 처음 높이" aria-hidden="true"></div>' : '<div class="tkrw" title="끌어서 폭 조절 · 두 번 누르면 처음 폭" aria-hidden="true"></div>') + '<header class="tkph"><h3>할 일</h3><span class="tkps1">' + name + '</span><span class="tkpn1">남은 ' + tot + '개</span><span class="tkhint">P\u004f 줄을 누르면 ' + (TKPM === 'd' ? '위' : '왼쪽') + '가 그 P\u004f로</span></header>' +
     '<div class="scroll tkpb bd" data-sc="tkp">' + h + '<div class="tkend" aria-hidden="true"></div></div></aside>';
 }
 /* 머리를 누르면 왼쪽 판이 그 P\u004f로 */
@@ -140,4 +145,22 @@ if (SJ && typeof document !== 'undefined') {
     if (h) { lsSet('hc_tkph', h); TKPH = h; }
   });
   document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.tkrz')) { lsSet('hc_tkph', 0); tkpFix(); } });
+  /* 옆 판 왼쪽 경계(.tkrw) 끌기 = 판 폭(기억), 두 번 누르면 처음 폭 */
+  var tkpRw = null;
+  document.addEventListener('mousedown', function (e) {
+    var g = e.target.closest && e.target.closest('.tkrw'); if (!g || e.button !== 0) return;
+    var k = document.querySelector('.tkp:not(.dock)'); if (!k) return;
+    var a = tkpAvail(); tkpRw = { x: e.clientX, w: TKP, a: a, max: Math.min(TKP_WMAX, Math.floor(a - TKP_BOARD * TKP_ZMIN)), cur: 0 };
+    document.documentElement.classList.add('resizing', 'tkrwing'); e.preventDefault();
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!tkpRw) return;
+    var w = Math.round(Math.max(TKP_WMIN, Math.min(tkpRw.max, tkpRw.w - (e.clientX - tkpRw.x) / (window.ZM || 1)))), m = document.querySelector('.main.board.tkpon:not(.tkdock)');
+    tkpRw.cur = w; if (m) { m.style.setProperty('--tkp-w', w + 'px'); m.style.setProperty('--tkp-z', Math.min(1, Math.floor((tkpRw.a - w) / TKP_BOARD * 1000) / 1000)); }
+  });
+  document.addEventListener('mouseup', function () {
+    if (!tkpRw) return; var w = tkpRw.cur; tkpRw = null; document.documentElement.classList.remove('resizing', 'tkrwing');
+    if (w) { lsSet('hc_tkpw', w); TKP = -1; tkpFixN = 0; tkpFix(); }
+  });
+  document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.tkrw')) { lsSet('hc_tkpw', 0); TKP = -1; tkpFixN = 0; tkpFix(); } });
 }

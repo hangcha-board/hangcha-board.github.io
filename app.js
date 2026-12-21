@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":191};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":192};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -3500,12 +3500,43 @@ function railTogHtml(inRail) {
 ACT.railTog = function (el, e) {
   if (e) e.stopPropagation(); if (!SJ) return;
   var de = document.documentElement; if (railOff()) lsDel('hc_railoff'); else lsSet('hc_railoff', 1);
-  de.classList.add('railanim'); applyRailOff();
+  railPeek(false); railPk.hold = 0; de.classList.add('railanim'); applyRailOff();
+  var g = document.querySelector('.rail .rgrip'); if (g) g.outerHTML = railGripHtml();
   var b = document.querySelector('.hd .rtog'); if (b) b.outerHTML = railTogHtml();   // 다시 그리지 않음(쓰던 칸 그대로)
   clearTimeout(ACT.railTog.t); ACT.railTog.t = setTimeout(function () {   // 폭이 바뀐 뒤 칸 높이 · 화살표 다시 잼
     de.classList.remove('railanim'); var m = document.querySelector('.main'); if (m) autoHAll(m); if (typeof sjArrows === 'function') sjArrows(); window.dispatchEvent(new Event('resize'));
   }, 240);
 };
+/* 수주 134 (12/21 사용자 "목록 접기 펼치기 누르기가 좀 불편한데 더 간단하게"): 목록 오른쪽 경계 한가운데 작은 손잡이 ‹ · › = 한 번 누르면 접기 · 펼치기.
+ * 접으면 왼쪽에 얇은 띠(14px)만 남고, 띠에 마우스를 올리면 목록이 판 위에 겹쳐 뜸(판은 안 밀림) → 업체 · 항차를 누르거나 마우스가 나가면 다시 숨음.
+ * 경계를 끌어 폭 · 누르면 가장 좁은 폭(12/19 사용자 규칙)은 그대로 = 손잡이 밖 경계에서만 */
+function railGripHtml() {
+  var off = railOff(), t = off ? '목록 펼치기' : '목록 접기';
+  return '<button type="button" class="rgrip" data-a="railTog" title="' + t + ' (Ctrl+\\)" aria-label="왼쪽 ' + t + '"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="' + (off ? 'M2.5 2l3.5 4-3.5 4' : 'M5.5 2L2 6l3.5 4') + '"/></svg></button>';
+}
+var railPk = { t: 0, hold: 0 };
+function railPeek(on) {
+  var de = document.documentElement; clearTimeout(railPk.t);
+  if (!on) { de.classList.remove('railpeek'); return; }
+  if (!railOff() || de.classList.contains('pres') || de.classList.contains('railpeek')) return;
+  de.classList.add('railpeek');
+}
+document.addEventListener('mouseover', function (e) {
+  if (!SJ || !railOff() || TOUCH) return;
+  var inR = !!(e.target.closest && e.target.closest('.main.board>.rail'));
+  clearTimeout(railPk.t);
+  if (!inR) { railPk.hold = 0; if (document.documentElement.classList.contains('railpeek')) railPk.t = setTimeout(function () { railPeek(false); }, 220); return; }
+  if (railPk.hold) return;
+  if (!document.documentElement.classList.contains('railpeek') && !(e.target.closest('.rgrip'))) railPk.t = setTimeout(function () { railPeek(true); }, 120);
+});
+document.addEventListener('mouseleave', function () { railPk.hold = 0; railPeek(false); });
+document.addEventListener('click', function (e) {   // 겹쳐 뜬 목록에서 업체 · PO · 항차를 고르면 다시 숨음(마우스가 나갔다 들어오면 다시 뜸). 손가락 기기 = 띠를 누르면 뜸
+  if (!SJ || !railOff() || !e.target.closest) return;
+  var de = document.documentElement, rl = e.target.closest('.main.board>.rail');
+  if (rl && de.classList.contains('railpeek') && e.target.closest('.ri[data-a], .rco .ri, .rk, .rall')) { railPk.hold = 1; setTimeout(function () { railPeek(false); }, 0); }
+  else if (rl && !de.classList.contains('railpeek') && !e.target.closest('.rgrip, [data-a="railTog"]')) railPeek(true);
+  else if (!rl && de.classList.contains('railpeek') && !e.target.closest('.ctx, .menu, .modal')) railPeek(false);
+});
 document.addEventListener('keydown', function (e) {
   if (!SJ || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.code === 'Backslash' || e.key === '\\' || e.key === '\u20a9') || ui.modal) return;
   e.preventDefault(); e.stopPropagation(); ACT.railTog();
@@ -3540,7 +3571,7 @@ function railHtml(cos) {
     }
   });
   return h + coAddHtml() + '</div>'   // 수주 넓은 화면: 맨 아래 단추는 CSS로 숨김("본 버전 목록" 머리 옆 "+ 업체 추가하기"), 머리가 없는 좁은 화면은 그대로
-     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 · 누르면 글이 안 겹치는 가장 좁은 폭" aria-hidden="true"></div></nav>';
+     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 · 누르면 글이 안 겹치는 가장 좁은 폭" aria-hidden="true"></div>' + (SJ ? railGripHtml() : '') + '</nav>';
 }
 /* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · PO · 항차를 7일 보관, "되살리기"로 원래 자리에 ─────────
  * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
@@ -3899,11 +3930,11 @@ document.addEventListener('mouseup', function () {
 document.addEventListener('click', function (e) { if (Date.now() - railJustDragged < 300 && e.target.closest && e.target.closest('.rail')) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 /* 왼쪽 목록 폭: 오른쪽 경계를 잡아 좌우로. 이 기기에 기억 */
-function applyRailW() { var w = +lsGet('hc_railw', 0); if (w) document.documentElement.style.setProperty('--rail-w', w + 'px'); else document.documentElement.style.removeProperty('--rail-w'); }
+function applyRailW() { var w = +lsGet('hc_railw', 0), ds = document.documentElement.style; if (w) { ds.setProperty('--rail-w', w + 'px'); ds.setProperty('--rail-wo', w + 'px'); } else { ds.removeProperty('--rail-w'); ds.removeProperty('--rail-wo'); } }
 applyRailW();
 var rsz = null;
-document.addEventListener('mousedown', function (e) { if (e.button !== 0 || !e.target.closest || !e.target.closest('.rsz')) return; e.preventDefault(); var r = document.querySelector('.rail').getBoundingClientRect(); rsz = { x: e.clientX, w: r.width / (window.ZM || 1) }; document.documentElement.classList.add('resizing'); });
-document.addEventListener('mousemove', function (e) { if (!rsz) return; e.preventDefault(); var w = Math.round(Math.max(160, Math.min(480, rsz.w + (e.clientX - rsz.x) / (window.ZM || 1)))); rsz.cur = w; document.documentElement.style.setProperty('--rail-w', w + 'px'); });
+document.addEventListener('mousedown', function (e) { if (e.button !== 0 || !e.target.closest || !e.target.closest('.rsz') || railOff()) return; e.preventDefault(); var r = document.querySelector('.rail').getBoundingClientRect(); rsz = { x: e.clientX, w: r.width / (window.ZM || 1) }; document.documentElement.classList.add('resizing'); });
+document.addEventListener('mousemove', function (e) { if (!rsz) return; e.preventDefault(); var w = Math.round(Math.max(160, Math.min(480, rsz.w + (e.clientX - rsz.x) / (window.ZM || 1)))); rsz.cur = w; document.documentElement.style.setProperty('--rail-w', w + 'px'); document.documentElement.style.setProperty('--rail-wo', w + 'px'); });
 document.addEventListener('mouseup', function () { if (!rsz) return; var moved = rsz.cur; if (moved) lsSet('hc_railw', rsz.cur); rsz = null; document.documentElement.classList.remove('resizing'); railJustDragged = Date.now(); if (!moved) railFitW(); if (typeof tkpFix === 'function') setTimeout(tkpFix, 0); });   // 목록 폭이 바뀌면 오른쪽 할 일 판 폭 다시(66-tkp.js)
 /* 목록 오른쪽 경계를 누르면(끌지 않고) = 글이 안 겹치고 안 잘리는 가장 좁은 폭(엑셀 열 경계 두 번 누르기처럼, 12/19 밤 사용자 "딱 안 겹치는 최소 크기로").
  * 잴 때만 줄 안 칸을 안 줄이고 오른쪽 몰기(margin auto)를 풀어 글 본래 길이를 잼 → 가장 긴 줄 + 오른쪽 숫자 자리 */
@@ -3921,9 +3952,9 @@ function railFitW() {
   rail.classList.remove('rmeas');
   if (!need) return;
   var w = Math.round(Math.max(160, Math.min(480, need / Z)));
-  lsSet('hc_railw', w); document.documentElement.style.setProperty('--rail-w', w + 'px');
+  lsSet('hc_railw', w); document.documentElement.style.setProperty('--rail-w', w + 'px'); document.documentElement.style.setProperty('--rail-wo', w + 'px');
 }
-document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.rsz')) { railFitW(); if (typeof tkpFix === 'function') setTimeout(tkpFix, 0); } });
+document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.rsz') && !railOff()) { railFitW(); if (typeof tkpFix === 'function') setTimeout(tkpFix, 0); } });
 
 /* ───────── 신규 수주 관리 (SJ = true 일 때만 쓰임. 묶음: node build.js --suju → ../suju/) ─────────
  * 사용자 12/16: "항차관리 룰은 최대한 살리되 신규 수주 일정을 관리할 것. 좌측 리스트 똑같이, 거의 비슷하게, 선으로 잇지 말고 표 형식으로"
@@ -11480,22 +11511,27 @@ var TKP = 0, TKPM = '', TKPZ = 1, TKPH = 0;   // 이번에 그린 할 일 판: �
  *   ② 카드를 84% 까지만 줄이면 됨 = 옆 판 420 + P\u004f 카드 쪽만 조금 작게(--tkp-z, 선적 줄이 1068 밑으로는 못 줄어서)
  *   ③ 그보다 좁음(노트북 1280 · 1366 · 1440 · 1536) = 화면 아래에 붙는 판(.tkdock): 높이 --tkp-h, 위 경계를 끌어 조절(이 기기에 기억 hc_tkph), 안은 Task1~4 가로 4열(예전 Task 카드 그대로)
  *   없음 = 손가락 기기(폰 · 태블릿 = 예전 배치) · 판 자리 760 미만 · 높이 380 미만 · 프레젠테이션 · 간단히 보기 · 다른 탭 · 인쇄 */
-var TKP_BOARD = 1088, TKP_MIN = 420, TKP_MAX = 640, TKP_ZMIN = 0.84, TKP_DOCKW = 760, TKP_DOCKH = 380;
+var TKP_BOARD = 1088, TKP_MIN = 420, TKP_MAX = 520, TKP_ZMIN = 0.84, TKP_DOCKW = 760, TKP_DOCKH = 380;
 function tkpPane() { var b = document.querySelector('.main.board > .bpane'); return b && b.clientWidth && !document.documentElement.classList.contains('pres') ? b : null; }
 function tkpAvail() {
   var b = tkpPane(); if (b) return b.clientWidth;
-  var rw = railOff() ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;   // 처음 그리기 전 · 프레젠테이션에서 나올 때 = 어림(그린 뒤 tkpFix 가 실제 폭으로 다시 봄)
+  var rw = railOff() ? 14 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;   // 처음 그리기 전 · 프레젠테이션에서 나올 때 = 어림(그린 뒤 tkpFix 가 실제 폭으로 다시 봄)
   return window.innerWidth / curZoom() - rw;
 }
 function tkpAvailH() {   // 탭 줄 아래 높이
   var b = tkpPane(), t = b && b.querySelector('.ctabs');
   return b ? b.clientHeight - (t ? t.offsetHeight : 0) : window.innerHeight / curZoom() - 74;
 }
+/* 옆 판 폭(수주 134, 12/21 사용자 "할일 크기를 직접 조절하고 한번 조절한 사이즈로 고정 · 디폴트를 너무 넓지 않게"): 기본 520, 왼쪽 경계(.tkrw)를 끌면 그 폭을 기억(hc_tkpw).
+ * 목록을 접어 자리가 남아도 판은 이 폭 그대로, 남는 폭은 P\u004f 카드 쪽. 자리가 모자라면 420(직접 더 좁혔으면 그 폭)까지 줄고 그다음은 카드 축소 → 아래 판.
+ * 직접 끈 폭은 카드를 줄여서라도(0.84배까지) 지킴 */
+var TKP_WMIN = 340, TKP_WMAX = 760;
+function tkpPref() { var v = +lsGet('hc_tkpw', 0); return v ? Math.max(TKP_WMIN, Math.min(TKP_WMAX, v)) : TKP_MAX; }
 function tkpDockH(H) { var sv = +lsGet('hc_tkph', 0) || Math.round(H * 0.42); return Math.max(140, Math.min(H - 200, sv)); }
 function tkpCalc() {   // → { m, w, z, h }
   var off = { m: '', w: 0, z: 1, h: 0 };
   if (!SJ || window.__tkpOff || tkpPrint || TOUCH || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
-  var a = tkpAvail(), w = Math.max(TKP_MIN, Math.min(TKP_MAX, Math.floor(a - TKP_BOARD))), z = Math.min(1, Math.floor((a - w) / TKP_BOARD * 1000) / 1000);
+  var a = tkpAvail(), pref = tkpPref(), w = Math.max(Math.min(TKP_MIN, pref), Math.min(pref, Math.floor(a - TKP_BOARD * (lsGet('hc_tkpw', 0) ? TKP_ZMIN : 1)))), z = Math.min(1, Math.floor((a - w) / TKP_BOARD * 1000) / 1000);
   if (z >= TKP_ZMIN) return { m: 's', w: w, z: z, h: 0 };
   var H = tkpAvailH(); if (a < TKP_DOCKW || H < TKP_DOCKH) return off;
   return { m: 'd', w: 0, z: 1, h: tkpDockH(H) };
@@ -11548,7 +11584,7 @@ function tkpHtml(list, full) {
       (shut ? '' : P.length ? P.map(tkpBlockHtml).join('') : '<p class="tknone">보이는 P\u004f가 없어</p>') + '</section>';
   });
   var name = full ? esc(IX.company[ui.co].name) : '전체';
-  return '<aside class="tkp' + (TKPM === 'd' ? ' dock' : TKP < 480 ? ' nar' : '') + '" aria-label="할 일">' + (TKPM === 'd' ? '<div class="tkrz" title="끌어서 높이 조절 · 두 번 누르면 처음 높이" aria-hidden="true"></div>' : '') + '<header class="tkph"><h3>할 일</h3><span class="tkps1">' + name + '</span><span class="tkpn1">남은 ' + tot + '개</span><span class="tkhint">P\u004f 줄을 누르면 ' + (TKPM === 'd' ? '위' : '왼쪽') + '가 그 P\u004f로</span></header>' +
+  return '<aside class="tkp' + (TKPM === 'd' ? ' dock' : TKP < 480 ? ' nar' : '') + '" aria-label="할 일">' + (TKPM === 'd' ? '<div class="tkrz" title="끌어서 높이 조절 · 두 번 누르면 처음 높이" aria-hidden="true"></div>' : '<div class="tkrw" title="끌어서 폭 조절 · 두 번 누르면 처음 폭" aria-hidden="true"></div>') + '<header class="tkph"><h3>할 일</h3><span class="tkps1">' + name + '</span><span class="tkpn1">남은 ' + tot + '개</span><span class="tkhint">P\u004f 줄을 누르면 ' + (TKPM === 'd' ? '위' : '왼쪽') + '가 그 P\u004f로</span></header>' +
     '<div class="scroll tkpb bd" data-sc="tkp">' + h + '<div class="tkend" aria-hidden="true"></div></div></aside>';
 }
 /* 머리를 누르면 왼쪽 판이 그 P\u004f로 */
@@ -11607,6 +11643,24 @@ if (SJ && typeof document !== 'undefined') {
     if (h) { lsSet('hc_tkph', h); TKPH = h; }
   });
   document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.tkrz')) { lsSet('hc_tkph', 0); tkpFix(); } });
+  /* 옆 판 왼쪽 경계(.tkrw) 끌기 = 판 폭(기억), 두 번 누르면 처음 폭 */
+  var tkpRw = null;
+  document.addEventListener('mousedown', function (e) {
+    var g = e.target.closest && e.target.closest('.tkrw'); if (!g || e.button !== 0) return;
+    var k = document.querySelector('.tkp:not(.dock)'); if (!k) return;
+    var a = tkpAvail(); tkpRw = { x: e.clientX, w: TKP, a: a, max: Math.min(TKP_WMAX, Math.floor(a - TKP_BOARD * TKP_ZMIN)), cur: 0 };
+    document.documentElement.classList.add('resizing', 'tkrwing'); e.preventDefault();
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!tkpRw) return;
+    var w = Math.round(Math.max(TKP_WMIN, Math.min(tkpRw.max, tkpRw.w - (e.clientX - tkpRw.x) / (window.ZM || 1)))), m = document.querySelector('.main.board.tkpon:not(.tkdock)');
+    tkpRw.cur = w; if (m) { m.style.setProperty('--tkp-w', w + 'px'); m.style.setProperty('--tkp-z', Math.min(1, Math.floor((tkpRw.a - w) / TKP_BOARD * 1000) / 1000)); }
+  });
+  document.addEventListener('mouseup', function () {
+    if (!tkpRw) return; var w = tkpRw.cur; tkpRw = null; document.documentElement.classList.remove('resizing', 'tkrwing');
+    if (w) { lsSet('hc_tkpw', w); TKP = -1; tkpFixN = 0; tkpFix(); }
+  });
+  document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.tkrw')) { lsSet('hc_tkpw', 0); TKP = -1; tkpFixN = 0; tkpFix(); } });
 }
 
 /* ───────── 시작 ───────── */

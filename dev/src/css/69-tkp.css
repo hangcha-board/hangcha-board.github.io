@@ -46,7 +46,7 @@ html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk+.aptk,html.sj .main.sj .apr.tkpo>.apg.
 html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.aptl{height:28px;padding:0 10px;background:transparent;box-shadow:none;font-size:12.5px}
 html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.apc4{padding:0 10px 8px}
 /* 아무것도 안 적힌 Task = 맨 아래 한 줄에 나란히(이름 + 쓰는 칸) */
-html.sj .main.sj.ap .apr.tkpo>.apg.tk4>.tkes{display:flex;flex-wrap:wrap;overflow:hidden;padding:0;background:#fafbfc}   /* 셋까지 한 줄, 넷(아무 Task도 안 쓴 P/O) · 좁은 판은 두 줄 — "여기에 입력하세요"가 안 꺾이는 폭 */
+html.sj .main.sj.ap .apr.tkpo>.apg.tk4>.tkes{display:flex;flex-wrap:wrap;overflow:hidden;padding:0;background:#fafbfc}   /* 판 폭에 따라 한 줄 또는 두 줄 — "여기에 입력하세요"가 안 꺾이는 폭 */
 .tkes>.aptk{flex:1 1 172px;min-width:0;display:flex;align-items:center;gap:6px;padding:2px 6px 2px 10px;box-shadow:-1px 0 0 var(--sj-line),0 -1px 0 var(--sj-line)}
 .tkes>.aptk>.aptl{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sj-ink2)}
 .tkes>.aptk>.aptl::before{content:'';flex:none;width:7px;height:7px;border-radius:2px;background:var(--tkc)}
@@ -87,3 +87,10 @@ html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk>.aptl>.apfold{display:none}
 html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk>.apc4{padding:6px 8px 8px}
 html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk.tkf{flex-grow:4}   /* 할 일이 적힌 칸을 넓게(빈 칸은 쓰는 칸만 들어가면 됨) */
 @media print{ .tkp{display:none} }
+
+/* 수주 134: 옆 판 왼쪽 경계 끌기 = 판 폭(기억), 두 번 누르면 처음 폭 */
+.tkp:not(.dock){position:relative}
+.tkrw{position:absolute;top:0;bottom:0;left:-4px;width:8px;z-index:3;cursor:col-resize}
+.tkrw::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .12s}
+.tkrw:hover::after,html.tkrwing .tkrw::after{background:var(--sj-ink4)}
+html.tkrwing,html.tkrwing *{cursor:col-resize!important;user-select:none}
