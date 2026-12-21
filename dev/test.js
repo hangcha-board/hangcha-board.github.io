@@ -5351,6 +5351,42 @@ T['수주 153: 디자인 체계 Ant Design + 남색(사용자 "이런거 다 남
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 154: 모듈 틀을 넣으면 맨 위(12/22 사용자 "모듈 틀 추가하면 제일 위쪽에 나오게") · 틀 안 순서 · 번호 · Ctrl+Z · 새 틀은 틀 모음 맨 앞'] = async () => {
+  const d = apDoc(); d.companies.push({ id: 'modtpl', u: 1, name: '모듈 틀', hid: 1, order: 0 });
+  d.cases.push({ id: 't1', u: 1, companyId: 'modtpl', kind: 'misc', tplId: '', name: '접수 틀', order: 1, closed: false, steps: [] }, { id: 't2', u: 1, companyId: 'modtpl', kind: 'misc', tplId: '', name: '선적 틀', order: 2, closed: false, steps: [] });
+  const it = (id, caseId, text, c, o) => Object.assign({ id, u: 1, c, m: c, caseId, side: 'me', text }, o);
+  d.items.push(it('ta', 't1', '틀 가', 10), it('tb', 't1', '틀 가 밑', 11, { parent: 'ta' }), it('tc', 't1', '틀 나', 12), it('td', 't2', '틀 다', 13));
+  for (let i = 0; i < 30; i++) d.items.push(it('z' + i, 'a1', '긴 목록 ' + i, 100 + i, { sjo: 10 + i }));
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(300); await Z();
+  const B = p.locator('.tkpo[data-id="a1"]'), tx = () => B.locator('.apl .ln .tx').allTextContents(), k1 = B.locator('.aptk.k1');
+  const before = await tx(); assert.ok(before.length > 30, '줄 ' + before.length);
+  const q = k1.locator('textarea.apq').first();
+  const put = async (name) => { await q.click(); await p.keyboard.type('/mod ' + name); await Z(); await p.keyboard.press('Enter'); await p.waitForTimeout(500); };
+  await put('접수');
+  assert.deepEqual(await tx(), ['틀 가', '틀 가 밑', '틀 나'].concat(before), '맨 위 · 틀 안 순서 그대로');
+  const seen = () => p.evaluate(() => { const l = document.querySelector('.tkpo[data-id="a1"] .apl .ln'), a = l.getBoundingClientRect(), b = l.closest('.scroll').getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1; });
+  assert.ok(await seen(), '넣은 줄이 화면에 보임');
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/top.png' });
+  await put('선적'); assert.deepEqual((await tx()).slice(0, 3), ['틀 다', '틀 가', '틀 가 밑'], '또 넣으면 그게 맨 위');
+  const o = (await h.doc()).items.filter(x => !x.del && x.caseId === 'a1' && !x.parent).map(x => x.sjo); assert.equal(new Set(o).size, o.length, '순서 값 안 겹침');
+  await q.click(); await p.keyboard.type('직접 쓴 줄'); await p.keyboard.press('Enter'); await Z(); assert.equal((await tx()).pop(), '직접 쓴 줄', '직접 쓰면 맨 아래 그대로');
+  await p.evaluate(() => document.activeElement.blur()); for (let i = 0; i < 3; i++) { await p.keyboard.press('Control+z'); await Z(); }
+  assert.deepEqual(await tx(), before, 'Ctrl+Z 로 하나씩 되돌림');
+  /* 새 틀 = 맨 앞 */
+  await B.locator('.apl .ln .tx', { hasText: '첫 할 일' }).first().click({ button: 'right' }); await Z(); await p.click('.pop.ipop [data-a="mtSave"]'); await Z();
+  await p.click('.ctab[data-tab="tpl"]'); await Z(); const nm = () => p.locator('.tcard .mnm').allTextContents();
+  assert.deepEqual(await nm(), ['첫 할 일', '접수 틀', '선적 틀'], '모듈로 추가 = 맨 앞');
+  await p.click('.tplnew'); await Z(); await p.keyboard.type('새 틀'); await p.keyboard.press('Enter'); await Z();
+  assert.deepEqual(await nm(), ['새 틀', '첫 할 일', '접수 틀', '선적 틀'], '새 틀 만들기 = 맨 앞');
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/tab.png' });
+  assert.deepEqual(h.errors, []); await h.close();
+  /* 예전 판의 "+ 모듈 추가" → 틀 고르기도 같은 규칙 */
+  const g = await sjOpen({ doc: d, ap: false, viewport: { width: 1920, height: 1000 } }), r = g.page; await r.waitForTimeout(300);
+  await r.locator('.sjmadd[data-id="a1"]').first().click(); await r.waitForTimeout(300); await r.locator('#tplpk .tpkr').first().click(); await r.waitForTimeout(400);
+  const T1 = (await g.doc()).items.filter(x => !x.del && x.caseId === 'a1' && !x.parent).sort((x, y) => x.sjo - y.sjo).map(x => x.text); assert.deepEqual(T1.slice(0, 3), ['틀 가', '틀 나', '첫 할 일'], '+ 모듈 추가도 맨 위 ' + T1.slice(0, 4)); assert.ok(!T1.includes(''), '빈 머리 안 남음');
+  assert.deepEqual(g.errors, []); await g.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

@@ -4,7 +4,7 @@
  *   (Enter 다음 칸 · 방향키 · F2 · Delete · 하위 · PIC · 부서 · 시점 · 끌기 반투명 + 밀려남 · 우클릭 위 · 아래 행 추가 · 복제 · Ctrl+Z).
  *   숨은 업체는 companies()가 빼므로 왼쪽 목록 · 판 · 관리표 · 보고 · 찾기 · 챙길 것 어디에도 안 나옴. 다른 기기와는 원래 자료처럼 같이 저장 · 합쳐짐.
  * 넣기: 할 일 쓰는 칸에서 "/mod"(뒤에 글을 치면 이름으로 좁힘) · 칸 오른쪽 "모듈 틀" 단추 · (수주 판) "+ 모듈 추가" 밑 틀 목록.
- *   고르면 그 PO(항차) 할 일 맨 아래에 통째로 복사. 체크 · 끝낸 날 · 날짜 · 급한 색 · 끝 · 안 됨 · 연결 같은 '그 건 값'은 비움. 일어난 일(◆) 날짜 = 넣은 날.
+ *   고르면 그 PO(항차) 할 일 맨 위에 통째로 복사(수주 154, 12/22 사용자 "모듈 틀 추가하면 제일 위쪽에 나오게". 원래 앱은 맨 아래 그대로). 체크 · 끝낸 날 · 날짜 · 급한 색 · 끝 · 안 됨 · 연결 같은 '그 건 값'은 비움. 일어난 일(◆) 날짜 = 넣은 날.
  * 저장: 판의 줄 우클릭 "모듈 틀로 저장" = 그 줄 + 딸린 줄 전부를 새 틀로(그 건 값은 비움, PIC · 부서 · 시점 · 누구 차례 · 순서는 그대로).
  * 틀을 고쳐도 이미 깐 것은 안 바뀜(복사본). 지운 틀은 "삭제한 것"에 7일 */
 var TPL_CO = 'modtpl';
@@ -37,6 +37,11 @@ function tplCopy(S, fromCase, toCase, base) {
     return r;
   });
 }
+/* 새 틀 = 틀 모음 맨 앞 · /mod 목록 맨 위 (수주 154) */
+function tplAddCase(name) {
+  var min = 1; doc.cases.forEach(function (x) { if (x.companyId === TPL_CO && !x.del) min = Math.min(min, x.order || 0); });
+  var c = addTopCase(TPL_CO, 'misc', name); c.order = min - 1; return c;
+}
 function tplBySeq(list) { return list.slice().sort(function (a, b) { return (a.c || 0) - (b.c || 0); }); }
 /* 판의 줄 하나 + 딸린 줄(끝으로 치운 것은 빼고) → 새 틀 */
 function tplFromItem(it) {
@@ -44,22 +49,20 @@ function tplFromItem(it) {
   while (q.length && n++ < 3000) { var x = q.shift(); all.forEach(function (y) { if (y.parent === x.id && !y.ended && D.indexOf(y) < 0) { D.push(y); q.push(y); } }); }
   var name = String(itemText(it) || '').split('\n')[0].trim() || '새 틀';
   tplEnsure();
-  var tc = addTopCase(TPL_CO, 'misc', name), N = tplCopy(tplBySeq(D), it.caseId, tc.id, now());
+  var tc = tplAddCase(name), N = tplCopy(tplBySeq(D), it.caseId, tc.id, now());
   N.forEach(function (r) { if (r.id === N[0].id || !r.parent) { r.parent = ''; delete r.par; delete r.sjo; } put('items', r); });
   return tc;
 }
-/* 틀 → 판: tg = { caseId, replace(빈 새 머리 줄을 이 틀로 바꿈) }. 맨 위 단계 맨 아래에 붙임. 돌려주는 값 = 새 맨 윗줄 id들 */
+/* 틀 → 판: tg = { caseId, replace(빈 새 머리 줄을 이 틀로 바꿈) }. 그 PO 순서의 맨 위에 놓음(어느 길로 넣든 같음). 돌려주는 값 = 새 맨 윗줄 id들 */
 function tplApply(tc, tg) {
   var src = itemsOf(tc.id).filter(function (x) { if (x.del) return false; for (var p = x, n = 0; p && n < 40; p = parentOf2(p), n++) if (p.ended) return false; return true; });
   if (!src.length || !IX.cs[tg.caseId]) return [];
   var N = tplCopy(tplBySeq(src), tc.id, tg.caseId, now()), tops = N.filter(function (r) { return !r.parent; }), today = typeof sjToday === 'function' ? sjToday() : ymd(now());
   N.forEach(function (r) { if (r.kind === 'ev') r.at = today; });
   if (SJ) {
-    var gone = tg.replace && IX.item[tg.replace], L = sjTops(tg.caseId).filter(function (x) { return !gone || x.id !== gone.id; }), at = gone ? sjTops(tg.caseId).indexOf(gone) : -1;
+    var L = sjTops(tg.caseId).filter(function (x) { return x.id !== tg.replace; });
     var srt = tops.slice().sort(sjCmp); srt.forEach(function (r) { delete r.par; tkSet(r, tg.tk); });   // 넣은 Task 칸으로
-    if (at < 0 || at > L.length) at = L.length;
-    L.splice.apply(L, [at, 0].concat(srt));
-    N.forEach(function (r) { put('items', r); }); sjRenum(L);
+    N.forEach(function (r) { put('items', r); }); sjRenum(srt.concat(L));
   } else N.forEach(function (r) { put('items', r); });
   if (tg.replace && IX.item[tg.replace]) { var g = IX.item[tg.replace]; g.del = 1; touch('items', g); if (ui.editItem === g.id) ui.editItem = ''; }
   return tops.map(function (r) { return r.id; });
@@ -132,7 +135,7 @@ ACT.mtNew = function (el, e) {
     ui.editCase = pend.id; ui.focus = 'cedit'; render();
     var q = document.querySelector('[data-fk="cedit"]'); if (q && q.scrollIntoView) q.scrollIntoView({ block: 'nearest' }); return;
   }
-  change(function () { tplEnsure(); var x = addTopCase(TPL_CO, 'misc', ''); ui.newCase = x.id; ui.editCase = x.id; ui.focus = 'cedit'; }, '새 틀을 만들었어');
+  change(function () { tplEnsure(); var x = tplAddCase(''); ui.newCase = x.id; ui.editCase = x.id; ui.focus = 'cedit'; }, '새 틀을 만들었어');
   var inp = document.querySelector('[data-fk="cedit"]'); if (inp && inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest' });
 };
 ACT.mtRename = function (el, e) {
@@ -240,7 +243,10 @@ function tpPick(i) {
   if (tg.replace) ui.editItem = '';
   change(function () { ids = tplApply(tc, tg); }, '모듈 틀을 넣었어: ' + (tc.name || ''));
   ids.forEach(function (id) { var ln = document.querySelector('.bd .ln[data-id="' + id + '"]'); if (ln) { ln.classList.add('flash'); setTimeout(function () { ln.classList.remove('flash'); }, 1400); } });
-  var f = ids[0] && document.querySelector('.bd .ln[data-id="' + ids[0] + '"]'); if (f && f.scrollIntoView) { var rr = f.getBoundingClientRect(); if (rr.top < 0 || rr.bottom > window.innerHeight) f.scrollIntoView({ block: 'nearest' }); }
+  var f = ids[0] && document.querySelector('.bd .ln[data-id="' + ids[0] + '"]'); if (f && f.scrollIntoView) {   // 맨 위에 들어간 줄이 스크롤 밖이면 보이게 (판 · 할 일 판 스크롤 칸 기준)
+    var rr = f.getBoundingClientRect(), sc = f.closest('.scroll'), sr = sc ? sc.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    if (rr.top < sr.top || rr.bottom > sr.bottom) f.scrollIntoView({ block: 'center' });
+  }
 }
 /* 다시 그린 뒤: 쓰는 칸이 새로 그려졌으면 그 칸을 다시 잡고, 없어졌으면 닫음 */
 function tpSync() {
