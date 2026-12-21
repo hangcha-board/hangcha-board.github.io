@@ -159,7 +159,7 @@ function dateOk(v, approx) {
   if (!approx || /\d\s*[.\/\-]\s*\d|\d\s*일/.test(v)) return false;
   return !!trkLoose(v);
 }
-function dateWarnHtml(bad) { return bad ? '<span class="dwarn" role="alert">' + DATE_BAD + '</span>' : ''; }
+function dateWarnHtml(bad, sh) { return bad ? '<span class="dwarn" role="alert"' + (sh ? ' title="' + DATE_BAD + '"' : '') + '>' + (sh ? '날짜 확인 (3/15 꼴)' : DATE_BAD) + '</span>' : ''; }   // sh = P\u004f 머리 띠: 칸 오른쪽 한 줄(수주 147, 사용자 "여기도 이렇게 늘어나지 않게")
 function dateClear(el) {
   if (!el || !el.classList) return;
   var n = el.nextElementSibling; if (n && n.classList.contains('dwarn')) n.remove();
@@ -168,7 +168,7 @@ function dateClear(el) {
 function dateBad(el, back) {
   if (!el || !document.contains(el)) return false;
   dateClear(el); el.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); el.title = DATE_BAD;
-  var w = document.createElement('span'); w.className = 'dwarn'; w.setAttribute('role', 'alert'); w.textContent = DATE_BAD;
+  var w = document.createElement('span'); w.className = 'dwarn'; w.setAttribute('role', 'alert'); var sh = !!el.closest('.pohd'); w.textContent = sh ? '날짜 확인 (3/15 꼴)' : DATE_BAD; if (sh) w.title = DATE_BAD;
   el.insertAdjacentElement('afterend', w);
   w.style.left = el.offsetLeft + 'px'; w.style.top = (el.offsetTop + el.offsetHeight + 2) + 'px';
   var sel = function () { try { el.select(); } catch (x) {} };

@@ -7,7 +7,7 @@ function cofabPos() {
   if (p && p.x != null) { x = p.x * W; y = p.y * H; }
   else {
     var t = document.querySelector('.tkp:not(.dock)'), r = t && t.getBoundingClientRect();
-    x = r && r.width ? r.left * z - 34 : W - 60; y = H / 2;
+    x = r && r.width ? r.left - 34 * z : W - 60 * z; y = H / 2;   // 147: 잰 자리는 이미 화면 px(배율 곱하지 않음 — 110%에서 할 일 판 위에 겹쳤음)
   }
   return { x: Math.max(26, Math.min(W - 26, x)), y: Math.max(26, Math.min(H - 26, y)) };   // 단추 가운데(화면 px)
 }
