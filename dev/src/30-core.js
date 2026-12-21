@@ -220,7 +220,7 @@ function syncHtml() {
 /* 수주 150: 화면 색 3가지(사용자 "다른 색은 없지.."), 이 기기에 기억. css/69-tone.css */
 var SJ_THEMES = [['cool', '청회색', '#cdd2da'], ['warm', '따뜻한 회색', '#d5d1ca'], ['sage', '녹회색', '#cbd4ce']];
 function sjTheme() { var v = lsGet('hc_sjtheme', 'cool'); return /^(cool|warm|sage)$/.test(v) ? v : 'cool'; }
-if (SJ) document.documentElement.setAttribute('data-sjt', sjTheme());
+/* 수주 153: 디자인 체계(Ant · 97-ant.css) 하나로 통일 → 화면 색 고르기 뺌(data-sjt 안 붙임, 메뉴에서도 뺌) */
 function sjTools() {   // 수주 149: 탭 줄 오른쪽 끝 = 설정(톱니바퀴, 예전 '더보기') 하나만(사용자 "더보기만 설정 톱니바퀴로 바꿔서 살려"). 저장 상태 · 배율은 설정 안. 저장 문제면 톱니에 빨간 점
   var st = SY.state, bad = mode !== 'local' && (st === 'err' || st === 'auth' || st === 'noapi');
   return '<button type="button" class="btn cgear' + (bad ? ' bad' : '') + '" data-a="menu" aria-label="설정" title="설정' + (bad ? ' (저장 문제)' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg></button>';
@@ -246,7 +246,7 @@ function barsHtml() {
 }
 function menuHtml() {
   var ex = meta().lastExport;
-  return '<div class="menu' + (SJ ? ' sjmenu' : '') + '" data-stop="1">' + (SJ ? '<div class="mi mtop"><span id="sync">' + syncHtml() + '</span>' + zoomCtl() + '</div><div class="mi mthl">화면 색</div><div class="mi mthm">' + SJ_THEMES.map(function (t) { return '<button type="button" data-a="sjTheme" data-v="' + t[0] + '" aria-pressed="' + (sjTheme() === t[0]) + '"><i style="background:' + t[2] + '"></i>' + t[1] + '</button>'; }).join('') + '</div><hr>' : '') +
+  return '<div class="menu' + (SJ ? ' sjmenu' : '') + '" data-stop="1">' + (SJ ? '<div class="mi mtop"><span id="sync">' + syncHtml() + '</span>' + zoomCtl() + '</div><hr>' : '') +
     (mode === 'google' ? '<div class="mi">' + esc(auth.email || '') + ' 로 로그인함</div>' : '<div class="mi">로그인 없이 이 PC에만 저장 중</div>') +
     (mode === 'local' ? '<button data-a="login">구글로 로그인해서 드라이브에도 저장</button>' : '') +
     '<hr>' +

@@ -2176,7 +2176,7 @@ T['수주: 빈 정보 칸은 어디든 빨간 "미확인", 원래 앱은 "—"']
     if (i) return [f, i.placeholder, i.classList.contains('unk') && getComputedStyle(i, '::placeholder').color];
     return [f, s ? s.textContent : '?', s && s.classList.contains('unk') && getComputedStyle(s).color]; }));
   assert.ok(r.length >= 10, '빈 칸 ' + r.length);
-  r.forEach(x => { assert.equal(x[1], x[0] === 'pjPo' ? '미입력' : '미확인', x[0]); assert.equal(x[2], 'rgb(229, 72, 77)', x[0] + ' 빨강'); });
+  r.forEach(x => { assert.equal(x[1], x[0] === 'pjPo' ? '미입력' : '미확인', x[0]); assert.equal(x[2], 'rgb(255, 77, 79)', x[0] + ' 빨강(수주 153: Ant Design 위험색 #ff4d4f)'); });
   assert.deepEqual(h.errors, []); await h.close();
   const o = await H.open({ seed: 'demo', now: '2026-12-17T14:00:00+09:00' });
   assert.equal(await o.page.locator('.iph.unk, input.fx.unk').count(), 0, '원래 앱엔 없음');
@@ -4510,7 +4510,7 @@ T['수주 114: 목록 P\u004f 줄 = 번호만 · 밑 한 줄 "모델(n대) → �
     const a2 = await p.locator('.rail .ri[data-id="a2"] .rlmd').allInnerTexts(); assert.ok(a2.length === 1 && /^M-10\(\d+대\) → /.test(a2[0]), '(수주 122, 사용자 "어떤 걸 보내는지 적으라고" · "(모델)(2대) 이런 식으로") 항차 줄이 있는 P\u004f도 밑 줄 = 모델(n대) → 도착 ' + a2);
     assert.equal(await r.locator('.rlteu').count(), 0, '오른쪽 글 없음');
     const g = await r.evaluate(e => { const n = e.querySelector('.rlpo1').getBoundingClientRect(), m = e.querySelector('.rlmd'), mr = m.getBoundingClientRect(), t = e.querySelector('.rlpo1 .tx'); return [mr.top >= n.bottom - 1, parseFloat(getComputedStyle(m).fontSize) < parseFloat(getComputedStyle(t).fontSize), Math.abs(mr.left - n.left) < 2, getComputedStyle(m).color]; });
-    assert.deepEqual(g.slice(0, 3), [true, true, true], '번호 밑 · 작은 글 · 번호 줄과 같은 왼쪽'); assert.equal(g[3], 'rgb(118, 126, 141)', '한 단계 연한 회색(ink4, 수주 149 진하게 #767e8d)');
+    assert.deepEqual(g.slice(0, 3), [true, true, true], '번호 밑 · 작은 글 · 번호 줄과 같은 왼쪽'); assert.equal(g[3], 'rgba(255, 255, 255, 0.45)', '한 단계 연한 글(수주 153: 짙은 목록 위 흰 글 45%)');
     assert.deepEqual(h.errors, []); await h.close();
   }
 };
@@ -5202,7 +5202,7 @@ T['수주 137: 할 일 줄 작성일(바뀌지 않음) → ✓ 완료일 · 날�
   await p.evaluate(() => { const x = document.querySelector('input.apdpk'); x.value = '2026-11-03'; x.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(300);
   assert.ok(['2026.11.3', '11/3'].includes(await p.locator('.apcd[data-id="' + id + '"]').first().innerText()), '바꾼 작성일(수주 151: 올해면 11/3)');
   await p.keyboard.press('Control+z'); await p.waitForTimeout(300); assert.equal(await p.locator('.apcd[data-id="' + id + '"]').first().innerText(), t0, 'Ctrl+Z 되돌림');
-  const bg = await p.evaluate(() => { const r = document.querySelector('.rail .ri:is(.on,.k.cur)'); return r && getComputedStyle(r).backgroundColor; }); assert.ok(!bg || bg === 'rgb(37, 50, 92)', '고른 줄 진한 남색 ' + bg);
+  const bg = await p.evaluate(() => { const r = document.querySelector('.rail .ri:is(.on,.k.cur)'); return r && getComputedStyle(r).backgroundColor; }); assert.ok(!bg || bg === 'rgb(255, 255, 255)', '고른 줄 확 보임(수주 153: 짙은 남색 목록 위 흰 면 + 남색 글) ' + bg);
   assert.deepEqual(h.errors, []); await h.close();
 };
 
@@ -5234,12 +5234,12 @@ T['수주 138: 목록을 위 두 줄 탭으로 — 고른 업체 탭 + 아랫줄
 T['수주 139: Scrap Paper 탭(사용자 "빨간색 탭" · "memo처럼 막 적는 거") — Memo 와 같은 줄 방식, 자료는 따로 · 빨간 탭'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, tn: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
   const R = async k => ((await h.doc()).meta.find(x => x.id === k) || { L: [] }).L.map(x => x.t);
-  const tb = p.locator('.ctab[data-tab="scrap"]'); assert.equal(await tb.innerText(), 'Scrap Paper'); assert.equal(await tb.evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(217, 54, 54)', '빨간 탭');
+  const tb = p.locator('.ctab[data-tab="scrap"]'); assert.equal(await tb.innerText(), 'Scrap Paper'); assert.equal(await tb.evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(255, 77, 79)', '빨간 탭(수주 153: Ant Design 위험색 #ff4d4f)');
   await p.click('.ctab[data-tab="memo"]'); await Z(); await p.click('.memonewin'); await p.keyboard.type('메모 줄'); await p.keyboard.press('Enter'); await Z();
   await tb.click(); await Z(); assert.equal(await p.locator('h2.big').innerText(), 'Scrap Paper'); assert.equal(await p.locator('.memor[data-i]').count(), 0, 'Memo 줄 안 섞임');
   await p.click('.memonewin'); await p.keyboard.type('막 적기 1'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.type('막 적기 2'); await p.keyboard.press('Enter'); await Z();
   assert.deepEqual(await R('scrap'), ['막 적기 1', '막 적기 2']); assert.deepEqual(await R('memo'), ['메모 줄'], 'Memo 자료 그대로');
-  assert.equal(await tb.evaluate(e => getComputedStyle(e).color), 'rgb(198, 40, 40)', '고른 탭 = 빨간 글');
+  assert.equal(await tb.evaluate(e => getComputedStyle(e).color), 'rgb(207, 19, 34)', '고른 탭 = 빨간 글(수주 153: #cf1322)');
   await p.click('.memor[data-i="0"] .memoc.n', { button: 'right' }); await Z(); await p.click('.pop [data-a="memoDel"]'); await Z(); assert.deepEqual(await R('scrap'), ['막 적기 2'], '우클릭 삭제하기');
   await p.keyboard.press('Control+z'); await Z(); assert.deepEqual(await R('scrap'), ['막 적기 1', '막 적기 2'], 'Ctrl+Z');
   await p.reload(); await p.waitForTimeout(800); await p.click('.ctab[data-tab="scrap"]'); await Z(); assert.equal(await p.locator('.memor[data-i]').count(), 2, '다시 열어도 남음');
@@ -5319,6 +5319,34 @@ T['수주 151: 할 일 판 간소화(12/21 사용자 "날짜 크게 말고 간�
   assert.ok(await p.locator('.tkp .ln.subl', { hasText: '하위 하나' }).count() >= 1, '하위 줄 생김');
   await p.keyboard.press('Escape'); await p.waitForTimeout(200); await ln.locator('> .tx').click({ button: 'right' }); await p.waitForTimeout(250);
   assert.ok((await p.locator('.pop.ipop').innerText()).includes('모듈로 추가'), '판 줄 우클릭에 모듈로 추가 (수주 152)'); await p.keyboard.press('Escape');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+/* 수주 153(12/21 사용자 "일단 앤트디자인으로 가는데, 이런거 다 남색으로 바꿔. 파란색 말고"): 디자인 체계 = Ant Design, 강조색 = 남색.
+ * 지킴이: ① css/97-ant.css 는 @tokens 칸 밖에 색 값을 직접 안 씀 ② 토큰에 파랑 없음 ③ 화면(전체 · 업체 · 설정 · 동그란 단추 목록)에 파란 글 · 면 · 테 없음 ④ 고른 것 = 확 보임 */
+const BLUE_FN = `(s) => { const m = /rgba?\\(([\\d.]+), ?([\\d.]+), ?([\\d.]+)(?:, ?([\\d.]+))?\\)/.exec(s); if (!m) return false; const a = m[4] === undefined ? 1 : +m[4]; if (a < 0.3) return false; const r = m[1] / 255, g = m[2] / 255, b = m[3] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (d < 0.08) return false; const sat = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; return h >= 195 && h <= 250 && sat >= 0.45 && l >= 0.22 && l <= 0.86; }`;
+T['수주 153: 디자인 체계 Ant Design + 남색(사용자 "이런거 다 남색으로 바꿔. 파란색 말고") — 토큰 칸 밖 색 값 없음 · 파랑 없음 · 고른 줄 흰 면 + 남색 글 · 할 일 카드 머리 · 동그란 단추 남색 · 화면 색 고르기 없음'] = async () => {
+  const fs = require('fs'), path = require('path');
+  const css = fs.readFileSync(path.join(__dirname, 'src', 'css', '97-ant.css'), 'utf8'), a = css.indexOf('/* @tokens:start */'), b = css.indexOf('/* @tokens:end */');
+  assert.ok(a >= 0 && b > a, '97-ant.css 에 @tokens 칸');
+  const tok = css.slice(a, b), rest = (css.slice(0, a) + css.slice(b)).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.deepEqual(rest.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g) || [], [], '토큰 칸 밖에는 색 값을 직접 쓰지 말고 var(--k-*) 만');
+  const isBlue = eval(BLUE_FN), hex = (h) => { h = h.slice(1); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return 'rgb(' + [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')'; };
+  const tokCols = (tok.replace(/url\("[^"]*"\)/g, '').match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) || []).map(c => c[0] === '#' ? hex(c) : c.replace(/,\s*/g, ', '));
+  assert.ok(tokCols.length > 40, '토큰 색 읽음 ' + tokCols.length); assert.deepEqual(tokCols.filter(isBlue), [], '토큰에 파랑 없음(강조색 = 남색)');
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(350); await p.waitForTimeout(600);
+  const scan = () => p.evaluate((fn) => { const isBlue = eval(fn), out = []; document.querySelectorAll('body *').forEach(e => { if (!e.checkVisibility || !e.checkVisibility() || e.closest('[class*="pc-"],.appic,.picpop')) return; const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return; const c = getComputedStyle(e), hit = []; if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && isBlue(c.color)) hit.push('글 ' + c.color); if (isBlue(c.backgroundColor)) hit.push('면 ' + c.backgroundColor); ['Top', 'Bottom', 'Left', 'Right'].forEach(s => { if (parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && isBlue(c['border' + s + 'Color'])) hit.push('테 ' + c['border' + s + 'Color']); }); if (c.boxShadow !== 'none' && (c.boxShadow.match(/rgba?\([^)]*\)/g) || []).some(isBlue)) hit.push('그림자'); if (hit.length) out.push((e.tagName + '.' + (typeof e.className === 'string' ? e.className : '')).slice(0, 60) + ' ' + hit.join(' ')); }); return [...new Set(out)].slice(0, 8); }, BLUE_FN);
+  assert.deepEqual(await scan(), [], '전체 화면에 파랑 없음');
+  await p.locator('.rail .rco>.ri').first().click(); await Z(); assert.deepEqual(await scan(), [], '업체 화면에 파랑 없음');
+  const st = await p.evaluate(() => { const g = (s) => { const e = document.querySelector(s); return e ? [getComputedStyle(e).backgroundColor, getComputedStyle(e).color] : null; }; return { on: g('.rail .rco>.ri.on'), tx: g('.rail .rco>.ri.on .tx'), rail: g('.rail'), head: g('.tkpo.cur .tkpoh'), fab: g('#cofab'), pres: g('.ctpres.bpres'), sjt: document.documentElement.getAttribute('data-sjt') }; });
+  assert.equal(st.rail[0], 'rgb(0, 21, 41)', '왼쪽 목록 = 짙은 남색 면'); assert.equal(st.on[0], 'rgb(255, 255, 255)', '고른 업체 줄 = 흰 면'); assert.equal(st.tx[1], 'rgb(0, 33, 64)', '고른 줄 글 = 남색');
+  assert.equal(st.head[0], 'rgb(0, 33, 64)', '지금 P\u004f 할 일 카드 머리 = 남색'); assert.equal(st.fab[0], 'rgb(0, 33, 64)', '동그란 단추 = 남색'); assert.equal(st.pres[0], 'rgb(0, 33, 64)', '프레젠테이션 단추 = 남색'); assert.equal(st.sjt, null, '화면 색(data-sjt) 안 씀');
+  await p.locator('.rail .ri.k:not(.k2)').first().click(); await Z();
+  const cur = await p.evaluate(() => { const r = document.querySelector('.rail .ri.k.cur'); return r && [getComputedStyle(r).backgroundColor, ...[...r.querySelectorAll('.tx,.rlmd')].filter(e => e.textContent.trim()).map(e => getComputedStyle(e).color)]; });
+  assert.ok(cur && cur[0] === 'rgb(255, 255, 255)' && cur.length > 1 && cur.slice(1).every(c => /^rgba?\(0, 33, 64/.test(c)), '고른 P\u004f 줄 = 흰 면 + 남색 글(흰 글씨로 안 보이면 안 됨) ' + JSON.stringify(cur));
+  await p.click('.cgear'); await Z(); assert.ok(!(await p.locator('.menu.sjmenu').innerText()).includes('화면 색'), '설정에 화면 색 고르기 없음'); assert.deepEqual(await scan(), [], '설정 메뉴에 파랑 없음'); await p.keyboard.press('Escape'); await p.mouse.click(900, 700); await Z();
+  await p.click('#cofab'); await Z(); assert.deepEqual(await scan(), [], '동그란 단추 목록에 파랑 없음'); await p.keyboard.press('Escape'); await Z();
+  await p.click('.ctpres.bpres'); await p.waitForTimeout(900); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.main.board')).backgroundColor), 'rgb(0, 12, 23)', '프레젠테이션 둘레 = 짙은 면(글씨 보임)'); await p.keyboard.press('Escape'); await Z();
   assert.deepEqual(h.errors, []); await h.close();
 };
 

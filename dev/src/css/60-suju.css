@@ -314,10 +314,10 @@ html.pres .rail .rgrip{display:none}
 html.sj,html.sj body{overflow:hidden;overscroll-behavior:none}
 html.sj body{position:fixed;inset:0}
 
-/* 수주 137 (12/21 사용자 "선택한 란이 너무 안 보여 · 훨씬 더"): 목록에서 고른 줄 = 진한 남색 면 + 흰 글씨 */
-html.sj .rail .ri:is(.on,.k.cur),html.sj .rail .ri:is(.on,.k.cur):hover{background:#25325c!important;color:#fff!important;box-shadow:none!important}
-html.sj .rail .ri:is(.on,.k.cur) :is(.tx,.rcon,.rlotn,.rlot,b,strong,span:not(.n):not(.pjktag)){color:#fff!important}
-html.sj .rail .ri:is(.on,.k.cur) :is(.rlmd,.rldst,.rcon,.rlotn){color:#c9d1ea!important}
-html.sj .rail .ri:is(.on,.k.cur) .n,html.sj .rail .ri:is(.on,.k.cur) .n:not(.z){background:#fff!important;color:#25325c!important}
-html.sj .rail .ri:is(.on,.k.cur)::before{background:#25325c!important}
-html.sj .rail .ri:is(.on,.k.cur) .pjktag{background:#fff!important}
+/* 수주 137 (12/21 사용자 "선택한 란이 너무 안 보여 · 훨씬 더"): 목록에서 고른 줄이 확 보이게. 수주 153(Ant · 짙은 남색 목록)부터 = 흰 면 + 남색 글씨(값은 97-ant.css 토큰) */
+html.sj .rail .ri:is(.on,.k.cur),html.sj .rail .ri:is(.on,.k.cur):hover{background:var(--k-nav-sel)!important;color:var(--k-nav-on-sel)!important;box-shadow:none!important}
+html.sj .rail .ri:is(.on,.k.cur) :is(.tx,.rcon,.rlotn,.rlot,b,strong,span:not(.n):not(.pjktag)){color:var(--k-nav-on-sel)!important}
+html.sj .rail .ri:is(.on,.k.cur) :is(.rlmd,.rldst,.rcon,.rlotn){color:var(--k-nav-on-sel2)!important}
+html.sj .rail .ri:is(.on,.k.cur) .n,html.sj .rail .ri:is(.on,.k.cur) .n:not(.z){background:var(--k-nav-on-sel)!important;color:var(--k-nav-sel)!important}
+html.sj .rail .ri:is(.on,.k.cur)::before{background:var(--k-nav-sel)!important}
+html.sj .rail .ri:is(.on,.k.cur) .pjktag{background:var(--k-nav-on-sel)!important;color:var(--k-nav-sel)!important}

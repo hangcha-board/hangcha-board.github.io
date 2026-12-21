@@ -6,7 +6,7 @@ html.sj .ctabs .ctpres{margin-left:auto;margin-right:12px;color:var(--sj-ink2)}
 html.sj .ctabs .ctpres::after{display:none}
 html.sj .ctabs .ctpres::before{content:"";display:inline-block;width:9px;height:7px;margin-right:7px;border:1.5px solid currentColor;border-radius:1.5px;vertical-align:0}
 html.sj.pres,html.sj.pres body{overflow:hidden}
-html.sj.pres .main{position:fixed;inset:0;z-index:60;background:#23272f;padding:44px 12px 12px 12px;box-sizing:border-box;gap:12px}
+html.sj.pres .main{position:fixed;inset:0;z-index:60;background:var(--k-pres-bg,#23272f);padding:44px 12px 12px 12px;box-sizing:border-box;gap:12px}
 html.sj.pres .bpane{display:flex;flex-direction:column;background:transparent;min-width:0}
 html.sj.pres .main > .rail{border-radius:8px;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 html.sj.pres .rail :is(.radd,.rcoadd,.rmini,.rnew,.rfoldb,.rsech .rcnt){display:none!important}
@@ -15,8 +15,8 @@ html.sj.pres .presbar{position:fixed;top:0;left:0;right:0;z-index:61;display:fle
 html.sj.pres .presttl{font-weight:600;font-size:14px;letter-spacing:-.01em}
 html.sj.pres .presro{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border:1px solid #4a505c;border-radius:11px;color:#b9bec9;font-size:12px}
 html.sj.pres .presro::before{content:"";width:8px;height:9px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9'%3E%3Cpath d='M2 4V2.6a2 2 0 0 1 4 0V4h.5a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5zm1 0h2V2.6a1 1 0 0 0-2 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9'%3E%3Cpath d='M2 4V2.6a2 2 0 0 1 4 0V4h.5a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5zm1 0h2V2.6a1 1 0 0 0-2 0z'/%3E%3C/svg%3E") center/contain no-repeat}
-html.sj.pres .presx{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border:1px solid #4a505c;border-radius:6px;background:transparent;color:#e9ebf0;font:inherit;cursor:pointer}
-html.sj.pres .presx:hover{background:#30353f}
+html.sj.pres .presx{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border:1px solid var(--k-pres-line2,#4a505c);border-radius:6px;background:transparent;color:#e9ebf0;font:inherit;cursor:pointer}
+html.sj.pres .presx:hover{background:var(--k-pres-hover,#30353f)}
 html.sj.pres .presx kbd{font:11px/16px inherit;padding:0 5px;border:1px solid #5a606c;border-radius:4px;color:#b9bec9}
 html.sj.pres .bscroll{flex:1;margin:0;border-radius:8px;background:var(--sj-bg,#f4f5f7);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 /* 고칠 수 있다는 표시를 전부 뺌 */
@@ -45,7 +45,7 @@ html.sj.pres .bscroll>*{zoom:var(--presz,1)}
 html.sj.pres.preszm .bscroll>*{width:var(--presw);min-width:var(--presw);max-width:none;flex:none}   /* 확대 중엔 1배 때 폭 그대로 = 돋보기처럼 커지기만(줄바꿈 안 바뀜), 옆으로 밀어 봄 */
 /* 슬라이드 노트 = 종이 아래 칸(PPT 노트처럼). 프레젠테이션에만 */
 html.sj .presnote{display:none}
-html.sj.pres .presnote{order:2;flex:none;display:flex;flex-direction:column;margin-top:10px;height:128px;border-radius:8px;background:#2d323b;border:1px solid #3d434e;overflow:hidden}
+html.sj.pres .presnote{order:2;flex:none;display:flex;flex-direction:column;margin-top:10px;height:128px;border-radius:8px;background:var(--k-pres-note,#2d323b);border:1px solid var(--k-pres-line,#3d434e);overflow:hidden}
 html.sj.pres .presnh{display:flex;align-items:baseline;gap:10px;padding:8px 14px 4px;color:#e9ebf0;font-size:13px}
 html.sj.pres .presnh b{font-weight:600}
 html.sj.pres .presnh span{color:#b9bec9}
@@ -55,8 +55,8 @@ html.sj.pres .presnin::placeholder{color:#7d8390}
 html.sj.pres .presnote:focus-within{border-color:#6b7383}
 html.sj.pres .bscroll{order:1}
 /* 목록 접기 · 펴기 단추(띠) · 접으면 종이가 폭 전체 */
-html.sj.pres .presrl{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #4a505c;border-radius:6px;background:transparent;color:#e9ebf0;font:inherit;font-size:12.5px;cursor:pointer}
-html.sj.pres .presrl:hover{background:#30353f}
+html.sj.pres .presrl{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--k-pres-line2,#4a505c);border-radius:6px;background:transparent;color:#e9ebf0;font:inherit;font-size:12.5px;cursor:pointer}
+html.sj.pres .presrl:hover{background:var(--k-pres-hover,#30353f)}
 html.sj.pres .presrl svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4}
 html.sj.pres .presrl svg .rp{fill:currentColor;stroke:none;opacity:.4}
 html.sj.pres .presrl.off svg .rp{opacity:0}

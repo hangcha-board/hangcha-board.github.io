@@ -14,12 +14,12 @@
 .poh .posuc .sudfixed[data-a]{cursor:pointer}.poh .posuc .sudfixed[data-a]:hover{box-shadow:inset 0 0 0 1px #8cc7a0}
 .poh .sudfixed b{font-size:11.5px;font-weight:600}
 .poh .posudc{gap:6px}
-.poh .posud{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 2px;border:0;background:none;font:inherit;font-size:12px;font-weight:500;color:#0a5cff;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(10,92,255,.35);white-space:nowrap;cursor:pointer}
-.poh .posud:hover{text-decoration-color:#0a5cff}
+.poh .posud{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 2px;border:0;background:none;font:inherit;font-size:12px;font-weight:500;color:var(--k-link,#0a5cff);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--k-link-ul,rgba(10,92,255,.35));white-space:nowrap;cursor:pointer}
+.poh .posud:hover{text-decoration-color:var(--k-link,#0a5cff)}
 .poh .posuds{font-size:11.5px;color:var(--sj-ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
 .poh .sudlate,.sudpop .sudlate{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--sj-bad);font-style:normal;font-size:10.5px;font-weight:600;line-height:1;color:#fff;text-decoration:none}
 .poh input.pgi.sudro{background-color:transparent;border-color:transparent;padding:0 2px;cursor:pointer}
-.poh input.pgi.sudro:hover{color:#0a5cff}
+.poh input.pgi.sudro:hover{color:var(--k-link,#0a5cff)}
 
 .sudpop{position:fixed;z-index:80;display:flex;flex-direction:column;width:640px;max-height:min(680px,calc(100vh - 16px));padding:0;border:1px solid var(--sj-edge,#c3c8d2);border-radius:6px;background:#fff;box-shadow:0 6px 20px rgba(20,25,40,.14)}
 .sudpop .prch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px 8px 14px;border-bottom:1px solid var(--sj-line,#e3e6ec);background:var(--sj-head,#dde3ee);border-radius:6px 6px 0 0}
