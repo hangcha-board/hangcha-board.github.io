@@ -1,0 +1,9 @@
+/* 수주 149: 맨 위 띠 없앰 → 설정(톱니바퀴) = 탭 줄 오른쪽 끝, 저장 상태 · 배율은 설정 메뉴 맨 위 */
+html.sj .ctabs .cgear{align-self:center;flex:none;position:relative;width:30px;height:28px;margin:0 8px 0 2px;padding:0;border:0;border-radius:6px;background:transparent;color:#4a5470;display:inline-flex;align-items:center;justify-content:center}
+html.sj .ctabs .cgear:hover{background:#c9cdd8;color:#1f2533}
+html.sj .ctabs .cgear svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+html.sj .ctabs .cgear.bad::after{content:'';position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--red,#d93636)}
+html.sj .ctabs .chlogtab{margin-right:4px}
+html.sj .menu.sjmenu{top:34px;right:8px}
+html.sj .menu.sjmenu .mtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html.sj .menu.sjmenu .mtop .zm{display:inline-flex}

@@ -17,3 +17,8 @@ html.sj:not(.tnav) .main.sj.ap:not(.ph) .bstick:has(.bcrumb)>.pjtop>.pjbar{top:5
 html.sj:not(.tnav) .main.sj .bhead:not(:has(>.bcrumb)){padding-top:6px}
 html.sj .main.sj.ap .apcog:first-of-type{margin-top:4px}
 html.sj .main.sj.ap .apcog>.apr:first-of-type,html.sj .main.sj.ap .apco+.apr,html.sj .main.sj.ap .apcobg+.apr{margin-top:6px}
+/* 좁은 판(1500 미만, 1280 같은 폭)에선 옆에 둘 자리가 없어 예전처럼 칸 밑(카드 밖으로 안 나가게). 사용자 기준 폭(1920 · 1914)은 옆 한 줄 */
+@container apb (max-width: 1499px){
+  .poh .poln .trkc.haswarn,.poh .poln .trkc:has(>.dwarn),.poh .poln .trkc:has(>.powu){flex-wrap:wrap;row-gap:2px}
+  .poh .poln .trkc>.dwarn,.poh .poln .trkc>.powu{contain:inline-size;flex-basis:100%;width:100%;margin:2px 0 0;white-space:normal}
+}
