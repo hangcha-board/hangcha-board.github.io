@@ -59,7 +59,7 @@ input.spbad,textarea.spbad,select.spbad{box-shadow:0 0 0 2px var(--red9)!importa
 .specnewin{border-bottom:1px solid var(--s7,#c9ced8);border-radius:0}
 .specna{color:var(--s7,#c9ced8);padding-left:6px}
 /* 메인 모델 줄: 스펙과 다르게 고친 점 · 스펙 탭에 추가 (방식 칸 모양은 65-pohead.css) */
-.specdot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#2563eb;margin-left:3px;vertical-align:middle;flex:none}
-.poh .specadd{border:0;background:none;padding:0 0 0 6px;font-size:11px;color:#2563eb;cursor:pointer;white-space:nowrap}
+.specdot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--k-link,#2563eb);margin-left:3px;vertical-align:middle;flex:none}
+.poh .specadd{border:0;background:none;padding:0 0 0 6px;font-size:11px;color:var(--k-link,#2563eb);cursor:pointer;white-space:nowrap}
 .poh .specadd:hover{text-decoration:underline}
 textarea.specin{display:block;box-sizing:border-box;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:20px;min-height:28px}   /* 수주 105: 스펙 글 칸 줄바꿈 */
