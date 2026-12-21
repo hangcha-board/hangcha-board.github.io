@@ -1,0 +1,65 @@
+/* ───────── 수주 138: 목록을 위로 = 두 줄 탭 (67-topnav.js) ─────────
+ * 고른 업체 탭 + 그 밑 P\u004f · 항차 줄 = 같은 진한 남색 한 덩어리(사용자 "그 하위도 색깔 똑같이 진하게" · "선택 안 된 업체랑 색깔 같으면 구분이 되겠냐")
+ * 안 고른 업체 = 연회색 띠 위 글자만. 2줄 안 고른 P\u004f · 항차 = 흰 면 + 남색 글 */
+html.sj.tnav .main.board{grid-template-columns:minmax(0,1fr)!important}
+html.sj.tnav .main.board>.rail{display:none!important}
+.tn{--tnv:#25325c;position:relative;z-index:30;flex:none;font-size:13px;color:var(--sj-ink,#1f2430);background:#fff;border-bottom:1px solid var(--sj-line2,#dfe2e8);font-variant-numeric:tabular-nums}
+.tn button{font:inherit;border:0;background:transparent;cursor:pointer;white-space:nowrap;color:inherit;margin:0}
+.tnr1{display:flex;align-items:flex-end;gap:2px;height:40px;padding:0 max(12px,calc((100% - 1640px) / 2 - 6px));background:#f1f2f5;border-bottom:1px solid var(--sj-line2,#dfe2e8);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tn.all .tnr1,.tn:not(:has(.tnr2)) .tnr1{border-bottom:0}
+/* [목록] 단추 */
+.tnlist{align-self:center;display:inline-flex;align-items:center;gap:5px;height:26px;margin-right:8px!important;padding:0 9px 0 7px;border:1px solid var(--sj-line2,#d5d9e1)!important;border-radius:5px;background:#fff!important;color:var(--sj-ink2,#3c4352)!important;font-size:12px!important;font-weight:500}
+.tnlist svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3}
+.tnlist svg .rp{fill:currentColor;stroke:none;opacity:.35}
+.tnlist:hover,.tnlist.on{border-color:var(--tnv)!important;color:var(--tnv)!important}
+.tnlist.on{background:#e8ebf5!important}
+/* 업체 탭: 아래 띠에 붙는 모양(위만 둥긂) */
+.tnco{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:6px 6px 0 0;font-weight:600;color:var(--sj-ink2,#3c4352)!important;letter-spacing:-.01em}
+.tnco:hover{background:#e4e6eb!important}
+.tnco svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4}
+.tnci{font-size:11.5px;font-weight:500;color:var(--sj-ink4,#8a91a0)}
+.tnco .n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:17px;padding:0 5px;border-radius:999px;background:#dfe2e8;color:var(--sj-ink2,#3c4352);font-size:11px;font-weight:600}
+.tnco .n.z{opacity:.55}
+.tnco .tnud{margin-right:-1px}
+.tnco.on,.tnco.on:hover{background:var(--tnv)!important;color:#fff!important}
+.tnco.on .tnci{color:#c3cae2}
+.tnco.on .n{background:#fff;color:var(--tnv)}
+.tn.all .tnall.on,.tn:not(:has(.tnr2)) .tnco.on{align-self:center;height:30px;border-radius:6px}   /* 아래 줄이 없으면(전체) 떠 있는 알약 */
+.tnadd{flex:none;align-self:center;height:28px;padding:0 10px;border-radius:5px;color:var(--sj-accent,#3b5bdb)!important;font-weight:500;font-size:12.5px!important}
+.tnadd:hover{background:#e4e6eb!important}
+.tn .coadd2{flex:none;align-self:center;width:200px;margin-left:4px}
+.tn .coadd2 .inp{height:28px}
+.tnfl{flex:1 1 12px}
+.tnmini{font-weight:500;font-size:12.5px!important}
+.tnu{flex:none;align-self:center;height:28px;padding:0 10px;border-radius:5px;font-size:12px!important;color:var(--sj-ink3,#5b6271)!important}
+.tnu b{font-weight:600}
+.tnu:hover{background:#e4e6eb!important}
+/* 2줄 = 고른 탭과 같은 남색 띠 */
+.tnr2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:44px;padding:7px max(12px,calc((100% - 1640px) / 2 - 6px));background:var(--tnv);color:#fff}
+.tng{display:inline-flex;align-items:center;gap:1px;padding:2px;border:1px solid rgba(255,255,255,.22);border-radius:7px;background:rgba(255,255,255,.05)}
+.tng.has{border-color:rgba(255,255,255,.6)}
+.tnpo,.tnlot{position:relative;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:5px;font-size:12.5px!important;color:#fff!important}
+.tnpo:hover,.tnlot:hover{background:rgba(255,255,255,.13)!important}
+.tnpo b{font-weight:600}
+.tnpi{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:4px;background:rgba(255,255,255,.16);font-size:10.5px;font-weight:600}
+.tnsm{color:#b9c1dc;font-size:12px}
+.tnl{color:#b9c1dc;font-size:11.5px;margin-right:-1px}
+.tnlot{font-weight:500}
+.tng .tnlot::before{content:'';position:absolute;left:-1px;top:7px;bottom:7px;width:1px;background:rgba(255,255,255,.2)}
+.tn .pjktag{background:#fff}
+.tnneed{font-weight:500!important;color:#ffc9c0}
+.tnneed::before{content:'!';display:inline-grid;place-items:center;width:13px;height:13px;margin-right:4px;border-radius:50%;background:#e5483a;color:#fff;font-size:9.5px;font-weight:700;vertical-align:1px}
+.tnrfq{font-weight:600}
+.tnem{font-size:12px;color:#b9c1dc}
+/* 2줄에서 고른 P\u004f · 항차 = 흰 면 + 남색 글 */
+.tnpo.on,.tnlot.on,.tnpo.on:hover,.tnlot.on:hover{background:#fff!important;color:var(--tnv)!important}
+.tnpo.on .tnsm,.tnlot.on .tnl{color:#5b6478}
+.tnpo.on .tnpi{background:var(--tnv);color:#fff}
+.tnpo.on .tnneed{color:#c62828}
+.tnlot.on::before,.tnlot.on+.tnlot::before{display:none}
+/* [목록] = 예전 왼쪽 목록을 겹쳐 띄움(간단 버전 · 삭제한 것 · 순서 끌기 · 이름 바꾸기 · 방향키 · Delete) */
+.tn .rail.tnpop{position:absolute;top:44px;left:max(10px,calc((100% - 1640px) / 2));z-index:50;display:flex;flex-direction:column;flex-wrap:nowrap;width:300px;max-height:calc(100vh - 150px);overflow-x:hidden;overflow-y:auto;padding:12px 9px 16px;border:1px solid var(--sj-line2,#d5d9e1);border-radius:8px;background:#fff;box-shadow:0 10px 28px rgba(24,27,34,.18);color:var(--sj-ink,#1f2430);font-size:13px}
+.tn .rail.tnpop .rsz,.tn .rail.tnpop .rgrip{display:none}
+.tn .rail.tnpop .rkids,.tn .rail.tnpop .rtw,.tn .rail.tnpop .rsep{display:revert}
+@media print{.tn{display:none}}
+html.pres .tn .tnlist,html.pres .tn .tnadd,html.pres .tn .tnu{display:none}

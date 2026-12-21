@@ -5198,6 +5198,31 @@ T['수주 137: 할 일 줄 작성일(바뀌지 않음) → ✓ 완료일 · 날�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 138: 목록을 위 두 줄 탭으로 — 고른 업체 탭 + 아랫줄 같은 남색 · 고른 P\u004f · 항차 흰 면 · 우클릭 메뉴 · [목록] 겹친 목록(Esc · Ctrl+\\) · 삭제한 것 · 노트북 폭도 옆 판'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, tn: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(300); await p.waitForTimeout(400);
+  assert.equal(await p.locator('.main.board>.rail').count(), 0, '왼쪽 목록 자리 없음'); assert.ok(await p.locator('.tn .tnr1').count(), '위 탭 줄');
+  const bg = s => p.evaluate(s => { const e = document.querySelector(s); return e && getComputedStyle(e).backgroundColor; }, s);
+  await p.locator('.tn .tnco[data-a="goCo"][data-id]:not([data-id=""])').first().click(); await Z();
+  assert.equal(await bg('.tn .tnco.on'), 'rgb(37, 50, 92)', '고른 업체 탭 남색'); assert.equal(await bg('.tn .tnr2'), 'rgb(37, 50, 92)', '아랫줄도 같은 남색');
+  assert.notEqual(await bg('.tn .tnco:not(.on):not(.tnall):not(.tnmini)'), 'rgb(37, 50, 92)', '안 고른 업체는 남색 아님');
+  const po = p.locator('.tn .tnpo').first(), pid = await po.getAttribute('data-id'); await po.click(); await Z();
+  assert.equal(await bg('.tn .tnpo.on'), 'rgb(255, 255, 255)', '고른 P\u004f = 흰 면'); assert.equal(await p.locator('.tn .tnpo.on').getAttribute('data-id'), pid);
+  if (await p.locator('.tn .tnlot').count()) { await p.locator('.tn .tnlot').first().click(); await Z(); assert.equal(await p.locator('.tn .tnlot.on').count(), 1, '고른 \ud56d\ucc28 표시'); }
+  await p.locator('.tn .tnco.on').click({ button: 'right' }); await Z(); assert.ok(await p.locator('.blkpop [data-a="railAdd"]').count(), '업체 탭 우클릭 = + P\u004f 추가하기'); await p.keyboard.press('Escape'); await Z(); await p.mouse.click(1000, 700); await Z();
+  await p.click('.tn .tnlist'); await Z(); assert.ok(await p.locator('.tn .rail.tnpop').isVisible(), '[목록] = 겹친 목록'); assert.ok(await p.locator('.tn .rail.tnpop .rs-mini').count(), '간단 버전 목록도 그 안에');
+  await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator('.tn .rail').count(), 0, 'Esc 닫힘');
+  await p.keyboard.press('Control+Backslash'); await Z(); assert.equal(await p.locator('.tn .rail').count(), 1, 'Ctrl+\\ 열림');
+  await p.locator('.tn .rail .rco .ri[data-a="goCo"]').last().click(); await Z(); assert.equal(await p.locator('.tn .rail').count(), 0, '업체 고르면 닫힘');
+  const lot = p.locator('.tn .tnlot, .tn .tnpo').last(); const nm = await lot.getAttribute('data-id'); await lot.click({ button: 'right' }); await Z(); await p.click('.blkpop [data-a="blkDel"]'); await Z();
+  assert.ok(await p.locator('.tn .tnu[data-a="tnTrash"]').count(), '지우면 "삭제한 것 n"'); await p.click('.tn .tnu[data-a="tnTrash"]'); await Z();
+  assert.ok(await p.locator('.tn .rail .rtrash.op .rte[data-id="' + nm + '"]').count(), '삭제한 것 = 겹친 목록 안, 되살리기 있음 ' + nm + ' ' + await p.evaluate(() => { const r = document.querySelector('.tn .rail'); return r ? r.querySelector('.rtrash') ? r.querySelector('.rtrash').outerHTML.slice(0, 600) : 'no rtrash' : 'no rail'; })); await p.click('.tn .rail .rtb[data-id="' + nm + '"]'); await Z();
+  await p.locator('.tn .tnco.on').click({ button: 'right' }); await Z(); await p.click('.blkpop [data-a="blkRename"]'); await Z();
+  assert.ok(await p.locator('.tn .rail .rin').count(), '이름 바꾸기 = 겹친 목록의 이름 칸'); await p.keyboard.press('Control+a'); await p.keyboard.type('새이름'); await p.keyboard.press('Enter'); await Z();
+  assert.match(await p.locator('.tn .tnco.on .tx').innerText(), /새이름/, '탭 이름 바뀜');
+  for (const [w, hh] of [[1536, 864], [1366, 768]]) { await p.setViewportSize({ width: w, height: hh }); await p.waitForTimeout(600); const m = await p.evaluate(() => { const b = document.querySelector('.bscroll'); return { side: !!document.querySelector('main.tkpon:not(.tkdock)'), ox: b.scrollWidth > b.clientWidth + 1 }; }); assert.ok(m.side && !m.ox, w + ' 옆 판 · 넘침 없음 ' + JSON.stringify(m)); }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
