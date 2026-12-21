@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":190};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":191};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.20 12:50","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -3727,7 +3727,7 @@ function cardsHtml(arr, full) {
   return h + (open ? '</div>' : '');
 }
 function boardHtml() {
-  BAND_I = 0; TKP = typeof tkpCalc === 'function' ? tkpCalc() : 0;   // 오른쪽 할 일 판 폭(0 = 없음, 66-tkp.js). 아래 sjMainCls · apRowHtml 이 이 값을 봄
+  BAND_I = 0; if (typeof tkpSet === 'function') tkpSet();   // 할 일 판 배치(TKPM 옆 · 아래 · 없음, 66-tkp.js). 아래 sjMainCls · apRowHtml 이 이 값을 봄
   var cos = companies(); if (ui.co && !IX.company[ui.co]) ui.co = ''; if (ui.only && !(IX.cs[ui.only] && IX.cs[ui.only].companyId === ui.co)) ui.only = '';
   if (!cos.length) ui.miniView = 0;
   if (ui.tplView) return SJ && ui.tplView === 2 ? dutyBoardHtml(cos) : SJ && ui.tplView === 3 ? specBoardHtml(cos) : SJ && ui.tplView === 4 ? pjtBoardHtml(cos) : SJ && ui.tplView === 5 ? chlogBoardHtml(cos) : SJ && ui.tplView === 6 ? wkBoardHtml(cos) : SJ && ui.tplView === 7 ? memoBoardHtml(cos) : tplBoardHtml(cos);   // 2 = 업무 분장 (56-duty.js)   // 위쪽 탭 "모듈 틀" (54-modtpl.js)
@@ -3779,9 +3779,9 @@ function boardHtml() {
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> ' + (SJ ? '→ 이을 줄을 눌러 (이미 이어진 줄을 누르면 끊김 · Esc 취소)' : '다음으로 이어질 줄의 점을 눌러.') + '</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   if (SJ && cos.length) banner += pjTopHtml();   // 신규 수주: 칸 머리 위에 상황 합계 · 챙길 것 · 찾기 (51-sjproj.js)
   lastCols = 1;
-  return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + (TKP ? ' tkpon" style="--tkp-w:' + TKP + 'px' : '') + '">' + railHtml(cos) +
-    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + (TKP ? '<div class="tkps">' : '') + '<div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
-    pcvBar() + '<div class="bend" aria-hidden="true"></div></div>' + (TKP ? tkpHtml(list, full) + '</div>' : '') + '</section>' +   // 수주 132: 오른쪽 할 일 판(66-tkp.js)
+  return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + (TKPM ? ' tkpon' + (TKPM === 'd' ? ' tkdock' : '') + '" style="' + tkpStyle() : '') + '">' + railHtml(cos) +
+    '<section class="bpane">' + (SJ ? sjTabStrip() : '') + (TKPM ? '<div class="tkps">' : '') + '<div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
+    pcvBar() + '<div class="bend" aria-hidden="true"></div></div>' + (TKPM ? tkpHtml(list, full) + '</div>' : '') + '</section>' +   // 수주 132: 오른쪽 할 일 판(66-tkp.js)
     '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';
 }
 var ICO_GO = '<svg class="cgo" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
@@ -4645,7 +4645,7 @@ if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'ob
 function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, more: ui.sjf.more || {}, apAll: !!ui.sjf.apAll, apOpen: ui.sjf.apOpen || {}, apOff: !!ui.sjf.apOff, mtf: ui.sjf.mtf || {}, pv: 1 }); }
 var SJC = { 'in': 5, me: 7, cu: 9 }, SJ_COLS = ['in', 'me', 'cu'];
 /* 창 폭에 따른 판 모양 (명세 5-7): w = 넓음(배경 = 왼쪽 칸) · nb = 1560 이하(배경 = 이슈 머리 밑 가로 띠) · ph = 폰 700 이하(한 줄로 세우기) */
-function sjLay() { var w = window.innerWidth - (TKP ? TKP * curZoom() : 0);   // 수주 132: 오른쪽 할 일 판이 있으면 그만큼 좁은 판으로 봄
+function sjLay() { var w = window.innerWidth - (TKPM === 's' ? TKP * curZoom() : 0);   // 수주 132: 오른쪽 할 일 판이 있으면 그만큼 좁은 판으로 봄
   return w <= 700 ? 'ph' : w / curZoom() <= 1560 ? 'nb' : 'w'; }
 ui.sjLay = '';
 function sjMainCls() { var l = ui.sjLay = sjLay(); return ' sj' + (l !== 'w' ? ' nb' : '') + (l === 'ph' ? ' ph' : '') + (apOn() ? ' ap' : ''); }
@@ -6709,9 +6709,9 @@ function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co,
 
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
-  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = TKP ? '' : apTk4(c, lots, open, live);
+  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = TKPM ? '' : apTk4(c, lots, open, live);
   var F = ui.fold || {}, fp = !!F['pc:' + c.id], ft = !!F['tk:' + c.id];   // 수주 104 사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각" = P\u004f 카드 · Task 칸 따로 접기(이 기기에 기억)
-  if (TKP) return '<div class="apr' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '</div>';   // 수주 132: Task = 오른쪽 할 일 판(66-tkp.js tkpBlockHtml)에
+  if (TKPM) return '<div class="apr' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '</div>';   // 수주 132: Task = 오른쪽 할 일 판(66-tkp.js tkpBlockHtml)에
   return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4' + ((t4.match(/class="aptk k\d tkf"/g) || []).length > 1 ? ' tkm' : '') + '">' +   // 맨 위 = P\u004f 머리(55-pohead.js). tkm = 할 일 적힌 Task 칸이 둘 이상(좁은 창에선 2열로)
     t4 + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
 }
@@ -7057,7 +7057,7 @@ var apRO = null, apROel = null;
 /* 모델 표: 두 쪽이 나란히 안 들어가면 위아래(.st). P\u004f 합계(.posum)는 표 오른쪽 끝, 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(.sb, 표가 좁아지지 않게) */
 var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
 /* 재는 값(화면 px) → 쓰는 값(CSS px): 앱 확대(ZM) × 프레젠테이션 두 손가락 확대(--presz). 프레젠테이션 확대 중 다시 재면 칸 높이 · 폭이 확대 배수만큼 두 번 커지던 것 고침(12/20) */
-function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1); }
+function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1) * (TKPM === 's' ? TKPZ : 1); }   // 수주 133: 옆 할 일 판 때문에 P\u004f 카드 쪽을 줄인 배수(66-tkp.js --tkp-z)
 function apQA(cards, sel) { if (!cards) return [].slice.call(document.querySelectorAll(sel)); var o = []; cards.forEach(function (c) { o.push.apply(o, c.querySelectorAll(sel)); }); return o; }   // 이 P\u004f 줄들 안에서만(없으면 화면 전체)
 function pohBrFit(cards) {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
   var M = apQA(cards, '.poh .pomods'), fz = fitZ(); if (!M.length) return;
@@ -7121,7 +7121,7 @@ var CQ_TH = {"ge":[601,1081,1500],"le":[600,680,900,960,1080,1100,1300,2160]}, a
 function apbQ() {
   var b = document.querySelector('.main.sj.ap .bscroll'), de = document.documentElement; if (!b || !CQ_TH) return;
   if (typeof ResizeObserver === 'function' && apbEl !== b) { if (!apbRO) apbRO = new ResizeObserver(function () { if (apbQ()) apFitHead(); }); if (apbEl) apbRO.unobserve(apbEl); apbRO.observe(b); apbEl = b; }
-  var cs = getComputedStyle(b), w = b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), ch = false;
+  var cs = getComputedStyle(b), w = (b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)) / (TKPM === 's' ? TKPZ : 1), ch = false;   // 카드 쪽을 줄여 그리면(66-tkp.js) 안쪽 폭은 그만큼 넓음
   CQ_TH.ge.forEach(function (n) { var on = w >= n; if (de.classList.contains('q-ge' + n) !== on) { de.classList.toggle('q-ge' + n, on); ch = true; } });
   CQ_TH.le.forEach(function (n) { var on = w <= n; if (de.classList.contains('q-le' + n) !== on) { de.classList.toggle('q-le' + n, on); ch = true; } });
   return ch;
@@ -11473,25 +11473,43 @@ if (typeof document !== 'undefined') document.addEventListener('click', function
  * 켜지는 때(tkpCalc): 관리표(Dashboard) · 판 자리(.bpane) 폭이 P\u004f 카드 최소 1088 + 할 일 판 최소 520 이상. 좁은 창 · 폰(PC 버전 축소) · 프레젠테이션 · 간단히 보기 = 예전처럼 P\u004f 카드 밑 Task 카드.
  *   할 일 판 폭 = 남는 폭(520~640). 1920 · 목록 256 이면 576. 왼쪽 목록 폭은 안 건드림.
  * window.__tkpOff = 검사용(예전 배치로 — 기존 검사는 예전 배치 기준, 할 일 판 검사는 harness tkp: true) */
-var TKP = 0;                       // 이번에 그린 할 일 판 폭(0 = 없음). boardHtml 이 그릴 때마다 정함
-var TKP_BOARD = 1088, TKP_MIN = 520, TKP_MAX = 640;
+var TKP = 0, TKPM = '', TKPZ = 1, TKPH = 0;   // 이번에 그린 할 일 판: 폭(옆 판) · 배치('s' 옆 | 'd' 아래 | '' 없음) · P\u004f 카드 쪽 축소 배수 · 높이(아래 판). boardHtml 이 그릴 때마다 tkpSet 으로 정함
+/* 수주 133(12/21 사용자 그림 "왜 할일이 안보이냐?" · "그러면 대부분 컴에서 못써" — 배율 110% + 넓힌 목록 + 브라우저 옆 창이면 판 자리가 1400쯤이라 132 의 기준 1608 에 못 미쳤음):
+ *   폭 기준으로 켜고 끄지 않음. 판 자리 폭 a 에 따라
+ *   ① a ≥ 1088 + 420            = 옆 판(폭 420~640), 카드 그대로
+ *   ② 카드를 84% 까지만 줄이면 됨 = 옆 판 420 + P\u004f 카드 쪽만 조금 작게(--tkp-z, 선적 줄이 1068 밑으로는 못 줄어서)
+ *   ③ 그보다 좁음(노트북 1280 · 1366 · 1440 · 1536) = 화면 아래에 붙는 판(.tkdock): 높이 --tkp-h, 위 경계를 끌어 조절(이 기기에 기억 hc_tkph), 안은 Task1~4 가로 4열(예전 Task 카드 그대로)
+ *   없음 = 손가락 기기(폰 · 태블릿 = 예전 배치) · 판 자리 760 미만 · 높이 380 미만 · 프레젠테이션 · 간단히 보기 · 다른 탭 · 인쇄 */
+var TKP_BOARD = 1088, TKP_MIN = 420, TKP_MAX = 640, TKP_ZMIN = 0.84, TKP_DOCKW = 760, TKP_DOCKH = 380;
+function tkpPane() { var b = document.querySelector('.main.board > .bpane'); return b && b.clientWidth && !document.documentElement.classList.contains('pres') ? b : null; }
 function tkpAvail() {
-  var b = document.querySelector('.main.board > .bpane');
-  if (b && b.clientWidth && !document.documentElement.classList.contains('pres')) return b.clientWidth;
+  var b = tkpPane(); if (b) return b.clientWidth;
   var rw = railOff() ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;   // 처음 그리기 전 · 프레젠테이션에서 나올 때 = 어림(그린 뒤 tkpFix 가 실제 폭으로 다시 봄)
   return window.innerWidth / curZoom() - rw;
 }
-function tkpCalc() {
-  if (!SJ || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return 0;
-  var a = tkpAvail(); return a >= TKP_BOARD + TKP_MIN ? Math.max(TKP_MIN, Math.min(TKP_MAX, Math.floor(a - TKP_BOARD))) : 0;
+function tkpAvailH() {   // 탭 줄 아래 높이
+  var b = tkpPane(), t = b && b.querySelector('.ctabs');
+  return b ? b.clientHeight - (t ? t.offsetHeight : 0) : window.innerHeight / curZoom() - 74;
 }
+function tkpDockH(H) { var sv = +lsGet('hc_tkph', 0) || Math.round(H * 0.42); return Math.max(140, Math.min(H - 200, sv)); }
+function tkpCalc() {   // → { m, w, z, h }
+  var off = { m: '', w: 0, z: 1, h: 0 };
+  if (!SJ || window.__tkpOff || tkpPrint || TOUCH || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
+  var a = tkpAvail(), w = Math.max(TKP_MIN, Math.min(TKP_MAX, Math.floor(a - TKP_BOARD))), z = Math.min(1, Math.floor((a - w) / TKP_BOARD * 1000) / 1000);
+  if (z >= TKP_ZMIN) return { m: 's', w: w, z: z, h: 0 };
+  var H = tkpAvailH(); if (a < TKP_DOCKW || H < TKP_DOCKH) return off;
+  return { m: 'd', w: 0, z: 1, h: tkpDockH(H) };
+}
+function tkpKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + k.h; }
+function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH = k.h; return k; }
+function tkpStyle() { return TKPM === 'd' ? '--tkp-h:' + TKPH + 'px' : '--tkp-w:' + TKP + 'px;--tkp-z:' + TKPZ; }
 /* 그린 뒤: 실제 판 폭으로 다시 따져 달라졌으면 한 번 더 그림(목록 접기 · 목록 폭 끌기 · 프레젠테이션 나오기) */
 var tkpPrint = 0;   // 인쇄(Ctrl+P)하는 동안 = 예전 배치(P\u004f 카드 밑 Task 카드)로 종이에
-if (SJ) { window.addEventListener('beforeprint', function () { if (TKP) { tkpPrint = 1; render(); } }); window.addEventListener('afterprint', function () { if (tkpPrint) { tkpPrint = 0; render(); } }); }
+if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM) { tkpPrint = 1; render(); } }); window.addEventListener('afterprint', function () { if (tkpPrint) { tkpPrint = 0; render(); } }); }
 var tkpFixN = 0;
 function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;
-  if (tkpCalc() === TKP) { tkpFixN = 0; return; }
+  if (tkpKey(tkpCalc()) === tkpKey({ m: TKPM, w: TKP, z: TKPZ, h: TKPH })) { tkpFixN = 0; return; }
   if (++tkpFixN > 2) { tkpFixN = 0; return; }   // 폭이 경계에서 오락가락해도 끝없이 돌지 않게
   if (typing()) pendingRender = true; else render();
 }
@@ -11505,36 +11523,39 @@ function tkpPos(co, full) {   // 왼쪽 판(apBodyHtml)과 같은 P\u004f, 같�
 }
 function tkpLeft(c) { return openTree([c].concat(lotsOfOrder(c).filter(function (l) { return !l.closed === !c.closed; }))).all; }
 function tkpSum(c) { var m = /class="rlmd" title="([^"]*)"/.exec(sjRailPo(c)); return m ? m[1] : ''; }   // 왼쪽 목록 P\u004f 줄과 같은 글 "모델(n대) · … → 도착" (이미 esc 된 글)
+var tkpFull = false;   // 업체 안 화면인지(아래 판 상자 머리에 업체 이름을 붙일지)
 function tkpBlockHtml(c, i) {
   var live = !c.closed, lots = apLots(c), n = tkpLeft(c), num = sjPoNum(c), fold = !!(ui.fold || {})['tk:' + c.id];
-  var T = TKS.map(function (tk, k) { var h = apC4(c, k ? [] : lots, false, live, tk); return { f: !k || /class="apu[ "]/.test(h) || !!String(c['pjProb' + tk] || '').trim() || /class="aplot"/.test(h) || /class="dmore apend"/.test(h), k: k, h: h, tk: tk }; });
+  var T = TKPM === 'd' || fold ? [] : TKS.map(function (tk, k) { var h = apC4(c, k ? [] : lots, false, live, tk); return { f: !k || /class="apu[ "]/.test(h) || !!String(c['pjProb' + tk] || '').trim() || /class="aplot"/.test(h) || /class="dmore apend"/.test(h), k: k, h: h, tk: tk }; });
   var one = function (x) { return '<div class="aptk k' + (x.k + 1) + (x.f ? ' tkf' : ' tke') + '" data-tk="' + x.tk + '"><span class="aptl">Task' + (x.k + 1) + '</span>' + x.h + '</div>'; };
   var F = T.filter(function (x) { return x.f; }), E = T.filter(function (x) { return !x.f; });
   var inner = '<div class="tkpoh">' + apFoldBtn(c, 'tk', '할 일') +
-    '<button type="button" class="tkpgo" data-a="tkpGo" data-id="' + c.id + '" title="왼쪽 화면을 이 P\u004f로 옮기기"><span class="tkpno">' + (i + 1) + '</span>' + sjRailKinds(c) +
+    '<button type="button" class="tkpgo" data-a="tkpGo" data-id="' + c.id + '" title="' + (TKPM === 'd' ? '위' : '왼쪽') + ' 화면을 이 P\u004f로 옮기기">' + (TKPM === 'd' && !tkpFull && IX.company[c.companyId] ? '<span class="tkpco">' + esc(IX.company[c.companyId].name) + '</span>' : '') + '<span class="tkpno">' + (i + 1) + '</span>' + sjRailKinds(c) +
     (rfqIs(c) ? '<b>RFQ</b>' : '<span class="tkpk">P\u004f No.</span>' + (num ? '<b>' + esc(num) + '</b>' : '<b class="need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</b>')) + '<span class="tkpsum">' + tkpSum(c) + '</span></button>' +
     '<span class="tkpn' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">남은 ' + n + '</span></div>' +
-    (fold ? '' : '<div class="apg tk4 tkst">' + F.map(one).join('') + (E.length ? '<div class="tkes">' + E.map(one).join('') + '</div>' : '') + '</div>');
+    (fold ? '' : TKPM === 'd' ? '<div class="apg tk4">' + apTk4(c, lots, apOpen(c), live) + '</div>'   // 아래 판 = 가로 4열(예전 Task 카드와 같은 것)
+      : '<div class="apg tk4 tkst">' + F.map(one).join('') + (E.length ? '<div class="tkes">' + E.map(one).join('') + '</div>' : '') + '</div>');
   return '<section data-hh="' + strHash(inner) + '" class="apr tkpo' + (c.closed ? ' closed' : '') + (fold ? ' ft' : '') + '" data-id="' + c.id + '">' + inner + '</section>';
 }
 function tkpHtml(list, full) {
+  tkpFull = !!full;
   var h = '', tot = 0, cos = companies();
   list.forEach(function (co) {
     var P = tkpPos(co, full), n = 0; P.forEach(function (c) { if (!c.closed) n += tkpLeft(c); }); tot += n;
     if (!P.length && !full) return;
     var shut = !full && !!(ui.coFold && ui.coFold[co.id]);   // 왼쪽에서 접은 업체 = 여기서도 머리만
-    h += '<section class="tkco' + (shut ? ' shut' : '') + '" data-co="' + co.id + '">' + (full ? '' : '<div class="tkcoh"><span class="rcon">' + (cos.indexOf(co) + 1) + '.</span><strong>' + esc(co.name) + '</strong><span class="tkcoc">P\u004f ' + P.length + '개 · 남은 할 일 ' + n + '개' + (shut ? ' · 접어 둠' : '') + '</span></div>') +
+    h += '<section class="tkco' + (shut ? ' shut' : '') + '" data-co="' + co.id + '">' + (full || (TKPM === 'd' && !shut && P.length) ? '' : '<div class="tkcoh"><span class="rcon">' + (cos.indexOf(co) + 1) + '.</span><strong>' + esc(co.name) + '</strong><span class="tkcoc">P\u004f ' + P.length + '개 · 남은 할 일 ' + n + '개' + (shut ? ' · 접어 둠' : '') + '</span></div>') +
       (shut ? '' : P.length ? P.map(tkpBlockHtml).join('') : '<p class="tknone">보이는 P\u004f가 없어</p>') + '</section>';
   });
   var name = full ? esc(IX.company[ui.co].name) : '전체';
-  return '<aside class="tkp" aria-label="할 일"><header class="tkph"><h3>할 일</h3><span class="tkps1">' + name + '</span><span class="tkpn1">남은 ' + tot + '개</span><span class="tkhint">P\u004f 줄을 누르면 왼쪽이 그 P\u004f로</span></header>' +
+  return '<aside class="tkp' + (TKPM === 'd' ? ' dock' : TKP < 480 ? ' nar' : '') + '" aria-label="할 일">' + (TKPM === 'd' ? '<div class="tkrz" title="끌어서 높이 조절 · 두 번 누르면 처음 높이" aria-hidden="true"></div>' : '') + '<header class="tkph"><h3>할 일</h3><span class="tkps1">' + name + '</span><span class="tkpn1">남은 ' + tot + '개</span><span class="tkhint">P\u004f 줄을 누르면 ' + (TKPM === 'd' ? '위' : '왼쪽') + '가 그 P\u004f로</span></header>' +
     '<div class="scroll tkpb bd" data-sc="tkp">' + h + '<div class="tkend" aria-hidden="true"></div></div></aside>';
 }
 /* 머리를 누르면 왼쪽 판이 그 P\u004f로 */
 ACT.tkpGo = function (el) {
   var id = el.getAttribute('data-id'), sc = document.querySelector('.tkps > .bscroll'), r = sc && sc.querySelector('.aptb .apr[data-id="' + id + '"]'); if (!r) return;
   var st = sc.querySelector('.bstick'), off = st ? st.getBoundingClientRect().height : 0;   // 업체 화면 = 위에 붙박이 머리
-  sc.scrollTop += r.getBoundingClientRect().top - sc.getBoundingClientRect().top - off - 12;
+  sc.scrollTop += (r.getBoundingClientRect().top - sc.getBoundingClientRect().top - off - 12) / (window.ZM || 1);   // 잰 값 = 화면 픽셀, 스크롤 = 배율 전 픽셀
   tkpCur(false, id);
   var ph = r.querySelector('.poh') || r; ph.classList.add('tkflash'); setTimeout(function () { ph.classList.remove('tkflash'); }, 1200);
 };
@@ -11550,22 +11571,43 @@ function tkpCur(follow, want) {
   }
   var cur = null;
   [].forEach.call(pb.querySelectorAll('.tkpo'), function (b) { var on = b.getAttribute('data-id') === id; if (b.classList.contains('cur') !== on) b.classList.toggle('cur', on); if (on) cur = b; });
-  if (follow && cur && id !== tkpLast && !pb.contains(document.activeElement)) {
+  var ae = document.activeElement, busy = ae && pb.contains(ae) && /^(TEXTAREA|SELECT)$/.test(ae.tagName) || (ae && ae.tagName === 'INPUT' && ae.type !== 'checkbox' && pb.contains(ae));   // 판에서 쓰는 중(글 칸)일 때만 안 따라감 — 머리 단추 · 체크 칸을 누른 뒤엔 따라감
+  if (follow && cur && id !== tkpLast && !busy) {
     var t = cur.previousElementSibling && cur.previousElementSibling.classList.contains('tkcoh') ? cur.previousElementSibling : cur;
-    pb.scrollTop += t.getBoundingClientRect().top - pb.getBoundingClientRect().top - 4;
+    var to = pb.scrollTop + (t.getBoundingClientRect().top - pb.getBoundingClientRect().top - 4) / (window.ZM || 1); pb.scrollTop = to < 24 ? 0 : to;   // 첫 상자 = 맨 위로
   }
   tkpLast = id;
 }
 /* 그린 뒤(30-core render): 보는 곳(전체 · 업체 · P\u004f 하나)이 바뀌었으면 할 일 판도 맨 위로 — 왼쪽 판이 맨 위로 가는 것과 같게 */
 var tkpView = '';
 function tkpAfter() {
-  if (TKP) { var v = (ui.co || '') + '|' + (ui.only || ''), pb = document.querySelector('.tkp .tkpb'); if (pb && v !== tkpView) { pb.scrollTop = 0; tkpLast = ''; } tkpView = v; tkpCur(); }
+  if (TKPM) { var v = (ui.co || '') + '|' + (ui.only || ''), pb = document.querySelector('.tkp .tkpb'); if (pb && v !== tkpView) { pb.scrollTop = 0; tkpLast = ''; } tkpView = v; tkpCur(); }
   tkpFix();
 }
 if (SJ && typeof document !== 'undefined') document.addEventListener('scroll', function (e) {
-  if (!TKP || !e.target || !e.target.classList || !e.target.classList.contains('bscroll')) return;
+  if (!TKPM || !e.target || !e.target.classList || !e.target.classList.contains('bscroll')) return;
   if (tkpCur.raf) return; tkpCur.raf = requestAnimationFrame(function () { tkpCur.raf = 0; tkpCur(true); });
 }, true);
+
+/* 아래 판 위 경계(.tkrz)를 끌어 높이 조절(이 기기에 기억), 두 번 누르면 처음 높이 */
+var tkpRz = null;
+if (SJ && typeof document !== 'undefined') {
+  document.addEventListener('mousedown', function (e) {
+    var g = e.target.closest && e.target.closest('.tkrz'); if (!g || e.button !== 0) return;
+    var k = document.querySelector('.tkp.dock'); if (!k) return;
+    tkpRz = { y: e.clientY, h: k.offsetHeight, H: tkpAvailH(), cur: 0 }; document.documentElement.classList.add('resizing', 'tkrzing'); e.preventDefault();
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!tkpRz) return;
+    var h = Math.round(Math.max(140, Math.min(tkpRz.H - 200, tkpRz.h - (e.clientY - tkpRz.y) / (window.ZM || 1)))), m = document.querySelector('.main.board.tkdock');
+    tkpRz.cur = h; if (m) m.style.setProperty('--tkp-h', h + 'px');
+  });
+  document.addEventListener('mouseup', function () {
+    if (!tkpRz) return; var h = tkpRz.cur; tkpRz = null; document.documentElement.classList.remove('resizing', 'tkrzing');
+    if (h) { lsSet('hc_tkph', h); TKPH = h; }
+  });
+  document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.tkrz')) { lsSet('hc_tkph', 0); tkpFix(); } });
+}
 
 /* ───────── 시작 ───────── */
 function finishLogin(interactive) {

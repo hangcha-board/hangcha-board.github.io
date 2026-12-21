@@ -5058,7 +5058,7 @@ T['수주 122: P\u004f 목표(12/20 사용자 "야 이거 목표. PO별로 나�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
-T['수주 132: 오른쪽 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 안 보여" → 시안 C) — 넓은 화면 = 카드 옆 판 · 세로로 쌓은 Task · 체크 · 새 줄 · 접기 · 머리 누르면 왼쪽이 그 P\u004f로 · 좁은 창 · 프레젠테이션은 예전 배치'] = async () => {
+T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 안 보여" → 시안 C · "그러면 대부분 컴에서 못써") — 넓으면 카드 옆 판(세로로 쌓은 Task) · 조금 좁으면 카드만 줄인 옆 판 · 더 좁으면 아래 판(1행 4열) · 체크 · 새 줄 · 접기 · 머리 누르기 · 배율 110%'] = async () => {
   const d = apDoc(); d.companies.push({ id: 'cb', u: 1, name: 'BETA (TAINAN)', order: 2, domains: '' });
   d.cases.push({ id: 'b1', u: 1, companyId: 'cb', kind: 'voy', tplId: 'tpl-order', name: 'P\u004f 77', stage: 'won', pjPo: '77', date: '', desc: '', ref: '', order: 4, closed: false, steps: [] });
   d.items.push(Object.assign({}, d.items[0], { id: 'm1', caseId: 'b1', text: 'B 업체 할 일', sjo: 1 }));
@@ -5111,11 +5111,44 @@ T['수주 132: 오른쪽 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀�
   // 프레젠테이션 = 판 없음(예전 배치), 나오면 다시
   await p.click('.ctpres'); await p.waitForTimeout(400); assert.equal(await p.locator('.tkp').count(), 0, '프레젠테이션엔 판 없음'); assert.ok(await p.locator('.bscroll .apr .apg.tk4').count() > 0, '프레젠테이션 = 카드 밑 Task');
   await p.keyboard.press('Escape'); await p.waitForTimeout(500); assert.equal(await p.locator('.tkp').count(), 1, '나오면 다시 판');
-  // 좁은 창 = 예전 배치, 다시 넓히면 판
-  await p.setViewportSize({ width: 1536, height: 900 }); await p.waitForTimeout(500);
-  assert.equal(await p.locator('.tkp').count(), 0, '1536: 판 없음'); assert.equal(await p.locator('.bscroll .apr .apg.tk4').count(), 4, '1536: 카드 밑 Task 카드');
-  assert.deepEqual(await p.$$eval('.apr[data-id="a1"] .apg > .aptk > .aptl', a => a.map(e => e.innerText.trim())), ['Task1', 'Task2', 'Task3', 'Task4'], '좁은 창 = 1행 4열 그대로');
-  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); assert.equal(await p.locator('.tkp').count(), 1, '넓히면 다시 판');
+  // 수주 133(12/21 사용자 "왜 할일이 안보이냐?" · "그러면 대부분 컴에서 못써"): 폭 기준으로 끄지 않음 — 조금 좁으면 카드 쪽만 줄인 옆 판, 더 좁으면 아래 판
+  // P\u004f 카드 끌어 순서 바꾸기(같은 P\u004f 상자가 판에도 있어도) → 판 상자 순서도 따라감
+  const ra = await p.locator('.bscroll .apr[data-id="a2"] .pob1 .pobl').first().boundingBox(), rb = await p.locator('.bscroll .apr[data-id="a1"]').boundingBox();
+  await p.mouse.move(ra.x + 5, ra.y + 5); await p.mouse.down(); await p.mouse.move(ra.x + 5, ra.y - 20, { steps: 3 }); await p.mouse.move(ra.x + 5, rb.y + 30, { steps: 10 }); await Z(); await p.mouse.up(); await p.waitForTimeout(420);
+  assert.deepEqual(await p.$$eval('.bscroll .apr[data-id]', a => a.map(e => e.getAttribute('data-id')).slice(0, 2)), ['a2', 'a1'], '카드 끌기'); assert.deepEqual((await left()).slice(0, 2).map(x => x.split(':')[0]), ['a2', 'a1'], '판 상자 순서도 같이');
+  await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('Control+z'); await Z(); assert.deepEqual((await left()).slice(0, 2).map(x => x.split(':')[0]), ['a1', 'a2'], 'Ctrl+Z');
+  const M = () => p.evaluate(() => { const m = document.querySelector('main'), b = document.querySelector('.bscroll'), k = document.querySelector('.tkp'), ZM = window.ZM || 1, kr = k && k.getBoundingClientRect(), bad = [];
+    document.querySelectorAll('.bscroll .poh').forEach(c => { const cr = c.getBoundingClientRect(); c.querySelectorAll('input,textarea,select,button,b,span').forEach(x => { if (x.offsetParent === null) return; const r = x.getBoundingClientRect(); if (r.width && r.right > cr.right + 1.5) bad.push(x.className); }); });
+    return { dock: m.classList.contains('tkdock'), z: +(m.style.getPropertyValue('--tkp-z') || 1), w: kr ? Math.round(kr.width / ZM) : 0, h: kr ? Math.round(kr.height / ZM) : 0, in: !!kr && kr.right <= innerWidth + 1 && kr.bottom <= innerHeight + 1 && kr.width > 100 && kr.height > 100, nar: !!k && k.classList.contains('nar'), ox: b.scrollWidth > b.clientWidth + 1, docx: document.documentElement.scrollWidth > innerWidth + 1, bad: bad.length, tk4: document.querySelectorAll('.bscroll .apr .apg.tk4').length }; });
+  const goChk = async (id, msg) => { await p.locator('.tkpo[data-id="' + id + '"] .tkpgo').click(); await p.waitForTimeout(300); assert.ok(await p.evaluate((id) => { const sc = document.querySelector('.bscroll'), r = sc.querySelector('.apr[data-id="' + id + '"]').getBoundingClientRect(), v = sc.getBoundingClientRect(), st = sc.querySelector('.bstick'), off = st ? st.getBoundingClientRect().height : 0; return Math.abs(r.top - v.top - off - 12) < 6 || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2; }, id), msg); };
+  // ① 조금 좁음(판 자리 1444): 옆 판 420 + 카드 쪽만 줄임. 줄 = 두 줄(글 위 · 딱지 아래)
+  await p.setViewportSize({ width: 1700, height: 950 }); await p.waitForTimeout(600); let m = await M();
+  assert.ok(!m.dock && m.w === 420 && m.z < 1 && m.z >= 0.84 && m.in && m.nar, '1700: 옆 판 420 + 카드 쪽 축소 ' + JSON.stringify(m)); assert.ok(!m.ox && !m.docx && !m.bad && !m.tk4, '1700: 넘침 · 잘림 없음 ' + JSON.stringify(m));
+  assert.ok(await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"]').evaluate(l => l.querySelector('.tx').getBoundingClientRect().bottom <= l.querySelector('.appic, .apic0, .apdp').getBoundingClientRect().top + 1), '좁은 옆 판: 줄 글 아래에 딱지');
+  assert.ok(await p.locator('.bscroll .apr[data-id="a1"] .poh').evaluate(e => { const r = e.getBoundingClientRect(); return r.width < 1068 && r.width > 880; }), '카드가 줄어 보임(안 넘치고)');
+  await goChk('b1', '축소 상태에서 머리 누르기 = 그 카드로'); await p.evaluate(() => { document.querySelector('.bscroll').scrollTop = 0; }); await p.waitForTimeout(300);
+  assert.equal(await p.locator('.tkpo.cur').getAttribute('data-id'), 'a1'); assert.ok(await p.evaluate(() => document.querySelector('.tkpb').scrollTop < 5), '머리 단추를 누른 뒤에도 왼쪽을 올리면 판이 따라옴');
+  // 화면 배율 110%(사용자 PC): 그래도 판이 보이고 머리 누르기 자리가 맞음
+  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); await p.click('.zm [data-a="zoomStep"][data-d="-1"]'); await p.waitForTimeout(600); m = await M();
+  assert.equal(await p.evaluate(() => window.ZM), 1.1); assert.ok(!m.dock && m.in && !m.ox && !m.docx && !m.bad, '1920 · 110%: 옆 판 ' + JSON.stringify(m)); await goChk('b1', '110%: 머리 누르기 = 그 카드로(배율 감안)');
+  await p.click('.zm [data-a="zoomAuto"]'); await p.waitForTimeout(500);
+  // ② 더 좁음(노트북): 아래 판 — 화면 아래에 붙고 Task1~4 가로 4열, 높이는 위 경계를 끌어 조절 · 기억 · 두 번 누르면 처음 높이
+  for (const [vw, vh] of [[1536, 864], [1366, 768], [1280, 720]]) {
+    await p.setViewportSize({ width: vw, height: vh }); await p.waitForTimeout(600); m = await M();
+    assert.ok(m.dock && m.in && m.h >= 140 && !m.tk4, vw + ': 아래 판 ' + JSON.stringify(m)); assert.ok(!m.ox && !m.docx && !m.bad, vw + ': 넘침 · 잘림 없음 ' + JSON.stringify(m));
+    assert.ok(await p.evaluate(() => { const k = document.querySelector('.tkp').getBoundingClientRect(), b = document.querySelector('.bscroll').getBoundingClientRect(); return Math.abs(k.bottom - innerHeight) < 2 && Math.abs(k.top - b.bottom) < 2 && b.height > 190; }), vw + ': 위 = 카드, 아래 = 할 일 판');
+  }
+  await p.setViewportSize({ width: 1536, height: 864 }); await p.waitForTimeout(600);
+  assert.deepEqual(await p.$$eval('.tkpo[data-id="a1"] .apg > .aptk > .aptl', a => [a.map(e => e.innerText.trim()), new Set(a.map(e => Math.round(e.getBoundingClientRect().top))).size]), [['Task1', 'Task2', 'Task3', 'Task4'], 1], '아래 판 = 1행 4열');
+  assert.equal(await p.locator('.tkpo[data-id="a1"] .tkpgo .tkpco').innerText(), 'ALPHA (AUSTIN)', '아래 판(전체): 상자 머리에 업체 이름'); assert.equal(await p.locator('.tkp .tkcoh').count(), 0);
+  const nA = (await left())[0]; await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"] > input[type=checkbox]').click(); await Z(); assert.notEqual((await left())[0], nA, '아래 판에서 체크'); await p.keyboard.press('Control+z'); await Z(); assert.equal((await left())[0], nA);
+  await goChk('b1', '아래 판 머리 누르기 = 위가 그 카드로');
+  const h0 = (await M()).h, g = await p.locator('.tkrz').boundingBox();
+  await p.mouse.move(g.x + 300, g.y + 4); await p.mouse.down(); await p.mouse.move(g.x + 300, g.y - 76, { steps: 5 }); await p.mouse.up(); await Z();
+  const h1 = (await M()).h; assert.ok(Math.abs(h1 - h0 - 80) <= 2, '경계를 위로 끌면 판이 커짐 ' + h0 + ' → ' + h1); await p.evaluate(() => window.dispatchEvent(new Event('resize'))); await p.waitForTimeout(300); assert.equal((await M()).h, h1, '기억한 높이');
+  await p.locator('.tkrz').dblclick(); await p.waitForTimeout(400); assert.equal((await M()).h, h0, '두 번 누르면 처음 높이');
+  await p.click('.ctpres'); await p.waitForTimeout(400); assert.equal(await p.locator('.tkp').count(), 0, '프레젠테이션엔 아래 판도 없음'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); assert.equal(await p.locator('.tkp.dock').count(), 1);
+  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(500); m = await M(); assert.ok(!m.dock && m.z === 1 && m.w > 480, '넓히면 다시 옆 판 ' + JSON.stringify(m));
   // 다른 탭엔 없음
   await p.locator('.ctabs [data-tn]', { hasText: 'Memo' }).click(); await Z(); assert.equal(await p.locator('.tkp').count(), 0, '다른 탭엔 판 없음');
   assert.deepEqual(h.errors, []); await h.close();
