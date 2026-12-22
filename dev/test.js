@@ -537,10 +537,13 @@ T['업체 메모: 업체 줄 메모 단추 → 떠 있는 상자 없이 업체 �
   assert.equal(await p.locator('.comemoin').count(), 1); assert.equal(await p.locator('.pop').count(), 0);
   const cb = await p.locator('.cohr').first().boundingBox(), mb = await p.locator('.comemoin').boundingBox();
   assert.ok(mb.y >= cb.y + cb.height - 1 && mb.y < cb.y + cb.height + 20, '업체 이름 줄 바로 아래');
-  await p.keyboard.type('담당 바뀜: 1월부터'); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  await p.keyboard.type('담당 바뀜: 1월부터'); await p.keyboard.press('Control+Enter'); await p.waitForTimeout(100);
   assert.equal(await p.locator('.comemoin').count(), 0); assert.equal(await p.locator('.cohr .comemo.has .nd').count(), 1);
   await p.reload(); await p.waitForSelector('.bd');
   await hov(p, '.cohr'); await p.locator('.cohr .comemo').first().click(); assert.equal(await p.locator('.comemoin .bmemo').inputValue(), '담당 바뀜: 1월부터');
+  /* 수주 174: Esc = 닫고, 이번에 친 글은 버림("모든 글 칸 Esc = 원상복구", 전에는 버린 글이 저장됐음) */
+  await p.keyboard.press('End'); await p.keyboard.type(' 버릴글'); await p.keyboard.press('Escape'); await p.waitForTimeout(150); assert.equal(await p.locator('.comemoin').count(), 0);
+  await hov(p, '.cohr'); await p.locator('.cohr .comemo').first().click(); assert.equal(await p.locator('.comemoin .bmemo').inputValue(), '담당 바뀜: 1월부터', 'Esc 로 버린 글은 저장 안 됨');
   await p.keyboard.press('Control+Enter'); await p.waitForTimeout(100); assert.equal(await p.locator('.comemoin').count(), 0);
   assert.deepEqual(h.errors, []); await h.close();
 };
