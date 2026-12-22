@@ -55,7 +55,7 @@ function miniCardHtml(c) {
     [c].concat(lots).forEach(function (g) { var x = miniLinesHtml(g, no); if (g !== c && x) body += '<div class="mlot" data-id="' + g.id + '">' + miniLotName(g) + '</div>'; body += x; });
     if (!body) body = '<div class="mnone">남은 할 일 없음</div>';
   }
-  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="caseRenameDone" data-case="' + c.id + '" placeholder="PO 번호를 쓰고 Enter" aria-label="PO 이름">' + esc(c.name) + '</textarea>'
+  var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="PO 번호를 쓰고 Enter" aria-label="PO 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="goCase" data-id="' + c.id + '" title="' + esc(caseTitle(c)) + ' · 누르면 자세히 보기">' + esc(c.name || '이름 없음') + '</button>';
   return '<div class="mcard' + (ui.miniHi === c.id ? ' mhi' : '') + '" data-id="' + c.id + '" data-co="' + c.companyId + '">' +
     '<div class="mhd">' + nm + urgDot(urgOfCase(c), 'nmd', 'case', c.id) + (co ? '<button type="button" class="mco" data-a="coMoveOpen" data-id="' + c.id + '" title="업체: ' + esc(co.name) + ' · 누르면 업체 바꾸기">' + esc(co.name) + '</button>' : '') +

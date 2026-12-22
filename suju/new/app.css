@@ -4759,8 +4759,14 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.sj.sj .rail .ri.on .rlrfq,html.sj.sj .rail .ri.k.cur .rlrfq{background:var(--k-nav-on-sel)!important;color:var(--k-nav-sel)!important}
   html.sj.sj .rail .ri.on .rlrfqc,html.sj.sj .rail .ri.k.cur .rlrfqc{color:#ffb4ab!important}
   html.sj.sj .ctabs{background:var(--rd-floor)!important;box-shadow:inset 0 -1px 0 var(--rd-rule)!important}
-  html.sj.sj .ctab[aria-selected="true"]:not(.scraptab):not(.chlogtab):not(.tdrag){background:var(--rd-hd)!important;color:#fff!important;box-shadow:none!important;font-weight:600!important}
-  html.sj.sj .ctab[aria-selected="true"]:not(.scraptab):not(.chlogtab):not(.tdrag) small{color:rgba(255,255,255,.72)!important}
+  html.sj.sj .ctab.ctab[aria-selected="true"]:not(.tdrag){background:var(--rd-hd)!important;color:#fff!important;box-shadow:none!important;font-weight:600!important}
+  html.sj.sj .ctab.ctab[aria-selected="true"]:not(.tdrag) small{color:rgba(255,255,255,.72)!important}
+  /* 끝냄 체크 칸은 어디서나 같은 색(검사 F126): 할 일 판 · 모듈 틀 · 간단히 보기 · Memo · Scrap Paper. 급한 정도 · 실패 색은 제 규칙 그대로 */
+  html.sj.sj :is(.ln:not(.sjfail),.memor) input[type=checkbox]:checked{background-color:var(--k-chk-on)!important;border-color:var(--k-chk-on)!important}
+  /* 끝낸 줄 번호: 흰 글이 연한 회색에 묻혀 안 보였음(F125) */
+  html.sj.sj .main.sj .apnum.d{background:var(--rd-th2)!important;color:var(--rd-ink2)!important}
+  /* 끝낸 메모도 고치는 동안은 진한 글(F124) */
+  html.sj.sj .memor.dn .memoin:focus{color:var(--rd-ink)!important}
   /* 목록 줄 이름 바꾸는 칸: 고른 줄(먹색 면)에서도 흰 면 + 먹색 글(전에는 먹색 면에 먹색 글 = 치는 글이 안 보였음) */
   html.rd .rail .ri.redit .rin{background:#fff!important;color:#1b1a17!important;-webkit-text-fill-color:#1b1a17;caret-color:#1b1a17;border-radius:3px;box-shadow:0 0 0 1px #1b1a17 inset}
   /* 뒤로 | 앞으로 띠: 못 누르는 쪽도 읽히게(흐림이 두 번 곱해져 대비 1.6 이었음) */
@@ -4906,6 +4912,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 /* ── 칸 크기(쓰는 칸 · 고르는 칸): 줄 높이 28 = 칸 26 + 위아래 1 ── */
 .main.rdon .poh :is(.pgi,.trkin){box-sizing:border-box;height:26px;line-height:24px;font-size:13px}
 .main.rdon .poh select.pgi{padding-right:19px}
+/* 고른 값이 칸보다 길면 잘리지 않고 칸 안에서 줄을 바꿈(검사 F147 · F089 · F110 · F161, 12/17 "값 자르지 말기") */
+.main.rdon .poh select.pgi:not(.need){height:auto;min-height:26px;padding-top:3px;padding-bottom:3px;line-height:18px;white-space:normal;overflow-wrap:anywhere}
 .main.rdon .poh textarea.apf,.main.rdon .poh textarea.pgi.pota{min-height:26px;padding-top:3px;padding-bottom:3px;line-height:18px;font-size:13px}
 .main.rdon .poh .pou,.main.rdon .poh .potil{font-size:12px;line-height:26px;color:var(--rd-ink3)}
 
@@ -4918,6 +4926,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon .poh .pohd .pohend{margin-left:auto}
 .main.rdon .poh .pohd .pok{font-size:11.5px;font-weight:500;line-height:24px}
 .main.rdon .poh .pohd :is(.pgi,textarea.apf){height:24px;min-height:24px;line-height:22px}
+.main.rdon .poh select.pgi.pomwsel{padding-left:5px;padding-right:15px;background-position:right 5px center}
+.main.rdon .poh .pohd select.pgi:not(.need){height:auto;padding-top:1px;padding-bottom:1px;line-height:20px}
 .main.rdon .poh .pohd textarea.apf.popon{padding-top:1px;padding-bottom:1px;line-height:20px}
 .main.rdon .poh .pohd select.pgsel.pgi:not(.bang):not(.rfqchk){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E")}
 .main.rdon .poh .pohd select.pgsel.pgi.bang:not(.rfqchk){background-image:var(--sj-bang),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E")}
@@ -5161,6 +5171,7 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon .poh .popty .posrow>.pogstc{flex:none}
 .main.rdon .poh .popty .posrow>.poagc{flex:0 1 auto;min-width:96px}   /* 고객사 칸만 8배로 줄어 End-user 가 길면 폭 0 이 됐음 → 똑같이 줄고 바닥 폭 있음 */
 .main.rdon .poh .popty .posrow>.poc{min-width:72px}
+.main.rdon .poh .popty .posrow>.poc:has(select.poeu){min-width:112px}   /* 고객사 이름이 길어도 "고객사와 동일"은 한 줄(검사 F161) */
 
 /* ════ 3 Set-up ════ */
 .main.rdon .poh .posu{display:grid;grid-template-columns:var(--c0) 168px 104px 100px minmax(236px,max-content) minmax(0,1fr);align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
@@ -5300,7 +5311,7 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv{flex:0 1 auto;min-width:0}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv>:is(.pgi,.pomw){flex:0 1 auto;width:auto;max-width:100%}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv>select.pommt{width:calc(136px + var(--rd-tx,0px))}
-.main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv>input.pgi{width:calc(136px + var(--rd-tx,0px))}
+.main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv>:is(input,textarea).pgi{width:calc(136px + var(--rd-tx,0px))}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc.pomtq>.pocv>select.pgi{width:80px}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc.pomtqs>.pocv>select.pgi{width:150px}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc.pochm>.pocv>select.pgi{width:72px}

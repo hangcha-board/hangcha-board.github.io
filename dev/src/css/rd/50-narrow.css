@@ -30,7 +30,7 @@
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv{flex:0 1 auto;min-width:0}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv>:is(.pgi,.pomw){flex:0 1 auto;width:auto;max-width:100%}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv>select.pommt{width:calc(136px + var(--rd-tx,0px))}
-.main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv>input.pgi{width:calc(136px + var(--rd-tx,0px))}
+.main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc>.pocv>:is(input,textarea).pgi{width:calc(136px + var(--rd-tx,0px))}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc.pomtq>.pocv>select.pgi{width:80px}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc.pomtqs>.pocv>select.pgi{width:150px}
 .main.rdon:is(.rdv,.rdp) .poh .pomc .pomt .poc.pochm>.pocv>select.pgi{width:72px}

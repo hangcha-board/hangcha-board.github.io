@@ -465,11 +465,15 @@ function selectCase(id, keepItem, noDrawer) {
 var bip = null;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; });
 ACT.install = function () {
-  ui.menu = false; render();
-  if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) { toast('이미 앱으로 열려 있어'); return; }
-  if (bip) { var e = bip; bip = null; e.prompt(); return; }
-  var ua = navigator.userAgent;
-  toast(/SamsungBrowser/i.test(ua) ? '아래 ≡ 메뉴 → 현재 페이지 추가 → 홈 화면' : /iPhone|iPad/i.test(ua) ? 'Safari 아래 공유 버튼(□↑) → 홈 화면에 추가' : /Android/i.test(ua) ? '크롬 오른쪽 위 ⋮ → 홈 화면에 추가 → 설치' : '크롬: 오른쪽 위 ⋮ → 전송, 저장, 공유 → 페이지를 앱으로 설치. 엣지: … → 앱 → 이 사이트를 앱으로 설치'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { document.getElementById('toast').innerHTML = ''; }, 12000);
+  ui.menu = false;
+  var say = function (t, L) { ui.modal = { type: 'info', title: t, lines: L }; render(); };   // 알림 띠(toast)는 안 뜨므로 창으로(검사 F141: 아이패드에서 눌러도 아무 일이 없었음)
+  if (window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone) { say('이미 앱으로 열려 있어', ['지금 이 화면이 주소창 없는 앱 화면이야.']); return; }
+  if (bip) { var e = bip; bip = null; render(); e.prompt(); return; }
+  var ua = navigator.userAgent, ios = /iPhone|iPad/i.test(ua) || /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;   // 아이패드 사파리는 스스로를 맥이라고 함
+  say('앱으로 설치하는 법', ios ? ['1. 사파리 주소창 옆 공유 단추(네모에서 위로 나가는 화살표)를 눌러.', '2. "홈 화면에 추가"를 골라.', '3. 홈 화면에 생긴 아이콘으로 열면 주소창 없이 열려.'] :
+    /SamsungBrowser/i.test(ua) ? ['1. 아래 ≡ 메뉴를 눌러.', '2. "현재 페이지 추가" → "홈 화면"을 골라.'] :
+    /Android/i.test(ua) ? ['1. 크롬 오른쪽 위 ⋮ 를 눌러.', '2. "홈 화면에 추가" → "설치"를 골라.'] :
+    ['크롬: 오른쪽 위 ⋮ → "전송, 저장, 공유" → "페이지를 앱으로 설치"', '엣지: 오른쪽 위 … → "앱" → "이 사이트를 앱으로 설치"']);
 };
 
 /* 이름(로고)을 누르면 처음 화면: 전체 판, 고른 건·펼친 칸·연결 모드·쓰기 칸 모두 닫음 */

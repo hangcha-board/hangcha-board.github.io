@@ -6,6 +6,7 @@ function fld(label, inner, hint) { return '<label class="fld"><span>' + label + 
 function modalHtml() {
   var m = ui.modal;
   if (m.type === 'confirm') return dlg(m.title, '<p>' + esc(m.body) + '</p>', '<button class="btn sp" data-a="closeModal">취소</button><button class="btn pri" data-a="' + m.act + '">' + esc(m.ok) + '</button>');
+  if (m.type === 'info') return dlg(m.title, m.lines.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''), '<button class="btn pri sp" data-a="closeModal">확인</button>');
   if (m.type === 'adopt') return dlg('이 PC에 있던 자료를 합칠까?', '<p>로그인하기 전에 이 PC에만 저장해 둔 PO가 ' + m.n + '개 있어. 지금 로그인한 계정 자료에 합치면 다른 기기에서도 보여.</p>', '<button class="btn sp" data-a="closeModal">그냥 두기</button><button class="btn pri" data-a="adopt">합치기</button>');
   if (m.type === 'case') return caseDlgHtml(m);
   if (m.type === 'cos') return cosDlgHtml(m);
