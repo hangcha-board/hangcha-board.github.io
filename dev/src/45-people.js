@@ -211,6 +211,7 @@ ACT.pDel = function (el, e) {
 var TI = {
   who: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.4" r="2.6"/><path d="M2.8 13.6c.9-2.5 2.8-3.7 5.2-3.7s4.3 1.2 5.2 3.7"/></svg></i>',
   how: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2.3" y="3.8" width="11.4" height="8.6" rx="1.6"/><path d="M2.8 4.6 8 8.6l5.2-4"/></svg></i>',
+  same: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.6 4.2h10.8"/><path d="M2.6 11h4.6"/><path d="M11.2 8.4v5.2M8.6 11h5.2"/></svg></i>',
   sub: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 2.8v4.6c0 1.2.9 2.1 2.1 2.1H10"/><path d="M8 7.3l2.2 2.2L8 11.7"/><path d="M12.6 2.6v4M10.6 4.6h4"/></svg></i>',
   l: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13 8H3m4-4L3 8l4 4"/></svg></i>',
   r: '<i class="ti" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i>',

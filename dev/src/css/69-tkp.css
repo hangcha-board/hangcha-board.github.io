@@ -40,34 +40,39 @@ html.sj .main.sj.ap .apr.tkpo.closed{opacity:.7}
 .tkpn.z{font-weight:500;color:var(--sj-ink4)}
 html.sj .main.sj.ap .apr.tkpo.cur{border-color:var(--sj-accent);box-shadow:0 0 0 1px var(--sj-accent)}
 .tkpo.cur .tkpoh{background:#dfe4f3}
+/* 수주 157(12/22 사용자 "Task 쪼개진 거 하나로 · 깔끔한 하나의 창처럼 · SCRAP PAPER 이런 느낌처럼"): 판 전체 = 이어진 종이 한 장.
+ * 상자 테 · 사이 틈 · 칸 안의 칸 없음. 나누는 것은 가는 가로줄뿐: P/O 머리 줄 | 해결할 문제 | 할 일(맨 윗줄 단위) | 쓰는 줄. 날짜는 Scrap Paper 처럼 오른쪽 끝 한 세로줄 */
+.tkp{--tks:14px}   /* 종이 양옆 여백 */
+.tkp .tkpb.tkpb{padding:0}
+.tkp .tkco+.tkco{margin-top:0}
+.tkp .tkcoh.tkcoh{padding:12px var(--tks) 6px}
+.tkp .tknone{margin:0;padding:4px var(--tks) 10px}
+html.sj .main.sj.ap .tkp .apr.tkpo{margin:0;border:0;border-radius:0;box-shadow:none}
+.tkp .tkpoh{padding:0 var(--tks) 0 6px}
 html.sj .main.sj.ap .apr.tkpo>.apg.tk4.tkst{display:block;margin:0;border:0;border-radius:0;background:transparent;overflow:visible}
 html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk{display:block}
-html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk+.aptk,html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk+.tkes{box-shadow:inset 0 1px 0 var(--sj-line)}
-html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.aptl{height:28px;padding:0 10px;background:transparent;box-shadow:none;font-size:12.5px}
-html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.apc4{padding:0 10px 8px}
-/* 아무것도 안 적힌 Task = 맨 아래 한 줄에 나란히(이름 + 쓰는 칸) */
-html.sj .main.sj.ap .apr.tkpo>.apg.tk4>.tkes{display:flex;flex-wrap:wrap;overflow:hidden;padding:0;background:#fafbfc}   /* 판 폭에 따라 한 줄 또는 두 줄 — "여기에 입력하세요"가 안 꺾이는 폭 */
-.tkes>.aptk{flex:1 1 172px;min-width:0;display:flex;align-items:center;gap:6px;padding:2px 6px 2px 10px;box-shadow:-1px 0 0 var(--sj-line),0 -1px 0 var(--sj-line)}
-.tkes>.aptk>.aptl{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sj-ink2)}
-.tkes>.aptk>.aptl::before{content:'';flex:none;width:7px;height:7px;border-radius:2px;background:var(--tkc)}
-.tkes>.aptk>.apc4{flex:1;min-width:0}
-.tkes .approb,.tkes .apqw .apnum,.tkes .tplb{display:none}
-html.sj .main.sj.ap .tkes .apqw{margin:0;padding:0}
-html.sj .main.sj .tkes .apqw textarea.apq{padding:3px 1px}
+html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.apc4{min-width:0;padding:0}
+html.sj .main.sj .tkp .apg.tk4 .approb{display:flex;align-items:flex-start;gap:8px;margin:0;padding:6px var(--tks);border-radius:0}
+html.sj .main.sj .tkp .apg.tk4 .approb .apl0{flex:none;width:62px;margin:0;line-height:20px}
+html.sj .main.sj .tkp .apg.tk4 .approb textarea.apf{flex:1;min-width:0;line-height:18px}
+html.sj .main.sj.ap .tkp .apcol{gap:0}
+html.sj .main.sj.ap .tkp .apl .ln{min-height:28px;padding:6px var(--tks);border-radius:0}
+html.sj .main.sj.ap .tkp .apu :is(.ln.subl,.ln.sjif){min-height:24px;margin-left:calc(24px * var(--sd,1));padding-top:4px;padding-bottom:4px}
+html.sj .main.sj.ap .tkp .apu .lu>.ln:not(:last-child){padding-bottom:3px}
+html.sj .main.sj.ap .tkp .apl .ln:is(.subl,.sjif)::after{left:-4px;width:13px}
+html.sj .main.sj.ap .tkp .apu:is(.aphd,.apmid){margin:0;padding:0 var(--tks)}
+html.sj .main.sj.ap .tkp .apu:is(.aphd,.apmid) .ln{padding-left:4px;padding-right:0}
+html.sj .main.sj.ap .tkp .apqw{margin:0;padding:0}
+html.sj .main.sj.ap .tkp .apqw textarea.apq{min-height:32px;padding:7px var(--tks) 7px calc(var(--tks) + 18px);font-size:12.5px;line-height:18px;border-radius:0}
+.tkp .apqw>.tplb{right:var(--tks);top:6px}
+html.sj .main.sj.ap .tkp .aplot{margin:0;padding:0}
+.tkp .aplot>.apl0{padding:8px var(--tks) 2px}
+html.sj .main.sj.ap .tkp .apend{margin:4px var(--tks) 6px}
 /* 머리를 눌러 왼쪽이 그 P/O로 갔을 때: 카드 테를 잠깐 강조 */
 html.sj .main.sj.ap .poh.tkflash{box-shadow:0 0 0 2px var(--sj-accent);transition:box-shadow .2s}
-/* 좁은 옆 판(480 미만): 줄 글이 덜 꺾이게 여백을 줄임 */
-.tkp.nar .tkpb{padding:10px 8px 0 10px}
-html.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.apc4{min-width:0}
 .tkp.nar .tkhint{display:none}
-/* 좁은 옆 판의 할 일 줄 = 두 줄: 윗줄 [번호 · 체크 · 글], 아랫줄 [PIC · 부서 · 시점 · 끝낸 날 · 출처] — 글이 판 폭을 다 써서 서너 줄로 꺾이지 않게. 딱지는 다 그대로(누르는 것도) */
-html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox]){flex-wrap:wrap;row-gap:3px}
-html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>.tx{order:1;flex:1 1 calc(100% - 50px);min-width:0}
-html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>:is(.appic,.apic0,.apdp,.apwh,.apdd,.apdts,.apsrc){order:2}
-html.sj .main.sj.ap .tkp.nar .apl .ln:has(>input[type=checkbox])>:is(.appic,.apic0){margin-left:37px}
-html.sj .main.sj.ap .tkp.nar .apl .ln>.apic0{width:0;min-width:0;margin-right:-6px}
 
-/* 아래 판(좁은 화면): 화면 아래에 붙음. 위 = P/O 카드, 아래 = 지금 보는 P/O 의 Task1~4(가로 4열) */
+/* 아래 판(좁은 화면): 화면 아래에 붙음. 위 = P/O 카드, 아래 = 지금 보는 P/O 의 할 일(옆 판과 같은 목록) */
 html.sj .main.board.tkdock .tkps{flex-direction:column;justify-content:flex-start}
 html.sj .main.board.tkdock .tkps>.bscroll.bd{flex:1 1 0;padding:0 10px}
 .tkp.dock{width:auto;height:var(--tkp-h);position:relative;border-left:0;border-top:1px solid var(--sj-edge);box-shadow:0 -2px 6px rgba(24,27,34,.06)}
@@ -77,15 +82,7 @@ html.sj .main.board.tkdock .tkps>.bscroll.bd{flex:1 1 0;padding:0 10px}
 html.tkrzing,html.tkrzing *{cursor:row-resize!important}
 .tkp.dock .tkph{padding:7px 14px 2px;box-shadow:none}
 .tkp.dock .tkph h3{font-size:15px;line-height:22px}
-.tkp.dock .tkpb{padding:4px 12px 0 14px}
 .tkp.dock .tkend{height:16px}
-.tkp.dock .tkco+.tkco{margin-top:12px}
-.tkp.dock .tkcoh{padding-bottom:4px}
-html.sj .main.sj.ap .apr.tkpo>.apg.tk4:not(.tkst){margin:0;border:0;border-radius:0}   /* 가로 4열 = 예전 Task 카드 모양 그대로, 테는 상자가 가짐 */
-html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk>.aptl{height:26px;background:transparent;font-size:12.5px}
-html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk>.aptl>.apfold{display:none}   /* 접기 단추는 상자 머리에 */
-html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk>.apc4{padding:6px 8px 8px}
-html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk.tkf{flex-grow:4}   /* 할 일이 적힌 칸을 넓게(빈 칸은 쓰는 칸만 들어가면 됨) */
 @media print{ .tkp{display:none} }
 
 /* 수주 134: 옆 판 왼쪽 경계 끌기 = 판 폭(기억), 두 번 누르면 처음 폭 */
@@ -96,20 +93,38 @@ html.sj .main.sj .apr.tkpo>.apg.tk4:not(.tkst)>.aptk.tkf{flex-grow:4}   /* 할 �
 html.tkrwing,html.tkrwing *{cursor:col-resize!important;user-select:none}
 /* 수주 151: 할 일 판 간소화(12/21 사용자 "날짜 크게 말고 훨씬 간소화 · PIC 앞에 붙이지 말고 · 번호 빼고 체크만 · 최대한 작게") — 판 안에서만.
  * 번호 동그라미 · 빈 PIC · 빈 "언제?" · 판 머리 안내 글 뺌. 정한 PIC 은 글 뒤 작게. 날짜 = 12/17 → ✓12/21(52-sjap apMDs). 기본 폭 400 */
-.tkp .ln .apnum,.tkp .apnew .apnum,.tkp .ln:not(:hover)>.appic:not(.on),.tkp .ln .apwh.need,.tkp .tkhint{display:none}
+.tkp .ln .apnum,.tkp .apnew .apnum,.tkp .ln .apwh.need,.tkp .tkhint{display:none}
 .tkp .ln>*{order:2}
 .tkp .ln>input[type="checkbox"],.tkp .ln>.tx{order:0}
-.tkp .ln>.appic.on{order:1;min-width:0!important;height:14px;padding:0 3px;font-size:10.5px;box-shadow:none;color:var(--sj-ink3)}
-html.sj .main.sj.ap .tkp .apl .ln{column-gap:5px;padding:3px 5px;font-size:12.5px;line-height:16px}
-.tkp .ln .apdts{font-size:11.5px}
+.tkp .ln>.appic.on{order:2;min-width:0!important;height:14px;padding:0 3px;font-size:10.5px;box-shadow:none;color:var(--sj-ink3)}
+html.sj .main.sj.ap .tkp .apl .ln{column-gap:5px;font-size:12.5px;line-height:16px}
+/* 줄 = [체크 · 글 | PIC · 날짜]: 날짜는 판 오른쪽 끝에 맞춤(글이 길면 글만 아래로 꺾임) */
+html.sj .main.sj.ap .tkp .apl .ln>.tx{flex:1 1 0;min-width:0}
+.tkp .ln .apdts{order:3;margin-left:auto;font-size:11px}
+/* 아직 안 쓴 빈 줄("같은 계층 줄" 단추) = 옅은 안내 글, 날짜 없음 */
+.ln.blankln>.tx::before{content:'여기에 입력하세요';color:var(--sj-ink4);font-weight:400}
+.ln.blankln :is(.apdts,.apwh){display:none!important}
+html.pres .ln.blankln{display:none!important}
+@media print{.ln.blankln{display:none!important}}
 .tkp .apqw .apnum{display:none}
 /* 하위 줄 쉽게(사용자 "하위목록만 편하게 잘 들어가면 돼"): 판 안 줄에 올리면 ⋯ 거치지 않고 오른쪽 위에 바로 [↳ 하위] [연결] [✕] 아이콘.
  * 담당자 · 방식 단추는 판에선 뺌(PIC 은 줄에 올리면 뒤에 흐린 PIC). 따로 뜨던 [연결하기] 글 단추는 꼬리 아이콘과 겹쳐 숨김 */
-.tkp .ln>.sjlkw,.tkp .ln>.tail::after,.tkp .ln>.tail .who,.tkp .ln>.tail .how,.tkp .ln>.tail .tsep{display:none!important}
-.tkp .ln>.tail{right:3px;padding:0 0 0 12px}
-.tkp .ln:hover>.tail{pointer-events:auto;background:linear-gradient(90deg,transparent,var(--lnbg,#fff) 12px)}
-.tkp .ln:hover>.tail>*{visibility:visible}
+.tkp .ln>.sjlkw,.tkp .ln>.tail::after,.tkp .ln>.tail .how,.tkp .ln>.tail .tsep,.tkp .ln>.appic:not(.on),.tkp .ln>.apic0{display:none!important}
+/* 단추 묶음 = 폭 0 인 자리에서 왼쪽으로 뻗음 → 글 폭 · 줄 높이는 그대로, PIC · 날짜는 안 가려져 늘 누를 수 있음 */
+.tkp .ln>.tail{position:relative;top:0;right:0;order:1;flex:none;width:0;height:20px;margin:-2px 0 -2px -5px;padding:0;justify-content:flex-end;background:none!important}
+.tkp .ln>.tail>*{flex:none}
+.tkp .ln:hover>.tail{pointer-events:auto}
+.tkp .ln:hover>.tail>*{visibility:visible;background:var(--sj-fill)}
+.tkp .ln:hover>.tail>:first-child{box-shadow:-8px 0 6px -2px var(--sj-fill)}
 .tkp .ln>.tail .tt{display:none!important}
 .tkp .ln>.tail .ti{display:inline-grid!important}
 .tkp .ln>.tail button{min-width:20px;padding:0 3px}
-.tkp .ln>.tail .tsub{color:var(--c-accent-t)}
+html.sj .main.sj .tkp .apl .ln>.nowdot{left:2px}
+/* 간단히 보기 카드 · 모듈 틀 카드(폭 260 안팎): 빈 PIC 자리 · 넓은 들여쓰기 때문에 글이 한 글자씩 꺾이던 것 → 판과 같은 들여쓰기, 날짜는 자리가 모자라면 글 아래 오른쪽 끝 */
+html.sj .main.sj .mapl .ln{flex-wrap:wrap}
+html.sj .main.sj .mapl .ln>.tx{flex:1 1 55%;min-width:0}
+html.sj .main.sj .mapl .ln>.apdts{margin-left:auto}
+html.sj .main.sj .mapl .ln>:is(.apic0,.appic:not(.on),.apwh.need){display:none}
+html.sj .main.sj .mapl .ln>.appic.on{min-width:0}
+html.sj .main.sj .mapl .ln:is(.subl,.sjif){margin-left:calc(24px * var(--sd,1))}
+html.sj .main.sj .mapl .ln:is(.subl,.sjif)::after{left:-12px;width:11px}

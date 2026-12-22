@@ -71,6 +71,7 @@ function normDoc(d) {
   COLLS.forEach(function (c) { o[c] = Array.isArray(d && d[c]) ? d[c].filter(function (r) { return r && typeof r.id === 'string'; }) : []; });
   var out = mergeDocs(emptyDoc(), o);
   out.templates.forEach(function (t) { if (t.name === '항차 (장비 납품)' || t.name === '주문 (장비 납품)') t.name = '장비 납품 전체 (한 줄로)'; });
+  if (SJ) tkMerge(out);
   if (SJ) { var CN = {}; out.companies.forEach(function (x) { CN[x.id] = String(x.name || '').trim().toLowerCase(); });
     var ownFix = function (o, d) { if (!o || typeof o !== 'object' || d > 4) return; Object.keys(o).forEach(function (k) { var v = o[k]; if (typeof v === 'string') { if (v.indexOf('\u0001') >= 0) o[k] = v.replace(/\u0001own/g, '').replace(/\u0001/g, ''); } else if (v && typeof v === 'object') ownFix(v, d + 1); }); };   /* 수주 128: 글 칸에 옮겨 붙어 저장된 "직접 입력" 표시 글(화면엔 "▯own" · "rown"처럼 보임) = 지움. 모델 · Main Tool · Set-up 인원 줄 안까지 */
     out.cases.forEach(function (c) { ownFix(c, 0); });
@@ -84,6 +85,29 @@ function sjNameFix(c) {
   var nm = String(c.name || ''), m;
   if (c.pjPo && (m = /^P\u004f (.+?) · \d[\d.\-\/ ]*$/.exec(nm)) && m[1] === String(c.pjPo).trim()) c.name = 'P\u004f ' + m[1];
   else if ((m = /^(\d+\s*차(?: .+?)?) (\d+(?:\.\d+)?)대$/.exec(nm)) && String(c.qty || '').replace(/[^0-9.]/g, '') === m[2]) c.name = m[1];
+}
+/* 수주 157(12/22 사용자 "TASK 1,2,3,4 쪼개진 거 하나로 합쳐 · 내용들도 합쳐"): 옛 Task1~4 자료를 읽을 때마다 할 일 목록 하나로.
+ *  · 맨 윗줄 it.tk('2' · '3' · '4') → 순서 번호 it.sjo 를 칸마다 100만씩 뒤로 밀고 tk 를 지움 = Task1 줄들 → Task2 → 3 → 4, 칸 안 순서는 그대로
+ *  · 해결할 문제 pjProb2~4 → pjProb 한 칸에 줄로 이어 붙임(둘 이상이면 앞에 1. 2. 번호)
+ *  · c.nowItTk(칸마다 직접 지정한 지금 할 일)는 그대로 두고 nowPins(40-board.js)가 차례로 봄
+ * 기록 하나만 보고 정해지는 값이고 u(고친 때)를 안 바꿈 → 어느 기기에서 언제 읽어도 같은 답, 옛 빌드가 쓴 tk 가 다시 들어와도 또 합쳐짐 */
+var TK_STEP = 1e6;
+function sjoKey(x) { return x.sjo != null ? x.sjo : TK_STEP / 2 + (x.c || 0) / 1e10; }   // 순서 번호 없는 줄 = 그 칸 번호 있는 줄들 뒤, 만든 순서
+function tkMerge(d) {
+  var by = {}; d.items.forEach(function (x) { by[x.id] = x; });
+  d.items.forEach(function (x) {
+    if (x.tk == null) return;
+    var n = +x.tk, p = x.parent && by[x.parent], sub = p && !p.del && p.caseId === x.caseId;   // 하위 줄은 윗줄을 따라감
+    if (n >= 2 && n <= 4 && !sub) x.sjo = sjoKey(x) + (n - 1) * TK_STEP;
+    delete x.tk;
+  });
+  d.cases.forEach(function (c) {
+    var K = ['pjProb', 'pjProb2', 'pjProb3', 'pjProb4']; if (!K.slice(1).some(function (k) { return k in c; })) return;
+    var A = []; K.forEach(function (k) { var v = String(c[k] || '').trim(); if (v && A.indexOf(v) < 0) A.push(v); });
+    var n = 0;
+    if (A.length) c.pjProb = A.length < 2 ? A[0] : A.map(function (v) { var m = v.match(/^\d+\. /gm); if (m) { n += m.length; return v; } return (++n) + '. ' + v; }).join('\n');
+    K.slice(1).forEach(function (k) { delete c[k]; });
+  });
 }
 /* 줄 단위로 합치기: 같은 id면 u가 큰 쪽. 같으면 a(이 기기) 것. */
 function mergeDocs(a, b) {
