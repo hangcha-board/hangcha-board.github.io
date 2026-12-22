@@ -177,12 +177,13 @@ if (SJ && typeof document !== 'undefined') {
  *   ② 정보 표가 1배로 안 들어가면 할 일을 300(직접 더 좁혔으면 그 폭)까지 먼저 줄이고, 그다음 정보 표만 통째 축소(--rd-z, 0.55 까지) — 12/21 사용자 "할 일 폭부터 줄이고 그다음 가운데 축소 · 아래로 내리지 마"
  *   ③ 그보다 좁으면(폰 세로 등) 할 일을 정보 표 아래로(.rdv). 정보 표는 폭에 맞춰 축소만
  * 프레젠테이션 · 인쇄 · 간단히 보기 · 검사(__tkpOff) = 예전 줄(P\u004f 카드 밑 Task 카드) 그대로 */
-var RDM = '', RDW = 0, RDZ = 1, RDSUM = false;   // 's' 옆(모니터) | 'v' 아래(좁은 창 · 태블릿) | 'p' 폰 | '' 예전 줄(프레젠테이션 · 인쇄 · 검사)
+var RDM = '', RDW = 0, RDZ = 1, RDSUM = false;   // 's' 옆(모니터) | 'v' 넓은 폰(폴드 펼침 · 태블릿 세로 · 좁은 창) | 'p' 폰 | '' 예전 줄(프레젠테이션 · 인쇄 · 검사)
 var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_VZMIN = 0.5, RD_PW = 620, RD_PZ = 0.62;
 function rdPref() { var v = +lsGet('hc_rdtw', 0); return v ? Math.max(RD_TWMIN, Math.min(RD_TMAX, v)) : 0; }
 function rdFl(z) { return Math.floor(z * 1000) / 1000; }
 /* 폭 나누기: 정보 표는 늘 1144 배치(양옆 때문에 배치가 바뀌지 않음 — 12/21 사용자), 남는 폭은 할 일(300 ~ 640, 끌어서 정하면 그 폭).
- * 자리가 모자라면 할 일을 300까지 줄이고 → 정보 표를 통째로 줄임(0.55배까지) → 그래도 모자라면 할 일이 정보 표 아래로('v') → 폰 폭이면 폰 배치('p') */
+ * 자리가 모자라면 할 일을 300까지 줄이고 → 정보 표를 통째로 줄임(0.55배까지) → 그래도 모자라면 폰과 같은 뼈대('v': 번호 · 이름 → 요약 → 할 일 → 정보 표, 정보 표는 폭에 맞춰 통째 축소) → 폰 폭이면 폰 배치('p').
+ * 168r2: 'v' 를 [번호 | 줄인 정보 표 / 할 일] 에서 폰 뼈대로 바꿈 — 폴드 펼친 폭(690 ~ 860) · 아이패드 세로에서 P\u004f 머리 줄(PO No. 등)이 0.5 ~ 0.7배로 줄어 글씨가 7 ~ 9px 로 보였음 */
 function rdCalc() {
   var off = { m: '', w: 0, z: 1 };
   if (typeof rdPcvSync === 'function') rdPcvSync();
@@ -195,7 +196,7 @@ function rdCalc() {
   else if (room - TKP_LW >= RD_TDEF) { w = Math.min(RD_TCAP, Math.floor(room - TKP_LW)); z = 1; }   // 460 까지만: 목록을 접어 자리가 남아도 할 일은 안 넓어짐(12/21 사용자 "리스트를 접으면 할일도 같이 너무 늘어나"). 더 넓게는 경계를 끌어서(기억)
   else { w = Math.max(RD_TMIN, Math.min(RD_TDEF, Math.floor(room - TKP_LW * RD_ZSOFT))); z = (room - w) / TKP_LW; }
   if (z >= TKP_ZLAST) return { m: 's', w: w, z: Math.min(1, rdFl(z)) };
-  return { m: 'v', w: 0, z: Math.max(RD_VZMIN, Math.min(1, rdFl((a - RD_NO) / TKP_LW))) };
+  return { m: 'v', w: 0, z: Math.max(RD_VZMIN, Math.min(1, rdFl(a / TKP_LW))) };   // 정보 표 = 줄 폭 전체(번호 기둥 없음)
 }
 function rdKey(k) { return k.m + '|' + k.w + '|' + k.z; }
 function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; return k; }
@@ -212,10 +213,10 @@ function rdDigest(c, ph) {
   try { M = pohMods(c, lots).filter(function (x) { return String(x.m || '').trim() || String(x.q || '').trim(); }); } catch (e) { M = []; }
   var ms = M.map(function (x) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return m + (q ? ' ' + q + '대' : ''); }).join(' · ');
   var nx = rows[k], when = k < 0 ? '<i>출하</i><b>모두 끝남</b>' : (lots.length > 1 ? '<em>' + (k + 1) + '/' + lots.length + ' \ud56d\ucc28</em>' : '') + '<i>출하</i>' + rdVal(rdDay(nx.pjShip)) + '<span class="rdga" aria-hidden="true">→</span><i>도착</i>' + rdVal(rdDay(nx.date));
-  var dest = sjRailDestOf(c, String(c.pjPlace || '').trim()), goal = typeof poGoalVal === 'function' ? poGoalVal(c) : c.pjGoal || '', rq = rfqIs(c);
+  var dest = sjRailDestOf(c, String(c.pjPlace || '').trim()), goal = typeof poGoalVal === 'function' ? poGoalVal(c) : c.pjGoal || '', rq = rfqIs(c), pn = ph ? sjPoNum(c) : '';
   var cell = function (cls, lab, v) { return '<span class="rdgc ' + cls + '"><i>' + lab + '</i>' + v + '</span>'; };
   return '<div class="rdg"' + (ph ? '' : ' data-a="apFold" data-k="pc" data-id="' + c.id + '" title="눌러서 정보 표 펼치기"') + '>' +
-    (ph ? cell('rdg-po', rq ? '단계' : 'P\u004f No.', rq ? '<b>RFQ</b>' : rdVal(sjPoNum(c))) : '') +
+    (ph && !rq && !(pn && String(c.name || '').indexOf(pn) >= 0) ? cell('rdg-po', 'P\u004f No.', rdVal(pn)) : '') +   // 폰 뼈대: 이름 줄에 P\u004f 번호가 이미 보이면(이름 = 번호가 보통) · RFQ 면(이름 줄 딱지) 다시 안 적음
     cell('rdg-m', '장비', rdVal(ms)) + '<span class="rdgc rdg-w">' + when + '</span>' + cell('rdg-d', '도착지', rdVal(dest)) + cell('rdg-g', '목표', rdVal(String(goal || '').trim())) +
     (ph ? '' : '<span class="rdgc rdg-o" aria-hidden="true">정보 표<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></span>') + '</div>';
 }
@@ -238,19 +239,19 @@ function rdLotFacts(l) {
   var m = String(l.model || '').trim(), q = qtyBare(l.qty), mq = m || q ? (m || '모델 ?') + (q ? ' ' + q + '대' : '') : '';
   var w = l.pjShipDone ? '<i>출하</i><b class="rdok">끝남</b>' : '<i>출하</i>' + rdVal(rdDay(l.pjShip));
   var t = '출하 ' + (l.pjShipDone ? '끝남' : rdDay(l.pjShip) || '확인 필요') + ' → 도착 ' + (rdDay(l.date) || '확인 필요') + (mq ? ' · ' + mq : '');
-  return '<span class="rdlf" title="' + esc(t) + '">' + w + '<span class="rdga" aria-hidden="true">→</span><i>도착</i>' + rdVal(rdDay(l.date)) + (mq ? '<span class="rdlm">' + esc(mq) + '</span>' : '') + '</span>';
+  return '<span class="rdlf" title="' + esc(t) + '"><span class="rdlw">' + w + '<span class="rdga" aria-hidden="true">→</span><i>도착</i>' + rdVal(rdDay(l.date)) + '</span>' + (mq ? '<span class="rdlm">' + esc(mq) + '</span>' : '') + '</span>';   // 날짜 덩어리(.rdlw) | 모델 · 대수(.rdlm): 묶음이 좁으면 모델이 다음 줄로 내려감(… 로 안 잘림)
 }
 
 function rdC4(c, lots, live, fp) { RDSUM = !!fp; try { return apC4(c, lots, false, live); } finally { RDSUM = false; } }
 function rdRowHtml(c, open, live, fp, ft) {
-  var lots = apLots(c), n = tkpLeft(c), no = poNo(c), P = RDM === 'p';
+  var lots = apLots(c), n = tkpLeft(c), no = poNo(c), P = RDM !== 's';   // P = 폰 뼈대('p' · 'v')
   var badge = no ? '<span class="tkpno ' + poNoK(no) + '" aria-hidden="true">' + no + '</span>' : '';
   var tk = '<div class="rdtk tkp">' + (RDM === 's' ? '<div class="rdrw" title="끌어서 할 일 폭 조절 · 두 번 누르면 처음 폭" aria-hidden="true"></div>' : '') +
     '<div class="tkpoh rdth">' + apFoldBtn(c, 'tk', '할 일') + (P ? '' : badge) + '<b class="rdtt">할 일</b><span class="tkpn' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">남은 ' + n + '</span></div>' +
-    (ft ? rdNext(c, n) : '<div class="apg tk4 tkst"><div class="aptk">' + rdC4(c, lots, live, fp) + '</div></div>') + '</div>';
+    (ft ? rdNext(c, n) : '<div class="apg tk4 tkst"><div class="aptk">' + rdC4(c, lots, live, P || fp) + '</div></div>') + '</div>';   // 폰 뼈대는 할 일이 늘 줄 폭 전체 → 정보 표를 펴도 묶음 머리(출하 → 도착)가 그대로
   var cls = 'apr rdb' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '');
-  if (P) return '<div class="' + cls + '" data-id="' + c.id + '"><div class="rdph">' + badge + '<strong class="rdpn">' + esc(c.name || '') + '</strong><span class="rdpst">' + (rfqIs(c) ? 'RFQ' : 'P\u004f') + '</span></div>' + rdDigest(c, true) + tk +   // 폰: 번호 · 이름 → 요약 → 할 일 → 정보 표(처음엔 접힘 · 펴면 옆으로 밀어서 봄)
-    '<button type="button" class="rdshb" data-a="apFold" data-k="pc" data-id="' + c.id + '" aria-expanded="' + !fp + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg><b>정보 표</b><span>' + (fp ? '펼치기 · 모든 칸 보기 · 고치기' : '접기 · 옆으로 밀어서 봄') + '</span></button><div class="rdsh">' + pohHtml(c, open, live) + '</div></div>';
+  if (P) return '<div class="' + cls + '" data-id="' + c.id + '"><div class="rdph">' + badge + '<strong class="rdpn">' + esc(c.name || '') + '</strong><span class="rdpst">' + (rfqIs(c) ? 'RFQ' : 'P\u004f') + '</span></div>' + rdDigest(c, true) + tk +   // 폰 · 넓은 폰: 번호 · 이름 → 요약 → 할 일 → 정보 표(처음엔 접힘 · 폰은 펴면 옆으로 밀어서 봄)
+    '<button type="button" class="rdshb" data-a="apFold" data-k="pc" data-id="' + c.id + '" aria-expanded="' + !fp + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg><b>정보 표</b><span>' + (fp ? '펼치기 · 모든 칸 보기 · 고치기' : RDM === 'p' ? '접기 · 옆으로 밀어서 봄' : '접기') + '</span></button><div class="rdsh">' + pohHtml(c, open, live) + '</div></div>';
   return '<div class="' + cls + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + (fp ? rdDigest(c) : '') + tk + '</div>';
 }
 /* 그린 뒤: 업체 화면의 붙박이 머리 높이(--rd-st) = 정보 표 · 할 일 머리가 그 밑에 붙음 */
