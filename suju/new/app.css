@@ -4885,6 +4885,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
   html.sj.sj .main.rdon .apr.rdb .poh{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
   html.sj.sj .main.rdon .apr.rdb .poh .pohd{border-radius:0!important}
 }
+/* 172r8 (검사 F146): 옆 배치에서 키 큰 PO 를 굴려 내려가도 그 PO 의 할 일이 머리 밑에 붙어 따라옴. 할 일이 화면보다 길면 할 일만 따로 굴림 */
+.main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{position:sticky;top:calc(var(--rd-st,0px) + var(--rd-hh));z-index:1;max-height:calc(var(--rd-vh,100vh) - var(--rd-st,0px) - var(--rd-hh) - 10px);overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin}
 
 /* ───────── 정보 표(.poh) — 168r3 에서 표 자체를 새로 짬 ─────────
  * 사용자 12/22 20:37 "기본 정보들을 깔끔하면서도 모든 내용 다 담고 싶었던 건데" · "걍 원래꺼 접은거밖에 더돼?"
@@ -5207,6 +5209,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
   html.sj.sj .main.rdon .poh .pomc .pgi{font-size:13px!important}
   html.sj.sj .main.rdon .poh .pomods>.posum{background:var(--rd-th)!important;border:0!important;border-radius:0!important;overflow:visible!important}
 }
+/* 172r8 (검사 F154): 목록에서 고른 항차 = 판의 그 줄에 먹색 굵은 왼쪽 테 + 옅은 면(가지 선을 끄면서 고른 표시까지 꺼져 있었음) */
+.main.rdon .poh .poln.trkr.cur{box-shadow:inset 3px 0 0 var(--rd-ink),inset 0 0 0 1px var(--rd-ink3);background:var(--rd-th2)}
 
 /* ───────── 할 일 칸(.rdtk): 그 P/O 의 해결할 문제 + 할 일 목록 하나 + 쓰는 줄 ─────────
  * 줄 모양 · 올림 단추 · 날짜 자리는 옛 할 일 판 규칙(.tkp …)을 그대로 받음(수주 151 · 159: 번호 없이 체크만 · 날짜 오른쪽 끝 · 종이 한 장). 여기는 자리 · 선 · 촘촘함만. */

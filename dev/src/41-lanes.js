@@ -366,7 +366,7 @@ ACT.railTog = function (el, e) {
   if (TNAV) { if (tnOn()) tnListSet(!ui.tnList); return; }   // 수주 138: [목록] = 겹친 목록 열고 닫기
   if (rdNarrow()) { var on = !document.documentElement.classList.contains('railpeek'); railPeek(false); if (on) railPeek(true); return; }   // 좁은 화면: 손잡이 = 겹친 목록 열고 닫기(폭 기억은 그대로)
   var de = document.documentElement; if (railOff()) lsDel('hc_railoff'); else lsSet('hc_railoff', 1);
-  railPeek(false); railPk.hold = 0; de.classList.add('railanim'); applyRailOff();
+  railPeek(false); railPk.hold = railOff() ? 1 : 0; de.classList.add('railanim'); applyRailOff();   // 수주 173(검사 F150): 손잡이로 접은 직후엔 마우스가 아직 목록 자리에 있어도 겹쳐 띄우지 않음(나갔다 다시 들어오면 뜸)
   var g = document.querySelector('.rail .rgrip'); if (g) g.outerHTML = railGripHtml();
   var b = document.querySelector('.hd .rtog'); if (b) b.outerHTML = railTogHtml();   // 다시 그리지 않음(쓰던 칸 그대로)
   clearTimeout(ACT.railTog.t); ACT.railTog.t = setTimeout(function () {   // 폭이 바뀐 뒤 칸 높이 · 화살표 다시 잼

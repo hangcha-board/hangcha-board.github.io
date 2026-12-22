@@ -1,6 +1,6 @@
 // 앱 껍데기(화면 파일·글꼴·아이콘)만 저장해 두는 작은 일꾼. 자료는 여기 안 거쳐.
-var C = 'sj-shell-v172';
-var FILES = ['./', 'index.html', 'app.js?v=172', 'app.css?v=172', 'manifest.webmanifest', '../fonts/PretendardVariable.woff2', 'icon-192.png', 'icon-512.png'];
+var C = 'sj-shell-v173';
+var FILES = ['./', 'index.html', 'app.js?v=173', 'app.css?v=173', 'manifest.webmanifest', '../fonts/PretendardVariable.woff2', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   // 같은 주소를 쓰는 다른 앱의 저장분은 건드리지 않고, 이 앱의 옛 것만 지움
