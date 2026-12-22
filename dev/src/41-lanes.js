@@ -673,7 +673,7 @@ function boardHtml() {
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> ' + (SJ ? '→ 이을 줄을 눌러 (이미 이어진 줄을 누르면 끊김 · Esc 취소)' : '다음으로 이어질 줄의 점을 눌러.') + '</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   if (SJ && cos.length) banner += pjTopHtml();   // 신규 수주: 칸 머리 위에 상황 합계 · 챙길 것 · 찾기 (51-sjproj.js)
   lastCols = 1;
-  return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + (TKPM ? ' tkpon' + (TKPM === 'd' ? ' tkdock' : '') + '" style="' + tkpStyle() : RDM ? ' rdon rd' + RDM + '" style="' + rdStyle() : '') + '">' + railHtml(cos) +
+  return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + (TKPM ? ' tkpon' + (TKPM === 'd' ? ' tkdock' : '') + '" style="' + tkpStyle() : RDM ? rdCls() + '" style="' + rdStyle() : '') + '">' + railHtml(cos) +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + (tnOn() ? tnHtml(cos) : '') + (TKPM ? '<div class="tkps">' : '') + '<div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
     pcvBar() + '<div class="bend" aria-hidden="true"></div></div>' + (TKPM ? tkpHtml(list, full) + '</div>' : '') + '</section>' +   // 수주 132: 오른쪽 할 일 판(66-tkp.js)
     '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';

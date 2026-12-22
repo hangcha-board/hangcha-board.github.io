@@ -752,11 +752,50 @@ var POH_EX = { m: '확인 필요', q: '확인 필요', 'in': '확인 필요', ch
  *   Main Tool 쪽: 장비명 · Process · 공정 / 총 배기량.
  * 12/19 규칙 그대로: 단가 · 금액은 우리 장비 쪽("메인툴 단가야?") · 금액은 단가 칸 바로 밑 작게 · 챔버 수 칸 없음 · 칠러 채널 사양 / 스크러버 처리 가스는 우리 장비 쪽.
  * 아주 좁아서 두 쪽이 나란히 안 들어가면 위아래로(.st = 52-sjap.js pohBrFit), 화살표는 아래로 */
+/* 새 디자인(suju/new/ 168r3): 모델 표 = 진짜 표 — 칸 이름은 줄마다 되풀이하지 않고 머리 줄에 한 번(.rdmh). 칸 자리는 css/rd/30-sheet.css 의 격자 이름(h-m · h-q …)과 짝 */
+function rdModHead(kind, K) {
+  var c = function (k, t) { return '<i class="h-' + k + '">' + t + '</i>'; };
+  return '<span class="rdmh" aria-hidden="true">' + c('no', 'No.') + c('m', pohModLab(kind)) + (kind === 'scr' ? c('w', '방식') : '') + K.map(function (k) { return c('sp', POH_SPLAB[k]); }).join('') + c('q', '판매 수량') + c('up', '단가 (USD)') + c('amt', '금액') + c('x', '비고') +
+    c('ar', '') + c('mt', '장비명') + (kind === 'scr' ? c('chm', '사용 챔버 수') : '') + c('p', 'Process') + c('s', '공정') + '</span>';
+}
+/* 새 디자인(168r3): 표의 칸 폭은 정해 둔 값이 기본(P\u004f 끼리 세로줄이 맞음). 이름이 긴 P\u004f 만 그 표의 모델명 · 장비명 · PLM Code 칸을 글 길이만큼 넓힘 — 값이 잘려 안 보이지 않게(12/17 "값 자르지 말기").
+ * 넓힌 만큼 비고 칸이 줄어듦. 비고가 100 밑으로 좁아질 만큼 길면(.rdx) 비고를 모델마다 맨 아래 한 줄로 내리고 그 자리를 다 씀. ② 선적은 모델 고르는 칸만 넓힘(도착지 칸이 줄어듦).
+ * 글 폭은 캔버스로 잼(화면을 다시 재지 않음). 칸 숫자는 폭이 같은 숫자(tabular-nums)라 0 으로 바꿔 잼. 글꼴이 늦게 오면 rdFitAgain 이 다시 맞춤 */
+var RD_CV, RD_FF, RD_TXC = {}, RD_FIT = { chi: [150, 136, 142], scr: [130, 112, 104], etc: [150, 140, 208] };   // [모델명 칸 · 장비명 칸 · 비고 칸 폭(정보 표 1144 일 때)] = css/rd/30-sheet.css --gm 과 짝
+function rdTxW(s, wt) {
+  s = String(s == null ? '' : s).trim().replace(/\d/g, '0'); if (!s || typeof document === 'undefined') return 0;
+  var k = wt + s; if (RD_TXC[k] != null) return RD_TXC[k];
+  if (!RD_CV) RD_CV = document.createElement('canvas').getContext('2d');
+  if (!RD_FF) RD_FF = (document.body && getComputedStyle(document.body).fontFamily) || 'sans-serif';
+  RD_CV.font = wt + ' 13px ' + RD_FF;
+  return (RD_TXC[k] = RD_CV.measureText(s).width);
+}
+function rdFit(c, lots) {
+  var B = RD_FIT[pohKindOf(c)] || RD_FIT.etc, mw = 0, tw = 0, pw = 0;
+  pohMods(c, lots).forEach(function (x) {
+    mw = Math.max(mw, rdTxW(x.m, 600)); tw = Math.max(tw, rdTxW(x.mt, 600));
+    (Array.isArray(x.plm) ? x.plm : []).forEach(function (v) { pw = Math.max(pw, rdTxW(v, 500)); });
+  });
+  var ex = Math.max(0, Math.ceil(mw) + 21 - B[0]), et = Math.max(0, Math.ceil(tw) + 33 - B[1]), sum = ex + et, wide = sum > B[2] - 100, room = wide ? B[2] : B[2] - 100;   // 모델명: 좌우 여백 14 · 테 2 · 칸 여백 2 · 여유 3 / 장비명(고르는 칸): ▾ 자리 12 더
+  if (sum > room) { ex = Math.floor(ex * room / sum); et = Math.floor(et * room / sum); }
+  return { x: wide, mx: ex, tx: et, lx: Math.min(90, Math.max(0, Math.ceil(mw) + 31 - 114)), pw: Math.min(200, Math.ceil(pw) + 20) };   // ② 선적의 모델 고르는 칸(기본 114) · PLM Code 칸(기본 96)
+}
+function rdFitCss(f) { return (f.mx ? '--rd-mx:' + f.mx + 'px;' : '') + (f.tx ? '--rd-tx:' + f.tx + 'px;' : '') + (f.lx ? '--rd-lx:' + f.lx + 'px;' : '') + (f.pw > 96 ? '--rd-pw:' + f.pw + 'px;' : ''); }
+function rdFitAgain() {   // 글꼴(Pretendard)이 온 뒤: 먼저 잰 폭은 임시 글꼴 것이라 다시 재서 그 자리에서 고침(다시 그리지 않음)
+  if (!RDM || typeof document === 'undefined') return;
+  RD_TXC = {}; RD_FF = '';
+  [].forEach.call(document.querySelectorAll('.main.rdon .poh[data-id]'), function (el) {
+    var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
+    var f = rdFit(c, pohLots(c)), st = rdFitCss(f);
+    if ((el.getAttribute('style') || '') !== st) { if (st) el.setAttribute('style', st); else el.removeAttribute('style'); }
+    el.classList.toggle('rdx', f.x);
+  });
+}
 function pohModsHtml(c, lots, kind, live) {
   var M = pohMods(c, lots), del = live && M.length > 1, TN = pohUniq(pohTools(c).map(function (x) { return String(x.t || '').trim(); }));   // 물리는 Main Tool 목록 = 아래 카드 장비명
   var K = pohSpecKeys(kind), thing = kind === 'parts' ? '파츠' : '장비', kn = kind === 'chi' ? '칠러' : kind === 'scr' ? '스크러버' : thing;
   var h = '<span class="pomods' + (kind === 'chi' ? ' chi' : kind === 'scr' ? ' scr' : '') + '" role="group" aria-label="GST 모델명 · 판매 수량"><span class="pombx">' +
-    '<span class="pomhd"><span class="pomgt g"><b>우리 ' + thing + '</b><small>GST가 파는 ' + kn + '</small></span><span class="pomgt t"><b>물리는 Main Tool</b><small>우리 ' + thing + '가 연결되는 공정 장비</small></span></span>', seenT = {};
+    '<span class="pomhd"><span class="pomgt g"><b>우리 ' + thing + '</b><small>GST가 파는 ' + kn + '</small></span><span class="pomgt t"><b>물리는 Main Tool</b><small>우리 ' + thing + '가 연결되는 공정 장비</small></span></span>' + (RDM ? rdModHead(kind, K) : ''), seenT = {};
   M.forEach(function (x, i) {
     var L = 'GST 모델명 ' + (i + 1), mfk = 'pohm-' + c.id + '-' + i + '-mt';
     var spec = K.map(function (k) {
@@ -949,6 +988,7 @@ function pohMtTag(t) { return t ? '<span class="pomtt" title="물리는 Main Too
 /* 수주 103 (12/20 사용자 "왜 이리 띄우는 거야? 이유 없어"): 운송 · 인코텀즈 고른 값 = 글 길이만큼만(드롭다운은 원래 가장 긴 보기 "확인 필요" 폭을 차지함) → "해운 · DAP" 한 덩어리. ▾는 마우스 올림 · 고를 때 글 바로 옆에 겹쳐 나옴(옆 글은 안 움직임, 69-chlog.css) */
 var POH_MCV;
 function pohModeFit(cards) {
+  if (RDM) return;   // 새 디자인: 운송 · 인코텀즈는 표의 제 칸
   var A = apQA(cards, '.poh .pomode select.pgsel'); if (!A.length) return;
   var x = POH_MCV || (POH_MCV = document.createElement('canvas').getContext('2d'));
   var W = [].map.call(A, function (el) {   // 읽기(글꼴) 먼저 다 → 쓰기는 뒤에 한꺼번에(번갈아 하면 칸마다 화면 전체를 다시 계산 — 12/20 "프레젠테이션 느려")
@@ -960,6 +1000,7 @@ function pohModeFit(cards) {
 }
 /* 하위 가지 세로 선 = 바로 위 칸(그 x 자리에서 가장 아래 칸) 밑에서 시작(12/20 사용자 "BRANCH로 밑에 매달아"). 위 줄 높이가 칸마다 달라도(공정 밑 "○○ 공정이란?" 등) 선이 떠 보이지 않게 줄마다 잼 */
 function pohBrLineFit(cards) {
+  if (RDM) return;   // 새 디자인: 가지 선 없음(표 줄로 가름)
   var z = fitZ(), B = apQA(cards, '.poh .pomdt.pombr'), V = [];
   [].forEach.call(B, function (b) { b.style.removeProperty('--brt'); });   // --brt = 가지 선(::before)만 움직임 → 다 지우고 · 다 재고 · 다 씀(번갈아 하면 줄마다 화면 다시 잼)
   [].forEach.call(B, function (b) {
@@ -971,6 +1012,7 @@ function pohBrLineFit(cards) {
   V.forEach(function (v) { v[0].style.setProperty('--brt', v[1]); });
 }
 function pohDaysFit(cards) {   // 지우기 · 재기 · 쓰기를 한꺼번에(번갈아 하면 줄마다 화면 다시 잼). 폭 + 왼쪽 여백(-) = 바깥 크기 그대로라 다른 줄에 영향 없음
+  if (RDM) return;   // 새 디자인: 소요일 칸은 표의 한 칸(폭 고정)
   var A = apQA(cards, '.poh .poln .podays'), V = [], z = fitZ();
   [].forEach.call(apQA(cards, '.poh .polines'), function (t) {   /* 수주 150: 경고 글은 칸 옆 한 줄이 기본, 그러면 카드 밖으로 나가는 표만 예전처럼 칸 밑(좁은 창) */
     t.classList.remove('wbelow'); var c = t.closest('.poh'); if (!c) return;
@@ -1163,11 +1205,33 @@ function pohToolsHtml(c, live) {
 }
 function pohHtml(c, open, live) {
   var lots = pohLots(c);
-  return '<div class="poh" data-id="' + c.id + '">' + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
+  var f = RDM ? rdFit(c, lots) : null, st = f ? rdFitCss(f) : '';
+  return '<div class="poh' + (f && f.x ? ' rdx' : '') + '" data-id="' + c.id + '"' + (st ? ' style="' + st + '"' : '') + '>' + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
 }
 
 /* ── 키: 머리 안 칸(.pgi) = Enter · Tab 다음 칸, Shift = 앞 칸, ↑↓ = 같은 표 위 · 아래 줄, Esc = 원래 값. 순서 = 머리 → 줄 칸(textarea.apf)과 이어짐 ── */
-function pohNavList(row) { return [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.pgchk, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); }
+function pohNavList(row) { var L = [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.pgchk, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); return RDM ? rdNavSort(L) : L; }
+/* 새 디자인(168r3): 모델 표는 요소 순서(모델명 · 수량 · 비고 · 사양 · PLM Code · 단가 · Main Tool)와 보이는 순서가 다름 → Enter · Tab 은 보이는 순서로(12/20 "키 순서 = 읽는 순서"):
+ * 윗줄(모델명 → 방식 → 채널 · 인렛 수 → 판매 수량 → 단가 → 비고 → 장비명 → 사용 챔버 수 → Process → 공정) → 아랫줄 왼쪽(채널별 · 최대 처리 용량 · 처리 가스) → 아랫줄 오른쪽(연결 · 확인 필요 · 총 배기량) → PLM Code (→ 비고: 이름이 긴 표 .rdx 는 비고가 맨 아래 줄) */
+function rdNavRank(x) {
+  if (x.closest('.poplmb')) return 80;
+  if (x.closest('.pomt')) return x.closest('.pomdt') ? 60 : 20;
+  if (x.closest('.pomdl')) return 60;
+  if (x.closest('.pomprw')) return 14;
+  if (x.closest('.pomxc')) return x.closest('.poh.rdx') ? 90 : 15;
+  if (x.closest('.pomhl')) return 10;
+  return 40;
+}
+function rdNavSort(L) {
+  var out = [], i = 0;
+  while (i < L.length) {
+    var mc = L[i].closest('.pomc'); if (!mc) { out.push(L[i++]); continue; }
+    var run = []; while (i < L.length && L[i].closest('.pomc') === mc) run.push(L[i++]);
+    run.map(function (x, k) { return [rdNavRank(x), k, x]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (t) { out.push(t[2]); });
+  }
+  return out;
+}
+function rdNavSide(x) { return x.closest('.pomt, .pomdl') ? 'R' : x.closest('.pombx') ? 'L' : ''; }   // 모델 표 안: 우리 장비 쪽 | Main Tool 쪽
 function pohKeyOf(x) { return x.getAttribute('data-fk') ? '[data-fk="' + x.getAttribute('data-fk') + '"]' : sjFxKey(x); }
 function pohVal(el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), dc = el.getAttribute('data-c'); if (!c) return el.value;
@@ -1267,7 +1331,7 @@ function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('
 function pohGeo(el, d) {
   var box = el.closest('.poh'); if (!box) return null;
   var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });
-  var r = el.getBoundingClientRect(), best = null, bs = Infinity;
+  var r = el.getBoundingClientRect(), best = null, bs = Infinity, sd = RDM ? rdNavSide(el) : '', sx;
   L.forEach(function (x) {
     var b = x.getBoundingClientRect(), s;
     if (d === 'l' || d === 'r') {
@@ -1275,6 +1339,8 @@ function pohGeo(el, d) {
       var dx = d === 'r' ? b.left - r.right : r.left - b.right; if (dx < -2) return; s = dx;
     } else {
       if (x.classList.contains('ponin') && el.closest('.poplm')) return;   // PLM Code 칸에서 ↑ ↓ = 항차 줄 사이(왼쪽 가운데 [n] 항차 칸으로 안 샘)
+      if (RDM && x.classList.contains('ponin') && Math.abs(b.left - r.left) > 240) return;   // 새 디자인: "몇 [n] 항차" 칸은 선적 머리 줄 오른쪽 끝 → 왼쪽 칸에서 ↑ ↓ 로 거기까지 건너뛰지 않게
+      if (RDM && sd && (sx = rdNavSide(x)) && sx !== sd) return;   // 새 디자인: 모델 표 안에서 ↑ ↓ 는 같은 쪽(우리 장비 | Main Tool)끼리 — 옆쪽 칸이 세로로 더 가깝다고 그리로 건너뛰지 않게
       var dy = d === 'd' ? b.top - r.bottom : r.top - b.bottom; if (dy < -2) return;
       s = Math.round(dy / 8) * 100000 + Math.abs(b.left - r.left);   // 가장 가까운 줄 → 그 줄에서 왼쪽 끝이 가장 가까운 칸(같은 칸 줄)
     }
@@ -1282,6 +1348,7 @@ function pohGeo(el, d) {
   });
   if (!best && (d === 'l' || d === 'r')) {   // 그 줄 끝이면 앞 · 다음 칸(다음 줄로 이어짐)
     var A = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x.offsetParent !== null && !x.readOnly && !x.disabled; });
+    if (RDM) A = rdNavSort(A);
     best = A[A.indexOf(el) + (d === 'r' ? 1 : -1)] || null;
   }
   return best;
