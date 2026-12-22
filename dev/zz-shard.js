@@ -1,1 +1,0 @@
-const fs=require('fs');for(let n=0;n<4;n++){let s=fs.readFileSync('test.js','utf8');s=s.replace("const only = process.argv[2]; let fail = 0;","const only = ''; let fail = 0, ix = 0;").replace("for (const k of Object.keys(T)) {","for (const k of Object.keys(T)) { if (ix++ % 4 !== "+n+") continue;");fs.writeFileSync('zz-t'+n+'.js',s);}
