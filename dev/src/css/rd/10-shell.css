@@ -1,25 +1,32 @@
 /* ───────── 틀: 바닥 · 탭 줄 · 화면 제목 줄 · 업체 줄 ─────────
- * 자리(왼쪽 폴더 목록 | 위 탭 줄 | 톱니)는 그대로 — 사용자가 여러 번 되돌려 정한 것(12/21). 모양만 새로. */
+ * 자리(왼쪽 폴더 목록 | 위 탭 줄 | 톱니)는 그대로 — 사용자가 여러 번 되돌려 정한 것(12/21). 색 · 모양만 새로(168r3: 먹 + 종이). */
 html.sj body{background:var(--rd-floor)}
 html.sj .main.sj .bscroll.bd{background:var(--rd-floor)}
 
-/* 탭 줄: 고른 탭 = 남색 면 + 흰 글("고른 것은 확 보이게"). 색 · 면은 옛 체계가 !important 로 쥐고 있어 맨 아래 @layer rdtop 에서 */
-html.sj .ctabs{height:38px;padding:0 8px 0 10px;gap:2px;align-items:center}
-html.sj .ctabs .ctab:not(.ctabed){height:28px;min-width:0;padding:0 12px;border-radius:var(--rd-r);font-size:13px}
+/* 탭 줄: 바닥과 같은 면 위에 글만, 고른 탭 = 먹색 면 + 흰 글("고른 것은 확 보이게"). 색 · 면은 옛 체계가 !important 로 쥐고 있어 맨 아래 @layer rdtop 에서 */
+html.sj .ctabs{height:40px;padding:0 8px 0 12px;gap:2px;align-items:center}
+html.sj .ctabs .ctab:not(.ctabed){height:28px;min-width:0;padding:0 12px;border-radius:var(--rd-r);font-size:13px;font-weight:500}
 html.sj .ctabs .ctab:not(.tdrag):not(.scraptab)::after{display:none}
 
 /* 화면 제목 줄(전체 · 업체 이름) + 프레젠테이션 · 찾기 */
-html.sj .main.rdon .bhead{padding:8px 0 0;min-height:0}
-html.sj .main.rdon .bhead .big{font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:28px;color:var(--rd-ink)}
+html.sj .main.rdon .bhead{padding:10px 0 0;min-height:0}
+html.sj .main.rdon .bhead .big{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:28px;color:var(--rd-ink)}
 
-/* 업체 줄 = 굵은 이름 + 아래 남색 굵은 선(업체 사이 구분) */
-html.sj .main.rdon .apco{height:32px;margin:0;padding:0 2px;gap:8px;align-items:center;border-bottom:2px solid var(--rd-nv8)}
+/* 업체 줄 = 굵은 이름 + 아래 먹색 굵은 선(업체 사이 구분) */
+html.sj .main.rdon .apco{height:34px;margin:0;padding:0 2px;gap:8px;align-items:center;border-bottom:2px solid var(--rd-hd)}
 html.sj .main.rdon .apco .apcon strong{font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--rd-ink)}
 html.sj .main.rdon .apco .apcono{font-size:13px;font-weight:600;color:var(--rd-ink3)}
 html.sj .main.rdon .apco .apcoc{font-size:12px;color:var(--rd-ink3)}
 
+/* 왼쪽 목록: 밝은 면 + 오른쪽 가는 선 */
+html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
+
 @layer rdtop{
-  html.sj.sj .ctabs{background:var(--rd-paper)!important;box-shadow:inset 0 -1px 0 var(--rd-rule)!important}
-  html.sj.sj .ctab[aria-selected="true"]:not(.scraptab):not(.chlogtab):not(.tdrag){background:var(--rd-nv8)!important;color:#fff!important;box-shadow:none!important}
+  html.sj.sj .ctabs{background:var(--rd-floor)!important;box-shadow:inset 0 -1px 0 var(--rd-rule)!important}
+  html.sj.sj .ctab[aria-selected="true"]:not(.scraptab):not(.chlogtab):not(.tdrag){background:var(--rd-hd)!important;color:#fff!important;box-shadow:none!important;font-weight:600!important}
   html.sj.sj .ctab[aria-selected="true"]:not(.scraptab):not(.chlogtab):not(.tdrag) small{color:rgba(255,255,255,.72)!important}
 }
+/* 키로 고른 칸(.pnav): 글은 제 색 그대로(바탕 없음). 옛 규칙의 color:inherit 가 요즘 크롬에서는 '끌어 고른 글 = 흰색'을 물려받아 글이 안 보였음 */
+html.sj.rd .pnav::selection{background:transparent;color:currentColor;-webkit-text-fill-color:currentColor}
+/* 금주 변경사항의 "이번 주" 딱지: 옛 푸른 면 → 종이색 체계 */
+html.sj.rd .wknow{background:var(--rd-th2);color:var(--rd-ink2)}

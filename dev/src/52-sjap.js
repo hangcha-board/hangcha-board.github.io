@@ -141,11 +141,10 @@ function apC3(c, lots, open, live) {
 /* 할 일 카드(할 일 판이 없는 배치 = 프레젠테이션 · 인쇄: P\u004f 카드 밑). 수주 157: Task1~4 네 칸 → 한 장(머리 "할 일" + 해결할 문제 + 할 일 줄 + 쓰는 줄 하나). 옛 자료 합치기 = 10-model.js tkMerge */
 function apTaskHtml(c, lots, open, live) { return '<div class="aptk"><span class="aptl">' + apFoldBtn(c, 'tk', '할 일') + '할 일</span>' + apC4(c, lots, open, live) + '</div>'; }
 /* 접기 화살표(P\u004f 카드 머리 맨 왼쪽 · Task 머리 맨 왼쪽). 접으면 머리 줄만 남음 */
-/* 새 디자인(suju/new/)은 접기 기억을 따로 씀(rpc · rtk) → 새 화면에서 "한 줄로" 접어도 지금 앱 화면은 그대로. 폰 배치(RDM 'p')의 정보 표는 처음부터 접혀 있고 편 것만 기억(rpp) */
-/* 새 디자인(RD)은 접기 기억을 따로 둠(지금 앱 것을 안 건드림). 정보 표(pc)는 처음에 접힌 채(요약 한 줄) → 열쇠가 있으면 "펼침": 모니터 · 태블릿 rpo, 폰 rpp(폰에서 편 것이 모니터까지 따라오지 않게).
- * 할 일(tk)은 처음에 펼친 채 → 열쇠 rtk 가 있으면 접힘. 예전 줄을 쓰는 화면(프레젠테이션 · 인쇄)은 rx* 로 따로, 처음엔 다 펼침 */
-function foldK(k, id) { return (!RD ? k : !RDM ? 'rx' + k : k === 'pc' ? (RDM === 'p' ? 'rpp' : 'rpo') : 'r' + k) + ':' + id; }
-function isFold(k, id) { var v = !!(ui.fold || {})[foldK(k, id)]; return RD && RDM && k === 'pc' ? !v : v; }
+/* 새 디자인(RD)은 접기 기억을 따로 둠(지금 앱 것을 안 건드림): 열쇠 r3pc · r3tk(있으면 접힘). 예전 줄을 쓰는 화면(프레젠테이션 · 인쇄)은 rx* 로 따로.
+ * 168r3: 정보 표도 할 일도 처음엔 다 펼침 — 12/22 사용자 "기본정보들이 엄청 중요한건데 접어버리고"(r1 · r2 는 정보 표를 접어 둔 채 시작했음. 그때 열쇠 rpo · rpp 는 안 읽음) */
+function foldK(k, id) { return (!RD ? k : !RDM ? 'rx' + k : 'r3' + k) + ':' + id; }
+function isFold(k, id) { return !!(ui.fold || {})[foldK(k, id)]; }
 function apFoldBtn(c, k, what) {
   var on = isFold(k, c.id);
   return '<button type="button" class="apfold' + (on ? ' on' : '') + '" data-a="apFold" data-id="' + c.id + '" data-k="' + k + '" aria-expanded="' + !on + '" title="' + what + (on ? ' 펼치기' : ' 접기') + '" aria-label="' + what + (on ? ' 펼치기' : ' 접기') + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>';
@@ -460,6 +459,7 @@ function apQA(cards, sel) { if (!cards) return [].slice.call(document.querySelec
 function pohBrFit(cards) {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
   var M = apQA(cards, '.poh .pomods'), fz = fitZ(); if (!M.length) return;
   M.forEach(function (m) { m.classList.remove('st'); m.classList.add('sb'); pohFlowClear(m); });   // ① 먼저 합계를 아래로 → 표가 폭을 다 씀
+  if (RDM) return;   // 새 디자인: 모델 표 · 합계 줄은 제 격자(css/rd/30-sheet.css) — 재서 옮기지 않음
   var D = M.map(function (m) {   // ② 재기
     var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) * fz + 1 : 1e9, over = false, right = 0;
     [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { var r = t.getBoundingClientRect(); if (r.right > lim) over = true; right = Math.max(right, r.right); });
@@ -602,7 +602,7 @@ if (SJ) window.__apUnits = function (cid) { var c = IX.cs[cid]; if (!c) return n
 /* 글꼴(Pretendard)이 늦게 오면 먼저 잰 칸 높이가 틀려 글이 잘리거나 빈 줄이 생김 → 글꼴이 다 오면 칸 높이를 다시 잼(값 자르지 말기, 사용자 12/17) */
 (function () {
   if (!SJ || typeof document === 'undefined' || !document.fonts) return;
-  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.remove('apfit'); }); apLzRun(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
+  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { if (RDM) rdFitAgain(); var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.remove('apfit'); }); apLzRun(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
   if (document.fonts.ready) document.fonts.ready.then(again);
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again);
 })();
