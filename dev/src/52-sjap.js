@@ -49,6 +49,7 @@ function apBodyHtml(list, full) {
     }
     h += '</section>';
   });
+  if (pjQ() && h.indexOf('<div class="apr') < 0 && h.indexOf('data-hh=') < 0) h += '<p class="apnf">"' + esc(String(ui.pj.q || '').trim()) + '" — 찾는 글이 든 P\u004f 가 없어. 찾기 칸을 비우면 다 보여.</p>';
   var ML = full ? [] : miniAll();
   return h + '</div>' + after + (ML.length ? miniGridHtml(ML, '', '간단히 보기') : '') + '</div>';
 }
@@ -344,6 +345,7 @@ CHG.apSet = function (el) {
   if ((f === 'pjShip' || f === 'pjPoD') && v && !dateOk(v, f === 'pjShip')) return dateBad(el, true);   // 이상한 날짜는 저장 안 함(12/20)
   if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now(), f === 'pjPoD'), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17). 출하일 = 앞으로 올 날, PO 날짜 = 지난 날
   var sel = '[data-fk="apf-' + c.id + '-' + f + '"]';
+  if (f === 'pjEndU' && c.pjEuSame && v === (c.pjEndU || '') && (!v || Date.now() - escAt < 300)) { ui.pohOwn = ''; if (!rendering) render(); return; }   // "직접 입력"을 열었다가 안 적고 나옴 · Esc = "고객사와 동일" 그대로(검사 F044: 비워졌음)
   if ((f === 'pjGoal' ? poGoalVal(c) : c[f] || '') === v && !(f === 'pjEndU' && c.pjEuSame)) { showSaved(sel, v); return; }   // P\u004f 목표 = 안 고친 P\u004f는 업체 목표를 보여 주므로 그 값과 비교(비우면 빈 값으로 저장)   // End-user "직접 입력"으로 같은 글을 다시 적어도 동일 표시는 풂
   change(function () {
     if (f === 'pjAgent' && !c.pjEuSame && typeof pjEuSame === 'function' && pjEuSame(c)) c.pjEuSame = '1';   // 예전 자료(End-user 글 = 고객사 글)는 고객사를 고쳐도 계속 "고객사와 동일"(12/20)

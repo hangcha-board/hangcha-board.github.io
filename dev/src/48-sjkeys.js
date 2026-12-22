@@ -60,6 +60,10 @@ function sjMoveStep(it, dir) {   // dir -1 위 · +1 아래. 바뀌었으면 tru
   var rest = all.filter(function (x) { return x.id !== it.id; }), k2 = rest.indexOf(nb2);
   rest.splice(dir < 0 ? k2 : k2 + 1, 0, it); sjRenum(rest); return true;
 }
+ACT.sjMove = function (el, e) {   // 줄 메뉴 "위로 · 아래로 옮기기"
+  if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], P = ui.pop; if (!it) return;
+  change(function () { sjMoveStep(it, +el.getAttribute('data-v')); ui.pop = P; }, '순서를 바꿨어');
+};
 if (SJ) document.addEventListener('keydown', function (e) {
   if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || ui.modal || ui.tab !== 'board') return;
   var ae = document.activeElement, ed = ae && ae.classList && ae.classList.contains('tedit') ? ae : null;

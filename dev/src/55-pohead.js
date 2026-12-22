@@ -1271,11 +1271,12 @@ function pohVal(el) {
 }
 function pohVert(el, d) {
   var card = el.closest('.potl') || el.closest('.pomch'), f = el.getAttribute('data-f');
+  if (card && RDM === 's' && rdNavSide(el)) return '';   // 새 디자인 옆 배치(검사 F003): 연결 · 확인 필요가 오른쪽 Main Tool 쪽으로 갔으니 적힌 차례 말고 화면에서 바로 위 · 아래 칸(pohGeo, 같은 쪽끼리)으로
   if (card) {   // Main Tool 카드: 카드 안 위 · 아래 줄(같은 칸이 있으면 그 칸, 없으면 그 줄 첫 칸)
     var m = el.closest('[data-mr]'), M = [].slice.call(card.querySelectorAll('[data-mr]')), nm = m && M[M.indexOf(m) + d], qm = nm && (nm.querySelector('.pgi[data-f="' + f + '"]') || nm.querySelector('.pgi'));
     return qm ? qm.getAttribute('data-fk') : '';
   }
-  var r = el.closest('[data-pgr]'); if (!r) return '';
+  var r = el.closest('[data-pgr]'); if (!r || RDM === 's' && r.getAttribute('data-pgr') === 'm' && rdNavSide(el)) return '';   // 새 디자인: 모델 줄에서 ↓ = 그 모델의 채널 줄 · PLM Code 먼저
   var R = [].slice.call((r.closest('.sudt') || r.parentNode).querySelectorAll('[data-pgr="' + r.getAttribute('data-pgr') + '"]')), n = R[R.indexOf(r) + d], q = n && n.querySelector('.pgi[data-f="' + f + '"]');
   return q ? q.getAttribute('data-fk') : '';
 }

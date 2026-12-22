@@ -358,3 +358,4 @@ html.sj.pres .bscroll .apic0{display:none!important}
 .main.sj.ap .apdts{position:relative;z-index:4;background:var(--lnbg,#fff);border-radius:3px}
 .main.sj .ln:has(.apdts:hover)>.sjlkw{visibility:hidden}
 .main.sj.ap .ln>.tail{z-index:5}   /* ⋯ 는 날짜보다 위(맨 끝 20px) */
+.apnf{margin:14px 2px;font-size:13px;line-height:20px;color:var(--c-text2)}   /* 찾는 글이 없을 때(검사 F021) */

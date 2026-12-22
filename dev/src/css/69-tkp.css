@@ -95,7 +95,7 @@ html.tkrwing,html.tkrwing *{cursor:col-resize!important;user-select:none}
  * 번호 동그라미 · 빈 PIC · 빈 "언제?" · 판 머리 안내 글 뺌. 정한 PIC 은 글 뒤 작게. 날짜 = 12/17 → ✓12/21(52-sjap apMDs). 기본 폭 400 */
 .tkp .ln .apnum,.tkp .apnew .apnum,.tkp .ln .apwh.need,.tkp .tkhint{display:none}
 .tkp .ln>*{order:2}
-.tkp .ln>input[type="checkbox"],.tkp .ln>.tx{order:0}
+.tkp .ln>input[type="checkbox"],.tkp .ln>:is(.tx,.tedit){order:0}   /* 고치는 칸(.tedit)도 글 자리 그대로(검사 F075: 누르면 딱지가 앞으로 튀고 글이 78px 밀렸음) */
 .tkp .ln>.appic.on{order:2;min-width:0!important;height:14px;padding:0 3px;box-shadow:none;color:var(--sj-ink3)}
 html.sj .main.sj.ap .tkp .apl .ln{column-gap:5px}   /* 글씨 크기 · 줄 높이는 62-sjap 한 곳(13 / 16) */
 /* 줄 = [체크 · 글 | PIC · 날짜]: 날짜는 판 오른쪽 끝에 맞춤(글이 길면 글만 아래로 꺾임) */
@@ -138,7 +138,7 @@ html.sj .main.sj .mapl .ln:is(.subl,.sjif)::after{left:-12px;width:11px}
 .mapl .ln.ln>.tail button{min-width:17px;width:17px;padding:0}
 .mapl .ln>.apdts{order:2}
 /* 모듈 틀 카드: 날짜 자리(68)를 늘 비워 두고, 올리면 날짜 대신 그 자리에 단추 → 글도 안 가리고 줄도 안 움직임(틀의 날짜는 눌러 고치는 값이 아님) */
-html.sj .main.sj .tcard .mapl .ln>.tx{flex-basis:110px}
+html.sj .main.sj .tcard .mapl .ln>.tx{flex-basis:76px}   /* 110 이면 기한이 2026.12.30 처럼 길 때 날짜가 아랫줄로 떨어짐(검사 F056) */
 html.sj .main.sj .tcard .mapl .ln>.apdts{flex:0 0 68px;flex-wrap:wrap;justify-content:flex-end}
 html.sj .main.sj .tcard .mapl .ln:not(:has(>.apdts))>:is(.tx,.tedit){margin-right:68px}
 .tcard .mapl .ln.ln>.tail{order:3}

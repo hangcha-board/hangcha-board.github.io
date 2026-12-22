@@ -1084,7 +1084,7 @@ function blkPopHtml(p) {
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(name) + '</div>' +
     (SJ && p.rail && p.k === 'case' && !isLot(IX.cs[p.id]) && !IX.cs[p.id].closed ? '<button data-a="railAddSub" data-id="' + p.id + '">+ \ud56d\ucc28 추가하기</button>' : '') +
     (SJ && p.k === 'co' ? '<button data-a="railAdd" data-id="' + p.id + '">+ P\u004f 추가하기</button>' : '') + urg +   // 수주 업체(목록 · 판 업체 띠) 우클릭 첫 줄(사용자 12/19 밤 "+ 없애라, 우클릭해서 추가하게")   // 수주 목록 P\u004f 줄(사용자 12/19 "+ 없애자 · 우클릭하면 첫 번째를 + 항차 추가하기")
-    (p.rail ? '<button data-a="blkRename">이름 바꾸기</button>' : '') + (p.k === 'case' ? miniMenuBtn(IX.cs[p.id]) + coMoveHtml(p) : '') + (p.k !== 'band' ? '<button data-a="blkDup">복제 <span class="mut">Ctrl+D</span></button>' : '') +
+    (p.rail && !(SJ && p.k === 'case' && isLot(IX.cs[p.id])) ? '<button data-a="blkRename">이름 바꾸기</button>' : '') + (p.k === 'case' ? miniMenuBtn(IX.cs[p.id]) + coMoveHtml(p) : '') + (p.k !== 'band' ? '<button data-a="blkDup">복제 <span class="mut">Ctrl+D</span></button>' : '') +
     (SJ && !p.rail && p.k !== 'band' ? '' : '<button class="pdel" data-a="blkDel">삭제하기 <span class="mut">(' + (p.k === 'band' ? 'Ctrl+Z' : 'Ctrl+Z · 7일 보관') + ')</span></button>') + '</div>';   // 수주 앱(사용자 12/17): 판의 머리(업체 · PO · 항차 헤딩)는 못 지움. 지우기는 왼쪽 목록에서
 }
 /* 빌드 71: 급한 정도 고르기 (줄 · 항차 · PO · 업체 공통). 같은 값을 다시 고르면 그대로 닫힘 */
@@ -1153,6 +1153,7 @@ function delTargets(b) {
   if (a === 'pohLotDel') return pohLotDelEls(id, parseInt(b.getAttribute('data-k'), 10));
   if (a === 'caseDelQuick') return markEls('case', id);
   if (a === 'coDelQuick') return markEls('co', id);
+  if (/^(duty|spell|spec)Del$/.test(a) && ui.pop && ui.pop.type === a.slice(0, -3)) { var tr = document.querySelector({ dutyDel: '.dutyr', spellDel: '.spr', specDel: '.specr' }[a] + '[data-i="' + ui.pop.i + '"]'); return tr ? getComputedStyle(tr).display === 'contents' ? [].slice.call(tr.children) : [tr] : []; }   // 업무 분장 · 표기 규칙 · 제품 스펙(검사 F063)
   if (a === 'blkDel' && ui.pop && ui.pop.type === 'blk') return markEls(ui.pop.k, ui.pop.id);
   if (a === 'itEnd' && (it = IX.item[id])) return markEls('items', endSet(it).map(function (x) { return x.id; }).join(','));   // '끝' = 같은 갈래(같은 색 화살표) 줄 + 거기 딸린 다 끝난 하위
   if (a === 'pOut') { var w = b.closest('.whow'); return w ? [w] : []; }
@@ -1164,7 +1165,7 @@ function delTargets(b) {
 var delMarkBtn = null;
 function delMarkClear() { delMarkBtn = null; [].forEach.call(document.querySelectorAll('.delmark'), function (x) { x.classList.remove('delmark'); }); }
 function delMarkAt(t) {
-  var b = t && t.closest ? t.closest('[data-a="sjsDel"],[data-a="sjIssueDel"],[data-a="itDelete"],[data-a="caseDelQuick"],[data-a="coDelQuick"],[data-a="blkDel"],[data-a="pohLotDel"],.pop [data-a="itEnd"],[data-a="pOut"],[data-a="factDel"],[data-a="pDel"],[data-a="coMemoClr"]') : null;
+  var b = t && t.closest ? t.closest('[data-a="sjsDel"],[data-a="sjIssueDel"],[data-a="itDelete"],[data-a="caseDelQuick"],[data-a="coDelQuick"],[data-a="blkDel"],[data-a="pohLotDel"],.pop [data-a="itEnd"],[data-a="pOut"],[data-a="factDel"],[data-a="pDel"],[data-a="coMemoClr"],.pop [data-a="dutyDel"],.pop [data-a="spellDel"],.pop [data-a="specDel"]') : null;
   if (b === delMarkBtn) return;
   delMarkClear(); if (!b) return;
   delMarkBtn = b; delTargets(b).forEach(function (x) { x.classList.add('delmark'); });
@@ -1394,7 +1395,7 @@ document.addEventListener('touchstart', function (e) {
 var lpcT = 0, lpcX = 0, lpcY = 0, lpcNat = 0, lpcAt = 0, lpcHold = 0;
 document.addEventListener('contextmenu', function (e) { if (e.isTrusted) lpcNat = Date.now(); }, true);
 document.addEventListener('touchstart', function (e) {
-  clearTimeout(lpcT); lpcT = 0; lpcHold = 0;   // 새로 누름 = 앞의 길게 누르기는 끝난 것
+  clearTimeout(lpcT); lpcT = 0; lpcHold = 0; lpcAt = 0; window.__lpAt = 0;   // 새로 누름 = 앞의 길게 누르기는 끝난 것(메뉴가 뜬 뒤 0.7초 안에 누른 항목이 씹히던 것도)
   var t0 = e.target; if (!SJ || !t0 || !t0.closest || !e.touches || e.touches.length !== 1 || tdg || ui.linkFrom) return;
   if (t0.closest('.ln[data-id]') && !t0.closest('.pop') || t0.closest('.pop,.dlg,.mbox') || t0 === document.activeElement && /^(INPUT|TEXTAREA)$/.test(t0.tagName)) return;   // 할 일 줄은 위에서 · 쓰는 중인 칸은 글 고르기 그대로
   var t = e.touches[0], at = Date.now(); lpcX = t.clientX; lpcY = t.clientY;
@@ -1409,6 +1410,16 @@ document.addEventListener('touchmove', function (e) { var TT = e.touches || [], 
 document.addEventListener('touchend', function () { clearTimeout(lpcT); lpcT = 0; if (lpcHold) { lpcHold = 0; lpcAt = Date.now(); window.__lpAt = lpcAt; } }, { passive: true, capture: true });
 document.addEventListener('touchcancel', function () { clearTimeout(lpcT); lpcT = 0; lpcHold = 0; }, { passive: true, capture: true });
 document.addEventListener('click', function (e) { if (lpcHold || lpcAt && Date.now() - lpcAt < 700) { lpcHold = 0;   /* 메뉴가 뜨며 누르던 요소가 사라지면 touchend 가 안 옴 → 뗄 때 오는 첫 누름을 버림 */   /* 메뉴가 손가락 밑에 떴어도 뗄 때 그 항목이 눌리지 않게 */ e.preventDefault(); e.stopPropagation(); lpcAt = 0; } }, true);
+/* 손가락(검사 F170): 줄에 올려야 보이는 단추(담당자 · 하위 · 연결 · ✕)가 손가락이 닿는 순간 나타나 글 끝을 누르면 그 단추가 눌렸음
+ * → 누르기 시작한 것이 그 단추가 아니면 처음 누른 글을 누른 것으로. 단추가 보인 다음 다시 누르면 그 단추 */
+var tapEl = null, tapAt = 0;
+document.addEventListener('touchstart', function (e) { tapEl = e.touches && e.touches.length === 1 ? e.target : null; tapAt = Date.now(); }, { passive: true, capture: true });
+document.addEventListener('click', function (e) {
+  var t0 = tapEl; if (!SJ || !t0 || !e.isTrusted || e.defaultPrevented || Date.now() - tapAt > 1500 || !e.target.closest) return;
+  var b = e.target.closest('.ln .tail,.ln>.sjlkw,.ln>.xdel'); if (!b || b.contains(t0) || !document.contains(t0) || !t0.closest('.ln[data-id]') || t0.closest('.ln[data-id]') !== b.closest('.ln[data-id]')) return;
+  tapEl = null; e.preventDefault(); e.stopPropagation();
+  t0.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY }));
+}, true);
 /* 줄 위에서 시작한 손가락 움직임을 막을 수 있게 빈 처리를 미리 달아 둠(실제 처리는 lpMove).
  * 수주 161: 예전엔 화면 전체(document)에 달아서, 두 손가락 확대 · 밀기마다 브라우저가 앱 답을 기다려야 했음(자료가 많아 바쁘면 확대가 안 먹음) → 끌 수 있는 줄에만 */
 var tchNo = function () {};

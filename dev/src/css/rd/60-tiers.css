@@ -1,0 +1,78 @@
+/* ───────── 헤딩 계층(177r12) ─────────
+ * 12/23 사용자 "계층별로 헤딩들이 더 잘 보여야 돼. 높은 계층이 디폴트로 많이 진하고 점점 낮추는 거 그라데이션으로".
+ * 화면 어디서나 같은 계층 = 같은 진하기: 업체(--rd-l1 먹색) → P/O(--rd-l2) → 항차 · 구역 1 기본 2 선적 3 Set-up(--rd-l3) → 칸 이름(--rd-l4).
+ * 진하기는 계층이 쓰므로 고른 줄은 다른 꼴로 표시: 흰 면 + 굵은 먹색 테 + 왼쪽 막대(세 계층 모두 · 올려도 그대로).
+ * 줄 안의 딱지 · 숫자 · 폴더 · 번호는 --k-nav-* 를 그 줄에서 바꿔 끼워 저절로 읽히는 색이 됨(97-ant.css 가 읽음). 새 부품도 --k-nav-* 만 쓸 것. */
+
+/* ── 왼쪽 목록 ── */
+@layer rdtop{
+  html.sj.sj.rd .rail .rco>.ri[data-id]{background:var(--rd-l1)!important;
+    --k-nav-tx:#fff;--k-nav-tx2:rgba(255,255,255,.82);--k-nav-tx3:rgba(255,255,255,.76);--k-nav-ico:rgba(255,255,255,.45);--k-nav-ico2:rgba(255,255,255,.82);--k-cnt-bg:rgba(255,255,255,.2);--k-cnt-tx:#fff}
+  html.sj.sj.rd .rail .rco>.ri[data-id]:hover{background:var(--rd-l1-h)!important}
+  html.sj.sj.rd .rail .ri.k:not(.k2)[data-id]{background:var(--rd-l2)!important;
+    --k-nav-tx:#fff;--k-nav-tx2:#fff;--k-nav-tx3:rgba(255,255,255,.88);--k-nav-tag-bg:rgba(27,26,23,.42);--k-nav-tag-tx:#fff;--k-nav-danger:#ffc9c2;--k-nav-warn:#ffd98a;--k-cnt-bg:rgba(27,26,23,.42);--k-cnt-tx:#fff}
+  html.sj.sj.rd .rail .ri.k:not(.k2)[data-id]:hover{background:var(--rd-l2-h)!important}
+  html.sj.sj.rd .rail .ri.k.k2[data-id]{background:var(--rd-l3)!important;
+    --k-nav-tx:var(--rd-ink);--k-nav-tx2:var(--rd-ink);--k-nav-tx3:var(--rd-ink2);--k-nav-tag-bg:rgba(27,26,23,.13);--k-nav-tag-tx:var(--rd-ink)}
+  html.sj.sj.rd .rail .ri.k.k2[data-id]:hover{background:var(--rd-l3-h)!important}
+  /* 구역 이름(본 버전 목록 · 간단 버전 목록) = 면 없이 진한 글 */
+  html.sj.sj.rd .rail .rsech .tx{color:var(--rd-ink)!important;font-weight:700!important}
+  html.sj.rd .rail .ri:is(.on,.k.cur)::before{background:var(--rd-ink)!important}   /* 고른 줄로 가는 가지 선 */
+  html.sj.sj.rd .rail .ri.k .rmco{color:var(--k-nav-tx3)!important;opacity:1!important}   /* 간단 버전 목록의 둘째 줄(업체 이름) */
+  /* 고른 줄: 전체 · 카드로 모아 보기 · 업체 · P/O · 항차 모두 같은 표시 */
+  html.sj.sj.rd .rail .ri:is(.on,.k.cur),html.sj.sj.rd .rail .ri:is(.on,.k.cur):hover,
+  html.sj.sj.rd .rail .rco>.ri.on[data-id],html.sj.sj.rd .rail .rco>.ri.on[data-id]:hover,
+  html.sj.sj.rd .rail .ri.k.cur[data-id][data-id],html.sj.sj.rd .rail .ri.k.cur[data-id][data-id]:hover{
+    background:var(--rd-paper)!important;color:var(--rd-ink)!important;box-shadow:inset 0 0 0 2.5px var(--rd-ink),inset 5px 0 0 var(--rd-ink)!important;
+    --k-nav-on-sel:var(--rd-ink);--k-nav-on-sel2:var(--rd-ink2);--k-nav-sel:#fff;--k-nav-tx3:var(--rd-ink2);--k-nav-danger:var(--rd-red-tx);--k-nav-warn:var(--rd-amb-tx)}
+}
+/* 면이 생긴 줄끼리 붙지 않게 */
+html.rd .rail .rkids{gap:3px;margin-top:3px}
+html.rd .rail .rco{margin-top:4px}
+/* 고른 줄의 왼쪽 막대(5px)가 딱지 · 글을 덮지 않게 모든 줄을 처음부터 그만큼 안쪽에서 시작(고를 때 글이 밀리지 않음) */
+html.rd .rail .ri.k,html.rd .rail .ri.k.k2{padding-left:9px}
+/* 항차 줄도 모델명이 길면 "…" 대신 줄을 바꿔 끝까지(12/17 "값 자르지 말기") */
+html.rd .rail .ri.k.k2{height:auto;min-height:20px}
+html.rd .rail .ri.k.k2 .tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:16px;padding:2px 0}
+
+/* ── 가운데 ── */
+/* 업체 = 계층 1: 전체 화면의 업체 줄 · 업체를 골랐을 때 판 머리의 업체 이름 */
+html.sj .main.rdon .apco{padding:0 10px 0 6px;border-bottom:0;border-radius:var(--rd-r);background:var(--rd-l1);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html.sj .main.rdon .apco .apcon strong{color:#fff}
+html.sj .main.rdon .apco :is(.apcono,.apcoc,.apcof,.pm,.comemo){color:rgba(255,255,255,.8)}
+html.sj .main.rdon .apco .comemo:hover{color:#fff}
+html.sj .main.rdon .apco :is(.pm,.comemo):hover{background:rgba(255,255,255,.18);color:#fff}
+html.sj .main.rdon .apcog:first-of-type{margin-top:8px}
+.main.rdon .btitle h2:has(>.bttl[data-k="co"]){padding:0 6px;border-radius:var(--rd-r);background:var(--rd-l1);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.main.rdon .btitle .bttl[data-k="co"]:not(:focus){background:transparent;color:#fff;-webkit-text-fill-color:#fff}
+/* P/O 머리(정보 표 머리 · 할 일 머리) = 계층 2 */
+.main.rdon .apr.rdb{--k-hd:var(--rd-l2);--k-ac-h:var(--rd-l2-h);--k-hd-tx2:rgba(255,255,255,.84);--k-hd-warn:#ffd0ca}
+html.rd .main .mcard:not(.tcard){--k-hd:var(--rd-l2)}   /* 간단히 보기의 작은 카드도 P/O */
+/* 구역 머리(1 기본 · 2 선적 · 3 Set-up · 판매 구도 · Deliver to) = 계층 3, 칸 이름 줄 = 계층 4 */
+.main.rdon .poh{--k-sec-bg:var(--rd-l3);--k-sec-n-bg:var(--rd-l1);--k-sec-line:transparent}
+.main.rdon .poh .pomhd{--k-gh-bg:transparent;--k-gh-tx2:var(--rd-ink2);--k-gh-sh:none;background:var(--rd-l3)}
+.main.rdon .poh .popty .pobnd{--k-gh-bg:var(--rd-l3);--k-gh-tx2:var(--rd-ink2);--k-gh-sh:none}
+.main.rdon .poh :is(.poln.poh0,.pon){--k-lbl:var(--rd-ink)}
+.main.rdon .poh .poln.poh0,.main.rdon .poh .posuh>span,.main.rdon.rdp .poh .posur.posuh{background:var(--rd-l3)}
+.main.rdon .poh .posu .posur.posuh.posuh>span,.main.rdon .poh .poln.poh0 :is(small,.podlx),.main.rdon .poh .pomgt.t::before{color:var(--rd-ink)}
+.main.rdon .poh .rdmh{background:var(--rd-l4)}
+.main.rdon .poh .pomods .rdmh.rdmh.rdmh>i{color:var(--rd-ink2)}
+.main.rdon .poh .posrow{--k-lbl:var(--rd-ink2)}
+.main.rdon .poh .popty .posrow{background:linear-gradient(var(--rd-l4),var(--rd-l4)) 0 0 / 100% 22px no-repeat}
+/* 할 일 칸: "n항차 할 일" = 계층 3, "해결할 문제" 이름표 = 계층 4 */
+.main.rdon .rdtk .aplot>.apl0{--k-lbl:var(--rd-ink);padding:4px var(--tks);background:var(--rd-l3)}
+.main.rdon .rdlh>.apl0{--k-lbl:var(--rd-ink);background:var(--rd-l3)}
+.main.rdon .rdtk .approb .apl0{--k-lbl:var(--rd-ink2);background:var(--rd-l4)}
+/* 진한 머리 위 급한 점 = 흰 테(빨간 점이 묻히지 않게) */
+@layer rdtop{
+  html.sj.sj.rd .main.rdon .poh .pohd.pohd :is(.pgi,textarea.apf):not(:focus)::placeholder{color:rgba(255,255,255,.78)!important;-webkit-text-fill-color:rgba(255,255,255,.78)!important}   /* 진한 머리 위 "확인 필요" */
+  html.sj.sj.rd .main.rdon :is(.apco,.pohd) .ud,html.sj.sj.rd .main .mcard .mhd .ud{box-shadow:0 0 0 1.5px #fff!important}
+}
+
+/* ── 프레젠테이션(읽기 전용 · 옛 배치)도 같은 계층 ── */
+html.sj.rd.pres .main.sj.ap .apco{margin:6px 0;padding:0 10px;border-radius:var(--rd-r);background:var(--rd-l1)}
+html.sj.rd.pres .main.sj.ap .apco .apcon strong{color:#fff}
+html.sj.rd.pres .main.sj.ap .apco :is(.apcono,.apcoc,.apcof){color:rgba(255,255,255,.8)}
+html.sj.rd.pres .main .poh{--k-hd:var(--rd-l2);--k-hd-tx2:rgba(255,255,255,.84);--k-hd-warn:#ffd0ca;--k-sec-bg:var(--rd-l3);--k-sec-n-bg:var(--rd-l1);--k-gh-bg:var(--rd-l4)}
+html.sj.rd.pres .main .poh .pobl small{color:var(--rd-ink2)}
+html.sj.rd.pres .main .apg.tk4{--k-hd:var(--rd-l2)}

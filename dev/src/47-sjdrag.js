@@ -75,6 +75,9 @@ function sgMove(e) {
     sg.on = true; document.documentElement.classList.add('dragging');
     try { window.getSelection().removeAllRanges(); } catch (x) {}
     var z = window.ZM || 1, r0 = sg.el.getBoundingClientRect(), g = dgEl('dghost', 'dghost2', ''), cl = (sjIsHead(it) ? sg.el.closest('.sjih') || sg.el.closest('.apu') || sg.el : sg.el).cloneNode(true);
+    if (sg.el.closest('.apl')) {   // 할 일 판 줄: 줄을 통째로 복사하면 판 밖이라 모양이 깨짐(숨겨 둔 단추 · 번호가 다 드러났음, 검사 F081) → 글만
+      var gn = subTree(it).length; cl = document.createElement('div'); cl.className = 'gtx'; cl.textContent = itemText(it) + (gn ? ' + 딸린 줄 ' + gn + '개' : '');
+    }
     cl.classList.remove('csel'); g.appendChild(cl); g.style.width = Math.min(r0.width, 520) / z + 'px'; sg.gx = sg.x - r0.left; sg.gy = sg.y - r0.top;
     (sjIsHead(it) ? sg.el.closest('.sji') || sg.el.closest('.apu') || sg.el : sg.el).classList.add('dsrc');
   }

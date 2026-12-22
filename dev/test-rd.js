@@ -43,7 +43,20 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
 
   // ── 색: 남색 없음, 머리 줄 = 먹색 ──
   const col = await E(() => { const cs = (s, pr) => getComputedStyle(document.querySelector(s))[pr]; const navy = /rgb\(0, 33, 64\)|rgb\(0, 21, 41\)|rgb\(37, 50, 92\)/, hit = []; document.querySelectorAll('.main.board *, .ctabs, .ctabs *').forEach(e => { const c = getComputedStyle(e); if (navy.test(c.backgroundColor + c.color + c.borderTopColor + c.backgroundImage)) hit.push(String(e.className).slice(0, 24)); }); return { row: cs('.apr.rdb', 'backgroundImage'), th: cs('.rdtk>.rdth', 'backgroundColor'), rail: cs('.main.board>.rail', 'backgroundColor'), floor: cs('.bscroll', 'backgroundColor') + '|' + cs('body', 'backgroundColor'), navy: hit.slice(0, 5) }; });
-  ok(/rgb\(36, 35, 31\)/.test(col.row) && /36, 35, 31/.test(col.th) && col.navy.length === 0, '색: P/O 머리 줄 · 할 일 머리 = 먹색, 남색 쓰인 곳 0', col);
+  ok(/rgb\(97, 93, 82\)/.test(col.row) && /97, 93, 82/.test(col.th) && col.navy.length === 0, '색: P/O 머리 줄 · 할 일 머리 = 계층 2 진한 회색, 남색 쓰인 곳 0', col);
+
+  // ── 헤딩 계층(177r12, 12/23 사용자 "높은 계층이 많이 진하고 점점 낮추는 거 그라데이션으로"): 업체 → P/O → 항차 · 구역 → 칸 이름, 목록과 가운데가 같은 진하기, 고른 줄 = 흰 면 + 굵은 먹색 테 ──
+  for (let i = 0; i < 9; i++) { const c = p.locator('.rail .rtw[aria-expanded="false"]'); if (!(await c.count())) break; await c.first().click(); await Z(120); }
+  const tier = await E(() => { const L = c => { const m = c.match(/[\d.]+/g).map(Number); return m[0] * .2126 + m[1] * .7152 + m[2] * .0722; }, bg = s => { const e = document.querySelector(s); return e ? Math.round(L(getComputedStyle(e).backgroundColor)) : -1; };
+    return { co: bg('.rail .rco>.ri:not(.on)'), po: bg('.rail .ri.k:not(.k2):not(.cur)'), lot: bg('.rail .ri.k.k2:not(.cur)'), mco: bg('.main .apco'), mpo: bg('.rdtk>.rdth'), sec: bg('.poh .pomhd'), sec2: bg('.poh .poh0'), sec3: bg('.poh .posuh>span'), col: bg('.poh .rdmh') }; });
+  ok(tier.co >= 0 && tier.co + 30 < tier.po && tier.po + 60 < tier.lot, '계층: 목록 업체 → P/O → 항차로 갈수록 옅음', tier);
+  ok(tier.mco === tier.co && tier.mpo === tier.po && tier.sec === tier.lot && tier.sec2 === tier.sec && tier.sec3 === tier.sec && tier.sec + 20 < tier.col, '계층: 가운데 업체 줄 · P/O 머리 · 구역 머리 = 목록과 같은 진하기, 칸 이름 줄이 가장 옅음', tier);
+  for (const [s, n] of [['.rail .rco>.ri[data-id]', '업체'], ['.rail .ri.k:not(.k2)', 'P/O'], ['.rail .ri.k.k2', '항차']]) {
+    await p.locator(s).first().click(); await Z(400);
+    const g = await E(() => { const e = document.querySelector('.rail .ri.on, .rail .ri.k.cur'), c = getComputedStyle(e); return [c.backgroundColor, c.boxShadow, getComputedStyle(e.querySelector('.tx')).color]; });
+    ok(g[0] === 'rgb(255, 255, 255)' && /27, 26, 23.*2\.5px inset/.test(g[1]) && /5px 0px 0px 0px inset/.test(g[1]) && g[2] === 'rgb(27, 26, 23)', '고른 ' + n + ' 줄 = 흰 면 + 굵은 먹색 테 + 왼쪽 막대', g);
+  }
+  await p.locator('.rail .rall').first().click(); await Z(400);
 
   // ── 칸에 쓰고 Enter = 저장 + 다음 칸 ──
   const goal = p.locator('.apr.rdb textarea.pogli').first(); await goal.click(); await p.keyboard.press('Control+a'); await p.keyboard.type('스모크 목표'); await p.keyboard.press('Enter'); await Z();

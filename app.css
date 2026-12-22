@@ -2110,6 +2110,7 @@ html.sj.pres .bscroll .apic0{display:none!important}
 .main.sj.ap .apdts{position:relative;z-index:4;background:var(--lnbg,#fff);border-radius:3px}
 .main.sj .ln:has(.apdts:hover)>.sjlkw{visibility:hidden}
 .main.sj.ap .ln>.tail{z-index:5}   /* ⋯ 는 날짜보다 위(맨 끝 20px) */
+.apnf{margin:14px 2px;font-size:13px;line-height:20px;color:var(--c-text2)}   /* 찾는 글이 없을 때(검사 F021) */
 
 /* ───────── 줄마다 날짜 (53-dates.js, 두 앱) ─────────
  * 날짜 딱지 = 글 바로 앞 작은 회색 딱지(경과 · 일어난 일처럼 날짜가 맨 앞)(오늘 = 강조색, 지남 = 빨강), 누르면 그 자리에서 쓰는 칸. 꼬리 "+ 날짜"는 다른 꼬리 단추와 같은 규칙 */
@@ -3466,7 +3467,7 @@ html.tkrwing,html.tkrwing *{cursor:col-resize!important;user-select:none}
  * 번호 동그라미 · 빈 PIC · 빈 "언제?" · 판 머리 안내 글 뺌. 정한 PIC 은 글 뒤 작게. 날짜 = 12/17 → ✓12/21(52-sjap apMDs). 기본 폭 400 */
 .tkp .ln .apnum,.tkp .apnew .apnum,.tkp .ln .apwh.need,.tkp .tkhint{display:none}
 .tkp .ln>*{order:2}
-.tkp .ln>input[type="checkbox"],.tkp .ln>.tx{order:0}
+.tkp .ln>input[type="checkbox"],.tkp .ln>:is(.tx,.tedit){order:0}   /* 고치는 칸(.tedit)도 글 자리 그대로(검사 F075: 누르면 딱지가 앞으로 튀고 글이 78px 밀렸음) */
 .tkp .ln>.appic.on{order:2;min-width:0!important;height:14px;padding:0 3px;box-shadow:none;color:var(--sj-ink3)}
 html.sj .main.sj.ap .tkp .apl .ln{column-gap:5px}   /* 글씨 크기 · 줄 높이는 62-sjap 한 곳(13 / 16) */
 /* 줄 = [체크 · 글 | PIC · 날짜]: 날짜는 판 오른쪽 끝에 맞춤(글이 길면 글만 아래로 꺾임) */
@@ -3509,7 +3510,7 @@ html.sj .main.sj .mapl .ln:is(.subl,.sjif)::after{left:-12px;width:11px}
 .mapl .ln.ln>.tail button{min-width:17px;width:17px;padding:0}
 .mapl .ln>.apdts{order:2}
 /* 모듈 틀 카드: 날짜 자리(68)를 늘 비워 두고, 올리면 날짜 대신 그 자리에 단추 → 글도 안 가리고 줄도 안 움직임(틀의 날짜는 눌러 고치는 값이 아님) */
-html.sj .main.sj .tcard .mapl .ln>.tx{flex-basis:110px}
+html.sj .main.sj .tcard .mapl .ln>.tx{flex-basis:76px}   /* 110 이면 기한이 2026.12.30 처럼 길 때 날짜가 아랫줄로 떨어짐(검사 F056) */
 html.sj .main.sj .tcard .mapl .ln>.apdts{flex:0 0 68px;flex-wrap:wrap;justify-content:flex-end}
 html.sj .main.sj .tcard .mapl .ln:not(:has(>.apdts))>:is(.tx,.tedit){margin-right:68px}
 .tcard .mapl .ln.ln>.tail{order:3}
@@ -3757,6 +3758,7 @@ html.sj .ctabs .ctab.ctabed::after{display:none}
 /* 지울 범위 미리 보기: ✕ · 메뉴의 "삭제"에 마우스를 올리면 지워질 것 전체에 빨간 테 + 옅은 빨강. 우클릭 메뉴가 열려 있는 동안은 그 대상에 회색 테 */
 .ctxmark{outline:2px solid var(--s9);outline-offset:2px}
 .delmark,.ctxmark.delmark{outline:2px solid var(--red9);outline-offset:2px;box-shadow:inset 0 0 0 999px rgba(229,72,77,.07) !important}
+.main.sj .ln.ln.delmark{outline:2px solid var(--red9)!important;outline-offset:-2px!important}   /* 테를 줄 안쪽에: 판 끝에서 오른쪽 변이 잘리고, 만약 줄은 제 점선 테에 밀려 안 보였음(검사 F079) */
 .ln.delmark,.ln.ctxmark,.band.delmark,.band.ctxmark{outline-offset:1px}
 .cog.delmark,.cog.ctxmark{outline-offset:6px;border-radius:var(--r4)}
 .cog.delmark>.cohr,.cog.ctxmark>.cohr{background:transparent}
@@ -3775,6 +3777,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .dghost .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dghost2{position:fixed;z-index:80;pointer-events:none;opacity:.92;background:#fff;border-radius:var(--r3);box-shadow:var(--e-drag);overflow:hidden}
 .dghost2>.ln{margin:0}
+:is(.dghost2,.rghost)>.gtx{padding:5px 10px;background:#fff;border:1px solid var(--s6);border-radius:4px;font-size:13px;line-height:18px;color:var(--c-text);overflow-wrap:anywhere}   /* 끌 때 따라오는 글(검사 F033 · F081) */
 .dghost2 .dgt>.crow{background:#fff;padding-left:12px;padding-right:12px}
 .dghost2 .cgrp{margin:0}
 .dghost2.gbandw{background:transparent;overflow:visible;box-shadow:none}
