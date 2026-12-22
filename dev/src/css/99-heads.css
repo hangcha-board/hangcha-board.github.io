@@ -29,3 +29,8 @@ html.sj.sj .mcard .mhd.mhd .mco{background:transparent!important}
 /* 할 일이 카드 밑에 붙는 화면(프레젠테이션 · 인쇄)의 "할 일" 카드 머리 */
 html.sj.sj .main.sj .aptb .apr>.apg.tk4>.aptk>.aptl{background:var(--k-hd)!important;color:var(--k-hd-tx)!important;border-bottom-color:var(--k-hd)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html.sj.sj .main.sj .aptb .apr>.apg.tk4>.aptk>.aptl .apfold{color:var(--k-hd-tx2)!important}
+/* Memo · Scrap Paper 표 머리 · "완료 n" 줄(수주 165, 사용자 "색깔 제발 좀 눈에 띄게") */
+html.sj.sj .memoh.memoh>.memoc,html.sj.sj .memofold .memofb.memofb{background:var(--k-hd)!important;color:var(--k-hd-tx)!important;border-color:var(--k-hd-line)!important}
+html.sj.sj .memofold .memofb.memofb{font-weight:600}
+html.sj.sj .memofold .memofb.memofb:hover{background:var(--k-ac-h)!important}
+html.sj.sj .memofold .memofb.memofb:focus-visible{outline-color:var(--k-hd-tx)}

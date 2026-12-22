@@ -46,7 +46,6 @@
 .memoc.n{justify-content:center;align-items:center;font-size:12px;font-weight:500;color:var(--sj-ink3,#687080);font-variant-numeric:tabular-nums;background:var(--sj-head,#f4f5f8);border-right:1px solid var(--sj-line,#e2e5eb);user-select:none}
 .memoc.n.z{color:var(--sj-ink4,#8e95a3);font-weight:400}
 .memoc.memodc{align-items:flex-start;padding:7px 10px 0;border-left:1px solid var(--sj-line,#e2e5eb)}
-.memoc.memonc{grid-column:2 / span 2}   /* 새 줄 행 = 쓴 시각 칸 없이 글 칸이 끝까지 */
 .memoh>.memoc{min-height:28px;align-items:center;padding:0 12px;background:var(--sj-head,#f4f5f8);border-bottom:1px solid var(--s7);font-size:12px;font-weight:500;color:var(--sj-ink3,#687080)}
 .memoh>.memoc.n{padding:0;justify-content:center}
 .memoh>.memoc.memodc{padding:0 10px}
@@ -56,7 +55,7 @@
 .memot .memoin{display:block;width:100%;box-sizing:border-box;min-height:34px;margin:0;padding:7px 12px;border:0;border-radius:0;background:transparent;font:inherit;font-size:13px;line-height:20px;color:var(--c-text);resize:none;overflow:hidden;outline:0}
 .memot .memoin:focus{box-shadow:inset 0 0 0 2px var(--a9);background:#fff}
 .memonew>.memoc{border-top:1px solid var(--s6)}
-.memot .memoin.memonewin{min-height:32px;padding:6px 12px 5px;border-bottom:1px solid var(--s8);background-clip:content-box}
+.memot .memoin.memonewin{border-bottom:1px solid var(--s8)}   /* 수주 165(사용자 "체크칸은 왜 침범해"): 새 줄도 다른 줄과 같은 칸 — 체크 · Due Date · 담당자 · 시각 자리를 안 덮음 */
 .memot .memoin.memonewin::placeholder{color:var(--s9);font-weight:400}
 .memor.delhint>.memoc{box-shadow:inset 0 1px 0 #e03131,inset 0 -1px 0 #e03131;background:#fff5f5}
 .memor.delhint>.memoc.n{box-shadow:inset 1px 1px 0 #e03131,inset 0 -1px 0 #e03131}
@@ -70,7 +69,6 @@ html.sj .ctabs .ctab.ctabed::after{display:none}
 .memot{grid-template-columns:38px 30px minmax(0,1fr) 196px}
 .memoc.memokc{justify-content:center;align-items:flex-start;padding-top:9px;border-right:1px solid var(--sj-line,#e2e5eb)}
 .memoh>.memoc.memokc{padding:0;align-items:center;font-size:12px}
-.memoc.memonc{grid-column:2 / span 3}
 .memock{width:15px;height:15px;margin:0;cursor:pointer;accent-color:var(--sj-ok,#2f9e44)}
 .memor.dn .memoin{color:var(--sj-ink4,#8e95a3)}
 .memor.dn>.memoc.n{color:var(--sj-ink4,#8e95a3)}
@@ -82,6 +80,11 @@ html.sj .ctabs .ctab.ctabed::after{display:none}
 .memofb:hover{color:var(--c-text)}
 .memofb:focus-visible{outline:2px solid var(--a9);outline-offset:-2px}
 /* 수주 163: Scrap Paper 담당자 칸(글로 직접) = 메모와 마지막 업데이트 시각 사이 */
-.scrapv .memot{grid-template-columns:38px 30px minmax(0,1fr) 150px 196px}
-.scrapv .memoc.memonc{grid-column:2 / -1}
-.memoc.memowc{border-left:1px solid var(--sj-line,#e2e5eb)}
+.scrapv .memot{grid-template-columns:38px 30px 84px minmax(0,1fr) min(var(--mw,150px),50%) 196px}
+.memoc.memoduc{border-right:1px solid var(--sj-line,#e2e5eb)}
+.memot .memoin-d{padding-left:10px;padding-right:4px;font-variant-numeric:tabular-nums}
+.memoh>.memoc.memoduc{padding:0 4px 0 10px;white-space:nowrap}
+.memoc.memowc{position:relative;border-left:1px solid var(--sj-line,#e2e5eb)}
+.memorz{position:absolute;top:0;bottom:0;left:-5px;width:9px;z-index:2;cursor:col-resize}
+.memorz::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent}
+.memorz:hover::after,.resizing .memorz::after{background:var(--sj-ink4,#8e95a3)}

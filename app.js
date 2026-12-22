@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":222};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"],"217":["안 보이는 정리만 (화면 그대로)"],"218":["안 보이는 정리만 (화면 그대로)"],"219":["폰 · 아이패드 두 손가락 확대 · 축소가 더 잘 먹게 손봄"],"221":["안 보이는 정리만 (화면 그대로)"],"222":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:39","217":"2026.12.22 12:51","218":"2026.12.22 14:04","219":"2026.12.22 14:46","221":"2026.12.22 16:58","222":"2026.12.22 17:06"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":223};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"],"217":["안 보이는 정리만 (화면 그대로)"],"218":["안 보이는 정리만 (화면 그대로)"],"219":["폰 · 아이패드 두 손가락 확대 · 축소가 더 잘 먹게 손봄"],"221":["안 보이는 정리만 (화면 그대로)"],"222":["안 보이는 정리만 (화면 그대로)"],"223":["쓰거나 지우다가 Esc를 누르면 고치기 전 내용으로 돌아와 (한글을 치던 중에도 한 번에)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:39","217":"2026.12.22 12:51","218":"2026.12.22 14:04","219":"2026.12.22 14:46","221":"2026.12.22 16:58","222":"2026.12.22 17:06","223":"2026.12.22 17:10"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -869,6 +869,63 @@ function importReplace(d) {
     });
     doc = mergeDocs(emptyDoc(), d);
   }, '가져온 자료로 바꿨어'); } finally { WK_SKIP = 0; }   // 가져오기는 금주 변경사항에 안 셈
+}
+
+/* ───────── Esc = 쓰던 것 버리고 고치기 전 글로 (수주 165, 12/22 사용자 "내용 입력하다가 막 DELETE 했는데 엔터 안 치고 ESC 누르면 다시 원상복구 하게 해") ─────────
+ * 앱의 모든 글 칸 공통. 칸마다 따로 만들지 말 것 — 이 파일이 다른 키 처리보다 먼저 돎(window 잡기 단계, 파일 번호 29).
+ * ① 글이 바뀐 칸에서 Esc 한 번 = 고치기 전 글(그린 때 값 defaultValue). 원래 Esc 처리가 있는 칸(줄 고치기 · PO 칸 · Major PJT …)은 그쪽이 하고, 없는 칸은 여기서 되돌리고 커서는 그 칸에 남김
+ * ② 안 되돌리는 칸 = 치는 대로 저장되는 긴 메모(원래 앱 업체 메모 · 진행 메모 · 프레젠테이션 노트): Esc = 닫기 · 나가기 그대로(쓴 글이 한 번에 사라지지 않게)
+ * ③ 한글 조합 중 Esc = 브라우저가 조합 끝내기로만 써서 두 번 눌러야 했음 → 조합이 끝나면 Esc를 한 번 대신 보냄
+ * ④ 고른 칸 · 줄에서 Delete로 바로 지운 직후의 Esc = 되돌리기(이어서 여러 번 지웠으면 다 같이). 다른 키 · 누름이 끼면 확정 = Ctrl+Z 몫 */
+function escText(el) { return !!el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' && /^(text|search|number|tel|datetime-local|date)$/.test(el.type)) && !el.readOnly && !el.disabled && !el.matches('[data-i="coMemoIn"], [data-i="noteIn"], .presnin'); }
+var escIme = null, escSwal = 0, escDel = null;
+/* 원래 Esc 처리가 있는 칸: 글을 버리고 닫거나 고른 상태로 감 */
+function escOwn(el) { return el.matches('.tedit, .rin, .cedit, .pjre, .lndin, .ctabin, .bin, .fin, .fx, .apf, .pgi, .trkin, .mpjin') || !!el.closest('.add, .dlg, .pbox, .mbox, .modal, .pop, .factin'); }
+function escRevert(el) {
+  var v = el.defaultValue; if (el.value === v) return false;
+  el.value = v; el.classList.remove('bad');
+  el.dispatchEvent(new Event('input', { bubbles: true }));   // 칸 높이 · 맞춤법 표시도 같이
+  if (typeof remHide === 'function') remHide();
+  try { el.setSelectionRange(v.length, v.length); } catch (x) {}
+  return true;
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  window.addEventListener('mousedown', function () { escDel = null; }, true);
+  window.addEventListener('keydown', function (e) {
+    var el = e.target, k = e.key, esc = k === 'Escape' || e.code === 'Escape';
+    if (!esc) {
+      if ((k === 'Delete' || k === 'Backspace') && !e.ctrlKey && !e.metaKey && !e.altKey) escDelWatch(el); else if (!/^(Shift|Control|Alt|Meta)$/.test(k)) escDel = null;
+      return;
+    }
+    if (e.isComposing || e.keyCode === 229) {   // ③
+      e.stopImmediatePropagation();
+      if (escText(el) && !escIme) { escIme = el; setTimeout(function () { escImeGo(el); }, 180); }   // 조합 끝 신호가 안 오는 브라우저
+      return;
+    }
+    if (escIme) { clearTimeout(escImeT); escIme = null; } else if (Date.now() - escSwal < 80) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // 대신 보낸 뒤 같은 누름이 한 번 더 온 것
+    if (escDel && escDel.n && undoStack.length && !(escText(el) && el.value !== el.defaultValue)) {   // ④
+      var d = escDel; escDel = null; e.preventDefault(); e.stopImmediatePropagation(); escAt = Date.now();
+      for (var i = 0; i < d.n; i++) undo();
+      ui.cur = d.cur; if (d.fk) ui.focus = d.fk; render(); if (d.cur && typeof sjMarkCur === 'function') sjMarkCur();
+      if (typeof udSync === 'function') udSync(); return;
+    }
+    escDel = null;
+    if (!escText(el) || el.value === el.defaultValue) return;
+    if (escOwn(el)) { if (typeof remHide === 'function') remHide(); return; }   // 예전에 적은 값 목록이 떠 있어도 Esc 한 번에
+    if (escRevert(el)) { escAt = Date.now(); pendingCommit = null; e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  var escImeT = 0;
+  window.addEventListener('compositionend', function (e) { var el = escIme; if (el && el === e.target) { clearTimeout(escImeT); escImeT = setTimeout(function () { escImeGo(el); }, 0); } }, true);
+}
+function escImeGo(el) {
+  if (escIme !== el) return; escIme = null; if (document.activeElement !== el) return;
+  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true })); escSwal = Date.now();
+}
+/* Delete가 자료를 바로 바꿨는지: 처리가 끝난 뒤 되돌리기 기록이 늘었나 봄 */
+function escDelWatch(el) {
+  var top = undoStack[undoStack.length - 1], len = undoStack.length, fk = el && el.getAttribute && el.getAttribute('data-fk') || '', cur = ui.cur ? Object.assign({}, ui.cur) : null, d = escDel || { n: 0, cur: cur, fk: fk };
+  escDel = d;
+  setTimeout(function () { if (escDel === d && (undoStack.length !== len || undoStack[undoStack.length - 1] !== top)) d.n++; }, 0);
 }
 
 /* ───────── 화면 상태 ───────── */
@@ -11221,8 +11278,8 @@ function wkCopyOld(t) { var a = document.createElement('textarea'); a.value = t;
 function memoK() { return ui.tplView === 8 ? 'scrap' : 'memo'; }
 function memoDef() { return memoK() === 'scrap' ? 'Scrap Paper' : 'Memo'; }
 function memoRec() { var k = memoK(); for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === k && !doc.meta[i].del) return doc.meta[i]; return null; }
-function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0, ed: +x.ed || 0, dn: +x.dn || 0, w: String(x.w || '') }; }); }
-function memoPut(L) { var r = memoRec() || { id: memoK(), u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { var o = { id: x.id, t: x.t, at: x.at }; if (x.ed) o.ed = x.ed; if (x.dn) o.dn = x.dn; if (x.w) o.w = x.w; return o; });   /* ed = 마지막 업데이트 시각(12/20 사용자 "수정하면 최근 수정시각으로 떠야지") */ touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
+function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0, ed: +x.ed || 0, dn: +x.dn || 0, w: String(x.w || ''), du: String(x.du || '') }; }); }
+function memoPut(L) { var r = memoRec() || { id: memoK(), u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { var o = { id: x.id, t: x.t, at: x.at }; if (x.ed) o.ed = x.ed; if (x.dn) o.dn = x.dn; if (x.w) o.w = x.w; if (x.du) o.du = x.du; return o; });   /* ed = 마지막 업데이트 시각(12/20 사용자 "수정하면 최근 수정시각으로 떠야지") */ touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
 function memoTab() { return '<button type="button" role="tab" class="ctab memotab" data-a="memoView" data-tab="memo" aria-selected="' + (ui.tplView === 7) + '" title="아무거나 한 줄씩 적는 곳">' + esc(tabLab(memoK(), memoDef())) + '</button>'; }
 function scrapTab() { return '<button type="button" role="tab" class="ctab memotab scraptab" data-a="scrapView" data-tab="scrap" aria-selected="' + (ui.tplView === 8) + '" title="아무거나 막 적는 곳 (Memo 와 따로)">' + esc(tabLab('scrap', 'Scrap Paper')) + '</button>'; }
 ACT.scrapView = function (el, e) { ACT.memoView(el, e, 8); };
@@ -11232,21 +11289,39 @@ ACT.scrapView = function (el, e) { ACT.memoView(el, e, 8); };
 function memoFold() { return memoK() === 'scrap'; }
 function memoSplit(L) { var o = [], d = [], f = memoFold(); L.forEach(function (x, i) { (f && x.dn ? d : o).push(i); }); return { open: o, done: d }; }
 function memoOrd(L) { var s = memoSplit(L); return s.open.concat(['new'], ui.scrapOpen ? s.done : []); }
-function memoFk(to, gone, who) { return (who && to !== 'new' ? 'memow-' : 'memo-') + (to !== 'new' && gone >= 0 && to > gone ? to - 1 : to); }   // gone = 비워서 지워질 줄(그 뒤 자리는 하나씩 당겨짐)
+/* 칸: d = Due Date(수주 165, 12/22 사용자 "맨 앞에도 열 하나 · 12/23 이런 식으로 적을 거니까 · Due Date라고 명명") · t = 메모 · w = 담당자. Memo 는 t 하나 */
+var MEMO_C = { d: ['memodu-', 'du', 'Due Date'], t: ['memo-', 't', '메모'], w: ['memow-', 'w', '담당자'] };
+function memoCols() { return memoFold() ? ['d', 't', 'w'] : ['t']; }
+function memoFk(to, gone, c) { return MEMO_C[c || 't'][0] + (to !== 'new' && gone >= 0 && to > gone ? to - 1 : to); }   // gone = 비워서 지워질 줄(그 뒤 자리는 하나씩 당겨짐)
+function memoCol(el) { return el.getAttribute('data-g') || 't'; }
+function memoIdx(el) { return el.classList.contains('memonewin') ? 'new' : +el.getAttribute('data-i'); }
+function memoGone(el, L) { var i = memoIdx(el), x = L[i]; return x && memoCol(el) === 't' && !keepText(el.value) && !x.w && !x.du ? i : -1; }   // 메모를 비우면 줄이 지워짐. Due Date · 담당자가 적혀 있으면 줄은 남음
+/* Due Date: 12/23 · 12.23 · 12월 23일 → 저장은 연도까지(가까운 앞날), 보이기는 늘 12/23. 날짜가 아닌 글은 쓴 그대로 */
+function memoDueIn(v) { v = keepLine(v).trim(); var r = v && parseRdd(parseDateIn(v, now()) || ''); return r && !r.month ? parseDateIn(v, now()) : v; }
+function memoDue(v) { var m = /^\d{4}-(\d\d)-(\d\d)$/.exec(v || ''); return m ? +m[1] + '/' + +m[2] : v || ''; }
+function memoVal(x, c) { return c === 'd' ? memoDue(x.du) : x[MEMO_C[c][1]]; }
+function memoTa(c, i, no, x) {
+  var nw = i === 'new';
+  return '<textarea class="memoin memoin-' + c + (nw ? ' memonewin' : '') + ' autoh" rows="1" data-g="' + c + '" data-fk="' + MEMO_C[c][0] + i + '"' + (nw ? ' data-c="memoNewC" data-e="memoNew"' + (c === 't' ? ' placeholder="여기에 입력하세요"' : '') : ' data-i="' + i + '" data-c="memoSet" data-e="memoEnt"') +
+    ' data-nl="1" spellcheck="false" autocomplete="off" aria-label="' + (nw ? '새 줄 ' : no + '번 ') + MEMO_C[c][2] + '"' + (c === 'd' && x && /^\d{4}-/.test(x.du) ? ' title="' + x.du.replace(/-0?/g, '.') + '"' : '') + '>' + esc(x ? memoVal(x, c) : '') + '</textarea>';
+}
 ACT.scrapFold = function (el, e) { if (e) e.stopPropagation(); var a = document.activeElement; if (a && a.classList && a.classList.contains('memoin') && a.getAttribute('data-c')) a.blur(); ui.scrapOpen = !ui.scrapOpen; memoGo('scrap-fold'); };
+/* 담당자 칸 폭(수주 165, 12/22 사용자 "담당자 칸 내가 직접 크기 움직이게"): 메모와 담당자 사이 경계를 끌면 폭(이 PC에 기억), 두 번 누르면 처음 폭. 늘어난 만큼 메모 칸이 줄어 표 폭은 그대로 */
+var MEMO_RZ = '<i class="memorz" title="끌어서 담당자 칸 폭 조절 · 두 번 누르면 처음 폭" aria-hidden="true"></i>', MEMO_WHO = 150, memoRw = null;
+function memoWho() { return Math.max(70, +lsGet('hc_scrapw', 0) || MEMO_WHO); }
+function memoCells(fn, role, cls) { return memoCols().map(function (c) { return '<div class="memoc' + (c === 't' ? '' : ' memo' + (c === 'w' ? 'w' : 'du') + 'c') + (cls || '') + '" role="' + (role || 'cell') + '">' + (c === 'w' ? MEMO_RZ : '') + fn(c) + '</div>'; }).join(''); }
 function memoBoardHtml(cos) {
   var L = memoList(), sp = memoSplit(L);
   var row = function (i, k) {
     var x = L[i], no = k + 1;
     return '<div class="memor' + (x.dn ? ' dn' : '') + '" role="row" data-i="' + i + '"><div class="memoc n" role="rowheader">' + no + '</div>' +
       '<div class="memoc memokc" role="cell"><input type="checkbox" class="memock" data-a="memoChk" data-i="' + i + '"' + (x.dn ? ' checked' : '') + ' title="' + (x.dn ? '끝냄 ' + wkWhen(x.dn) + ' · 누르면 체크 풀기' : '끝냈으면 체크') + '" aria-label="' + no + '번 끝냄"></div>' +   // 수주 140(사용자 "체크표시 넣어줘야지")
-      '<div class="memoc" role="cell"><textarea class="memoin autoh" rows="1" data-fk="memo-' + i + '" data-i="' + i + '" data-c="memoSet" data-e="memoEnt" data-nl="1" spellcheck="false" aria-label="' + no + '번 메모">' + esc(x.t) + '</textarea></div>' +
-      (memoFold() ? '<div class="memoc memowc" role="cell"><textarea class="memoin memowin autoh" rows="1" data-fk="memow-' + i + '" data-i="' + i + '" data-c="memoSet" data-e="memoEnt" data-nl="1" spellcheck="false" autocomplete="off" aria-label="' + no + '번 담당자">' + esc(x.w) + '</textarea></div>' : '') +
+      memoCells(function (c) { return memoTa(c, i, no, x); }) +
       '<div class="memoc memodc" role="cell">' + memoWhenHtml(x) + '</div></div>';   // 쓴 시각 = 맨 뒤 작은 회색 글(12/20 사용자 "헷갈리자나 날짜 열 뭔데 · 뒤로 보내")
   };
-  var body = '<section class="mgw memow"><div class="memot" role="table" aria-label="' + esc(tabLab(memoK(), memoDef())) + '">' +
-    '<div class="memor memoh" role="row"><div class="memoc n" role="columnheader">No.</div><div class="memoc memokc" role="columnheader" aria-label="끝냄">✓</div><div class="memoc memohc" role="columnheader">메모</div>' + (memoFold() ? '<div class="memoc memowc memohc" role="columnheader">담당자</div>' : '') + '<div class="memoc memodc memohc" role="columnheader">마지막 업데이트 시각</div></div>' + sp.open.map(row).join('') +
-    '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (sp.open.length + 1) + '</div><div class="memoc memonc" role="cell"><textarea rows="1" class="memoin memonewin autoh" data-fk="memo-new" data-e="memoNew" data-c="memoNewC" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 메모 줄"></textarea></div></div>' +
+  var body = '<section class="mgw memow"><div class="memot"' + (memoFold() ? ' style="--mw:' + memoWho() + 'px"' : '') + ' role="table" aria-label="' + esc(tabLab(memoK(), memoDef())) + '">' +
+    '<div class="memor memoh" role="row"><div class="memoc n" role="columnheader">No.</div><div class="memoc memokc" role="columnheader" aria-label="끝냄">✓</div>' + memoCells(function (c) { return MEMO_C[c][2]; }, 'columnheader', ' memohc') + '<div class="memoc memodc memohc" role="columnheader">마지막 업데이트 시각</div></div>' + sp.open.map(row).join('') +
+    '<div class="memor memonew" role="row"><div class="memoc n z" aria-hidden="true">' + (sp.open.length + 1) + '</div><div class="memoc memokc" role="cell"></div>' + memoCells(function (c) { return memoTa(c, 'new'); }) + '<div class="memoc memodc" role="cell"></div></div>' +
     (sp.done.length ? '<div class="memor memofold" role="row"><div class="memoc" role="cell"><button type="button" class="memofb" data-a="scrapFold" data-fk="scrap-fold" aria-expanded="' + !!ui.scrapOpen + '">완료 ' + sp.done.length + '</button></div></div>' + (ui.scrapOpen ? sp.done.map(row).join('') : '') : '') +
     '</div></section>';
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab(memoK(), memoDef())) + '</h2></div></div>';
@@ -11275,33 +11350,42 @@ ACT.memoView = function (el, e, v) {
 function memoSave(el) {
   if (el.__gone) return false;   // 비워서 이미 지운 줄 칸: 화면에서 빠지며 한 번 더 온 저장이 그 자리로 당겨진 다음 줄까지 지우던 것 막음
   var i = +el.getAttribute('data-i'), v = keepText(el.value), L = memoList();
-  if (el.classList.contains('memowin')) {   // 담당자: 비워도 줄은 그대로. 방금 쓴 줄에 처음 채우는 건 "수정"으로 안 침
-    if (!L[i] || L[i].w === v || (!document.contains(el) && L[i].w !== el.defaultValue)) return false;
-    change(function () { if (L[i].w || now() - (L[i].ed || L[i].at) > 300000) L[i].ed = now(); L[i].w = v; memoPut(L); });
+  var c = memoCol(el), f = MEMO_C[c][1];
+  if (c !== 't') {   // Due Date · 담당자: 비워도 줄은 그대로. 방금 쓴 줄에 처음 채우는 건 "수정"으로 안 침
+    if (!L[i] || !document.contains(el) && memoVal(L[i], c) !== el.defaultValue || c === 'd' && v === memoVal(L[i], c)) return false;
+    if (c === 'd') v = memoDueIn(v);
+    if (L[i][f] === v) return false;
+    change(function () { if (L[i][f] || now() - (L[i].ed || L[i].at) > 300000) L[i].ed = now(); L[i][f] = v; memoPut(L); });
     return true;
   }
   if (!L[i] || L[i].t === v) return false;
   if (!document.contains(el) && L[i].t !== el.defaultValue) return false;   // 자리가 바뀐 뒤 늦게 온 저장은 다른 줄에 안 씀
-  if (!v) { el.__gone = 1; L.splice(i, 1); change(function () { memoPut(L); }, '빈 줄은 지웠어 (Ctrl+Z로 되돌리기)'); return true; }
+  if (memoGone(el, L) >= 0) { el.__gone = 1; L.splice(i, 1); change(function () { memoPut(L); }, '빈 줄은 지웠어 (Ctrl+Z로 되돌리기)'); return true; }
   change(function () { L[i].t = v; L[i].ed = now(); if (!L[i].at) L[i].at = L[i].ed; memoPut(L); });
   return true;
 }
-CHG.memoSet = function (el) { if (!memoSave(el)) { var x = memoList()[+el.getAttribute('data-i')]; showSaved('[data-fk="' + el.getAttribute('data-fk') + '"]', x ? (el.classList.contains('memowin') ? x.w : x.t) : ''); } };
+CHG.memoSet = function (el) { if (!memoSave(el)) { var x = memoList()[+el.getAttribute('data-i')]; showSaved('[data-fk="' + el.getAttribute('data-fk') + '"]', x ? memoVal(x, memoCol(el)) : ''); } };
 function memoGo(fk) {
   ui.focus = fk; render(); ui.focus = '';
   var q = document.querySelector('[data-fk="' + fk + '"]'); if (q && document.activeElement !== q) focusQuiet(q);
   if (q) try { var n = q.value.length; q.setSelectionRange(n, n); } catch (x) {}
 }
 ENT.memoEnt = function (el) {
-  var i = +el.getAttribute('data-i'), L = memoList(), o = memoOrd(L), nx = o[o.indexOf(i) + 1], who = el.classList.contains('memowin'), to = memoFk(nx === undefined ? 'new' : nx, who || keepText(el.value) ? -1 : i, who);
+  var i = memoIdx(el), L = memoList(), o = memoOrd(L), nx = o[o.indexOf(i) + 1], end = nx === undefined || nx === 'new', to = memoFk(end ? 'new' : nx, memoGone(el, L), end ? 't' : memoCol(el));   // 끝 줄 다음 = 새 줄 메모
   ui.focus = window.__noFocus ? '' : to;
   if (!memoSave(el) && !window.__noFocus) memoGo(to);
 };
-CHG.memoNewC = function (el) { if (keepText(el.value)) { window.__noFocus = 1; try { ENT.memoNew(el); } finally { window.__noFocus = 0; } } };   // 새 줄 칸에 쓰고 Enter 없이 다른 데 눌러도 줄로 남김(글 안 잃게)
+/* 새 줄 칸에 쓰고 Enter 없이 다른 데 눌러도 줄로 남김(글 안 잃게). 같은 새 줄의 다른 칸을 눌러 떠난 거면 방금 생긴 그 줄의 그 칸으로 */
+var memoHit = null;
+CHG.memoNewC = function (el) {
+  if (!keepText(el.value)) return;
+  var hit = memoHit; window.__noFocus = 1; try { ENT.memoNew(el); } finally { window.__noFocus = 0; }
+  if (hit && Date.now() - hit.at < 400) { ui.focus = memoFk(memoList().length - 1, -1, hit.c); if (!ptrDown) memoGo(ui.focus); }
+};
 ENT.memoNew = function (el) {
-  var v = keepText(el.value); if (!v) return;
-  var L = memoList(); L.push({ id: uid(), t: v, at: now() });
-  el.value = ''; ui.focus = window.__noFocus ? '' : 'memo-new';
+  var v = keepText(el.value), c = memoCol(el), nf = window.__noFocus; if (!v) { if (!nf && c !== 't') memoGo('memo-new'); return; }
+  var L = memoList(), x = { id: uid(), t: '', at: now() }; x[MEMO_C[c][1]] = c === 'd' ? memoDueIn(v) : v; L.push(x);
+  el.value = ''; ui.focus = nf ? '' : c === 't' ? 'memo-new' : memoFk(L.length - 1, -1, 't');   // Due Date · 담당자부터 쓰면 이어서 그 줄 메모로
   change(function () { memoPut(L); });
 };
 function memoPopHtml(p) {
@@ -11314,6 +11398,21 @@ ACT.memoDel = function (el, e) {
   L.splice(i, 1); change(function () { memoPut(L); });
 };
 if (typeof document !== 'undefined') {
+  document.addEventListener('mousedown', function (e) { var t = e.target; memoHit = t && t.classList && t.classList.contains('memonewin') && document.activeElement !== t ? { c: memoCol(t), at: Date.now() } : null; }, true);
+  document.addEventListener('mousedown', function (e) {
+    var g = e.target.closest && e.target.closest('.memorz'); if (!g || e.button !== 0) return;
+    var t = g.closest('.memot'), w = g.parentNode.offsetWidth; memoRw = { t: t, x: e.clientX, w: w, k: w / g.parentNode.getBoundingClientRect().width, max: Math.floor(t.offsetWidth / 2), cur: 0 };
+    document.documentElement.classList.add('resizing'); e.preventDefault();
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!memoRw || !(e.buttons & 1) || e.clientX === memoRw.x && !memoRw.cur) return;
+    memoRw.cur = Math.round(Math.max(70, Math.min(memoRw.max, memoRw.w - (e.clientX - memoRw.x) * memoRw.k))); memoRw.t.style.setProperty('--mw', memoRw.cur + 'px');
+  });
+  document.addEventListener('mouseup', function () {
+    if (!memoRw) return; var w = memoRw.cur; memoRw = null; document.documentElement.classList.remove('resizing');
+    if (w) { lsSet('hc_scrapw', w); render(); }   // 폭이 바뀌면 글 줄바꿈도 바뀜 → 칸 높이 다시
+  });
+  document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.memorz')) { lsSet('hc_scrapw', 0); render(); } });
   document.addEventListener('contextmenu', function (e) {
     var r = e.target.closest && e.target.closest('.memor[data-i]'); if (!r || ui.modal) return;
     e.preventDefault(); e.stopImmediatePropagation(); var i = +r.getAttribute('data-i'), id = (memoList()[i] || {}).id;
@@ -11332,24 +11431,18 @@ if (typeof document !== 'undefined') {
    * 한 칸 글이 여러 줄이면 그 안에서 먼저 줄 사이로. 더 갈 줄이 없을 때만 글 맨 앞 · 맨 끝(txtArrow). 관리표 칸 규칙(수주 105)과는 따로 */
   var memoIme = null, memoImeAt = 0;   // 한글 조합 중에 누른 ↑ ↓
   function memoStep(el, up) {   // 옆 줄로 갔으면 true
-    var nw = el.classList.contains('memonewin'), L = memoList(), o = memoOrd(L), i = nw ? 'new' : +el.getAttribute('data-i'), at = o.indexOf(i), to = o[at + (up ? -1 : 1)];
+    var L = memoList(), o = memoOrd(L), i = memoIdx(el), at = o.indexOf(i), to = o[at + (up ? -1 : 1)];
     if (at < 0 || to === undefined || !txtAtEdge(el, up ? el.selectionStart : el.selectionEnd, up)) return false;
-    var who = el.classList.contains('memowin'), fk = memoFk(to, !nw && !who && !keepText(el.value) ? i : -1, who);   // 저장하면 칸 글이 바뀔 수 있어 먼저 셈
-    if (nw) CHG.memoNewC(el); else memoSave(el);
-    memoGo(fk);
-    return true;
+    memoLeave(el, memoFk(to, memoGone(el, L), memoCol(el))); return true;   // 저장하면 칸 글이 바뀔 수 있어 갈 곳을 먼저 셈
   }
-  /* 메모 ↔ 담당자(Scrap Paper): Tab · Shift+Tab = 옆 칸(담당자 다음 = 아랫줄 메모), 글 끝 → · 글 맨 앞 ← 도. 새 줄에 쓰고 Tab = 줄로 남기고 그 줄 담당자 */
+  function memoLeave(el, fk) { if (memoIdx(el) === 'new') CHG.memoNewC(el); else memoSave(el); memoGo(fk); }
+  /* 옆 칸(Scrap Paper): Tab · Shift+Tab, 글 끝 → · 글 맨 앞 ← . 줄 끝에서 Tab = 아랫줄 첫 칸. 새 줄에 쓰고 Tab = 줄로 남기고 그 줄 옆 칸 */
   function memoSide(el, dir, tab) {
-    if (!memoFold()) return false;
-    var nw = el.classList.contains('memonewin'), who = el.classList.contains('memowin'), L = memoList(), i = nw ? 'new' : +el.getAttribute('data-i'), o = memoOrd(L), at = o.indexOf(i), gone = !nw && !who && !keepText(el.value) ? i : -1, fk = '';
-    if (nw && dir > 0) { if (!keepText(el.value)) return false; CHG.memoNewC(el); memoGo('memow-' + (memoList().length - 1)); return true; }
-    if (!nw && !who && dir > 0 && gone < 0) fk = memoFk(i, -1, true);
-    else if (who && dir < 0) fk = memoFk(i, -1);
-    else if (tab) { var to = o[at + dir]; if (to === undefined) return false; fk = memoFk(to, gone, dir < 0); }
-    if (!fk) return false;
-    if (nw) CHG.memoNewC(el); else memoSave(el);
-    memoGo(fk); return true;
+    var C = memoCols(); if (C.length < 2) return false;
+    var L = memoList(), i = memoIdx(el), o = memoOrd(L), gone = memoGone(el, L), c = gone < 0 && C[C.indexOf(memoCol(el)) + dir], to = i;   // 비운 메모(줄이 지워짐)에서 Tab = 옆 줄로
+    if (!c) { if (!tab) return false; to = o[o.indexOf(i) + dir]; if (to === undefined) return false; c = C[dir > 0 ? 0 : C.length - 1]; }
+    else if (i === 'new' && keepText(el.value)) to = L.length;
+    memoLeave(el, memoFk(to, gone, c)); return true;
   }
   document.addEventListener('keydown', function (e) {
     var el = e.target; if (!el || !el.classList || !el.classList.contains('memoin') || e.ctrlKey || e.metaKey || e.altKey) return;
