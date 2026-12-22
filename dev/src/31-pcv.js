@@ -5,10 +5,11 @@ var PCV_W = 1536;
 /* 수주 앱(12/20 사용자 "폰 버전은 만들 필요 없어 · 모바일 웹도 그냥 PC 버전으로만 나타나게"): 폰이면 늘 PC 버전, 전환 줄 · 메뉴 없음.
  * hcpcv = '0'은 자동 검사가 옛 폰 배치(원래 앱과 같이 쓰는 코드)를 볼 때만 씀 — 화면 어디에도 이 값을 넣는 단추는 없음 */
 var PCVU = false;   // 새 디자인: "PC 화면으로 보기"를 직접 켰는지(hcpcv '1')
-var PCV = (function () { try { var v = localStorage.getItem('hcpcv'); if (RD) { PCVU = v === '1'; return PCVU && pcvPhone(); } return SJ ? v !== '0' && pcvPhone() : v === '1'; } catch (e) { return false; } })();
+var PCV_KEY = RD ? 'hcpcvn' : 'hcpcv';   // 새 디자인은 제 키(168r5): 옛 앱에서 켠 "PC 버전" 기억(hcpcv '1')이 새 디자인에 먹어 폴드가 0.23배 PC 화면으로 열렸음(사용자 12/22 "폴드에서 전혀 안 봤냐")
+var PCV = (function () { try { var v = localStorage.getItem(PCV_KEY); if (RD) { PCVU = v === '1'; return PCVU && pcvPhone(); } return SJ ? v !== '0' && pcvPhone() : v === '1'; } catch (e) { return false; } })();
 /* 새 디자인(suju/new/, 12/22 사용자 "모니터랑 폰 둘 다 편하게"): 폰 · 작은 태블릿에서 Dashboard 는 기기 폭 그대로(요약 + 할 일이 먼저 보이는 폰 배치, 66-tkp.js RDM 'p' · 'v'),
  * 표가 넓은 다른 탭 · 간단히 보기 · 프레젠테이션은 예전처럼 PC 화면(1536)을 줄여서. 맨 아래 "PC 화면으로 보기"를 켜면 Dashboard 도 PC 화면 */
-function rdPcvWant() { return pcvPhone() && (PCVU || !(ui.tab === 'board' && !ui.tplView && !ui.miniView) || (typeof presOn === 'function' && presOn())); }
+function rdPcvWant() { return pcvPhone() && (PCVU || (typeof presOn === 'function' && presOn())); }
 function rdPcvSync() { if (!RD) return; var w = rdPcvWant(); if (w === PCV) return; PCV = w; pcvMeta(); }
 /* 폰 · 폴드 · 작은 태블릿 = 손가락으로 누르는 기기 + 지금 좁은 화면(모바일 배치, 1100 이하)이거나 기기 화면 짧은 쪽이 900 이하.
  * 손가락 기기 판단은 (hover: none)만 믿지 않음: 삼성 인터넷 · S펜 기기는 hover가 된다고 답하는 경우가 있어 터치 점 수 · 굵은 포인터도 봄(사용자 12/19 "왜 안 보이냐, PC 버튼이") */
@@ -42,7 +43,7 @@ function pcvBar() {
 function pcvMenu() { return !SJ && (PCV || pcvPhone()) ? '<button data-a="pcvSet" data-v="' + (PCV ? '0' : '1') + '">' + (PCV ? '모바일 버전으로 보기' : 'PC 버전으로 보기') + ' <span class="mut">이 기기에 기억</span></button>' : ''; }
 ACT.pcvSet = function (el) {
   var v = el.getAttribute('data-v') === '1'; if (RD ? v === PCVU : v === PCV) return;
-  try { if (v) localStorage.setItem('hcpcv', '1'); else localStorage.removeItem('hcpcv'); } catch (e) {}
+  try { if (v) localStorage.setItem(PCV_KEY, '1'); else localStorage.removeItem(PCV_KEY); } catch (e) {}
   PCV = v; if (RD) { PCVU = v; PCV = rdPcvWant(); } closeFloat(); pcvMeta(); window.scrollTo(0, 0);   // 새로 고침은 안 씀(브라우저가 옛 확대 배율을 되살려 PC 화면이 안 줄어듦)
   setTimeout(function () { applyZoom(); render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0; }, 60);
 };

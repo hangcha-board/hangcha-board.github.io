@@ -13,6 +13,8 @@ function bangKey(el) {
   if (/^poplm-/.test(fk)) return 'poplm-' + el.getAttribute('data-f');   // PLM Code = 한 줄(항차 · 모델)이 한 열쇠
   return fk.replace('-' + id, '').replace(/-(lo|hi)$/, '-chT');
 }
+/* PLM Code 칸(12/22 사용자 "PLM은 '채번 전' 우클릭하면"): 번호가 아직 안 나온 장비 = 우클릭 → "채번 전으로 표시" → 빨간 "확인 필요" 대신 회색 "채번 전". 번호를 적으면 그 글은 저절로 사라짐. 저장 = 느낌표 없애기와 같은 pjOk(칸 더 안 만듦) */
+function bangPlm(k) { return /^poplm-/.test(k || ''); }
 function bangIsOff(o, k) { return !!(o && k && o.pjOk && o.pjOk[k]); }
 function bangPaint(el) {
   var on = false, off = false, need = el.classList.contains('poneed');
@@ -24,7 +26,7 @@ function bangPaint(el) {
   el.classList.toggle('bang', on); el.classList.toggle('nb', off);
   if (need) el.textContent = off ? '—' : el.getAttribute('data-t') || '확인 필요';   // 도착지 = "↓ 아래 공장명 입력"(수주 105 사용자 "아래 공장명 입력하라고 해놔")
   else if (el.tagName !== 'SELECT') {   // 없앤 칸 = 흐린 "—"만(예시 글 안 띄움, 12/20 사용자 "헷갈려"), 다시 살리면 예시 글 다시
-    if (off && !el.hasAttribute('data-bph')) { el.setAttribute('data-bph', el.getAttribute('placeholder') || ''); el.setAttribute('placeholder', '—'); }
+    if (off && !el.hasAttribute('data-bph')) { el.setAttribute('data-bph', el.getAttribute('placeholder') || ''); el.setAttribute('placeholder', bangPlm(bangKey(el)) ? '채번 전' : '—'); }
     else if (!off && el.hasAttribute('data-bph')) { el.setAttribute('placeholder', el.getAttribute('data-bph')); el.removeAttribute('data-bph'); }
   }
   else if (el.tagName === 'SELECT' && !el.value) { var op = el.querySelector('option[value=""]'); if (op) { if (!op.hasAttribute('data-t')) op.setAttribute('data-t', op.textContent); op.textContent = off ? '—' : op.getAttribute('data-t'); } }
@@ -48,9 +50,9 @@ function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 
 ACT.bangTog = function (el, e) {
   if (e) e.stopPropagation();
   var o = IX.cs[el.getAttribute('data-id')], k = el.getAttribute('data-k'), off = el.getAttribute('data-v') === '1'; if (ui.pop && ui.pop.type === 'sud') delete ui.pop.menu; else ui.pop = null; if (!o || o.closed || !k) { render(); return; }
-  change(function () { var m = Object.assign({}, o.pjOk || {}); if (off) m[k] = 1; else delete m[k]; o.pjOk = m; touch('cases', o); }, off ? '느낌표를 없앴어 (Ctrl+Z로 되돌리기)' : '느낌표를 다시 살렸어 (Ctrl+Z로 되돌리기)');
+  change(function () { var m = Object.assign({}, o.pjOk || {}); if (off) m[k] = 1; else delete m[k]; o.pjOk = m; touch('cases', o); }, bangPlm(k) ? (off ? '채번 전으로 표시했어 (Ctrl+Z로 되돌리기)' : '채번 전 표시를 지웠어 (Ctrl+Z로 되돌리기)') : off ? '느낌표를 없앴어 (Ctrl+Z로 되돌리기)' : '느낌표를 다시 살렸어 (Ctrl+Z로 되돌리기)');
 };
-function bangBtn(B) { return '<button type="button" class="pbang" data-a="bangTog" data-id="' + esc(B.id) + '" data-k="' + esc(B.k) + '" data-v="' + (B.off ? '0' : '1') + '"><i class="pbangi' + (B.off ? '' : ' x') + '" aria-hidden="true"></i>' + (B.off ? '느낌표 다시 살리기' : '느낌표 없애기') + '</button>'; }
+function bangBtn(B) { return '<button type="button" class="pbang" data-a="bangTog" data-id="' + esc(B.id) + '" data-k="' + esc(B.k) + '" data-v="' + (B.off ? '0' : '1') + '"><i class="pbangi' + (B.off ? '' : ' x') + '" aria-hidden="true"></i>' + (bangPlm(B.k) ? (B.off ? '채번 전 표시 지우기' : '채번 전으로 표시') : B.off ? '느낌표 다시 살리기' : '느낌표 없애기') + '</button>'; }
 function bangPopHtml(P) { return '<div class="pop blkpop bangpop" style="left:' + zx(P.x) + 'px;top:' + zx(P.y) + 'px">' + bangBtn(P.bang) + '</div>'; }
 function bangInject(h, P) { return h ? h.replace(/^(<div class="pop[^>]*>)(<div class="ph[^>]*>[\s\S]*?<\/div>)?/, function (m) { return m + bangBtn(P.bang); }) : bangPopHtml(P); }   // 그 자리의 다른 메뉴(항차 삭제하기 · 직접 입력한 값 · P\u004f 메뉴) 맨 위에 한 줄
 /* 우클릭: 빈 칸(느낌표가 있거나 없앤 칸)에서만. 그 자리에 원래 뜨던 메뉴가 있으면 그 맨 위에 한 줄로 끼움 */

@@ -22,6 +22,10 @@ html.sj .main.rdon .apco .apcoc{font-size:12px;color:var(--rd-ink3)}
 html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
 
 @layer rdtop{
+  /* 목록 PO 줄의 RFQ 딱지 = 제품 딱지(CHI)와 같은 색 규칙. 고른 줄(먹색 면)에서는 흰 면 + 먹색 글(168r5: 흰 글이 밝은 면에 묻혀 안 보였음, 사용자 12/22 캡처) */
+  html.sj.sj .rail .ri.k .rlrfq{background:var(--k-nav-tag-bg)!important;border-color:transparent!important;color:var(--k-nav-tag-tx)!important}
+  html.sj.sj .rail .ri.on .rlrfq,html.sj.sj .rail .ri.k.cur .rlrfq{background:var(--k-nav-on-sel)!important;color:var(--k-nav-sel)!important}
+  html.sj.sj .rail .ri.on .rlrfqc,html.sj.sj .rail .ri.k.cur .rlrfqc{color:#ffb4ab!important}
   html.sj.sj .ctabs{background:var(--rd-floor)!important;box-shadow:inset 0 -1px 0 var(--rd-rule)!important}
   html.sj.sj .ctab[aria-selected="true"]:not(.scraptab):not(.chlogtab):not(.tdrag){background:var(--rd-hd)!important;color:#fff!important;box-shadow:none!important;font-weight:600!important}
   html.sj.sj .ctab[aria-selected="true"]:not(.scraptab):not(.chlogtab):not(.tdrag) small{color:rgba(255,255,255,.72)!important}
