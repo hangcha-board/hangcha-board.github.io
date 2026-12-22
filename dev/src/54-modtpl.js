@@ -102,16 +102,26 @@ function tplCardHtml(c) {
   var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="mtRename" data-id="' + c.id + '" title="눌러서 이름 바꾸기">' + esc(c.name || '이름 없음') + '</button>';
   var inner = '<div class="mhd">' + nm + '<span class="tcn">' + n + '줄</span>' +
-    (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + '</div>' +
+    (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + (SJ ? tplDoneBtn(c) : '') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
     (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="여기에 입력하세요" aria-label="' + esc(c.name) + ' 틀에 할 일 쓰기"></textarea></div>');
   /* 글 지문(data-hh): 판처럼 바뀐 카드만 다시 그림. 쓰고 있는 카드 · 칸은 그대로 남아 한글 조합 · 커서 · 높이가 안 흔들림 (12/19 "작성하고 있는데 화면이 위아래로") */
-  return '<div class="mcard tcard" data-id="' + c.id + '" data-co="' + TPL_CO + '" data-hh="' + strHash(inner) + '">' + inner + '</div>';
+  return '<div class="mcard tcard' + (SJ && c.tdone ? ' tdone' : '') + '" data-id="' + c.id + '" data-co="' + TPL_CO + '" data-hh="' + strHash(inner) + '">' + inner + '</div>';
 }
+/* 완성 표시(수주 167): 틀마다 사용자가 켜고 끔. 값 = 틀(PO 한 줄)의 tdone(켠 시각, 0 = 아직). 깔 때는 줄만 복사하므로 할 일 쪽은 그대로 */
+function tplDoneBtn(c) {
+  return '<button type="button" class="tdn" data-a="mtDone" data-id="' + c.id + '" aria-pressed="' + !!c.tdone + '" title="' + (c.tdone ? '완성한 틀 · 누르면 미완성으로' : '다 만든 틀이면 눌러서 완성으로 표시') + '"><i aria-hidden="true">' + (c.tdone ? '<svg viewBox="0 0 10 10"><path d="M1.8 5.3 4.1 7.6 8.3 2.8"/></svg>' : '') + '</i>완성</button>';
+}
+ACT.mtDone = function (el, e) {
+  if (e) e.stopPropagation();
+  var c = IX.cs[el.getAttribute('data-id')]; ui.pop = null; if (!c) { render(); return; }
+  var on = !c.tdone;
+  change(function () { c.tdone = on ? now() : 0; touch('cases', c); }, (on ? '완성으로 표시했어: ' : '미완성으로 돌렸어: ') + (c.name || '이름 없음'));
+};
 function tplPopHtml(p) {   // 틀 카드 우클릭
   var c = IX.cs[p.id]; if (!c) return '';
   return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(c.name || '이름 없음') + '</div>' +
-    '<button data-a="mtRename" data-id="' + c.id + '">이름 바꾸기</button><button data-a="blkDup">복제 <span class="mut">Ctrl+D</span></button>' +
+    '<button data-a="mtRename" data-id="' + c.id + '">이름 바꾸기</button>' + (SJ ? '<button data-a="mtDone" data-id="' + c.id + '">' + (c.tdone ? '미완성으로 되돌리기' : '완성으로 표시') + '</button>' : '') + '<button data-a="blkDup">복제 <span class="mut">Ctrl+D</span></button>' +
     '<button class="pdel" data-a="blkDel">삭제하기 <span class="mut">(Ctrl+Z · 7일 보관)</span></button></div>';
 }
 function tplLeave() { var was = !!ui.tplView; ui.tplView = 0; return was; }

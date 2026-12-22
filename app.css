@@ -1751,8 +1751,8 @@ html:has(.main.sj){--rail-w:256px}
 .main.sj .sji.u-y:not(.sjb0)>.sjih{box-shadow:inset 3px 0 0 var(--u-y),inset 0 -1px 0 #d3d0ee}
 .main.sj .sji.u-g:not(.sjb0)>.sjih{box-shadow:inset 3px 0 0 var(--u-g),inset 0 -1px 0 #d3d0ee}
 .main.sj .sjih>.sjdm{width:9px;height:9px}
-.main.sj .ln.sjhx .tx{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
-.main.sj .ln.sjhx .tedit{font-size:13.5px;font-weight:600}
+.main.sj .ln.sjhx .tx{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.main.sj .ln.sjhx .tedit{font-size:13px;font-weight:600}
 .main.sj .ln.sjhx:hover{background:rgba(255,255,255,.75)}
 .main.sj .sjih0 .sjwq{flex:1 1 auto;min-width:0;min-height:23px;margin:0;padding:3px 8px;border:1px dashed #a9a5df;border-radius:4px;background:#fff;font-size:13px;font-weight:600}
 .main.sj .sjih0 .sjwq::placeholder{font-weight:500;color:#6f6aa8}
@@ -1917,8 +1917,7 @@ html:has(.main.sj){--rail-w:256px}
 .main.sj .apl .ln .tx{font-weight:500}
 .main.sj .apl .ln.subl{margin-left:min(calc(55px + 32px * (var(--sd,1) - 1)),45%)}   /* 12/20 사용자 "모든 게 들여쓰기가 없어서 구분이 안 되네 · 밑에놈답게"(상시): 하위 줄 = 체크 칸 · PIC · 부서 · 글 통째로 오른쪽(체크 칸이 윗줄 PIC 밑), 한 단계마다 32px 더 */
 .main.sj .apl .ln.subl::after{left:-23px;width:19px}   /* └ 가지 = 윗줄 체크 칸 가운데에서 내려옴 */
-.main.sj .apl .ln.subl:not(.subadd) .tx{font-size:12px}   /* 글씨 한 단계 작게(윗줄 13 → 12) */
-.main.sj .apl .ln.subl .appic,.main.sj .apl .ln.subl .apdp{font-size:10px}
+/* 할 일 줄 글씨는 맨 윗줄 · 하위 · 만약 · 담당 붙은 줄 모두 한 크기(수주 167, 12/22 사용자 "왜 폰트랑 그런게 조금 달라보이냐? 확실히 해라"). 예전엔 하위만 12라 13 옆에서 어긋나 보였음 → 밑에놈 구분은 들여쓰기 + └ 가지로만. 글씨 크기는 .main.sj.ap .apl .ln 한 곳에서만 정함 */
 .main.sj .apl .ln>.nowdot{top:7px;left:-9px}
 .main.sj .apl .ln.csel{box-shadow:0 0 0 2px var(--a9)}
 .apnum{order:-1;flex:none;display:inline-grid;place-items:center;width:15px;height:15px;margin-top:0;border-radius:50%;background:var(--ink);color:#fff;font-size:10.5px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
@@ -2058,7 +2057,7 @@ span.apwh{cursor:inherit}
 .main.sj.ap .apl.two{grid-template-columns:minmax(0,1fr)}
 .main.sj.ap .apcol{gap:2px}
 .main.sj.ap .apl .ln{min-height:24px;padding:4px 6px;column-gap:6px;border-radius:5px;font-size:13px;line-height:16px;color:var(--sj-ink)}
-.main.sj.ap .apl .ln:hover{background:var(--sj-hover);box-shadow:none;--lnbg:var(--sj-hover)}   /* --lnbg = 올렸을 때 뜨는 줄 단추 바닥(밑의 딱지를 같은 색으로 가림) */
+.main.sj.ap .apl .ln:hover{background:var(--sj-hover);box-shadow:none;--lnbg:var(--sj-fill)}   /* --lnbg = 올렸을 때 뜨는 줄 단추 바닥(밑의 딱지를 같은 색으로 가림) */
 .main.sj.ap .apl .ln.apck{--tile:transparent;--lnbg:var(--sj-card)}
 .main.sj.ap .apl .ln.csel{box-shadow:0 0 0 2px var(--sj-accent)}
 .main.sj.ap .apl .ln>input[type=checkbox]{width:13px;height:13px;margin:1.5px 0 0}
@@ -2088,14 +2087,14 @@ html.sj.pres .bscroll .apic0{display:none!important}
 .main.sj.ap .apu.aphd:first-child{margin-top:0}
 .main.sj.ap .apl .ln.aphx,.main.sj.ap .apl .ln.aphx .tx{font-weight:600}
 .main.sj.ap .apqw{margin-top:4px;padding:0 6px;gap:6px}
+.main.sj.ap .apqw textarea.apq{font-size:13px;line-height:16px}
 .main.sj.ap .apqw .apnum{margin-top:4px}
 .main.sj.ap .aplbg,.main.sj.ap .aplot{margin-top:12px;padding-top:10px;box-shadow:inset 0 1px 0 var(--sj-line)}
 .main.sj.ap .apend{margin:6px 0 0 6px}
 @media print{.main.sj.ap .apr{break-inside:avoid}}
-/* "만약" 줄 = 윗줄에 딸린 하위 → 하위 줄과 같게 들여 쓰고 └ 가지 + 글씨 한 단계 작게(12/20 사용자 "모든 게 들여쓰기가 없어서") */
+/* "만약" 줄 = 윗줄에 딸린 하위 → 하위 줄과 같게 들여 쓰고 └ 가지(12/20 사용자 "모든 게 들여쓰기가 없어서") */
 .main.sj .apl .ln.sjif{margin-left:min(55px,45%)}
 .main.sj .apl .ln.sjif::after{content:'';position:absolute;left:-23px;top:-3px;width:19px;height:16px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:4px;pointer-events:none}
-.main.sj .apl .ln.sjif .tx{font-size:12px}
 
 @media print{.aptb>.apcog>.apr{content-visibility:visible}}   /* 인쇄는 다 */
 /* 수주 137: 줄 작성일 · 완료일 ("2026.12.15 → ✓ 2026.12.20"), 누르면 달력 */
@@ -3433,7 +3432,7 @@ html.sj .main.sj.ap .tkp .apl .ln:is(.subl,.sjif)::after{left:-4px;width:13px}
 html.sj .main.sj.ap .tkp .apu:is(.aphd,.apmid){margin:0;padding:0 var(--tks)}
 html.sj .main.sj.ap .tkp .apu:is(.aphd,.apmid) .ln{padding-left:4px;padding-right:0}
 html.sj .main.sj.ap .tkp .apqw{margin:0;padding:0}
-html.sj .main.sj.ap .tkp .apqw textarea.apq{min-height:32px;padding:7px var(--tks) 7px calc(var(--tks) + 18px);font-size:12.5px;line-height:18px;border-radius:0}
+html.sj .main.sj.ap .tkp .apqw textarea.apq{min-height:32px;padding:7px var(--tks) 7px calc(var(--tks) + 18px);line-height:18px;border-radius:0}
 .tkp .apqw>.tplb{right:var(--tks);top:6px}
 html.sj .main.sj.ap .tkp .aplot{margin:0;padding:0}
 .tkp .aplot>.apl0{padding:8px var(--tks) 2px}
@@ -3466,8 +3465,8 @@ html.tkrwing,html.tkrwing *{cursor:col-resize!important;user-select:none}
 .tkp .ln .apnum,.tkp .apnew .apnum,.tkp .ln .apwh.need,.tkp .tkhint{display:none}
 .tkp .ln>*{order:2}
 .tkp .ln>input[type="checkbox"],.tkp .ln>.tx{order:0}
-.tkp .ln>.appic.on{order:2;min-width:0!important;height:14px;padding:0 3px;font-size:10.5px;box-shadow:none;color:var(--sj-ink3)}
-html.sj .main.sj.ap .tkp .apl .ln{column-gap:5px;font-size:12.5px;line-height:16px}
+.tkp .ln>.appic.on{order:2;min-width:0!important;height:14px;padding:0 3px;box-shadow:none;color:var(--sj-ink3)}
+html.sj .main.sj.ap .tkp .apl .ln{column-gap:5px}   /* 글씨 크기 · 줄 높이는 62-sjap 한 곳(13 / 16) */
 /* 줄 = [체크 · 글 | PIC · 날짜]: 날짜는 판 오른쪽 끝에 맞춤(글이 길면 글만 아래로 꺾임) */
 html.sj .main.sj.ap .tkp .apl .ln>.tx{flex:1 1 0;min-width:0}
 .tkp .ln .apdts{order:3;margin-left:auto;font-size:11px}
@@ -3498,6 +3497,22 @@ html.sj .main.sj .mapl .ln>:is(.apic0,.appic:not(.on),.apwh.need){display:none}
 html.sj .main.sj .mapl .ln>.appic.on{min-width:0}
 html.sj .main.sj .mapl .ln:is(.subl,.sjif){margin-left:calc(24px * var(--sd,1))}
 html.sj .main.sj .mapl .ln:is(.subl,.sjif)::after{left:-12px;width:11px}
+/* 수주 167: 카드 줄의 올림 단추 = 할 일 판과 같은 아이콘 [같은 계층][↳ 하위][연결][✕] (예전엔 "연결하기" 글 단추와 ⋯ 이 글 · 날짜 위에 비쳐 겹쳤음) */
+.mapl .ln>.sjlkw,.mapl .ln>.tail::after,.mapl .ln>.tail :is(.who,.how,.tdate,.tsep),.mapl .ln>.tail .tt{display:none!important}
+.mapl .ln>.tail .ti{display:inline-grid!important}
+.mapl .ln.ln>.tail{position:relative;top:0;right:0;z-index:5;order:1;flex:none;width:0;height:20px;margin:-2px 0 -2px -6px;padding:0;gap:0;justify-content:flex-end;background:none}
+.mapl .ln>.tail>*{flex:none}
+.mapl .ln:hover>.tail{pointer-events:auto}
+.mapl .ln:hover>.tail>*{visibility:visible;background:var(--lnbg)}
+.mapl .ln.ln>.tail button{min-width:17px;width:17px;padding:0}
+.mapl .ln>.apdts{order:2}
+/* 모듈 틀 카드: 날짜 자리(68)를 늘 비워 두고, 올리면 날짜 대신 그 자리에 단추 → 글도 안 가리고 줄도 안 움직임(틀의 날짜는 눌러 고치는 값이 아님) */
+html.sj .main.sj .tcard .mapl .ln>.tx{flex-basis:110px}
+html.sj .main.sj .tcard .mapl .ln>.apdts{flex:0 0 68px;flex-wrap:wrap;justify-content:flex-end}
+html.sj .main.sj .tcard .mapl .ln:not(:has(>.apdts))>:is(.tx,.tedit){margin-right:68px}
+.tcard .mapl .ln.ln>.tail{order:3}
+.tcard .mapl .ln:hover:not(.editing)>.apdts{visibility:hidden}
+.tcard .mapl .apdts>.apdar{display:none}   /* 자리가 좁아 작성일 위 · 완료일 아래 두 줄 */
 
 /* ───────── 수주 138: 목록을 위로 = 두 줄 탭 (67-topnav.js) ─────────
  * 고른 업체 탭 + 그 밑 P\u004f · 항차 줄 = 같은 진한 남색 한 덩어리(사용자 "그 하위도 색깔 똑같이 진하게" · "선택 안 된 업체랑 색깔 같으면 구분이 되겠냐")
@@ -4286,6 +4301,8 @@ html.sj{
   --k-hd-tx2:rgba(255,255,255,.78);
   --k-hd-line:rgba(255,255,255,.35);
   --k-hd-warn:#ffa39e;
+  --k-hd-ok:#006d75;
+  --k-hd-ok-line:#ffffff;
 }
 /* @tokens:end */
 /* ===== 공통 뼈대: 앱 부품 → 체계 토큰(--k-*) ===== */
@@ -4603,3 +4620,14 @@ html.sj.sj .memoh.memoh>.memoc,html.sj.sj .memofold .memofb.memofb{background:va
 html.sj.sj .memofold .memofb.memofb{font-weight:600}
 html.sj.sj .memofold .memofb.memofb:hover{background:var(--k-ac-h)!important}
 html.sj.sj .memofold .memofb.memofb:focus-visible{outline-color:var(--k-hd-tx)}
+
+/* 완성한 모듈 틀(수주 167, 12/22 사용자 "완성된거 내가 보기 쉽게 헤딩 색을 바꾸든 뭐든 좀 구분하게") = 머리 줄이 짙은 청록 + ☑ 완성. 아직이면 남색 + ☐ 완성.
+ * 초록(할 일 완료) · 빨강 · 노랑(급함)과 다른 색. 머리 오른쪽 끝 단추로 켜고 끔 */
+html.sj.sj .mcard.tcard.tdone .mhd.mhd{background:var(--k-hd-ok)!important;border-bottom-color:var(--k-hd-ok)!important}
+.tcard .mhd .tdn{flex:none;display:inline-flex;align-items:center;gap:5px;height:22px;margin-left:auto;padding:0 8px 0 6px;border:1px solid var(--k-hd-line);border-radius:var(--k-btn-r);background:transparent;color:var(--k-hd-tx2);font:inherit;font-size:12px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
+.tcard .mhd .tdn i{box-sizing:border-box;display:grid;place-items:center;width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px}
+.tcard .mhd .tdn svg{display:block;width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tcard .mhd .tdn:hover{border-color:var(--k-hd-tx);color:var(--k-hd-tx)}
+.tcard .mhd .tdn:focus-visible{outline:2px solid var(--k-hd-tx);outline-offset:1px}
+.tcard.tdone .mhd .tdn{border-color:var(--k-hd-ok-line);background:var(--k-hd-ok-line);color:var(--k-hd-ok);font-weight:600}
+.tcard.tdone .mhd .tdn:hover{color:var(--k-hd-ok);opacity:.9}

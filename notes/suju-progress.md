@@ -472,3 +472,7 @@
 ## 수주 159
 - 10-model tkMerge(normDoc 안, SJ 만): 맨 윗줄 it.tk 2~4 → sjo = sjoKey + (n-1)*1e6 · tk 지움, pjProb2~4 → pjProb. u 는 안 바꿈 = 어느 기기 · 구글 저장본을 언제 읽어도 같은 답(옛 빌드 기기가 다시 넣어도 다시 합쳐짐). nowItTk 는 남겨 두고 nowPins 가 차례로 봄. 예전 Task 번호는 sjo 백만 단위로 알 수 있음(되돌릴 때).
 - 52-sjap apTaskHtml/apC4(칸 하나), 66-tkp tkpBlockHtml, css/69-tkp.css(종이 한 장). 42-suju ACT.sjSame(it.bl = 1 빈 줄, 글 쓰면 bl 지움) · sjBlankEd, 30-core Ctrl+Z 의 ebl. 검사 '수주 159' 3개.
+
+## 수주 167
+- 54-modtpl.js tplDoneBtn · ACT.mtDone: 틀(숨은 업체 PO) c.tdone = 켠 시각(0 = 미완성), 카드 .tcard.tdone. 색 = 97-ant --k-hd-ok, 모양 = 99-heads 끝. 48-dup dupCase 가 복제본 tdone 을 0 으로.
+- 글씨 = 62-sjap `.main.sj.ap .apl .ln` 13/16 한 곳. 지운 것: 하위 · 만약 12px(62-sjap) · 할 일 판 12.5(69-tkp) · 머리 줄 13.5(61-sjproj) · 하위 PIC 10px. 카드 올림 단추 = 69-tkp 끝(.mapl). 겹쳐 비치던 원인 = --lnbg 가 Ant 층 뒤로 반투명(--sj-hover) → --sj-fill.

@@ -2951,9 +2951,9 @@ T['수주: 사용자 상시 규칙 지킴이(12/20 "한 번 말하면 기억해�
     L.forEach(l => { let u = l.previousElementSibling; while (u && !(u.matches('.ln') && !u.matches('.subl,.sjif,.subadd'))) u = u.previousElementSibling; if (!u) return;
       const ck = e => { const c = e.querySelector(':scope > input[type=checkbox]'); return c ? c.getBoundingClientRect().left : e.getBoundingClientRect().left; }, fs = e => { const t = e.querySelector('.tx'); return t ? parseFloat(getComputedStyle(t).fontSize) : 0; };
       if (ck(l) - ck(u) < 20) bad.push('Task 하위 줄 들여쓰기 ' + Math.round(ck(l) - ck(u)) + 'px ' + l.innerText.slice(0, 12));
-      if (fs(u) && fs(l) >= fs(u)) bad.push('Task 하위 줄 글씨가 윗줄보다 안 작음 ' + fs(l)); });
+      if (fs(u) && fs(l) !== fs(u)) bad.push('할 일 하위 줄 글씨가 윗줄과 다름 ' + fs(l)); });   // 수주 167: 한 크기
     return [L.length, bad]; });
-  assert.ok(tl[0] > 0, 'Task 하위 줄이 검사 화면에 있음'); assert.deepEqual(tl[1], [], 'Task 하위 줄 = 체크 칸 · PIC · 글 통째로 오른쪽 + 작은 글씨(12/20 사용자 "모든 게 들여쓰기가 없어서 구분이 안 되네")');
+  assert.ok(tl[0] > 0, 'Task 하위 줄이 검사 화면에 있음'); assert.deepEqual(tl[1], [], 'Task 하위 줄 = 체크 칸 · PIC · 글 통째로 오른쪽, 글씨는 윗줄과 같게(수주 167. 12/20 사용자 "모든 게 들여쓰기가 없어서 구분이 안 되네")');
   /* 12/20 사용자 "왜 이리 띄우는 거야": 운송 · 인코텀즈 고른 값 = 글 길이만큼(가장 긴 보기 폭 X) */
   const pm = await p.$$eval('.poh .pomode select.pgsel:not(.need)', a => a.map(e => { const c = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(e); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; return Math.round(e.getBoundingClientRect().width - c.measureText(e.options[e.selectedIndex].text).width); }));
   pm.forEach(d => assert.ok(d <= 12, '운송 · 인코텀즈 칸이 글보다 ' + d + 'px 넓음'));
@@ -5610,6 +5610,47 @@ T['수주 165: Scrap Paper — 새 줄이 체크 칸 안 덮음 · 쓰는 칸 �
   await p.click('[data-fk="memodu-new"]'); await p.keyboard.type('12/25'); await p.click('[data-fk="memo-new"]'); await Z(); assert.equal(await fk(), 'memo-4', '방금 그 줄의 메모'); await p.keyboard.type('마우스로'); await p.click('.bhead'); await Z(); x = (await R())[4]; assert.deepEqual([x.du, x.t, (await R()).length], ['2026-12-25', '마우스로', 5]);
   /* 메모를 비워도 날짜가 있으면 줄 남음 · 완료 줄에도 날짜 */
   await p.click('[data-fk="memo-4"]'); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await K('ArrowUp'); assert.equal((await R()).length, 5); await p.click('.memor[data-i="3"] .memock'); await Z(); await p.click('.memofb'); await Z(); assert.equal(await val('memodu-3'), '12/24');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주 167: 모듈 틀 완성 켜고 끄기(사용자 "완성된거 내가 보기 쉽게 헤딩 색을") · 할 일 줄 글씨 한 가지("왜 폰트랑 그런게 조금 달라보이냐? 확실히 해라") · 틀 카드 올림 단추가 글 · 날짜와 안 겹침'] = async () => {
+  const d = apDoc(); d.companies.push({ id: 'modtpl', u: 1, name: '모듈 틀', hid: 1, order: 0 });
+  d.cases.push({ id: 't1', u: 1, companyId: 'modtpl', kind: 'misc', tplId: '', name: '접수 틀', order: 1, closed: false, steps: [] }, { id: 't2', u: 1, companyId: 'modtpl', kind: 'misc', tplId: '', name: '선적 틀', order: 2, closed: false, steps: [] });
+  d.people = (d.people || []).concat([{ id: 'pp1', u: 1, name: '담당 가', color: 'red' }, { id: 'pp2', u: 1, name: '긴이름담당', color: 'teal' }]);
+  const L = '긴 글이 두 줄로 꺾이는지 보려고 쓴 줄 가나다라마바사 아자차카타파하 가나다라', it = (id, caseId, text, c, o) => Object.assign({ id, u: 1, c: 1766300000000 + c, m: c, caseId, side: 'me', text }, o);
+  for (const c of ['t1', 'a1']) d.items.push(it(c + 'a', c, '맨 윗줄', 1), it(c + 'b', c, '하위 ' + L, 2, { parent: c + 'a' }), it(c + 'c', c, '담당 하위 ' + L, 3, { parent: c + 'a', pids: ['pp1'] }), it(c + 'd', c, '하위의 하위 ' + L, 4, { parent: c + 'c', pids: ['pp2'] }),
+    it(c + 'e', c, '담당 윗줄 ' + L, 5, { pids: ['pp1'] }), it(c + 'f', c, '만약 줄', 6, { kind: 'if', parent: c + 'a' }), it(c + 'g', c, '급한 줄', 7, { urg: 'y' }), it(c + 'h', c, '일어난 일', 8, { kind: 'ev' }));
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(250); await Z();
+  const font = (root) => p.evaluate(root => { const f = {}, chip = {}; document.querySelectorAll(root + ' .ln .tx, ' + root + ' textarea.apq').forEach(e => { const c = getComputedStyle(e); (f[[c.fontFamily, c.fontSize].join('|')] = f[[c.fontFamily, c.fontSize].join('|')] || []).push(e.textContent.slice(0, 8)); });
+    const w = new Set([...document.querySelectorAll(root + ' .ln:not(.sjhx):not(.done) .tx')].map(e => { const c = getComputedStyle(e); return [c.fontWeight, c.lineHeight, c.letterSpacing, c.color].join('|'); })); document.querySelectorAll(root + ' .appic.on').forEach(e => { chip[getComputedStyle(e).fontSize] = 1; });
+    return { f: Object.keys(f).map(k => k.split('|')[1]), n: Object.keys(f).length, w: w.size, chip: Object.keys(chip) }; }, root);
+  const F = { f: ['13px'], n: 1, w: 1, chip: ['11px'] };
+  let m = await font('.tkpo[data-id="a1"]'); assert.deepEqual(m, F, '할 일 판: 줄 글씨 한 가지 ' + JSON.stringify(m));
+  await p.click('.ctab[data-tab="tpl"]'); await Z(); m = await font('.tcard[data-id="t1"]'); assert.deepEqual(m, F, '모듈 틀: 할 일 판과 같은 한 가지 ' + JSON.stringify(m));
+  /* 완성 */
+  const bg = (id) => p.locator('.tcard[data-id="' + id + '"] .mhd').evaluate(e => getComputedStyle(e).backgroundColor), B = (id) => p.locator('.tcard[data-id="' + id + '"] .tdn'), NAVY = 'rgb(0, 33, 64)', OK = 'rgb(0, 109, 117)';
+  const rec = async (id) => (await h.doc()).cases.find(x => x.id === id);
+  assert.deepEqual([await bg('t1'), await bg('t2'), await B('t1').isVisible(), await B('t1').getAttribute('aria-pressed')], [NAVY, NAVY, true, 'false'], '처음 = 미완성, 단추는 늘 보임');
+  await B('t1').click(); await Z(); assert.deepEqual([await bg('t1'), await bg('t2'), await B('t1').getAttribute('aria-pressed')], [OK, NAVY, 'true'], '누른 틀만'); assert.ok((await rec('t1')).tdone > 0);
+  if (process.env.SHOT) { await p.locator('.tcard .ln[data-id="t1d"]').hover(); await Z(); await p.screenshot({ path: process.env.SHOT + '/tpl167.png', clip: { x: 256, y: 0, width: 1000, height: 560 } }); }
+  await p.keyboard.press('Control+z'); await Z(); assert.equal(await bg('t1'), NAVY, 'Ctrl+Z'); await p.keyboard.press('Control+y'); await Z(); assert.equal(await bg('t1'), OK, 'Ctrl+Y');
+  await p.locator('.tcard[data-id="t1"] .tcn').click({ button: 'right' }); await Z(); await p.locator('.pop [data-a="mtDone"]').click(); await Z(); assert.equal(await bg('t1'), NAVY, '우클릭으로도'); await B('t1').click(); await Z();
+  /* 올림 단추: 글 · 날짜 위에 안 겹침, 줄 높이 그대로 */
+  const ov = [];
+  for (const id of ['t1a', 't1b', 't1c', 't1d', 't1e', 't1f', 't1g', 't1h']) {
+    const l = p.locator('.tcard .ln[data-id="' + id + '"]'), h0 = (await l.boundingBox()).height; await l.hover({ position: { x: 40, y: 8 } }); await p.waitForTimeout(80);
+    const r = await l.evaluate((e) => { const vis = x => x.checkVisibility({ visibilityProperty: true }), R = document.createRange(); R.selectNodeContents(e.querySelector('.tx')); const T = [...R.getClientRects()].concat([...e.querySelectorAll('.apdts button, .apdts span, .appic')].filter(vis).map(x => x.getBoundingClientRect()));
+      const b = [...e.querySelectorAll('.tail button, .sjlkw button')].filter(vis), hit = b.filter(x => { const a = x.getBoundingClientRect(); return T.some(t => t.width && a.left < t.right - 1 && a.right > t.left + 1 && a.top < t.bottom - 1 && a.bottom > t.top + 1); }); return [b.length, hit.length, e.getBoundingClientRect().height]; });
+    if (r[0] < 1 || r[1] || Math.abs(r[2] - h0) > .5) ov.push(id + ' ' + r + ' / ' + h0);
+  }
+  assert.deepEqual(ov, [], '단추가 보이고, 안 겹치고, 줄이 안 움직임 ' + ov.join(' ; '));
+  await p.locator('.tcard .ln[data-id="t1a"]').hover({ position: { x: 60, y: 8 } }); await p.locator('.tcard .ln[data-id="t1a"] .tail .tsub').click(); await Z(); assert.ok(await p.locator('.tcard .subadd').count(), '하위 단추 됨'); await p.keyboard.press('Escape'); await Z();
+  /* 복제 = 미완성부터, 깔면 할 일 쪽엔 완성 표시 없음 */
+  await p.locator('.tcard[data-id="t1"] .tcn').click({ button: 'right' }); await Z(); await p.locator('.pop [data-a="blkDup"]').click(); await Z(); const nd = (await h.doc()).cases.find(c => /\(복사\)/.test(c.name)); assert.ok(nd && !nd.tdone, '복제본은 미완성');
+  await p.click('.ctab[data-tab="board"]'); await Z(); await p.locator('.tkpo[data-id="a2"] textarea.apq').first().click(); await p.keyboard.type('/mod 접수 틀'); await Z(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  assert.equal(await p.locator('.tkp .tdone, .tkp .tdn').count(), 0); assert.equal(await p.locator('.tkpo[data-id="a2"] .tkpoh').evaluate(e => getComputedStyle(e).backgroundColor), NAVY, '할 일 판 머리는 그대로');
+  await p.reload(); await p.waitForTimeout(800); if (!await p.locator('.tcard').count()) await p.click('.ctab[data-tab="tpl"]'); await Z(); assert.equal(await bg('t1'), OK, '다시 열어도 완성');
+
   assert.deepEqual(h.errors, []); await h.close();
 };
 

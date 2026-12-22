@@ -131,6 +131,8 @@ html.sj{
   --k-hd-tx2:rgba(255,255,255,.78);
   --k-hd-line:rgba(255,255,255,.35);
   --k-hd-warn:#ffa39e;
+  --k-hd-ok:#006d75;
+  --k-hd-ok-line:#ffffff;
 }
 /* @tokens:end */
 /* ===== 공통 뼈대: 앱 부품 → 체계 토큰(--k-*) ===== */
