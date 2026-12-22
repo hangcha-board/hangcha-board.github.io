@@ -121,6 +121,12 @@ html.sj{
   --k-nav-tag-bg:rgba(255,255,255,.16);
   --k-nav-tag-tx:rgba(255,255,255,.88);
   --k-on-danger:#ffffff;
+  --k-pn1:#722ed1;
+  --k-pn2:#08838a;
+  --k-pn3:#c41d7f;
+  --k-pn4:#002140;
+  --k-pn5:#8a5a14;
+  --k-pn-tx:#ffffff;
 }
 /* @tokens:end */
 /* ===== 공통 뼈대: 앱 부품 → 체계 토큰(--k-*) ===== */
@@ -322,10 +328,10 @@ html.sj.sj .tkph .tkpn1{color:var(--k-tx3)!important}
 html.sj.sj .main.sj.ap .apr.tkpo{background:var(--k-card)!important}
 html.sj.sj .tkpoh{background:var(--k-head)!important;box-shadow:inset 0 1px 0 var(--k-line2),inset 0 -1px 0 var(--k-line2)!important;color:var(--k-tx)!important}
 html.sj.sj .tkpo.cur .tkpoh{background:var(--k-sel)!important;box-shadow:none!important;color:var(--k-on-sel)!important}
-html.sj.sj .tkpo.cur .tkpoh :is(.tkpco,.tkpno,.tkpk,.tkpsum,.tkpn,b,.apfold){color:var(--k-on-sel)!important}
+html.sj.sj .tkpo.cur .tkpoh :is(.tkpco,.tkpk,.tkpsum,.tkpn,b,.apfold){color:var(--k-on-sel)!important}
 html.sj.sj .tkpo.cur .tkpoh :is(.tkpk,.tkpsum){opacity:.8}
 html.sj.sj .tkpo.cur .tkpoh .pjktag{background:var(--k-on-sel)!important;color:var(--k-sel)!important}
-html.sj.sj .tkpoh .tkpno,html.sj.sj .tkpoh .tkpk,html.sj.sj .tkpoh .tkpsum{color:var(--k-tx3)!important}
+html.sj.sj .tkpoh .tkpk,html.sj.sj .tkpoh .tkpsum{color:var(--k-tx3)!important}
 html.sj.sj .tkpoh .tkpn{color:var(--k-tx2)!important}
 html.sj.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.aptl{color:var(--k-tx)!important;font-weight:var(--k-fw-h)!important;background:transparent!important}
 html.sj.sj .main.sj .apg.tk4 .approb{background:var(--k-sub)!important;border-radius:var(--k-f-r)!important;box-shadow:var(--k-prob-sh,none)!important}

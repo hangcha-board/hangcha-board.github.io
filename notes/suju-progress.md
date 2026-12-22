@@ -468,3 +468,7 @@
 
 ## 수주 151
 - 66-tkp.js: TKP_MIN 300 · TKP_MAX 400 · TKP_ZLAST 0.55(이 위면 옆 판 유지, z 는 판 폭 빼고 계산). 52-sjap apMDs(올해 M/D). css/69-tkp.css 끝 = 판 안 간소화 + 꼬리 단추 바로 보이기(.tkp .ln:hover>.tail). 검사 '수주 151', 132 는 노트북 폭 옆 판 · 1100 아래 판.
+
+## 수주 159
+- 10-model tkMerge(normDoc 안, SJ 만): 맨 윗줄 it.tk 2~4 → sjo = sjoKey + (n-1)*1e6 · tk 지움, pjProb2~4 → pjProb. u 는 안 바꿈 = 어느 기기 · 구글 저장본을 언제 읽어도 같은 답(옛 빌드 기기가 다시 넣어도 다시 합쳐짐). nowItTk 는 남겨 두고 nowPins 가 차례로 봄. 예전 Task 번호는 sjo 백만 단위로 알 수 있음(되돌릴 때).
+- 52-sjap apTaskHtml/apC4(칸 하나), 66-tkp tkpBlockHtml, css/69-tkp.css(종이 한 장). 42-suju ACT.sjSame(it.bl = 1 빈 줄, 글 쓰면 bl 지움) · sjBlankEd, 30-core Ctrl+Z 의 ebl. 검사 '수주 159' 3개.

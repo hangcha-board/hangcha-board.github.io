@@ -179,8 +179,8 @@
 .main.sj .sjih>.sjlk:hover{background:var(--a3)}
 .main.sj .sjih>.sjlk .ti svg{display:block;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* 좁은 줄(하위 줄 등)에선 연결 단추를 고리 그림만(글 누를 자리를 덜 가림). 이름은 마우스 올리면 */
-.main.sj .sjlkw :is(.sjlk,.tsame) .tt{display:none}
-@container lu (min-width:320px){.main.sj .sjlkw :is(.sjlk,.tsame) .tt{display:inline}}
+.main.sj .sjlkw :is(.sjlk,.tsame) .tt{display:none}   /* 같은 계층 = 늘 그림만(좁은 줄에서 글을 덜 가리게) */
+@container lu (min-width:320px){.main.sj .sjlkw .sjlk .tt{display:inline}}
 /* 사양 트리 박스(칠러 채널 · 스크러버 Inlet/Channel) · Qty. 대별 도착지: 테두리 박스 하나 = 머리(개수) + 가지 친 줄 */
 .main.sj .pjtree{display:flex;flex-direction:column;padding:2px 8px 3px}
 .main.sj .pjtree .pjth{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 8px}

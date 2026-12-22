@@ -237,8 +237,8 @@ ACT.sjSame = function (el, e) {
   var base = L.length ? IX.item[L[L.length - 1]] : it, nw;
   change(function () {
     nw = sjRowAdd(base, 1); if (!nw) return; nw.bl = 1; touch('items', nw); L.push(nw.id); sjSameAt = { src: it.id, L: L };
-    var first = L.filter(function (id) { return id === nw.id || !IX.item[id].text; })[0];   // 여러 번 눌렀으면 첫 빈 줄부터 고름(쓰고 Enter = 다음 빈 줄)
-    ui.editItem = ''; ui.focus = ''; ui.cur = { t: 'i', id: first };
+    var first = L.filter(function (id) { return id === nw.id || !IX.item[id].text; })[0];   // 여러 번 눌렀으면 첫 빈 줄에 커서(바로 한글로 쳐도 첫 글자가 안 사라지게 · 쓰고 Enter = 다음 빈 줄)
+    ui.editItem = first; ui.focus = 'tedit'; ui.cur = null;
   });
 };
 ACT.sjsSub = function (el, e) {   // 하위 항목 추가: 그 줄(과 하위) 바로 밑에 한 단계 들여 새 칸
@@ -398,6 +398,8 @@ if (!TOUCH) {
     if (nf || !it) return;
     if (nid && IX.item[nid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: nid }; sjMarkCur(); }
   };
+  /* 다음 줄이 "같은 계층"으로 만든 빈 줄이면 고르지 않고 바로 커서(수주 159: 이어서 한글로 쳐도 첫 글자가 안 사라지게) */
+  var sjBlankEd = function (id) { var x = IX.item[id]; if (!x || !x.bl || x.text) return false; ui.cur = null; ui.editItem = id; ui.focus = 'tedit'; render(); return true; };
   /* 수주 앱: 아래 칸이 줄이면 고르고, 입력줄이면 거기서 바로 쓰기 (같은 묶음 안) */
   var sjTeditDone = function (el) {
     var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && sjLnEl(it.id);
@@ -406,6 +408,7 @@ if (!TOUCH) {
       var aq = ln.closest('.apl').querySelector('textarea.apq'), afk = aq ? aq.getAttribute('data-fk') : '';
       sjTeditDone0(el);
       if (nf || !it) return;
+      if (aid && sjBlankEd(aid)) return;
       if (aid && IX.item[aid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: aid }; sjMarkCur(); }
       else if (afk) { var aq2 = document.querySelector('[data-fk="' + afk + '"]'); if (aq2) focusQuiet(aq2); }
       return;
@@ -414,6 +417,7 @@ if (!TOUCH) {
     var nid = nx && nx.classList.contains('ln') ? nx.getAttribute('data-id') : '', nfk = nx && nx.tagName === 'TEXTAREA' ? nx.getAttribute('data-fk') : '';
     sjTeditDone0(el);
     if (nf || !it) return;
+    if (nid && sjBlankEd(nid)) return;
     if (nid && IX.item[nid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: nid }; sjMarkCur(); }
     else if (nfk) { var q = document.querySelector('[data-fk="' + nfk + '"]'); if (q) focusQuiet(q); }
   };
