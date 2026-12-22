@@ -2411,7 +2411,7 @@ T['수주 관리표: 한 줄 = P\u004f(세 칸) · 번호 할 일 · 부서 · �
   assert.deepEqual(await p.$$eval('.colh.aph0 > *', a => a.map(e => e.textContent.trim().split(/\s+/)[0])), ['Task'], '아래 줄 = Task 칸 하나(사용자 12/19)');
   assert.equal(await p.locator('.apr .apc1, .apr .apc2, .apr .apc3, .apr .apc5, .apr .appb, .apr [data-f="pjEval"], .apr [data-f="pjRmk"], .apr [data-f="pjPoNt"], .apr [data-f="pjWhy"], .apr .apc5 [data-f="pjGoal"], .apr .aps').count(), 0, 'Eval. Period · Remarks · 진행 알약 · 메모 · 배경 · 경과 없음(목표 = 카드 머리 밑 P\u004f 목표만, 수주 122)');
   assert.equal(await p.locator('.apr .pogoal [data-f="pjGoal"]').count(), await p.locator('.apr .poh').count(), 'P\u004f 목표 = 카드마다 하나');
-  assert.deepEqual(await p.$$eval('.apr[data-id="a1"] .apg > .aptk > .aptl', a => a.map(e => e.innerText)), ['Task1', 'Task2', 'Task3', 'Task4'], '머리 = Task1~Task4(사용자 12/19 "1행 4열")');
+  assert.deepEqual(await p.$$eval('.apr[data-id="a1"] .apg > .aptk > .aptl', a => a.map(e => e.innerText)), ['할 일'], '할 일 목록 하나(수주 159 사용자 "쪼개지말고 하나로 합쳐")');
   assert.equal(await p.locator('.apr[data-id] .poh').count(), 2, 'P\u004f마다 맨 위 P\u004f 머리');
   assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a1', 'a2'], 'P\u004f마다 한 줄(항차는 줄 안)');
   assert.equal(await p.locator('.apco').count(), 1); assert.equal(await p.locator('.apr.apnew, .apnq').count(), 0, '맨 아래 "새 입력용" 줄 없음(사용자 12/19 "헷갈려, 지워")');
@@ -2445,55 +2445,56 @@ T['수주 관리표: 한 줄 = P\u004f(세 칸) · 번호 할 일 · 부서 · �
   assert.equal(await p.locator('[data-a="apPrint"], .sjtg, .sjtab').count(), 0, '인쇄 · 배경 · 만약 줄 · 구상 · 보고 단추 없음(12/19 밤)');
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['수주 관리표: Task 칸 넷(1행 4열 Task1~4) — 칸마다 해결할 문제 · 번호 할 일 · 쓰는 줄, 지금 할 일 색 칸마다 다름 · 행 추가 · 끌기 · 지정 칸 따라감'] = async () => {
-  const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1400 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
-  const r1 = p.locator('.apr[data-id="a1"]'), col = (k) => r1.locator('.aptk.k' + k);
-  const bx = await Promise.all([1, 2, 3, 4].map(k => col(k).boundingBox()));
-  assert.ok(bx.every(b => Math.abs(b.y - bx[0].y) < 2) && bx[0].x < bx[1].x && bx[1].x < bx[2].x && bx[2].x < bx[3].x, '1행 4열');
-  assert.equal(await col(1).locator('.apl .ln[data-id]').count() >= 3, true, '옛 할 일 = Task1');
-  assert.equal(await col(2).locator('.apl .ln[data-id]').count(), 0);
-  /* Task2에 쓰기 → it.tk '2', 번호 1, 지금 할 일 파랑 */
-  await col(2).locator('textarea.apq').click(); await p.keyboard.type('둘째 칸 할 일'); await p.keyboard.press('Enter'); await Z();
-  await p.keyboard.type('둘째 칸 다음'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  let d = await h.doc(); const t2 = d.items.find(x => x.text === '둘째 칸 할 일'), t2b = d.items.find(x => x.text === '둘째 칸 다음');
-  assert.equal(t2.tk, '2'); assert.equal(t2b.tk, '2');
-  assert.equal(await col(2).locator('.apnum').first().innerText(), '1', '칸마다 번호 1부터');
-  const c1 = await col(1).locator('.apnum.n').evaluate(e => getComputedStyle(e).backgroundColor), c2 = await col(2).locator('.apnum.n').evaluate(e => getComputedStyle(e).backgroundColor);
-  assert.notEqual(c1, c2, '지금 할 일 색 칸마다 다름 ' + c1 + ' ' + c2);
-  assert.equal(await p.locator('.apr[data-id="a1"] .apnum.n').count(), 2, '칸마다 지금 할 일 하나');
-  /* Task3 해결할 문제 = pjProb3 */
-  await col(3).locator('textarea[data-f="pjProb3"]').click(); await p.keyboard.type('셋째 문제'); await p.keyboard.press('Enter'); await Z();
-  assert.equal((await h.doc()).cases.find(x => x.id === 'a1').pjProb3, '셋째 문제');
-  /* 아래 행 추가 = 같은 칸 */
-  await apLn(p, t2.id).click({ button: 'right' }); await Z(); await p.click('.sjpop [data-a="sjRowAdd"][data-v="1"]'); await Z();
-  await p.keyboard.type('행 추가 줄'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  assert.equal((await h.doc()).items.find(x => x.text === '행 추가 줄').tk, '2', '행 추가 = 기준 줄 칸');
-  /* 우클릭 지정 = 그 칸만 */
-  await apLn(p, t2b.id).click({ button: 'right' }); await Z(); await p.click('.pop [data-a="nowSet"]'); await Z();
-  d = await h.doc(); const a1 = d.cases.find(x => x.id === 'a1'); assert.equal(a1.nowItTk['2'], t2b.id); assert.ok(!a1.nowIt, 'Task1 지정은 그대로');
-  assert.equal(await col(1).locator('.apnum.n').count(), 1);
-  /* 끌기: Task1 n2 → Task4 쓰는 줄 위(맨 아래로) */
+/* 수주 159(12/22 사용자 "TASK 지금 여러개로 1,2,3,4 쪼개진거 굳이 쪼개지말고 하나로 합쳐. 내용들도 좀 합쳐주고. 룰은 … 동일해") */
+const tk4Doc = () => {
+  const d = apDoc(), c = d.cases.find(x => x.id === 'a1'), t0 = 1766000000000, it = (id, text, o) => Object.assign({ id, u: 1, caseId: 'a1', stepId: '', text, side: 'me', who: '', due: 0, day: 0, wk: '', after: '', ref: '', parent: '', c: t0, m: t0 }, o || {});
+  c.pjProb = '첫 문제'; c.pjProb2 = '둘째 문제'; c.pjProb3 = '첫 문제'; c.pjProb4 = '넷째 문제'; c.nowItTk = { 2: 'q2b' };
+  d.items.push(it('q4', '넷째 칸 줄', { tk: '4', c: t0 + 1 }), it('q2b', '둘째 칸 뒤', { tk: '2', sjo: 5, c: t0 + 2 }), it('q2a', '둘째 칸 앞', { tk: '2', sjo: 1, c: t0 + 9 }), it('q2s', '둘째 칸 하위', { tk: '2', parent: 'q2a', c: t0 + 3 }), it('q3', '셋째 칸 줄', { tk: '3', sjo: 0, c: t0 + 4 }));
+  return d;
+};
+T['수주 159: 옛 Task1~4 자료 → 한 목록(1 → 2 → 3 → 4 차례, 하위 · 해결할 문제 · 지금 할 일 지정까지) · 옛 자료가 또 들어와도 같은 답 · 새로고침 뒤 그대로'] = async () => {
+  const h = await sjOpen({ doc: tk4Doc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(400);
+  const B = p.locator('.tkpo[data-id="a1"]'), ids = () => B.locator('.apl .ln[data-id]').evaluateAll(a => a.map(e => e.getAttribute('data-id'))), tail = ['q2a', 'q2s', 'q2b', 'q3', 'q4'];
+  assert.equal(await B.locator('.aptk').count(), 1, '목록 하나'); assert.equal(await B.locator('textarea.apq').count(), 1, '쓰는 줄 하나'); assert.equal(await B.locator('.approb textarea').count(), 1, '해결할 문제 하나');
+  const i0 = await ids(); assert.deepEqual(i0.slice(-5), tail, '차례 = Task1 → 2 → 3 → 4, 하위는 부모 밑'); assert.ok(i0.includes('n1') && i0.includes('n2'), 'Task1 줄 그대로');
+  assert.equal(await B.locator('.approb textarea').inputValue(), '1. 첫 문제\n2. 둘째 문제\n3. 넷째 문제', '해결할 문제 합침(같은 글은 한 번)');
+  // 한 번 고치면 저장본에도 합친 값, 글자 · 줄 수 그대로
+  await B.locator('textarea.apq').click(); await p.keyboard.type('합친 뒤 새 줄'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  let d = await h.doc(); assert.equal(d.items.length, tk4Doc().items.length + 1, '줄이 하나도 안 사라짐'); assert.deepEqual(tk4Doc().items.filter(x => { const y = d.items.find(z => z.id === x.id); return !y || y.text !== x.text; }), [], '글 그대로');
+  assert.ok(d.items.every(x => !x.tk), 'Task 칸 값 없음'); let i1 = await ids(); assert.deepEqual(i1.slice(-6, -1), tail, '새 줄 = 맨 아래'); assert.equal(await B.locator('.ln[data-id="' + i1[i1.length - 1] + '"] .tx').innerText(), '합친 뒤 새 줄');
+  await p.reload(); await p.waitForSelector('.tkpo[data-id="a1"]'); await p.waitForTimeout(400); assert.deepEqual(await ids(), i1, '새로고침 뒤 그대로');
+  assert.equal(await B.locator('.approb textarea').inputValue(), '1. 첫 문제\n2. 둘째 문제\n3. 넷째 문제', '다시 읽어도 안 겹쳐 붙음');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 159: 한 목록에서도 줄 규칙 그대로 — 행 추가 · 지정 · 끌기 · /mod · Ctrl+Z'] = async () => {
+  const h = await sjOpen({ doc: tk4Doc(), ap: true, tkp: true, viewport: { width: 1920, height: 1400 } }), p = h.page, Z = () => p.waitForTimeout(180); await p.waitForTimeout(400);
+  const B = p.locator('.tkpo[data-id="a1"]'), ln = (id) => B.locator('.apl .ln[data-id="' + id + '"]'), ids = () => B.locator('.apl .ln[data-id]').evaluateAll(a => a.map(e => e.getAttribute('data-id')));
+  const i0 = await ids();
+  await ln('q3').click({ button: 'right' }); await Z(); await p.click('.sjpop [data-a="sjRowAdd"][data-v="1"]'); await Z(); await p.keyboard.type('행 추가 줄'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  const nid = (await h.doc()).items.find(x => x.text === '행 추가 줄').id, i1 = await ids(); assert.equal(i1.indexOf(nid), i1.indexOf('q3') + 1, '아래 행 추가 = 바로 아래'); assert.equal(i1.length, i0.length + 1);
+  await ln('q4').click({ button: 'right' }); await Z(); await p.click('.pop [data-a="nowSet"]'); await Z(); assert.equal((await h.doc()).cases.find(x => x.id === 'a1').nowIt, 'q4', '지정 = P\u004f에 하나');
+  // 끌기: q4 를 q3 위로(옛 칸 경계를 넘어서)
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
-  const A = await apLn(p, 'n2').locator('.tx').boundingBox(), B = await col(4).locator('.approb').boundingBox();
-  await p.mouse.move(A.x + 20, A.y + A.height / 2); await p.mouse.down(); await p.mouse.move(A.x + 20, A.y - 10, { steps: 3 }); await p.mouse.move(B.x + 40, B.y + B.height + 14, { steps: 10 }); await Z();
-  await p.mouse.up(); await p.waitForTimeout(420);
-  assert.equal((await h.doc()).items.find(x => x.id === 'n2').tk, '4', '끌어 놓은 칸으로');
-  assert.equal(await col(4).locator('.apl .ln[data-id="n2"]').count(), 1);
-  await p.keyboard.press('Control+z'); await Z(); assert.ok(!(await h.doc()).items.find(x => x.id === 'n2').tk, 'Ctrl+Z');
-  /* 아직 안 한 번호 = 속 빈 연한 테(지금 할 일만 꽉 찬 색) */
-  assert.equal(await col(1).locator('.apnum:not(.n):not(.d):not(.q)').first().evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)', '아직 = 속 빈 동그라미');
-  /* 모듈 틀 = "/mod"(대소문자 상관없음), "/" 하나 · 날짜로는 안 열림 */
-  const q4 = col(4).locator('textarea.apq'); await q4.click();
-  await p.keyboard.type('/'); await Z(); assert.equal(await p.locator('#tplpk').count(), 0, '"/" 하나로는 안 열림');
-  await p.keyboard.type('MOD'); await Z(); assert.equal(await p.locator('#tplpk').count(), 1, '"/MOD" = 모듈 틀 목록');
-  await p.keyboard.press('Escape'); await Z(); assert.equal(await q4.inputValue(), '', 'Esc = 닫고 지움');
-  await q4.click(); await p.keyboard.type('3/15 회의'); await Z(); assert.equal(await p.locator('#tplpk').count(), 0, '날짜는 안 열림');
-  await q4.fill(''); await p.keyboard.press('Escape'); await Z();
-  /* 좁은 폭 2열 · 폰 1열 */
-  await p.setViewportSize({ width: 1100, height: 1000 }); await p.waitForTimeout(300);
-  let b = await Promise.all([1, 2, 3].map(k => col(k).boundingBox())); assert.ok(Math.abs(b[0].y - b[1].y) < 2 && b[2].y > b[0].y + 10, '좁으면 2열');
-  await p.setViewportSize({ width: 412, height: 900 }); await p.waitForTimeout(300);
-  b = await Promise.all([1, 2].map(k => col(k).boundingBox())); assert.ok(b[1].y > b[0].y + 10, '폰 1열');
+  const A = await ln('q4').locator('.tx').boundingBox(), C = await ln('q3').boundingBox();
+  await p.mouse.move(A.x + 20, A.y + A.height / 2); await p.mouse.down(); await p.mouse.move(A.x + 20, A.y - 10, { steps: 3 }); await p.mouse.move(A.x + 20, C.y + 3, { steps: 10 }); await Z(); await p.mouse.up(); await p.waitForTimeout(420);
+  const i2 = await ids(); assert.equal(i2.indexOf('q4'), i2.indexOf('q3') - 1, '끌어서 옛 Task 경계를 넘어감 ' + i2); await p.keyboard.press('Control+z'); await Z(); assert.deepEqual(await ids(), i1, 'Ctrl+Z');
+  const q = B.locator('textarea.apq'); await q.click(); await p.keyboard.type('/'); await Z(); assert.equal(await p.locator('#tplpk').count(), 0, '"/" 하나로는 안 열림');
+  await p.keyboard.type('MOD'); await Z(); assert.equal(await p.locator('#tplpk').count(), 1, '"/MOD" = 모듈 틀 목록'); await p.keyboard.press('Escape'); await Z(); assert.equal(await q.inputValue(), '', 'Esc = 닫고 지움');
+  await q.click(); await p.keyboard.type('3/15 회의'); await Z(); assert.equal(await p.locator('#tplpk').count(), 0, '날짜는 안 열림'); await q.fill(''); await p.keyboard.press('Escape');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 159: 줄에 올리면 "같은 계층" 단추 — 누를 때마다 같은 계층 빈 줄 하나씩(사용자 "버튼 누를대마다 같은 계층 복사") · 줄 안 움직임 · Ctrl+Z 하나씩'] = async () => {
+  const h = await sjOpen({ doc: tk4Doc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(180); await p.waitForTimeout(400);
+  const B = p.locator('.tkpo[data-id="a1"]'), ln = (id) => B.locator('.apl .ln[data-id="' + id + '"]'), n = () => B.locator('.apl .ln[data-id]').count(), box = async (id) => JSON.stringify(await ln(id).evaluate(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }));
+  const n0 = await n(), left0 = await B.locator('.tkpn').innerText(), b0 = await box('q2s'); await ln('q2s').hover(); await Z(); assert.equal(await box('q2s'), b0, '올려도 줄 크기 그대로');
+  for (let k = 1; k <= 3; k++) { await ln('q2s').hover(); await ln('q2s').locator('.tail [data-a="sjSame"]').click(); await Z(); assert.equal(await n(), n0 + k, k + '번 누르면 ' + k + '줄'); }
+  let d = await h.doc(), bl = d.items.filter(x => x.bl); assert.equal(bl.length, 3); assert.ok(bl.every(x => x.parent === 'q2a' && x.text === ''), '하위에서 누르면 같은 부모 밑'); assert.equal(await B.locator('.tkpn').innerText(), left0, '빈 줄은 남은 수에 안 셈');
+  for (let k = 2; k >= 0; k--) { await p.keyboard.press('Control+z'); await Z(); assert.equal(await n(), n0 + k, 'Ctrl+Z 하나씩 ' + (await n()) + ' / ' + (n0 + k)); }
+  await ln('q3').hover(); await ln('q3').locator('.tail [data-a="sjSame"]').click(); await Z(); await p.keyboard.type('맨 윗단 새 줄'); await p.keyboard.press('Enter'); await Z();
+  const x = (await h.doc()).items.find(y => y.text === '맨 윗단 새 줄'); assert.ok(x && !x.parent && !x.bl, '맨 윗단에서 누르면 맨 윗단, 글 쓰면 보통 줄');
+  await ln('q4').hover(); for (let k = 0; k < 2; k++) await ln('q4').locator('.tail [data-a="sjSame"]').click(); await Z(); await p.keyboard.type('가나'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.type('다라'); await p.keyboard.press('Enter'); await Z();
+  assert.deepEqual((await h.doc()).items.filter(y => /^(가나|다라)$/.test(y.text)).length, 2, '두 줄 만들어 놓고 한글 → Enter → 한글 = 두 줄 다 채움');
+  const L = await B.locator('.apl .ln[data-id]').evaluateAll(a => a.map(e => e.getAttribute('data-id'))); assert.equal(L.indexOf(x.id), L.indexOf('q3') + 1, '바로 아래');
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주: 업데이트 창 = 바뀐 내역(건너뛴 버전까지 버전별로, 12/19 밤 사용자 "뭐가 바뀌었는지 명시해")'] = async () => {
@@ -3304,7 +3305,7 @@ T['수주 관리표: 끌기 = 모든 블록(P\u004f 한 줄 · 경과 줄 · ◆
 T['수주 관리표: 연결하기 — 줄에 올리면 ⋯ 옆 단추, 이을 줄 누르면 화살표(꺾은선, 화살촉 하나)'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1600 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
   const b1 = await apLn(p, 'n1').boundingBox(); await p.mouse.move(b1.x + b1.width / 2, b1.y + 10); await Z();
-  const lk = apLn(p, 'n1').locator('.sjlkw button, .sjlkw [data-a]').first(); assert.equal(await lk.isVisible(), true, '연결 단추가 바로 보임'); await lk.click(); await Z();
+  const lk = apLn(p, 'n1').locator('.sjlkw .sjlk').first(); assert.equal(await lk.isVisible(), true, '연결 단추가 바로 보임'); await lk.click(); await Z();
   await apLn(p, 'n3').locator('.tx').click(); await Z(); await p.keyboard.press('Escape'); await Z();
   const n3 = (await h.doc()).items.find(x => x.id === 'n3'); assert.ok([n3.after, n3.ref].concat(n3.also || []).includes('n1'), '이어짐 ' + JSON.stringify(n3));
   const sv = await p.evaluate(() => { const s = document.querySelector('.apl svg.sjar[data-from="n1"][data-to="n3"]'); return s ? { n: s.querySelectorAll('path').length, curvy: [...s.querySelectorAll('path')].some(e => /[CSAT]/i.test(e.getAttribute('d'))) } : null; });
@@ -5080,25 +5081,21 @@ T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 
   assert.ok(!w.ox && !w.px, '가로 넘침 없음');
   assert.equal(await p.locator('.bscroll .apr .apg.tk4').count(), 0, '카드 밑 Task 카드 없음'); assert.equal(await p.locator('.bscroll .apr .poh').count(), 4, 'P\u004f 카드는 그대로');
   assert.deepEqual(await left(), ['a1:3', 'a2:1', 'b1:1', 'b2:0'], '판 = P\u004f마다 상자 · 남은 수');
-  assert.equal(await p.locator('.tkpo[data-id="b2"] .tkst > .aptk.k1 .approb textarea').evaluate(e => e.checkVisibility()), true, '빈 P\u004f도 Task1 은 펼침(해결할 문제 칸)'); assert.equal(await p.locator('.tkpo[data-id="b2"] .tkes > .aptk').count(), 3, '빈 P\u004f: Task2~4 한 줄');
-  assert.equal(await p.locator('.tkpo[data-id="b2"] .tkes').evaluate(e => { const r = [...e.children].map(c => Math.round(c.getBoundingClientRect().top)); return new Set(r).size <= 2 && [...e.querySelectorAll('textarea.apq')].every(t => t.getBoundingClientRect().height < 32); }), true, '안 쓴 Task 줄 = 두 줄 안 · 흐린 글 안 꺾임 (수주 134 판 기본 520)');
+  assert.equal(await p.locator('.tkpo[data-id="b2"] .aptk').count(), 1, 'P\u004f 하나 = 할 일 목록 하나(수주 159)'); assert.equal(await p.locator('.tkpo[data-id="b2"] .approb textarea').evaluate(e => e.checkVisibility()), true, '빈 P\u004f도 해결할 문제 칸'); assert.equal(await p.locator('.tkpo[data-id="b2"] textarea.apq').count(), 1);
   assert.equal(await p.locator('.tkpo[data-id="b2"] .tkpgo b.need.bang').innerText(), '확인 필요', '안 적은 P\u004f No. = 목록과 같은 빨간 느낌표'); assert.equal(await p.locator('.tkpo[data-id="b1"] .tkpgo b').innerText(), '77');
   assert.deepEqual(await p.$$eval('.tkp .tkcoh strong', a => a.map(e => e.textContent)), ['ALPHA (AUSTIN)', 'BETA (TAINAN)'], '전체 = 업체 머리');
-  assert.deepEqual(await p.$$eval('.tkpo[data-id="a1"] .tkst > .aptk .aptl', a => a.map(e => e.textContent)), ['Task1'], '적힌 Task = 위에 세로로');
-  assert.deepEqual(await p.$$eval('.tkpo[data-id="a1"] .tkes > .aptk .aptl', a => a.map(e => e.textContent)), ['Task2', 'Task3', 'Task4'], '안 적힌 Task = 맨 아래 한 줄');
   assert.equal(await p.locator('.tkph .tkpn1').innerText(), '남은 5개');
   assert.equal(await p.locator('.tkpo.cur').count(), 1, '왼쪽에 보이는 P\u004f 하나 강조'); assert.equal(await p.locator('.tkpo.cur').getAttribute('data-id'), 'a1');
   // 체크 · 새 줄 · 빈 Task 에 쓰기 = 판 줄과 같은 처리
   await p.locator('.tkpo[data-id="a1"] .ln[data-id="n1"] > input[type=checkbox]').click(); await Z();
   assert.equal((await h.doc()).items.find(x => x.id === 'n1').side, 'done', '판에서 체크'); assert.equal((await left())[0], 'a1:2');
-  await p.locator('.tkpo[data-id="a1"] .tkst .aptk.k1 textarea.apq').click(); await p.keyboard.type('판에서 쓴 줄'); await p.keyboard.press('Enter'); await Z();
-  assert.ok((await h.doc()).items.some(x => x.caseId === 'a1' && x.text === '판에서 쓴 줄' && !x.tk), '새 줄 저장(Task1)'); assert.equal((await left())[0], 'a1:3');
-  assert.ok(await p.evaluate(() => { const a = document.activeElement; return !!(a && a.closest('.tkpo[data-id="a1"] .aptk.k1') && a.classList.contains('apq')); }), 'Enter 뒤 커서 = 같은 칸 다음 새 줄');
-  await p.locator('.tkpo[data-id="a1"] .tkes .aptk.k2 textarea.apq').click(); await p.keyboard.type('둘째 Task 줄'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
-  assert.ok((await h.doc()).items.some(x => x.caseId === 'a1' && x.text === '둘째 Task 줄' && x.tk === '2'), 'Task2 에 저장');
-  assert.deepEqual(await p.$$eval('.tkpo[data-id="a1"] .tkst > .aptk .aptl', a => a.map(e => e.textContent)), ['Task1', 'Task2'], '쓰면 위로 올라와 쌓임');
+  await p.locator('.tkpo[data-id="a1"] .tkst .aptk textarea.apq').click(); await p.keyboard.type('판에서 쓴 줄'); await p.keyboard.press('Enter'); await Z();
+  assert.ok((await h.doc()).items.some(x => x.caseId === 'a1' && x.text === '판에서 쓴 줄' && !x.tk), '새 줄 저장'); assert.equal((await left())[0], 'a1:3');
+  assert.ok(await p.evaluate(() => { const a = document.activeElement; return !!(a && a.closest('.tkpo[data-id="a1"] .aptk') && a.classList.contains('apq')); }), 'Enter 뒤 커서 = 같은 칸 다음 새 줄');
+  await p.locator('.tkpo[data-id="a1"] .aptk textarea.apq').click(); await p.keyboard.type('둘째 줄'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z();
+  assert.ok((await h.doc()).items.some(x => x.caseId === 'a1' && x.text === '둘째 줄' && !x.tk), '둘째 줄 저장');
   // P\u004f 카드 마지막 칸 다음 Tab = 판 그 P\u004f 첫 칸, Shift+Tab = 되돌아감
-  const prob = p.locator('.tkpo[data-id="a1"] .aptk.k1 .approb textarea'); await prob.click(); await p.keyboard.press('Shift+Tab'); await Z();
+  const prob = p.locator('.tkpo[data-id="a1"] .aptk .approb textarea'); await prob.click(); await p.keyboard.press('Shift+Tab'); await Z();
   assert.ok(await p.evaluate(() => { const a = document.activeElement; return !!(a && a.closest('.bscroll .apr[data-id="a1"]')); }), 'Shift+Tab = 왼쪽 카드 마지막 칸');
   await p.keyboard.press('Tab'); await Z(); assert.ok(await p.evaluate(() => { const a = document.activeElement; return !!(a && a.closest('.tkpo[data-id="a1"] .approb')); }), 'Tab = 판 첫 칸');
   await p.keyboard.press('Escape'); await Z();
@@ -5133,7 +5130,7 @@ T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 
   // ① 조금 좁음(판 자리 1444): 옆 판 420 + 카드 쪽만 줄임. 줄 = 두 줄(글 위 · 딱지 아래)
   await p.setViewportSize({ width: 1700, height: 950 }); await p.waitForTimeout(600); let m = await M();
   assert.ok(!m.dock && m.w >= 300 && m.w <= 520 && m.z < 1 && m.z >= 0.8 && m.in, '1700: 옆 판(300~520, 수주 151) + 카드 쪽 축소 ' + JSON.stringify(m)); assert.ok(!m.ox && !m.docx && !m.bad && !m.tk4, '1700: 넘침 · 잘림 없음 ' + JSON.stringify(m));
-  if (m.nar) assert.ok(await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"]').evaluate(l => l.querySelector('.tx').getBoundingClientRect().bottom <= l.querySelector('.apdp, .apdts').getBoundingClientRect().top + 1), '좁은 옆 판: 줄 글 아래에 딱지');
+  if (m.nar) assert.ok(await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"]').evaluate(l => l.querySelector('.tx').getBoundingClientRect().right <= l.querySelector('.apdts, .apdp').getBoundingClientRect().left + 1), '좁은 옆 판: 글과 날짜가 안 겹침(수주 159: 날짜는 늘 오른쪽 끝)');
   assert.ok(await p.locator('.bscroll .apr[data-id="a1"] .poh').evaluate(e => { const r = e.getBoundingClientRect(); return r.width < 1144 && r.width > 880; }), '카드가 줄어 보임(안 넘치고)');
   await goChk('b1', '축소 상태에서 머리 누르기 = 그 카드로'); await p.evaluate(() => { document.querySelector('.bscroll').scrollTop = 0; }); await p.waitForTimeout(300);
   assert.equal(await p.locator('.tkpo.cur').getAttribute('data-id'), 'a1'); assert.ok(await p.evaluate(() => document.querySelector('.tkpb').scrollTop < 5), '머리 단추를 누른 뒤에도 왼쪽을 올리면 판이 따라옴');
@@ -5146,14 +5143,14 @@ T['수주 132 · 133: 할 일 판(12/21 사용자 "Task 칸이 밑으로 밀려 
     await p.setViewportSize({ width: vw, height: vh }); await p.waitForTimeout(600); m = await M();
     assert.ok(!m.dock && m.in && m.w >= 300 && !m.ox && !m.docx && !m.bad, vw + ': 옆 판 ' + JSON.stringify(m));
   }
-  // ② 아주 좁음(옆에 둘 수 없음): 아래 판 — 화면 아래에 붙고 Task1~4 가로 4열, 높이는 위 경계를 끌어 조절 · 기억 · 두 번 누르면 처음 높이
+  // ② 아주 좁음(옆에 둘 수 없음): 아래 판 — 화면 아래에 붙고 높이는 위 경계를 끌어 조절 · 기억 · 두 번 누르면 처음 높이
   for (const [vw, vh] of [[1100, 760]]) {
     await p.setViewportSize({ width: vw, height: vh }); await p.waitForTimeout(600); m = await M();
     assert.ok(m.dock && m.in && m.h >= 140 && !m.tk4, vw + ': 아래 판 ' + JSON.stringify(m)); assert.ok(!m.ox && !m.docx && !m.bad, vw + ': 넘침 · 잘림 없음 ' + JSON.stringify(m));
     assert.ok(await p.evaluate(() => { const k = document.querySelector('.tkp').getBoundingClientRect(), b = document.querySelector('.bscroll').getBoundingClientRect(); return Math.abs(k.bottom - innerHeight) < 2 && Math.abs(k.top - b.bottom) < 2 && b.height > 190; }), vw + ': 위 = 카드, 아래 = 할 일 판');
   }
   await p.setViewportSize({ width: 1100, height: 760 }); await p.waitForTimeout(600);
-  assert.deepEqual(await p.$$eval('.tkpo[data-id="a1"] .apg > .aptk > .aptl', a => [a.map(e => e.innerText.trim()), new Set(a.map(e => Math.round(e.getBoundingClientRect().top))).size]), [['Task1', 'Task2', 'Task3', 'Task4'], 1], '아래 판 = 1행 4열');
+  assert.equal(await p.locator('.tkpo[data-id="a1"] .aptk').count(), 1, '아래 판도 목록 하나');
   assert.equal(await p.locator('.tkpo[data-id="a1"] .tkpgo .tkpco').innerText(), 'ALPHA (AUSTIN)', '아래 판(전체): 상자 머리에 업체 이름'); assert.equal(await p.locator('.tkp .tkcoh').count(), 0);
   const nA = (await left())[0]; await p.locator('.tkpo[data-id="a1"] .ln[data-id="n2"] > input[type=checkbox]').click(); await Z(); assert.notEqual((await left())[0], nA, '아래 판에서 체크'); await p.keyboard.press('Control+z'); await Z(); assert.equal((await left())[0], nA);
   await goChk('b1', '아래 판 머리 누르기 = 위가 그 카드로');
@@ -5363,7 +5360,7 @@ T['수주 154: 모듈 틀을 넣으면 맨 위(12/22 사용자 "모듈 틀 추�
   d.items.push(it('ta', 't1', '틀 가', 10), it('tb', 't1', '틀 가 밑', 11, { parent: 'ta' }), it('tc', 't1', '틀 나', 12), it('td', 't2', '틀 다', 13));
   for (let i = 0; i < 30; i++) d.items.push(it('z' + i, 'a1', '긴 목록 ' + i, 100 + i, { sjo: 10 + i }));
   const h = await sjOpen({ doc: d, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(300); await Z();
-  const B = p.locator('.tkpo[data-id="a1"]'), tx = () => B.locator('.apl .ln .tx').allTextContents(), k1 = B.locator('.aptk.k1');
+  const B = p.locator('.tkpo[data-id="a1"]'), tx = () => B.locator('.apl .ln .tx').allTextContents(), k1 = B.locator('.aptk');
   const before = await tx(); assert.ok(before.length > 30, '줄 ' + before.length);
   const q = k1.locator('textarea.apq').first();
   const put = async (name) => { await q.click(); await p.keyboard.type('/mod ' + name); await Z(); await p.keyboard.press('Enter'); await p.waitForTimeout(500); };

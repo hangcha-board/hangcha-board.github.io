@@ -1,7 +1,7 @@
 /* ───────── 오른쪽 할 일 판 (수주 132, 12/21 사용자: Task 칸이 P\u004f 내용에 밀려 맨 밑으로 가 안 보임 → 시안 A · B · C 중 C) ─────────
  * 왼쪽 목록은 그대로, 판을 [P\u004f 카드 | 할 일 판] 둘로 나눔. 할 일 판 = 늘 펼쳐 둠 · 따로 스크롤.
  *   P\u004f마다 상자(.apr.tkpo): 머리 = 번호 · 제품 딱지 · P\u004f No. · 모델(n대) → 도착 · 남은 n. 누르면 왼쪽 판이 그 P\u004f로.
- *   Task1~4 = 세로로 쌓음(판 폭에 4열이 안 들어감). Task1 은 늘 펼침(해결할 문제 칸 포함), 아무것도 안 적힌 Task2~4 는 맨 아래 한 줄에 나란히(쓰는 칸만 — 한 줄 쓰면 위로 올라와 해결할 문제 칸이 생김).
+ *   안 = 한 장(수주 157, 사용자 "Task 1,2,3,4 쪼개진 거 하나로 합쳐 · 깔끔한 하나의 창처럼 · SCRAP PAPER 느낌"): P\u004f 하나 = 해결할 문제 한 줄 + 할 일 목록 하나 + 쓰는 줄 하나. 상자 · 사이 틈 없이 이어진 종이, P\u004f 는 머리 줄로만 나눔.
  *   줄은 판과 같은 함수(apC4 → apList → lineHtml) = 체크 · 우클릭 · 끌기 · 방향키 · Enter 가 그대로. 상자에 .apr[data-id] 를 붙여 기존 처리(closest('.apr'))가 그대로 먹음.
  * 켜지는 때(tkpCalc): 관리표(Dashboard) · 판 자리(.bpane) 폭이 P\u004f 카드 최소 1088 + 할 일 판 최소 520 이상. 좁은 창 · 폰(PC 버전 축소) · 프레젠테이션 · 간단히 보기 = 예전처럼 P\u004f 카드 밑 Task 카드.
  *   할 일 판 폭 = 남는 폭(520~640). 1920 · 목록 256 이면 576. 왼쪽 목록 폭은 안 건드림.
@@ -11,7 +11,7 @@ var TKP = 0, TKPM = '', TKPZ = 1, TKPH = 0;   // 이번에 그린 할 일 판: �
  *   폭 기준으로 켜고 끄지 않음. 판 자리 폭 a 에 따라
  *   ① a ≥ 1088 + 420            = 옆 판(폭 420~640), 카드 그대로
  *   ② 카드를 84% 까지만 줄이면 됨 = 옆 판 420 + P\u004f 카드 쪽만 조금 작게(--tkp-z, 선적 줄이 1068 밑으로는 못 줄어서)
- *   ③ 그보다 좁음(노트북 1280 · 1366 · 1440 · 1536) = 화면 아래에 붙는 판(.tkdock): 높이 --tkp-h, 위 경계를 끌어 조절(이 기기에 기억 hc_tkph), 안은 Task1~4 가로 4열(예전 Task 카드 그대로)
+ *   ③ 그보다 좁음(노트북 1280 · 1366 · 1440 · 1536) = 화면 아래에 붙는 판(.tkdock): 높이 --tkp-h, 위 경계를 끌어 조절(이 기기에 기억 hc_tkph), 안은 옆 판과 같은 목록
  *   없음 = (수주 136: 손가락 기기도 PC와 같음, 사용자 "뭐든 똑같이") · 판 자리 760 미만 · 높이 380 미만 · 프레젠테이션 · 간단히 보기 · 다른 탭 · 인쇄 */
 var TKP_LW = 1144, TKP_NO = 36, TKP_BOARD = TKP_LW + TKP_NO + 14, TKP_MIN = 300, TKP_MAX = 400, TKP_ZMIN = 0.8, TKP_ZLAST = 0.55, TKP_DOCKW = 760, TKP_DOCKH = 380;
 function tkpPane() { var b = document.querySelector('.main.board > .bpane'); return b && b.clientWidth && !document.documentElement.classList.contains('pres') ? b : null; }
@@ -71,15 +71,11 @@ function tkpSum(c) { var m = /class="rlmd" title="([^"]*)"/.exec(sjRailPo(c)); r
 var tkpFull = false;   // 업체 안 화면인지(아래 판 상자 머리에 업체 이름을 붙일지)
 function tkpBlockHtml(c) {
   var live = !c.closed, lots = apLots(c), n = tkpLeft(c), num = sjPoNum(c), fold = !!(ui.fold || {})['tk:' + c.id];
-  var T = TKPM === 'd' || fold ? [] : TKS.map(function (tk, k) { var h = apC4(c, k ? [] : lots, false, live, tk); return { f: !k || /class="apu[ "]/.test(h) || !!String(c['pjProb' + tk] || '').trim() || /class="aplot"/.test(h) || /class="dmore apend"/.test(h), k: k, h: h, tk: tk }; });
-  var one = function (x) { return '<div class="aptk k' + (x.k + 1) + (x.f ? ' tkf' : ' tke') + '" data-tk="' + x.tk + '"><span class="aptl">Task' + (x.k + 1) + '</span>' + x.h + '</div>'; };
-  var F = T.filter(function (x) { return x.f; }), E = T.filter(function (x) { return !x.f; });
   var inner = '<div class="tkpoh">' + apFoldBtn(c, 'tk', '할 일') +
     '<button type="button" class="tkpgo" data-a="tkpGo" data-id="' + c.id + '" title="' + (TKPM === 'd' ? '위' : '왼쪽') + ' 화면을 이 P\u004f로 옮기기">' + (TKPM === 'd' && !tkpFull && IX.company[c.companyId] ? '<span class="tkpco">' + esc(IX.company[c.companyId].name) + '</span>' : '') + '<span class="tkpno ' + poNoK(poNo(c)) + '">' + poNo(c) + '</span>' + sjRailKinds(c) +
     (rfqIs(c) ? '<b>RFQ</b>' : '<span class="tkpk">P\u004f No.</span>' + (num ? '<b>' + esc(num) + '</b>' : '<b class="need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</b>')) + '<span class="tkpsum">' + tkpSum(c) + '</span></button>' +
     '<span class="tkpn' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">남은 ' + n + '</span></div>' +
-    (fold ? '' : TKPM === 'd' ? '<div class="apg tk4">' + apTk4(c, lots, apOpen(c), live) + '</div>'   // 아래 판 = 가로 4열(예전 Task 카드와 같은 것)
-      : '<div class="apg tk4 tkst">' + F.map(one).join('') + (E.length ? '<div class="tkes">' + E.map(one).join('') + '</div>' : '') + '</div>');
+    (fold ? '' : '<div class="apg tk4 tkst"><div class="aptk">' + apC4(c, lots, false, live) + '</div></div>');   // 수주 157: PO 하나 = 목록 하나(옆 판 · 아래 판 같게)
   return '<section data-hh="' + strHash(inner) + '" class="apr tkpo' + (c.closed ? ' closed' : '') + (fold ? ' ft' : '') + '" data-id="' + c.id + '">' + inner + '</section>';
 }
 function tkpHtml(list, full) {

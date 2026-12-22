@@ -90,7 +90,7 @@ function sjOpenOwn(c) {
     if (t.ended) return;
     if (sjIsHead(t)) { n += sjState(t).now.length; return; }
     [t].concat(subTree(t)).forEach(function (x) {
-      if (sjDone(x) || x.ended || x.fail) return;
+      if (sjDone(x) || x.ended || x.fail || !x.text) return;   // 안 쓴 빈 줄은 안 셈
       if (sjRole(x) === 'if' && sjIfState(x) !== 'live') return;
       n++;
     });

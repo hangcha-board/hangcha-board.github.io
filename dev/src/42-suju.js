@@ -88,9 +88,8 @@ ACT.sjPar = function (el, e) {
 };
 /* 종류 바꾸기 (명세 5-2): 자료는 kind만 바뀌는 게 기본. 만약 ↔ 할 일은 붙는 자리(윗줄)도 바뀜 */
 function sjInsertAfter(it, newParentId, after) {
-  var p = newParentId ? IX.item[newParentId] : null, sib = (p ? sjKids(p) : sjTops(it.caseId)).filter(function (x) { return x.id !== it.id; }), i = after ? sib.indexOf(after) : -1, tk0 = tkOf(it);
+  var p = newParentId ? IX.item[newParentId] : null, sib = (p ? sjKids(p) : sjTops(it.caseId)).filter(function (x) { return x.id !== it.id; }), i = after ? sib.indexOf(after) : -1;
   it.parent = newParentId || '';
-  if (!p) tkSet(it, after ? tkOf(after) : tk0);   // 맨 윗줄로 올라오면 있던 Task 칸 그대로
   sib.splice(i < 0 ? sib.length : i + 1, 0, it); sjRenum(sib);
 }
 function sjSetKind(it, v) {
@@ -218,7 +217,6 @@ function sjRowAdd(it, dir) {
   }
   var col = colKey(it); if (col !== 'in' && col !== 'cu') col = 'me';
   nw = sjNew(it.caseId, col, '', { noParse: true, parent: pid });
-  if (!pid) tkSet(nw, tkOf(it));   // 위 · 아래 행 = 기준 줄의 Task 칸
   if (sjK(it) === 'if' && r === 'if') nw.kind = 'if';
   L.splice(at, 0, nw); sjRenum(L); touch('items', nw);
   return nw;
@@ -227,6 +225,21 @@ ACT.sjRowAdd = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var it = IX.item[el.getAttribute('data-id')], dir = +el.getAttribute('data-v') || 1, nw; ui.pop = null; if (!it) { render(); return; }
   change(function () { nw = sjRowAdd(it, dir); if (nw) { ui.editItem = nw.id; ui.focus = 'tedit'; ui.cur = null; } });
+};
+/* 수주 157(12/22 사용자 "마우스오버하면 이 계층 복사하기 · 버튼 누를 때마다 같은 계층"): 줄에 올리면 뜨는 단추 = 같은 윗줄 · 같은 단계의 빈 줄을 밑에 하나.
+ * 이어 누르면 앞에 만든 줄 다음에 차례로. 빈 줄은 안 쓰고 나가도 남음(it.bl, 글을 쓰면 보통 줄). 첫 빈 줄이 고른 상태(글자 치면 바로 쓰기, Ctrl+Z 하나씩) */
+var sjSameAt = { src: '', L: [] };   // 이어 누른 묶음(만든 차례)
+function sjSameBtn(it) { return '<button type="button" class="tsame" data-a="sjSame" data-id="' + it.id + '" title="같은 계층 줄 추가 (누를 때마다 하나씩, 이 줄 아래에)" aria-label="같은 계층 줄 추가">' + tlab('same', '같은 계층') + '</button>'; }
+ACT.sjSame = function (el, e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  var it = IX.item[el.getAttribute('data-id')]; ui.pop = null; if (!it) { render(); return; }
+  var L = (sjSameAt.src === it.id ? sjSameAt.L : []).filter(function (id) { var x = IX.item[id]; return x && x.caseId === it.caseId && !x.ended && parentOf2(x) === parentOf2(it) && sjCmp(it, x) < 0; });
+  var base = L.length ? IX.item[L[L.length - 1]] : it, nw;
+  change(function () {
+    nw = sjRowAdd(base, 1); if (!nw) return; nw.bl = 1; touch('items', nw); L.push(nw.id); sjSameAt = { src: it.id, L: L };
+    var first = L.filter(function (id) { return id === nw.id || !IX.item[id].text; })[0];   // 여러 번 눌렀으면 첫 빈 줄에 커서(바로 한글로 쳐도 첫 글자가 안 사라지게 · 쓰고 Enter = 다음 빈 줄)
+    ui.editItem = first; ui.focus = 'tedit'; ui.cur = null;
+  });
 };
 ACT.sjsSub = function (el, e) {   // 하위 항목 추가: 그 줄(과 하위) 바로 밑에 한 단계 들여 새 칸
   if (e) e.stopPropagation();
@@ -286,10 +299,7 @@ ACT.sjsAdd = function (el, e) {
 /* 줄 끌기 (항차관리와 같음: 같은 건 안 순서 바꾸기 · 다른 건 위에 놓으면 그 건으로 · 오른쪽으로 끌면 하위로).
  * 신규 수주는 칸이 하나라 누구 차례(딱지)는 그대로 둠. 순서는 it.sjo (없으면 만든 순서) */
 function sjCmp(a, b) {
-  var x = a.sjo, y = b.sjo;
-  if (x != null && y != null && x !== y) return x - y;
-  if ((x != null) !== (y != null)) return x != null ? -1 : 1;
-  return (a.c || 0) - (b.c || 0);
+  return sjoKey(a) - sjoKey(b) || (a.c || 0) - (b.c || 0);
 }
 /* ───── 엑셀 칸처럼 — 두 앱 공통 (12/17 사용자: "하나 작성하다가 엔터 치면 그 상태에서 방향키로 위아래 모듈들 왔다갔다, F2 누르면 또 재작성. 엑셀의 셀이라고 생각하라고"
  *  + "항차관리 파일은 왜 엔터하고 모듈 방향키로 왔다 갔다 그런 거 다 안 돼 있냐")
@@ -388,6 +398,8 @@ if (!TOUCH) {
     if (nf || !it) return;
     if (nid && IX.item[nid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: nid }; sjMarkCur(); }
   };
+  /* 다음 줄이 "같은 계층"으로 만든 빈 줄이면 고르지 않고 바로 커서(수주 159: 이어서 한글로 쳐도 첫 글자가 안 사라지게) */
+  var sjBlankEd = function (id) { var x = IX.item[id]; if (!x || !x.bl || x.text) return false; ui.cur = null; ui.editItem = id; ui.focus = 'tedit'; render(); return true; };
   /* 수주 앱: 아래 칸이 줄이면 고르고, 입력줄이면 거기서 바로 쓰기 (같은 묶음 안) */
   var sjTeditDone = function (el) {
     var it = IX.item[ui.editItem], nf = window.__noFocus, ln = it && sjLnEl(it.id);
@@ -396,6 +408,7 @@ if (!TOUCH) {
       var aq = ln.closest('.apl').querySelector('textarea.apq'), afk = aq ? aq.getAttribute('data-fk') : '';
       sjTeditDone0(el);
       if (nf || !it) return;
+      if (aid && sjBlankEd(aid)) return;
       if (aid && IX.item[aid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: aid }; sjMarkCur(); }
       else if (afk) { var aq2 = document.querySelector('[data-fk="' + afk + '"]'); if (aq2) focusQuiet(aq2); }
       return;
@@ -404,6 +417,7 @@ if (!TOUCH) {
     var nid = nx && nx.classList.contains('ln') ? nx.getAttribute('data-id') : '', nfk = nx && nx.tagName === 'TEXTAREA' ? nx.getAttribute('data-fk') : '';
     sjTeditDone0(el);
     if (nf || !it) return;
+    if (nid && sjBlankEd(nid)) return;
     if (nid && IX.item[nid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: nid }; sjMarkCur(); }
     else if (nfk) { var q = document.querySelector('[data-fk="' + nfk + '"]'); if (q) focusQuiet(q); }
   };

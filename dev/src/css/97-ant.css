@@ -320,14 +320,13 @@ html.sj.sj .poh .polots .trk::before,html.sj.sj .poh [class*="pomdt"]::before,ht
 html.sj.sj .poh a,html.sj.sj .poh .sudl,html.sj.sj .poh .posul{color:var(--k-link)!important}
 
 /* ── 오른쪽 할 일 판 ── */
-html.sj.sj .tkp{background:var(--k-side)!important;border-left:1px solid var(--k-side-bd)!important;box-shadow:none!important}
-html.sj.sj .tkph{box-shadow:0 1px 0 var(--k-line)!important;background:var(--k-side)!important}
+html.sj.sj .tkp{background:var(--k-card)!important;border-left:1px solid var(--k-side-bd)!important;box-shadow:none!important}
+html.sj.sj .tkph{box-shadow:none!important;background:var(--k-card)!important}
 html.sj.sj .tkph h3{color:var(--k-tx)!important;font-weight:var(--k-fw-h)!important;font-size:16px!important;letter-spacing:-.01em!important}
 html.sj.sj .tkph .tkps1{color:var(--k-tx)!important;font-weight:600!important}
 html.sj.sj .tkph .tkpn1{color:var(--k-tx3)!important}
-html.sj.sj .main.sj.ap .apr.tkpo{background:var(--k-card)!important;border:1px solid var(--k-card-bd)!important;border-radius:var(--k-card-r)!important;box-shadow:var(--k-card-sh,none)!important}
-html.sj.sj .main.sj.ap .apr.tkpo.cur{border-color:var(--k-sel)!important;box-shadow:var(--k-card-sh,none)!important}
-html.sj.sj .tkpoh{background:var(--k-head)!important;box-shadow:inset 0 -1px 0 var(--k-head-line)!important;color:var(--k-tx)!important}
+html.sj.sj .main.sj.ap .apr.tkpo{background:var(--k-card)!important}
+html.sj.sj .tkpoh{background:var(--k-head)!important;box-shadow:inset 0 1px 0 var(--k-line2),inset 0 -1px 0 var(--k-line2)!important;color:var(--k-tx)!important}
 html.sj.sj .tkpo.cur .tkpoh{background:var(--k-sel)!important;box-shadow:none!important;color:var(--k-on-sel)!important}
 html.sj.sj .tkpo.cur .tkpoh :is(.tkpco,.tkpk,.tkpsum,.tkpn,b,.apfold){color:var(--k-on-sel)!important}
 html.sj.sj .tkpo.cur .tkpoh :is(.tkpk,.tkpsum){opacity:.8}
@@ -335,13 +334,16 @@ html.sj.sj .tkpo.cur .tkpoh .pjktag{background:var(--k-on-sel)!important;color:v
 html.sj.sj .tkpoh .tkpk,html.sj.sj .tkpoh .tkpsum{color:var(--k-tx3)!important}
 html.sj.sj .tkpoh .tkpn{color:var(--k-tx2)!important}
 html.sj.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.aptl{color:var(--k-tx)!important;font-weight:var(--k-fw-h)!important;background:transparent!important}
-html.sj.sj .main.sj .apr>.apg.tk4>.aptk>.aptl::before,html.sj.sj .tkes>.aptk>.aptl::before{background:var(--k-tx3)!important;border-radius:var(--k-dot-r,2px)!important}
 html.sj.sj .main.sj .apg.tk4 .approb{background:var(--k-sub)!important;border-radius:var(--k-f-r)!important;box-shadow:var(--k-prob-sh,none)!important}
 html.sj.sj .main.sj .apg.tk4 .approb .apl0{color:var(--k-lbl)!important}
 html.sj.sj .main.sj .apg.tk4 .approb textarea.apf{color:var(--k-tx)!important;font-weight:500!important}
-html.sj.sj .tkp .ln{border-radius:var(--k-f-r)!important}
+/* 종이 한 장: 가로줄만(줄 색은 여기서만). 급한 줄 = 테 없이 옅은 면 */
+html.sj.sj .main.sj .tkp .apg.tk4 .approb{background:transparent!important;box-shadow:inset 0 -1px 0 var(--k-line)!important;border-radius:0!important}
+html.sj.sj .main.sj .tkp .apg.tk4 .approb:focus-within{background:var(--k-f-bg)!important;box-shadow:var(--k-focus)!important}
+html.sj.sj .tkp .apu{box-shadow:inset 0 -1px 0 var(--k-line)}
+html.sj.sj .tkp .ln:is(.u-r,.u-y,.u-g):not(.csel):not(.delmark){box-shadow:none!important}
 html.sj.sj .ln.done:not(:hover) .tx{color:var(--k-tx4)!important}
-html.sj.sj .tkp .ln.isnow.u-y{background:var(--k-warn-soft)!important;box-shadow:inset 0 0 0 1px var(--k-warn-bd)!important}
+html.sj.sj .tkp .ln.isnow.u-y{background:var(--k-warn-soft)!important}
 html.sj.sj .tkp .ln input[type=checkbox]{border-color:var(--k-chk-bd)!important;border-radius:var(--k-chk-r)!important;background-color:var(--k-card)!important}
 html.sj.sj .tkp .ln input[type=checkbox]:checked{background-color:var(--k-chk-on)!important;border-color:var(--k-chk-on)!important}
 html.sj.sj .tkp .ln.isnow.u-y input[type=checkbox]{border-color:var(--k-warn)!important}
@@ -362,10 +364,7 @@ html.sj.sj .tkp .qline::placeholder{color:var(--k-ph)!important}
 html.sj.sj .tkp .tplb{background:var(--k-btn-bg)!important;border-radius:var(--k-btn-r)!important}
 html.sj.sj .tkp .tplb:not(:hover){color:var(--k-btn-tx)!important;box-shadow:inset 0 0 0 1px var(--k-btn-bd)!important}
 html.sj.sj .tkp .tplb:hover{color:var(--k-ac-tx)!important;box-shadow:inset 0 0 0 1px var(--k-ac)!important}
-html.sj.sj .main.sj.ap .apr.tkpo>.apg.tk4>.tkes{background:var(--k-sub)!important}
-html.sj.sj .tkes>.aptk{box-shadow:-1px 0 0 var(--k-line),0 -1px 0 var(--k-line)!important}
-html.sj.sj .tkes>.aptk>.aptl{color:var(--k-tx2)!important}
-html.sj.sj .tkp .tail :is(.tsub,.lwait){color:var(--k-tx3)!important}
+html.sj.sj .tkp .tail :is(.tsame,.tsub,.lwait){color:var(--k-tx3)!important}
 html.sj.sj .tkp .tail .xdel{color:var(--k-danger)!important}
 
 /* ── 떠 있는 동그란 단추: 값은 69-cofab.css 가 --k-fab-* 로 받음 ── */

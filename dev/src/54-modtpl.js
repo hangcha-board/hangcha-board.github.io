@@ -61,7 +61,7 @@ function tplApply(tc, tg) {
   N.forEach(function (r) { if (r.kind === 'ev') r.at = today; });
   if (SJ) {
     var L = sjTops(tg.caseId).filter(function (x) { return x.id !== tg.replace; });
-    var srt = tops.slice().sort(sjCmp); srt.forEach(function (r) { delete r.par; tkSet(r, tg.tk); });   // 넣은 Task 칸으로
+    var srt = tops.slice().sort(sjCmp); srt.forEach(function (r) { delete r.par; });
     N.forEach(function (r) { put('items', r); }); sjRenum(srt.concat(L));
   } else N.forEach(function (r) { put('items', r); });
   if (tg.replace && IX.item[tg.replace]) { var g = IX.item[tg.replace]; g.del = 1; touch('items', g); if (ui.editItem === g.id) ui.editItem = ''; }
@@ -182,9 +182,9 @@ ACT.mtPickBtn = function (el, e) {
 var TP = null;   // { el, fk, q, i, passive }
 function tpTarget(el) {
   if (!el || !el.getAttribute) return null;
-  if (el.classList.contains('tedit')) { var h = IX.item[ui.editItem]; return h && !String(h.text || '').trim() && sjK(h) === 'ev' && !parentOf2(h) ? { caseId: h.caseId, replace: h.id, tk: h.tk || '' } : null; }
+  if (el.classList.contains('tedit')) { var h = IX.item[ui.editItem]; return h && !String(h.text || '').trim() && sjK(h) === 'ev' && !parentOf2(h) ? { caseId: h.caseId, replace: h.id } : null; }
   var cid = el.getAttribute('data-e') === 'addSave' ? ui.add && ui.add.caseId : el.getAttribute('data-case'), c = IX.cs[cid];
-  return c && !c.closed ? { caseId: c.id, tk: el.getAttribute('data-tk') || '' } : null;   // tk = 관리표 Task 칸
+  return c && !c.closed ? { caseId: c.id } : null;
 }
 function tpItems() {
   var tg = TP && tpTarget(TP.el), q = TP ? String(TP.q || '').trim().toLowerCase() : '';

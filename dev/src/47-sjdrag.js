@@ -152,10 +152,7 @@ function sjDropAt(it, x, y) {
   return null;
 }
 /* 관리표 할 일 목록 위: 줄 위 · 아래 가장자리 = 그 앞 · 뒤, 한가운데 = 하위로, 목록 빈 곳 · 쓰는 줄 = 맨 아래. ◆ 머리(모듈째)는 다른 할 일 단위 앞 · 뒤로 */
-function apDropAt(it, under, x, y) {   // 관리표 Task 칸: 놓은 칸의 tk(at.tk)를 맨 윗줄로 놓일 때 씀(sjDrop)
-  var r = apDropAt0(it, under, x, y), L = r && under.closest('.apl[data-tk]'); if (r && L) r.tk = L.getAttribute('data-tk') || ''; return r;
-}
-function apDropAt0(it, under, x, y) {
+function apDropAt(it, under, x, y) {
   var row = under.closest('.apr[data-id]') || under.closest('.mcard[data-id]'), cid = row && row.getAttribute('data-id'), c = cid && IX.cs[cid]; if (!c || c.closed) return null;
   var ln = under.closest('.apl .ln[data-id]'), t = ln && IX.item[ln.getAttribute('data-id')];
   if (t && (t.id === it.id || isUnder(t, it))) return null;
@@ -199,7 +196,7 @@ function sjGroup(t) {
 function sjDrop(it, at) {
   var msg = '옮겼어';
   change(function () {
-    sjDrop0(it, at); if (at.tk != null && !parentOf2(it)) { tkSet(it, at.tk); touch('items', it); }   // 다른 Task 칸에 놓으면 그 칸으로
+    sjDrop0(it, at);
   }, msg);
 }
 function sjDrop0(it, at) {
@@ -214,7 +211,7 @@ function sjDrop0(it, at) {
     }
     if (m === 'apend') {   // 관리표 맨 아래: 마지막이 모듈이면 그 모듈 맨 아래 층, 아니면 머리 없는 줄 맨 끝 (쓰는 줄과 같은 규칙)
       sjMoveCase(it, at.cid); delete it.par; if (sjK(it) === 'if') delete it.kind; it.parent = ''; reindex();
-      var tq = sjTops(at.cid).filter(function (x) { return x.id !== it.id && !x.ended && (at.tk == null || (x.tk || '') === at.tk); }), lq = tq[tq.length - 1], hq = lq && sjIsHead(lq) && !sjIsHead(it) ? lq : null;
+      var tq = sjTops(at.cid).filter(function (x) { return x.id !== it.id && !x.ended; }), lq = tq[tq.length - 1], hq = lq && sjIsHead(lq) && !sjIsHead(it) ? lq : null;
       if (hq) { it.parent = hq.id; reindex(); }
       var sq = (hq ? sjKids(hq) : sjTops(at.cid)).filter(function (x) { return x.id !== it.id; }); sq.push(it); sjRenum(sq); msg = '맨 아래로 옮겼어'; return;
     }

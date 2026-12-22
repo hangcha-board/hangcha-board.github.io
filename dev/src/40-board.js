@@ -122,22 +122,15 @@ var ICO_L = '<svg class="harr" viewBox="0 0 16 16" aria-hidden="true"><path d="M
  * 순서 = 화면 순서(윗줄 → 그 하위 → 다음 윗줄, 모듈은 층 순서, 만약 · 끝낸 · 안 됨 줄은 건너뜀). 체크 안 된 첫 줄이 지금.
  * 틀리면 우클릭 "지금 할 일로 지정"(c.nowIt, 그 줄을 체크하면 저절로 풀림) · "자동으로 되돌리기". 표시 = 주황 동그라미(번호 줄은 번호가 주황) */
 var NOWC = {};
-/* Task 칸(수주 관리표 Task1~4, 사용자 12/19 "1행 4열 Task1~Task4"): 맨 윗줄의 it.tk('' = Task1 · '2' · '3' · '4'), 하위 · 모듈 층은 맨 윗줄을 따라감 */
-var TKS = ['', '2', '3', '4'];
-function tkOf(it) { var t = it, n = 0; while (t && parentOf2(t) && n++ < 40) t = parentOf2(t); return (t && t.tk) || ''; }
-function tkSet(it, tk) { if (tk && tk !== '1') it.tk = String(tk); else delete it.tk; }
-function nowPin(c, tk) { return !c ? '' : tk ? (c.nowItTk && c.nowItTk[tk]) || '' : c.nowIt || ''; }
-function nowPinSet(c, tk, id) {
-  if (!tk) { if (id) c.nowIt = id; else delete c.nowIt; return; }
-  var m = c.nowItTk || {}; if (id) m[tk] = id; else delete m[tk];
-  if (Object.keys(m).length) c.nowItTk = m; else delete c.nowItTk;
-}
-function nowOrder(cid, tk) {
+/* 직접 지정한 줄: c.nowIt. 옛 Task2~4 지정(c.nowItTk)은 그 뒤 차례(수주 157: Task 칸 하나로 합침). 새로 지정하거나 자동으로 되돌리면 옛 것은 지움 */
+function nowPins(c) { var m = (c && c.nowItTk) || {}; return c ? [c.nowIt, m['2'], m['3'], m['4']].filter(Boolean) : []; }
+function nowPinSet(c, id) { if (id) c.nowIt = id; else delete c.nowIt; delete c.nowItTk; }
+function nowOrder(cid) {
   var out = [];
   if (SJ) {
     var walk = function (x) { if (x.ended || sjK(x) === 'ev') return; out.push(x); sjSubs(x).forEach(walk); };
     sjTops(cid).forEach(function (t) {
-      if (t.ended || (t.tk || '') !== (tk || '')) return;
+      if (t.ended) return;
       if (!sjIsHead(t)) { walk(t); return; }
       sjLayers(t).forEach(function (ly) { if (ly.items) ly.items.forEach(walk); });
     });
@@ -147,32 +140,29 @@ function nowOrder(cid, tk) {
   [ci.me, ci.inn, ci.cu].forEach(function (L) { nestItems(L).forEach(function (x) { if (!x.ended) out.push(x); }); });
   return out;
 }
-function nowOpen(x) { return x && !x.del && !x.ended && showSide(x) !== 'done' && !(SJ && (sjDone(x) || x.fail || sjRole(x) === 'if')); }
-function nowLineId(cid, tk) {   // Task 칸마다 하나(tk), 원래 앱은 늘 ''
+function nowOpen(x) { return x && !x.del && !x.ended && !(SJ && !x.text) && showSide(x) !== 'done' && !(SJ && (sjDone(x) || x.fail || sjRole(x) === 'if')); }
+function nowLineId(cid) {
   if (!cid || tplIsCase(cid)) return '';   // 모듈 틀(54-modtpl.js) 안은 '지금 할 일' 칠하지 않음
-  tk = SJ ? tk || '' : ''; var key = cid + '|' + tk;
-  if (NOWC[key] != null) return NOWC[key];
-  var c = IX.cs[cid], pid = nowPin(c, tk), pin = pid && IX.item[pid], id = '';
-  if (pin && pin.caseId === cid && nowOpen(pin) && (!SJ || tkOf(pin) === tk)) id = pin.id;
-  else { var L = nowOrder(cid, tk); for (var i = 0; i < L.length; i++) if (nowOpen(L[i])) { id = L[i].id; break; } }
-  return (NOWC[key] = id);
+  if (NOWC[cid] != null) return NOWC[cid];
+  var id = nowPins(IX.cs[cid]).filter(function (p) { var x = IX.item[p]; return x && x.caseId === cid && nowOpen(x); })[0] || '';
+  if (!id) { var L = nowOrder(cid); for (var i = 0; i < L.length; i++) if (nowOpen(L[i])) { id = L[i].id; break; } }
+  return (NOWC[cid] = id);
 }
-function nowTk(it) { return SJ ? tkOf(it) : ''; }
-function nowPinned(it) { var c = it && IX.cs[it.caseId]; return !!(c && nowPin(c, nowTk(it)) === it.id && nowOpen(it)); }
+function nowPinned(it) { var c = it && IX.cs[it.caseId]; return !!(c && nowPins(c).indexOf(it.id) >= 0 && nowLineId(c.id) === it.id); }
 ACT.nowSet = function (el, e) {
   if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], c = it && IX.cs[it.caseId]; ui.pop = null; if (!it || !c || !nowOpen(it)) { render(); return; }
-  change(function () { nowPinSet(c, nowTk(it), it.id); touch('cases', c); }, '지금 할 일로 지정했어 (Ctrl+Z로 되돌리기)');
+  change(function () { nowPinSet(c, it.id); touch('cases', c); }, '지금 할 일로 지정했어 (Ctrl+Z로 되돌리기)');
 };
 ACT.nowAuto = function (el, e) {
-  if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], c = it && IX.cs[it.caseId]; ui.pop = null; if (!c || !nowPin(c, nowTk(it))) { render(); return; }
-  change(function () { nowPinSet(c, nowTk(it), ''); touch('cases', c); }, '지금 할 일을 자동으로 되돌렸어');
+  if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], c = it && IX.cs[it.caseId]; ui.pop = null; if (!c || !nowPins(c).length) { render(); return; }
+  change(function () { nowPinSet(c, ''); touch('cases', c); }, '지금 할 일을 자동으로 되돌렸어');
 };
 function nowMenuHtml(it) {
   if (!nowOpen(it)) return '';
-  var c = IX.cs[it.caseId], on = nowLineId(it.caseId, nowTk(it)) === it.id;
+  var c = IX.cs[it.caseId], on = nowLineId(it.caseId) === it.id;
   return '<div class="psub"><span class="psl">지금 할 일</span><span class="pseg">' +
     '<button type="button" data-a="nowSet" data-id="' + it.id + '"' + (on ? ' class="on" aria-pressed="true"' : '') + '>' + (on ? '지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : ' (자동)') : '이 줄을 지금 할 일로 지정') + '</button>' +
-    (c && nowPin(c, nowTk(it)) ? '<button type="button" data-a="nowAuto" data-id="' + it.id + '">자동으로 되돌리기</button>' : '') + '</span></div>';
+    (c && nowPins(c).length ? '<button type="button" data-a="nowAuto" data-id="' + it.id + '">자동으로 되돌리기</button>' : '') + '</span></div>';
 }
 function lineHtml(it, where, o) {
   var s = showSide(it), late = isLate(it), open = ui.openItem === it.id && where === 'board';
@@ -184,11 +174,11 @@ function lineHtml(it, where, o) {
   var past = where === 'board' && (IX.kids[it.id] || []).some(function (k) { var x = IX.item[k]; return x && !x.del; });
   var lcc = SJ ? '' : linkColor(it), ht = lcc ? chainHeight(it) : 0;
   var sty = (lcc ? '--lc:' + lcc + ';' : '') + (nestD > 1 ? '--sd:' + Math.min(nestD, 3) + ';' : '');
-  var nTk = where === 'board' ? nowTk(it) : '', isNow = where === 'board' && nowLineId(it.caseId, nTk) === it.id;
-  var h = '<div class="ln' + (isNow ? ' isnow' : '') + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (!(SJ && o && o.ap) && pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
+  var isNow = where === 'board' && nowLineId(it.caseId) === it.id;
+  var h = '<div class="ln' + (isNow ? ' isnow' : '') + (lcc ? ' inch t' + (ht === 0 ? 3 : ht <= 2 ? 2 : 1) : '') + (isSub ? ' subl' : '') + (tie ? ' subx' : '') + (!(SJ && o && o.ap) && pwHtml(it) ? ' haspw' : '') + (hideUrg ? ' ' + hideUrg : '') + (past ? ' cpast' : '') + (late ? ' late' : '') + (SJ && !it.text ? ' blankln' : '') + (s === 'done' ? ' done' : urgOwn(it) ? ' u-' + it.urg : '') + (open ? ' open' : '') + lkCls + (SJ ? sjLnCls(it) : '') + '"' + (sty ? ' style="' + sty + '"' : '') + ' draggable="false"' + (SJ ? ' data-sdg="1"' : ' data-dg="1"') + ' data-a="itemOpen" data-id="' + it.id + '"' + (tie ? ' data-up="' + tie.id + '"' : '') + '>';
   if (tie) h += suprHtml(tie);   // 다른 칸에 있는 윗줄 이름 (하위 항목이라는 표시)
   if (lkCls.indexOf('ltgt') >= 0) { var opp = colOf(LF) !== colOf(it); if (!opp) h = h.replace('class="ln', 'class="ln lsame'); h += '<span class="cdot' + (opp ? '' : ' sm') + '" aria-label="여기에 연결"></span>'; }
-  if (isNow && !(SJ && o && o.ap && o.ap.n)) h += '<i class="nowdot' + (nTk ? ' tk' + nTk : '') + '" title="지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : '') + '" aria-label="지금 할 일"></i>';   // 번호 줄은 번호가 주황
+  if (isNow && !(SJ && o && o.ap && o.ap.n)) h += '<i class="nowdot" title="지금 할 일' + (nowPinned(it) ? ' (직접 지정)' : '') + '" aria-label="지금 할 일"></i>';   // 번호 줄은 번호가 주황
   h += '<input type="checkbox" data-c="itemDone" data-id="' + it.id + '"' + (s === 'done' ? ' checked' : '') + ' aria-label="' + (s === 'done' ? '다시 열기' : s === 'wait' ? '회신 받음' : '끝으로 표시') + '">';   // 회신 대기 줄도 체크 = 회신 받음
   // 하위 줄은 늘 윗줄 밑에 보이고, 끝난 하위는 끝난 줄 규칙대로 접힘 (숫자 딱지 없음)
   /* 고치는 줄 = 글 자리만 쓰는 칸으로 바뀜. 앞뒤 딱지(번호 · PIC · 날짜 · 시점 · 사람)는 그대로 둬서 글 폭 · 줄바꿈 · 높이가 안 바뀜
@@ -208,6 +198,7 @@ function lineHtml(it, where, o) {
   /* 꼬리 첫 묶음은 모든 줄 같은 함수: + 담당자 + 방식 + 하위 항목 추가.
    * 빌드 69: 하위 항목 추가는 모든 줄에 (칸 · 체크 · 흐름 · 하위 줄 가리지 않음). 누르면 그 줄 바로 밑(같은 칸)에 쓰는 칸. 다른 칸에 달려면 줄 우클릭 메뉴 */
   qa += pwQa(it) + lnDateQa(it, o);   // + 날짜 (12/18 "모든 항목에 날짜를 적을 수 있어야 해")
+  if (SJ && !TOUCH) qa += sjSameBtn(it);
   qa += '<button class="tsub" data-a="addSub" data-id="' + it.id + '" title="이 줄 밑에 하위 항목 달기 (다른 칸에 달려면 줄을 우클릭)" aria-label="하위 항목 추가">' + tlab('sub', '+ 하위 항목 추가') + '</button>';
 
   /* 줄에 올렸을 때만 뜨는 단추들: 글 위에 겹쳐서 뜨므로 글 자리를 안 먹음.
@@ -218,7 +209,7 @@ function lineHtml(it, where, o) {
   if (toMeB + toW) grp.push('<span class="tg tflow">' + toMeB + toW + '</span>');
   if (!TOUCH) grp.push('<button class="xdel" data-a="itDelete" data-id="' + it.id + '" title="' + (SJ ? '삭제하기' : '삭제하기') + ' (Ctrl+Z로 되돌리기)" aria-label="' + (SJ ? '삭제하기' : '삭제하기') + '">' + ICO.x + '</button>');
   var tail = grp.join(SEP);
-  return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + (SJ && !TOUCH ? '<span class="sjlkw">' + sjLinkBtn(it) + '</span>' : '') + '</div>' + pwBoxHtml(it);
+  return h + (tail ? '<span class="tail">' + tail + '</span>' : '') + (SJ && !TOUCH ? '<span class="sjlkw">' + sjSameBtn(it) + sjLinkBtn(it) + '</span>' : '') + '</div>' + pwBoxHtml(it);
 }
 /* 다른 칸에 있는 윗줄 이름: 하위 줄 맨 위에 작게 "└ 윗줄 글" */
 function suprHtml(p) { var t = esc(itemText(p)); return '<span class="supr" title="윗줄: ' + t + '">' + t + '</span>'; }
@@ -551,7 +542,7 @@ ACT.itemClose = function () { ui.openItem = ''; render(); };
 function itemLog(it, text) { put('logs', { id: uid(), caseId: it.caseId, stepId: it.stepId || '', itemId: it.id, t: now(), from: 'sys', text: text }); }
 function setSide(it, side, note) {
   it.prev = it.side === 'done' ? it.prev : showSide(it); it.side = side; it.m = now(); delete it.stay; delete it.ended;
-  if (side === 'done') { it.doneAt = now(); var nc = IX.cs[it.caseId], ntk = nowTk(it); if (nc && nowPin(nc, ntk) === it.id) { nowPinSet(nc, ntk, ''); touch('cases', nc); } }   // 지금 할 일로 직접 지정한 줄을 끝내면 다시 자동
+  if (side === 'done') { it.doneAt = now(); var nc = IX.cs[it.caseId], nm = nc && nc.nowItTk; if (nc && nowPins(nc).indexOf(it.id) >= 0) { if (nc.nowIt === it.id) delete nc.nowIt; if (nm) Object.keys(nm).forEach(function (k) { if (nm[k] === it.id) delete nm[k]; }); touch('cases', nc); } }   // 지금 할 일로 직접 지정한 줄을 끝내면 다시 자동
   if (note) itemLog(it, note);
   touch('items', it);
 }
@@ -611,9 +602,10 @@ CHG.itemDue = function (el) {
 CHG.itemRename = function (el) {
   if (el.classList.contains('tedit')) ui.editItem = '';   // 그 자리 고치기는 저장하면서 끝
   var it = IX.item[el.getAttribute('data-id')], v = lineText(el.value);
+  if (it && !v && !it.text && it.bl) { render(); return; }   // "같은 계층 줄" 단추로 만든 빈 줄은 남김
   if (it && !v && !it.text) { change(function () { removeLine(it, true); }); return; }   // 빈 채로 두고 나가면 그 빈 줄만 없앰
   if (!it || !v || v === it.text) { render(); return; }
-  change(function () { var blank = !it.text; it.text = v; if (SJ && blank && apOn()) { apFillNew(it); el.value = it.text; } touch('items', it); });   // 수주 관리표: 새로 넣은 행도 "부서 할 일 (언제)"를 알아들음
+  change(function () { var blank = !it.text; it.text = v; delete it.bl; if (SJ && blank && apOn()) { apFillNew(it); el.value = it.text; } touch('items', it); });   // 수주 관리표: 새로 넣은 행도 "부서 할 일 (언제)"를 알아들음
 };
 CHG.itemAfter = function (el) { var it = IX.item[el.getAttribute('data-id')]; if (it) change(function () { it.after = el.value.trim() || 'custom'; touch('items', it); }); };
 ACT.toggleDone = function () { ui.showDone = !ui.showDone; render(); };
