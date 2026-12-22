@@ -6,7 +6,7 @@
 /* 12/20 사용자 "프레젠테이션 너무 작아서 누르기 힘들어, 잘 안 보이고" · "이런 데(업체 제목 줄) 어딘가" → 탭 줄에서 빼서 Dashboard 제목 줄 맨 오른쪽 또렷한 단추(화면 바꾸기가 아니라 '하는 일'이라 탭이 아님). 전체 · 어느 업체든 같은 자리 */
 function presTab() { return ''; }
 /* 새 디자인 · 폰 폭: 프레젠테이션은 모니터 배치를 통째로 줄인 화면이라(폴드 접힘 0.23배) 단추를 안 보임. "PC 화면으로 보기"를 켜면 다시 보임 */
-function presHeadBtn() { if (RD && typeof pcvPhone === 'function' && pcvPhone() && !PCVU) return ''; return SJ ? '<button type="button" class="ctpres bpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)"><span class="bpresi" aria-hidden="true"></span>프레젠테이션</button>' : ''; }
+function presHeadBtn() { if (RD && typeof pcvPhone === 'function' && pcvPhone() && !PCVU && winW() < 1000) return '';   /* 수주 173(검사 F135): 폰 · 폴드 폭에서만 숨김. 171 은 화면 짧은 변으로 봐서 아이패드(11형 834)를 가로로 돌려도 단추가 없었음 */ return SJ ? '<button type="button" class="ctpres bpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)"><span class="bpresi" aria-hidden="true"></span>프레젠테이션</button>' : ''; }
 function presBar() {
   return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +
     presRailBtn() + '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>' + presNoteHtml();

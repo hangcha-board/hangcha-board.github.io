@@ -319,3 +319,5 @@
   html.sj.sj .main.rdon .poh .pomc .pgi{font-size:13px!important}
   html.sj.sj .main.rdon .poh .pomods>.posum{background:var(--rd-th)!important;border:0!important;border-radius:0!important;overflow:visible!important}
 }
+/* 172r8 (검사 F154): 목록에서 고른 항차 = 판의 그 줄에 먹색 굵은 왼쪽 테 + 옅은 면(가지 선을 끄면서 고른 표시까지 꺼져 있었음) */
+.main.rdon .poh .poln.trkr.cur{box-shadow:inset 3px 0 0 var(--rd-ink),inset 0 0 0 1px var(--rd-ink3);background:var(--rd-th2)}
