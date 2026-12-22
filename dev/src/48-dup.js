@@ -9,13 +9,15 @@ function dupRemap(o, M) {
   if (o && typeof o === 'object') { var r = {}; Object.keys(o).forEach(function (k) { r[k] = dupRemap(o[k], M); }); return r; }
   return typeof o === 'string' && Object.prototype.hasOwnProperty.call(M, o) ? M[o] : o;
 }
+/* 장비마다 하나뿐인 번호(PLM Code)는 복제본에서 비움 */
+function dupUniq(c) { delete c.pjPlm; if (Array.isArray(c.pjMods)) c.pjMods.forEach(function (x) { if (x) delete x.plm; }); }
 /* PO · 항차 묶음(cases)과 그 안의 줄 · 기록 · 메모를 새 id로 통째 복사. M = 미리 정한 id 바꿈(업체째 복제 때 업체 id) */
 function dupBundle(cases, M) {
   M = M || {}; var S = {};
   cases.forEach(function (c) { M[c.id] = uid(); S[c.id] = 1; });
   var R = {};
   ['items', 'logs', 'notes'].forEach(function (k) { R[k] = (doc[k] || []).filter(function (r) { return !r.del && S[r.caseId]; }); R[k].forEach(function (r) { M[r.id] = uid(); }); });
-  var t = now(), out = cases.map(function (c) { var n = dupRemap(clone(c), M); n.c = (c.c || t); return n; });
+  var t = now(), out = cases.map(function (c) { var n = dupRemap(clone(c), M); n.c = (c.c || t); dupUniq(n); return n; });
   ['items', 'logs', 'notes'].forEach(function (k) { R[k].forEach(function (r) { put(k, dupRemap(clone(r), M)); }); });
   out.forEach(function (n) { put('cases', n); });
   return out;

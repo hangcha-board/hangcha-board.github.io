@@ -194,7 +194,7 @@ function trkVal(el) {
 /* 엑셀처럼: 칸 사이 이동 */
 function trkGo(el, dr, dc) {
   var row = el.closest('.trkr'), tb = el.closest('.trk'); if (!row || !tb) return '';
-  var R = [].slice.call(tb.querySelectorAll('.trkr[data-id]')), cells = function (r) { return [].filter.call(r.querySelectorAll('input.trkin'), function (x) { return !x.readOnly; }); };
+  var R = [].slice.call(tb.querySelectorAll('.trkr[data-id]:not(.powb)')), cells = function (r) { return [].filter.call(r.querySelectorAll('input.trkin'), function (x) { return !x.readOnly; }); };
   var ri = R.indexOf(row), ci = cells(row).indexOf(el);
   if (dc) { ci += dc; if (ci < 0) { ri--; ci = 99; } else if (ci >= cells(row).length) { ri++; ci = 0; } }
   else ri += dr;
