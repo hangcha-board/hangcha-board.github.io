@@ -1,0 +1,21 @@
+/* ───────── P/O 번호 (수주 157, 52-sjap.js poNoHtml) ─────────
+ * 카드 왼쪽 여백 = [번호 딱지 | 띠]. 딱지는 굴려도 카드 안에서 따라옴. 카드 폭 · 안쪽 배치는 안 건드림(여백 36 = 66-tkp.js TKP_NO).
+ * 색 = 97-ant.css 토큰 --k-pn1~5: 보라 · 청록 · 자홍 · 남색 · 갈색. 상태 색(빨강 · 노랑 · 초록 · 주황)과 파랑은 안 씀 */
+.pn1{--pn:var(--k-pn1)} .pn2{--pn:var(--k-pn2)} .pn3{--pn:var(--k-pn3)} .pn4{--pn:var(--k-pn4)} .pn5{--pn:var(--k-pn5)}
+html.sj .main.sj.ap .aptb .apr{padding-left:36px}
+html.sj .main.sj.ap.tkpon .aptb .apr{margin-left:-36px}   /* 여백으로 내밂: 카드 자리 · 폭 그대로 */
+.pono{position:absolute;left:0;top:0;bottom:0;width:30px;box-shadow:inset -4px 0 0 var(--pn);pointer-events:none}
+.pono b{position:sticky;top:44px;display:flex;align-items:center;justify-content:center;width:30px;height:32px;border-radius:6px 3px 3px 6px;background:var(--pn);color:var(--k-pn-tx);font-size:18px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;pointer-events:auto}
+html.sj .main.sj.ap.tkpon .bstick{box-shadow:-40px 0 0 var(--k-bg)}   /* 붙박이 제목 줄이 왼쪽 띠도 가리게 */
+/* 자리가 빠듯할 때만 카드를 오른쪽으로 밀어 번호 자리(36 × 축소 배수)를 냄. 넉넉하면 예전처럼 가운데(18 = 오른쪽 여백 10 + 굴림대 8) */
+html.sj .main.board.tkpon .tkps>.bscroll.bd{padding-left:max(10px,calc((72px + var(--tkp-lw)) * var(--tkp-z,1) + 18px - (100% - var(--tkp-w,0px))))}
+/* 할 일 판이 없는 화면(프레젠테이션 · 인쇄)이 좁을 때: 카드 폭을 안 뺏게 종이 여백(14) 쪽에 가는 딱지로 */
+@container apb (max-width:1300px){
+  html.sj .main.sj.ap:not(.tkpon) .aptb .apr{margin-left:-13px;padding-left:16px}
+  .main.sj.ap:not(.tkpon) .pono{width:14px;box-shadow:inset -3px 0 0 var(--pn)}
+  .main.sj.ap:not(.tkpon) .pono b{width:14px;height:24px;font-size:11px;border-radius:4px 2px 2px 4px}
+}
+/* 할 일 판 머리 번호 = 같은 번호 · 같은 색 */
+.tkpgo .tkpno{min-width:18px;height:18px;padding:0 3px;box-sizing:border-box;border-radius:4px;background:var(--pn);color:var(--k-pn-tx);font-size:12px;font-weight:600;line-height:18px;text-align:center}
+.tkpo.cur .tkpgo .tkpno{box-shadow:0 0 0 1px var(--k-pn-tx)}
+.apcono{font-size:14px;font-weight:500;color:var(--sj-ink3)}

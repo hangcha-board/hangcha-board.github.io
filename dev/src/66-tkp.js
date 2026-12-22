@@ -13,7 +13,7 @@ var TKP = 0, TKPM = '', TKPZ = 1, TKPH = 0;   // 이번에 그린 할 일 판: �
  *   ② 카드를 84% 까지만 줄이면 됨 = 옆 판 420 + P\u004f 카드 쪽만 조금 작게(--tkp-z, 선적 줄이 1068 밑으로는 못 줄어서)
  *   ③ 그보다 좁음(노트북 1280 · 1366 · 1440 · 1536) = 화면 아래에 붙는 판(.tkdock): 높이 --tkp-h, 위 경계를 끌어 조절(이 기기에 기억 hc_tkph), 안은 Task1~4 가로 4열(예전 Task 카드 그대로)
  *   없음 = (수주 136: 손가락 기기도 PC와 같음, 사용자 "뭐든 똑같이") · 판 자리 760 미만 · 높이 380 미만 · 프레젠테이션 · 간단히 보기 · 다른 탭 · 인쇄 */
-var TKP_LW = 1144, TKP_BOARD = TKP_LW + 24, TKP_MIN = 300, TKP_MAX = 400, TKP_ZMIN = 0.8, TKP_ZLAST = 0.55, TKP_DOCKW = 760, TKP_DOCKH = 380;
+var TKP_LW = 1144, TKP_NO = 36, TKP_BOARD = TKP_LW + TKP_NO + 14, TKP_MIN = 300, TKP_MAX = 400, TKP_ZMIN = 0.8, TKP_ZLAST = 0.55, TKP_DOCKW = 760, TKP_DOCKH = 380;
 function tkpPane() { var b = document.querySelector('.main.board > .bpane'); return b && b.clientWidth && !document.documentElement.classList.contains('pres') ? b : null; }
 function tkpAvail() {
   var b = tkpPane(); if (b) return b.clientWidth;
@@ -35,12 +35,14 @@ function tkpCalc() {   // → { m, w, z, h }
   if (!SJ || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
   var a = tkpAvail(), pref = tkpPref(), w = pref;   // 판 폭 = 정한 폭 그대로(기본 520), 가운데 칸이 0.8배 밑으로 가야 할 때만 판을 420(직접 더 좁혔으면 그 폭)까지 줄임
   if ((a - w) / TKP_BOARD < TKP_ZMIN) w = Math.max(Math.min(TKP_MIN, pref), Math.floor(a - TKP_BOARD * TKP_ZMIN));
-  var z = Math.min(1, Math.floor(Math.min((a - w) / TKP_BOARD, (a - w - 24) / TKP_LW) * 1000) / 1000);   // 수주 151: 판 안 여백(24)은 줄지 않으니 많이 줄일 땐 따로 뺌(1366 에서 3px 넘침)
+  var z = tkpZ(a - w);   // 수주 151: 판 안 여백(20)은 줄지 않으니 많이 줄일 땐 따로 뺌(1366 에서 3px 넘침)
   if (z >= TKP_ZMIN) return { m: 's', w: w, z: z, h: 0 };
   if (z >= TKP_ZLAST) return { m: 's', w: w, z: z, h: 0 };   // 수주 151(12/21 사용자 "할일쪽 폭을 못줄이나? · 자꾸 이런 짓 하지 마" = 아래로 내려간 할 일 판): 판을 300까지 줄이고도 모자라면 가운데 칸을 0.55배까지 더 줄여서라도 늘 오른쪽. 아래 판은 그보다 좁을 때만(최후)
   var H = tkpAvailH(); if (a < TKP_DOCKW || H < TKP_DOCKH) return off;
-  return { m: 'd', w: 0, z: Math.min(1, Math.floor(a / TKP_BOARD * 1000) / 1000), h: tkpDockH(H) };
+  return { m: 'd', w: 0, z: tkpZ(a), h: tkpDockH(H) };
 }
+/* TKP_NO(수주 157) = 카드 왼쪽 P\u004f 번호 자리. 카드 배치 폭(1144)은 그대로 두고 여백에만 자리를 더함 */
+function tkpZ(x) { return Math.min(1, Math.floor(Math.min(x / TKP_BOARD, (x - 20) / (TKP_LW + TKP_NO)) * 1000) / 1000); }   // 가운데 칸 자리 x → 축소 배수
 function tkpKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + k.h; }
 function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH = k.h; return k; }
 /* 수주 136 (12/21 사용자 상시 "중간 그 내용 열은 무슨일이 있어도 양옆칸에 밀려서 레이아웃이 바뀌면 싫어 — TEOS Oxide 가 좁히면 아랫줄, 늘리면 다시 올라오는 거"):
@@ -67,13 +69,13 @@ function tkpPos(co, full) {   // 왼쪽 판(apBodyHtml)과 같은 P\u004f, 같�
 function tkpLeft(c) { return openTree([c].concat(lotsOfOrder(c).filter(function (l) { return !l.closed === !c.closed; }))).all; }
 function tkpSum(c) { var m = /class="rlmd" title="([^"]*)"/.exec(sjRailPo(c)); return m ? m[1] : ''; }   // 왼쪽 목록 P\u004f 줄과 같은 글 "모델(n대) · … → 도착" (이미 esc 된 글)
 var tkpFull = false;   // 업체 안 화면인지(아래 판 상자 머리에 업체 이름을 붙일지)
-function tkpBlockHtml(c, i) {
+function tkpBlockHtml(c) {
   var live = !c.closed, lots = apLots(c), n = tkpLeft(c), num = sjPoNum(c), fold = !!(ui.fold || {})['tk:' + c.id];
   var T = TKPM === 'd' || fold ? [] : TKS.map(function (tk, k) { var h = apC4(c, k ? [] : lots, false, live, tk); return { f: !k || /class="apu[ "]/.test(h) || !!String(c['pjProb' + tk] || '').trim() || /class="aplot"/.test(h) || /class="dmore apend"/.test(h), k: k, h: h, tk: tk }; });
   var one = function (x) { return '<div class="aptk k' + (x.k + 1) + (x.f ? ' tkf' : ' tke') + '" data-tk="' + x.tk + '"><span class="aptl">Task' + (x.k + 1) + '</span>' + x.h + '</div>'; };
   var F = T.filter(function (x) { return x.f; }), E = T.filter(function (x) { return !x.f; });
   var inner = '<div class="tkpoh">' + apFoldBtn(c, 'tk', '할 일') +
-    '<button type="button" class="tkpgo" data-a="tkpGo" data-id="' + c.id + '" title="' + (TKPM === 'd' ? '위' : '왼쪽') + ' 화면을 이 P\u004f로 옮기기">' + (TKPM === 'd' && !tkpFull && IX.company[c.companyId] ? '<span class="tkpco">' + esc(IX.company[c.companyId].name) + '</span>' : '') + '<span class="tkpno">' + (i + 1) + '</span>' + sjRailKinds(c) +
+    '<button type="button" class="tkpgo" data-a="tkpGo" data-id="' + c.id + '" title="' + (TKPM === 'd' ? '위' : '왼쪽') + ' 화면을 이 P\u004f로 옮기기">' + (TKPM === 'd' && !tkpFull && IX.company[c.companyId] ? '<span class="tkpco">' + esc(IX.company[c.companyId].name) + '</span>' : '') + '<span class="tkpno ' + poNoK(poNo(c)) + '">' + poNo(c) + '</span>' + sjRailKinds(c) +
     (rfqIs(c) ? '<b>RFQ</b>' : '<span class="tkpk">P\u004f No.</span>' + (num ? '<b>' + esc(num) + '</b>' : '<b class="need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</b>')) + '<span class="tkpsum">' + tkpSum(c) + '</span></button>' +
     '<span class="tkpn' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">남은 ' + n + '</span></div>' +
     (fold ? '' : TKPM === 'd' ? '<div class="apg tk4">' + apTk4(c, lots, apOpen(c), live) + '</div>'   // 아래 판 = 가로 4열(예전 Task 카드와 같은 것)
@@ -88,7 +90,7 @@ function tkpHtml(list, full) {
     if (!P.length && !full) return;
     var shut = !full && !!(ui.coFold && ui.coFold[co.id]);   // 왼쪽에서 접은 업체 = 여기서도 머리만
     h += '<section class="tkco' + (shut ? ' shut' : '') + '" data-co="' + co.id + '">' + (full || (TKPM === 'd' && !shut && P.length) ? '' : '<div class="tkcoh"><span class="rcon">' + (cos.indexOf(co) + 1) + '.</span><strong>' + esc(co.name) + '</strong><span class="tkcoc">P\u004f ' + P.length + '개 · 남은 할 일 ' + n + '개' + (shut ? ' · 접어 둠' : '') + '</span></div>') +
-      (shut ? '' : P.length ? P.map(tkpBlockHtml).join('') : '<p class="tknone">보이는 P\u004f가 없어</p>') + '</section>';
+      (shut ? '' : P.length ? P.map(function (c) { return tkpBlockHtml(c); }).join('') : '<p class="tknone">보이는 P\u004f가 없어</p>') + '</section>';
   });
   var name = full ? esc(IX.company[ui.co].name) : '전체';
   return '<aside class="tkp' + (TKPM === 'd' ? ' dock' : TKP < 480 ? ' nar' : '') + '" aria-label="할 일">' + (TKPM === 'd' ? '<div class="tkrz" title="끌어서 높이 조절 · 두 번 누르면 처음 높이" aria-hidden="true"></div>' : '<div class="tkrw" title="끌어서 폭 조절 · 두 번 누르면 처음 폭" aria-hidden="true"></div>') + '<header class="tkph"><h3>할 일</h3><span class="tkps1">' + name + '</span><span class="tkpn1">남은 ' + tot + '개</span><span class="tkhint">P\u004f 줄을 누르면 ' + (TKPM === 'd' ? '위' : '왼쪽') + '가 그 P\u004f로</span></header>' +
@@ -161,7 +163,7 @@ if (SJ && typeof document !== 'undefined') {
   document.addEventListener('mousemove', function (e) {
     if (!tkpRw) return;
     var w = Math.round(Math.max(TKP_WMIN, Math.min(tkpRw.max, tkpRw.w - (e.clientX - tkpRw.x) / (window.ZM || 1)))), m = document.querySelector('.main.board.tkpon:not(.tkdock)');
-    tkpRw.cur = w; if (m) { m.style.setProperty('--tkp-w', w + 'px'); m.style.setProperty('--tkp-z', Math.min(1, Math.floor((tkpRw.a - w) / TKP_BOARD * 1000) / 1000)); }
+    tkpRw.cur = w; if (m) { m.style.setProperty('--tkp-w', w + 'px'); m.style.setProperty('--tkp-z', tkpZ(tkpRw.a - w)); }
   });
   document.addEventListener('mouseup', function () {
     if (!tkpRw) return; var w = tkpRw.cur; tkpRw = null; document.documentElement.classList.remove('resizing', 'tkrwing');

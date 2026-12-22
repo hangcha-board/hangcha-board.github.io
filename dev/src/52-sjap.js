@@ -58,18 +58,30 @@ function apHeadHtml() {
 }
 function apCoBand(co, n, open, full) {
   return '<div class="apco" data-id="' + co.id + '">' + (full ? '' : pmBtn(open, 'coFold', co.id, '업체')) +
-    '<button type="button" class="apcon" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><strong>' + esc(co.name) + '</strong>' + (co.full ? '<span class="apcof">(' + esc(co.full) + ')</span>' : '') + '<span class="apcoc">· ' + n + 'PO</span></button>' +
+    '<button type="button" class="apcon" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><span class="apcono">' + (companies().indexOf(co) + 1) + '.</span><strong>' + esc(co.name) + '</strong>' + (co.full ? '<span class="apcof">(' + esc(co.full) + ')</span>' : '') + '<span class="apcoc">· ' + n + 'PO</span></button>' +
     urgDot(urgOfCo(co), 'cod', 'co', co.id) + coToolsHtml(co) + '</div>';
 }
 /* 업체 배경(사용자 12/17: 무엇을 고르든 업체 맨 위에 같은 모양) = 띠 밑 한 줄 칸 */
 function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '목표', true, true) + '</div>'; }
 
+/* P\u004f 번호(수주 157, 12/22 사용자 "여기에다가 1,2,3, 이렇게 달아줘. PO마다. 아니면 구분이 안돼" · "색깔도 좀 잘보이는 색으로 1,2,3 구분해주고"):
+ * 카드 왼쪽 여백에 번호 딱지 + 카드 높이만큼 같은 색 띠. 굴려도 딱지가 따라 내려옴(그 카드 안에서만).
+ * 번호 = 그 업체 안 화면 순서(간단히 보기 · 끝난 P\u004f는 그 뒤 번호). P\u004f 하나만 골라 봐도 제 번호 그대로. 옮기거나 지우면 다시 셈. 색 = 다섯 가지를 번호 순서로 돌림(6번 = 1번 색) */
+var PONO_K = 5;
+function poNo(c) {
+  var co = IX.company[c.companyId]; if (!co) return 0;
+  var L = apTops(co, false), M = L.filter(function (x) { return !isMini(x); }).concat(L.filter(isMini), apTops(co, true));
+  return M.indexOf(c) + 1;
+}
+function poNoK(n) { return 'pn' + ((n - 1) % PONO_K + 1); }
+function poNoHtml(c) { var n = poNo(c); return n ? '<div class="pono ' + poNoK(n) + '"><b title="이 업체의 ' + n + '번째 P\u004f">' + n + '</b></div>' : ''; }
+
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
   var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = TKPM ? '' : apTk4(c, lots, open, live);
   var F = ui.fold || {}, fp = !!F['pc:' + c.id], ft = !!F['tk:' + c.id];   // 수주 104 사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각" = P\u004f 카드 · Task 칸 따로 접기(이 기기에 기억)
-  if (TKPM) return '<div class="apr' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '</div>';   // 수주 132: Task = 오른쪽 할 일 판(66-tkp.js tkpBlockHtml)에
-  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + pohHtml(c, open, live) + '<div class="apg tk4' + ((t4.match(/class="aptk k\d tkf"/g) || []).length > 1 ? ' tkm' : '') + '">' +   // 맨 위 = P\u004f 머리(55-pohead.js). tkm = 할 일 적힌 Task 칸이 둘 이상(좁은 창에선 2열로)
+  if (TKPM) return '<div class="apr' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + '</div>';   // 수주 132: Task = 오른쪽 할 일 판(66-tkp.js tkpBlockHtml)에
+  return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + '<div class="apg tk4' + ((t4.match(/class="aptk k\d tkf"/g) || []).length > 1 ? ' tkm' : '') + '">' +   // 맨 위 = P\u004f 머리(55-pohead.js). tkm = 할 일 적힌 Task 칸이 둘 이상(좁은 창에선 2열로)
     t4 + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
 }
 function apKV(lab, v, cls) { return '<div class="apkv' + (cls ? ' ' + cls : '') + '"><span class="apk">' + lab + '</span><span class="apv">' + v + '</span></div>'; }
