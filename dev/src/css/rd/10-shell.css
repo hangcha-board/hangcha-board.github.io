@@ -27,8 +27,14 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.sj.sj .rail .ri.on .rlrfq,html.sj.sj .rail .ri.k.cur .rlrfq{background:var(--k-nav-on-sel)!important;color:var(--k-nav-sel)!important}
   html.sj.sj .rail .ri.on .rlrfqc,html.sj.sj .rail .ri.k.cur .rlrfqc{color:#ffb4ab!important}
   html.sj.sj .ctabs{background:var(--rd-floor)!important;box-shadow:inset 0 -1px 0 var(--rd-rule)!important}
-  html.sj.sj .ctab[aria-selected="true"]:not(.scraptab):not(.chlogtab):not(.tdrag){background:var(--rd-hd)!important;color:#fff!important;box-shadow:none!important;font-weight:600!important}
-  html.sj.sj .ctab[aria-selected="true"]:not(.scraptab):not(.chlogtab):not(.tdrag) small{color:rgba(255,255,255,.72)!important}
+  html.sj.sj .ctab.ctab[aria-selected="true"]:not(.tdrag){background:var(--rd-hd)!important;color:#fff!important;box-shadow:none!important;font-weight:600!important}
+  html.sj.sj .ctab.ctab[aria-selected="true"]:not(.tdrag) small{color:rgba(255,255,255,.72)!important}
+  /* 끝냄 체크 칸은 어디서나 같은 색(검사 F126): 할 일 판 · 모듈 틀 · 간단히 보기 · Memo · Scrap Paper. 급한 정도 · 실패 색은 제 규칙 그대로 */
+  html.sj.sj :is(.ln:not(.sjfail),.memor) input[type=checkbox]:checked{background-color:var(--k-chk-on)!important;border-color:var(--k-chk-on)!important}
+  /* 끝낸 줄 번호: 흰 글이 연한 회색에 묻혀 안 보였음(F125) */
+  html.sj.sj .main.sj .apnum.d{background:var(--rd-th2)!important;color:var(--rd-ink2)!important}
+  /* 끝낸 메모도 고치는 동안은 진한 글(F124) */
+  html.sj.sj .memor.dn .memoin:focus{color:var(--rd-ink)!important}
   /* 목록 줄 이름 바꾸는 칸: 고른 줄(먹색 면)에서도 흰 면 + 먹색 글(전에는 먹색 면에 먹색 글 = 치는 글이 안 보였음) */
   html.rd .rail .ri.redit .rin{background:#fff!important;color:#1b1a17!important;-webkit-text-fill-color:#1b1a17;caret-color:#1b1a17;border-radius:3px;box-shadow:0 0 0 1px #1b1a17 inset}
   /* 뒤로 | 앞으로 띠: 못 누르는 쪽도 읽히게(흐림이 두 번 곱해져 대비 1.6 이었음) */

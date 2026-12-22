@@ -63,6 +63,11 @@ function sjRailLotDest(l) {   // 항차 줄 끝 "→ 도시" = 같은 PO 항차�
 /* 목록 P\u004f 줄 두 번 눌러 고치기 = P\u004f 번호(머리 P\u004f No. 칸과 같은 자료, 이름도 따라감). 비우면 번호만 지움 */
 function sjPoRailSet(el) {
   var c = IX.cs[el.getAttribute('data-id')]; ui.railEdit = null; if (!c || isLot(c)) { render(); return; }
+  if (rfqIs(c)) {   // RFQ 단계 = 번호가 아직 없고 이름으로 부름 → 줄에 보이는 이름을 고침(검사 F162: 빈 PO No. 칸이 열리고 이름이 "P\u004f …"로 바뀌었음)
+    var rn = keepLine(el.value).trim(); if (!rn && dropNewCase(c)) return; if (ui.newCase === c.id) ui.newCase = '';
+    if (!rn || rn === c.name) { render(); return; }
+    change(function () { c.name = rn; touch('cases', c); }); return;
+  }
   var v = keepLine(el.value).replace(/^p\.?\s*o(?![a-z가-힣])\.?\s*(?:no(?![a-z가-힣])\.?)?\s*[:#.]?\s*/i, '');
   if (!v && dropNewCase(c)) return;
   if (ui.newCase === c.id) ui.newCase = '';
@@ -97,7 +102,7 @@ var POH_SPECF = { 'in': 'pjInlet', ch: 'pjCh' };
 function pohSpecSrc(c, lots, M, i) { return lots.length ? lots.filter(function (l) { return pohKey(l.model) === pohKey(M[i].m); }) : M.length === 1 ? [c] : []; }
 function pohMods(c, lots) {
   var M = pohMods0(c, lots); plmFold(c, lots, M);   // 옛 항차 PLM Code도 모델 줄 것으로 읽음(수주 164)
-  M.forEach(function (x, i) { Object.keys(POH_SPECF).forEach(function (k) { var v = ''; pohSpecSrc(c, lots, M, i).forEach(function (l) { if (!v && l[POH_SPECF[k]]) v = String(l[POH_SPECF[k]]); }); if (v) x[k] = v; }); });
+  M.forEach(function (x, i) { Object.keys(POH_SPECF).forEach(function (k) { var v = ''; pohSpecSrc(c, lots, M, i).forEach(function (l) { if (!v && l[POH_SPECF[k]]) v = String(l[POH_SPECF[k]]); }); if (v && !(x[k] && M.some(function (y, j) { return j !== i && pohKey(y.m) === pohKey(x.m); }))) x[k] = v; }); });   // 이름이 같은 모델이 둘인 동안은 제 줄에 적힌 사양을 씀(항차는 이름으로만 묶여 옆 모델 채널 수가 섞였음, 검사 F156)
   return M;
 }
 function pohMods0(c, lots) {
@@ -177,7 +182,7 @@ CHG.pohModSet = function (el) {
   if (f === 'up') { var un = pohNum(v); v = un == null ? '' : String(un); }   // 단가 = 숫자만 저장, 화면엔 쉼표 if (f === 'in' || f === 'ch' || f === 'u') v = v.replace(/\s*개$/, '');
   var fk = 'pohm-' + c.id + '-' + i + '-' + f, sel = '[data-fk="' + fk + '"]';
   if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }   // 물리는 Main Tool "직접 입력"
-  if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; pohOwnRec(f, v); if (((M[i] || {})[f] || '') === v) { render(); return false; } }
+  if (ui.pohOwn === fk && el.tagName !== 'SELECT') { ui.pohOwn = ''; pohOwnRec(f, v); if (((M[i] || {})[f] || '') === v) { render(); return false; } }
   if (!M[i] || (M[i][f] || '') === v) { showSaved(sel, f === 'up' ? pohMoney((M[i] || {})[f]) : (M[i] || {})[f] || ''); return false; }
   var oldMt = String(M[i].mt || '').trim(), oldM = String(M[i].m || '').trim();
   change(function () {
@@ -186,7 +191,7 @@ CHG.pohModSet = function (el) {
     M[i][f] = v; pohModsPut(c, lots, M); touch('cases', c);
     if (POH_SPECF[f]) pohSpecSrc(c, lots, M, i).forEach(function (l) { if (l.closed && l !== c) return; l[POH_SPECF[f]] = v; touch('cases', l); });
     if ((f === 'ch' || f === 'in') && M[i].mt) { var T1 = pohTools(c), t1 = String(M[i].mt).trim(); T1.forEach(function (x, j) { if (String(x.t || '').trim() === t1) { if (f === 'ch') { x.ch = v; if (j === 0 && pohKindOf(c) === 'chi') c.pjCh = v; } else x.inl = v; } }); pohToolsPut(c, T1); }   // 물린 Main Tool 카드도 같은 수(카드는 따라만 감)
-    var own = el.tagName === 'INPUT', oT = pohTools(c), oi = oT.findIndex(function (x) { return String(x.t || '').trim() === oldMt; });
+    var own = el.tagName !== 'SELECT', oT = pohTools(c), oi = oT.findIndex(function (x) { return String(x.t || '').trim() === oldMt; });
     if (f === 'mt' && v && own && oldMt && oi >= 0 && !oT.some(function (x) { return String(x.t || '').trim() === v; }) && !M.some(function (m, j) { return j !== i && String(m.mt || '').trim() === oldMt; })) { oT[oi].t = v; pohToolsPut(c, oT); }   // 직접 입력으로 이름을 고치면 = 그 카드 이름도(카드 장비명은 읽기만, 12/19 밤 사용자 "위에서 장비명 쓰면 밑에는 수정 안 되게")
     else if (f === 'mt' && v) {   // 물리는 Main Tool에 새 이름 = Main Tool 띠에 그 이름 카드가 저절로(사용자 12/19 밤 "기본에 적으면 아래에 안 적어도 되는 거 아니야?"). 이름 없는 카드가 있으면 그 칸에
       var T = pohTools(c); if (!T.some(function (x) { return String(x.t || '').trim() === v; })) { var e0 = T.filter(function (x) { return !String(x.t || '').trim(); })[0]; if (e0) e0.t = v; else T.push({ t: v, p: '', s: '', ch: '' }); pohToolsPut(c, T); }
@@ -763,7 +768,8 @@ function rdModHead(kind, K) {
 }
 /* 새 디자인(168r3): 표의 칸 폭은 정해 둔 값이 기본(P\u004f 끼리 세로줄이 맞음). 이름이 긴 P\u004f 만 그 표의 모델명 · 장비명 · PLM Code 칸을 글 길이만큼 넓힘 — 값이 잘려 안 보이지 않게(12/17 "값 자르지 말기").
  * 넓힌 만큼 비고 칸이 줄어듦. 비고가 100 밑으로 좁아질 만큼 길면(.rdx) 비고를 모델마다 맨 아래 한 줄로 내리고 그 자리를 다 씀. ② 선적은 모델 고르는 칸만 넓힘(도착지 칸이 줄어듦).
- * 글 폭은 캔버스로 잼(화면을 다시 재지 않음). 칸 숫자는 폭이 같은 숫자(tabular-nums)라 0 으로 바꿔 잼. 글꼴이 늦게 오면 rdFitAgain 이 다시 맞춤 */
+ * 글 폭은 캔버스로 잼(화면을 다시 재지 않음). 칸 숫자는 폭이 같은 숫자(tabular-nums)라 0 으로 바꿔 잼. 글꼴이 늦게 오면 rdFitAgain 이 다시 맞춤.
+ * 넓힐 자리도 모자라면 칸 안에서 줄을 바꿔 끝까지 보임(174r10): 모델명 · 장비명 직접 입력 = 글 칸(pohTa), 고르는 칸 = css/rd/30-sheet.css select.pgi */
 var RD_CV, RD_FF, RD_TXC = {}, RD_FIT = { chi: [150, 136, 142], scr: [130, 112, 104], etc: [150, 140, 208] };   // [모델명 칸 · 장비명 칸 · 비고 칸 폭(정보 표 1144 일 때)] = css/rd/30-sheet.css --gm 과 짝
 function rdTxW(s, wt) {
   s = String(s == null ? '' : s).trim().replace(/\d/g, '0'); if (!s || typeof document === 'undefined') return 0;
@@ -811,13 +817,13 @@ function pohModsHtml(c, lots, kind, live) {
       (pohSub(x) != null ? '<span class="posub" title="판매 수량 × 단가">= $' + pohMoney(pohSub(x)) + '</span>' : ''));   // 금액 = 단가 칸 한 칸 아래 작게(12/19 밤 사용자 "한 칸 아랫줄"), 수량 1이어도 늘 보임. 12/20 "단가만 내리고"
     h += '<span class="pomc' + (x.m || x.q ? '' : ' z') + '" data-pgr="m">' +
       '<span class="pomg" role="group" aria-label="우리 ' + thing + ' ' + (i + 1) + '"><b class="pomno" title="' + (i + 1) + '번 모델">' + (i + 1) + '</b><span class="pombd">' +
-        '<span class="pomhl">' + pohCell('pomcl', pohModLab(kind), pohIn(c, i, 'm', x.m, POH_EX.m, 'pomm', L, 'pohModSet', 'pohm', live)) +
+        '<span class="pomhl">' + pohCell('pomcl', pohModLab(kind), (RDM ? pohTa : pohIn)(c, i, 'm', x.m, POH_EX.m, 'pomm', L, 'pohModSet', 'pohm', live)) +
           (kind === 'scr' ? pohCell('pomwc', '방식', pohWSel(c, i, x, L, live), '스크러버 방식 (Burn-Wet · Plasma-Wet …)') : '') + spec +
           pohCell('pomcl pomqc', '판매 수량', pohIn(c, i, 'q', x.q, POH_EX.q, 'pomq', L + ' 판매 수량', 'pohModSet', 'pohm', live) + '<span class="pou pomqu">대</span>') + note + '</span>' +
         (det ? '<span class="pomdt pombr">' + (kind === 'chi' ? det : '<span class="pobrr">' + det + '</span>') + '</span>' : '') + pohPlmBase(c, x, i, live, L) + '<span class="pomdt pomprw">' + price + '</span></span></span>' +
       '<span class="poar" aria-hidden="true"><small>연결</small><svg width="46" height="12" viewBox="0 0 46 12"><path d="M1 6h42M37 1.5 43.5 6 37 10.5"/></svg><em>물리는 Main Tool</em></span>' +
       '<span class="pomt" role="group" aria-label="' + esc(L) + ' 물리는 Main Tool">' +
-        '<span class="pomhl">' + pohCell('pomtn', '장비명', live && ui.pohOwn === mfk ? pohIn(c, i, 'mt', x.mt, '확인 필요', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live) : pohSel(c, i, 'mt', x.mt || '', TN, '', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live, true), '이 모델이 물리는 Main Tool 이름') + pohMtPrc(c, M, i, live, seenT) + '</span>' +
+        '<span class="pomhl">' + pohCell('pomtn', '장비명', live && ui.pohOwn === mfk ? (RDM ? pohTa : pohIn)(c, i, 'mt', x.mt, '확인 필요', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live) : pohSel(c, i, 'mt', x.mt || '', TN, '', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live, true), '이 모델이 물리는 Main Tool 이름') + pohMtPrc(c, M, i, live, seenT) + '</span>' +
         (kind === 'scr' ? '<span class="pomdt pombr"><span class="pobrr">' + pohMSlm(c, M, i, live) + '</span></span>' : '') + '</span>' +
       (del ? '<button type="button" class="pohx" data-a="pohModDel" data-id="' + c.id + '" data-k="' + i + '" title="이 모델 빼기" aria-label="' + L + ' 빼기" tabindex="-1">' + ICO.x + '</button>' : '') + '</span>';
   });

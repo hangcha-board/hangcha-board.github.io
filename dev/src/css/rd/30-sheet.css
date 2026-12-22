@@ -13,6 +13,8 @@
 /* ── 칸 크기(쓰는 칸 · 고르는 칸): 줄 높이 28 = 칸 26 + 위아래 1 ── */
 .main.rdon .poh :is(.pgi,.trkin){box-sizing:border-box;height:26px;line-height:24px;font-size:13px}
 .main.rdon .poh select.pgi{padding-right:19px}
+/* 고른 값이 칸보다 길면 잘리지 않고 칸 안에서 줄을 바꿈(검사 F147 · F089 · F110 · F161, 12/17 "값 자르지 말기") */
+.main.rdon .poh select.pgi:not(.need){height:auto;min-height:26px;padding-top:3px;padding-bottom:3px;line-height:18px;white-space:normal;overflow-wrap:anywhere}
 .main.rdon .poh textarea.apf,.main.rdon .poh textarea.pgi.pota{min-height:26px;padding-top:3px;padding-bottom:3px;line-height:18px;font-size:13px}
 .main.rdon .poh .pou,.main.rdon .poh .potil{font-size:12px;line-height:26px;color:var(--rd-ink3)}
 
@@ -25,6 +27,8 @@
 .main.rdon .poh .pohd .pohend{margin-left:auto}
 .main.rdon .poh .pohd .pok{font-size:11.5px;font-weight:500;line-height:24px}
 .main.rdon .poh .pohd :is(.pgi,textarea.apf){height:24px;min-height:24px;line-height:22px}
+.main.rdon .poh select.pgi.pomwsel{padding-left:5px;padding-right:15px;background-position:right 5px center}
+.main.rdon .poh .pohd select.pgi:not(.need){height:auto;padding-top:1px;padding-bottom:1px;line-height:20px}
 .main.rdon .poh .pohd textarea.apf.popon{padding-top:1px;padding-bottom:1px;line-height:20px}
 .main.rdon .poh .pohd select.pgsel.pgi:not(.bang):not(.rfqchk){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E")}
 .main.rdon .poh .pohd select.pgsel.pgi.bang:not(.rfqchk){background-image:var(--sj-bang),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E")}
@@ -268,6 +272,7 @@
 .main.rdon .poh .popty .posrow>.pogstc{flex:none}
 .main.rdon .poh .popty .posrow>.poagc{flex:0 1 auto;min-width:96px}   /* 고객사 칸만 8배로 줄어 End-user 가 길면 폭 0 이 됐음 → 똑같이 줄고 바닥 폭 있음 */
 .main.rdon .poh .popty .posrow>.poc{min-width:72px}
+.main.rdon .poh .popty .posrow>.poc:has(select.poeu){min-width:112px}   /* 고객사 이름이 길어도 "고객사와 동일"은 한 줄(검사 F161) */
 
 /* ════ 3 Set-up ════ */
 .main.rdon .poh .posu{display:grid;grid-template-columns:var(--c0) 168px 104px 100px minmax(236px,max-content) minmax(0,1fr);align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}

@@ -173,7 +173,7 @@ function tplJunkName(v) { return /^[\s\u3131-\u318E]*$/.test(String(v || '')); }
   if (c && ui.newCase === c.id && tplIsCase(c.id) && tplJunkName(el.value) && !itemsOf(c.id).length) el.value = '';
   return f.apply(this, arguments);
 }; })();
-ENT.mtNameDone = function (el) {   // 이름 Enter = 저장하고 그 틀의 할 일 쓰는 칸으로
+ENT.mtNameDone = function (el) {   // 이름 Enter = 저장하고 그 카드의 할 일 쓰는 칸으로(모듈 틀 · 간단히 보기 카드 같이 씀)
   var id = el.getAttribute('data-case'), nf = window.__noFocus; CHG.caseRename(el);
   if (!nf && IX.cs[id]) { ui.focus = (SJ ? 'apq-' : 'mq-') + id; render(); }
 };

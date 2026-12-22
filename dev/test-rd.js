@@ -59,27 +59,30 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   ok(await E(() => document.querySelector('.apr.rdb .posum .poamt .posv').textContent) === tot0, 'Ctrl+Z 로 단가 되돌림');
 
   // ── 긴 이름: 표의 칸 폭은 정해 둔 값이지만 이름이 긴 P/O 는 그 칸만 넓어져 값이 안 잘림(55-pohead.js rdFit) ──
-  const fit = () => E(() => { const r = document.querySelector('.apr.rdb'), P = r.querySelector('.poh'), m = r.querySelector('.pomc input.pomm'), x = r.querySelector('.pomc .pomxc'), plm = r.querySelector('.pomc .poplmb'), B = (e) => e ? e.getBoundingClientRect() : { top: 0, bottom: 0, left: 0, right: 0, width: 0 };
-    return { v: m.value, clip: m.scrollWidth - m.clientWidth, mw: Math.round(B(m).width), rdx: P.classList.contains('rdx'), st: P.getAttribute('style') || '', xw: Math.round(B(x).width), xBelow: !!plm && B(x).top >= B(plm).bottom - 1, over: P.scrollWidth - P.clientWidth, lot: (() => { const s = r.querySelector('.poln .pomq select.pgi'); if (!s) return null; const c = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(s); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; const o = s.options[s.selectedIndex]; return [Math.round(B(s).width), Math.ceil(c.measureText(o ? o.text.replace(/\d/g, '0') : '').width) + 28]; })() }; });
+  const fit = () => E(() => { const r = document.querySelector('.apr.rdb'), P = r.querySelector('.poh'), m = r.querySelector('.pomc .pomm'), x = r.querySelector('.pomc .pomxc'), plm = r.querySelector('.pomc .poplmb'), B = (e) => e ? e.getBoundingClientRect() : { top: 0, bottom: 0, left: 0, right: 0, width: 0 };
+    return { v: m.value, clip: Math.max(m.scrollWidth - m.clientWidth, m.scrollHeight - m.clientHeight), mw: Math.round(B(m).width), rdx: P.classList.contains('rdx'), st: P.getAttribute('style') || '', xw: Math.round(B(x).width), xBelow: !!plm && B(x).top >= B(plm).bottom - 1, over: P.scrollWidth - P.clientWidth, lot: (() => { const s = r.querySelector('.poln .pomq select.pgi'); if (!s) return null; const c = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(s); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; const o = s.options[s.selectedIndex]; return [Math.round(B(s).width), Math.ceil(c.measureText(o ? o.text.replace(/\d/g, '0') : '').width) + 28]; })() }; });
   const f0 = await fit();
   ok(f0.clip <= 0 && !f0.rdx && !/--rd-mx|--rd-tx/.test(f0.st) && f0.mw >= 140 && f0.mw <= 150 && f0.xw >= 130, '보통 이름: 모델명 칸 기본 폭(' + f0.mw + ') · 비고는 윗줄 칸(' + f0.xw + ')', f0);
-  const mm = p.locator('.apr.rdb .pomc input.pomm').first(), setM = async (v) => { await mm.click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(450); await p.keyboard.press('Escape'); await Z(150); };
+  const mm = p.locator('.apr.rdb .pomc .pomm').first(), setM = async (v) => { await mm.click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(450); await p.keyboard.press('Escape'); await Z(150); };
   await setM('MX-100HT-DUAL-EXT'); const f1 = await fit();
   ok(f1.v === 'MX-100HT-DUAL-EXT' && f1.clip <= 0 && f1.mw > f0.mw && !f1.rdx && f1.xw >= 100 && f1.over <= 0, '조금 긴 모델명(17자): 모델명 칸만 넓어져 다 보임(' + f0.mw + ' → ' + f1.mw + '), 비고는 윗줄 그대로(' + f1.xw + ')', f1);
   ok(!f1.lot || f1.lot[0] >= f1.lot[1], '② 선적의 모델 고르는 칸도 이름이 다 보이게 넓어짐', f1.lot);
   await setM('MX-100HT-DUAL-EXT-CRYO-2000-PLUS'); const f2 = await fit();
   ok(f2.clip <= 0 && f2.rdx && f2.xBelow && f2.over <= 0, '아주 긴 모델명(32자): 그래도 다 보이고(' + f2.mw + '), 비고는 모델 맨 아래 한 줄로 내려감 · 표가 옆으로 안 넘침', f2);
+  await setM('MX-100HT-DUAL-EXT-CRYO-2000-PLUS-0123456789-ABCDEFGHIJ-KLMNOP'); const f4 = await fit(), sw = await E(() => { const s = document.querySelector('.apr.rdb .poln .pomq select.pgi'); return s ? [s.offsetHeight, getComputedStyle(s).whiteSpace] : [99, 'normal']; });
+  ok(f4.clip <= 1 && f4.over <= 0 && sw[0] > 40 && sw[1] === 'normal', '60자 모델명: 칸 안에서 줄을 바꿔 끝까지 보임(② 선적의 고르는 칸도 ' + sw[0] + '), 표는 옆으로 안 넘침', { f4, sw });
+  await p.keyboard.press('Control+z'); await Z(400);
   await p.keyboard.press('Control+z'); await Z(400); await p.keyboard.press('Control+z'); await Z(500); const f3 = await fit();
   ok(f3.v === f0.v && f3.mw === f0.mw && !f3.rdx && f3.st === f0.st, 'Ctrl+Z 두 번 = 원래 이름 · 원래 칸 폭', f3);
   // ── 키 순서 = 보이는 순서(12/20 "키 순서 = 읽는 순서"): 모델명 → … → 판매 수량 → 단가 → 비고 → 장비명 → … ──
-  const seq = async (key, n) => { await p.locator('.apr.rdb .pomc input.pomm').first().click(); await p.keyboard.press('Escape'); await Z(150); const o = []; for (let i = 0; i <= n; i++) { o.push(await E(() => { const e = document.activeElement; return e && e.closest('.poh') ? (e.getAttribute('data-f') || '?') + (e.closest('.pomt') ? '@T' : '') : 'out'; })); await p.keyboard.press(key); await Z(110); } await p.keyboard.press('Escape'); await Z(100); return o; };
+  const seq = async (key, n) => { await p.locator('.apr.rdb .pomc .pomm').first().click(); await p.keyboard.press('Escape'); await Z(150); const o = []; for (let i = 0; i <= n; i++) { o.push(await E(() => { const e = document.activeElement; return e && e.closest('.poh') ? (e.getAttribute('data-f') || '?') + (e.closest('.pomt') ? '@T' : '') : 'out'; })); await p.keyboard.press(key); await Z(110); } await p.keyboard.press('Escape'); await Z(100); return o; };
   const sE = await seq('Enter', 9), iq = sE.indexOf('q');
   ok(sE[0] === 'm' && iq > 0 && sE[iq + 1] === 'up' && sE[iq + 2] === 'x' && /@T$/.test(sE[iq + 3] || ''), 'Enter 순서 = 보이는 순서: 판매 수량 → 단가 → 비고 → 장비명(Main Tool 쪽)', sE);
   const sR = await seq('ArrowRight', 9), jq = sR.indexOf('q');
   ok(sR[0] === 'm' && sR[jq + 1] === 'up' && sR[jq + 2] === 'x' && /@T$/.test(sR[jq + 3] || ''), '→ 도 같은 순서(같은 줄 옆 칸)', sR);
   // 키로 고른 칸: 글이 제 색 그대로 보임(끌어 고른 글 = 흰색을 물려받지 않음)
-  await p.locator('.apr.rdb .pomc input.pomm').first().click(); await p.keyboard.press('Escape'); await Z(200);
-  const nav = await E(() => { const e = document.querySelector('.apr.rdb .pomc input.pomm'), c = getComputedStyle(e), s = getComputedStyle(e, '::selection'); return { cls: e.className, color: c.color, sel: s.color, bg: s.backgroundColor, ring: c.boxShadow }; });
+  await p.locator('.apr.rdb .pomc .pomm').first().click(); await p.keyboard.press('Escape'); await Z(200);
+  const nav = await E(() => { const e = document.querySelector('.apr.rdb .pomc .pomm'), c = getComputedStyle(e), s = getComputedStyle(e, '::selection'); return { cls: e.className, color: c.color, sel: s.color, bg: s.backgroundColor, ring: c.boxShadow }; });
   ok(/pnav/.test(nav.cls) && nav.sel === nav.color && /0px 0px 0px 2px/.test(nav.ring), '키로 고른 칸: 두꺼운 테 + 글은 제 색(' + nav.sel + ')', nav);
   await p.keyboard.press('Escape'); await Z(150);
 
@@ -159,7 +162,7 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   // ── 넓은 폰(.rdv): 폴드 펼친 폭 ──
   for (const [w, hh] of [[752, 835], [690, 829]]) {
     h = await OPEN({ viewport: { width: w, height: hh }, touch: true, dsf: 2 }); p = h.page; await p.waitForTimeout(900);
-    const v0 = await p.evaluate(() => { const m = document.querySelector('.main.board'), r = document.querySelector('.apr.rdb'), P = r.querySelector('.poh'), fs = (e) => e ? getComputedStyle(e).fontSize : ''; return { cls: m.className.replace(/main board sj nb ap /, ''), over: document.documentElement.scrollWidth - innerWidth, vp: document.querySelector('meta[name=viewport]').content, no: fs(r.querySelector('.pohd textarea.popon, .pohd .aptn')), val: fs(r.querySelector('.pomc input.pomm')), task: fs(r.querySelector('.rdtk .ln .tx')), open: !r.classList.contains('fp'), inner: [P.scrollWidth, P.clientWidth] }; });
+    const v0 = await p.evaluate(() => { const m = document.querySelector('.main.board'), r = document.querySelector('.apr.rdb'), P = r.querySelector('.poh'), fs = (e) => e ? getComputedStyle(e).fontSize : ''; return { cls: m.className.replace(/main board sj nb ap /, ''), over: document.documentElement.scrollWidth - innerWidth, vp: document.querySelector('meta[name=viewport]').content, no: fs(r.querySelector('.pohd textarea.popon, .pohd .aptn')), val: fs(r.querySelector('.pomc .pomm')), task: fs(r.querySelector('.rdtk .ln .tx')), open: !r.classList.contains('fp'), inner: [P.scrollWidth, P.clientWidth] }; });
     ok(/rdv/.test(v0.cls) && /device-width/.test(v0.vp) && v0.over <= 0 && v0.val === '13px' && v0.task === '13px' && v0.open && v0.inner[0] <= v0.inner[1] + 1, '넓은 폰 ' + w + ': 글씨 그대로(값 ' + v0.val + ' · 할 일 ' + v0.task + ') · 정보 표 펼침 · 옆으로 미는 곳 없음 · 화면은 안 넘침', v0);
     ok(h.errors.length === 0, '넓은 폰 ' + w + ': 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close();
   }

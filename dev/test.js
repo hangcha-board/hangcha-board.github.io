@@ -5679,6 +5679,30 @@ T['수주 168: 모듈 틀 순서 번호(사용자 "순서를 매길 수 있게 �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 175: 간단히 보기 새 카드 이름 Enter → 할 일 칸으로 이어 씀 · 비웠다 Esc = 느낌표도 원래대로 · RFQ 줄 이름 바꾸기 = 지금 이름 · 설치 안내 창 · 같은 이름 모델 둘이어도 채널 수 안 섞임'] = async () => {
+  const D = apDoc(), po = D.cases.find(c => c.kind !== 'lot' && c.parent == null && !c.closed && !c.del);
+  po.pjKind = 'chi'; po.pjPo = '4500010001'; po.pjMods = [{ m: 'TM-1', q: '1', ch: '2' }, { m: 'TM-2', q: '1', ch: '1' }];
+  D.cases.filter(l => l.parent === po.id).forEach((l, i) => { l.model = i ? 'TM-2' : 'TM-1'; l.pjCh = i ? '1' : '2'; });
+  D.cases.push(Object.assign({}, JSON.parse(JSON.stringify(po)), { id: 'rfq175', name: '견적 이름', pjPo: '', pjStg: 'rfq', pjMods: [], order: 99 }));
+  const h = await sjOpen({ doc: D, ap: true, tkp: true }), p = h.page, Z = (n) => p.waitForTimeout(n || 350); await Z(500);
+  const set = async (fk, v) => { await p.locator('[data-fk="' + fk + '"]').first().click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await Z(120); };
+  const mods = async () => (await h.doc()).cases.find(c => c.id === po.id).pjMods.map(m => m.m + ':' + m.ch);
+  const m0 = await mods(), fm = 'pohm-' + po.id + '-0-m';
+  await set(fm, 'TM-2'); await set(fm, 'TM-1'); assert.deepEqual(await mods(), m0, '모델명을 옆 모델 이름으로 고쳤다 되돌려도 채널 수 그대로');
+  const fp = '[data-fk="apf-' + po.id + '-pjPo"]'; await p.locator(fp).first().click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await Z(100);
+  assert.ok(await p.$eval(fp, e => e.classList.contains('bang')), '비우면 느낌표'); await p.keyboard.press('Escape'); await Z(150);
+  assert.ok(await p.$eval(fp, e => e.value === '4500010001' && !e.classList.contains('bang')), 'Esc = 값도 느낌표도 원래대로'); await p.keyboard.press('Escape');
+  await p.evaluate((co) => { const f = document.querySelector('.rail [data-a="railFold"][data-id="' + co + '"]'); if (f && f.getAttribute('aria-expanded') === 'false') f.click(); }, po.companyId); await Z();
+  await p.evaluate(() => document.querySelector('.rail .ri[data-id="rfq175"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))); await Z();
+  assert.equal(await p.$eval('.rin', e => e.value), '견적 이름', 'RFQ 줄 = 지금 이름이 든 칸'); await p.locator('.rin').first().click(); await p.keyboard.press('Control+a'); await p.keyboard.type('TEST-01'); await p.keyboard.press('Enter'); await Z();
+  const rq = (await h.doc()).cases.find(c => c.id === 'rfq175'); assert.equal(rq.name + '|' + (rq.pjPo || ''), 'TEST-01|', '친 글 그대로 · 번호는 안 생김');
+  await p.evaluate(() => document.querySelector('[data-a="menu"], .cgear').click()); await Z(200); await p.evaluate(() => document.querySelector('[data-a="install"]').click()); await Z();
+  assert.ok(/앱으로 설치하는 법/.test(await p.$eval('.dlg', e => e.innerText)), '설치 창을 못 띄우는 브라우저 = 방법을 창으로'); await p.locator('.dlg .btn.pri').click(); await Z(200); assert.ok(!(await p.$('.dlg')), '확인 = 닫힘');
+  await p.evaluate(() => document.querySelector('[data-a="goMini"]').click()); await Z(); await p.evaluate(() => document.querySelector('.bd .mnewb').click()); await Z(); await p.evaluate(() => document.querySelector('.bd .mpick .mnewco').click()); await Z();
+  await p.keyboard.type('카드 이름'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.type('이어 친 줄'); await p.keyboard.press('Enter'); await Z();
+  assert.ok((await h.doc()).items.some(it => /이어 친 줄/.test(JSON.stringify(it))), '이름 Enter 뒤 이어 친 글 = 그 카드의 첫 줄');
+  assert.deepEqual(h.errors, [], '콘솔 오류 없음'); await h.close();
+};
 T['수주 172: 손가락 화면에서 새 틀 이름 Enter 뒤에도 초점이 줄 칸에 감(다시 그리는 중 또 그리기 = 오류) · 탭 줄 옆 자리 유지 · 일꾼은 제 저장분만'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, touch: true, viewport: { width: 752, height: 760 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 350); await Z(600);
   await p.evaluate(() => [...document.querySelectorAll('.ctabs .ctab')].find(x => /모듈 틀/.test(x.textContent)).click()); await Z(450);
