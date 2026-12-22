@@ -45,3 +45,9 @@ html.sj.sj .mcard.tcard.tdone .mhd.mhd{background:var(--k-hd-ok)!important;borde
 .tcard .mhd .tdn:focus-visible{outline:2px solid var(--k-hd-tx);outline-offset:1px}
 .tcard.tdone .mhd .tdn{border-color:var(--k-hd-ok-line);background:var(--k-hd-ok-line);color:var(--k-hd-ok);font-weight:600}
 .tcard.tdone .mhd .tdn:hover{color:var(--k-hd-ok);opacity:.9}
+/* 모듈 틀 순서 번호(수주 168) = 머리 맨 앞 흰 칸 + 머리색 숫자. 누르면 번호 고르기 */
+.tcard .mhd .tno{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:26px;height:22px;margin:0 3px 0 -3px;padding:0;border:0;border-radius:var(--k-btn-r);background:var(--k-hd-tx);color:var(--k-hd);font:inherit;font-size:14px;font-weight:600;line-height:22px;text-align:center;text-align-last:center;font-variant-numeric:tabular-nums;cursor:pointer}
+.tcard.tdone .mhd .tno{color:var(--k-hd-ok)}
+.tcard .mhd .tno:hover,.tcard .mhd .tno:focus-visible{outline:2px solid var(--k-hd-line);outline-offset:1px}
+.tcard .mhd .tno option{background:var(--k-card);color:var(--k-tx)}
+.tpkno{display:inline-block;min-width:18px;margin-right:4px;font-style:normal;font-variant-numeric:tabular-nums;color:var(--k-tx3)}

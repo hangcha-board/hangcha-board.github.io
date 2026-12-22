@@ -248,6 +248,7 @@ document.addEventListener('mousemove', function (e) {
   var rb = best.getBoundingClientRect(), after = e.clientX > rb.left + rb.width / 2;
   var ref = after ? best.nextSibling : best; if (ref === mdg.el || (after && best.nextSibling === mdg.el) || (!after && best.previousSibling === mdg.el)) return;
   mdgFlip(mdg.grid, function () { mdg.grid.insertBefore(mdg.el, ref); });
+  [].forEach.call(mdg.grid.querySelectorAll('.tno'), function (n, k) { n.value = k + 1; });   // 모듈 틀 번호도 끄는 동안 바로 따라 바뀜(수주 168)
 });
 document.addEventListener('mouseup', function (e) {
   if (!mdg) return;

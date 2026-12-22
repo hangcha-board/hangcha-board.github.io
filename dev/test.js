@@ -5360,7 +5360,7 @@ T['수주 153: 디자인 체계 Ant Design + 남색(사용자 "이런거 다 남
   assert.deepEqual(h.errors, []); await h.close();
 };
 
-T['수주 154: 모듈 틀을 넣으면 맨 위(12/22 사용자 "모듈 틀 추가하면 제일 위쪽에 나오게") · 틀 안 순서 · 번호 · Ctrl+Z · 새 틀은 틀 모음 맨 앞'] = async () => {
+T['수주 154: 모듈 틀을 넣으면 맨 위(12/22 사용자 "모듈 틀 추가하면 제일 위쪽에 나오게") · 틀 안 순서 · 번호 · Ctrl+Z · 새 틀은 맨 끝 번호(수주 168)'] = async () => {
   const d = apDoc(); d.companies.push({ id: 'modtpl', u: 1, name: '모듈 틀', hid: 1, order: 0 });
   d.cases.push({ id: 't1', u: 1, companyId: 'modtpl', kind: 'misc', tplId: '', name: '접수 틀', order: 1, closed: false, steps: [] }, { id: 't2', u: 1, companyId: 'modtpl', kind: 'misc', tplId: '', name: '선적 틀', order: 2, closed: false, steps: [] });
   const it = (id, caseId, text, c, o) => Object.assign({ id, u: 1, c, m: c, caseId, side: 'me', text }, o);
@@ -5381,12 +5381,12 @@ T['수주 154: 모듈 틀을 넣으면 맨 위(12/22 사용자 "모듈 틀 추�
   await q.click(); await p.keyboard.type('직접 쓴 줄'); await p.keyboard.press('Enter'); await Z(); assert.equal((await tx()).pop(), '직접 쓴 줄', '직접 쓰면 맨 아래 그대로');
   await p.evaluate(() => document.activeElement.blur()); for (let i = 0; i < 3; i++) { await p.keyboard.press('Control+z'); await Z(); }
   assert.deepEqual(await tx(), before, 'Ctrl+Z 로 하나씩 되돌림');
-  /* 새 틀 = 맨 앞 */
+  /* 새 틀 = 맨 끝 번호(정해 둔 순서를 안 밀어냄, 수주 168) */
   await B.locator('.apl .ln .tx', { hasText: '첫 할 일' }).first().click({ button: 'right' }); await Z(); await p.click('.pop.ipop [data-a="mtSave"]'); await Z();
   await p.click('.ctab[data-tab="tpl"]'); await Z(); const nm = () => p.locator('.tcard .mnm').allTextContents();
-  assert.deepEqual(await nm(), ['첫 할 일', '접수 틀', '선적 틀'], '모듈로 추가 = 맨 앞');
+  assert.deepEqual(await nm(), ['접수 틀', '선적 틀', '첫 할 일'], '모듈로 추가 = 맨 끝');
   await p.click('.tplnew'); await Z(); await p.keyboard.type('새 틀'); await p.keyboard.press('Enter'); await Z();
-  assert.deepEqual(await nm(), ['새 틀', '첫 할 일', '접수 틀', '선적 틀'], '새 틀 만들기 = 맨 앞');
+  assert.deepEqual(await nm(), ['접수 틀', '선적 틀', '첫 할 일', '새 틀'], '새 틀 만들기 = 맨 끝');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/tab.png' });
   assert.deepEqual(h.errors, []); await h.close();
   /* 예전 판의 "+ 모듈 추가" → 틀 고르기도 같은 규칙 */
@@ -5651,6 +5651,25 @@ T['수주 167: 모듈 틀 완성 켜고 끄기(사용자 "완성된거 내가 �
   assert.equal(await p.locator('.tkp .tdone, .tkp .tdn').count(), 0); assert.equal(await p.locator('.tkpo[data-id="a2"] .tkpoh').evaluate(e => getComputedStyle(e).backgroundColor), NAVY, '할 일 판 머리는 그대로');
   await p.reload(); await p.waitForTimeout(800); if (!await p.locator('.tcard').count()) await p.click('.ctab[data-tab="tpl"]'); await Z(); assert.equal(await bg('t1'), OK, '다시 열어도 완성');
 
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
+T['수주 168: 모듈 틀 순서 번호(사용자 "순서를 매길 수 있게 · 1, 2, 3, 4 · 다 플로우가 있거든") — 번호 고르기 · 카드 끌기 · 나머지 다시 매김 · Ctrl+Z · 저장 · /mod 목록 같은 번호'] = async () => {
+  const d = apDoc(); d.companies.push({ id: 'modtpl', u: 1, name: '모듈 틀', hid: 1, order: 0 });
+  ['가', '나', '다', '라', '마', '바'].forEach((n, i) => { d.cases.push({ id: 't' + i, u: 1, companyId: 'modtpl', kind: 'misc', tplId: '', name: '틀 ' + n, order: i - 3, closed: false, steps: [] }); d.items.push({ id: 'x' + i, u: 1, c: i + 1, m: 1, caseId: 't' + i, side: 'me', text: '줄 ' + n }); });
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(300); await Z(); await p.click('.ctab[data-tab="tpl"]'); await Z();
+  const V = () => p.$$eval('.tgrid .tcard', a => a.map(e => e.querySelector('.tno').value + e.querySelector('.mnm').textContent.slice(2)).join(' ')), N = (id) => p.locator('.tcard[data-id="' + id + '"] .tno');
+  assert.equal(await V(), '1가 2나 3다 4라 5마 6바', '있던 틀 = 보이던 차례대로');
+  const xy = await p.$$eval('.tgrid .tcard', a => a.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top), r.left]; })); assert.ok(xy.every((r, i) => !i || r[0] > xy[i - 1][0] || (r[0] === xy[i - 1][0] && r[1] > xy[i - 1][1])), '왼 → 오른, 위 → 아래');
+  await N('t4').selectOption('2'); await Z(); assert.equal(await V(), '1가 2마 3나 4다 5라 6바', '번호 고르기'); await p.keyboard.press('Control+z'); await Z(); assert.equal(await V(), '1가 2나 3다 4라 5마 6바', 'Ctrl+Z'); await p.keyboard.press('Control+y'); await Z();
+  const bx = async (id) => p.locator('.tcard[data-id="' + id + '"] .mhd').boundingBox(), a = await bx('t0'), b = await bx('t1');
+  await p.mouse.move(a.x + a.width / 2, a.y + 6); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 20, a.y + 10, { steps: 3 }); await p.mouse.move(b.x + b.width * .8, b.y + 10, { steps: 10 }); assert.equal(await V(), '1마 2나 3가 4다 5라 6바', '끄는 동안에도 번호가 따라감'); await p.mouse.up(); await Z(); assert.equal(await V(), '1마 2나 3가 4다 5라 6바', '끌기');
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/no168.png', clip: { x: 256, y: 0, width: 1664, height: 400 } });
+  await p.reload(); await p.waitForTimeout(800); if (!await p.locator('.tcard').count()) await p.click('.ctab[data-tab="tpl"]'); await Z(); assert.equal(await V(), '1마 2나 3가 4다 5라 6바', '저장');
+  await p.locator('.tcard[data-id="t1"] .tcn').click({ button: 'right' }); await Z(); await p.locator('.pop [data-a="blkDel"]').click(); await Z(); assert.equal(await V(), '1마 2가 3다 4라 5바', '지우면 다시 매김'); await p.keyboard.press('Control+z'); await Z();
+  await p.click('.ctab[data-tab="board"]'); await Z(); await p.locator('.tkpo[data-id="a1"] textarea.apq').first().click(); await p.keyboard.type('/mod'); await Z();
+  const K = () => p.$$eval('#tplpk .tpkn', a => a.map(e => e.textContent)); assert.deepEqual(await K(), ['1틀 마', '2틀 나', '3틀 가', '4틀 다', '5틀 라', '6틀 바'], '/mod 목록'); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/mod168.png', clip: { x: 1420, y: 100, width: 500, height: 600 } });
+  await p.keyboard.type(' 틀 다'); await Z(); assert.deepEqual(await K(), ['4틀 다'], '걸러도 제 번호');
   assert.deepEqual(h.errors, []); await h.close();
 };
 
