@@ -341,7 +341,11 @@ function railOpen(id) { return !!(ui.railOpen && ui.railOpen[id]); }
 /* 신규 수주: 왼쪽 목록 접기 · 펴기 (사용자 12/17 "좌측 리스트 접었다 폈다"). 머리 띠 "목록" 단추 · Ctrl+\, 이 기기에 기억. 원래 앱은 그대로 */
 var TNAV = !!SJ && !!window.__tnOn;   // 수주 143(12/21 사용자 "그냥 롤백해서 원래대로 폴더 리스트 … 안되겠다"): 위 두 줄 탭 끔 = 왼쪽 폴더 목록 + 접기 손잡이로 되돌림. 코드는 남김(__tnOn = 검사용)   // 수주 138: 목록을 위 두 줄 탭으로(67-topnav.js). __tnOff = 검사용(예전 왼쪽 목록 — 기존 검사는 예전 배치 기준, 두 줄 탭 검사는 harness tn: true)
 if (TNAV) document.documentElement.classList.add('tnav');
-function rdNarrow() { return RD && winW() / curZoom() < 900; }   // 새 디자인: 폰 · 좁은 창 = 왼쪽 목록은 얇은 띠(누르면 판 위에 겹쳐 뜸) → 판이 화면 폭을 다 씀
+/* 새 디자인: 좁은 창 · 태블릿 · 폰 = 왼쪽 목록은 얇은 띠(누르면 판 위에 겹쳐 뜸) → 판이 화면 폭을 다 씀.
+ * 168r4(12/22 사용자 아이패드): 기준 900 → 1216. 목록(256)을 펴 둔 채로는 정보 표와 할 일이 옆으로 못 서는 폭(256 + 여백 30 + 할 일 300 + 정보 표 1144 × 0.55)이면 목록부터 띠로 줄임
+ *   → 아이패드 가로(1024 ~ 1194)도 PC 와 같은 배치(정보 표 | 할 일). 12/21 사용자 "뭐든 똑같이 보이게 · 할 일을 아래로 내리지 마" */
+var RD_RAILW = 1216;
+function rdNarrow() { return RD && winW() / curZoom() < RD_RAILW; }
 function railOff() { return SJ && !TNAV && (!!lsGet('hc_railoff', 0) || rdNarrow()); }
 if (SJ && !lsGet('hc_railfix150', 0)) { lsDel('hc_railoff'); lsSet('hc_railfix150', 1); }   // 수주 150: 맨 위 '목록 펼치기' 단추를 없앤 뒤 접힌 채였던 목록이 안 보였음(사용자 "간단 목록도 안 보인다") → 한 번 펼쳐 둠. 접기 · 펴기는 경계 ‹ › 손잡이 · Ctrl+\
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }

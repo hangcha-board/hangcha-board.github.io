@@ -289,6 +289,7 @@
 .main.rdon:is(.rdv,.rdp) .apr.rdb>.poh>.pob{min-width:1144px}
 .main.rdon:is(.rdv,.rdp) .apr.rdb>.poh>:is(.pohd,.pogoal){position:sticky;left:0}
 .main.rdon:is(.rdv,.rdp) .apr.rdb.fp>.poh{overflow:visible}
+.main.rdon .poh .rdcl{display:none}   /* 채널 줄의 제어 · Switching 이름표: 폰 배치에서만 보임 */
 
 @layer rdtop{
   /* 머리 줄 안 칸 = 먹색 면 위 흰 글(누르면 흰 칸 + 먹 글) */

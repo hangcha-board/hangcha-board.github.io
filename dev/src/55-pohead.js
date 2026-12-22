@@ -648,7 +648,7 @@ function pohMChHtml(c, M, i, live) {
     var lh = pohChSplit(A[j]), LJ = function (n) { return L('채널 ' + (j + 1) + ' ' + n); };
     st += '<span class="pochr" data-mr><span class="pochl">채널 ' + (j + 1) + '</span>' + pohMSel(c, i, j, 'chL', (S.chL || [])[j] || '', POH_CHL, '확인 필요', LJ('위치'), live, true) +
       '<span class="pocht">' + pohMIn(c, i, j, 'lo', lh.lo, live) + '<span class="potil" aria-hidden="true">~</span>' + pohMIn(c, i, j, 'hi', lh.hi, live) + '<span class="pou">℃</span></span>' +
-      pohMSel(c, i, j, 'chM', (S.chM || [])[j] || '', POH_CHM, '확인 필요', LJ('제어'), live) + pohMSel(c, i, j, 'chW', (S.chW || [])[j] || '', POH_CHW, '확인 필요', LJ('Switching'), live) + '</span>';
+      (RDM ? '<i class="rdcl" aria-hidden="true">제어</i>' : '') + pohMSel(c, i, j, 'chM', (S.chM || [])[j] || '', POH_CHM, '확인 필요', LJ('제어'), live) + (RDM ? '<i class="rdcl" aria-hidden="true">Switching</i>' : '') + pohMSel(c, i, j, 'chW', (S.chW || [])[j] || '', POH_CHW, '확인 필요', LJ('Switching'), live) + '</span>';   // .rdcl = 새 디자인 폰 배치(한 채널 두 줄)에서 둘째 줄 칸 앞 이름표. 그 밖에서는 안 보임
   }
   h += '<span class="pobrr pochw">' + '<span class="pochs" role="group" aria-label="' + esc(L('채널별 위치 · 온도 · 제어 · Switching')) + '"><span class="pochh" aria-hidden="true"><span class="pochk0">채널별</span><span>위치</span><span>온도</span><span>제어</span><span>Switching</span></span>' + st + '</span></span>';   // 12/20 사용자 "BRANCH 써서 안으로 밀어 넣고 · 밑에놈답게": "채널별"은 표 머리 첫 칸, 채널 1 · 2는 그 밑 가지로 한 단계 더
   return '<span class="pomch" role="group" aria-label="' + esc((x.m || L('')) + ' 채널 사양') + '">' + h + '</span>';
@@ -778,7 +778,7 @@ function rdFit(c, lots) {
   });
   var ex = Math.max(0, Math.ceil(mw) + 21 - B[0]), et = Math.max(0, Math.ceil(tw) + 33 - B[1]), sum = ex + et, wide = sum > B[2] - 100, room = wide ? B[2] : B[2] - 100;   // 모델명: 좌우 여백 14 · 테 2 · 칸 여백 2 · 여유 3 / 장비명(고르는 칸): ▾ 자리 12 더
   if (sum > room) { ex = Math.floor(ex * room / sum); et = Math.floor(et * room / sum); }
-  return { x: wide, mx: ex, tx: et, lx: Math.min(90, Math.max(0, Math.ceil(mw) + 31 - 114)), pw: Math.min(200, Math.ceil(pw) + 20) };   // ② 선적의 모델 고르는 칸(기본 114) · PLM Code 칸(기본 96)
+  return { x: wide, ml: mw > 150, mx: ex, tx: et, lx: Math.min(90, Math.max(0, Math.ceil(mw) + 31 - 114)), pw: Math.min(200, Math.ceil(pw) + 20) };   // ml = 폰 배치에서 모델명이 채널 수 옆에 못 들어갈 만큼 긺(.rdml → 모델명이 한 줄을 다 씀)   // ② 선적의 모델 고르는 칸(기본 114) · PLM Code 칸(기본 96)
 }
 function rdFitCss(f) { return (f.mx ? '--rd-mx:' + f.mx + 'px;' : '') + (f.tx ? '--rd-tx:' + f.tx + 'px;' : '') + (f.lx ? '--rd-lx:' + f.lx + 'px;' : '') + (f.pw > 96 ? '--rd-pw:' + f.pw + 'px;' : ''); }
 function rdFitAgain() {   // 글꼴(Pretendard)이 온 뒤: 먼저 잰 폭은 임시 글꼴 것이라 다시 재서 그 자리에서 고침(다시 그리지 않음)
@@ -788,7 +788,7 @@ function rdFitAgain() {   // 글꼴(Pretendard)이 온 뒤: 먼저 잰 폭은 �
     var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
     var f = rdFit(c, pohLots(c)), st = rdFitCss(f);
     if ((el.getAttribute('style') || '') !== st) { if (st) el.setAttribute('style', st); else el.removeAttribute('style'); }
-    el.classList.toggle('rdx', f.x);
+    el.classList.toggle('rdx', f.x); el.classList.toggle('rdml', f.ml);
   });
 }
 function pohModsHtml(c, lots, kind, live) {
@@ -1065,10 +1065,15 @@ function pohDoneLab(rows, k, est, done) {
   var n = rows.filter(function (l) { return l[k]; }).length;
   return !n ? est : n === rows.length ? done : done + ' <i class="podlx">(예상 · 완료)</i>';
 }
+/* 새 디자인 좁은 배치(.rdv · .rdp): 항차 줄이 여러 줄로 꺾여 머리 줄 하나로는 칸 이름을 못 댐 → 칸마다 위에 이름표(::before). 글은 머리 줄과 같은 것을 CSS 변수로 넘김 */
+function rdLotLabs(c, lots, rows) {
+  var t = function (v) { return String(v).replace(/<[^>]*>/g, '').replace(/['"\\<>&]/g, '').trim(); };
+  return "--lb-mq:'" + t(pohModLab(pohKindCur(c, lots)) + ' · 대수') + "';--lb-sh:'" + t(pohDoneLab(rows, 'pjShipDone', '공장(GST) 예상 출하일', '공장(GST) 출하일')) + "';--lb-dt:'" + t(pohDoneLab(rows, 'pjArrDone', '희망 도착일', '도착일')) + "'";
+}
 function pohShipHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, prev = null, M = pohMods(c, lots), n = Math.max(1, lots.length);
   var h = '<div class="pob pob2"><span class="pobl"><b class="pobn">2</b>선적<small>항차 · 배송</small></span><div class="pobc"><div class="polots"><span class="pon"><input class="pgi ponin" data-fk="pohn-' + c.id + '" data-id="' + c.id + '" data-c="pohLotN" value="' + n + '" inputmode="numeric" maxlength="2" aria-label="몇 \ud56d\ucc28 (숫자를 바꾸면 \ud56d\ucc28 줄이 생기거나 빠짐)" title="몇 \ud56d\ucc28? 숫자를 바꾸면 아래 \ud56d\ucc28 줄이 생기거나 뒤에서부터 빠짐 (빠진 \ud56d\ucc28는 삭제한 것에 7일 보관)" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span>\ud56d\ucc28</span></span>' +
-    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' · 대수</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">' + pohDoneLab(rows, 'pjShipDone', '공장(GST) 예상 출하일', '공장(GST) 출하일') + '</span><span title="출하일부터 희망 도착일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">' + pohDoneLab(rows, 'pjArrDone', '희망 도착일', '도착일') + '</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
+    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"' + (RDM ? ' style="' + rdLotLabs(c, lots, rows) + '"' : '') + '><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' · 대수</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">' + pohDoneLab(rows, 'pjShipDone', '공장(GST) 예상 출하일', '공장(GST) 출하일') + '</span><span title="출하일부터 희망 도착일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">' + pohDoneLab(rows, 'pjArrDone', '희망 도착일', '도착일') + '</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
   var anyDd = rows.some(function (l) { return !!pohShipLeft(l); });
   rows.forEach(function (l, i) {
     var prom = pjDayOf(l.date), lv = live && !l.closed, W = pohRowWarn(l, i, prev), last = i === rows.length - 1, tail = last ? ' tl' : ''; prev = W.s;
@@ -1206,7 +1211,7 @@ function pohToolsHtml(c, live) {
 function pohHtml(c, open, live) {
   var lots = pohLots(c);
   var f = RDM ? rdFit(c, lots) : null, st = f ? rdFitCss(f) : '';
-  return '<div class="poh' + (f && f.x ? ' rdx' : '') + '" data-id="' + c.id + '"' + (st ? ' style="' + st + '"' : '') + '>' + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
+  return '<div class="poh' + (f && f.x ? ' rdx' : '') + (f && f.ml ? ' rdml' : '') + '" data-id="' + c.id + '"' + (st ? ' style="' + st + '"' : '') + '>' + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
 }
 
 /* ── 키: 머리 안 칸(.pgi) = Enter · Tab 다음 칸, Shift = 앞 칸, ↑↓ = 같은 표 위 · 아래 줄, Esc = 원래 값. 순서 = 머리 → 줄 칸(textarea.apf)과 이어짐 ── */
@@ -1214,6 +1219,15 @@ function pohNavList(row) { var L = [].filter.call(row.querySelectorAll('textarea
 /* 새 디자인(168r3): 모델 표는 요소 순서(모델명 · 수량 · 비고 · 사양 · PLM Code · 단가 · Main Tool)와 보이는 순서가 다름 → Enter · Tab 은 보이는 순서로(12/20 "키 순서 = 읽는 순서"):
  * 윗줄(모델명 → 방식 → 채널 · 인렛 수 → 판매 수량 → 단가 → 비고 → 장비명 → 사용 챔버 수 → Process → 공정) → 아랫줄 왼쪽(채널별 · 최대 처리 용량 · 처리 가스) → 아랫줄 오른쪽(연결 · 확인 필요 · 총 배기량) → PLM Code (→ 비고: 이름이 긴 표 .rdx 는 비고가 맨 아래 줄) */
 function rdNavRank(x) {
+  if (RDM !== 's') {   // 좁은 배치(168r4): 윗줄 → 단가 → 비고 → 사양(채널별 · 최대 처리 용량 · 처리 가스) → PLM Code → Main Tool(장비명 · 사용 챔버 수 · Process · 공정 · 총 배기량) → 연결 · 확인 필요
+    if (x.closest('.poplmb')) return 50;
+    if (x.closest('.pomt')) return x.closest('.pomdt') ? 65 : 60;
+    if (x.closest('.pomdl')) return 70;
+    if (x.closest('.pomprw')) return 14;
+    if (x.closest('.pomxc')) return 15;
+    if (x.closest('.pomhl')) return 10;
+    return 40;
+  }
   if (x.closest('.poplmb')) return 80;
   if (x.closest('.pomt')) return x.closest('.pomdt') ? 60 : 20;
   if (x.closest('.pomdl')) return 60;
@@ -1231,7 +1245,7 @@ function rdNavSort(L) {
   }
   return out;
 }
-function rdNavSide(x) { return x.closest('.pomt, .pomdl') ? 'R' : x.closest('.pombx') ? 'L' : ''; }   // 모델 표 안: 우리 장비 쪽 | Main Tool 쪽
+function rdNavSide(x) { return RDM !== 's' ? '' : x.closest('.pomt, .pomdl') ? 'R' : x.closest('.pombx') ? 'L' : ''; }   // 모델 표 안: 우리 장비 쪽 | Main Tool 쪽
 function pohKeyOf(x) { return x.getAttribute('data-fk') ? '[data-fk="' + x.getAttribute('data-fk') + '"]' : sjFxKey(x); }
 function pohVal(el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), dc = el.getAttribute('data-c'); if (!c) return el.value;
