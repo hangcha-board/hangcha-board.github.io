@@ -47,7 +47,7 @@ function restoreDoc(s) {
 }
 /* 자료를 바꾸는 모든 일은 여기로: change(function(){...}, '되돌릴 때 보일 말') */
 function change(fn, label) {
-  snapshot();
+  snapshot(); if (typeof plmMove === 'function' && plmMove()) reindex();   // 옛 자리 PLM Code 옮기기(55-pohead)
   fn();
   reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex();
   if (typeof wkLogAfter === 'function') wkLogAfter(undoStack[undoStack.length - 1]);   // 금주 변경사항(63-wk.js): 바뀌기 전 자료와 견줘 바뀐 칸을 기록(같은 되돌리기 한 번)

@@ -95,7 +95,7 @@ function pohDqOff(c, f) { if (c.pjDq && c.pjDq[f]) { c.pjDq = Object.assign({}, 
 var POH_SPECF = { 'in': 'pjInlet', ch: 'pjCh' };
 function pohSpecSrc(c, lots, M, i) { return lots.length ? lots.filter(function (l) { return pohKey(l.model) === pohKey(M[i].m); }) : M.length === 1 ? [c] : []; }
 function pohMods(c, lots) {
-  var M = pohMods0(c, lots);
+  var M = pohMods0(c, lots); plmFold(c, lots, M);   // 옛 항차 PLM Code도 모델 줄 것으로 읽음(수주 164)
   M.forEach(function (x, i) { Object.keys(POH_SPECF).forEach(function (k) { var v = ''; pohSpecSrc(c, lots, M, i).forEach(function (l) { if (!v && l[POH_SPECF[k]]) v = String(l[POH_SPECF[k]]); }); if (v) x[k] = v; }); });
   return M;
 }
@@ -772,7 +772,7 @@ function pohModsHtml(c, lots, kind, live) {
         '<span class="pomhl">' + pohCell('pomcl', pohModLab(kind), pohIn(c, i, 'm', x.m, POH_EX.m, 'pomm', L, 'pohModSet', 'pohm', live)) +
           (kind === 'scr' ? pohCell('pomwc', '방식', pohWSel(c, i, x, L, live), '스크러버 방식 (Burn-Wet · Plasma-Wet …)') : '') + spec +
           pohCell('pomcl pomqc', '판매 수량', pohIn(c, i, 'q', x.q, POH_EX.q, 'pomq', L + ' 판매 수량', 'pohModSet', 'pohm', live) + '<span class="pou pomqu">대</span>') + note + '</span>' +
-        (det ? '<span class="pomdt pombr">' + (kind === 'chi' ? det : '<span class="pobrr">' + det + '</span>') + '</span>' : '') + '<span class="pomdt pomprw">' + price + '</span></span></span>' +
+        (det ? '<span class="pomdt pombr">' + (kind === 'chi' ? det : '<span class="pobrr">' + det + '</span>') + '</span>' : '') + pohPlmBase(c, x, i, live, L) + '<span class="pomdt pomprw">' + price + '</span></span></span>' +
       '<span class="poar" aria-hidden="true"><small>연결</small><svg width="46" height="12" viewBox="0 0 46 12"><path d="M1 6h42M37 1.5 43.5 6 37 10.5"/></svg><em>물리는 Main Tool</em></span>' +
       '<span class="pomt" role="group" aria-label="' + esc(L) + ' 물리는 Main Tool">' +
         '<span class="pomhl">' + pohCell('pomtn', '장비명', live && ui.pohOwn === mfk ? pohIn(c, i, 'mt', x.mt, '확인 필요', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live) : pohSel(c, i, 'mt', x.mt || '', TN, '', 'pommt', L + ' 물리는 Main Tool', 'pohModSet', 'pohm', live, true), '이 모델이 물리는 Main Tool 이름') + pohMtPrc(c, M, i, live, seenT) + '</span>' +
@@ -935,7 +935,6 @@ function pohAutoFill() {
       if (e.q !== qtyBare(l.qty)) { l.qty = e.q; ch = true; }
       if (ch) { touch('cases', l); any = true; } });
   });
-  doc.cases.forEach(function (o) { if (!o.del && !o.closed && !isLot(o) && plmHand(o)) any = true; });
   return any;
 }
 /* 선적 띠: [n] 항차 ┬ 항차마다 한 줄 = 항차 · 모델 × 수량 · 운송(해운 | 항공) · D-n 출하일(요일) ─ +소요일 → 희망 도착일 · 도착지 (도착 예정은 12/19 사용자 "빼", 저장 값 pjEta 그대로) */
@@ -1042,7 +1041,7 @@ function pohShipHtml(c, lots, live) {
     h += '<div class="trkr poln' + (i === 0 ? ' f' : '') + (last ? ' l' : '') + (l.closed && !c.closed ? ' closed' : '') + (W.sb && !l.pjShipDone ? ' shipbad' : '') + (l.pjShipDone ? ' shipdone' : '') + (SH ? ' sh-' + SH.k : '') + (ui.sel === l.id ? ' cur' : '') + '" role="row" data-id="' + l.id + '"' + (SH ? ' title="' + SH.t + '"' : '') + '>' +
       '<span class="potr"><button type="button" class="trkn' + pohLotTag(self ? '단일' : pohLotLab(l, i)) + '" data-a="goCase" data-id="' + (self ? c.id : l.id) + '" title="' + (self ? '\ud56d\ucc28를 나누지 않은 P\u004f (한 번에 출하)' : '이 \ud56d\ucc28 고르기 (왼쪽 목록과 같음)') + '" tabindex="-1">' + esc(self ? '단일' : pohLotLab(l, i)) + '</button></span>' +
       pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + '<span class="pomsep" aria-hidden="true">·</span>' + pohPick(l, 'pjInco', pohIncoOf(l, c), POH_INCO, (self ? '' : pohLotLab(l, i) + ' ') + '인코텀즈', lv) + '</div>' + cell('pjShip') + pohDaysCell(l, lv) + cell('date') + pohDestCell(l, c, lv) + '<span class="powc"></span></div>' +
-      pohPlmRows(l, self, M, lv, self ? '' : pohLotLab(l, i) + ' ') +   // 장비마다 PLM Code(수주 158)
+      pohPlmRows(l, self, M, lv, self ? '' : pohLotLab(l, i) + ' ') +   // 기본에 적은 PLM Code 보여 주기 · 고르기(수주 164)
       (l.pjShipDone ? pohTkRow(l, lv, self ? '' : pohLotLab(l, i) + ' ') : '') + pohSplitRows(l, lv, tail);   // 출하 완료 = 바로 밑 하위 줄 "운송장"(수주 113)
   });
   return h + '</div></div>' + pohWarnHtml(c, lots) + pohCust(c, live) + '</div></div>' + pohSetupHtml(c, lots, live);   // Set-up = 3번 판(수주 110). 맨 아래 = 판매 구도 | Deliver to (12/20 사용자 "선적 제일 아랫부분에")
@@ -1439,44 +1438,94 @@ CHG.pohSuSet = function (el) {
   showSaved('[data-fk="' + fk + '"]', v); return true;
 };
 
-/* ── PLM Code = 나가는 장비마다 고유 번호(수주 158, 12/22 사용자 "장비마다 고유 번호가 있어. 그걸 적을 수 있게" · "PLM Code 라고 적어줘") ──
- * 선적 항차 줄 바로 밑 하위 줄(운송장 줄과 같은 가지 선). 칸 수 = 그 항차 대수, 2대부터 앞에 번호 1 · 2 · 3. 대수를 모르거나 파츠면 한 칸(적으면 빈 칸이 하나 더).
- * 항차를 안 나눈 P\u004f는 모델마다 한 줄(모델이 둘 이상이면 줄 앞에 모델명). 엑셀 등에서 여러 개를 붙여 넣으면 그 칸부터 차례로 들어감.
- * 대수를 줄여도 적힌 코드는 안 숨김 → 남는 칸으로 보이고 "수량보다 n개 많음". 느낌표는 빈 칸마다, 우클릭으로 없애면 그 줄 전부(모델에 코드 하나만 쓰는 경우 한 번에). 복제하면 코드는 비움(48-dup).
- * 저장(더하기만) = 항차 l.pjPlm ['…', …], 안 나눈 P\u004f는 모델 줄 pjMods[i].plm → 항차로 나누면 같은 모델 항차로 옮겨 감(plmHand) */
-var PLM_MAX = 60;
+/* ── PLM Code = 장비마다 고유 번호(수주 158, 12/22 사용자 "장비마다 고유 번호가 있어. 그걸 적을 수 있게" · "PLM Code 라고 적어줘") ──
+ * 수주 164 (12/22 사용자 "기본에 쓰고 싶은데"): 적는 곳 = ① 기본의 모델 줄 밑 하나뿐. 칸 수 = 그 모델 판매 수량, 2대부터 앞에 번호. 대수를 모르거나 파츠면 한 칸(적으면 하나 더).
+ *   엑셀 등에서 여러 개를 붙여 넣으면 그 칸부터 차례로. 대수를 줄여도 적힌 코드는 안 숨김 → "수량보다 n개 많음". 느낌표는 빈 칸마다, 우클릭으로 없애면 그 모델 줄 전부. 복제하면 비움(48-dup).
+ * ② 선적 = 다시 안 적음: 적은 코드를 보여 주기만(코드가 없으면 줄도 없음, 느낌표 없음). 같은 모델이 여러 항차로 나가면 1항차부터 대수만큼 차례로 나눠 보이고, 고르는 칸에서 다른 코드를 고르면 둘이 자리를 맞바꿈.
+ * 저장 = pjMods[i].plm 하나. 수주 158~161에서 항차에 적은 l.pjPlm은 읽을 때 그 항차 자리에 끼워 보이고(plmFold), 다음에 무엇이든 고칠 때 옮겨 적음(plmMove, change 맨 앞). 항차 모델을 몰라 못 옮기는 코드는 항차에 그대로 두고 보여 줌 */
+var PLM_MAX = 60, PLM_OLD = { t: 0, m: {} };
 function plmTrim(A) { var L = (Array.isArray(A) ? A : []).map(function (x) { return String(x || '').trim(); }); while (L.length && !L[L.length - 1]) L.pop(); return L; }
-function plmGet(o, m) { return plmTrim(isLot(o) ? o.pjPlm : (pohMods(o, pohLots(o))[m] || {}).plm); }
-function plmPut(o, m, A) {   // change() 안에서
-  A = plmTrim(A);
-  if (isLot(o)) { if (A.length) o.pjPlm = A; else delete o.pjPlm; }
-  else { var lots = pohLots(o), M = pohMods(o, lots); if (!M[m]) return; if (A.length) M[m].plm = A; else delete M[m].plm; pohModsPut(o, lots, M); }
-  touch('cases', o);
-}
-function plmHand(o) {   // 항차로 나눈 P\u004f의 모델 줄에 남은 코드 → 그 모델 첫 항차(비어 있을 때만)
-  if (!Array.isArray(o.pjMods) || !o.pjMods.some(function (x) { return x && plmTrim(x.plm).length; })) return false;
-  var L = lotsOfOrder(o), any = false; if (!L.length) return false;
-  var N = o.pjMods.map(function (x) {
-    var A = plmTrim(x && x.plm), k = A.length && pohKey(x.m), l = k && L.filter(function (y) { return !y.closed && !plmTrim(y.pjPlm).length && pohKey(y.model) === k; })[0]; if (!l) return x;
-    l.pjPlm = A; touch('cases', l); any = true; var r = Object.assign({}, x); delete r.plm; return r;
+function plmFold(c, lots, M) {   // 항차에 적힌 옛 코드를 모델 줄 M에 끼움(M만 바꿈). 돌려주는 값 = 끼운 항차들
+  var out = [], E, at = {}; if (!lots.some(function (l) { return plmTrim(l.pjPlm).length; })) return out;
+  E = pohLotEff(c);
+  lots.forEach(function (l) {
+    var e = E[l.id] || { m: l.model, q: qtyBare(l.qty) }, k = pohKey(e.m), x = k && M.filter(function (y) { return pohKey(y.m) === k; })[0], A = plmTrim(l.pjPlm), q = /^\d+$/.test(e.q) ? +e.q : A.length, a0 = at[k] || 0; at[k] = a0 + q;
+    if (!x || !A.length) return;
+    var B = plmTrim(x.plm), rest = [];
+    A.forEach(function (v, j) { if (!v) return; if (j < q && !B[a0 + j]) { while (B.length < a0 + j) B.push(''); B[a0 + j] = v; } else rest.push(v); });
+    x.plm = B; out.push(l); if (rest.length) (x.plmR = x.plmR || []).push.apply(x.plmR, rest);
   });
-  if (any) { o.pjMods = N; touch('cases', o); }
+  M.forEach(function (x) { if (x.plmR) { x.plm = x.plm.concat(x.plmR); delete x.plmR; } });   // 자리가 없던 것은 맨 뒤(하나도 안 버림)
+  return out;
+}
+function plmMove() {   // change() 맨 앞(20-store): 옛 항차 코드를 기본으로 옮겨 적음
+  if (!SJ) return false; var any = false;
+  doc.cases.forEach(function (o) {
+    if (o.del || isLot(o)) return; var lots = pohLots(o); if (!lots.some(function (l) { return plmTrim(l.pjPlm).length; })) return;
+    var M = pohMods0(o, lots), L = plmFold(o, lots, M); if (!L.length) return;
+    var ks = {}; lots.forEach(function (l) { var k = pohKey(l.model); if (ks[k] !== false) ks[k] = bangIsOff(l, 'poplm-p0'); });
+    var ok = Object.assign({}, o.pjOk || {}); M.forEach(function (x, i) { if (ks[pohKey(x.m)]) ok['poplm-p' + i] = 1; }); if (Object.keys(ok).length) o.pjOk = ok;   // 선적에서 없앤 느낌표도 따라감
+    if (Date.now() - PLM_OLD.t > 3000) PLM_OLD.m = {}; PLM_OLD.t = Date.now();
+    L.forEach(function (l) { plmTrim(l.pjPlm).forEach(function (v) { PLM_OLD.m[v] = 1; }); delete l.pjPlm; touch('cases', l); });
+    pohModsPut(o, lots, M); touch('cases', o); any = true;
+  });
   return any;
 }
-function pohPlmRow(o, m, A, q, name, live, pre) {
-  var known = /^\d+$/.test(q) && +q > 0, n = known ? Math.min(+q, PLM_MAX) : 1, N = Math.max(n, known ? A.length : A.length + 1), over = known ? A.length - n : 0, h = '';
+function plmWas(v) { return !!PLM_OLD.m[v] && Date.now() - PLM_OLD.t < 3000; }   // 금주 변경사항: 자리만 옮긴 코드는 바뀐 게 아님
+function plmGet(o, m) { return plmTrim((pohMods(o, pohLots(o))[m] || {}).plm); }
+function plmPut(o, m, A) {   // change() 안에서
+  A = plmTrim(A); var lots = pohLots(o), M = pohMods(o, lots); if (!M[m]) return;
+  if (A.length) M[m].plm = A; else delete M[m].plm; pohModsPut(o, lots, M); touch('cases', o);
+}
+function plmQ(c, q) { return pohKindOf(c) !== 'parts' && /^\d+$/.test(qtyBare(q)) ? +qtyBare(q) : 0; }   // 0 = 모름 · 파츠
+/* ① 기본: 모델 줄 밑 가지 줄(적는 칸) */
+function pohPlmBase(c, x, m, live, lab) {
+  var A = plmTrim(x.plm), n0 = plmQ(c, x.q), known = n0 > 0, n = known ? Math.min(n0, PLM_MAX) : 1, N = Math.max(n, known ? A.length : A.length + 1), over = known ? A.length - n : 0, h = '';
   for (var j = 0; j < N; j++) {
     var more = !known && j === A.length && j > 0;   // 대수를 모를 때 끝에 하나 더 = 꼭 채울 칸이 아니라 느낌표 없음
-    h += '<span class="poplmu">' + (N > 1 ? '<span class="poplmn">' + (j + 1) + '</span>' : '') + pohTa(o, j, 'p' + m, A[j] || '', more ? '더 있으면' : '확인 필요', 'poplmi' + (more ? ' nobang' : '') + (over > 0 && j >= n ? ' over' : ''), pre + (name ? name + ' ' : '') + 'PLM Code' + (N > 1 ? ' ' + (j + 1) : ''), 'pohPlmSet', 'poplm', live) + '</span>';
+    h += '<span class="poplmu">' + (N > 1 ? '<span class="poplmn">' + (j + 1) + '</span>' : '') + pohTa(c, j, 'p' + m, A[j] || '', more ? '더 있으면' : '확인 필요', 'poplmi' + (more ? ' nobang' : '') + (over > 0 && j >= n ? ' over' : ''), lab + ' PLM Code' + (N > 1 ? ' ' + (j + 1) : ''), 'pohPlmSet', 'poplm', live) + '</span>';
   }
-  return '<div class="trkr poln powb poplm" role="row" data-id="' + o.id + '"><span class="potr"></span><div class="powbc"><span class="powbt">PLM Code</span>' + (name ? '<span class="poplmm">' + esc(name) + '</span>' : '') + '<span class="poplmc">' + h +
-    (over > 0 ? '<span class="pown r">수량(' + n + '대)보다 ' + over + '개 많음</span>' : '') + '</span></div></div>';
+  return '<span class="pomdt pombr poplmb"><span class="pobrr">' + pohPair('poplmp', 'PLM Code', '장비마다 하나씩인 고유 번호', 'poplmc', '', h + (over > 0 ? '<span class="pown r">수량(' + n + '대)보다 ' + over + '개 많음</span>' : '')) + '</span></span>';
 }
+/* ② 선적: 보여 주기 · 어느 장비가 나가는지 고르기 */
+function plmShip(c, lots, M) {   // { 항차 id: { S: [{i, j}] 그 항차 자리, U: 그 모델 전체 자리, n: 같은 모델 항차 수 } }
+  var R = {}, E = pohLotEff(c), G = {}, parts = pohKindOf(c) === 'parts';
+  lots.forEach(function (l) {
+    var e = E[l.id] || { m: l.model, q: qtyBare(l.qty) }, k = pohKey(e.m); if (!k) return;
+    var g = G[k] || (G[k] = { U: [], at: 0, L: [] });
+    if (!g.L.length) M.forEach(function (x, i) { if (pohKey(x.m) !== k) return; for (var j = 0, n = Math.max(plmQ(c, x.q), plmTrim(x.plm).length); j < n; j++) g.U.push({ i: i, j: j }); });
+    g.L.push({ l: l, q: /^\d+$/.test(e.q) ? +e.q : null });
+  });
+  Object.keys(G).forEach(function (k) {
+    var g = G[k], one = parts || g.L.length === 1;
+    g.L.forEach(function (y) { if (one) { R[y.l.id] = { S: g.U, U: g.U, n: 1 }; return; } if (y.q == null) g.at = null; if (g.at == null) return; R[y.l.id] = { S: g.U.slice(g.at, g.at + y.q), U: g.U, n: g.L.length }; g.at += y.q; });   // 앞 항차 대수를 모르면 그 뒤는 못 나눔 → 안 보임(기본엔 그대로)
+  });
+  return R;
+}
+function pohPlmLine(o, name, h) {
+  return '<div class="trkr poln powb poplm" role="row" data-id="' + o.id + '" title="① 기본에 적은 PLM Code (거기서 고침)"><span class="potr"></span><div class="powbc"><span class="powbt">PLM Code</span>' + (name ? '<span class="poplmm">' + esc(name) + '</span>' : '') + '<span class="poplmc">' + h + '</span></div></div>';
+}
+function plmNo(n, N) { return N > 1 ? '<span class="poplmn">' + n + '</span>' : ''; }
 function pohPlmRows(l, self, M, live, pre) {
-  var parts = pohKindOf(self ? l : IX.cs[l.parent]) === 'parts', Q = function (q) { return parts ? '' : q; };
-  if (!self) { var E = pohLotEff(IX.cs[l.parent])[l.id]; return pohPlmRow(l, 0, plmTrim(l.pjPlm), Q(E ? E.q : qtyBare(l.qty)), '', live, pre); }
-  return M.map(function (x, m) { return pohPlmRow(l, m, plmTrim(x.plm), Q(qtyBare(x.q)), M.length > 1 ? x.m || '모델 ' + (m + 1) : '', live, pre); }).join('');
+  var txt = function (A) { return A.map(function (v, j) { return v ? '<span class="poplmu">' + plmNo(j + 1, A.length) + '<span class="poplmt">' + esc(v) + '</span></span>' : ''; }).join(''); };
+  if (self) return M.map(function (x, m) { var A = plmTrim(x.plm); return A.length ? pohPlmLine(l, M.length > 1 ? x.m || '모델 ' + (m + 1) : '', txt(A)) : ''; }).join('');
+  var c = IX.cs[l.parent], lots = pohLots(c), SH = plmShip(c, lots, M), r = SH[l.id], V = function (u) { return plmTrim((M[u.i] || {}).plm)[u.j] || ''; };
+  if (!r) { var old = plmTrim(l.pjPlm); return old.length && !M.some(function (x) { return pohKey(x.m) && pohKey(x.m) === pohKey(l.model); }) ? pohPlmLine(l, '', txt(old)) : ''; }   // 모델을 안 고른 항차에 적혀 있던 옛 코드
+  if (!r.S.some(V)) return '';
+  if (r.n < 2 || !live) return pohPlmLine(l, '', txt(r.S.map(V)));
+  var where = {}; lots.forEach(function (y, i) { var z = SH[y.id]; if (z) z.S.forEach(function (u) { where[u.i + '_' + u.j] = pohLotLab(y, i); }); });
+  return pohPlmLine(l, '', r.S.map(function (u, j) {
+    var me = u.i + '_' + u.j, v = V(u);
+    return '<span class="poplmu">' + plmNo(j + 1, r.S.length) + '<select class="pgi pgsel poplms nobang" data-fk="poplms-' + l.id + '-' + j + '" data-id="' + l.id + '" data-k="' + me + '" data-c="pohPlmPick" aria-label="' + esc(pre) + 'PLM Code ' + (j + 1) + '" title="이 항차로 나가는 장비. 다른 코드를 고르면 서로 자리를 바꿈">' + (v ? '' : '<option value="" selected>—</option>') +
+      r.U.map(function (w) { var t = V(w), k = w.i + '_' + w.j; return t ? '<option value="' + k + '"' + (k === me ? ' selected' : '') + '>' + esc(t) + (k !== me && where[k] && where[k] !== where[me] ? ' (' + where[k] + ')' : '') + '</option>' : ''; }).join('') + '</select></span>';
+  }).join(''));
 }
+CHG.pohPlmPick = function (el) {
+  var l = IX.cs[el.getAttribute('data-id')], o = l && IX.cs[l.parent], a = String(el.getAttribute('data-k')).split('_').map(Number), b = String(el.value).split('_').map(Number); if (!o || o.closed || l.closed || b.length !== 2 || a.join() === b.join()) return false;
+  var A = plmGet(o, a[0]), B = a[0] === b[0] ? A : plmGet(o, b[0]), va = A[a[1]] || '', vb = B[b[1]] || ''; ui.focus = el.getAttribute('data-fk');
+  change(function () { while (A.length <= a[1]) A.push(''); while (B.length <= b[1]) B.push(''); A[a[1]] = vb; B[b[1]] = va; plmPut(o, a[0], A); if (B !== A) plmPut(o, b[0], B); });
+  return true;
+};
 function plmAt(el) { var o = IX.cs[el.getAttribute('data-id')], r = /^p(\d+)$/.exec(el.getAttribute('data-f') || ''); return o && !o.closed && r ? { o: o, m: +r[1], j: parseInt(el.getAttribute('data-k'), 10) } : null; }
 CHG.pohPlmSet = function (el) {
   var T = plmAt(el); if (!T) return false;
