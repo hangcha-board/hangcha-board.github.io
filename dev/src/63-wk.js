@@ -387,16 +387,33 @@ if (typeof document !== 'undefined') {
     [].forEach.call(document.querySelectorAll('.memor.delhint'), function (x) { x.classList.remove('delhint'); });
     if (b && ui.pop && ui.pop.type === 'memo') { var r = document.querySelector('.memor[data-i="' + ui.pop.i + '"]'); if (r) r.classList.add('delhint'); }
   });
-  /* ↑ ↓ = 위아래 줄(글 맨 앞 · 맨 끝에서) */
+  /* ↑ ↓ = 한 번에 위 · 아래 줄(수주 156, 12/22 사용자 "화살표로 바로바로 안 움직여져 · 두 번 눌러야 올라가"): 커서가 글 어디에 있든 첫 줄에서 ↑ = 윗줄, 끝 줄에서 ↓ = 아랫줄.
+   * 한 칸 글이 여러 줄이면 그 안에서 먼저 줄 사이로. 더 갈 줄이 없을 때만 글 맨 앞 · 맨 끝(txtArrow). 관리표 칸 규칙(수주 105)과는 따로 */
+  var memoIme = null, memoImeAt = 0;   // 한글 조합 중에 누른 ↑ ↓
+  function memoStep(el, up) {   // 옆 줄로 갔으면 true
+    var nw = el.classList.contains('memonewin'), n = memoList().length, i = nw ? n : +el.getAttribute('data-i'), j = up ? i - 1 : i + 1;
+    if (j < 0 || j > n || !txtAtEdge(el, up ? el.selectionStart : el.selectionEnd, up)) return false;
+    if (nw) CHG.memoNewC(el); else memoSave(el);
+    memoGo(j >= memoList().length ? 'memo-new' : 'memo-' + j);
+    return true;
+  }
   document.addEventListener('keydown', function (e) {
-    var el = e.target; if (!el || !el.classList || !el.classList.contains('memoin') || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-    var up = e.key === 'ArrowUp', dn = e.key === 'ArrowDown'; if (!up && !dn) return;
-    var nw = el.classList.contains('memonewin'), n = memoList().length, i = nw ? n : +el.getAttribute('data-i');
-    if (txtArrow(el, e) !== 'edge') { e.stopPropagation(); return; }   // 수주 107(사용자 "HOME버튼처럼"): 먼저 글 맨 앞 · 맨 끝(여러 줄 = 줄 사이), 이미 거기일 때만 위 · 아래 줄
-    var j = up ? i - 1 : i + 1; if (j < 0 || j > n) return;
-    e.preventDefault(); e.stopPropagation();
-    if (!nw) memoSave(el);
-    memoGo(j >= n ? 'memo-new' : 'memo-' + j);
+    var el = e.target; if (!el || !el.classList || !el.classList.contains('memoin') || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    var k = /^Arrow(Up|Down)$/.test(e.key) ? e.key : e.code; if (k !== 'ArrowUp' && k !== 'ArrowDown') { memoIme = null; return; }
+    if (e.isComposing || e.keyCode === 229) { memoIme = { el: el, up: k === 'ArrowUp' }; return; }   // 조합이 끝나면 아래 compositionend 에서 옮김
+    memoIme = null;
+    if (Date.now() - memoImeAt < 80) { memoImeAt = 0; e.preventDefault(); e.stopPropagation(); return; }   // 같은 누름이 조합 끝난 뒤 한 번 더 온 것(두 줄 건너뜀 막음)
+    if (memoStep(el, k === 'ArrowUp')) e.preventDefault(); else txtArrow(el, e);
+    e.stopPropagation();
+  }, true);
+  document.addEventListener('compositionend', function (e) {
+    var m = memoIme; if (!m || m.el !== e.target) return;
+    setTimeout(function () {
+      if (memoIme !== m) return;   // 진짜 ↑ ↓ 가 뒤따라 와서 이미 옮김
+      memoIme = null; if (document.activeElement !== m.el) return;
+      memoImeAt = Date.now();
+      if (!memoStep(m.el, m.up)) try { window.getSelection().modify('move', m.up ? 'backward' : 'forward', 'line'); } catch (x) {}
+    }, 20);
   }, true);
 }
 

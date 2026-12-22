@@ -498,12 +498,15 @@ function txtWrapped(el, at, dir) {   // 칸 폭에서 접힌 줄이 커서 위 �
   var y = sp.offsetTop - pad, total = el.scrollHeight - pad * 2; document.body.removeChild(m);
   return dir < 0 ? y >= lh - 2 : y + lh < total - 2;
 }
+function txtAtEdge(el, at, up) {   // at 자리가 글의 첫 줄(up) · 끝 줄인지(폭에서 접힌 줄도 셈)
+  var v = String(el.value || '');
+  return el.tagName !== 'TEXTAREA' || (up ? at === 0 || v.lastIndexOf('\n', at - 1) < 0 && !txtWrapped(el, at, -1) : v.indexOf('\n', at) < 0 && !txtWrapped(el, at, 1));
+}
 function txtArrow(el, e) {
   var up = e.key === 'ArrowUp'; if (!up && e.key !== 'ArrowDown') return '';
   var s = el.selectionStart, t = el.selectionEnd, v = String(el.value || ''), n = v.length; if (s == null) return 'edge';
   var back = el.selectionDirection === 'backward', head = e.shiftKey ? (back ? s : t) : (up ? s : t);
-  var line = el.tagName !== 'TEXTAREA' || (up ? head === 0 || v.lastIndexOf('\n', head - 1) < 0 && !txtWrapped(el, head, -1) : v.indexOf('\n', head) < 0 && !txtWrapped(el, head, 1));
-  if (!line) return 'in';
+  if (!txtAtEdge(el, head, up)) return 'in';
   var to = up ? 0 : n; e.preventDefault();
   if (s === to && t === to) return 'edge';
   if (e.shiftKey) { var anc = back ? t : s; el.setSelectionRange(Math.min(anc, to), Math.max(anc, to), to < anc ? 'backward' : 'forward'); }
