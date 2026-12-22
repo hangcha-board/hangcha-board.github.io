@@ -5605,7 +5605,7 @@ T['수주 165: Scrap Paper — 새 줄이 체크 칸 안 덮음 · 쓰는 칸 �
   await p.keyboard.press('Control+a'); await p.keyboard.type('다음 주'); await K('Tab'); assert.equal((await R())[0].du, '다음 주', '날짜가 아닌 글은 그대로');
   /* 새 줄: 날짜부터 → Tab → 메모 → Tab → 담당자 → Enter → 새 줄 */
   await p.click('[data-fk="memodu-new"]'); await p.keyboard.type('12/24'); assert.equal(await K('Tab'), 'memo-3'); await p.keyboard.type('새 일'); assert.equal(await K('Tab'), 'memow-3'); await p.keyboard.type('담당'); assert.equal(await K('Enter'), 'memo-new');
-  let x = (await R())[3]; assert.deepEqual([x.du, x.t, x.w], ['2026-12-24', '새 일', '담당']);
+  let x = (await R())[3]; assert.deepEqual([x.du, x.t, x.w, x.ed], ['2026-12-24', '새 일', '담당', undefined], '새 줄은 수정 딱지 없음');
   /* 새 줄: 날짜 쓰고 마우스로 메모 칸 → 그 줄 메모 */
   await p.click('[data-fk="memodu-new"]'); await p.keyboard.type('12/25'); await p.click('[data-fk="memo-new"]'); await Z(); assert.equal(await fk(), 'memo-4', '방금 그 줄의 메모'); await p.keyboard.type('마우스로'); await p.click('.bhead'); await Z(); x = (await R())[4]; assert.deepEqual([x.du, x.t, (await R()).length], ['2026-12-25', '마우스로', 5]);
   /* 메모를 비워도 날짜가 있으면 줄 남음 · 완료 줄에도 날짜 */
