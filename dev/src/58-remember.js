@@ -17,6 +17,18 @@ function remRec(k, v) {
   m.own = Object.assign({}, m.own || {}); m.own[k] = L.slice(0, 60); touch('meta', m);
 }
 var remBox = null, remEl = null, remHi = -1, remVals = [];
+/* 수주 174(검사 F155): 뜬 목록이 단추("+ 모델 추가" 등)를 덮고 있을 때 그 단추 자리를 누르면 목록을 먼저 치움 → 누름이 단추에 감(전에는 목록의 값이 눌려 새 칸에 옛 이름이 채워졌음) */
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', function (e) {
+  if (!remBox || remBox.style.display === 'none' || !remBox.contains(e.target) || !document.elementsFromPoint) return;
+  var under = document.elementsFromPoint(e.clientX, e.clientY).filter(function (x) { return !remBox.contains(x) && x !== remBox; })[0];
+  var btn = under && under.closest && under.closest('button, [data-a], [role="button"]'); if (!btn) return;
+  remHide(); remPass = btn; remPassAt = Date.now();
+}, true);
+var remPass = null, remPassAt = 0;   // 누르기 시작한 곳이 (치운) 목록이라 브라우저가 단추의 click 으로 안 쳐 줌 → 뗄 때 그 단추를 대신 눌러 줌
+if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
+  var b = remPass; remPass = null; if (!b || Date.now() - remPassAt > 1500 || !e.isTrusted || !document.contains(b) || b.contains(e.target)) return;
+  e.preventDefault(); e.stopPropagation(); b.click();
+}, true);
 function remHide() { if (remBox) remBox.style.display = 'none'; remEl = null; remHi = -1; remVals = []; }
 function remShow(el) {
   var k = remKind(el); if (!k || (ui && ui.pop)) return remHide();   // 우클릭 메뉴가 떠 있으면 목록은 안 띄움(창 하나만, 12/20 사용자 그림)

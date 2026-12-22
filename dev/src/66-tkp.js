@@ -255,6 +255,8 @@ function rdAfter() {
   var m = document.querySelector('.main.board.rdon'); if (!m) return;
   var st = m.querySelector('.bscroll>.bstick'), h = st ? Math.round(st.getBoundingClientRect().height / (window.ZM || 1)) : 0, v = h + 'px';
   if (m.style.getPropertyValue('--rd-st') !== v) m.style.setProperty('--rd-st', v);
+  var pb = m.querySelector('.bstick>.pjtop>.pjbar'), pw = pb && getComputedStyle(pb).position === 'absolute' ? Math.ceil(pb.offsetWidth) + 14 + 'px' : '0px';   // 수주 174(검사 F096): 머리 줄 오른쪽에 떠 있는 프레젠테이션 · 찾기 폭만큼 머리 줄을 비워 둠(업체 메모 · + PO 추가가 그 밑에 깔렸음)
+  if (m.style.getPropertyValue('--rd-pjw') !== pw) m.style.setProperty('--rd-pjw', pw);
   var sc = m.querySelector('.bscroll'), vh = sc ? sc.clientHeight + 'px' : '';   // 수주 173(검사 F146): 판 높이 = 키 큰 P\u004f 를 굴려 내려가는 동안 그 P\u004f 할 일이 머리 밑에 붙어 따라오게(높이를 넘으면 할 일만 따로 굴림)
   if (vh && m.style.getPropertyValue('--rd-vh') !== vh) m.style.setProperty('--rd-vh', vh);
 }

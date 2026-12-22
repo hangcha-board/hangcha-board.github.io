@@ -1608,6 +1608,15 @@ function coMemoPopHtml(p) {
   return '<div class="pop cmpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="cmh"><b>' + esc(co.name) + ' 메모</b><span class="mut" id="cmSaved"></span><span class="sp"></span><button type="button" class="qi" data-a="popClose" aria-label="닫기" title="닫기 (Esc)">' + ICO.x + '</button></div>' +
     '<textarea class="inp cmtx" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" rows="9" placeholder="여기에 입력. 치는 순간 저장돼" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea><div class="pkey">Ctrl+Enter 저장</div></div>';
 }
+/* 수주 174(검사 F158): 업체 메모는 치는 순간 저장이라 Esc 가 버린 글을 못 되돌렸음 → 칸에 들어올 때 글을 기억했다가 Esc 면 그 글로 되돌려 저장("모든 글 칸 Esc = 원상복구") */
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusin', function (e) { var t = e.target; if (t && t.matches && t.matches('[data-i="coMemoIn"]') && t.__v0 == null) t.__v0 = t.value; });
+  document.addEventListener('focusout', function (e) { var t = e.target; if (t && t.matches && t.matches('[data-i="coMemoIn"]')) t.__v0 = null; });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target; if (e.key !== 'Escape' || !t || !t.matches || !t.matches('[data-i="coMemoIn"]') || t.__v0 == null || t.value === t.__v0) return;
+    t.value = t.__v0; ACT.coMemoIn(t);
+  }, true);
+}
 ACT.coMemoIn = function (el) {
   var co = IX.company[el.getAttribute('data-id')]; if (!co) return;
   co.memo = el.value; touch('companies', co); persist();
