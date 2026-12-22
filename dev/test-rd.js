@@ -132,7 +132,7 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   ok(h.errors.length === 0, '콘솔 오류 없음(모니터)', h.errors.slice(0, 3)); await h.close();
 
   // ── 폭마다 ──
-  for (const [w, hh, want, two] of [[3440, 1440, 'rds', 1], [2560, 1440, 'rds', 0], [1740, 795, 'rds', 0], [1536, 864, 'rds', 0], [1366, 768, 'rds', 0], [1280, 720, 'rds', 0], [1024, 768, 'rdv', 0], [820, 1180, 'rdv', 0], [768, 1024, 'rdv', 0]]) {
+  for (const [w, hh, want, two] of [[3440, 1440, 'rds', 1], [2560, 1440, 'rds', 0], [1740, 795, 'rds', 0], [1536, 864, 'rds', 0], [1366, 768, 'rds', 0], [1280, 720, 'rds', 0], [1194, 834, 'rds', 0], [1024, 768, 'rds', 0], [820, 1180, 'rdv', 0], [768, 1024, 'rdv', 0]]) {   // 168r4: 1216 밑은 왼쪽 목록이 띠 → 아이패드 가로(1194 · 1024)도 옆 배치
     h = await OPEN({ viewport: { width: w, height: hh } }); p = h.page; await p.waitForTimeout(900);
     const s = await p.evaluate(() => { const m = document.querySelector('.main.board'), sc = document.querySelector('.bscroll'), r = document.querySelector('.apr.rdb'), B = (q) => { const e = r.querySelector(q); const x = e.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.top), Math.round(x.width), Math.round(x.height)]; }, pb = sc.getBoundingClientRect(), rb = r.getBoundingClientRect(), P = r.querySelector('.poh');
       return { cls: m.className.replace(/main board sj nb ap /, ''), z: m.style.getPropertyValue('--rd-z'), over: Math.max(sc.scrollWidth - sc.clientWidth, document.documentElement.scrollWidth - innerWidth), tk: B('.rdtk'), poh: B('.poh'), b1: B('.pob1'), b2: B('.pob2'), b3: B('.pobsu'), left: Math.round(rb.left - pb.left), right: Math.round(pb.right - rb.right), open: !r.classList.contains('fp') && !r.classList.contains('ft'), inner: [P.scrollWidth, P.clientWidth] }; });
@@ -141,8 +141,20 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
     if (two) ok(s.poh[2] === 2288 && s.b2[0] >= s.b1[0] + s.b1[2] - 1 && s.b2[1] === s.b1[1] && s.b3[0] === s.b2[0] && s.b3[1] >= s.b2[1] + s.b2[3] - 1 && s.tk[0] >= s.poh[0] + s.poh[2] - 1 && s.tk[2] >= 400, w + ': 두 단 = ① 기본 | ② 선적 · ③ Set-up(아래) | 할 일 ' + s.tk[2], s);
     else if (side) ok(s.b2[1] >= s.b1[1] + s.b1[3] - 2 && s.tk[0] >= s.poh[0] + s.poh[2] * parseFloat(s.z) - 2 && s.tk[2] >= 300, w + ': 한 단(① → ② → ③) + 오른쪽 할 일 ' + s.tk[2], s);
     else ok(s.tk[1] >= s.poh[1] + s.poh[3] - 1 && s.inner[0] > s.inner[1], w + ': 정보 표 아래에 할 일 · 정보 표는 그 안에서 옆으로 밀어 봄(' + s.inner[1] + ' 중 ' + s.inner[0] + ')', s);
+    if (w < 1216) { const rl = await p.evaluate(() => ({ off: document.documentElement.classList.contains('railoff'), w: Math.round(document.querySelector('.main.board>.rail').getBoundingClientRect().width) })); ok(rl.off && rl.w <= 24, w + ': 왼쪽 목록 = 얇은 띠(' + rl.w + ')', rl); }
     ok(h.errors.length === 0, w + ': 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close();
   }
+  // ── 아이패드 가로(손가락 · 1194×834): 기기 폭 그대로 · 옆 배치 · 띠를 누르면 목록이 겹쳐 뜸 ──
+  h = await OPEN({ viewport: { width: 1194, height: 834 }, touch: true, dsf: 2 }); p = h.page; await p.waitForTimeout(900);
+  { const a0 = await p.evaluate(() => ({ cls: document.querySelector('.main.board').className, vp: document.querySelector('meta[name=viewport]').content, over: document.documentElement.scrollWidth - innerWidth, tk: Math.round(document.querySelector('.apr.rdb>.rdtk').getBoundingClientRect().width) }));
+    ok(/rds/.test(a0.cls) && /device-width/.test(a0.vp) && a0.over <= 0 && a0.tk >= 300, '아이패드 가로: 기기 폭 그대로 · 정보 표 | 할 일 ' + a0.tk + ' · 안 넘침', a0);
+    await p.locator('.main.board>.rail .rgrip').first().tap(); await p.waitForTimeout(500);
+    const a1 = await p.evaluate(() => ({ peek: document.documentElement.classList.contains('railpeek'), w: Math.round(document.querySelector('.main.board>.rail').getBoundingClientRect().width) }));
+    ok(a1.peek && a1.w > 200, '아이패드 가로: 띠를 누르면 목록이 겹쳐 뜸(' + a1.w + ')', a1);
+    ok(h.errors.length === 0, '아이패드 가로: 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close(); }
+  // ── 홈 화면에 추가: 새 주소는 제 manifest(시작 주소 = 새 주소) ──
+  { const fs2 = require('fs'), path2 = require('path'), nd = path2.join(__dirname, '..', 'suju', 'new'), mf = JSON.parse(fs2.readFileSync(path2.join(nd, 'manifest.webmanifest'), 'utf8')), ix = fs2.readFileSync(path2.join(nd, 'index.html'), 'utf8'), sw = fs2.readFileSync(path2.join(nd, 'sw.js'), 'utf8');
+    ok(mf.start_url === './' && mf.scope === './' && /새 디자인/.test(mf.name) && mf.icons.every(i => /^\.\.\/icon-/.test(i.src)) && /href="manifest\.webmanifest"/.test(ix) && !/\.\.\/manifest/.test(ix + sw), '홈 화면에 추가: 새 주소의 manifest = 제 것(시작 주소 ./ = suju/new/ · 이름 "' + mf.name + '")', mf); }
 
   // ── 넓은 폰(.rdv): 폴드 펼친 폭 ──
   for (const [w, hh] of [[752, 835], [690, 829]]) {
