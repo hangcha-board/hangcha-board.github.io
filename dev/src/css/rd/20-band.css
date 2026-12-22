@@ -1,0 +1,142 @@
+/* ───────── P/O 한 줄(.apr.rdb) = [색 번호 | 정보 표 | 그 P/O 할 일] (66-tkp.js rdRowHtml) ─────────
+ * 처음 모양 = 요약 보기(.fp): 머리 줄 → 요약 한 줄(.rdg: 무엇을 · 언제 · 어디로 · 목표) → 할 일 묶음이 옆으로 나란히. 요약 줄을 누르면 정보 표(모든 칸)가 펼쳐지고 할 일은 오른쪽 칸으로.
+ * 폭: 번호 --rd-no · 정보 표 = 배치 폭 --rd-lw(1144) × --rd-z(자리가 모자랄 때만 통째 축소) · 할 일 --rd-tw. 값은 66-tkp.js rdCalc 가 .main 에 적음.
+ * 배치 세 가지(화면 폭으로만 갈림 · 기기를 가리지 않음): .rds 옆(모니터) · .rdv 아래(좁은 창 · 태블릿) · .rdp 폰.
+ * 머리 줄(진한 남색 + 흰 글, 12/22 사용자 "헤딩은 무조건 진하게")이 줄 전체를 가로지름: 왼쪽 = P/O 가 무엇인지, 오른쪽 = 할 일 · 남은 수.
+ * 정보 표를 펼쳤을 때 한쪽이 길면(할 일이 많거나 장비가 많거나) 짧은 쪽이 굴리는 동안 화면 위에 붙어 따라옴 → 긴 P/O 도 정보와 할 일을 같이 봄. */
+.main.rdon .colh.aph0{display:none}                       /* 옛 표 머리("Task") 자리 없음 */
+.main.rdon .bscroll.bd{padding:0 14px}
+.main.rdon .apw{width:max-content;max-width:none;margin:0 auto;padding:0 0 24px}
+.main.rdon .bscroll.bd>:is(.bhead,.bstick,.pjtop){width:calc(var(--rd-no) + var(--rd-lw) * var(--rd-z) + var(--rd-tw) + 2px);max-width:none;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.main.rdon .aptb{display:block;width:auto;max-width:none;border:0;background:transparent}
+.main.rdon .aptb>.apcog{display:block;margin:0}
+.main.rdon .aptb>.apcog+.apcog{margin-top:18px}
+
+/* 줄 */
+.main.rdon .apr.rdb{position:relative;display:grid;grid-template-columns:var(--rd-no) calc(var(--rd-lw) * var(--rd-z)) var(--rd-tw);align-items:start;width:max-content;margin:8px 0 0;padding:0;border:1px solid var(--rd-edge);border-radius:var(--rd-r2);overflow:clip;contain-intrinsic-size:auto 480px}
+.main.rdon .apr.rdb.closed{opacity:.72}
+/* 머리 줄 바탕 = 줄 맨 위를 가로지르는 남색 띠(정보 표 머리 · 할 일 머리가 그 위에 얹힘). 높이 --rd-hh = 정보 표 머리 높이(두 줄로 꺾이면 52-sjap apFitCards 가 다시 적음) */
+.main.rdon .apr.rdb{--rd-hh:calc(34px * var(--rd-z));background:linear-gradient(var(--k-hd),var(--k-hd)) 0 0 / 100% var(--rd-hh) no-repeat var(--rd-paper)}
+
+/* 번호 = 줄 왼쪽 색 기둥. 번호 딱지는 굴려도 따라옴 */
+.main.rdon .apr.rdb>.pono{position:relative;left:auto;top:auto;bottom:auto;grid-column:1;grid-row:1 / span 3;align-self:stretch;width:auto;height:auto;box-shadow:none;background:color-mix(in srgb,var(--pn) 13%,var(--rd-paper));border-right:1px solid color-mix(in srgb,var(--pn) 30%,var(--rd-paper));pointer-events:none}
+.main.rdon .apr.rdb>.pono b{position:sticky;top:var(--rd-st,0px);display:flex;align-items:center;justify-content:center;width:100%;height:var(--rd-hh);min-height:26px;border-radius:0;background:var(--pn);color:var(--k-pn-tx);font-size:15px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;pointer-events:auto}
+
+/* 정보 표 */
+.main.rdon .apr.rdb>.poh{grid-column:2;grid-row:1;position:sticky;top:calc(var(--rd-st,0px) / var(--rd-z));zoom:var(--rd-z);width:var(--rd-lw);min-width:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;font-size:13px;line-height:18px}
+
+/* 할 일 칸 */
+.main.rdon .apr.rdb>.rdtk{grid-column:3;grid-row:1 / span 3;position:sticky;top:var(--rd-st,0px);display:block;width:auto;min-width:0;height:auto;border:0;border-left:1px solid var(--rd-rule);background:transparent;align-self:stretch}
+.main.rdon .apr.rdb>.rdtk>.rdth{position:sticky;top:var(--rd-st,0px);z-index:2;display:flex;align-items:center;gap:6px;height:var(--rd-hh);min-height:26px;padding:0 10px 0 4px;background:var(--k-hd);color:var(--k-hd-tx);box-shadow:none;font-size:13px;white-space:nowrap}
+.main.rdon .rdth .apfold{flex:none}
+.main.rdon .rdb .tkpno{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:3px;background:var(--pn);color:var(--k-pn-tx);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+.main.rdon .rdth .rdtt{flex:none;font-size:13px;font-weight:700;letter-spacing:-.01em;color:var(--k-hd-tx)}
+.main.rdon .rdth .tkpn{margin-left:auto;flex:none;font-size:12px;font-weight:600;color:var(--k-hd-tx)}
+.main.rdon .rdth .tkpn.z{font-weight:500;color:var(--k-hd-tx2)}
+/* 폭 끌기 손잡이 = 할 일 칸 왼쪽 경계 */
+.main.rdon .rdrw{position:absolute;top:0;bottom:0;left:-5px;width:9px;z-index:4;cursor:col-resize}
+.main.rdon .rdrw::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:3px;background:transparent;transition:background .12s}
+.main.rdon .rdrw:hover::after,html.tkrwing .main.rdon .rdrw::after{background:var(--rd-nv6)}
+
+/* 접기: 정보 표 · 할 일은 따로 접음(수주 104). 접은 자리 = 한 줄 요약(.rdg) · 다음 할 일(.rdnx) → 다 접으면 P/O 가 한 줄씩 대장처럼 */
+.main.rdon .apr.rdb.ft>.rdtk{align-self:start}
+.main.rdon .rdg{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr) auto;align-items:stretch;min-height:28px;margin:0;font-size:13px;line-height:18px;background:var(--rd-paper);cursor:pointer}
+.main.rdon .rdgc{display:flex;align-items:baseline;gap:6px;min-width:0;padding:5px 10px;border-left:1px solid var(--rd-grid);white-space:nowrap;overflow:hidden}
+.main.rdon .rdgc:first-child{border-left:0}
+.main.rdon :is(.rdgc,.rdnx,.rdlf)>i{flex:none;font-style:normal;font-size:12px;color:var(--rd-ink3)}
+.main.rdon :is(.rdgc,.rdnx,.rdlf)>b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--rd-ink)}
+.main.rdon :is(.rdgc,.rdnx,.rdlf)>b.rdgx{font-weight:400;color:var(--rd-ink4)}
+.main.rdon .rdgc>em{flex:none;font-style:normal;font-size:11.5px;font-weight:700;padding:0 5px;border-radius:3px;background:var(--rd-nv1);color:var(--rd-nv7);line-height:17px}
+.main.rdon :is(.rdgc,.rdlf)>.rdga{flex:none;color:var(--rd-ink4)}
+.main.rdon .rdgc.rdg-o{align-items:center;gap:2px;padding:0 8px 0 10px;font-size:12px;font-weight:600;color:var(--rd-ink3)}   /* 요약 줄 오른쪽 끝 "정보 표 ⌄" = 누르면 펼쳐진다는 표시(줄 전체가 단추) */
+.main.rdon .rdg-o svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.main.rdon .rdg:hover .rdg-o{color:var(--rd-nv7)}
+.main.rdon .rdg:hover,.main.rdon .rdnx:hover{background:var(--rd-th)}
+.main.rdon .rdnx{display:flex;align-items:baseline;gap:6px;min-height:28px;box-sizing:border-box;padding:5px 10px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;background:var(--rd-paper);cursor:pointer}
+
+/* ── 요약 보기(정보 표 접음 .fp · 할 일 펼침) = 처음 모양: 머리 줄 → 요약 한 줄 → 할 일을 묶음(P/O 전체 | 항차)마다 옆으로 나란히 ──
+ * 사용자 12/22 "한눈에 웬만하면 모든 정보 · 너무 많이 쑤셔 넣지는 말고": 늘 보는 것(무엇을 · 언제 · 어디로 · 목표 · 할 일)만 먼저, 모든 칸은 요약 줄을 눌러 펼침.
+ * 할 일 칸(.rdtk)을 풀어(display:contents) 머리는 줄 오른쪽 끝 그대로, 목록은 요약 줄 밑에 줄 폭 전체로. 묶음 폭 340~520, 자리가 모자라면 다음 줄로(40-tasks.css) */
+.main.rdon.rds .apr.rdb.fp:not(.ft)>.rdtk{display:contents}
+.main.rdon.rds .apr.rdb.fp:not(.ft)>.rdtk>.rdrw{display:none}
+.main.rdon.rds .apr.rdb.fp:not(.ft)>.rdtk>.rdth{grid-column:3;grid-row:1;box-shadow:-1px 0 0 rgba(255,255,255,.22)}
+.main.rdon.rds .apr.rdb.fp:not(.ft)>.rdtk>.apg{grid-column:2 / span 2;grid-row:3;border-top:1px solid var(--rd-rule)}
+.main.rdon.rds .apr.rdb.fp:not(.ft)>.rdg{grid-column:2 / span 2}
+
+/* 판 위 오른쪽: 한 줄로 | 할 일까지 | 정보 표까지 */
+.main.rdon .rdvw{display:inline-flex;flex:none;height:28px;margin-right:2px;border:1px solid var(--k-btn-bd);border-radius:var(--rd-r);background:var(--rd-paper);overflow:hidden}
+.main.rdon .rdvb{display:inline-flex;align-items:center;gap:5px;height:100%;margin:0;padding:0 10px;border:0;border-radius:0;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:var(--rd-ink2);cursor:pointer;white-space:nowrap}
+.main.rdon .rdvb+.rdvb{border-left:1px solid var(--k-btn-bd)}
+.main.rdon .rdvb svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.main.rdon .rdvb:hover{background:var(--rd-th)}
+.main.rdon .rdvb.on{background:var(--rd-nv7);color:#fff}
+.main.rdon .rdvb:focus-visible{outline:2px solid var(--rd-nv7);outline-offset:-2px}
+
+/* ── 아래 배치(.rdv): 창이 좁아 옆에 둘 자리가 없을 때. 정보 표(폭에 맞춰 통째 축소) 아래에 그 P/O 할 일 ── */
+.main.rdon.rdv .apr.rdb{grid-template-columns:var(--rd-no) calc(var(--rd-lw) * var(--rd-z))}
+.main.rdon.rdv .apr.rdb>.rdtk{grid-column:2;grid-row:3;position:static;border-left:0;border-top:1px solid var(--rd-rule)}
+.main.rdon:is(.rdv,.rdp) .apr.rdb>.rdtk>.rdth{position:static;height:30px}   /* 할 일 머리도 늘 진한 남색(12/22 "헤딩은 무조건 진하게") */
+.main.rdon.rdv .apr.rdb>.poh{position:static}
+/* 아래 배치의 요약 줄 = 두 줄(장비 | 출하 → 도착 / 도착지 | 목표): 좁은 폭에서 날짜가 … 로 잘리지 않게 */
+.main.rdon.rdv .rdg{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto}
+.main.rdon.rdv .rdgc.rdg-o{grid-column:3;grid-row:1 / span 2;border-left:1px solid var(--rd-grid)}
+.main.rdon.rdv .rdgc:is(.rdg-d,.rdg-g){border-top:1px solid var(--rd-grid)}
+.main.rdon.rdv .rdgc.rdg-d{border-left:0}
+
+/* ── 폰 배치(.rdp): 번호 · 이름 → 요약 → 할 일 → 정보 표(처음엔 접힘 · 펴면 옆으로 밀어서 봄). 글씨는 모니터와 같은 크기 ── */
+.main.rdon.rdp .bscroll.bd{padding:0 6px}
+.main.rdon.rdp .apw{width:auto}
+.main.rdon.rdp .bscroll.bd>:is(.bhead,.bstick,.pjtop){width:auto}
+.main.rdon.rdp .apr.rdb{display:block;width:auto;background:var(--rd-paper)}
+.main.rdon.rdp .rdph{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 10px;box-sizing:border-box;background:var(--k-hd);color:var(--k-hd-tx)}
+.main.rdon.rdp .rdpn{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:20px;letter-spacing:-.015em;overflow-wrap:anywhere}
+.main.rdon.rdp .rdpst{flex:none;padding:0 6px;border-radius:3px;background:rgba(255,255,255,.16);font-size:12px;font-weight:700;line-height:20px}
+.main.rdon.rdp .rdg{display:block;padding:5px 0;cursor:default}
+.main.rdon.rdp .rdg:hover{background:var(--rd-paper)}
+.main.rdon.rdp .rdgc{display:flex;padding:2px 10px;border-left:0;white-space:normal;overflow:visible;flex-wrap:wrap}
+.main.rdon.rdp .rdgc>i{width:46px}
+.main.rdon.rdp .rdgc.rdg-w>i{width:auto}
+.main.rdon.rdp .rdgc.rdg-w>i:first-of-type{width:46px}
+.main.rdon.rdp .rdgc.rdg-w>i:first-of-type{order:-1}   /* 폰: "출하" 이름표가 다른 줄 이름표와 같은 자리, 몇 항차 딱지는 그 뒤 */
+.main.rdon.rdp .rdgc>b{flex:1 1 0;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+.main.rdon.rdp .rdgc.rdg-w>b{flex:0 1 auto}
+.main.rdon.rdp .apr.rdb>.rdtk{position:static;border-left:0;border-top:1px solid var(--rd-rule)}
+.main.rdon.rdp .rdshb{display:flex;align-items:center;gap:6px;width:100%;height:34px;margin:0;padding:0 10px 0 6px;border:0;border-top:1px solid var(--rd-rule);border-radius:0;background:var(--rd-th2);font:inherit;font-size:13px;color:var(--rd-ink);cursor:pointer;text-align:left}
+.main.rdon.rdp .rdshb svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .12s}
+.main.rdon.rdp .rdshb[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.main.rdon.rdp .rdshb b{font-weight:700}
+.main.rdon.rdp .rdshb span{margin-left:auto;font-size:12px;color:var(--rd-ink3)}
+.main.rdon.rdp .apr.rdb.fp>.rdsh{display:none}
+.main.rdon.rdp .rdsh{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--rd-rule);overscroll-behavior-x:contain}
+.main.rdon.rdp .rdsh>.poh{zoom:var(--rd-z);width:var(--rd-lw);margin:0;border:0;border-radius:0;box-shadow:none;background:var(--rd-paper);font-size:13px;line-height:18px}
+
+/* ── 좁은 화면 틀(폰 · 좁은 창): 왼쪽 목록 = 얇은 띠(누르면 판 위에 겹쳐 뜸, 41-lanes.js rdNarrow) · 탭 줄은 옆으로 밀기 · 제목 줄 단추는 제목 아래로 ── */
+html.sj.rd.railoff:not(.pres) .main.board>.rail{display:block}
+html.sj.rd .ctabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+html.sj.rd .ctabs::-webkit-scrollbar{display:none}
+html.sj.rd .ctabs>*{flex:none}
+.main.rdon.rdp .bhead{padding-top:6px}
+.main.rdon.rdp .pjtop{position:static;height:auto;margin:0 0 6px;pointer-events:auto}
+.main.rdon.rdp .pjtop>.pjbar{position:static;flex-wrap:wrap;gap:6px}
+.main.rdon.rdp .pjbar>.pjsp{display:none}
+.main.rdon.rdp .pjbar .bpres{height:28px;margin:0;padding:0 10px;font-size:12.5px}
+.main.rdon.rdp .pjbar .pjfind{flex:1 1 140px;min-width:0}
+.main.rdon.rdp .pjbar .pjfind input{min-width:0;width:100%}
+.main.rdon.rdp .apco{height:auto;min-height:32px;flex-wrap:wrap}
+html.sj.rd .pcvbar.rdpcv{display:flex;justify-content:center;margin:14px 0 0;padding:0}
+html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(--k-btn-bd);border-radius:var(--rd-r);background:var(--rd-paper);font:inherit;font-size:1em;font-weight:600;color:var(--rd-ink2)}
+@media (max-width:700px){
+  html.sj.rd .menu{right:6px;left:6px;min-width:0}
+  html.sj.rd :is(.dlg-b,.dlg-h,.dlg-f){padding-left:11px;padding-right:11px}
+  html.sj.rd .ov{padding:0 !important}
+  html.sj.rd .dlg{border-radius:0;height:100%;max-height:100%}
+  html.sj.rd .pop{max-width:calc(100vw - 12px)}
+}
+/* 긴 정보 표를 굴릴 때도 그 P/O 머리 줄(이름 · PO No.)은 위에 붙어 있음 */
+.main.rdon.rds .apr.rdb>.poh>.pohd{position:sticky;top:calc(var(--rd-st,0px) / var(--rd-z));z-index:3}
+@layer rdtop{
+  /* 정보 표는 줄(.apr.rdb) 안의 한 칸: 제 테 · 모서리 · 그림자 없음(줄이 테를 가짐) */
+  html.sj.sj .main.rdon .apr.rdb .poh{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+  html.sj.sj .main.rdon .apr.rdb .poh .pohd{border-radius:0!important}
+  html.sj.sj .main.rdon.rdp .rdsh>.poh{background:var(--rd-paper)!important}
+}

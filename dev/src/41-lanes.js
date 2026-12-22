@@ -341,7 +341,8 @@ function railOpen(id) { return !!(ui.railOpen && ui.railOpen[id]); }
 /* 신규 수주: 왼쪽 목록 접기 · 펴기 (사용자 12/17 "좌측 리스트 접었다 폈다"). 머리 띠 "목록" 단추 · Ctrl+\, 이 기기에 기억. 원래 앱은 그대로 */
 var TNAV = !!SJ && !!window.__tnOn;   // 수주 143(12/21 사용자 "그냥 롤백해서 원래대로 폴더 리스트 … 안되겠다"): 위 두 줄 탭 끔 = 왼쪽 폴더 목록 + 접기 손잡이로 되돌림. 코드는 남김(__tnOn = 검사용)   // 수주 138: 목록을 위 두 줄 탭으로(67-topnav.js). __tnOff = 검사용(예전 왼쪽 목록 — 기존 검사는 예전 배치 기준, 두 줄 탭 검사는 harness tn: true)
 if (TNAV) document.documentElement.classList.add('tnav');
-function railOff() { return SJ && !TNAV && !!lsGet('hc_railoff', 0); }
+function rdNarrow() { return RD && winW() / curZoom() < 900; }   // 새 디자인: 폰 · 좁은 창 = 왼쪽 목록은 얇은 띠(누르면 판 위에 겹쳐 뜸) → 판이 화면 폭을 다 씀
+function railOff() { return SJ && !TNAV && (!!lsGet('hc_railoff', 0) || rdNarrow()); }
 if (SJ && !lsGet('hc_railfix150', 0)) { lsDel('hc_railoff'); lsSet('hc_railfix150', 1); }   // 수주 150: 맨 위 '목록 펼치기' 단추를 없앤 뒤 접힌 채였던 목록이 안 보였음(사용자 "간단 목록도 안 보인다") → 한 번 펼쳐 둠. 접기 · 펴기는 경계 ‹ › 손잡이 · Ctrl+\
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
 applyRailOff();
@@ -356,6 +357,7 @@ function railTogHtml(inRail) {
 ACT.railTog = function (el, e) {
   if (e) e.stopPropagation(); if (!SJ) return;
   if (TNAV) { if (tnOn()) tnListSet(!ui.tnList); return; }   // 수주 138: [목록] = 겹친 목록 열고 닫기
+  if (rdNarrow()) { var on = !document.documentElement.classList.contains('railpeek'); railPeek(false); if (on) railPeek(true); return; }   // 좁은 화면: 손잡이 = 겹친 목록 열고 닫기(폭 기억은 그대로)
   var de = document.documentElement; if (railOff()) lsDel('hc_railoff'); else lsSet('hc_railoff', 1);
   railPeek(false); railPk.hold = 0; de.classList.add('railanim'); applyRailOff();
   var g = document.querySelector('.rail .rgrip'); if (g) g.outerHTML = railGripHtml();
@@ -671,7 +673,7 @@ function boardHtml() {
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> ' + (SJ ? '→ 이을 줄을 눌러 (이미 이어진 줄을 누르면 끊김 · Esc 취소)' : '다음으로 이어질 줄의 점을 눌러.') + '</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   if (SJ && cos.length) banner += pjTopHtml();   // 신규 수주: 칸 머리 위에 상황 합계 · 챙길 것 · 찾기 (51-sjproj.js)
   lastCols = 1;
-  return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + (TKPM ? ' tkpon' + (TKPM === 'd' ? ' tkdock' : '') + '" style="' + tkpStyle() : '') + '">' + railHtml(cos) +
+  return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + (TKPM ? ' tkpon' + (TKPM === 'd' ? ' tkdock' : '') + '" style="' + tkpStyle() : RDM ? ' rdon rd' + RDM + '" style="' + rdStyle() : '') + '">' + railHtml(cos) +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + (tnOn() ? tnHtml(cos) : '') + (TKPM ? '<div class="tkps">' : '') + '<div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
     pcvBar() + '<div class="bend" aria-hidden="true"></div></div>' + (TKPM ? tkpHtml(list, full) + '</div>' : '') + '</section>' +   // 수주 132: 오른쪽 할 일 판(66-tkp.js)
     '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';

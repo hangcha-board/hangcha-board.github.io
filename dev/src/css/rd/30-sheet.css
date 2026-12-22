@@ -1,0 +1,112 @@
+/* ───────── 정보 표(.poh): 머리 줄 / PO 목표 / ① 기본 / ② 선적 / ③ Set-up ─────────
+ * 칸 순서 · 묶음(우리 장비 → 물리는 Main Tool · PO 합계 · 판매 구도 | Deliver to …)은 사용자가 12/19~12/22 에 하나씩 정한 그대로. 여기서는
+ *   ① 촘촘하게: 칸 높이 26 → 24, 이름표 16 → 14, 구역 안 여백 · 줄 사이를 절반으로(P/O 하나가 화면 반 장 안팎)
+ *   ② 표처럼: 구역 기둥 · 머리 띠 = 음영 면, 구역 사이 = 선, 값 = 옅은 칸
+ * 색은 토큰으로만(00-tokens.css) → 상태 색(오류 · 완료 · 초점 · 고른 칸 테)은 옛 규칙이 그대로 그림. 여기 적는 것은 크기 · 여백 · 자리뿐.
+ * 새 배치(.main.rdon)에서만: 프레젠테이션 · 인쇄 · 간단히 보기는 예전 크기 그대로(색만 새 값). */
+html.sj{--k-f-bg:#f7f8fa;--k-f-bd:#dde1e8;--k-f-bdb:#cdd3dd;--k-f-bg-h:#ffffff}
+
+.main.rdon .poh{font-size:13px;line-height:18px}
+/* 칸 크기 */
+.main.rdon .poh .pgi,.main.rdon .poh .trkin{height:22px;line-height:22px;font-size:13px}
+.main.rdon .poh textarea.apf{min-height:24px;padding-top:2px;padding-bottom:2px;line-height:18px;font-size:13px}
+.main.rdon .poh .pok{font-size:12px;line-height:24px}
+.main.rdon .poh .pof{gap:6px;min-height:24px}
+.main.rdon .poh .pox,.main.rdon .poh .pou,.main.rdon .poh .potil{font-size:12px;line-height:24px}
+
+/* 머리 줄: 한 줄(이름이 길면 이름만 줄임 · 다 보려면 마우스) */
+.main.rdon .poh .pohd{align-items:center;gap:3px 16px;min-height:34px;padding:4px 10px 4px 4px;border-radius:0;box-sizing:border-box}
+.main.rdon .poh .pohd>.apfold{flex:none}
+.main.rdon .poh .pohd .aptn{flex:0 0 264px;min-width:0;font-size:14px;font-weight:700;line-height:24px;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 이름 칸 폭을 같게 → 단계 · PO No. · PO Date 가 줄마다 같은 세로줄(한 줄로 보기 = 대장) */
+.main.rdon .poh .pohd .pof{flex:none}
+.main.rdon .poh .pohd .pohend{flex:none;gap:6px}
+
+/* PO 목표 = 이름표 칸 | 값 (구역 기둥과 같은 폭 · 같은 면) */
+.main.rdon .poh .pogoal{align-items:stretch;gap:0;padding:0;border-bottom:1px solid var(--rd-rule)}
+.main.rdon .poh .pogoal>.pok{display:flex;align-items:flex-start;width:64px;box-sizing:border-box;padding:3px 0 3px 10px;background:var(--rd-th2);box-shadow:inset -1px 0 0 var(--rd-grid);font-size:12px;font-weight:700;line-height:24px;color:var(--rd-ink)}
+.main.rdon .poh .pogoal>textarea.apf.pogli{flex:1 1 auto;margin:3px 10px 3px 8px;max-width:none}
+
+/* 구역(① 기본 · ② 선적 · ③ Set-up) = 왼쪽 기둥 + 내용 */
+.main.rdon .poh .pob{grid-template-columns:64px minmax(0,1fr)}
+.main.rdon .poh .pob+.pob{border-top:1px solid var(--rd-rule)}
+.main.rdon .poh .pobl{padding:8px 4px 0 10px;gap:2px;font-size:13px;font-weight:700;line-height:18px}
+.main.rdon .poh .pobl small{font-size:11px;font-weight:500;line-height:14px;white-space:normal}
+.main.rdon .poh .pobc{padding:7px 10px 8px 8px}
+.main.rdon .poh .pob1>.pobc{gap:8px 24px}
+
+/* ① 기본: 모델 표 */
+.main.rdon .poh .pomods{row-gap:5px}
+.main.rdon .poh .pomgt,.main.rdon .poh .pobnd{height:22px;line-height:22px;padding:0 8px;gap:8px}
+.main.rdon .poh .pomg,.main.rdon .poh .pomt{padding:4px 8px 6px}
+.main.rdon .poh .pombd,.main.rdon .poh .pomt{gap:3px}
+.main.rdon .poh .pomhl{gap:3px 10px}
+.main.rdon .poh .poc{gap:0}
+.main.rdon .poh .poc>.pok{font-size:11.5px;line-height:15px}
+.main.rdon .poh .pomhl .pgi{height:22px;line-height:22px}
+.main.rdon .poh .pomhl .powaitp{height:24px}
+.main.rdon .poh .pomno{margin-top:15px;height:24px;line-height:24px;font-size:13.5px}
+.main.rdon .poh .pomhl>.pox{margin:15px -5px 0;line-height:24px}
+.main.rdon .poh textarea.pgi.pota{height:24px;min-height:24px;padding-top:2px;padding-bottom:2px;line-height:18px}
+.main.rdon .poh .pomtp.ro{font-size:13.5px;line-height:24px}
+.main.rdon .poh .specdot{margin-top:10px}
+.main.rdon .poh .pomdt,.main.rdon .poh .pomdl{gap:3px 16px}
+.main.rdon .poh .pomdt>.pomch{gap:3px}
+.main.rdon .poh .pomdp{gap:6px}
+.main.rdon .poh .pomck{font-size:12px;line-height:24px}
+.main.rdon .poh .pomcv{gap:3px 5px}
+.main.rdon .poh .powaitp{height:22px;padding:0 6px;font-size:12px}
+.main.rdon .poh .pomch .pochs{gap:3px 5px}
+.main.rdon .poh .pochh>span{font-size:11px;line-height:13px}
+.main.rdon .poh .pochl{font-size:12px}
+.main.rdon .poh .pomdt input.pgi.potq{height:24px}
+.main.rdon .poh .pochk{height:24px}
+.main.rdon .poh .poar{margin-top:15px}
+.main.rdon .poh .pohx{margin-top:17px}
+.main.rdon .poh .pomft{min-height:22px;gap:10px}
+.main.rdon .poh .poadd{height:22px;padding:0 8px;font-size:12px}
+/* PO 합계 */
+.main.rdon .poh .pomods:not(.sb)>.posum{column-gap:10px;padding:0 10px 4px;border-radius:var(--rd-r)}
+.main.rdon .poh .pomods:not(.sb)>.posum>.pobnd{margin:0 -10px;border-radius:0}
+.main.rdon .poh .posit>*{line-height:20px}
+.main.rdon .poh .pomods:not(.sb) .post{margin-top:4px;padding-top:2px}
+.main.rdon .poh .posk,.main.rdon .poh .pomods:not(.sb) .posv{line-height:24px}
+.main.rdon .poh .posv{font-size:14px}
+.main.rdon .poh .pomods.sb>.posum{padding:0 10px 0 0}
+.main.rdon .poh .pomods.sb .posv{line-height:22px}
+
+/* ② 선적: 항차 줄 */
+.main.rdon .poh .pon{padding:19px 8px 0 0;font-size:12px}
+.main.rdon .poh .polots:has(.poln.f.l)>.pon{padding-top:18px}
+.main.rdon .poh .polines{column-gap:10px;row-gap:1px}
+.main.rdon .poh .poln{min-height:24px}
+.main.rdon .poh .poh0{min-height:16px;font-size:11.5px;line-height:16px}
+.main.rdon .poh .poh0 small{font-size:11px}
+.main.rdon .poh .poln.trkr{padding:2px 6px 2px 0}
+.main.rdon .poh .poln.f>.potr::before{top:12px}
+.main.rdon .poh .poln.l:not(.f)>.potr::after{height:16px}
+.main.rdon .poh .poln:not(.posub):not(.pow1):not(.f.l)>.potr>.trkn::before{top:12px}
+.main.rdon .poh .trkn{line-height:24px}
+.main.rdon .poh .trkn.one{margin-top:4px;line-height:15px}
+.main.rdon .poh .poln .trkc{min-height:24px}
+.main.rdon .poh .pomq.ro,.main.rdon .poh .podest .trkro{font-size:13px}
+.main.rdon .poh .poneed{font-size:13px;line-height:24px;padding:0 7px}
+.main.rdon .poh .poln .trkc.podays{margin:-2px 0}
+.main.rdon .poh .pow{margin:5px 0 0 62px}
+/* 판매 구도 | Deliver to */
+.main.rdon .poh .popty{gap:6px 28px;margin-top:8px}
+.main.rdon .poh .popty>.pof{gap:2px}
+.main.rdon .poh .posrow{gap:3px 10px;padding:0 8px}
+.main.rdon .poh .pogst{height:24px;line-height:24px;font-size:14px}
+.main.rdon .poh .posar{margin-top:8px}
+.main.rdon .poh .posep{margin-top:15px;line-height:24px}
+.main.rdon .poh .posite .trkb.chk{margin-top:15px}
+
+/* ③ Set-up */
+.main.rdon .poh .posu{column-gap:10px;row-gap:2px}
+.main.rdon .poh .posuh>span{font-size:11.5px;line-height:16px}
+.main.rdon .poh .posu textarea.pgi.pota{height:24px;min-height:24px}
+
+@layer rdtop{
+  html.sj.sj .main.rdon .poh .pomhl .pgi{font-size:13.5px!important}
+  html.sj.sj .main.rdon .poh .pohd textarea.apf.popon{font-size:13.5px!important}
+}

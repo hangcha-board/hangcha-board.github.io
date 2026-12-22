@@ -1,0 +1,59 @@
+/* ───────── 새 디자인(RD · suju/new/, 12/22) ─────────
+ * 사용자: "디자인과 레이아웃은 완전히 처음부터 다시 · 컴포넌트는 전부 유지 · 한눈에 웬만한 정보가 보이되 쑤셔 넣지 말고 ·
+ *          칠러 · 스크러버 파는 사람이라 생각하고 바로바로 봤을 때 제일 좋은 것 · 모니터랑 폰 둘 다 편하게".
+ * 방향 = "수주 대장": P/O 하나가 가로 한 줄(번호 | 정보 표 | 그 P/O 할 일). 표는 엑셀처럼 가는 격자 · 머리 칸 음영 · 줄 높이 촘촘.
+ * 이 폴더의 규칙은 build.js 가 옛 스타일(@layer base) 뒤에 층 없이 붙임 → 옛 규칙을 늘 이김. 옛 !important 만 @layer rdtop 안에서 !important 로 이김.
+ * 색 · 모서리 값은 이 파일에만(--rd-* · 옛 체계 --k-* 를 새 값으로). 다른 파일은 var()만. 파랑 금지 · 남색 계열(12/21 사용자). */
+html.sj{
+  /* 남색(잉크) 한 계열 */
+  --rd-nv9:#0b1729;          /* 왼쪽 목록 바닥 */
+  --rd-nv8:#12233f;          /* 머리 줄(P/O · 카드 제목) */
+  --rd-nv7:#1b3358;          /* 고른 것 · 초점 · 단추 */
+  --rd-nv6:#2b456f;          /* 올렸을 때 */
+  --rd-nv1:#e4e9f1;          /* 남색 옅은 면 */
+  /* 바닥 · 종이 · 선 */
+  --rd-floor:#e7eaef;        /* 화면 바닥 */
+  --rd-paper:#ffffff;        /* 표 종이 */
+  --rd-th:#eef1f5;           /* 표 머리 칸 · 이름표 칸 */
+  --rd-th2:#e3e7ee;          /* 구역 기둥(① 기본 …) */
+  --rd-grid:#dde1e8;         /* 칸 사이 가는 선 */
+  --rd-rule:#c4cad5;         /* 구역 사이 선 */
+  --rd-edge:#a9b1bf;         /* 줄(카드) 바깥 테 */
+  /* 글 */
+  --rd-ink:#141a25;
+  --rd-ink2:#3d4656;
+  --rd-ink3:#667083;
+  --rd-ink4:#939cab;
+  /* 상태 */
+  --rd-red:#d92d20; --rd-red-tx:#b42318; --rd-red-bg:#fdeeed; --rd-red-bd:#f4b6b0;
+  --rd-amb:#e59a0c; --rd-amb-tx:#9a5b00; --rd-amb-bg:#fff6df; --rd-amb-bd:#f3d58a;
+  --rd-grn:#2e9e4f; --rd-grn-tx:#1c7a37; --rd-grn-bg:#e9f6ec;
+  /* 모양 */
+  --rd-r:4px;                /* 칸 · 단추 */
+  --rd-r2:6px;               /* 줄(카드) · 창 */
+  --rd-h:26px;               /* 칸 높이(촘촘) */
+  --rd-sh:0 8px 24px rgba(11,23,41,.16), 0 2px 6px rgba(11,23,41,.10);
+
+  /* 옛 체계(97-ant.css --k-*)가 읽는 값도 새 값으로 → 다른 탭 · 메뉴 · 창까지 같은 색 */
+  --k-nav-bd:var(--rd-nv9); --k-nav:var(--rd-nv9);
+  --k-bg:var(--rd-floor); --k-side:var(--rd-floor);
+  --k-tabs:var(--rd-paper); --k-tabs-line:var(--rd-rule); --k-tab-tx:var(--rd-ink2); --k-tab-tx-on:var(--rd-nv8); --k-tab-line:var(--rd-nv8);
+  --k-card:var(--rd-paper); --k-card-bd:var(--rd-edge); --k-card-r:var(--rd-r2);
+  --k-head:var(--rd-th); --k-sub:var(--rd-th); --k-sec-bg:var(--rd-th2); --k-sec-line:var(--rd-grid); --k-gh-bg:var(--rd-th); --k-head-line:var(--rd-grid);
+  --k-line:var(--rd-grid); --k-line2:var(--rd-rule);
+  --k-tx:var(--rd-ink); --k-tx2:var(--rd-ink2); --k-tx3:var(--rd-ink3); --k-tx4:var(--rd-ink4); --k-ph:var(--rd-ink4); --k-lbl:var(--rd-ink3);
+  --k-sec-tx:var(--rd-ink); --k-gh-tx:var(--rd-ink); --k-gh-tx2:var(--rd-ink3); --k-tag-tx:var(--rd-ink2); --k-btn-tx:var(--rd-ink);
+  --k-ac:var(--rd-nv7); --k-ac-h:var(--rd-nv6); --k-ac-soft:var(--rd-nv1); --k-ac-tx:var(--rd-nv7);
+  --k-sel:var(--rd-nv7); --k-link:var(--rd-nv7); --k-pri-bg:var(--rd-nv7); --k-hd:var(--rd-nv8); --k-info-soft:var(--rd-nv1); --k-info-tx:var(--rd-nv7);
+  --k-nav-on-sel:var(--rd-nv8);
+  --k-ring:rgba(27,51,88,.18); --k-link-ul:rgba(27,51,88,.35);
+  --k-focus:0 0 0 2px rgba(27,51,88,.18), inset 0 0 0 1px #1b3358;
+  --k-f-bd:#c9cfda; --k-f-bdb:#c9cfda; --k-f-bd-h:var(--rd-ink3); --k-f-r:3px; --k-btn-bd:#c3c9d4; --k-btn-r:var(--rd-r); --k-tag-r:3px; --k-chk-bd:#b9c0cc; --k-chk-r:3px; --k-gh-r:0px; --k-nav-r:var(--rd-r);
+  --k-fill:var(--rd-th); --k-fill-h:var(--rd-th2); --k-hover:rgba(20,26,37,.05); --k-tab-hover:rgba(20,26,37,.06);
+  --k-danger:var(--rd-red); --k-danger-bold:var(--rd-red); --k-danger-tx:var(--rd-red-tx); --k-danger-soft:var(--rd-red-bg); --k-danger-bd:var(--rd-red-bd);
+  --k-warn:var(--rd-amb); --k-warn-tx:var(--rd-amb-tx); --k-warn-soft:var(--rd-amb-bg); --k-warn-bd:var(--rd-amb-bd);
+  --k-ok:var(--rd-grn); --k-ok-tx:var(--rd-grn-tx); --k-ok-soft:var(--rd-grn-bg);
+  --k-pop-sh:var(--rd-sh);
+  --k-pn4:var(--rd-nv7);
+  --k-pres-bg:#060e1b; --k-pres-note:var(--rd-nv9);
+}
