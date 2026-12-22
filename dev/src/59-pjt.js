@@ -286,7 +286,7 @@ if (typeof document !== 'undefined') {
     if (th && td.classList.contains('mpjn')) return;
     var r = +tr.getAttribute('data-pr'), D = pjtData();
     var kind = th ? 'col' : ln && r < D.rows.length ? 'line' : 'row';
-    ui.menu = false; ui.pop = { type: 'pjt', k: kind, r: r, c: +td.getAttribute('data-pc'), l: ln ? +ln.getAttribute('data-pk') : 0, x: Math.max(8, Math.min(e.clientX, window.innerWidth - 260 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 160 * z)) };
+    ui.menu = false; ui.pop = { type: 'pjt', k: kind, r: r, c: +td.getAttribute('data-pc'), l: ln ? +ln.getAttribute('data-pk') : 0, x: Math.max(8, Math.min(e.clientX, winW() - 260 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 160 * z)) };
     if (kind === 'line') { var q = ln.querySelector('.mpjin'); if (q) { q.focus(); } }
     render();
   }, true);

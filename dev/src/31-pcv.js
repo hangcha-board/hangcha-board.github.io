@@ -12,9 +12,20 @@ function pcvPhone() { var s = window.screen || {}; return pcvTouch() && (window.
 function pcvMeta() {
   var m = typeof document !== 'undefined' && document.querySelector('meta[name="viewport"]'); if (!m) return;
   var sw = Math.max(320, (window.screen || {}).width || 400), z = Math.min(1, Math.round(sw / PCV_W * 1000) / 1000);
-  m.setAttribute('content', PCV ? 'width=' + PCV_W + ', initial-scale=' + z + ', minimum-scale=' + z : 'width=device-width, initial-scale=1');   // PC 버전: 처음엔 PC 화면 전체가 폰 폭에 들어오게(벌려서 키움)
+  /* 수주 161(12/22 사용자 "폰이나 아이패드에서 확대 축소가 두 손가락으로 안 되는 거 같은데"): 가장 작은 배율을 여는 순간의 화면 폭으로 못 박아 둬서, 가로로 연 뒤 세로로 돌리면(폴드 펼침 → 접음도) 그 배율에 갇혀 더 안 줄었음 →
+   * 못 박지 않음(브라우저가 화면 폭에 다 들어오는 데까지만 줄임) + 화면 폭이 바뀌면 처음 배율을 다시 맞춤. 두 손가락 확대는 5배까지 됨을 분명히 적음 */
+  m.setAttribute('content', PCV ? 'width=' + PCV_W + ', initial-scale=' + z + ', minimum-scale=0.1, maximum-scale=5, user-scalable=yes' : 'width=device-width, initial-scale=1');   // PC 버전: 처음엔 PC 화면 전체가 폰 폭에 들어오게(벌려서 키움)
+  pcvMeta.w = sw;
 }
 if (PCV) pcvMeta();
+if (typeof window !== 'undefined') window.addEventListener('resize', function () { if (PCV && Math.max(320, (window.screen || {}).width || 400) !== pcvMeta.w) pcvMeta(); });   // 돌리기 · 접기/펴기 때만(두 손가락 확대 · 자판 뜸은 화면 폭이 안 바뀌니 그대로)
+/* 배치에 쓰는 창 크기. 아이패드 · 아이폰 사파리는 두 손가락으로 키우면 window.innerWidth/innerHeight 가 '지금 보이는 만큼'으로 줄어들어, 키운 채 누르거나 쓰면 배치가 좁은 화면용으로 바뀜 →
+ * 손가락 기기에선 화면 전체(html) 크기를 재서 씀. 재는 건 창 크기가 바뀔 때만 */
+var VWH = null;
+function vwhRead() { var r = document.documentElement.getBoundingClientRect(); VWH = [r.width, r.height]; }
+if (typeof window !== 'undefined' && pcvTouch()) { window.addEventListener('resize', vwhRead, true); }
+function winW() { if (!pcvTouch()) return window.innerWidth; if (!VWH) vwhRead(); return Math.max(window.innerWidth, Math.round(VWH[0])); }
+function winH() { if (!pcvTouch()) return window.innerHeight; if (!VWH) vwhRead(); return Math.max(window.innerHeight, Math.round(VWH[1])); }
 /* 판 맨 아래 "모바일 버전 | PC 버전". PC 버전일 땐 화면이 작게 보이니 이 줄만 그만큼 키워 손가락으로 누를 수 있게 */
 function pcvBar() {
   if (SJ || (!PCV && !pcvPhone())) return '';

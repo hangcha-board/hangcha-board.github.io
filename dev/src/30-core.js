@@ -57,7 +57,7 @@ function focusSel(a) {
 /* 초점 줄 때 화면을 끌어당기지 않음. 화면 밖이면 가장 가까운 만큼만 */
 function focusQuiet(el) {
   el.focus({ preventScroll: true });
-  var er = el.getBoundingClientRect(); if ((er.bottom > window.innerHeight || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+  var er = el.getBoundingClientRect(); if ((er.bottom > winH() || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
 }
 function render() {
   /* 누르는 중(mousedown ~ mouseup)에는 화면을 새로 그리지 않음: 그리면 누른 단추가 새 요소로 바뀌어 그 누름(click)이 통째로 사라짐.
@@ -89,7 +89,6 @@ function render() {
   if (SJ && typeof apFitHead === 'function') apFitHead(true);   // 관리표 칸 머리 폭 = 표 칸 폭 (스크롤 되돌리기 전에)
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; if (sc['<' + k]) el.scrollLeft = sc['<' + k]; });   // 가로 = Major PJT 표
   if (SJ && typeof tkpAfter === 'function') tkpAfter();   // 오른쪽 할 일 판: 왼쪽에 보이는 P\u004f 강조 · 실제 판 폭으로 켜짐/꺼짐 다시 봄(66-tkp.js)
-  if (SJ && typeof cofabSync === 'function') cofabSync();   // 수주 146: 떠 있는 동그란 단추(업체 목록 팝업, 68-cofab.js)
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
     var el = root.querySelector('[data-fk="' + want + '"]');
@@ -110,6 +109,7 @@ function render() {
   if (typeof spellScan === 'function') spellScan(root);
   if (typeof presPaint === 'function' && !presOn()) presPaint(root);   // 프레젠테이션을 닫았으면 칸을 먼저 되돌림(읽기 전용이 남으면 느낌표가 안 붙음)
   if (typeof bangScan === 'function') bangScan(root);
+  if (typeof tchLines === 'function') tchLines(root);   // 손가락으로 끌 수 있는 줄에만 막는 손가락 신호(40-board.js)
   if (typeof presPaint === 'function') presPaint(root);   // 프레젠테이션(61-pres.js): 읽기 전용 · 빈 칸 숨김
   if (SJ && typeof apLzRun === 'function') apLzRun();   // P\u004f 줄 맞추기: 보이는 줄은 바로, 나머지는 나중에(52-sjap.js)
   [].forEach.call(root.querySelectorAll('select'), function (s) { var o = s.querySelector('option[selected]'); if (o && !o.selected) o.selected = true; });   // 다시 그린 고르는 칸이 옛 선택을 붙잡고 있으면 그린 값으로(새 값이 안 보이던 것)
@@ -121,8 +121,8 @@ function popFit() {
   var z = window.ZM || 1;
   [].forEach.call(document.querySelectorAll('.pop'), function (p) {
     var r = p.getBoundingClientRect(), ay = parseFloat(p.getAttribute('data-ay'));
-    if (r.bottom > window.innerHeight - 8) p.style.top = Math.max(8, ay >= 0 && ay - r.height - 4 >= 8 ? ay - r.height - 4 : window.innerHeight - 8 - r.height) / z + 'px';
-    if (r.right > window.innerWidth - 8) p.style.left = Math.max(8, window.innerWidth - 8 - r.width) / z + 'px';
+    if (r.bottom > winH() - 8) p.style.top = Math.max(8, ay >= 0 && ay - r.height - 4 >= 8 ? ay - r.height - 4 : winH() - 8 - r.height) / z + 'px';
+    if (r.right > winW() - 8) p.style.left = Math.max(8, winW() - 8 - r.width) / z + 'px';
   });
 }
 /* 접기 · 펴기 · 옮기기 때 줄들이 순간 이동하지 않고 스르륵 (FLIP: 그리기 전 자리 → 새 자리로 0.2초) */
@@ -166,7 +166,7 @@ function autoHAll(root, kept) {
 function strHash(s) { var h = 5381, i = s.length; while (i) h = (h * 33) ^ s.charCodeAt(--i); return (h >>> 0).toString(36) + s.length.toString(36); }
 var pkSize = '';
 function patchKeep(root, html) {
-  var size = window.innerWidth + 'x' + (window.ZM || 1);
+  var size = winW() + 'x' + (window.ZM || 1);
   if (size !== pkSize || !root.querySelector('[data-hh]')) { pkSize = size; root.innerHTML = html; return null; }
   var t = document.createElement('div'); t.innerHTML = html;
   var kept = [];
@@ -466,10 +466,10 @@ ACT.home = function () {
 /* 빌드 67: 자동 = 늘 100% (본문 11pt 그대로. 넓은 모니터는 글을 줄이는 대신 판이 넓어짐). 크게(110 · 125 · 150%)도 고를 수 있음 */
 var ZOOMS = [1.5, 1.25, 1.1, 1, 0.9, 0.8, 0.75, 0.67];
 function autoZoom() { return 1; }
-function curZoom() { return window.innerWidth <= 900 ? 1 : (ui.zoom || autoZoom()); }
+function curZoom() { return winW() <= 900 ? 1 : (ui.zoom || autoZoom()); }
 function applyZoom() { var z = curZoom(), d = document.documentElement; if (String(d.style.zoom || '1') !== String(z)) { d.style.zoom = z === 1 ? '' : z; d.style.setProperty('--zm', z); } window.ZM = z; }   // --zm = 화면 배율(뜨는 메뉴 최대 높이 계산용)
 function zoomCtl() {
-  if (window.innerWidth <= 900) return '';
+  if (winW() <= 900) return '';
   var z = curZoom();
   return '<span class="zm" title="화면 배율 (작게 하면 한 화면에 더 많이 보임)"><button class="btn" data-a="zoomStep" data-d="1" aria-label="작게">' + ICO.minus + '</button><button class="btn zv" data-a="zoomAuto" title="자동으로 되돌리기">' + Math.round(z * 100) + '%' + (ui.zoom ? '' : ' 자동') + '</button><button class="btn" data-a="zoomStep" data-d="-1" aria-label="크게">' + ICO.plus + '</button></span>';
 }
@@ -479,7 +479,7 @@ ACT.zoomAuto = function () { ui.zoom = 0; saveUi(); applyZoom(); render(); };
 var COL_MIN = 1320;   // 한 단 = 건 칸 + 고객 답 · 내 차례 · 내부 답 세 칸
 function boardCols() {
   return 1;   // 업체를 여러 단으로 나누던 것은 뺌 (왼쪽 목록 + 한 단)
-  var w = window.innerWidth; if (w <= 1700) return 1;
+  var w = winW(); if (w <= 1700) return 1;
   var avail = w / curZoom() - 40;   // 오른쪽 창이 없어서 판이 화면 전체 폭을 씀
   return Math.max(1, Math.min(3, Math.floor(avail / COL_MIN)));
 }

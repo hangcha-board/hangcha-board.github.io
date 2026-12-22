@@ -143,7 +143,7 @@ function cellAt(under, x) {
   var g = under.closest('.lanes'); if (!g) { var row = under.closest('.bd .crow[data-id]'); g = row && row.querySelector('.lanes'); }
   if (!g) return null;
   var cells = g.querySelectorAll('.cell[data-side]'), r = g.getBoundingClientRect();
-  if (window.innerWidth <= 900 || !r.width) return null;
+  if (winW() <= 900 || !r.width) return null;
   return cells[Math.max(0, Math.min(2, Math.floor((x - r.left) / (r.width / 3))))] || null;
 }
 

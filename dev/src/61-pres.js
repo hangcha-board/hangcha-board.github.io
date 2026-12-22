@@ -22,7 +22,7 @@ ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; presZo
 function presOn() { return !!(SJ && ui.pres && !ui.tplView); }
 /* 그린 뒤(30-core render): 칸 모양만 바꿈. 끄면 다음 그리기에서 원래대로 */
 function presPaint(root) {
-  var on = presOn(); document.documentElement.classList.toggle('pres', on);
+  var on = presOn(); document.documentElement.classList.toggle('pres', on); presTouch(on);
   [].forEach.call((root || document).querySelectorAll('.bscroll input, .bscroll textarea, .bscroll select'), function (x) {
     if (on) {
       if (x.tagName === 'SELECT') { if (!x.value) { var op = x.querySelector('option[value=""]'); if (op) { if (!op.hasAttribute('data-t')) op.setAttribute('data-t', op.textContent); op.textContent = '—'; } } }
@@ -129,7 +129,7 @@ function presNoteHtml() {
 }
 /* 노트 높이(12/20 사용자 "슬라이드 노트는 위아래로 크기 줄일 수 있어야지"): 노트 맨 위 손잡이를 위아래로 끌기(마우스 · 손가락), 두 번 누르면 처음 높이. 이 기기에 기억(hc_presnh) */
 var PRES_NH0 = 128;
-function presNoteMax() { return Math.max(80, Math.round((window.innerHeight || 800) * .7)); }
+function presNoteMax() { return Math.max(80, Math.round((winH() || 800) * .7)); }
 function presNoteH() { var v = +lsGet('hc_presnh', 0) || 0; return v ? Math.min(Math.max(v, 56), presNoteMax()) : 0; }
 var presDrag = null;
 function presDragMove(e) { if (!presDrag) return; e.preventDefault(); var h = Math.min(Math.max(presDrag.h0 + (presDrag.y0 - e.clientY), 56), presNoteMax()); presDrag.el.style.height = h + 'px'; presDrag.h = h; }
@@ -175,7 +175,7 @@ presZoom.z = 1;
 if (typeof document !== 'undefined') {
   var presPinch = null;
   var pDist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
-  document.addEventListener('touchstart', function (e) {
+  var pStart = function (e) {
     if (!presOn() || !e.touches || e.touches.length !== 2 || (e.target.closest && e.target.closest('.presnote, .presbar')) || !(e.target.closest && e.target.closest('.main'))) return;
     var b = document.querySelector('.bscroll'); if (!b) return; var r = b.getBoundingClientRect(), z = presZoom.z || 1;
     var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
@@ -183,8 +183,8 @@ if (typeof document !== 'undefined') {
       els: [].filter.call(b.children, function (c) { return c.offsetWidth; }).map(function (c) { var q = c.getBoundingClientRect(); return { el: c, ox: (r.left + mx - q.left) / z, oy: (r.top + my - q.top) / z }; }) };
     presPinch.els.forEach(function (o) { o.el.style.transformOrigin = o.ox + 'px ' + o.oy + 'px'; o.el.style.willChange = 'transform'; });
     e.preventDefault();
-  }, { capture: true, passive: false });
-  document.addEventListener('touchmove', function (e) {
+  };
+  var pMove = function (e) {
     if (!presPinch || !e.touches || e.touches.length !== 2) return; e.preventDefault();
     /* 12/20 사용자 "프레젠테이션 느려 · 특히 아이패드": 움직일 때마다 zoom을 바꾸면 종이 전체를 다시 배치(32 PO에서 한 번에 수 초) →
      * 손가락이 움직이는 동안은 그림만 키우고(transform, 다시 배치 X), 손을 뗄 때 한 번만 진짜 확대 */
@@ -193,7 +193,7 @@ if (typeof document !== 'undefined') {
     P.z = z; P.mx = mx; P.my = my;
     var tf = 'translate(' + (mx - P.mx0) / P.z0 + 'px,' + (my - P.my0) / P.z0 + 'px) scale(' + z / P.z0 + ')';
     P.els.forEach(function (o) { o.el.style.transform = tf; });
-  }, { capture: true, passive: false });
+  };
   var pEnd = function (e) {
     if (!presPinch || (e.touches && e.touches.length >= 2)) return;
     var P = presPinch; presPinch = null;
@@ -201,6 +201,13 @@ if (typeof document !== 'undefined') {
     if (P.z !== presZoom.z) presZoom(P.z);
     P.b.scrollLeft = P.cx * P.z - P.mx; P.b.scrollTop = P.cy * P.z - P.my;   // 두 손가락 가운데가 그 자리에 머물게
   };
-  document.addEventListener('touchend', pEnd, true); document.addEventListener('touchcancel', pEnd, true);
-  ['gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { if (presOn()) e.preventDefault(); }, { capture: true, passive: false }); });   // 아이패드 사파리: 화면 전체 확대 막기
+  var pGest = function (e) { if (presOn()) e.preventDefault(); };   // 아이패드 사파리: 화면 전체 확대 막기
+  /* 수주 161: 프레젠테이션이 켜진 동안에만 담. 늘 달아 두면 평소 화면에서도 두 손가락 확대가 앱 답을 기다림 */
+  var presTchOn = false;
+  var presTouch = function (on) {
+    if (on === presTchOn) return; presTchOn = on; if (!on) presPinch = null;
+    var f = on ? 'addEventListener' : 'removeEventListener', o = { capture: true, passive: false };
+    document[f]('touchstart', pStart, o); document[f]('touchmove', pMove, o); document[f]('touchend', pEnd, true); document[f]('touchcancel', pEnd, true);
+    document[f]('gesturestart', pGest, o); document[f]('gesturechange', pGest, o);
+  };
 }

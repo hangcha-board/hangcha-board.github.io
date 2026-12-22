@@ -26,7 +26,7 @@ ACT.efOpen = function (el, e) {
   if (ui.pop && ui.pop.type === 'ef' && ui.pop.caseId === cid && ui.pop.k === k) { ui.pop = null; render(); return; }
   ui.menu = false;
   var z = window.ZM || 1, pw = (k === 'note' ? 600 : k === 'stage' ? 560 : 340) * z, ph = (k === 'note' ? 330 : 200) * z, cc = IX.cs[cid], cu0 = cc && curStep(cc);
-  ui.pop = { type: 'ef', caseId: cid, k: k, x: Math.max(8, Math.min(r.left, window.innerWidth - pw)), y: Math.max(8, Math.min(r.bottom + 6, window.innerHeight - ph)), step: cu0 ? cu0.id : '' };
+  ui.pop = { type: 'ef', caseId: cid, k: k, x: Math.max(8, Math.min(r.left, winW() - pw)), y: Math.max(8, Math.min(r.bottom + 6, winH() - ph)), step: cu0 ? cu0.id : '' };
   ui.focus = k === 'qty' || k === 'name' ? 'efIn' : k === 'note' ? 'nt-p-us' : ''; render();
 };
 function efPopHtml(p) {
@@ -295,7 +295,7 @@ ACT.goCase = function (el, e) {
   if (moved) { try { history.pushState({ hcCo: c.companyId, hcOnly: top.id }, ''); } catch (x) {} }
   unfoldTo(c); ui.sel = c.id; saveUi(); render();
   if (SJ && c === top) { var sb = document.querySelector('[data-sc="board"]'); if (sb) sb.scrollTop = 0; return; }   // 수주 앱: 고른 PO의 머리 · 업체 배경이 맨 위에 보이게
-  var tr = document.querySelector('.bd .crow[data-id="' + c.id + '"]') || (SJ && document.querySelector('.poh .trkr[data-id="' + c.id + '"]')); if (tr && tr.scrollIntoView) { var sbx = SJ && document.querySelector('[data-sc="board"]'), R = tr.getBoundingClientRect(), V = sbx ? sbx.getBoundingClientRect() : { top: 0, bottom: window.innerHeight }; if (!SJ || R.top < V.top || R.bottom > V.bottom) tr.scrollIntoView({ block: SJ ? 'nearest' : 'center' }); }   // 수주 105 사용자 "선택할 때 화면 안 움직이게": 보이는 줄이면 그대로   // 수주: \ud56d\ucc28 = P\u004f 머리 선적 띠의 그 줄(12/19 밤, 아래 옛 판 없음)
+  var tr = document.querySelector('.bd .crow[data-id="' + c.id + '"]') || (SJ && document.querySelector('.poh .trkr[data-id="' + c.id + '"]')); if (tr && tr.scrollIntoView) { var sbx = SJ && document.querySelector('[data-sc="board"]'), R = tr.getBoundingClientRect(), V = sbx ? sbx.getBoundingClientRect() : { top: 0, bottom: winH() }; if (!SJ || R.top < V.top || R.bottom > V.bottom) tr.scrollIntoView({ block: SJ ? 'nearest' : 'center' }); }   // 수주 105 사용자 "선택할 때 화면 안 움직이게": 보이는 줄이면 그대로   // 수주: \ud56d\ucc28 = P\u004f 머리 선적 띠의 그 줄(12/19 밤, 아래 옛 판 없음)
 };
 ACT.caseWork = function (el, e) { if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); if (!IX.cs[id]) return; closeFloat(); ui.sel = id; ui.selStep = ''; ui.tab = 'work'; ui.add = null; saveUi(); render(); };
 /* 건 칸의 단계 단추: 누르면 그 자리에서 단계를 정하는 작은 칸이 열림 */
@@ -895,7 +895,7 @@ function advance(caseId, how) {
 ACT.stepPop = function (el, e) {
   var r = el.getBoundingClientRect();
   ui.menu = false;
-  ui.pop = { type: 'step', caseId: el.getAttribute('data-case'), stepId: el.getAttribute('data-id'), x: Math.min(r.left, window.innerWidth - 250), y: r.bottom + 6 };
+  ui.pop = { type: 'step', caseId: el.getAttribute('data-case'), stepId: el.getAttribute('data-id'), x: Math.min(r.left, winW() - 250), y: r.bottom + 6 };
   if (ui.tab === 'work') ui.selStep = ui.pop.stepId;
   render();
 };
@@ -1037,7 +1037,7 @@ document.addEventListener('contextmenu', function (e) {
   if (e.target.closest('input,textarea')) return;
   e.preventDefault(); e.stopImmediatePropagation();
   var lr = ln.getBoundingClientRect();   // 메뉴는 누른 점이 아니라 늘 그 줄 바로 밑 왼쪽에
-  ui.pop = { type: 'item', id: ln.getAttribute('data-id'), x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top, ap: SJ && ln.closest('.apl') ? 1 : 0 };   // ap = 관리표 줄(부서 · 시점 · 출처 · 누구 차례 고르기). 아래에 자리가 없으면 그린 뒤 줄 위로 옮김(30-core.js popFit)
+  ui.pop = { type: 'item', id: ln.getAttribute('data-id'), x: Math.max(8, Math.min(lr.left, winW() - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top, ap: SJ && ln.closest('.apl') ? 1 : 0 };   // ap = 관리표 줄(부서 · 시점 · 출처 · 누구 차례 고르기). 아래에 자리가 없으면 그린 뒤 줄 위로 옮김(30-core.js popFit)
   render();
 });
 /* 빌드 66 (사용자 요청): 블록 우클릭 → 삭제. 업체 · PO · 항차(왼쪽 목록 · 판 둘 다) · 흐름 띠.
@@ -1071,7 +1071,7 @@ document.addEventListener('contextmenu', function (e) {
   var T = blkTarget(e.target); if (!T) return;
   var ok = T.k === 'co' ? IX.company[T.id] : T.k === 'case' ? IX.cs[T.id] : T.id; if (!ok) return;
   e.preventDefault();
-  var z = window.ZM || 1, mx = Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), my = Math.max(8, Math.min(e.clientY, window.innerHeight - 120 * z));
+  var z = window.ZM || 1, mx = Math.max(8, Math.min(e.clientX, winW() - 240 * z)), my = Math.max(8, Math.min(e.clientY, winH() - 120 * z));
   ui.menu = false; ui.pop = { type: 'blk', k: T.k, id: T.id, rail: T.rail ? 1 : 0, x: mx, y: my };
   render();
 });
@@ -1334,7 +1334,7 @@ function tdScroller(el) {
 }
 function tdTick() {
   if (!tdg) return;
-  var y = tdg.y, H = window.innerHeight, sc = tdg.sc, d = y < 70 ? -Math.ceil((70 - y) / 5) : y > H - 70 ? Math.ceil((y - (H - 70)) / 5) : 0;
+  var y = tdg.y, H = winH(), sc = tdg.sc, d = y < 70 ? -Math.ceil((70 - y) / 5) : y > H - 70 ? Math.ceil((y - (H - 70)) / 5) : 0;
   if (d) {
     var b0 = sc.scrollTop; sc.scrollTop = b0 + d; var dy = sc.scrollTop - b0;
     if (dy) { if (dg && dg.sibs) dg.sibs.forEach(function (sb) { sb.top -= dy; sb.mid -= dy; }); tdMove(tdg.x, y); }
@@ -1384,11 +1384,14 @@ document.addEventListener('touchstart', function (e) {
   lpEl = e.target; lpEl.addEventListener('touchmove', lpMove, { passive: false }); lpEl.addEventListener('touchend', lpEnd); lpEl.addEventListener('touchcancel', lpEnd);
   lpT = setTimeout(function () {
     var lr = ln.getBoundingClientRect();
-    ui.pop = { type: 'item', id: lpId, x: Math.max(8, Math.min(lr.left, window.innerWidth - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top };
+    ui.pop = { type: 'item', id: lpId, x: Math.max(8, Math.min(lr.left, winW() - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top };
     lpT = -1; window.__lpAt = Date.now(); render();
   }, 550);
 }, { passive: true });
-document.addEventListener('touchmove', function () {}, { passive: false });   // 줄 위에서 시작한 손가락 움직임을 막을 수 있게(빈 처리. 실제 처리는 lpMove)
+/* 줄 위에서 시작한 손가락 움직임을 막을 수 있게 빈 처리를 미리 달아 둠(실제 처리는 lpMove).
+ * 수주 161: 예전엔 화면 전체(document)에 달아서, 두 손가락 확대 · 밀기마다 브라우저가 앱 답을 기다려야 했음(자료가 많아 바쁘면 확대가 안 먹음) → 끌 수 있는 줄에만 */
+var tchNo = function () {};
+function tchLines(root) { if (pcvTouch()) [].forEach.call(root.querySelectorAll('.ln[data-id]'), function (l) { l.addEventListener('touchmove', tchNo, { passive: false }); }); }   // 같은 함수라 두 번 달리지 않음
 
 /* 연결 모드에서 반대쪽 칸이 비었거나 맞는 줄이 없을 때: 그 자리에서 새로 쓰고 바로 이음 */
 ACT.linkNew = function (el, e) {
@@ -1402,7 +1405,7 @@ ACT.linkNew = function (el, e) {
 };
 /* 이름은 한 번 누르면 그 줄을 고르면서 그 자리에서 바로 고침 (창 없이). 누른 글자 자리에 커서 */
 document.addEventListener('click', function (e) {
-  var nm = e.target.closest && e.target.closest('.bd .crow[data-id] .nm'); if (!nm || ui.linkFrom || TOUCH || window.innerWidth <= 700) return;
+  var nm = e.target.closest && e.target.closest('.bd .crow[data-id] .nm'); if (!nm || ui.linkFrom || TOUCH || winW() <= 700) return;
   if (dragJustEnded && Date.now() - dragJustEnded < 300) return;
   var id = nm.closest('.crow[data-id]').getAttribute('data-id'), c = IX.cs[id]; if (!c) return;
   e.preventDefault(); e.stopPropagation();
@@ -1456,7 +1459,7 @@ ACT.factOpen = function (el, e) {
   var cid = el.getAttribute('data-case'), r = el.getBoundingClientRect();
   if (ui.pop && ui.pop.type === 'fact' && ui.pop.caseId === cid) { ui.pop = null; render(); return; }
   ui.menu = false;
-  ui.pop = { type: 'fact', caseId: cid, x: Math.max(8, Math.min(r.left, window.innerWidth - 400 * (window.ZM || 1))), y: Math.max(8, Math.min(r.bottom + 6, window.innerHeight - 330 * (window.ZM || 1))) };
+  ui.pop = { type: 'fact', caseId: cid, x: Math.max(8, Math.min(r.left, winW() - 400 * (window.ZM || 1))), y: Math.max(8, Math.min(r.bottom + 6, winH() - 330 * (window.ZM || 1))) };
   ui.focus = 'fa-p-' + cid; render();
 };
 ENT.factAdd = function (el) {
@@ -1576,7 +1579,7 @@ ACT.coMemo = function (el, e) {
   if (e) e.stopPropagation();
   var id = el.getAttribute('data-id'); if (ui.pop && ui.pop.type === 'coMemo' && ui.pop.id === id) { closeFloat(); render(); return; }
   var r = el.getBoundingClientRect(), z = window.ZM || 1;
-  closeFloat(); ui.pop = { type: 'coMemo', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - 420 * z)), y: Math.max(8, Math.min(r.bottom + 6, window.innerHeight - 300 * z)) };
+  closeFloat(); ui.pop = { type: 'coMemo', id: id, x: Math.max(8, Math.min(r.left, winW() - 420 * z)), y: Math.max(8, Math.min(r.bottom + 6, winH() - 300 * z)) };
   ui.focus = 'coMemoTx'; render();
 };
 function coMemoPopHtml(p) {
@@ -1620,7 +1623,7 @@ ACT.planbOpen = function (el, e) {
   var id = el.getAttribute('data-id'), it = IX.item[id]; if (!it) return;
   var ln = document.querySelector(SJ ? '.main.sj .sjbody .ln[data-id="' + id + '"]' : '.lanes .ln[data-id="' + id + '"], .mcard .ln[data-id="' + id + '"]'), r = ln ? ln.getBoundingClientRect() : { left: (ui.pop && ui.pop.x) || 200, bottom: (ui.pop && ui.pop.y) || 200, top: 0 };
   closeFloat(); ui.editItem = '';
-  ui.pop = { type: 'planb', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - 470)), y: Math.max(8, r.bottom + 4), ay: r.top };
+  ui.pop = { type: 'planb', id: id, x: Math.max(8, Math.min(r.left, winW() - 470)), y: Math.max(8, r.bottom + 4), ay: r.top };
   ui.focus = 'pb-n'; render();
 };
 function planbPopHtml() {

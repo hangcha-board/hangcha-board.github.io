@@ -482,8 +482,8 @@ var POH_PRC_LEG = { gap: [['#bcd8f5', '산화막']], film: [['#bcd8f5', '산화�
 function pohPrcQ(v) { v = String(v || '').trim(); return POH_PRC_INFO[v] ? '<button type="button" class="poprcq" data-a="prcInfo" data-v="' + esc(v) + '" tabindex="-1" title="' + esc(v) + ' 공정 설명 보기 (그림 · 사진)">' + esc(v) + ' 공정이란?</button>' : ''; }
 ACT.prcInfo = function (el, e) {
   if (e) e.stopPropagation(); var v = el.getAttribute('data-v'); if (ui.pop && ui.pop.type === 'prc' && ui.pop.v === v) { closeFloat(); render(); return; }
-  closeFloat(); var r = el.getBoundingClientRect(), z = window.ZM || 1, ph = Math.min(window.innerHeight - 16, 620 * z);
-  ui.menu = false; ui.pop = { type: 'prc', v: v, x: Math.max(8, Math.min(r.left, window.innerWidth - 470 * z)), y: Math.max(8, Math.min(r.bottom + 4, window.innerHeight - ph - 8)) }; render();
+  closeFloat(); var r = el.getBoundingClientRect(), z = window.ZM || 1, ph = Math.min(winH() - 16, 620 * z);
+  ui.menu = false; ui.pop = { type: 'prc', v: v, x: Math.max(8, Math.min(r.left, winW() - 470 * z)), y: Math.max(8, Math.min(r.bottom + 4, winH() - ph - 8)) }; render();
 };
 function pohPrcPopHtml(p) {
   var I = POH_PRC_INFO[p.v]; if (!I) return ''; var F = POH_PRC_FAM[I.f] || {};
@@ -574,7 +574,7 @@ if (typeof document !== 'undefined') document.addEventListener('contextmenu', fu
   var el = e.target && e.target.closest && e.target.closest('select.pgsel[data-f]'); if (!el || ui.modal || el.closest('.sudet') || !el.querySelector('option[value="' + POH_OWN + '"]')) return;   // 상세일정 창 안 = 창이 닫히지 않게 이 메뉴는 안 띄움
   var k = pohOwnK(el.getAttribute('data-f')); if (!pohOwnList(k).length) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'own', k: k, x: Math.max(8, Math.min(e.clientX, window.innerWidth - 260 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 200 * z)) };
+  var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'own', k: k, x: Math.max(8, Math.min(e.clientX, winW() - 260 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 200 * z)) };
   render();
 }, true);
 function pohOwnPopHtml(p) {
@@ -822,7 +822,7 @@ CHG.pohAg = function (el) {
   }
   var v = el.value;
   if (v === POH_OWN) { pohOwnOpen(fk); return false; }
-  if (v === POH_AGMGR) { var r = el.getBoundingClientRect(), z = window.ZM || 1; closeFloat(); ui.pop = { type: 'agmgr', x: Math.max(8, Math.min(r.left, window.innerWidth - 300 * z)), y: Math.min(r.bottom + 4, window.innerHeight - 320 * z) }; render(); return false; }
+  if (v === POH_AGMGR) { var r = el.getBoundingClientRect(), z = window.ZM || 1; closeFloat(); ui.pop = { type: 'agmgr', x: Math.max(8, Math.min(r.left, winW() - 300 * z)), y: Math.min(r.bottom + 4, winH() - 320 * z) }; render(); return false; }
   if ((c.pjAgent || '') === v) return false;
   ui.focus = fk; change(function () { c.pjAgent = v; touch('cases', c); }, v ? '고객사: ' + v : '고객사 비움'); return true;
 };
@@ -1225,7 +1225,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('contextmen
   var t = e.target; if ((t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.selectionStart !== t.selectionEnd) return;   // 글을 골라 둔 칸은 브라우저 메뉴(복사 등)
   e.preventDefault(); e.stopPropagation();
   var k = r.classList.contains('posub') ? parseInt(r.getAttribute('data-k'), 10) : -1, z = window.ZM || 1;
-  ui.menu = false; ui.pop = { type: 'pohlot', id: l.id, k: k >= 0 ? k : -1, x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 80 * z)) };
+  ui.menu = false; ui.pop = { type: 'pohlot', id: l.id, k: k >= 0 ? k : -1, x: Math.max(8, Math.min(e.clientX, winW() - 240 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 80 * z)) };
   render();
 }, true);
 function pohLotPop(P) {
@@ -1349,7 +1349,7 @@ function pohDoneInject(h, P) { return h ? h.replace(/^(<div class="pop[^>]*>)(<d
 function pohDoneMenu(e, D) {   // 50-bang 우클릭(빈 칸 느낌표)이 먼저 봄 → 날짜가 적힌 칸은 여기로. 항차 줄이면 그 줄 삭제하기 메뉴 맨 위에 한 줄
   e.preventDefault(); e.stopImmediatePropagation();
   var o = IX.cs[D.id], po = o && IX.cs[o.parent], z = window.ZM || 1, base = o && po && isLot(o) && !po.closed ? { type: 'pohlot', id: o.id, k: -1 } : { type: 'done' };
-  ui.menu = false; ui.pop = Object.assign(base, { x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 120 * z)), done: D });
+  ui.menu = false; ui.pop = Object.assign(base, { x: Math.max(8, Math.min(e.clientX, winW() - 240 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 120 * z)), done: D });
   render();
 }
 ACT.pohDone = function (el, e) {

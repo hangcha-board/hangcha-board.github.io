@@ -381,7 +381,7 @@ if (typeof document !== 'undefined') {
     e.preventDefault(); e.stopImmediatePropagation();
     var a = document.activeElement; if (a && a.classList && a.classList.contains('memoin') && a.getAttribute('data-c')) memoSave(a);
     var z = window.ZM || 1;
-    ui.menu = false; ui.pop = { type: 'memo', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 200 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 60 * z)) };
+    ui.menu = false; ui.pop = { type: 'memo', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, winW() - 200 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 60 * z)) };
     render();
   }, true);
   document.addEventListener('mouseover', function (e) {   // 삭제하기에 올리면 지울 줄 빨간 테
@@ -456,7 +456,7 @@ if (typeof document !== 'undefined') {
     var t = e.target.closest && e.target.closest('.ctabs [data-tn]'); if (!t || !SJ || ui.modal || (typeof presOn === 'function' && presOn())) return;
     e.preventDefault(); e.stopImmediatePropagation();
     var z = window.ZM || 1, r = t.getBoundingClientRect();
-    ui.menu = false; ui.pop = { type: 'tabn', k: t.getAttribute('data-tn'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 220 * z)), y: Math.max(8, Math.min(Math.max(e.clientY, r.bottom + 2), window.innerHeight - 90 * z)) };
+    ui.menu = false; ui.pop = { type: 'tabn', k: t.getAttribute('data-tn'), x: Math.max(8, Math.min(e.clientX, winW() - 220 * z)), y: Math.max(8, Math.min(Math.max(e.clientY, r.bottom + 2), winH() - 90 * z)) };
     render();
   }, true);
   document.addEventListener('keydown', function (e) {

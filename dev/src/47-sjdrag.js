@@ -89,7 +89,7 @@ function sgMove(e) {
   if (sjPush(a)) { var gp = document.getElementById('dghost'); if (gp) gp.classList.remove('gnest'); return; }   // 밀려나며 자리가 열림: 선 · 이름표 없음
   if (a.ln) { a.ln.classList.add(a.mk || (a.mode === 'into' ? 'dinto' : a.mode === 'before' ? 'dbefore' : 'dafter')); r = a.ln.getBoundingClientRect(); }
   else if (a.sec) { a.sec.classList.add(a.mode === 'ibefore' ? 'sjib' : a.mode === 'iafter' ? 'sjia' : 'sjdrop'); r = a.sec.getBoundingClientRect(); }
-  if (a.label && r) { lab.textContent = a.label; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(r.right, window.innerWidth - 160) - 8) / z2 + 'px'; }
+  if (a.label && r) { lab.textContent = a.label; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(r.right, winW() - 160) - 8) / z2 + 'px'; }
   var gg = document.getElementById('dghost'); if (gg) gg.classList.toggle('gnest', a.mode === 'into');
 }
 function sgUp(e) {
@@ -331,7 +331,7 @@ function bgMove(e) {
   var a = bgd.at = bgAt(e.clientX, e.clientY); if (!a) return;
   if (a.mode === 'into') {
     a.row.classList.add('bgdinto'); var q = a.row.getBoundingClientRect();
-    lab.textContent = '하위로'; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(q.right, window.innerWidth - 160) - 8) / z2 + 'px';
+    lab.textContent = '하위로'; lab.style.display = ''; lab.style.top = (e.clientY - 11) / z2 + 'px'; lab.style.left = (Math.min(q.right, winW() - 160) - 8) / z2 + 'px';
     return;
   }
   if (a.stk) bgPush(a); else if (a.st) a.st.classList.add('sjdrop');

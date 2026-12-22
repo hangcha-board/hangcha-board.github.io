@@ -36,8 +36,8 @@ function remShow(el) {
   remEl = el; remVals = L; if (remHi >= L.length) remHi = -1;
   remBox.innerHTML = '<div class="remh">예전에 적은 값</div>' + L.map(function (v, i) { return '<div class="remr' + (i === remHi ? ' on' : '') + '" role="option" data-i="' + i + '"><span class="remv">' + esc(v) + '</span><span class="remdel" title="목록에서만 빠짐 (이미 적힌 칸은 그대로)">삭제하기</span></div>'; }).join('');
   var r = el.getBoundingClientRect(); remBox.style.display = 'block';
-  remBox.style.left = Math.max(4, Math.min(r.left, window.innerWidth - 240)) + 'px';
-  var below = r.bottom + 2, h = remBox.offsetHeight; remBox.style.top = (below + h > window.innerHeight && r.top - h - 2 > 0 ? r.top - h - 2 : below) + 'px';
+  remBox.style.left = Math.max(4, Math.min(r.left, winW() - 240)) + 'px';
+  var below = r.bottom + 2, h = remBox.offsetHeight; remBox.style.top = (below + h > winH() && r.top - h - 2 > 0 ? r.top - h - 2 : below) + 'px';
 }
 function remPick(el, v) {
   el.value = v; remHide(); remRec(remKind(el), v);
