@@ -18,7 +18,6 @@
 .mpj thead .mpjin{font-weight:600;font-size:12.5px;color:var(--sj-ink2,#3f4653);padding-right:10px;overflow-wrap:break-word;word-break:keep-all}
 .mpj thead .mpjin::placeholder{color:var(--sj-ink4,#8e95a3);font-weight:500}
 .mpjin.pnav{caret-color:transparent;cursor:cell}
-.mpjin.pnav::selection{background:transparent}
 .mpjin:focus{box-shadow:inset 0 0 0 2px var(--sj-accent,#3730aa)}
 .mpjin:not(.pnav):focus{background:#fff;cursor:text}
 .mpj tr:focus-within>.mpjn{color:var(--sj-accent,#3730aa);font-weight:600}

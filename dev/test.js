@@ -3035,10 +3035,10 @@ T['수주 관리표: 고른 칸 = 엑셀 셀처럼(12/20 사용자 "텍스트 �
   const d = apDoc(); const l = d.cases.find(c => c.id === 'a2l0'); l.pjShip = '2027.3.1'; l.date = '2027.4.20';
   const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1536, height: 1100 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
   const fk = (k) => p.locator('[data-fk="' + k + '"]');
-  const st = () => p.evaluate(() => { const a = document.activeElement, c = getComputedStyle(a), s = getComputedStyle(a, '::selection'); return { fk: a.dataset.fk, nav: a.classList.contains('pnav'), selBg: s.backgroundColor, caret: c.caretColor, bg: c.backgroundColor, ring: c.boxShadow, v: a.value }; });
+  const st = () => p.evaluate(() => { const a = document.activeElement, c = getComputedStyle(a), s = getComputedStyle(a, '::selection'); return { fk: a.dataset.fk, nav: a.classList.contains('pnav'), selBg: s.backgroundColor, selC: s.color, selF: s.webkitTextFillColor, col: c.color, caret: c.caretColor, bg: c.backgroundColor, ring: c.boxShadow, v: a.value }; });
   await fk('trk-a2l0-pjShip').focus(); await Z();
   let a = await st(); assert.ok(a.nav, '키로 고른 칸 ' + JSON.stringify(a));
-  assert.equal(a.selBg, 'rgba(0, 0, 0, 0)', '글에 파란 바탕 없음'); assert.equal(a.caret, 'rgba(0, 0, 0, 0)', '커서 없음'); assert.match(a.ring, /2px/, '두꺼운 테');
+  assert.equal(a.selBg, 'rgba(0, 0, 0, 0)', '글에 파란 바탕 없음'); assert.deepEqual([a.selC, a.selF], [a.col, a.col], '고른 칸 글 = 제 색(수주 169: 흰 글이 돼 안 보였음)'); assert.equal(a.caret, 'rgba(0, 0, 0, 0)', '커서 없음'); assert.match(a.ring, /2px/, '두꺼운 테');
   assert.match(a.v, /^2027\.3\.1\([일월화수목금토]\)$/, '고르기만 = 요일 그대로 ' + a.v);
   const fill = a.bg;
   await p.keyboard.press('F2'); await Z(); a = await st();
@@ -4253,6 +4253,7 @@ T['수주: Major PJT 탭(12/20 사용자 "그냥 엑셀처럼" · "한 내용마
   assert.equal(await p.locator('.mpj .mpjl').evaluateAll(a => a.filter(e => getComputedStyle(e).borderTopStyle !== 'none').length), 0, '줄 사이 선 없음');
   /* 고르기 · 위아래 줄 */
   await ln(0, 2, 0).click(); await Z(); assert.ok(await ln(0, 2, 0).evaluate(e => e.classList.contains('pnav')), '누르면 고른 상태');
+  assert.ok(await ln(0, 2, 0).evaluate(e => { const s = getComputedStyle(e, '::selection'), c = getComputedStyle(e).color; return s.color === c && s.webkitTextFillColor === c; }), '고른 칸 글 = 제 색(수주 169)');
   await p.keyboard.press('ArrowDown'); assert.equal(await act(), 'pjt-0-2-1', '↓ = 아래 줄');
   await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); assert.equal(await act(), 'pjt-0-2-3', '마지막 줄 다음 = 새 줄 칸');
   await p.keyboard.press('ArrowDown'); assert.equal(await act(), 'pjt-1-2-0', '그다음 = 아래 행');
