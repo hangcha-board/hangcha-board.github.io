@@ -1,0 +1,26 @@
+{
+  "name": "수주 보드 새 디자인",
+  "short_name": "수주 새 디자인",
+  "description": "업체별 PO마다 내 차례와 답 기다림을 한 화면에서 챙기는 판",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6e4de",
+  "theme_color": "#e6e4de",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
