@@ -181,8 +181,8 @@ CHG.pohModSet = function (el) {
   if (!M[i] || (M[i][f] || '') === v) { showSaved(sel, f === 'up' ? pohMoney((M[i] || {})[f]) : (M[i] || {})[f] || ''); return false; }
   var oldMt = String(M[i].mt || '').trim(), oldM = String(M[i].m || '').trim();
   change(function () {
-    /* 모델명을 고치면(오타 수정) 그 이름으로 나가던 항차도 새 이름으로. 같은 이름 모델 줄이 또 있으면 그대로 둠 */
-    if (f === 'm' && v && oldM && pohKey(oldM) !== pohKey(v) && !M.some(function (m, j) { return j !== i && pohKey(m.m) === pohKey(oldM); })) lots.forEach(function (l) { if (!l.closed && pohKey(l.model) === pohKey(oldM)) { l.model = v; touch('cases', l); } });
+    /* 모델명을 고치면(오타 수정) 그 이름으로 나가던 항차도 새 이름으로. 같은 이름 모델 줄이 또 있으면 그대로 둠. 새 이름이 이미 다른 모델 줄의 이름일 때도 안 옮김(수주 174 검사 F156: 잘못 적었다 되돌리면 항차가 그 다른 모델 것으로 남고 채널 수까지 섞였음) */
+    if (f === 'm' && v && oldM && pohKey(oldM) !== pohKey(v) && !M.some(function (m, j) { return j !== i && (pohKey(m.m) === pohKey(oldM) || pohKey(m.m) === pohKey(v)); })) lots.forEach(function (l) { if (!l.closed && pohKey(l.model) === pohKey(oldM)) { l.model = v; touch('cases', l); } });
     M[i][f] = v; pohModsPut(c, lots, M); touch('cases', c);
     if (POH_SPECF[f]) pohSpecSrc(c, lots, M, i).forEach(function (l) { if (l.closed && l !== c) return; l[POH_SPECF[f]] = v; touch('cases', l); });
     if ((f === 'ch' || f === 'in') && M[i].mt) { var T1 = pohTools(c), t1 = String(M[i].mt).trim(); T1.forEach(function (x, j) { if (String(x.t || '').trim() === t1) { if (f === 'ch') { x.ch = v; if (j === 0 && pohKindOf(c) === 'chi') c.pjCh = v; } else x.inl = v; } }); pohToolsPut(c, T1); }   // 물린 Main Tool 카드도 같은 수(카드는 따라만 감)

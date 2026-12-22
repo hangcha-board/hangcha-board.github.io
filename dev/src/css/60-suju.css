@@ -297,6 +297,7 @@ html.railanim .main.board>.rail{overflow:hidden}
 .rail:hover .rgrip{opacity:1}
 .rail .rgrip::before{content:'';position:absolute;top:-56px;bottom:-56px;left:-30px;right:-1px}   /* 수주 135 사용자 "범위가 너무 작아. 크기보다는 범위": 모양은 그대로, 누르는 자리만 위아래 56 · 안쪽 30 넓게 */
 html.sj.railoff:not(.pres):not(.railpeek) .main.board>.rail .rgrip::before{left:0;right:0}
+html.sj.railoff.railpeek:not(.pres) .main.board>.rail .rgrip::before{top:-10px;bottom:-10px;left:-4px}   /* 수주 174(검사 F168): 겹쳐 뜬 목록에서는 손잡이의 넓은 눌리는 자리가 목록 줄(되살리기 · 숫자 딱지)을 가로챘음 */
 .rail .rgrip:hover{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-line)}
 html.sj.railoff:not(.pres){--rail-w:18px !important}
 html.sj.railoff:not(.pres) .main.board>.rail{visibility:visible;padding:0;overflow:hidden;border-right:1px solid var(--line);background:#F7F8FA;cursor:pointer}

@@ -1466,6 +1466,7 @@ html.railanim .main.board>.rail{overflow:hidden}
 .rail:hover .rgrip{opacity:1}
 .rail .rgrip::before{content:'';position:absolute;top:-56px;bottom:-56px;left:-30px;right:-1px}   /* 수주 135 사용자 "범위가 너무 작아. 크기보다는 범위": 모양은 그대로, 누르는 자리만 위아래 56 · 안쪽 30 넓게 */
 html.sj.railoff:not(.pres):not(.railpeek) .main.board>.rail .rgrip::before{left:0;right:0}
+html.sj.railoff.railpeek:not(.pres) .main.board>.rail .rgrip::before{top:-10px;bottom:-10px;left:-4px}   /* 수주 174(검사 F168): 겹쳐 뜬 목록에서는 손잡이의 넓은 눌리는 자리가 목록 줄(되살리기 · 숫자 딱지)을 가로챘음 */
 .rail .rgrip:hover{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-line)}
 html.sj.railoff:not(.pres){--rail-w:18px !important}
 html.sj.railoff:not(.pres) .main.board>.rail{visibility:visible;padding:0;overflow:hidden;border-right:1px solid var(--line);background:#F7F8FA;cursor:pointer}
@@ -4887,6 +4888,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 }
 /* 172r8 (검사 F146): 옆 배치에서 키 큰 PO 를 굴려 내려가도 그 PO 의 할 일이 머리 밑에 붙어 따라옴. 할 일이 화면보다 길면 할 일만 따로 굴림 */
 .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{position:sticky;top:calc(var(--rd-st,0px) + var(--rd-hh));z-index:1;max-height:calc(var(--rd-vh,100vh) - var(--rd-st,0px) - var(--rd-hh) - 10px);overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin}
+/* 173r9 (검사 F096): 옆 배치의 업체 · PO 머리 줄 = 오른쪽에 떠 있는 프레젠테이션 · 찾기 자리를 비워 둠 */
+.main.rdon.rds .bstick>.bhead>.btop{padding-right:var(--rd-pjw,0px);box-sizing:border-box}
 
 /* ───────── 정보 표(.poh) — 168r3 에서 표 자체를 새로 짬 ─────────
  * 사용자 12/22 20:37 "기본 정보들을 깔끔하면서도 모든 내용 다 담고 싶었던 건데" · "걍 원래꺼 접은거밖에 더돼?"
@@ -5551,7 +5554,7 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.apfold,.sjdate,.sjw,.appic,.tdate,.pm,.comemo,.poprcq,.posud,.poadd,.rtw,.coplus,.rmnew){position:relative}
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.sjdate,.sjw,.appic,.tdate,.comemo,.posud,.poadd,.coplus,.rmnew)::after{content:"";position:absolute;inset:-7px -3px}
   html.rd .main :is(.apfold,.pm,.poprcq,.rtw)::after{content:"";position:absolute;inset:-7px}
-  html.rd .main .ud[data-a]::before{content:"";position:absolute;inset:-12px}
+  html.rd .main .ud[data-a]::before{content:"";position:absolute;inset:-12px -12px -12px -2px}   /* 왼쪽은 안 넓힘(검사 F169): 바로 왼쪽 "PO 종류" 고르는 칸의 끝을 가로챘음 */
 }
 /* ── 171r7 (검사 F093): 폰 폭 항차 줄 = PO 마다 같은 자리. 운송 | 출하일 / 소요일 | 도착일 / 도착지 (전에는 "+n일" 글 폭에 따라 소요일이 윗줄 끝으로 올라가거나 도착지가 도착일 옆으로 붙었음) */
 .main.rdon.rdp .poh .poln:not(.poh0)>.trkc[data-f="pjShip"]{flex:1 1 calc(100% - 104px);min-width:0}
