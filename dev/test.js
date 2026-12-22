@@ -3354,7 +3354,7 @@ T['수주 관리표: 위 · 아래에 행 추가(엑셀처럼) — 할 일 · �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
-T['수주 관리표: PIC(담당자) = 무채색 딱지 — 누르면 옆에 작은 창(이름 · 색 · 저장) · 목록에서 고르기 · 이름별 색 기억 · 메뉴 · 하위 · 빼기 · 인쇄'] = async () => {
+T['수주 관리표: PIC(담당자) = 무채색 딱지 — 누르면 옆에 작은 창 · 이름 누르면 바로 선택 · 이름별 색 기억 · 메뉴 · 하위 · 빼기 · 인쇄'] = async () => {
   const doc = apDoc(); doc.items.find(x => x.id === 'n3').side = 'wait'; doc.items.find(x => x.id === 'n3').who = 'cu';
   doc.items.push({ id: 's1', u: 1, caseId: 'a1', stepId: '', parent: 'n2', text: '하위 가', side: 'me', who: '', due: 0, day: 0, wk: '', after: '', c: 1, m: 1, sjo: 20 });
   const h = await sjOpen({ doc, ap: true, viewport: { width: 1920, height: 1600 } }), p = h.page, Z = () => p.waitForTimeout(160); await p.waitForTimeout(300);
@@ -3364,28 +3364,26 @@ T['수주 관리표: PIC(담당자) = 무채색 딱지 — 누르면 옆에 작�
   for (const id of ['n1', 'n2', 'n3', 's1']) assert.equal(await apLn(p, id).locator('.appic').count(), 1, id + ' PIC 칸');
   assert.equal(await apLn(p, 'n3').locator('.sjw.w-cu').innerText(), '고객', '고객 대기는 색 딱지 그대로');
   assert.ok(gray(await chipCol('n1')), '무채색');
-  /* ① 누르면 딱지 옆 작은 창: 1줄 이름 · 2줄 색 · 저장. 새 이름 쓰고 Enter = 저장, 색 안 고르면 무채색 */
+  /* ① 누르면 딱지 옆 작은 창. 새 이름 쓰고 Enter = 저장, 색은 저절로 */
   await apLn(p, 'n1').locator('.appic').click(); await Z();
-  assert.equal(await p.locator('.picpop').count(), 1, '옆에 창'); assert.equal(await p.locator('.picpop .pcs').count(), 9, '색 9개(무채색 + 8)');
-  assert.equal(await p.locator('.picpop .pcs.on').getAttribute('data-v'), '', '기본 = 무채색');
+  assert.equal(await p.locator('.picpop').count(), 1, '옆에 창'); assert.equal(await p.locator('.picpop .pcs, .picpop [data-a="picSave"]:is(.btn)').count(), 0, '고를 때는 색 · 저장 단추 없음(12/22)');
   const pb = await p.locator('.picpop').boundingBox(), cb = await apLn(p, 'n1').locator('.appic').boundingBox();
   assert.ok(pb.x >= cb.x + cb.width - 2 || pb.x + pb.width <= cb.x + 2, '딱지를 안 가림(옆)');
   assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-fk')), 'pcin', '바로 쓰기');
   await p.keyboard.type('김담당 / 영업팀'); assert.match(await p.locator('.picpop #plist').innerText(), /새 이름: 김담당/);
   await p.keyboard.press('Enter'); await Z(); assert.equal(await p.locator('.picpop').count(), 0, '저장하면 닫힘');
-  let d = await h.doc(), per = d.people.find(x => x.name === '김담당'); assert.ok(per, '사람 목록에 추가'); assert.equal(per.dept, '영업팀'); assert.ok(!per.color, '색 없음 = 무채색');
+  let d = await h.doc(), per = d.people.find(x => x.name === '김담당'); assert.ok(per, '사람 목록에 추가'); assert.equal(per.dept, '영업팀'); assert.equal(per.color, 'teal', '새 이름 = 색 저절로');
   assert.deepEqual(d.items.find(x => x.id === 'n1').pids, [per.id]);
-  assert.equal(await apLn(p, 'n1').locator('.appic.on').innerText(), '김담당', '딱지에 이름'); assert.ok(gray(await chipCol('n1')), '이름 딱지도 기본 무채색');
+  assert.equal(await apLn(p, 'n1').locator('.appic.on').innerText(), '김담당', '딱지에 이름'); assert.ok(!gray(await chipCol('n1')), '색 칠함');
   assert.equal(await apLn(p, 'n1').locator('.pw').count(), 0, '뒤에 또 안 붙음');
-  /* ② 하위 줄: 치면 목록이 좁혀지고, 고르면 이름 칸에 들어감 → 색 청록 → [저장]. 같은 이름은 어디서나 같은 색 */
-  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.keyboard.type('김'); await p.click('.picpop .popt:has-text("김담당")'); await Z();
-  assert.equal(await p.locator('.picpop .pcin').inputValue(), '김담당 / 영업팀', '고른 이름');
-  await p.click('.picpop .pcs[data-v="teal"]'); assert.equal(await p.locator('.picpop .pcs.on').getAttribute('data-v'), 'teal');
-  await p.click('.picpop [data-a="picSave"]'); await Z();
+  /* ② 하위 줄: 이름 한 번 누르면 바로 정해지고 닫힘(12/22 사용자). 같은 이름은 어디서나 같은 색 */
+  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.click('.picpop .popt:has-text("김담당")'); await Z();
+  assert.equal(await p.locator('.picpop').count(), 0, '한 번 누르면 닫힘');
   d = await h.doc(); assert.deepEqual(d.items.find(x => x.id === 's1').pids, [per.id], '하위도 같은 규칙'); assert.equal(d.people.find(x => x.id === per.id).color, 'teal', '이름별 색 기억');
   for (const id of ['n1', 's1']) { assert.equal(await apLn(p, id).locator('.appic.pc-teal').count(), 1, id + ' 같은 색'); assert.ok(!gray(await chipCol(id)), id + ' 색 칠함'); }
   /* 다시 열면 그 사람 색이 골라져 있음 */
   await apLn(p, 'n1').locator('.appic').click(); await Z(); assert.equal(await p.locator('.picpop .pcs.on').getAttribute('data-v'), 'teal', '기억한 색');
+  assert.equal(await p.locator('.picpop .popt.on').count(), 1, '지금 사람 표시');
   await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator('.picpop').count(), 0, 'Esc = 닫기');
   /* ③ 우클릭 메뉴에도 PIC 줄 → 누르면 같은 창 */
   await apLn(p, 'n2').click({ button: 'right' }); await Z();
@@ -3393,12 +3391,19 @@ T['수주 관리표: PIC(담당자) = 무채색 딱지 — 누르면 옆에 작�
   await p.click('.sjpop [data-a="apPic"]'); await Z(); assert.equal(await p.locator('.sjpop').count(), 0, '메뉴 닫힘'); assert.equal(await p.locator('.picpop .pcin').count(), 1, 'PIC 창 열림');
   await p.keyboard.type('이둘, 박셋'); await p.keyboard.press('Enter'); await Z();
   d = await h.doc(); assert.equal(d.items.find(x => x.id === 'n2').pids.length, 2, '쉼표 = 여러 명'); assert.equal(await apLn(p, 'n2').locator('.appic.on').innerText(), '이둘 +1');
+  assert.equal(new Set(d.people.map(x => x.color)).size, 3, '새 이름마다 다른 색');
+  /* 이미 정한 줄: 열면 모두 보이고 다른 이름 한 번 = 바뀜. "+ 새 이름" 줄도 한 번. 쉼표 뒤 누르기 = 더하기 */
+  await apLn(p, 's1').locator('.appic').click(); await Z(); assert.equal(await p.locator('.picpop .popt').count(), 3, '열면 모두'); await p.click('.picpop .popt:has-text("박셋")'); await Z();
+  assert.equal(await apLn(p, 's1').locator('.appic.on').innerText(), '박셋');
+  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.keyboard.type('박셋, '); await p.click('.picpop .popt:has-text("김담당")'); await Z(); assert.equal(await apLn(p, 's1').locator('.appic.on').innerText(), '박셋 +1', '쉼표 = 더하기');
+  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.keyboard.type('최넷'); await p.click('.picpop .popt:has-text("새 이름")'); await Z(); assert.equal(await apLn(p, 's1').locator('.appic.on').innerText(), '최넷');
+  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.click('.picpop .popt:has-text("김담당")'); await Z(); assert.equal(await apLn(p, 's1').locator('.appic.on').innerText(), '김담당');
   /* ④ 빼기 · Ctrl+Z */
   await apLn(p, 'n2').locator('.appic').click(); await Z(); await p.click('.picpop [data-a="picClear"]'); await Z();
   assert.ok(!(await h.doc()).items.find(x => x.id === 'n2').pids, '빼기'); assert.equal(await apLn(p, 'n2').locator('.appic:not(.on)').innerText(), 'PIC');
   await p.keyboard.press('Control+z'); await Z(); assert.equal((await h.doc()).items.find(x => x.id === 'n2').pids.length, 2, 'Ctrl+Z');
   /* ⑤ 무채색으로 되돌리기 */
-  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.click('.picpop .pcs[data-v=""]'); await p.click('.picpop [data-a="picSave"]'); await Z();
+  await apLn(p, 's1').locator('.appic').click(); await Z(); await p.click('.picpop .pcs[data-v=""]'); await Z(); assert.equal(await p.locator('.picpop').count(), 0, '색도 한 번');
   assert.ok(!(await h.doc()).people.find(x => x.id === per.id).color, '무채색'); assert.ok(gray(await chipCol('n1')), 'n1도 무채색');
   /* ⑥ 인쇄: 빈 PIC는 안 찍힘, 이름은 찍힘 */
   await p.emulateMedia({ media: 'print' }); await Z();
@@ -3479,7 +3484,7 @@ T['원래 앱: 끝낸 줄 연하게 · 담당자 옆 창(이름 · 색 · 저장
   /* 담당자 옆 창 + 색 */
   const l1 = p.locator('.c-in .ln').first(); await tailOn(l1); await l1.locator('.who').click(); await Z();
   assert.equal(await p.locator('.picpop').count(), 1); assert.match(await p.locator('.picpop .ph b').innerText(), /담당자/);
-  await p.keyboard.type('김철수 / 구매팀'); await p.click('.picpop .pcs[data-v="violet"]'); await p.click('.picpop [data-a="picSave"]'); await Z();
+  await p.keyboard.type('김철수 / 구매팀'); await p.keyboard.press('Enter'); await Z(); await l1.locator('.who.on').first().click(); await Z(); await p.click('.picpop .pcs[data-v="violet"]'); await Z();
   const per = (await h.doc()).people.find(x => x.name === '김철수'); assert.equal(per.color, 'violet');
   assert.equal(await l1.locator('.who.on.pc-violet').count(), 1, '색 딱지');
   /* 간단히 보기: 지금 할 일 번호가 주황 동그라미 */

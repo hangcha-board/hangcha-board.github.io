@@ -128,10 +128,11 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .picpop .pcl{flex:none;width:21px;font-size:var(--f-xs);font-weight:500;color:var(--c-text2)}
 .picpop .pcin{flex:1;min-width:0;height:23px;padding:0 6px;border:0;border-radius:4px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--s6);font:inherit;font-size:var(--f-md);outline:0}
 .picpop .pcin:focus{background:#fff;box-shadow:var(--e-focus)}
-.picpop .pclist{margin:2px 0 3px 30px;max-height:150px;overflow-y:auto}
+.picpop .pclist{margin:2px 0 3px 30px;max-height:200px;overflow-y:auto}
 .picpop .pclist .popt{height:auto;padding:3px 6px}
 .picpop .pcd{flex:none;align-self:center;width:8px;height:8px;border-radius:50%;background:var(--pcb);box-shadow:inset 0 0 0 1.5px var(--pcl)}
 .picpop .pcd.pc0{background:#fff;box-shadow:inset 0 0 0 1.5px var(--s7)}
+.picpop .pcfoot{margin-top:3px;padding-top:7px;border-top:1px solid var(--c-hair)}
 .picpop .pcsw{display:flex;flex-wrap:wrap;gap:5px}
 .pop.picpop .pcsw .pcs{width:17px;height:17px;padding:0;border-radius:50%;background:var(--pcb);box-shadow:inset 0 0 0 1.5px var(--pcl)}
 .pop.picpop .pcsw .pcs.pc0{background:#fff;box-shadow:inset 0 0 0 1.5px var(--s7)}
