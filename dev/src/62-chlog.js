@@ -13,7 +13,9 @@ function chlogList() {
 }
 function chlogBoardHtml(cos) {
   var V = chlogList(), cur = (window.HC_CONFIG && HC_CONFIG.build) || 0;
-  var body = '<section class="mgw chlogw">' + (V.length ? V.map(function (v) {
+  var RN = RD && CFG.rdNotes && typeof CFG.rdNotes === 'object' ? CFG.rdNotes : null;   // 수주 172(검사 F113): 새 디자인만 고친 내역(r 번호)도 앱 안에서 보이게
+  var rdH = RN ? '<div class="chlogv chlogrd"><div class="chlogn">새 디자인 r' + esc(CFG.rd) + '<span class="chlogcur">지금 화면</span></div>' + Object.keys(RN).map(Number).filter(function (n) { return n > 0 && Array.isArray(RN[n]); }).sort(function (a, b) { return b - a; }).map(function (n) { return '<div class="chlogrn">r' + n + '</div><ol class="chlogl" data-r="r' + n + '">' + RN[n].map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ol>'; }).join('') + '</div>' : '';
+  var body = '<section class="mgw chlogw">' + rdH + (V.length ? V.map(function (v) {
     return '<div class="chlogv"><div class="chlogn">버전 ' + v.n + (v.at ? '<time class="chlogat">' + esc(v.at) + '</time>' : '') + (v.n === cur ? '<span class="chlogcur">지금 버전</span>' : '') + '</div><ol class="chlogl">' +
       v.L.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>';
   }).join('') : '<p class="chlogz">아직 적힌 내역이 없어요.</p>') + '</section>';

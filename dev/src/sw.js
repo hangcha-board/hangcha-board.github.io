@@ -10,9 +10,12 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== 'GET') return;
+  /* 제 범위 안에 사는 다른 앱(수주 보드 suju/ · 새 디자인 new/)의 파일은 안 받음: 그 앱 일꾼이 아직 없을 때 받은 파일을 제 저장분에 넣어 두면, 그 앱이 올라간 뒤에도 인터넷이 끊길 때 옛 판이 다시 떴음 */
+  var sc = new URL(self.registration.scope).pathname;
+  if (u.pathname.indexOf(sc + 'new/') === 0 || u.pathname.indexOf(sc + 'suju/') === 0) return;
   var page = e.request.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname);
   e.respondWith(fetch(page ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : e.request).then(function (r) {
     if (r && r.ok) { var cp = r.clone(); caches.open(C).then(function (c) { c.put(e.request, cp); }); }
     return r;
-  }).catch(function () { return caches.match(e.request, { ignoreSearch: page }).then(function (m) { return m || caches.match('index.html'); }); }));
+  }).catch(function () { return caches.open(C).then(function (c) { return c.match(e.request, { ignoreSearch: page }).then(function (m) { return m || c.match('index.html'); }); }); }));   // 제 저장분에서만 찾음(전체에서 찾으면 다른 앱 일꾼이 넣어 둔 옛 파일이 먼저 잡힘)
 });

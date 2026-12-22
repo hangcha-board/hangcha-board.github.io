@@ -81,7 +81,7 @@ if (SUJU) {
   const up = (t) => t.replace(/\.\.\/fonts\/PretendardVariable/g, '../../fonts/PretendardVariable').replace(/(["'(])icon-(192|512)\.png/g, '$1../icon-$2.png');   // suju/ 기준 경로 → suju/new/ 기준
   const A = fs.readFileSync(path.join(OUT, 'app.js'), 'utf8'), c0 = 'window.HC_CONFIG = ' + JSON.stringify(cfg) + ';';
   if (A.indexOf(c0) < 0) throw new Error('rd: app.js 에 HC_CONFIG 줄 없음');
-  W2('app.js', A.replace(c0, 'window.HC_CONFIG = ' + JSON.stringify(Object.assign({}, cfg, { rd: rdB })) + ';').replace(/src="prc\//g, 'src="../prc/'));
+  W2('app.js', A.replace(c0, 'window.HC_CONFIG = ' + JSON.stringify(Object.assign({}, cfg, { rd: rdB, rdNotes: RN })) + ';').replace(/src="prc\//g, 'src="../prc/'));
   const rdCss = fs.existsSync(RDD) ? fs.readdirSync(RDD).filter(f => /^\d\d-.*\.css$/.test(f)).sort().map(f => fs.readFileSync(path.join(RDD, f), 'utf8')).join('\n') : '';
   /* 옛 스타일의 "좁은 화면" 갈림(900 · 700 이하 = 원래 앱의 옛 폰 배치: 목록이 위 가로 띠 · 화면 통째로 굴림)은 새 디자인에서 끔 → 어느 폭에서나 같은 틀(왼쪽 목록 | 탭 줄 | 판).
    * 좁은 화면 배치는 css/rd/ 가 따로 정함(.rdv 아래 · .rdp 폰) */

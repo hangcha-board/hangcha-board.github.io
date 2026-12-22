@@ -85,7 +85,7 @@ function sjTabStrip() {
     tpl: '<button type="button" role="tab" class="ctab tpltab' + (hot ? ' hot' : '') + '" data-a="mtView" data-tab="tpl" aria-selected="' + (ui.tplView === 1) + '" title="자주 쓰는 할 일 묶음(모듈 틀) 만들기 · 고치기">모듈 틀<small>' + n + '</small></button>',
     duty: dutyTab(), spec: specTab(), pjt: pjtTab(), chg: wkTab(), memo: memoTab(), scrap: scrapTab() };
   if (typeof presOn === 'function' && presOn()) return presBar();   // 프레젠테이션(61-pres.js): 탭 줄 대신 읽기 전용 띠
-  return '<div class="ctabs" role="tablist">' + tabOrder().map(function (k) { return tabWrap(k, T[k] || ''); }).join('') + (typeof presTab === 'function' ? presTab() : '') + (typeof chlogTab === 'function' && SJ ? tabWrap('chlog', chlogTab()) : '') + (SJ ? sjTools() : '') + '</div>';   // 맨 오른쪽 고정 = 업데이트 내역(12/20 사용자 "항상 제일 오른쪽 탭으로 고정")   // 맨 오른쪽 = 프레젠테이션(끌어 옮기는 탭 아님)
+  return '<div class="ctabs" data-sc="ctabs" role="tablist">' + tabOrder().map(function (k) { return tabWrap(k, T[k] || ''); }).join('') + (typeof presTab === 'function' ? presTab() : '') + (typeof chlogTab === 'function' && SJ ? tabWrap('chlog', chlogTab()) : '') + (SJ ? sjTools() : '') + '</div>';   // 맨 오른쪽 고정 = 업데이트 내역(12/20 사용자 "항상 제일 오른쪽 탭으로 고정")   // 맨 오른쪽 = 프레젠테이션(끌어 옮기는 탭 아님)
 }
 function tplBoardHtml(cos) {
   var L = tplList();

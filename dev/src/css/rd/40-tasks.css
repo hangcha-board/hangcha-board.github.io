@@ -43,3 +43,10 @@
 .main.rdon .rdlf>.rdlm{flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto;padding-left:6px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--rd-ink2)}
 .main.rdon:is(.rdp,.rdv) .rdlf>.rdlm{margin-left:0;padding-left:0}   /* 좁은 배치: 날짜 바로 뒤에 이어 적고, 내려가면 날짜 밑에 왼쪽부터 */
 .main.rdon .aplot.rdl0>.apl:empty::before{content:'할 일 없음';display:block;padding:6px var(--tks);font-size:12.5px;line-height:18px;color:var(--rd-ink4)}
+/* 171r7 (검사 F113): 업데이트 내역 맨 위 = 새 디자인 r 번호별 내역 */
+.chlogv.chlogrd{grid-template-columns:140px minmax(0,1fr)}
+.chlogrd>.chlogn{grid-row:1 / span 99}
+.chlogrd>.chlogrn{display:none}
+.chlogrd>.chlogl{position:relative;padding-top:26px;border-top:1px solid var(--rd-rule)}
+.chlogrd>.chlogl:first-of-type{border-top:0}
+.chlogrd>.chlogrn+.chlogl::before{content:attr(data-r);position:absolute;left:14px;top:8px;font-size:12px;font-weight:700;color:var(--rd-ink2)}

@@ -5676,6 +5676,20 @@ T['수주 168: 모듈 틀 순서 번호(사용자 "순서를 매길 수 있게 �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 172: 손가락 화면에서 새 틀 이름 Enter 뒤에도 초점이 줄 칸에 감(다시 그리는 중 또 그리기 = 오류) · 탭 줄 옆 자리 유지 · 일꾼은 제 저장분만'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, touch: true, viewport: { width: 752, height: 760 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 350); await Z(600);
+  await p.evaluate(() => [...document.querySelectorAll('.ctabs .ctab')].find(x => /모듈 틀/.test(x.textContent)).click()); await Z(450);
+  await p.locator('button:has-text("새 틀")').first().tap(); await Z(450);
+  await p.keyboard.type('Alpha 틀'); await p.keyboard.press('Enter'); await Z(500);
+  assert.ok(await p.evaluate(() => /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)), '이름 Enter 뒤 초점이 글 칸에 있음');
+  await p.keyboard.type('첫 줄 할 일'); await p.keyboard.press('Enter'); await Z(500);
+  assert.ok(/첫 줄 할 일/.test(await p.evaluate(() => document.querySelector('.bscroll').innerText)), '이어 친 글이 틀의 첫 줄로 들어감');
+  assert.deepEqual(h.errors, [], '콘솔 오류 없음');
+  await h.close();
+  const sw = require('fs').readFileSync(require('path').join(__dirname, 'src', 'sw.js'), 'utf8');
+  assert.ok(/caches\.open\(C\)\.then\(function \(c\) \{ return c\.match\(/.test(sw) && !/return caches\.match\(/.test(sw), '일꾼은 제 저장분에서만 찾음');
+  assert.ok(/sc \+ 'new\/'/.test(sw) && /sc \+ 'suju\/'/.test(sw), '제 범위 안 다른 앱 파일은 안 받음');
+};
 T['수주 171: 버린 글 · 지운 줄이 자료를 틀지 않음(독립 검사) — 할 일 Esc 는 저장 안 함 · Memo 줄 비우면 그 줄만 · 표기 규칙 한 줄만 · 찾기 Esc · 고르는 칸 ← → · 모델명 비웠다 다시'] = async () => {
   const d = apDoc(); const a2 = d.cases.find(c => c.id === 'a2'); a2.pjMods = [{ m: 'M-10', q: '2' }, { m: 'M-30', q: '1' }];
   d.cases.push({ id: 'a2l1', u: 1, companyId: 'ca', kind: 'lot', tplId: 'tpl-lot', parent: 'a2', name: '2차 M-30 1대', model: 'M-30', qty: '1', pjShip: '2027-02-10', pjKind: 'chi', date: '', desc: '', ref: '', order: 4, closed: false, steps: [] });

@@ -347,7 +347,8 @@ if (TNAV) document.documentElement.classList.add('tnav');
  * 168r4(12/22 사용자 아이패드): 기준 900 → 1216. 목록(256)을 펴 둔 채로는 정보 표와 할 일이 옆으로 못 서는 폭(256 + 여백 30 + 할 일 300 + 정보 표 1144 × 0.55)이면 목록부터 띠로 줄임
  *   → 아이패드 가로(1024 ~ 1194)도 PC 와 같은 배치(정보 표 | 할 일). 12/21 사용자 "뭐든 똑같이 보이게 · 할 일을 아래로 내리지 마" */
 var RD_RAILW = 1216;
-function rdNarrow() { return RD && !(typeof presOn === 'function' && presOn()) && winW() / curZoom() < RD_RAILW; }   // 프레젠테이션은 제 목록 띠(접기 · 펴기)를 그대로 씀: 좁은 창에서 목록을 펼 길이 없었음
+var rdSq = false;   // 수주 172(검사 F111): 목록을 편 채로는 할 일이 정보 표 아래로 내려갈 폭(배율을 키웠거나 목록을 넓게 끌어 둔 PC)이면 목록을 띠로 접어 옆 배치를 지킴(66-tkp.js rdCalc)
+function rdNarrow() { return RD && !(typeof presOn === 'function' && presOn()) && (winW() / curZoom() < RD_RAILW || rdSq); }   // 프레젠테이션은 제 목록 띠(접기 · 펴기)를 그대로 씀: 좁은 창에서 목록을 펼 길이 없었음
 function railOff() { return SJ && !TNAV && (!!lsGet('hc_railoff', 0) || rdNarrow()); }
 if (SJ && !lsGet('hc_railfix150', 0)) { lsDel('hc_railoff'); lsSet('hc_railfix150', 1); }   // 수주 150: 맨 위 '목록 펼치기' 단추를 없앤 뒤 접힌 채였던 목록이 안 보였음(사용자 "간단 목록도 안 보인다") → 한 번 펼쳐 둠. 접기 · 펴기는 경계 ‹ › 손잡이 · Ctrl+\
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
@@ -382,10 +383,12 @@ function railGripHtml() {
 var railPk = { t: 0, hold: 0 };
 function railPeek(on) {
   var de = document.documentElement; clearTimeout(railPk.t);
-  if (!on) { de.classList.remove('railpeek'); return; }
+  if (!on) { de.classList.remove('railpeek'); de.classList.remove('railcov'); return; }
   if (!railOff() || de.classList.contains('pres') || de.classList.contains('railpeek')) return;
-  de.classList.add('railpeek');
+  de.classList.add('railpeek'); de.classList.toggle('railcov', RD && railPT !== 'mouse');   // 수주 172(검사 F085): 손가락으로 연 겹친 목록 = 밖을 덮는 투명 막. 밖을 탭하면 목록만 닫히고 밑의 칸은 안 눌림
 }
+var railPT = 'mouse';
+document.addEventListener('pointerdown', function (e) { railPT = e.pointerType || 'mouse'; }, { capture: true, passive: true });
 document.addEventListener('mouseover', function (e) {
   if (!SJ || !railOff() || TOUCH || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
   var inR = !!(e.target.closest && e.target.closest('.main.board>.rail'));
