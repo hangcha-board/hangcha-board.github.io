@@ -43,9 +43,10 @@ function spellBoxHtml() {
 }
 function spellPut(L) { var m = meta(); m.spell = L.filter(function (w) { return String(w || '').trim(); }).map(function (w) { return { w: String(w).trim() }; }); touch('meta', m); }
 function spellSave(el) {
+  if (el.__gone) return false;   // 비워서 이미 지운 줄 칸: 화면에서 빠지며 한 번 더 온 저장이 그 자리로 당겨진 아랫줄까지 지우던 것 막음
   var i = +el.getAttribute('data-i'), v = keepLine(el.value).trim(), L = spellRules();
   if (L[i] == null || L[i] === v || (!document.contains(el) && L[i] !== el.defaultValue)) return false;
-  if (v) L[i] = v; else L.splice(i, 1);
+  if (v) L[i] = v; else { L.splice(i, 1); el.__gone = 1; }
   change(function () { spellPut(L); }); return true;
 }
 CHG.spellSet = function (el) { spellSave(el); };

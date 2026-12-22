@@ -233,9 +233,12 @@ if (typeof document !== 'undefined') {
     var el = e.target; if (!SJ || !el || el.tagName !== 'INPUT' || el.readOnly) return;
     dateEditStrip(el);
   }, true);
-  document.addEventListener('focusout', function (e) {
-    var el = e.target; if (!el || !el.hasAttribute || !el.hasAttribute('data-wd0')) return;
-    var o = el.getAttribute('data-wd0'), m = DATE_WD_ONLY.exec(o); el.removeAttribute('data-wd0');
-    setTimeout(function () { if (document.contains(el) && m && el.value === m[1] && document.activeElement !== el) el.value = o; }, 0);
-  }, true);
+  /* 나갈 때: 글이 "요일만 뗀 원래 날짜"면 원래 글로. 적어 둔 표시(data-wd0)에 기대지 않고 칸의 처음 값(defaultValue)과 견줌
+   * = 고치는 중에 화면이 다시 그려져 칸이 새것으로 바뀌었거나, 창이 초점을 잃었다 돌아와도 요일이 돌아옴 */
+  var dateWdBack = function (el) {
+    if (!el || el.tagName !== 'INPUT' || !document.contains(el) || document.activeElement === el && document.hasFocus()) return;
+    var m = DATE_WD_ONLY.exec(String(el.defaultValue || '').trim()); el.removeAttribute('data-wd0');
+    if (m && String(el.value || '').trim() === m[1]) el.value = el.defaultValue;
+  };
+  document.addEventListener('focusout', function (e) { var el = e.target; if (!SJ || !el || el.tagName !== 'INPUT') return; setTimeout(function () { dateWdBack(el); }, 0); }, true);
 }

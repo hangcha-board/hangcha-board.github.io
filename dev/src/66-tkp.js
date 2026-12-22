@@ -50,7 +50,7 @@ function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH =
 function tkpStyle() { return (TKPM === 'd' ? '--tkp-h:' + TKPH + 'px' : '--tkp-w:' + TKP + 'px') + ';--tkp-z:' + TKPZ + ';--tkp-lw:' + TKP_LW + 'px'; }
 /* 그린 뒤: 실제 판 폭으로 다시 따져 달라졌으면 한 번 더 그림(목록 접기 · 목록 폭 끌기 · 프레젠테이션 나오기) */
 var tkpPrint = 0;   // 인쇄(Ctrl+P)하는 동안 = 예전 배치(P\u004f 카드 밑 Task 카드)로 종이에
-if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM) { tkpPrint = 1; render(); } }); window.addEventListener('afterprint', function () { if (tkpPrint) { tkpPrint = 0; render(); } }); }
+if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM || RD && RDM) { tkpPrint = 1; render(); } });   /* 새 디자인도 종이에는 옛 배치(정보 표 밑 할 일): 옆 배치 그대로는 종이 폭을 넘어 할 일 오른쪽이 잘렸음 */ window.addEventListener('afterprint', function () { if (tkpPrint) { tkpPrint = 0; render(); } }); }
 var tkpFixN = 0;
 function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;

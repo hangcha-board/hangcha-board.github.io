@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":228};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"],"217":["안 보이는 정리만 (화면 그대로)"],"218":["안 보이는 정리만 (화면 그대로)"],"219":["폰 · 아이패드 두 손가락 확대 · 축소가 더 잘 먹게 손봄"],"221":["안 보이는 정리만 (화면 그대로)"],"222":["안 보이는 정리만 (화면 그대로)"],"223":["쓰거나 지우다가 Esc를 누르면 고치기 전 내용으로 돌아와 (한글을 치던 중에도 한 번에)"],"224":["안 보이는 정리만 (화면 그대로)"],"225":["안 보이는 정리만 (화면 그대로)"],"226":["안 보이는 정리만 (화면 그대로)"],"227":["안 보이는 정리만 (화면 그대로)"],"228":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:39","217":"2026.12.22 12:51","218":"2026.12.22 14:04","219":"2026.12.22 14:46","221":"2026.12.22 16:58","222":"2026.12.22 17:06","223":"2026.12.22 17:10","224":"2026.12.22 17:40","225":"2026.12.22 17:59","226":"2026.12.22 18:14","227":"2026.12.22 22:31","228":"2026.12.23 03:15"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":229};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"],"217":["안 보이는 정리만 (화면 그대로)"],"218":["안 보이는 정리만 (화면 그대로)"],"219":["폰 · 아이패드 두 손가락 확대 · 축소가 더 잘 먹게 손봄"],"221":["안 보이는 정리만 (화면 그대로)"],"222":["안 보이는 정리만 (화면 그대로)"],"223":["쓰거나 지우다가 Esc를 누르면 고치기 전 내용으로 돌아와 (한글을 치던 중에도 한 번에)"],"224":["안 보이는 정리만 (화면 그대로)"],"225":["안 보이는 정리만 (화면 그대로)"],"226":["안 보이는 정리만 (화면 그대로)"],"227":["안 보이는 정리만 (화면 그대로)"],"228":["안 보이는 정리만 (화면 그대로)"],"229":["고치다 Esc 로 버린 글이 저장되던 것 고침"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:39","217":"2026.12.22 12:51","218":"2026.12.22 14:04","219":"2026.12.22 14:46","221":"2026.12.22 16:58","222":"2026.12.22 17:06","223":"2026.12.22 17:10","224":"2026.12.22 17:40","225":"2026.12.22 17:59","226":"2026.12.22 18:14","227":"2026.12.22 22:31","228":"2026.12.23 03:15","229":"2026.12.23 04:35"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -934,6 +934,7 @@ function escDelWatch(el) {
 
 /* ───────── 화면 상태 ───────── */
 var ui = { tab: 'board', sel: '', add: null, openItem: '', showDone: false, selStep: '', logFilter: 'all', modal: null, menu: false, pop: null, logAdd: { from: 'memo', text: '' }, showClosed: false };
+var noKeep = false;   // 켜 두고 그리면 초점 칸의 '쓰던 글'을 새 화면에 안 옮김(자료 값 그대로 보임). 줄을 지우거나 여러 칸에 붙여 넣은 직후
 var rendering = false, pendingRender = false, lastKey = 0, composing = false;
 (function () { var s = lsGet('hc_ui', null); if (s) { ui.tab = 'board'; ui.sel = s.sel || ''; ui.sideTab = s.sideTab === 'notes' ? 'notes' : 'items'; ui.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.coFold = s.coFold && typeof s.coFold === 'object' ? s.coFold : {}; ui.railOpen = s.railOpen && typeof s.railOpen === 'object' ? s.railOpen : {}; ui.zoom = +s.zoom || 0; } })();
 function saveUi() { lsSet('hc_ui', { tab: ui.tab, sel: ui.sel, sideTab: ui.sideTab, fold: ui.fold || {}, coFold: ui.coFold || {}, railOpen: ui.railOpen || {}, zoom: ui.zoom || 0 }); }
@@ -1003,7 +1004,7 @@ function render() {
   var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), val, s0, s1;
   var fsel = !fk && a && root.contains(a) ? focusSel(a) : '';
   var aSel = !!a && a.tagName === 'SELECT';   // 수주 128("rown" 네 번째 = 뿌리): 고르는 칸에 초점이 있는 채 다시 그리면 그 칸 값("직접 입력" 표시 글 \u0001own)이 같은 자리 새 글 칸으로 옮겨 붙었음 → 고르는 칸 값은 글 칸으로 안 옮김
-  if ((fk || fsel) && !(a.classList && a.classList.contains('pnav'))) { val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }   // 고른 상태(pnav, 글 안 치는 중) 칸은 옛 글을 되살리지 않음 = 되돌리기 · 다시 하기 뒤 화면이 자료와 같게(12/20 사용자 "삭제하고 컨트롤지 하는데 복원이 안 되냐")
+  if ((fk || fsel) && !noKeep && !(a.classList && a.classList.contains('pnav'))) { val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }   // 고른 상태(pnav, 글 안 치는 중) 칸은 옛 글을 되살리지 않음 = 되돌리기 · 다시 하기 뒤 화면이 자료와 같게(12/20 사용자 "삭제하고 컨트롤지 하는데 복원이 안 되냐")
   var sc = {};
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { sc[el.getAttribute('data-sc')] = el.scrollTop; if (el.scrollLeft) sc['<' + el.getAttribute('data-sc')] = el.scrollLeft; });
   if (ui.sel && !IX.cs[ui.sel]) ui.sel = '';
@@ -1246,6 +1247,9 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('change', function (e) {
   var el = e.target.closest('[data-c]'); if (!el) return;
+  /* 글 칸이 화면에서 빠지는 순간 브라우저가 그 칸에 change 를 한 번 쏨. Esc 직후 다시 그리는 중에 온 것은 사람이 확정한 게 아님
+   * (Esc 로 버린 글이 저장되던 원인). Enter 로 닫히는 칸 가운데는 이 change 로 저장하는 것이 있어 Esc 때만 막음 */
+  if (Date.now() - escAt < 300 && rendering && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'radio')) return;
   var fn = CHG[el.getAttribute('data-c')]; if (fn) fn(el, e);
 });
 function setPath(path, v) { var p = path.split('.'), o = ui; for (var i = 0; i < p.length - 1; i++) { o = o[p[i]]; if (o == null) return; } o[p[p.length - 1]] = v; }
@@ -1460,7 +1464,7 @@ var PCV_KEY = RD ? 'hcpcvn' : 'hcpcv';   // 새 디자인은 제 키(168r5): 옛
 var PCV = (function () { try { var v = localStorage.getItem(PCV_KEY); if (RD) { PCVU = v === '1'; return PCVU && pcvPhone(); } return SJ ? v !== '0' && pcvPhone() : v === '1'; } catch (e) { return false; } })();
 /* 새 디자인(suju/new/, 12/22 사용자 "모니터랑 폰 둘 다 편하게"): 폰 · 작은 태블릿에서 Dashboard 는 기기 폭 그대로(요약 + 할 일이 먼저 보이는 폰 배치, 66-tkp.js RDM 'p' · 'v'),
  * 표가 넓은 다른 탭 · 간단히 보기 · 프레젠테이션은 예전처럼 PC 화면(1536)을 줄여서. 맨 아래 "PC 화면으로 보기"를 켜면 Dashboard 도 PC 화면 */
-function rdPcvWant() { return pcvPhone() && (PCVU || (typeof presOn === 'function' && presOn())); }
+function rdPcvWant() { return pcvPhone() && PCVU; }   // 직접 켰을 때만. 프레젠테이션이 켜졌다고 PC 화면으로 바꾸지 않음(폴드에서 단추 한 번에 깨알 화면이 됐음)
 function rdPcvSync() { if (!RD) return; var w = rdPcvWant(); if (w === PCV) return; PCV = w; pcvMeta(); }
 /* 폰 · 폴드 · 작은 태블릿 = 손가락으로 누르는 기기 + 지금 좁은 화면(모바일 배치, 1100 이하)이거나 기기 화면 짧은 쪽이 900 이하.
  * 손가락 기기 판단은 (hover: none)만 믿지 않음: 삼성 인터넷 · S펜 기기는 hover가 된다고 답하는 경우가 있어 터치 점 수 · 굵은 포인터도 봄(사용자 12/19 "왜 안 보이냐, PC 버튼이") */
@@ -2986,10 +2990,31 @@ document.addEventListener('touchstart', function (e) {
   lpEl = e.target; lpEl.addEventListener('touchmove', lpMove, { passive: false }); lpEl.addEventListener('touchend', lpEnd); lpEl.addEventListener('touchcancel', lpEnd);
   lpT = setTimeout(function () {
     var lr = ln.getBoundingClientRect();
-    ui.pop = { type: 'item', id: lpId, x: Math.max(8, Math.min(lr.left, winW() - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top };
+    ui.pop = { type: 'item', id: lpId, x: Math.max(8, Math.min(lr.left, winW() - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top, ap: SJ && ln.closest('.apl') ? 1 : 0 };   // ap = 우클릭 메뉴와 같은 항목(누구 차례 · 담당자)
     lpT = -1; window.__lpAt = Date.now(); render();
   }, 550);
 }, { passive: true });
+/* 손가락으로 길게 누르기 = 우클릭 메뉴(할 일 줄 말고 나머지 전부: 목록 줄 · PO 칸 · 항차 줄 · 느낌표 · 탭 · 표 줄).
+ * 아이패드 사파리는 길게 눌러도 contextmenu 를 안 보내서 손가락으로는 삭제하기 · 느낌표 없애기에 닿을 길이 없었음.
+ * 브라우저가 스스로 보내는 기기(안드로이드)는 그쪽이 먼저 오므로 두 번 뜨지 않게 함. 움직이면(밀기 · 확대) 취소. 듣개는 passive 라 확대 · 밀기를 안 막음 */
+var lpcT = 0, lpcX = 0, lpcY = 0, lpcNat = 0, lpcAt = 0, lpcHold = 0;
+document.addEventListener('contextmenu', function (e) { if (e.isTrusted) lpcNat = Date.now(); }, true);
+document.addEventListener('touchstart', function (e) {
+  clearTimeout(lpcT); lpcT = 0; lpcHold = 0;   // 새로 누름 = 앞의 길게 누르기는 끝난 것
+  var t0 = e.target; if (!SJ || !t0 || !t0.closest || !e.touches || e.touches.length !== 1 || tdg || ui.linkFrom) return;
+  if (t0.closest('.ln[data-id]') && !t0.closest('.pop') || t0.closest('.pop,.dlg,.mbox') || t0 === document.activeElement && /^(INPUT|TEXTAREA)$/.test(t0.tagName)) return;   // 할 일 줄은 위에서 · 쓰는 중인 칸은 글 고르기 그대로
+  var t = e.touches[0], at = Date.now(); lpcX = t.clientX; lpcY = t.clientY;
+  lpcT = setTimeout(function () {
+    lpcT = 0; if (lpcNat >= at) return;
+    if (!document.contains(t0)) t0 = document.elementFromPoint(lpcX, lpcY); if (!t0) return;   // 누르는 사이 화면이 다시 그려졌으면 그 자리의 새 요소
+    var ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, view: window, clientX: lpcX, clientY: lpcY, button: 2 });
+    if (!t0.dispatchEvent(ev)) lpcHold = 1;   // 메뉴가 떴으면 손을 뗄 때 오는 누름은 버림
+  }, 600);
+}, { passive: true, capture: true });
+document.addEventListener('touchmove', function (e) { var TT = e.touches || [], t = TT[0]; if (lpcT && (TT.length > 1 || !t || Math.abs(t.clientX - lpcX) > 8 || Math.abs(t.clientY - lpcY) > 8)) { clearTimeout(lpcT); lpcT = 0; } }, { passive: true, capture: true });
+document.addEventListener('touchend', function () { clearTimeout(lpcT); lpcT = 0; if (lpcHold) { lpcHold = 0; lpcAt = Date.now(); window.__lpAt = lpcAt; } }, { passive: true, capture: true });
+document.addEventListener('touchcancel', function () { clearTimeout(lpcT); lpcT = 0; lpcHold = 0; }, { passive: true, capture: true });
+document.addEventListener('click', function (e) { if (lpcHold || lpcAt && Date.now() - lpcAt < 700) { lpcHold = 0;   /* 메뉴가 뜨며 누르던 요소가 사라지면 touchend 가 안 옴 → 뗄 때 오는 첫 누름을 버림 */   /* 메뉴가 손가락 밑에 떴어도 뗄 때 그 항목이 눌리지 않게 */ e.preventDefault(); e.stopPropagation(); lpcAt = 0; } }, true);
 /* 줄 위에서 시작한 손가락 움직임을 막을 수 있게 빈 처리를 미리 달아 둠(실제 처리는 lpMove).
  * 수주 161: 예전엔 화면 전체(document)에 달아서, 두 손가락 확대 · 밀기마다 브라우저가 앱 답을 기다려야 했음(자료가 많아 바쁘면 확대가 안 먹음) → 끌 수 있는 줄에만 */
 var tchNo = function () {};
@@ -3581,6 +3606,8 @@ CHG.cinfoSet = function (el) {
   });
   showSaved(fix, v);
 };
+/* 업체 메모 쓰는 칸: 떠 있는 상자 대신 업체 이름 줄 바로 아래 그 자리. 수주 관리표(52-sjap apCoBand)도 같은 칸 */
+function coMemoInHtml(co) { return ui.pop && ui.pop.type === 'coMemo' && ui.pop.id === co.id ? '<div class="comemoin"><span class="mwrap"><textarea class="bmemo autoh" rows="2" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모 (치는 순간 저장, Ctrl+Enter · Esc 닫기)" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button>' + '</span></div>' : ''; }
 function coToolsHtml(co) {
   var memo = (co.memo || '').trim();
   return (SJ ? '' : '<button type="button" class="coadd" data-a="newCaseOpen" data-co="' + co.id + '" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + 'PO 추가</button>') +   // 수주: + 단추 없음(사용자 12/19 밤 "이거 빼"), 추가는 우클릭 "+ P\u004f 추가하기"
@@ -3607,7 +3634,7 @@ if (TNAV) document.documentElement.classList.add('tnav');
  * 168r4(12/22 사용자 아이패드): 기준 900 → 1216. 목록(256)을 펴 둔 채로는 정보 표와 할 일이 옆으로 못 서는 폭(256 + 여백 30 + 할 일 300 + 정보 표 1144 × 0.55)이면 목록부터 띠로 줄임
  *   → 아이패드 가로(1024 ~ 1194)도 PC 와 같은 배치(정보 표 | 할 일). 12/21 사용자 "뭐든 똑같이 보이게 · 할 일을 아래로 내리지 마" */
 var RD_RAILW = 1216;
-function rdNarrow() { return RD && winW() / curZoom() < RD_RAILW; }
+function rdNarrow() { return RD && !(typeof presOn === 'function' && presOn()) && winW() / curZoom() < RD_RAILW; }   // 프레젠테이션은 제 목록 띠(접기 · 펴기)를 그대로 씀: 좁은 창에서 목록을 펼 길이 없었음
 function railOff() { return SJ && !TNAV && (!!lsGet('hc_railoff', 0) || rdNarrow()); }
 if (SJ && !lsGet('hc_railfix150', 0)) { lsDel('hc_railoff'); lsSet('hc_railfix150', 1); }   // 수주 150: 맨 위 '목록 펼치기' 단추를 없앤 뒤 접힌 채였던 목록이 안 보였음(사용자 "간단 목록도 안 보인다") → 한 번 펼쳐 둠. 접기 · 펴기는 경계 ‹ › 손잡이 · Ctrl+\
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
@@ -3901,8 +3928,7 @@ function boardHtml() {
         '<button type="button" class="coname" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><strong>' + esc(co.name) + '</strong>' + urgDot(urgOfCo(co), 'cod', 'co', co.id) + ICO_GO + '</button>' +
         coToolsHtml(co) + (TOUCH ? '' : '<button type="button" class="xdel" data-a="coDelQuick" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="' + esc(co.name) + ' 삭제하기">' + ICO.x + '</button>') +
         (tot ? '<span class="foldtag">접힘</span>' + sumText(tot) : '') + '</div>';
-      if (ui.pop && ui.pop.type === 'coMemo' && ui.pop.id === co.id)   // 업체 메모: 떠 있는 상자 대신 업체 이름 줄 바로 아래 그 자리
-        body += '<div class="comemoin"><span class="mwrap"><textarea class="bmemo autoh" rows="2" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모 (치는 순간 저장, Ctrl+Enter · Esc 닫기)" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button>' + '</span></div>';
+      body += coMemoInHtml(co);
     }
     if (SJ && coOpen) body += sjCoBgHtml(co);   // 업체 배경: 무엇을 고르든 그 업체 맨 위에 같은 모양(44-sjboard.js)
     if (coOpen) {
@@ -6825,6 +6851,12 @@ function pjTopHtml() {
   return '<div class="pjtop"><div class="pjbar"><span class="pjsp"></span>' + (typeof presHeadBtn === 'function' ? presHeadBtn() : '') + '<label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="찾기 (줄 · 배경까지)" aria-label="찾기"></label></div></div>';
 }
 ACT.pjFind = function (el) { ui.pj.q = el.value; ui.focus = 'pjq'; render(); };
+/* 찾기 칸 Esc = 글과 거르기를 같이 지움(브라우저는 글만 지우고 알리지 않아 판이 걸러진 채 남았음) */
+if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) {
+  var el = e.target; if (e.key !== 'Escape' || !el || !el.classList || !el.classList.contains('pjq') || e.isComposing) return;
+  e.preventDefault(); e.stopPropagation(); if (!el.value && !ui.pj.q) { el.blur(); return; }
+  el.value = ''; ui.pj.q = ''; ui.focus = 'pjq'; render();
+}, true);
 /* 칸(이름표 + 값) 어디를 눌러도 그 칸을 바로 씀: 값이 작게 보이는 빈 칸("미확인")도 칸 전체가 누르는 자리 (사용자 12/17: 빈 칸으로 두면 고치기 어려움) */
 if (SJ) document.addEventListener('click', function (e) {
   var t = e.target; if (!t.closest || t.closest('input,textarea,button,select')) return;
@@ -6899,7 +6931,7 @@ function apHeadHtml() {
 function apCoBand(co, n, open, full) {
   return '<div class="apco" data-id="' + co.id + '">' + (full ? '' : pmBtn(open, 'coFold', co.id, '업체')) +
     '<button type="button" class="apcon" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><span class="apcono">' + (companies().indexOf(co) + 1) + '.</span><strong>' + esc(co.name) + '</strong>' + (co.full ? '<span class="apcof">(' + esc(co.full) + ')</span>' : '') + '<span class="apcoc">· ' + n + 'PO</span></button>' +
-    urgDot(urgOfCo(co), 'cod', 'co', co.id) + coToolsHtml(co) + '</div>';
+    urgDot(urgOfCo(co), 'cod', 'co', co.id) + coToolsHtml(co) + '</div>' + (full ? '' : coMemoInHtml(co));   // "메모" 단추 = 그 줄 바로 아래 쓰는 칸(전에는 아무것도 안 떴음)
 }
 /* 업체 배경(사용자 12/17: 무엇을 고르든 업체 맨 위에 같은 모양) = 띠 밑 한 줄 칸 */
 function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '목표', true, true) + '</div>'; }
@@ -7682,11 +7714,14 @@ if (typeof document !== 'undefined') {
     var el = e.target; if (!SJ || !el || el.tagName !== 'INPUT' || el.readOnly) return;
     dateEditStrip(el);
   }, true);
-  document.addEventListener('focusout', function (e) {
-    var el = e.target; if (!el || !el.hasAttribute || !el.hasAttribute('data-wd0')) return;
-    var o = el.getAttribute('data-wd0'), m = DATE_WD_ONLY.exec(o); el.removeAttribute('data-wd0');
-    setTimeout(function () { if (document.contains(el) && m && el.value === m[1] && document.activeElement !== el) el.value = o; }, 0);
-  }, true);
+  /* 나갈 때: 글이 "요일만 뗀 원래 날짜"면 원래 글로. 적어 둔 표시(data-wd0)에 기대지 않고 칸의 처음 값(defaultValue)과 견줌
+   * = 고치는 중에 화면이 다시 그려져 칸이 새것으로 바뀌었거나, 창이 초점을 잃었다 돌아와도 요일이 돌아옴 */
+  var dateWdBack = function (el) {
+    if (!el || el.tagName !== 'INPUT' || !document.contains(el) || document.activeElement === el && document.hasFocus()) return;
+    var m = DATE_WD_ONLY.exec(String(el.defaultValue || '').trim()); el.removeAttribute('data-wd0');
+    if (m && String(el.value || '').trim() === m[1]) el.value = el.defaultValue;
+  };
+  document.addEventListener('focusout', function (e) { var el = e.target; if (!SJ || !el || el.tagName !== 'INPUT') return; setTimeout(function () { dateWdBack(el); }, 0); }, true);
 }
 
 /* ───────── 모듈 틀 (사용자 12/18: "하나의 모듈이거든? PO 접수 완료 시 모듈. 그렇게 세트 구성으로 만들어서 저장할 곳" · "아예 딱 그런 섹션을 만드는 거지, 빈 공간에 탭 만들어서 모듈 작성") ─────────
@@ -8188,8 +8223,10 @@ CHG.pohModSet = function (el) {
   if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }   // 물리는 Main Tool "직접 입력"
   if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; pohOwnRec(f, v); if (((M[i] || {})[f] || '') === v) { render(); return false; } }
   if (!M[i] || (M[i][f] || '') === v) { showSaved(sel, f === 'up' ? pohMoney((M[i] || {})[f]) : (M[i] || {})[f] || ''); return false; }
-  var oldMt = String(M[i].mt || '').trim();
+  var oldMt = String(M[i].mt || '').trim(), oldM = String(M[i].m || '').trim();
   change(function () {
+    /* 모델명을 고치면(오타 수정) 그 이름으로 나가던 항차도 새 이름으로. 같은 이름 모델 줄이 또 있으면 그대로 둠 */
+    if (f === 'm' && v && oldM && pohKey(oldM) !== pohKey(v) && !M.some(function (m, j) { return j !== i && pohKey(m.m) === pohKey(oldM); })) lots.forEach(function (l) { if (!l.closed && pohKey(l.model) === pohKey(oldM)) { l.model = v; touch('cases', l); } });
     M[i][f] = v; pohModsPut(c, lots, M); touch('cases', c);
     if (POH_SPECF[f]) pohSpecSrc(c, lots, M, i).forEach(function (l) { if (l.closed && l !== c) return; l[POH_SPECF[f]] = v; touch('cases', l); });
     if ((f === 'ch' || f === 'in') && M[i].mt) { var T1 = pohTools(c), t1 = String(M[i].mt).trim(); T1.forEach(function (x, j) { if (String(x.t || '').trim() === t1) { if (f === 'ch') { x.ch = v; if (j === 0 && pohKindOf(c) === 'chi') c.pjCh = v; } else x.inl = v; } }); pohToolsPut(c, T1); }   // 물린 Main Tool 카드도 같은 수(카드는 따라만 감)
@@ -8967,7 +9004,7 @@ function pohLotEff(o) {
   var R = {}; if (!o || isLot(o) || !Array.isArray(o.pjMods)) return R;
   var L = lotsOfOrder(o); if (!L.length) return R;
   var M = [], by = {}; o.pjMods.forEach(function (x) { var m = String(x && x.m || '').trim(), k = pohKey(m); if (!k) return; if (!by[k]) { by[k] = { m: m, q: 0, ok: true }; M.push(k); } var q = qtyBare(x.q); if (/^\d+$/.test(q)) by[k].q += +q; else by[k].ok = false; });
-  L.forEach(function (l) { var k = pohKey(l.model); R[l.id] = { m: by[k] ? by[k].m : M.length === 1 ? by[M[0]].m : String(l.model || '').trim(), q: qtyBare(l.qty) }; });
+  L.forEach(function (l) { var k = pohKey(l.model); R[l.id] = { m: by[k] ? by[k].m : M.length === 1 && o.pjMods.length === 1 ? by[M[0]].m : String(l.model || '').trim(),   /* 모델 줄이 하나뿐일 때만 항차가 그 모델을 따라감. 여러 줄 중 하나의 이름을 잠깐 비웠다고 그 항차가 남은 모델로 옮겨 가지 않게 */ q: qtyBare(l.qty) }; });
   M.forEach(function (k) {
     var G = L.filter(function (l) { return pohKey(R[l.id].m) === k; }), x = by[k]; if (!G.length || !x.ok) return;
     var last = G[G.length - 1]; if (last.pjQm || last.closed) return;
@@ -9405,7 +9442,9 @@ if (SJ && typeof window !== 'undefined') {
       if (q && (q.tagName === 'INPUT' || q.tagName === 'TEXTAREA')) { if (document.activeElement !== q) q.focus(); q.value = ch; pohEdit(q); try { q.setSelectionRange(1, 1); } catch (x) {} q.dispatchEvent(new Event('input', { bubbles: true })); }
       return;
     }
-    if (el === pohEd || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    /* 고르는 칸은 마우스로 눌러 연 뒤에도 ← → = 옆 칸으로(닫힌 고르는 칸에서 브라우저가 ← → 로 값을 바꿔 저장하던 것 막음) */
+    var selLR = el.tagName === 'SELECT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight');
+    if (el === pohEd && !selLR || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     var d = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' }[e.key]; if (!d) return;
     e.preventDefault(); e.stopPropagation();
     var v = (d === 'u' || d === 'd') && el.classList.contains('pgi') ? pohVert(el, d === 'u' ? -1 : 1) : '', vq = v && document.querySelector('[data-fk="' + v + '"]');   // 모델 줄 · Main Tool 카드 = 같은 칸 위 · 아래 줄(전과 같음)
@@ -9500,7 +9539,7 @@ function pohTkRow(l, live, pre) {
     var cl = md === 'air' ? '운송사' : '선사';
     /* 수주 120 (12/20 사용자 "추적 버튼 좋은데 배송 추적으로 · 조금 더 hawb에 가까이 · 값 적힌 박스 bottom line 맞추라고 · 우측에"): 마지막 번호 칸(HAWB | B/L) 바로 오른쪽, 글 아랫선 = 칸 아래 테. "안내 복사"는 단추 · 우클릭 다 뺌(사용자 "이거 없애" · "안내 복사 전체에서 다 빼") */
     var trk = I.no ? '<a class="potrk" href="' + esc(I.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(I.known ? I.carr + ' 추적 페이지 (새 창)' : '이 운송사 추적 주소는 앱에 없어서 검색으로 (새 창)') + '">배송 추적' + (I.known ? '' : '(검색)') + ' ↗</a>' : '';
-    h += cell(cl, pohSel(l, 0, 'pjCarr', I.carr, POH_CARR[md], '', 'potkc', L(cl), 'pohTkSet', 'potk', live, true));
+    h += cell(cl, live && ui.pohOwn === 'potk-' + l.id + '-0-pjCarr' ? pohIn(l, 0, 'pjCarr', l.pjCarr || '', cl + ' 이름', 'potkn', L(cl), 'pohTkSet', 'potk', live) : pohSel(l, 0, 'pjCarr', I.carr, POH_CARR[md], '', 'potkc', L(cl), 'pohTkSet', 'potk', live, true));   // "직접 입력"을 고르면 그 자리 글 칸(목록에 없는 운송사)
     if (md === 'air') h += cell('MAWB', pohIn(l, 0, 'pjMawb', l.pjMawb || '', '확인 필요', 'potkn', L('MAWB'), 'pohTkSet', 'potk', live)) + cell('HAWB', pohIn(l, 0, 'pjHawb', l.pjHawb || '', '확인 필요', 'potkn', L('HAWB'), 'pohTkSet', 'potk', live) + trk);
     else h += cell('B/L 번호', pohIn(l, 0, 'pjBl', l.pjBl || '', '확인 필요', 'potkn', L('B/L 번호'), 'pohTkSet', 'potk', live) + trk);
   }
@@ -9636,7 +9675,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('paste', fu
   e.preventDefault();
   if (L.length === 1) { el.setRangeText(L[0], el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
   var A = plmGet(T.o, T.m), fk = el.getAttribute('data-fk'); el.value = el.defaultValue; ui.focus = fk;
-  change(function () { while (A.length < T.j) A.push(''); L.forEach(function (x, i) { A[T.j + i] = x; }); plmPut(T.o, T.m, A); });
+  noKeep = true; try { change(function () { while (A.length < T.j) A.push(''); L.forEach(function (x, i) { A[T.j + i] = x; }); plmPut(T.o, T.m, A); }); } finally { noKeep = false; }   // 붙인 첫 값이 옛 글에 덮이지 않게
   ui.focus = ''; var q = document.querySelector('[data-fk="' + fk + '"]'); if (q) { pohEd = null; pohNavTo(q); }
 });
 
@@ -9787,9 +9826,10 @@ function spellBoxHtml() {
 }
 function spellPut(L) { var m = meta(); m.spell = L.filter(function (w) { return String(w || '').trim(); }).map(function (w) { return { w: String(w).trim() }; }); touch('meta', m); }
 function spellSave(el) {
+  if (el.__gone) return false;   // 비워서 이미 지운 줄 칸: 화면에서 빠지며 한 번 더 온 저장이 그 자리로 당겨진 아랫줄까지 지우던 것 막음
   var i = +el.getAttribute('data-i'), v = keepLine(el.value).trim(), L = spellRules();
   if (L[i] == null || L[i] === v || (!document.contains(el) && L[i] !== el.defaultValue)) return false;
-  if (v) L[i] = v; else L.splice(i, 1);
+  if (v) L[i] = v; else { L.splice(i, 1); el.__gone = 1; }
   change(function () { spellPut(L); }); return true;
 }
 CHG.spellSet = function (el) { spellSave(el); };
@@ -10877,7 +10917,8 @@ ACT.coNewSave = ENT.coNewSave = function () {
  * 적는 칸 테 · 회색 면 · 느낌표 · 고르는 칸 화살표 · "여기에 입력하세요" 줄 · + 단추 · ✕ 숨김, 빈 칸 = 흐린 "—". 자료는 그대로(화면만). */
 /* 12/20 사용자 "프레젠테이션 너무 작아서 누르기 힘들어, 잘 안 보이고" · "이런 데(업체 제목 줄) 어딘가" → 탭 줄에서 빼서 Dashboard 제목 줄 맨 오른쪽 또렷한 단추(화면 바꾸기가 아니라 '하는 일'이라 탭이 아님). 전체 · 어느 업체든 같은 자리 */
 function presTab() { return ''; }
-function presHeadBtn() { return SJ ? '<button type="button" class="ctpres bpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)"><span class="bpresi" aria-hidden="true"></span>프레젠테이션</button>' : ''; }
+/* 새 디자인 · 폰 폭: 프레젠테이션은 모니터 배치를 통째로 줄인 화면이라(폴드 접힘 0.23배) 단추를 안 보임. "PC 화면으로 보기"를 켜면 다시 보임 */
+function presHeadBtn() { if (RD && typeof pcvPhone === 'function' && pcvPhone() && !PCVU) return ''; return SJ ? '<button type="button" class="ctpres bpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)"><span class="bpresi" aria-hidden="true"></span>프레젠테이션</button>' : ''; }
 function presBar() {
   return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +
     presRailBtn() + '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>' + presNoteHtml();
@@ -10885,12 +10926,13 @@ function presBar() {
 ACT.presOn = function (el, e) {
   if (e) e.stopPropagation(); closeFloat(); tplLeave(); ui.pop = null; ui.menu = false; ui.editCase = ''; ui.editItem = ''; ui.add = null; ui.linkFrom = ''; ui.cur = null; ui.pres = 1;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (typeof remHide === 'function') remHide();
+  if (typeof applyRailOff === 'function') applyRailOff();   // 좁은 창(새 디자인은 목록이 띠)에서도 프레젠테이션은 제 목록 기억대로
   render(); var b = document.querySelector('.bscroll'); if (b) b.scrollTop = 0;
 };
 /* 왼쪽 목록 접기 · 펴기(12/20 사용자 "좌측 리스트도 프레젠테이션 화면에서 접었다 폈다 할 수 있게"): 띠 단추 · Ctrl+\\, 평소 접기와 같은 기억(hc_railoff) */
 function presRailBtn() { var off = typeof railOff === 'function' && railOff(); return '<button type="button" class="presrl' + (off ? ' off' : '') + '" data-a="presRail" aria-pressed="' + off + '" title="왼쪽 목록 ' + (off ? '펼치기' : '접기') + ' (Ctrl+\\)">' + (typeof ICO_RAIL === 'string' ? ICO_RAIL : '') + '<span>' + (off ? '목록 펼치기' : '목록 접기') + '</span></button>'; }
 ACT.presRail = function (el, e) { if (e) e.stopPropagation(); ACT.railTog(); var b = document.querySelector('.presbar .presrl'); if (b) b.outerHTML = presRailBtn(); };
-ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; presZoom(1); render(); };
+ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; presZoom(1); if (typeof applyRailOff === 'function') applyRailOff(); render(); };
 function presOn() { return !!(SJ && ui.pres && !ui.tplView); }
 /* 그린 뒤(30-core render): 칸 모양만 바꿈. 끄면 다음 그리기에서 원래대로 */
 function presPaint(root) {
@@ -11497,7 +11539,7 @@ function memoSave(el) {
   }
   if (!L[i] || L[i].t === v) return false;
   if (!document.contains(el) && L[i].t !== el.defaultValue) return false;   // 자리가 바뀐 뒤 늦게 온 저장은 다른 줄에 안 씀
-  if (memoGone(el, L) >= 0) { el.__gone = 1; L.splice(i, 1); change(function () { memoPut(L); }, '빈 줄은 지웠어 (Ctrl+Z로 되돌리기)'); return true; }
+  if (memoGone(el, L) >= 0) { el.__gone = 1; L.splice(i, 1); noKeep = true; try { change(function () { memoPut(L); }, '빈 줄은 지웠어 (Ctrl+Z로 되돌리기)'); } finally { noKeep = false; } return true; }   // noKeep: 지운 줄의 빈 글이 그 자리로 당겨진 다음 줄 칸에 옮겨 붙지 않게
   change(function () { if (L[i].t || now() - (L[i].ed || L[i].at) > 300000) L[i].ed = now(); L[i].t = v; if (!L[i].at) L[i].at = L[i].ed; memoPut(L); });   // 날짜부터 쓴 새 줄에 메모를 처음 채우는 것도 "수정" 아님
   return true;
 }
@@ -12097,7 +12139,7 @@ function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH =
 function tkpStyle() { return (TKPM === 'd' ? '--tkp-h:' + TKPH + 'px' : '--tkp-w:' + TKP + 'px') + ';--tkp-z:' + TKPZ + ';--tkp-lw:' + TKP_LW + 'px'; }
 /* 그린 뒤: 실제 판 폭으로 다시 따져 달라졌으면 한 번 더 그림(목록 접기 · 목록 폭 끌기 · 프레젠테이션 나오기) */
 var tkpPrint = 0;   // 인쇄(Ctrl+P)하는 동안 = 예전 배치(P\u004f 카드 밑 Task 카드)로 종이에
-if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM) { tkpPrint = 1; render(); } }); window.addEventListener('afterprint', function () { if (tkpPrint) { tkpPrint = 0; render(); } }); }
+if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM || RD && RDM) { tkpPrint = 1; render(); } });   /* 새 디자인도 종이에는 옛 배치(정보 표 밑 할 일): 옆 배치 그대로는 종이 폭을 넘어 할 일 오른쪽이 잘렸음 */ window.addEventListener('afterprint', function () { if (tkpPrint) { tkpPrint = 0; render(); } }); }
 var tkpFixN = 0;
 function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;
@@ -12455,7 +12497,7 @@ function init() {
   function verGate(b, N, A, R) {   // R = 새 디자인(suju/new/)만 고친 배포(수주 빌드 번호는 그대로, version.json rd 가 올라감)
     if (document.getElementById('upd')) return;
     var d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + (R ? rdNotes(R) : verNotes(N, b, A)) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">' + (R ? '새 디자인 ' + CFG.rd + ' → ' + R.rd : '지금 ' + CFG.build + ' → 새 ' + b) + '</span></div>';
+    d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + (R && !N ? rdNotes(R) : (R ? rdNotes(R) : '') + verNotes(N, b, A)) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">' + (R ? '새 디자인 ' + CFG.rd + ' → ' + R.rd : '지금 ' + CFG.build + ' → 새 ' + b) + '</span></div>';
     document.body.appendChild(d);
     // 손가락으로 확대해 둔 화면(아이패드 · 폰 PC 버전)에서도 지금 보이는 곳 한가운데에 뜨게: 보이는 영역(visualViewport)에 맞춤 (12/20 사용자 "아이패드에서는 업데이트 창도 안 뜨고")
     var vv = window.visualViewport;
@@ -12474,7 +12516,7 @@ function init() {
   function checkVer() {
     if (location.protocol !== 'https:' && location.hostname !== '127.0.0.1') return;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
-      if (v && v.build > CFG.build) verGate(v.build, v.notes, v.notesAt);
+      if (v && v.build > CFG.build) verGate(v.build, v.notes, v.notesAt, RD && v.rd > CFG.rd ? v : null);   // 수주 빌드와 새 디자인 번호가 같이 오른 배포 = 두 내역 다(전에는 새 디자인 내역이 빠졌음)
       else if (RD && v && v.build === CFG.build && v.rd > CFG.rd) verGate(v.build, null, null, v);
     }).catch(function () {});
   }

@@ -179,8 +179,10 @@ CHG.pohModSet = function (el) {
   if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }   // 물리는 Main Tool "직접 입력"
   if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; pohOwnRec(f, v); if (((M[i] || {})[f] || '') === v) { render(); return false; } }
   if (!M[i] || (M[i][f] || '') === v) { showSaved(sel, f === 'up' ? pohMoney((M[i] || {})[f]) : (M[i] || {})[f] || ''); return false; }
-  var oldMt = String(M[i].mt || '').trim();
+  var oldMt = String(M[i].mt || '').trim(), oldM = String(M[i].m || '').trim();
   change(function () {
+    /* 모델명을 고치면(오타 수정) 그 이름으로 나가던 항차도 새 이름으로. 같은 이름 모델 줄이 또 있으면 그대로 둠 */
+    if (f === 'm' && v && oldM && pohKey(oldM) !== pohKey(v) && !M.some(function (m, j) { return j !== i && pohKey(m.m) === pohKey(oldM); })) lots.forEach(function (l) { if (!l.closed && pohKey(l.model) === pohKey(oldM)) { l.model = v; touch('cases', l); } });
     M[i][f] = v; pohModsPut(c, lots, M); touch('cases', c);
     if (POH_SPECF[f]) pohSpecSrc(c, lots, M, i).forEach(function (l) { if (l.closed && l !== c) return; l[POH_SPECF[f]] = v; touch('cases', l); });
     if ((f === 'ch' || f === 'in') && M[i].mt) { var T1 = pohTools(c), t1 = String(M[i].mt).trim(); T1.forEach(function (x, j) { if (String(x.t || '').trim() === t1) { if (f === 'ch') { x.ch = v; if (j === 0 && pohKindOf(c) === 'chi') c.pjCh = v; } else x.inl = v; } }); pohToolsPut(c, T1); }   // 물린 Main Tool 카드도 같은 수(카드는 따라만 감)
@@ -958,7 +960,7 @@ function pohLotEff(o) {
   var R = {}; if (!o || isLot(o) || !Array.isArray(o.pjMods)) return R;
   var L = lotsOfOrder(o); if (!L.length) return R;
   var M = [], by = {}; o.pjMods.forEach(function (x) { var m = String(x && x.m || '').trim(), k = pohKey(m); if (!k) return; if (!by[k]) { by[k] = { m: m, q: 0, ok: true }; M.push(k); } var q = qtyBare(x.q); if (/^\d+$/.test(q)) by[k].q += +q; else by[k].ok = false; });
-  L.forEach(function (l) { var k = pohKey(l.model); R[l.id] = { m: by[k] ? by[k].m : M.length === 1 ? by[M[0]].m : String(l.model || '').trim(), q: qtyBare(l.qty) }; });
+  L.forEach(function (l) { var k = pohKey(l.model); R[l.id] = { m: by[k] ? by[k].m : M.length === 1 && o.pjMods.length === 1 ? by[M[0]].m : String(l.model || '').trim(),   /* 모델 줄이 하나뿐일 때만 항차가 그 모델을 따라감. 여러 줄 중 하나의 이름을 잠깐 비웠다고 그 항차가 남은 모델로 옮겨 가지 않게 */ q: qtyBare(l.qty) }; });
   M.forEach(function (k) {
     var G = L.filter(function (l) { return pohKey(R[l.id].m) === k; }), x = by[k]; if (!G.length || !x.ok) return;
     var last = G[G.length - 1]; if (last.pjQm || last.closed) return;
@@ -1396,7 +1398,9 @@ if (SJ && typeof window !== 'undefined') {
       if (q && (q.tagName === 'INPUT' || q.tagName === 'TEXTAREA')) { if (document.activeElement !== q) q.focus(); q.value = ch; pohEdit(q); try { q.setSelectionRange(1, 1); } catch (x) {} q.dispatchEvent(new Event('input', { bubbles: true })); }
       return;
     }
-    if (el === pohEd || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    /* 고르는 칸은 마우스로 눌러 연 뒤에도 ← → = 옆 칸으로(닫힌 고르는 칸에서 브라우저가 ← → 로 값을 바꿔 저장하던 것 막음) */
+    var selLR = el.tagName === 'SELECT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight');
+    if (el === pohEd && !selLR || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     var d = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' }[e.key]; if (!d) return;
     e.preventDefault(); e.stopPropagation();
     var v = (d === 'u' || d === 'd') && el.classList.contains('pgi') ? pohVert(el, d === 'u' ? -1 : 1) : '', vq = v && document.querySelector('[data-fk="' + v + '"]');   // 모델 줄 · Main Tool 카드 = 같은 칸 위 · 아래 줄(전과 같음)
@@ -1491,7 +1495,7 @@ function pohTkRow(l, live, pre) {
     var cl = md === 'air' ? '운송사' : '선사';
     /* 수주 120 (12/20 사용자 "추적 버튼 좋은데 배송 추적으로 · 조금 더 hawb에 가까이 · 값 적힌 박스 bottom line 맞추라고 · 우측에"): 마지막 번호 칸(HAWB | B/L) 바로 오른쪽, 글 아랫선 = 칸 아래 테. "안내 복사"는 단추 · 우클릭 다 뺌(사용자 "이거 없애" · "안내 복사 전체에서 다 빼") */
     var trk = I.no ? '<a class="potrk" href="' + esc(I.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(I.known ? I.carr + ' 추적 페이지 (새 창)' : '이 운송사 추적 주소는 앱에 없어서 검색으로 (새 창)') + '">배송 추적' + (I.known ? '' : '(검색)') + ' ↗</a>' : '';
-    h += cell(cl, pohSel(l, 0, 'pjCarr', I.carr, POH_CARR[md], '', 'potkc', L(cl), 'pohTkSet', 'potk', live, true));
+    h += cell(cl, live && ui.pohOwn === 'potk-' + l.id + '-0-pjCarr' ? pohIn(l, 0, 'pjCarr', l.pjCarr || '', cl + ' 이름', 'potkn', L(cl), 'pohTkSet', 'potk', live) : pohSel(l, 0, 'pjCarr', I.carr, POH_CARR[md], '', 'potkc', L(cl), 'pohTkSet', 'potk', live, true));   // "직접 입력"을 고르면 그 자리 글 칸(목록에 없는 운송사)
     if (md === 'air') h += cell('MAWB', pohIn(l, 0, 'pjMawb', l.pjMawb || '', '확인 필요', 'potkn', L('MAWB'), 'pohTkSet', 'potk', live)) + cell('HAWB', pohIn(l, 0, 'pjHawb', l.pjHawb || '', '확인 필요', 'potkn', L('HAWB'), 'pohTkSet', 'potk', live) + trk);
     else h += cell('B/L 번호', pohIn(l, 0, 'pjBl', l.pjBl || '', '확인 필요', 'potkn', L('B/L 번호'), 'pohTkSet', 'potk', live) + trk);
   }
@@ -1627,6 +1631,6 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('paste', fu
   e.preventDefault();
   if (L.length === 1) { el.setRangeText(L[0], el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
   var A = plmGet(T.o, T.m), fk = el.getAttribute('data-fk'); el.value = el.defaultValue; ui.focus = fk;
-  change(function () { while (A.length < T.j) A.push(''); L.forEach(function (x, i) { A[T.j + i] = x; }); plmPut(T.o, T.m, A); });
+  noKeep = true; try { change(function () { while (A.length < T.j) A.push(''); L.forEach(function (x, i) { A[T.j + i] = x; }); plmPut(T.o, T.m, A); }); } finally { noKeep = false; }   // 붙인 첫 값이 옛 글에 덮이지 않게
   ui.focus = ''; var q = document.querySelector('[data-fk="' + fk + '"]'); if (q) { pohEd = null; pohNavTo(q); }
 });

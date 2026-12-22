@@ -5676,6 +5676,45 @@ T['수주 168: 모듈 틀 순서 번호(사용자 "순서를 매길 수 있게 �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 171: 버린 글 · 지운 줄이 자료를 틀지 않음(독립 검사) — 할 일 Esc 는 저장 안 함 · Memo 줄 비우면 그 줄만 · 표기 규칙 한 줄만 · 찾기 Esc · 고르는 칸 ← → · 모델명 비웠다 다시'] = async () => {
+  const d = apDoc(); const a2 = d.cases.find(c => c.id === 'a2'); a2.pjMods = [{ m: 'M-10', q: '2' }, { m: 'M-30', q: '1' }];
+  d.cases.push({ id: 'a2l1', u: 1, companyId: 'ca', kind: 'lot', tplId: 'tpl-lot', parent: 'a2', name: '2차 M-30 1대', model: 'M-30', qty: '1', pjShip: '2027-02-10', pjKind: 'chi', date: '', desc: '', ref: '', order: 4, closed: false, steps: [] });
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 350); await Z(600);
+  const txt = async (id) => (await h.doc()).items.find(x => x.id === id).text;
+  /* 할 일 글: Esc = 버림(전에는 화면만 돌아오고 버린 글이 저장됨), Enter = 저장 */
+  await p.locator('.ln[data-id="n2"] .tx').first().click(); await Z(); await p.keyboard.press('End'); await p.keyboard.type('ZZ'); await p.keyboard.press('Escape'); await Z(500);
+  assert.equal(await txt('n2'), '둘째 할 일', 'Esc 로 버린 글은 저장 안 됨');
+  await p.locator('.ln[data-id="n2"] .tx').first().click(); await Z(); await p.keyboard.press('End'); await p.keyboard.type('QQ'); await p.keyboard.press('Enter'); await Z(500);
+  assert.equal(await txt('n2'), '둘째 할 일QQ', 'Enter 는 저장');
+  /* 모델명 비웠다 다시 = 항차 그대로 */
+  const lots = async () => (await h.doc()).cases.filter(c => c.parent === 'a2').map(l => l.model + ':' + l.qty).join(',');
+  const l0 = await lots(), mn = '[data-fk="pohm-a2-0-m"]';
+  await p.locator(mn).click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await Z(500); assert.equal(await lots(), l0, '모델명을 비워도 그 항차는 다른 모델로 안 옮겨 감');
+  await p.locator(mn).click(); await p.keyboard.type('M-10'); await p.keyboard.press('Enter'); await Z(500); assert.equal(await lots(), l0, '다시 적으면 처음과 같음');
+  await p.locator(mn).click(); await p.keyboard.press('Control+a'); await p.keyboard.type('M-11'); await p.keyboard.press('Enter'); await Z(500); assert.ok(/^M-11:/.test(await lots()), '모델명을 고치면 그 항차도 새 이름: ' + await lots());
+  /* 고르는 칸: 눌렀다 Esc 뒤 → = 값 안 바뀜 */
+  const c0 = JSON.stringify((await h.doc()).cases.find(c => c.id === 'a2'));
+  const sel = p.locator('.apr[data-id="a2"] .poh select.pgi:not([disabled])').first(); await sel.click(); await Z(150); await p.keyboard.press('Escape'); await Z(150); await p.keyboard.press('ArrowRight'); await Z(300); await p.keyboard.press('Escape');
+  assert.equal(JSON.stringify((await h.doc()).cases.find(c => c.id === 'a2')), c0, '고르는 칸에서 → 를 눌러도 값이 안 바뀜');
+  /* 찾기 Esc = 글과 거르기 같이 */
+  const n0 = await p.locator('.apr').count(); await p.locator('.pjq').click(); await p.keyboard.type('없는글자xyz'); await Z(500); assert.ok(await p.locator('.apr').count() < n0); await p.keyboard.press('Escape'); await Z(500);
+  assert.equal(await p.locator('.apr').count(), n0, '찾기 Esc = 다시 다 보임'); assert.equal(await p.locator('.pjq').inputValue(), '');
+  /* Memo: 줄을 비우고 Enter = 그 줄만 없어지고 다음 줄 글이 그대로 보임 */
+  await p.evaluate(() => { [...document.querySelectorAll('.ctabs [data-a]')].find(x => x.textContent.trim().startsWith('Memo')).click(); }); await Z(700);
+  for (const t of ['하나', '둘', '셋']) { await p.locator('.memonewin').first().click(); await p.keyboard.type(t); await p.keyboard.press('Enter'); await Z(); }
+  const M = () => p.$$eval('.memoin-t:not(.memonewin)', a => a.map(e => e.value)); const m0 = await M();
+  await p.locator('.memoin-t:not(.memonewin)').nth(m0.indexOf('하나')).click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await Z(500);
+  assert.deepEqual((await M()).slice().sort(), ['둘', '셋'], '비운 줄만 없어지고 나머지 글은 화면에 그대로');
+  /* 표기 규칙: 한 줄 비우고 Enter = 한 줄만 */
+  await p.evaluate(() => { [...document.querySelectorAll('.ctabs [data-a]')].find(x => x.textContent.trim().startsWith('업무 분장')).click(); }); await Z(700);
+  for (const t of ['Aaa', 'Bbb', 'Ccc', 'Ddd']) { await p.locator('.spnewin').click(); await p.keyboard.type(t); await p.keyboard.press('Enter'); await Z(); }
+  const S = () => p.$$eval('[data-c="spellSet"]', a => a.map(e => e.value).filter(v => /^[A-D][a-d]{2}$/.test(v)).join(','));
+  const fk = await p.$$eval('[data-c="spellSet"]', a => a.find(e => e.value === 'Bbb').getAttribute('data-fk'));
+  await p.locator('[data-fk="' + fk + '"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await Z(500);
+  assert.equal(await S(), 'Aaa,Ccc,Ddd', '비운 줄 하나만 지워짐(전에는 아랫줄까지 두 줄)');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

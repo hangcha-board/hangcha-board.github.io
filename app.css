@@ -1481,6 +1481,7 @@ html.pres .rail .rgrip{display:none}
 html.sj,html.sj body{overflow:hidden}
 html.sj{overscroll-behavior:none}   /* 수주 161: html 에만. body 에도 걸면 두 손가락으로 키운 화면이 한 손가락으로 안 밀림(키운 자리에서 꼼짝 못 함, 136부터 그랬음) */
 html.sj body{position:fixed;inset:0}
+@media print{html.sj,html.sj body{position:static!important;inset:auto!important;overflow:visible!important;height:auto!important}}   /* 붙박이 상자는 쪽이 안 나뉘어 인쇄가 첫 쪽에서 끊겼음 */
 
 /* 수주 137 (12/21 사용자 "선택한 란이 너무 안 보여 · 훨씬 더"): 목록에서 고른 줄이 확 보이게. 수주 153(Ant · 짙은 남색 목록)부터 = 흰 면 + 남색 글씨(값은 97-ant.css 토큰) */
 html.sj .rail .ri:is(.on,.k.cur),html.sj .rail .ri:is(.on,.k.cur):hover{background:var(--k-nav-sel)!important;color:var(--k-nav-on-sel)!important;box-shadow:none!important}

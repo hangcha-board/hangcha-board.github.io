@@ -1384,10 +1384,31 @@ document.addEventListener('touchstart', function (e) {
   lpEl = e.target; lpEl.addEventListener('touchmove', lpMove, { passive: false }); lpEl.addEventListener('touchend', lpEnd); lpEl.addEventListener('touchcancel', lpEnd);
   lpT = setTimeout(function () {
     var lr = ln.getBoundingClientRect();
-    ui.pop = { type: 'item', id: lpId, x: Math.max(8, Math.min(lr.left, winW() - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top };
+    ui.pop = { type: 'item', id: lpId, x: Math.max(8, Math.min(lr.left, winW() - 280)), y: Math.max(8, lr.bottom + 4), ay: lr.top, ap: SJ && ln.closest('.apl') ? 1 : 0 };   // ap = 우클릭 메뉴와 같은 항목(누구 차례 · 담당자)
     lpT = -1; window.__lpAt = Date.now(); render();
   }, 550);
 }, { passive: true });
+/* 손가락으로 길게 누르기 = 우클릭 메뉴(할 일 줄 말고 나머지 전부: 목록 줄 · PO 칸 · 항차 줄 · 느낌표 · 탭 · 표 줄).
+ * 아이패드 사파리는 길게 눌러도 contextmenu 를 안 보내서 손가락으로는 삭제하기 · 느낌표 없애기에 닿을 길이 없었음.
+ * 브라우저가 스스로 보내는 기기(안드로이드)는 그쪽이 먼저 오므로 두 번 뜨지 않게 함. 움직이면(밀기 · 확대) 취소. 듣개는 passive 라 확대 · 밀기를 안 막음 */
+var lpcT = 0, lpcX = 0, lpcY = 0, lpcNat = 0, lpcAt = 0, lpcHold = 0;
+document.addEventListener('contextmenu', function (e) { if (e.isTrusted) lpcNat = Date.now(); }, true);
+document.addEventListener('touchstart', function (e) {
+  clearTimeout(lpcT); lpcT = 0; lpcHold = 0;   // 새로 누름 = 앞의 길게 누르기는 끝난 것
+  var t0 = e.target; if (!SJ || !t0 || !t0.closest || !e.touches || e.touches.length !== 1 || tdg || ui.linkFrom) return;
+  if (t0.closest('.ln[data-id]') && !t0.closest('.pop') || t0.closest('.pop,.dlg,.mbox') || t0 === document.activeElement && /^(INPUT|TEXTAREA)$/.test(t0.tagName)) return;   // 할 일 줄은 위에서 · 쓰는 중인 칸은 글 고르기 그대로
+  var t = e.touches[0], at = Date.now(); lpcX = t.clientX; lpcY = t.clientY;
+  lpcT = setTimeout(function () {
+    lpcT = 0; if (lpcNat >= at) return;
+    if (!document.contains(t0)) t0 = document.elementFromPoint(lpcX, lpcY); if (!t0) return;   // 누르는 사이 화면이 다시 그려졌으면 그 자리의 새 요소
+    var ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, view: window, clientX: lpcX, clientY: lpcY, button: 2 });
+    if (!t0.dispatchEvent(ev)) lpcHold = 1;   // 메뉴가 떴으면 손을 뗄 때 오는 누름은 버림
+  }, 600);
+}, { passive: true, capture: true });
+document.addEventListener('touchmove', function (e) { var TT = e.touches || [], t = TT[0]; if (lpcT && (TT.length > 1 || !t || Math.abs(t.clientX - lpcX) > 8 || Math.abs(t.clientY - lpcY) > 8)) { clearTimeout(lpcT); lpcT = 0; } }, { passive: true, capture: true });
+document.addEventListener('touchend', function () { clearTimeout(lpcT); lpcT = 0; if (lpcHold) { lpcHold = 0; lpcAt = Date.now(); window.__lpAt = lpcAt; } }, { passive: true, capture: true });
+document.addEventListener('touchcancel', function () { clearTimeout(lpcT); lpcT = 0; lpcHold = 0; }, { passive: true, capture: true });
+document.addEventListener('click', function (e) { if (lpcHold || lpcAt && Date.now() - lpcAt < 700) { lpcHold = 0;   /* 메뉴가 뜨며 누르던 요소가 사라지면 touchend 가 안 옴 → 뗄 때 오는 첫 누름을 버림 */   /* 메뉴가 손가락 밑에 떴어도 뗄 때 그 항목이 눌리지 않게 */ e.preventDefault(); e.stopPropagation(); lpcAt = 0; } }, true);
 /* 줄 위에서 시작한 손가락 움직임을 막을 수 있게 빈 처리를 미리 달아 둠(실제 처리는 lpMove).
  * 수주 161: 예전엔 화면 전체(document)에 달아서, 두 손가락 확대 · 밀기마다 브라우저가 앱 답을 기다려야 했음(자료가 많아 바쁘면 확대가 안 먹음) → 끌 수 있는 줄에만 */
 var tchNo = function () {};
