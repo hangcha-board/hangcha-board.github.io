@@ -935,6 +935,7 @@ function pohAutoFill() {
       if (e.q !== qtyBare(l.qty)) { l.qty = e.q; ch = true; }
       if (ch) { touch('cases', l); any = true; } });
   });
+  doc.cases.forEach(function (o) { if (!o.del && !o.closed && !isLot(o) && plmHand(o)) any = true; });
   return any;
 }
 /* 선적 띠: [n] 항차 ┬ 항차마다 한 줄 = 항차 · 모델 × 수량 · 운송(해운 | 항공) · D-n 출하일(요일) ─ +소요일 → 희망 도착일 · 도착지 (도착 예정은 12/19 사용자 "빼", 저장 값 pjEta 그대로) */
@@ -1041,6 +1042,7 @@ function pohShipHtml(c, lots, live) {
     h += '<div class="trkr poln' + (i === 0 ? ' f' : '') + (last ? ' l' : '') + (l.closed && !c.closed ? ' closed' : '') + (W.sb && !l.pjShipDone ? ' shipbad' : '') + (l.pjShipDone ? ' shipdone' : '') + (SH ? ' sh-' + SH.k : '') + (ui.sel === l.id ? ' cur' : '') + '" role="row" data-id="' + l.id + '"' + (SH ? ' title="' + SH.t + '"' : '') + '>' +
       '<span class="potr"><button type="button" class="trkn' + pohLotTag(self ? '단일' : pohLotLab(l, i)) + '" data-a="goCase" data-id="' + (self ? c.id : l.id) + '" title="' + (self ? '\ud56d\ucc28를 나누지 않은 P\u004f (한 번에 출하)' : '이 \ud56d\ucc28 고르기 (왼쪽 목록과 같음)') + '" tabindex="-1">' + esc(self ? '단일' : pohLotLab(l, i)) + '</button></span>' +
       pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + '<span class="pomsep" aria-hidden="true">·</span>' + pohPick(l, 'pjInco', pohIncoOf(l, c), POH_INCO, (self ? '' : pohLotLab(l, i) + ' ') + '인코텀즈', lv) + '</div>' + cell('pjShip') + pohDaysCell(l, lv) + cell('date') + pohDestCell(l, c, lv) + '<span class="powc"></span></div>' +
+      pohPlmRows(l, self, M, lv, self ? '' : pohLotLab(l, i) + ' ') +   // 장비마다 PLM Code(수주 158)
       (l.pjShipDone ? pohTkRow(l, lv, self ? '' : pohLotLab(l, i) + ' ') : '') + pohSplitRows(l, lv, tail);   // 출하 완료 = 바로 밑 하위 줄 "운송장"(수주 113)
   });
   return h + '</div></div>' + pohWarnHtml(c, lots) + pohCust(c, live) + '</div></div>' + pohSetupHtml(c, lots, live);   // Set-up = 3번 판(수주 110). 맨 아래 = 판매 구도 | Deliver to (12/20 사용자 "선적 제일 아랫부분에")
@@ -1273,6 +1275,7 @@ function pohGeo(el, d) {
       var ov = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top); if (ov < Math.min(r.height, b.height) * 0.5) return;
       var dx = d === 'r' ? b.left - r.right : r.left - b.right; if (dx < -2) return; s = dx;
     } else {
+      if (x.classList.contains('ponin') && el.closest('.poplm')) return;   // PLM Code 칸에서 ↑ ↓ = 항차 줄 사이(왼쪽 가운데 [n] 항차 칸으로 안 샘)
       var dy = d === 'd' ? b.top - r.bottom : r.top - b.bottom; if (dy < -2) return;
       s = Math.round(dy / 8) * 100000 + Math.abs(b.left - r.left);   // 가장 가까운 줄 → 그 줄에서 왼쪽 끝이 가장 가까운 칸(같은 칸 줄)
     }
@@ -1435,3 +1438,63 @@ CHG.pohSuSet = function (el) {
   change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });
   showSaved('[data-fk="' + fk + '"]', v); return true;
 };
+
+/* ── PLM Code = 나가는 장비마다 고유 번호(수주 158, 12/22 사용자 "장비마다 고유 번호가 있어. 그걸 적을 수 있게" · "PLM Code 라고 적어줘") ──
+ * 선적 항차 줄 바로 밑 하위 줄(운송장 줄과 같은 가지 선). 칸 수 = 그 항차 대수, 2대부터 앞에 번호 1 · 2 · 3. 대수를 모르거나 파츠면 한 칸(적으면 빈 칸이 하나 더).
+ * 항차를 안 나눈 P\u004f는 모델마다 한 줄(모델이 둘 이상이면 줄 앞에 모델명). 엑셀 등에서 여러 개를 붙여 넣으면 그 칸부터 차례로 들어감.
+ * 대수를 줄여도 적힌 코드는 안 숨김 → 남는 칸으로 보이고 "수량보다 n개 많음". 느낌표는 빈 칸마다, 우클릭으로 없애면 그 줄 전부(모델에 코드 하나만 쓰는 경우 한 번에). 복제하면 코드는 비움(48-dup).
+ * 저장(더하기만) = 항차 l.pjPlm ['…', …], 안 나눈 P\u004f는 모델 줄 pjMods[i].plm → 항차로 나누면 같은 모델 항차로 옮겨 감(plmHand) */
+var PLM_MAX = 60;
+function plmTrim(A) { var L = (Array.isArray(A) ? A : []).map(function (x) { return String(x || '').trim(); }); while (L.length && !L[L.length - 1]) L.pop(); return L; }
+function plmGet(o, m) { return plmTrim(isLot(o) ? o.pjPlm : (pohMods(o, pohLots(o))[m] || {}).plm); }
+function plmPut(o, m, A) {   // change() 안에서
+  A = plmTrim(A);
+  if (isLot(o)) { if (A.length) o.pjPlm = A; else delete o.pjPlm; }
+  else { var lots = pohLots(o), M = pohMods(o, lots); if (!M[m]) return; if (A.length) M[m].plm = A; else delete M[m].plm; pohModsPut(o, lots, M); }
+  touch('cases', o);
+}
+function plmHand(o) {   // 항차로 나눈 P\u004f의 모델 줄에 남은 코드 → 그 모델 첫 항차(비어 있을 때만)
+  if (!Array.isArray(o.pjMods) || !o.pjMods.some(function (x) { return x && plmTrim(x.plm).length; })) return false;
+  var L = lotsOfOrder(o), any = false; if (!L.length) return false;
+  var N = o.pjMods.map(function (x) {
+    var A = plmTrim(x && x.plm), k = A.length && pohKey(x.m), l = k && L.filter(function (y) { return !y.closed && !plmTrim(y.pjPlm).length && pohKey(y.model) === k; })[0]; if (!l) return x;
+    l.pjPlm = A; touch('cases', l); any = true; var r = Object.assign({}, x); delete r.plm; return r;
+  });
+  if (any) { o.pjMods = N; touch('cases', o); }
+  return any;
+}
+function pohPlmRow(o, m, A, q, name, live, pre) {
+  var known = /^\d+$/.test(q) && +q > 0, n = known ? Math.min(+q, PLM_MAX) : 1, N = Math.max(n, known ? A.length : A.length + 1), over = known ? A.length - n : 0, h = '';
+  for (var j = 0; j < N; j++) {
+    var more = !known && j === A.length && j > 0;   // 대수를 모를 때 끝에 하나 더 = 꼭 채울 칸이 아니라 느낌표 없음
+    h += '<span class="poplmu">' + (N > 1 ? '<span class="poplmn">' + (j + 1) + '</span>' : '') + pohTa(o, j, 'p' + m, A[j] || '', more ? '더 있으면' : '확인 필요', 'poplmi' + (more ? ' nobang' : '') + (over > 0 && j >= n ? ' over' : ''), pre + (name ? name + ' ' : '') + 'PLM Code' + (N > 1 ? ' ' + (j + 1) : ''), 'pohPlmSet', 'poplm', live) + '</span>';
+  }
+  return '<div class="trkr poln powb poplm" role="row" data-id="' + o.id + '"><span class="potr"></span><div class="powbc"><span class="powbt">PLM Code</span>' + (name ? '<span class="poplmm">' + esc(name) + '</span>' : '') + '<span class="poplmc">' + h +
+    (over > 0 ? '<span class="pown r">수량(' + n + '대)보다 ' + over + '개 많음</span>' : '') + '</span></div></div>';
+}
+function pohPlmRows(l, self, M, live, pre) {
+  var parts = pohKindOf(self ? l : IX.cs[l.parent]) === 'parts', Q = function (q) { return parts ? '' : q; };
+  if (!self) { var E = pohLotEff(IX.cs[l.parent])[l.id]; return pohPlmRow(l, 0, plmTrim(l.pjPlm), Q(E ? E.q : qtyBare(l.qty)), '', live, pre); }
+  return M.map(function (x, m) { return pohPlmRow(l, m, plmTrim(x.plm), Q(qtyBare(x.q)), M.length > 1 ? x.m || '모델 ' + (m + 1) : '', live, pre); }).join('');
+}
+function plmAt(el) { var o = IX.cs[el.getAttribute('data-id')], r = /^p(\d+)$/.exec(el.getAttribute('data-f') || ''); return o && !o.closed && r ? { o: o, m: +r[1], j: parseInt(el.getAttribute('data-k'), 10) } : null; }
+CHG.pohPlmSet = function (el) {
+  var T = plmAt(el); if (!T) return false;
+  var v = keepLine(el.value).trim(), sel = '[data-fk="' + el.getAttribute('data-fk') + '"]', A = plmGet(T.o, T.m); if ((A[T.j] || '') === v) { showSaved(sel, v); return false; }
+  change(function () { while (A.length <= T.j) A.push(''); A[T.j] = v; plmPut(T.o, T.m, A); });
+  showSaved(sel, v); return true;
+};
+/* 붙여 넣은 글 → 코드들. "모델 = 번호" 꼴이면 번호만(5자리 넘는 숫자가 있으면 그것만), 아니면 줄 · 칸(탭) · 쉼표로 나눔 */
+function plmSplit(t) {
+  var W = String(t || '').split(/[\s,;=]+/).filter(Boolean), D = W.filter(function (x) { return /^\d{5,}$/.test(x); });
+  return D.length ? D : String(t || '').split(/[\r\n\t,;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+}
+if (SJ && typeof document !== 'undefined') document.addEventListener('paste', function (e) {
+  var el = e.target; if (!el || !el.classList || !el.classList.contains('poplmi') || el.readOnly) return;
+  var t = e.clipboardData && e.clipboardData.getData('text') || '', L = plmSplit(t), T = plmAt(el); if (!T || !L.length || L.length === 1 && L[0] === t) return;   // 코드 하나 = 보통 붙여 넣기
+  e.preventDefault();
+  if (L.length === 1) { el.setRangeText(L[0], el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
+  var A = plmGet(T.o, T.m), fk = el.getAttribute('data-fk'); el.value = el.defaultValue; ui.focus = fk;
+  change(function () { while (A.length < T.j) A.push(''); L.forEach(function (x, i) { A[T.j + i] = x; }); plmPut(T.o, T.m, A); });
+  ui.focus = ''; var q = document.querySelector('[data-fk="' + fk + '"]'); if (q) { pohEd = null; pohNavTo(q); }
+});

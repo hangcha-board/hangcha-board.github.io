@@ -37,7 +37,7 @@ var WK_CASE = {
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
 var WK_CO = { name: '업체 이름', memo: '업체 메모' };
-var WK_MOD = { m: '모델명', q: '판매 수량', up: '단가', mt: '물리는 Main Tool', w: '방식', cap: '최대 처리 용량', gs: '처리 가스', nf: '세정 가스(NF3)', slm: '총 배기량', 'in': '인렛 수', ch: '채널 수', x: '비고', u: '기타 수', cn: '칠러 연결', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
+var WK_MOD = { m: '모델명', q: '판매 수량', up: '단가', plm: 'PLM Code', mt: '물리는 Main Tool', w: '방식', cap: '최대 처리 용량', gs: '처리 가스', nf: '세정 가스(NF3)', slm: '총 배기량', 'in': '인렛 수', ch: '채널 수', x: '비고', u: '기타 수', cn: '칠러 연결', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
 var WK_SUC = { t: '팀', n: '인원', nm: '이름', lv: '세부' };   // Set-up 출장 인원 줄(65-sud.js suCrew)
 var WK_SUP = { t: '내용', ok: '체크', lv: '하위' };   // Set-up 현장 대응 계획 줄(suPlan)
 var WK_TOOL = { t: '장비명', chm: '사용 챔버 수', p: 'Process', s: '공정', sp: '공정', ch: '채널 수', inl: '인렛 수', cn: '연결', slm: '총 배기량', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
@@ -79,7 +79,7 @@ function wkFields(cn, o, r) {
   var keys = Object.keys(Object.assign({}, o, r));
   keys.forEach(function (k) {
     var lab = D[k] || (cn === 'cases' && /^dest\d*$/.test(k) ? '도착지' + (k === 'dest' ? '' : ' #' + (+k.slice(4) + 1)) : '');
-    if (cn === 'cases' && (k === 'pjMods' || k === 'pjTools' || k === 'pjChT')) return;
+    if (cn === 'cases' && (k === 'pjMods' || k === 'pjTools' || k === 'pjChT' || k === 'pjPlm')) return;
     if (!lab) return;
     var a = wkFmt(k, o[k], cn), b = wkFmt(k, r[k], cn); if (a !== b) out.push({ p: k, l: lab, a: a, b: b });
   });
@@ -88,6 +88,8 @@ function wkFields(cn, o, r) {
     wkList(o.pjTools, r.pjTools, 'pjTools', 'Main Tool', WK_TOOL, out, false, r.id);
     if (o.suCrew || r.suCrew) wkList(Array.isArray(o.suCrew) ? o.suCrew : o.suTeam || o.suPpl ? [{ t: String(o.suTeam || ''), n: String(o.suPpl || '') }] : [], r.suCrew, 'suCrew', 'Set-up 출장 인원', WK_SUC, out, false, r.id);   // 옛 판 값(지원 팀 · 인원) = 첫 줄로 견줌(옮겨진 것은 바뀐 게 아님)
     if (o.suPlan || r.suPlan) wkList(o.suPlan, r.suPlan, 'suPlan', 'Set-up 현장 대응 계획', WK_SUP, out, false, r.id);
+    var PA = o.pjPlm || [], PB = r.pjPlm || [];   // 수주 158: 장비마다 한 줄
+    for (var pi = 0; pi < Math.max(PA.length, PB.length); pi++) { var p0 = PA[pi] || '', p1 = PB[pi] || ''; if (p0 !== p1) out.push({ p: 'pjPlm.' + pi, l: 'PLM Code ' + (pi + 1), a: p0, b: p1 }); }
     var A = o.pjChT || [], B = r.pjChT || [];
     for (var j = 0; j < Math.max(A.length, B.length); j++) { var a = wkFmt('chT', A[j]), b = wkFmt('chT', B[j]); if (a !== b) out.push({ p: 'pjChT.' + j, l: 'Ch' + (j + 1) + ' 온도', a: a, b: b }); }
   }
@@ -117,7 +119,7 @@ function wkList(A, B, key, nm, D, out, first, rid) {
       if (!D[k] || (first && (k === 'm' || k === 'q'))) return;
       if (Array.isArray(x[k]) || Array.isArray(y[k])) {
         var P = x[k] || [], Q = y[k] || [];
-        for (var c = 0; c < Math.max(P.length, Q.length); c++) { var a1 = wkFmt(k, P[c]), b1 = wkFmt(k, Q[c]); if (a1 !== b1 && !(a1 === '' && wkHintAt(rid, i, k, c) === false)) out.push({ p: key + '.' + i + '.' + k + '.' + c, l: who + ' · Ch' + (c + 1) + ' ' + D[k], a: a1, b: b1 }); }
+        for (var c = 0; c < Math.max(P.length, Q.length); c++) { var a1 = wkFmt(k, P[c]), b1 = wkFmt(k, Q[c]); if (a1 !== b1 && !(k !== 'plm' && a1 === '' && wkHintAt(rid, i, k, c) === false)) out.push({ p: key + '.' + i + '.' + k + '.' + c, l: who + (k === 'plm' ? ' · PLM Code ' + (c + 1) : ' · Ch' + (c + 1) + ' ' + D[k]), a: a1, b: b1 }); }
         return;
       }
       var a = wkFmt(k, x[k]), b = wkFmt(k, y[k]); if (a !== b && !(a === '' && wkHintAt(rid, i, k) === false)) out.push({ p: key + '.' + i + '.' + k, l: who + ' · ' + D[k], a: a, b: b });

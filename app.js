@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":216};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:19"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":217};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"],"217":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:39","217":"2026.12.22 12:51"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1268,7 +1268,7 @@ document.addEventListener('keydown', function (e) {
   var k = (e.key || '').toLowerCase();
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y') && mode && !ui.modal) {
     var tg = el && el.tagName;
-    var ebl = SJ && tg === 'TEXTAREA' && el.classList.contains('tedit') && !el.value && k === 'z' && !e.shiftKey && IX.item[ui.editItem]; ebl = ebl && ebl.bl && !ebl.text;   // "같은 계층" 단추로 막 만든 빈 줄에 커서가 있을 때 = 그 줄 만든 것부터 되돌림(수주 158)
+    var ebl = SJ && tg === 'TEXTAREA' && el.classList.contains('tedit') && !el.value && k === 'z' && !e.shiftKey && IX.item[ui.editItem]; ebl = ebl && ebl.bl && !ebl.text;   // "같은 계층" 단추로 막 만든 빈 줄에 커서가 있을 때 = 그 줄 만든 것부터 되돌림(수주 159)
     if (!ebl && (tg === 'INPUT' && el.type !== 'checkbox' || tg === 'TEXTAREA' || tg === 'SELECT') && !(el.classList && el.classList.contains('pnav'))) return;   // 엑셀식 "고른 상태" 칸(pnav, 글 안 치는 중)에선 앱 되돌리기(사용자 12/19 "+ 누르자마자 Ctrl+Z 안 되잖아")
     e.preventDefault(); if (ebl) { ui.editItem = ''; ui.focus = ''; }
     var isRedo = k === 'y' || e.shiftKey;
@@ -4397,7 +4397,7 @@ if (!TOUCH) {
     if (nf || !it) return;
     if (nid && IX.item[nid]) { ui.focus = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.cur = { t: 'i', id: nid }; sjMarkCur(); }
   };
-  /* 다음 줄이 "같은 계층"으로 만든 빈 줄이면 고르지 않고 바로 커서(수주 158: 이어서 한글로 쳐도 첫 글자가 안 사라지게) */
+  /* 다음 줄이 "같은 계층"으로 만든 빈 줄이면 고르지 않고 바로 커서(수주 159: 이어서 한글로 쳐도 첫 글자가 안 사라지게) */
   var sjBlankEd = function (id) { var x = IX.item[id]; if (!x || !x.bl || x.text) return false; ui.cur = null; ui.editItem = id; ui.focus = 'tedit'; render(); return true; };
   /* 수주 앱: 아래 칸이 줄이면 고르고, 입력줄이면 거기서 바로 쓰기 (같은 묶음 안) */
   var sjTeditDone = function (el) {
@@ -6013,13 +6013,15 @@ function dupRemap(o, M) {
   if (o && typeof o === 'object') { var r = {}; Object.keys(o).forEach(function (k) { r[k] = dupRemap(o[k], M); }); return r; }
   return typeof o === 'string' && Object.prototype.hasOwnProperty.call(M, o) ? M[o] : o;
 }
+/* 장비마다 하나뿐인 번호(PLM Code)는 복제본에서 비움 */
+function dupUniq(c) { delete c.pjPlm; if (Array.isArray(c.pjMods)) c.pjMods.forEach(function (x) { if (x) delete x.plm; }); }
 /* PO · 항차 묶음(cases)과 그 안의 줄 · 기록 · 메모를 새 id로 통째 복사. M = 미리 정한 id 바꿈(업체째 복제 때 업체 id) */
 function dupBundle(cases, M) {
   M = M || {}; var S = {};
   cases.forEach(function (c) { M[c.id] = uid(); S[c.id] = 1; });
   var R = {};
   ['items', 'logs', 'notes'].forEach(function (k) { R[k] = (doc[k] || []).filter(function (r) { return !r.del && S[r.caseId]; }); R[k].forEach(function (r) { M[r.id] = uid(); }); });
-  var t = now(), out = cases.map(function (c) { var n = dupRemap(clone(c), M); n.c = (c.c || t); return n; });
+  var t = now(), out = cases.map(function (c) { var n = dupRemap(clone(c), M); n.c = (c.c || t); dupUniq(n); return n; });
   ['items', 'logs', 'notes'].forEach(function (k) { R[k].forEach(function (r) { put(k, dupRemap(clone(r), M)); }); });
   out.forEach(function (n) { put('cases', n); });
   return out;
@@ -6202,6 +6204,7 @@ function bangOwner(el) { var r = el.classList.contains('poneed') ? el.closest('.
 function bangKey(el) {
   if (el.classList.contains('poneed')) return 'dest';
   var fk = el.getAttribute('data-fk') || '', id = el.getAttribute('data-id') || ''; if (!fk || !id) return '';
+  if (/^poplm-/.test(fk)) return 'poplm-' + el.getAttribute('data-f');   // PLM Code = 한 줄(항차 · 모델)이 한 열쇠
   return fk.replace('-' + id, '').replace(/-(lo|hi)$/, '-chT');
 }
 function bangIsOff(o, k) { return !!(o && k && o.pjOk && o.pjOk[k]); }
@@ -6232,7 +6235,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('input', fu
 function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 지우고 뒤 모델 열쇠는 한 칸씩 당김 (없앤 느낌표 pjOk · RFQ 값 pjRfq 둘 다)
   ['pjOk', 'pjRfq'].forEach(function (f) {
     if (!c[f]) return; var m = {}, M = c[f];
-    Object.keys(M).forEach(function (k) { var r = /^(pohm|pohq)-(\d+)-(.*)$/.exec(k); if (!r) { m[k] = M[k]; return; } if (+r[2] === i) return; m[r[1] + '-' + (+r[2] > i ? +r[2] - 1 : +r[2]) + '-' + r[3]] = M[k]; });
+    Object.keys(M).forEach(function (k) { var p = /^poplm-p(\d+)$/.exec(k); if (p) { if (+p[1] !== i) m['poplm-p' + (+p[1] > i ? +p[1] - 1 : +p[1])] = M[k]; return; } var r = /^(pohm|pohq)-(\d+)-(.*)$/.exec(k); if (!r) { m[k] = M[k]; return; } if (+r[2] === i) return; m[r[1] + '-' + (+r[2] > i ? +r[2] - 1 : +r[2]) + '-' + r[3]] = M[k]; });
     c[f] = m;
   });
 }
@@ -7537,7 +7540,7 @@ function trkVal(el) {
 /* 엑셀처럼: 칸 사이 이동 */
 function trkGo(el, dr, dc) {
   var row = el.closest('.trkr'), tb = el.closest('.trk'); if (!row || !tb) return '';
-  var R = [].slice.call(tb.querySelectorAll('.trkr[data-id]')), cells = function (r) { return [].filter.call(r.querySelectorAll('input.trkin'), function (x) { return !x.readOnly; }); };
+  var R = [].slice.call(tb.querySelectorAll('.trkr[data-id]:not(.powb)')), cells = function (r) { return [].filter.call(r.querySelectorAll('input.trkin'), function (x) { return !x.readOnly; }); };
   var ri = R.indexOf(row), ci = cells(row).indexOf(el);
   if (dc) { ci += dc; if (ci < 0) { ri--; ci = 99; } else if (ci >= cells(row).length) { ri++; ci = 0; } }
   else ri += dr;
@@ -8816,6 +8819,7 @@ function pohAutoFill() {
       if (e.q !== qtyBare(l.qty)) { l.qty = e.q; ch = true; }
       if (ch) { touch('cases', l); any = true; } });
   });
+  doc.cases.forEach(function (o) { if (!o.del && !o.closed && !isLot(o) && plmHand(o)) any = true; });
   return any;
 }
 /* 선적 띠: [n] 항차 ┬ 항차마다 한 줄 = 항차 · 모델 × 수량 · 운송(해운 | 항공) · D-n 출하일(요일) ─ +소요일 → 희망 도착일 · 도착지 (도착 예정은 12/19 사용자 "빼", 저장 값 pjEta 그대로) */
@@ -8922,6 +8926,7 @@ function pohShipHtml(c, lots, live) {
     h += '<div class="trkr poln' + (i === 0 ? ' f' : '') + (last ? ' l' : '') + (l.closed && !c.closed ? ' closed' : '') + (W.sb && !l.pjShipDone ? ' shipbad' : '') + (l.pjShipDone ? ' shipdone' : '') + (SH ? ' sh-' + SH.k : '') + (ui.sel === l.id ? ' cur' : '') + '" role="row" data-id="' + l.id + '"' + (SH ? ' title="' + SH.t + '"' : '') + '>' +
       '<span class="potr"><button type="button" class="trkn' + pohLotTag(self ? '단일' : pohLotLab(l, i)) + '" data-a="goCase" data-id="' + (self ? c.id : l.id) + '" title="' + (self ? '\ud56d\ucc28를 나누지 않은 P\u004f (한 번에 출하)' : '이 \ud56d\ucc28 고르기 (왼쪽 목록과 같음)') + '" tabindex="-1">' + esc(self ? '단일' : pohLotLab(l, i)) + '</button></span>' +
       pohMQ(l, lv, self, M) + '<div class="trkc pomode" data-f="mode">' + pohPick(l, 'mode', l.mode || '', SHIPMODES, (self ? '' : pohLotLab(l, i) + ' ') + '운송 방식', lv) + '<span class="pomsep" aria-hidden="true">·</span>' + pohPick(l, 'pjInco', pohIncoOf(l, c), POH_INCO, (self ? '' : pohLotLab(l, i) + ' ') + '인코텀즈', lv) + '</div>' + cell('pjShip') + pohDaysCell(l, lv) + cell('date') + pohDestCell(l, c, lv) + '<span class="powc"></span></div>' +
+      pohPlmRows(l, self, M, lv, self ? '' : pohLotLab(l, i) + ' ') +   // 장비마다 PLM Code(수주 158)
       (l.pjShipDone ? pohTkRow(l, lv, self ? '' : pohLotLab(l, i) + ' ') : '') + pohSplitRows(l, lv, tail);   // 출하 완료 = 바로 밑 하위 줄 "운송장"(수주 113)
   });
   return h + '</div></div>' + pohWarnHtml(c, lots) + pohCust(c, live) + '</div></div>' + pohSetupHtml(c, lots, live);   // Set-up = 3번 판(수주 110). 맨 아래 = 판매 구도 | Deliver to (12/20 사용자 "선적 제일 아랫부분에")
@@ -9154,6 +9159,7 @@ function pohGeo(el, d) {
       var ov = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top); if (ov < Math.min(r.height, b.height) * 0.5) return;
       var dx = d === 'r' ? b.left - r.right : r.left - b.right; if (dx < -2) return; s = dx;
     } else {
+      if (x.classList.contains('ponin') && el.closest('.poplm')) return;   // PLM Code 칸에서 ↑ ↓ = 항차 줄 사이(왼쪽 가운데 [n] 항차 칸으로 안 샘)
       var dy = d === 'd' ? b.top - r.bottom : r.top - b.bottom; if (dy < -2) return;
       s = Math.round(dy / 8) * 100000 + Math.abs(b.left - r.left);   // 가장 가까운 줄 → 그 줄에서 왼쪽 끝이 가장 가까운 칸(같은 칸 줄)
     }
@@ -9316,6 +9322,66 @@ CHG.pohSuSet = function (el) {
   change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });
   showSaved('[data-fk="' + fk + '"]', v); return true;
 };
+
+/* ── PLM Code = 나가는 장비마다 고유 번호(수주 158, 12/22 사용자 "장비마다 고유 번호가 있어. 그걸 적을 수 있게" · "PLM Code 라고 적어줘") ──
+ * 선적 항차 줄 바로 밑 하위 줄(운송장 줄과 같은 가지 선). 칸 수 = 그 항차 대수, 2대부터 앞에 번호 1 · 2 · 3. 대수를 모르거나 파츠면 한 칸(적으면 빈 칸이 하나 더).
+ * 항차를 안 나눈 P\u004f는 모델마다 한 줄(모델이 둘 이상이면 줄 앞에 모델명). 엑셀 등에서 여러 개를 붙여 넣으면 그 칸부터 차례로 들어감.
+ * 대수를 줄여도 적힌 코드는 안 숨김 → 남는 칸으로 보이고 "수량보다 n개 많음". 느낌표는 빈 칸마다, 우클릭으로 없애면 그 줄 전부(모델에 코드 하나만 쓰는 경우 한 번에). 복제하면 코드는 비움(48-dup).
+ * 저장(더하기만) = 항차 l.pjPlm ['…', …], 안 나눈 P\u004f는 모델 줄 pjMods[i].plm → 항차로 나누면 같은 모델 항차로 옮겨 감(plmHand) */
+var PLM_MAX = 60;
+function plmTrim(A) { var L = (Array.isArray(A) ? A : []).map(function (x) { return String(x || '').trim(); }); while (L.length && !L[L.length - 1]) L.pop(); return L; }
+function plmGet(o, m) { return plmTrim(isLot(o) ? o.pjPlm : (pohMods(o, pohLots(o))[m] || {}).plm); }
+function plmPut(o, m, A) {   // change() 안에서
+  A = plmTrim(A);
+  if (isLot(o)) { if (A.length) o.pjPlm = A; else delete o.pjPlm; }
+  else { var lots = pohLots(o), M = pohMods(o, lots); if (!M[m]) return; if (A.length) M[m].plm = A; else delete M[m].plm; pohModsPut(o, lots, M); }
+  touch('cases', o);
+}
+function plmHand(o) {   // 항차로 나눈 P\u004f의 모델 줄에 남은 코드 → 그 모델 첫 항차(비어 있을 때만)
+  if (!Array.isArray(o.pjMods) || !o.pjMods.some(function (x) { return x && plmTrim(x.plm).length; })) return false;
+  var L = lotsOfOrder(o), any = false; if (!L.length) return false;
+  var N = o.pjMods.map(function (x) {
+    var A = plmTrim(x && x.plm), k = A.length && pohKey(x.m), l = k && L.filter(function (y) { return !y.closed && !plmTrim(y.pjPlm).length && pohKey(y.model) === k; })[0]; if (!l) return x;
+    l.pjPlm = A; touch('cases', l); any = true; var r = Object.assign({}, x); delete r.plm; return r;
+  });
+  if (any) { o.pjMods = N; touch('cases', o); }
+  return any;
+}
+function pohPlmRow(o, m, A, q, name, live, pre) {
+  var known = /^\d+$/.test(q) && +q > 0, n = known ? Math.min(+q, PLM_MAX) : 1, N = Math.max(n, known ? A.length : A.length + 1), over = known ? A.length - n : 0, h = '';
+  for (var j = 0; j < N; j++) {
+    var more = !known && j === A.length && j > 0;   // 대수를 모를 때 끝에 하나 더 = 꼭 채울 칸이 아니라 느낌표 없음
+    h += '<span class="poplmu">' + (N > 1 ? '<span class="poplmn">' + (j + 1) + '</span>' : '') + pohTa(o, j, 'p' + m, A[j] || '', more ? '더 있으면' : '확인 필요', 'poplmi' + (more ? ' nobang' : '') + (over > 0 && j >= n ? ' over' : ''), pre + (name ? name + ' ' : '') + 'PLM Code' + (N > 1 ? ' ' + (j + 1) : ''), 'pohPlmSet', 'poplm', live) + '</span>';
+  }
+  return '<div class="trkr poln powb poplm" role="row" data-id="' + o.id + '"><span class="potr"></span><div class="powbc"><span class="powbt">PLM Code</span>' + (name ? '<span class="poplmm">' + esc(name) + '</span>' : '') + '<span class="poplmc">' + h +
+    (over > 0 ? '<span class="pown r">수량(' + n + '대)보다 ' + over + '개 많음</span>' : '') + '</span></div></div>';
+}
+function pohPlmRows(l, self, M, live, pre) {
+  var parts = pohKindOf(self ? l : IX.cs[l.parent]) === 'parts', Q = function (q) { return parts ? '' : q; };
+  if (!self) { var E = pohLotEff(IX.cs[l.parent])[l.id]; return pohPlmRow(l, 0, plmTrim(l.pjPlm), Q(E ? E.q : qtyBare(l.qty)), '', live, pre); }
+  return M.map(function (x, m) { return pohPlmRow(l, m, plmTrim(x.plm), Q(qtyBare(x.q)), M.length > 1 ? x.m || '모델 ' + (m + 1) : '', live, pre); }).join('');
+}
+function plmAt(el) { var o = IX.cs[el.getAttribute('data-id')], r = /^p(\d+)$/.exec(el.getAttribute('data-f') || ''); return o && !o.closed && r ? { o: o, m: +r[1], j: parseInt(el.getAttribute('data-k'), 10) } : null; }
+CHG.pohPlmSet = function (el) {
+  var T = plmAt(el); if (!T) return false;
+  var v = keepLine(el.value).trim(), sel = '[data-fk="' + el.getAttribute('data-fk') + '"]', A = plmGet(T.o, T.m); if ((A[T.j] || '') === v) { showSaved(sel, v); return false; }
+  change(function () { while (A.length <= T.j) A.push(''); A[T.j] = v; plmPut(T.o, T.m, A); });
+  showSaved(sel, v); return true;
+};
+/* 붙여 넣은 글 → 코드들. "모델 = 번호" 꼴이면 번호만(5자리 넘는 숫자가 있으면 그것만), 아니면 줄 · 칸(탭) · 쉼표로 나눔 */
+function plmSplit(t) {
+  var W = String(t || '').split(/[\s,;=]+/).filter(Boolean), D = W.filter(function (x) { return /^\d{5,}$/.test(x); });
+  return D.length ? D : String(t || '').split(/[\r\n\t,;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+}
+if (SJ && typeof document !== 'undefined') document.addEventListener('paste', function (e) {
+  var el = e.target; if (!el || !el.classList || !el.classList.contains('poplmi') || el.readOnly) return;
+  var t = e.clipboardData && e.clipboardData.getData('text') || '', L = plmSplit(t), T = plmAt(el); if (!T || !L.length || L.length === 1 && L[0] === t) return;   // 코드 하나 = 보통 붙여 넣기
+  e.preventDefault();
+  if (L.length === 1) { el.setRangeText(L[0], el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
+  var A = plmGet(T.o, T.m), fk = el.getAttribute('data-fk'); el.value = el.defaultValue; ui.focus = fk;
+  change(function () { while (A.length < T.j) A.push(''); L.forEach(function (x, i) { A[T.j + i] = x; }); plmPut(T.o, T.m, A); });
+  ui.focus = ''; var q = document.querySelector('[data-fk="' + fk + '"]'); if (q) { pohEd = null; pohNavTo(q); }
+});
 
 /* ───────── 업무 분장 탭 (수주 12/19 밤 사용자: "탭 하나 추가해. 업무 분장 … 이것도 전부 똑같이 적고 엔터 엔터" · "팀 적는 열이랑 내용 적는 란만 구분해줘") ─────────
  * 위쪽 크롬 탭 판 | 모듈 틀 | 업무 분장 (ui.tplView 2). 표 = 두 열뿐: 왼쪽 좁은 팀 열(색 다른 바탕) · 오른쪽 넓은 내용 열.
@@ -10631,8 +10697,9 @@ function presTrim(root) {
   [].forEach.call(sc.querySelectorAll('.posu .posur[data-id]'), function (r) { var F = r.querySelectorAll(PRES_F), on = [].some.call(F, function (y) { return !presEmpty(y); });
     [].forEach.call(r.children, function (c) { if (!on) hide(c); else if (c.matches('.posuc') && !c.querySelector('.sudfixed') && ![].some.call(c.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })) c.classList.add('presv'); });
   });
+  [].forEach.call(sc.querySelectorAll('.poh .poplm'), function (r) { var F = [].slice.call(r.querySelectorAll('.poplmi')); if (F.every(presEmpty)) hide(r); else F.forEach(function (y) { if (presEmpty(y)) hide(y.closest('.poplmu')); }); });   // PLM Code: 다 비면 줄째, 일부만 비면 그 칸만
   [].forEach.call(sc.querySelectorAll(PRES_F), function (x) {
-    if (!presEmpty(x) || x.closest('.apg') || x.closest('.posu')) return;   // Task 카드 안은 줄 단위로만(아래)
+    if (!presEmpty(x) || x.classList.contains('poplmi') || x.closest('.apg') || x.closest('.posu')) return;   // Task 카드 안은 줄 단위로만(아래)
     if (x.closest('.trkc')) { var tc = x.closest('.trkc'); if (![].some.call(tc.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); }) && !tc.querySelector('.trkro')) tc.classList.add('presv'); else x.classList.add('presv'); return; }   // 선적 줄 = 열 자리는 둠(같은 칸 안 빈 것 하나만이면 그것만 자리 두고 안 보임)
     var u = x; while (u.parentNode && !u.parentNode.matches(PRES_CELL + ', .pobc, .pocv, .posrow, .pohd') && u.parentNode.querySelectorAll(PRES_F).length === 1) u = u.parentNode;
     hide(u); var k = u.previousElementSibling; if (k && k.classList.contains('pok')) hide(k);
@@ -10822,7 +10889,7 @@ var WK_CASE = {
 };
 var WK_ITEM = { text: '내용', side: '상태', who: '누구 답', due: '날짜', pids: '담당', urg: '급한 정도', fail: '안 됨', kind: '종류', dept: '부서', when: '언제', at: '일어난 날', par: '윗줄과 동시에', ended: '끝냄' };
 var WK_CO = { name: '업체 이름', memo: '업체 메모' };
-var WK_MOD = { m: '모델명', q: '판매 수량', up: '단가', mt: '물리는 Main Tool', w: '방식', cap: '최대 처리 용량', gs: '처리 가스', nf: '세정 가스(NF3)', slm: '총 배기량', 'in': '인렛 수', ch: '채널 수', x: '비고', u: '기타 수', cn: '칠러 연결', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
+var WK_MOD = { m: '모델명', q: '판매 수량', up: '단가', plm: 'PLM Code', mt: '물리는 Main Tool', w: '방식', cap: '최대 처리 용량', gs: '처리 가스', nf: '세정 가스(NF3)', slm: '총 배기량', 'in': '인렛 수', ch: '채널 수', x: '비고', u: '기타 수', cn: '칠러 연결', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
 var WK_SUC = { t: '팀', n: '인원', nm: '이름', lv: '세부' };   // Set-up 출장 인원 줄(65-sud.js suCrew)
 var WK_SUP = { t: '내용', ok: '체크', lv: '하위' };   // Set-up 현장 대응 계획 줄(suPlan)
 var WK_TOOL = { t: '장비명', chm: '사용 챔버 수', p: 'Process', s: '공정', sp: '공정', ch: '채널 수', inl: '인렛 수', cn: '연결', slm: '총 배기량', chQ: '확인 필요', chT: '온도', chL: '위치', chM: '제어', chW: 'Switching' };
@@ -10864,7 +10931,7 @@ function wkFields(cn, o, r) {
   var keys = Object.keys(Object.assign({}, o, r));
   keys.forEach(function (k) {
     var lab = D[k] || (cn === 'cases' && /^dest\d*$/.test(k) ? '도착지' + (k === 'dest' ? '' : ' #' + (+k.slice(4) + 1)) : '');
-    if (cn === 'cases' && (k === 'pjMods' || k === 'pjTools' || k === 'pjChT')) return;
+    if (cn === 'cases' && (k === 'pjMods' || k === 'pjTools' || k === 'pjChT' || k === 'pjPlm')) return;
     if (!lab) return;
     var a = wkFmt(k, o[k], cn), b = wkFmt(k, r[k], cn); if (a !== b) out.push({ p: k, l: lab, a: a, b: b });
   });
@@ -10873,6 +10940,8 @@ function wkFields(cn, o, r) {
     wkList(o.pjTools, r.pjTools, 'pjTools', 'Main Tool', WK_TOOL, out, false, r.id);
     if (o.suCrew || r.suCrew) wkList(Array.isArray(o.suCrew) ? o.suCrew : o.suTeam || o.suPpl ? [{ t: String(o.suTeam || ''), n: String(o.suPpl || '') }] : [], r.suCrew, 'suCrew', 'Set-up 출장 인원', WK_SUC, out, false, r.id);   // 옛 판 값(지원 팀 · 인원) = 첫 줄로 견줌(옮겨진 것은 바뀐 게 아님)
     if (o.suPlan || r.suPlan) wkList(o.suPlan, r.suPlan, 'suPlan', 'Set-up 현장 대응 계획', WK_SUP, out, false, r.id);
+    var PA = o.pjPlm || [], PB = r.pjPlm || [];   // 수주 158: 장비마다 한 줄
+    for (var pi = 0; pi < Math.max(PA.length, PB.length); pi++) { var p0 = PA[pi] || '', p1 = PB[pi] || ''; if (p0 !== p1) out.push({ p: 'pjPlm.' + pi, l: 'PLM Code ' + (pi + 1), a: p0, b: p1 }); }
     var A = o.pjChT || [], B = r.pjChT || [];
     for (var j = 0; j < Math.max(A.length, B.length); j++) { var a = wkFmt('chT', A[j]), b = wkFmt('chT', B[j]); if (a !== b) out.push({ p: 'pjChT.' + j, l: 'Ch' + (j + 1) + ' 온도', a: a, b: b }); }
   }
@@ -10902,7 +10971,7 @@ function wkList(A, B, key, nm, D, out, first, rid) {
       if (!D[k] || (first && (k === 'm' || k === 'q'))) return;
       if (Array.isArray(x[k]) || Array.isArray(y[k])) {
         var P = x[k] || [], Q = y[k] || [];
-        for (var c = 0; c < Math.max(P.length, Q.length); c++) { var a1 = wkFmt(k, P[c]), b1 = wkFmt(k, Q[c]); if (a1 !== b1 && !(a1 === '' && wkHintAt(rid, i, k, c) === false)) out.push({ p: key + '.' + i + '.' + k + '.' + c, l: who + ' · Ch' + (c + 1) + ' ' + D[k], a: a1, b: b1 }); }
+        for (var c = 0; c < Math.max(P.length, Q.length); c++) { var a1 = wkFmt(k, P[c]), b1 = wkFmt(k, Q[c]); if (a1 !== b1 && !(k !== 'plm' && a1 === '' && wkHintAt(rid, i, k, c) === false)) out.push({ p: key + '.' + i + '.' + k + '.' + c, l: who + (k === 'plm' ? ' · PLM Code ' + (c + 1) : ' · Ch' + (c + 1) + ' ' + D[k]), a: a1, b: b1 }); }
         return;
       }
       var a = wkFmt(k, x[k]), b = wkFmt(k, y[k]); if (a !== b && !(a === '' && wkHintAt(rid, i, k) === false)) out.push({ p: key + '.' + i + '.' + k, l: who + ' · ' + D[k], a: a, b: b });
@@ -11270,7 +11339,7 @@ function rfqLeft(c) {   // P\u004f와 아직 대조 안 한 RFQ 값 수(P\u004f 
   if (!c || isLot(c) || rfqIs(c)) return 0;
   return rfqOwners(c).reduce(function (n, o) { var m = o.pjRfq || {}; return n + Object.keys(m).filter(function (k) { return m[k] === 2; }).length; }, 0);
 }
-function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에서 셈) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' || k === 'pohr' ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin') || !!el.closest('.sudet'); }
+function rfqSkip(el, k, o) { return !k || k === 'trk-model' || (k === 'trk-qty' && !(o && o.pjQm)) ||   /* 항차 모델 · 자동 수량 = 위 모델 줄에서 따라온 값(모델 줄 쪽에서 셈) */  k === 'pohp-pjStg' || k === 'apf-pjPo' || k === 'pohd' || k === 'pohr' || /^poplm/.test(k) ||   /* 단계 · P\u004f No. · Date = RFQ 값 아님 */  el.readOnly || el.disabled || el.classList.contains('ponin') || !!el.closest('.sudet'); }
 function rfqVal(el, live) { if (el.tagName === 'SELECT' && !live) {   /* 그린 직후엔 selected 표시가 맞고, 막 고른 칸(live)은 지금 값 */ var o = el.querySelector('option[selected]'); return o ? o.value : el.value; } return String(el.value || '').trim(); }
 /* 지금 이 P\u004f 카드에 적혀 있는 칸들 = [{o, k}] (접힌 카드도 그려서 셈) */
 function rfqFilled(c) {

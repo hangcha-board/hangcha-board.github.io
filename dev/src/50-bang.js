@@ -10,6 +10,7 @@ function bangOwner(el) { var r = el.classList.contains('poneed') ? el.closest('.
 function bangKey(el) {
   if (el.classList.contains('poneed')) return 'dest';
   var fk = el.getAttribute('data-fk') || '', id = el.getAttribute('data-id') || ''; if (!fk || !id) return '';
+  if (/^poplm-/.test(fk)) return 'poplm-' + el.getAttribute('data-f');   // PLM Code = 한 줄(항차 · 모델)이 한 열쇠
   return fk.replace('-' + id, '').replace(/-(lo|hi)$/, '-chT');
 }
 function bangIsOff(o, k) { return !!(o && k && o.pjOk && o.pjOk[k]); }
@@ -40,7 +41,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('input', fu
 function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 지우고 뒤 모델 열쇠는 한 칸씩 당김 (없앤 느낌표 pjOk · RFQ 값 pjRfq 둘 다)
   ['pjOk', 'pjRfq'].forEach(function (f) {
     if (!c[f]) return; var m = {}, M = c[f];
-    Object.keys(M).forEach(function (k) { var r = /^(pohm|pohq)-(\d+)-(.*)$/.exec(k); if (!r) { m[k] = M[k]; return; } if (+r[2] === i) return; m[r[1] + '-' + (+r[2] > i ? +r[2] - 1 : +r[2]) + '-' + r[3]] = M[k]; });
+    Object.keys(M).forEach(function (k) { var p = /^poplm-p(\d+)$/.exec(k); if (p) { if (+p[1] !== i) m['poplm-p' + (+p[1] > i ? +p[1] - 1 : +p[1])] = M[k]; return; } var r = /^(pohm|pohq)-(\d+)-(.*)$/.exec(k); if (!r) { m[k] = M[k]; return; } if (+r[2] === i) return; m[r[1] + '-' + (+r[2] > i ? +r[2] - 1 : +r[2]) + '-' + r[3]] = M[k]; });
     c[f] = m;
   });
 }
