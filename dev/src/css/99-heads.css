@@ -1,0 +1,31 @@
+/* ───────── 머리 줄 = 늘 진한 남색 (수주 160, 12/22 사용자 "헤딩은 무조건 색칠해 진하게") ─────────
+ * 대상 = 카드 하나를 여는 제목 줄: 할 일 판 P/O 머리(.tkpoh) · P/O 카드 머리(.pohd) · 간단히 보기 · 모듈 틀 카드 머리(.mhd). 고르든 안 고르든, 접든 펴든 같음.
+ * 안 칠함 = 칸 이름표 · 소제목(우리 장비 · 판매 구도 …) · 업체 이름 줄(카드가 아님).
+ * 색 = 97-ant.css 토큰만. 적는 칸은 흰 칸 그대로라 칸 안(값 · 느낌표 · ▾)은 안 바뀜 */
+html.sj.sj .tkpoh.tkpoh,html.sj.sj .poh .pohd.pohd,html.sj.sj .mcard .mhd.mhd{background:var(--k-hd)!important;color:var(--k-hd-tx)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html.sj.sj .poh .pohd.pohd{border-bottom-color:var(--k-hd)!important}
+html.sj.sj .mcard .mhd.mhd{border-bottom-color:var(--k-hd)!important;border-radius:calc(var(--k-card-r) - 1px) calc(var(--k-card-r) - 1px) 0 0}
+/* 할 일 판: 머리끼리 붙어도(접은 P/O) 갈라 보이게 가는 밝은 선 */
+html.sj.sj .tkpoh.tkpoh{box-shadow:inset 0 1px 0 var(--k-hd-line)!important}
+html.sj.sj .tkpoh.tkpoh:has(.tkpgo:hover){background:var(--k-ac-h)!important}
+html.sj.sj .tkpoh.tkpoh :is(.tkpco,.tkpn,.tkpgo b,.apfold){color:var(--k-hd-tx)!important}
+html.sj.sj .tkpoh.tkpoh :is(.tkpk,.tkpsum,.tkpn.z){color:var(--k-hd-tx2)!important;opacity:1}
+html.sj.sj .tkpoh.tkpoh .pjktag{background:var(--k-on-sel)!important;color:var(--k-sel)!important}
+html.sj .tkpgo .tkpno{box-shadow:0 0 0 1px var(--k-pn-tx)}   /* 번호 딱지 = 흰 테(4번 남색도 진한 면에서 보이게) */
+/* 지금 보는 P/O(고른 것) = 머리색 대신 그 묶음 전체를 남색 굵은 테로 */
+html.sj .main.sj.ap .tkp .apr.tkpo.cur{position:relative}
+html.sj .main.sj.ap .tkp .apr.tkpo.cur::after{content:'';position:absolute;inset:0;z-index:5;border:3px solid var(--k-sel);pointer-events:none}
+/* P/O 카드 머리: 이름표 · 이름 · 화살표 = 밝은 글, 칸은 흰 칸 */
+html.sj.sj .poh .pohd.pohd :is(.pok,.aptn,.popo>.pok){color:var(--k-hd-tx)!important}
+html.sj.sj .poh .pohd.pohd :is(.pjkar,.pohmix,.porfqn,.porfqdn,.apfold){color:var(--k-hd-tx2)!important}
+html.sj.sj .poh .pohd.pohd :is(.dwarn,.porfqc){color:var(--k-hd-warn)!important}
+/* 칸이 투명해지는 때(끝난 P/O · 읽기 전용)는 글만 밝게 */
+html.sj.sj:not(.pres) .poh .pohd.pohd .pgi:is([readonly],:disabled),html.sj.sj:not(.pres) .main.sj .poh .pohd.pohd textarea.apf[readonly]{color:var(--k-hd-tx)!important;-webkit-text-fill-color:var(--k-hd-tx);opacity:1}
+/* 간단히 보기 · 모듈 틀 카드 */
+html.sj.sj .mcard .mhd.mhd .mnm{color:var(--k-hd-tx)!important;background:transparent!important}
+html.sj.sj .mcard .mhd.mhd .mnm:hover{text-decoration:underline;text-underline-offset:3px}
+html.sj.sj .mcard .mhd.mhd :is(.mco,.tcn){color:var(--k-hd-tx2)!important}
+html.sj.sj .mcard .mhd.mhd .mco{background:transparent!important}
+/* 할 일이 카드 밑에 붙는 화면(프레젠테이션 · 인쇄)의 "할 일" 카드 머리 */
+html.sj.sj .main.sj .aptb .apr>.apg.tk4>.aptk>.aptl{background:var(--k-hd)!important;color:var(--k-hd-tx)!important;border-bottom-color:var(--k-hd)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html.sj.sj .main.sj .aptb .apr>.apg.tk4>.aptk>.aptl .apfold{color:var(--k-hd-tx2)!important}

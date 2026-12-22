@@ -2445,6 +2445,18 @@ T['수주 관리표: 한 줄 = P\u004f(세 칸) · 번호 할 일 · 부서 · �
   assert.equal(await p.locator('[data-a="apPrint"], .sjtg, .sjtab').count(), 0, '인쇄 · 배경 · 만약 줄 · 구상 · 보고 단추 없음(12/19 밤)');
   assert.deepEqual(h.errors, []); await h.close();
 };
+T['수주 160: 카드 머리 줄은 늘 진한 남색(사용자 "헤딩은 무조건 색칠해 진하게") — 할 일 판 · P/O 카드 · 간단히 보기, 고르든 말든 · 접든 펴든 · 머리 글 잘 보임 · 고른 P/O = 굵은 테'] = async () => {
+  const d = apDoc(); d.cases.find(x => x.id === 'a2').mini = 1; d.cases.push(Object.assign({}, d.cases.find(x => x.id === 'a1'), { id: 'a3', order: 9 }));
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(500);
+  const chk = (sel) => p.evaluate((sel) => { const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number), a = m[3] == null ? 1 : m[3]; return [0, 1, 2].reduce((t, i) => t + (m[i] * a + [0, 33, 64][i] * (1 - a)) * [.299, .587, .114][i], 0); };
+    return [...document.querySelectorAll(sel)].map(e => { const low = [...e.querySelectorAll('*')].filter(x => x.checkVisibility() && [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && !x.closest('select,textarea,.pjktag,.tkpno')).filter(x => lum(getComputedStyle(x).color) < 150).map(x => x.className + ':' + x.textContent); return [getComputedStyle(e).backgroundColor, low]; }); }, sel);
+  const ok = async (sel, min, t) => { const a = await chk(sel); assert.ok(a.length >= min, t + ' 개수 ' + a.length); a.forEach(x => assert.deepEqual(x, ['rgb(0, 33, 64)', []], t)); };
+  await ok('.tkpoh', 2, '할 일 판 머리'); await ok('.bscroll .poh .pohd', 2, 'P/O 카드 머리');
+  await p.locator('.tkpo:not(.cur) .apfold').first().click(); await Z(); await ok('.tkpo.ft .tkpoh', 1, '접은 머리');
+  assert.deepEqual(await p.$$eval('.tkpo', a => a.map(e => getComputedStyle(e, '::after').borderTopWidth === '3px')), await p.$$eval('.tkpo', a => a.map(e => e.classList.contains('cur'))), '굵은 테 = 고른 P/O만');
+  await p.locator('text=카드로 모아 보기').click(); await Z(); await ok('.mcard .mhd', 1, '간단히 보기 머리');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 /* 수주 159(12/22 사용자 "TASK 지금 여러개로 1,2,3,4 쪼개진거 굳이 쪼개지말고 하나로 합쳐. 내용들도 좀 합쳐주고. 룰은 … 동일해") */
 const tk4Doc = () => {
   const d = apDoc(), c = d.cases.find(x => x.id === 'a1'), t0 = 1766000000000, it = (id, text, o) => Object.assign({ id, u: 1, caseId: 'a1', stepId: '', text, side: 'me', who: '', due: 0, day: 0, wk: '', after: '', ref: '', parent: '', c: t0, m: t0 }, o || {});
