@@ -5392,6 +5392,39 @@ T['수주 154: 모듈 틀을 넣으면 맨 위(12/22 사용자 "모듈 틀 추�
   assert.deepEqual(g.errors, []); await g.close();
 };
 
+T['수주 156: Memo · Scrap Paper ↑ ↓ 한 번에 옆 줄(사용자 "두 번 눌러야 올라가") — 커서가 글 어디든 · 여러 줄 글은 안에서 먼저 · 한글 조합 중 · 새 줄 글 안 잃음'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tn: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(150); await p.waitForTimeout(400);
+  const fk = () => p.evaluate(() => document.activeElement.getAttribute('data-fk')), K = async k => { await p.keyboard.press(k); await Z(); return fk(); };
+  const R = async k => ((await h.doc()).meta.find(x => x.id === k) || { L: [] }).L.map(x => x.t);
+  const cdp = await p.context().newCDPSession(p);
+  for (const k of ['scrap', 'memo']) {
+    await p.click('.ctab[data-tab="' + k + '"]'); await Z(); await p.click('.memonewin');
+    for (const t of ['가나다', '라마바', '사아자']) { await p.keyboard.type(t); await p.keyboard.press('Enter'); await Z(); }
+    assert.deepEqual([await K('ArrowUp'), await K('ArrowUp'), await K('ArrowUp')], ['memo-2', 'memo-1', 'memo-0'], k + ' ↑ 한 번에 한 줄');
+    assert.equal(await K('ArrowUp'), 'memo-0', '맨 윗줄에서는 그대로');
+    assert.deepEqual([await K('ArrowDown'), await K('ArrowDown'), await K('ArrowDown')], ['memo-1', 'memo-2', 'memo-new'], k + ' ↓ 한 번에 한 줄');
+    await K('ArrowUp'); await p.keyboard.press('Home'); await p.keyboard.press('ArrowRight'); assert.equal(await K('ArrowUp'), 'memo-1', '글 가운데에서도'); await p.keyboard.type('!');
+    assert.equal(await K('ArrowUp'), 'memo-0'); assert.equal((await R(k))[1], '라마바!', '고친 글 저장');
+    /* 새 줄 칸에 쓰다 ↑ = 줄로 남기고 윗줄 */
+    await p.click('.memonewin'); await p.keyboard.type('쓰던 줄'); assert.equal(await K('ArrowUp'), 'memo-2'); assert.deepEqual(await R(k), ['가나다', '라마바!', '사아자', '쓰던 줄'], '쓰던 글 안 잃음');
+    /* 줄바꿈 있는 글 · 폭에서 접힌 글 = 안에서 먼저 */
+    await K('ArrowDown'); await p.keyboard.press('Shift+Enter'); await p.keyboard.type('둘째 줄'); assert.equal(await K('ArrowUp'), 'memo-3', '여러 줄 글 안에서'); assert.equal(await K('ArrowUp'), 'memo-2', '첫 줄에서는 윗줄로');
+    await p.click('.memonewin'); await p.keyboard.type('긴 글을 계속 적는다 '.repeat(40)); await p.keyboard.press('Enter'); await Z();
+    const rows = await p.locator('[data-fk="memo-4"]').evaluate(e => Math.round((e.scrollHeight - parseFloat(getComputedStyle(e).paddingTop) * 2) / parseFloat(getComputedStyle(e).lineHeight))); assert.ok(rows >= 2, '접힌 줄 수 ' + rows);
+    assert.equal(await K('ArrowUp'), 'memo-4'); for (let i = 1; i < rows; i++) assert.equal(await K('ArrowUp'), 'memo-4', '접힌 글 안 ' + i); assert.equal(await K('ArrowUp'), 'memo-3', '접힌 글 첫 줄에서 윗줄로 ' + rows);
+    /* 한글 조합 중 ↑: 조합 키만 오는 경우 · 조합 뒤 진짜 ↑가 또 오는 경우 둘 다 한 줄 */
+    for (const real of [false, true]) {
+      await p.click('[data-fk="memo-2"]'); await p.keyboard.press('End');
+      await cdp.send('Input.imeSetComposition', { text: '한', selectionStart: 1, selectionEnd: 1 });
+      await p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Process', code: 'ArrowUp', keyCode: 229, isComposing: true, bubbles: true, cancelable: true })));
+      await cdp.send('Input.insertText', { text: '한' }); if (real) await p.keyboard.press('ArrowUp'); await Z(); await Z();
+      assert.equal(await fk(), 'memo-1', k + ' 조합 중 ↑ 한 번 = 한 줄 (진짜 키 ' + real + ')');
+    }
+    assert.equal((await R(k))[2], '사아자한한', '조합하던 글자 저장');
+  }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {
