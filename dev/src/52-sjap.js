@@ -162,7 +162,7 @@ function apC4(c, lots, open, live) {
   if (R.endedN || show) h += '<button type="button" class="dmore apend" data-a="sjEndMore" data-k="' + ek + '">' + (show ? '끝난 것 접기' : '끝난 것 ' + R.endedN) + '</button>';
   if (rd) h += '</div>';
   lots.forEach(function (l, i) {   // 항차에만 있는 할 일 · 모듈(옛 판에서만 고치던 것) = PO 할 일 밑에 "n항차" 묶음으로, 판 줄과 같은 조작. 없는 항차는 안 그림(새 디자인 요약 보기에서는 할 일 없는 항차도 머리 한 줄 = 출하 → 도착)
-    var has = sjTops(l.id).length; if (!has && !sum) return;
+    var has = sjTops(l.id).length; if (!has && (!sum || (lots.length < 2 && RDM !== 's'))) return;   // 폰 · 넓은 폰: \ud56d\ucc28가 하나뿐이면 출하 → 도착이 요약에 이미 있으니 할 일 없는 빈 묶음은 안 그림(168r2). 모니터('s')는 빈 묶음도 머리 한 줄
     var sh = !!ui.sjf.endOpen[l.id + ':ap'], Q = apUnits(l, sh), lab = '<span class="apl0">' + esc(pohLotLab(l, i)) + ' 할 일</span>';
     h += '<div class="aplot' + (has ? '' : ' rdl0') + '" data-id="' + l.id + '">' + (sum ? '<div class="rdlh">' + lab + rdLotFacts(l) + '</div>' : lab) + apList(l, Q, live, true);
     if (Q.endedN || sh) h += '<button type="button" class="dmore apend" data-a="sjEndMore" data-k="' + l.id + ':ap">' + (sh ? '끝난 것 접기' : '끝난 것 ' + Q.endedN) + '</button>';

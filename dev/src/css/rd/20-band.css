@@ -1,7 +1,7 @@
 /* ───────── P/O 한 줄(.apr.rdb) = [색 번호 | 정보 표 | 그 P/O 할 일] (66-tkp.js rdRowHtml) ─────────
  * 처음 모양 = 요약 보기(.fp): 머리 줄 → 요약 한 줄(.rdg: 무엇을 · 언제 · 어디로 · 목표) → 할 일 묶음이 옆으로 나란히. 요약 줄을 누르면 정보 표(모든 칸)가 펼쳐지고 할 일은 오른쪽 칸으로.
  * 폭: 번호 --rd-no · 정보 표 = 배치 폭 --rd-lw(1144) × --rd-z(자리가 모자랄 때만 통째 축소) · 할 일 --rd-tw. 값은 66-tkp.js rdCalc 가 .main 에 적음.
- * 배치 세 가지(화면 폭으로만 갈림 · 기기를 가리지 않음): .rds 옆(모니터) · .rdv 아래(좁은 창 · 태블릿) · .rdp 폰.
+ * 배치 세 가지(화면 폭으로만 갈림 · 기기를 가리지 않음): .rds 옆(모니터) · .rdv 넓은 폰(폴드 펼침 · 태블릿 세로 · 좁은 창) · .rdp 폰.
  * 머리 줄(진한 남색 + 흰 글, 12/22 사용자 "헤딩은 무조건 진하게")이 줄 전체를 가로지름: 왼쪽 = P/O 가 무엇인지, 오른쪽 = 할 일 · 남은 수.
  * 정보 표를 펼쳤을 때 한쪽이 길면(할 일이 많거나 장비가 많거나) 짧은 쪽이 굴리는 동안 화면 위에 붙어 따라옴 → 긴 P/O 도 정보와 할 일을 같이 봄. */
 .main.rdon .colh.aph0{display:none}                       /* 옛 표 머리("Task") 자리 없음 */
@@ -43,11 +43,11 @@
 .main.rdon .rdg{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr) auto;align-items:stretch;min-height:28px;margin:0;font-size:13px;line-height:18px;background:var(--rd-paper);cursor:pointer}
 .main.rdon .rdgc{display:flex;align-items:baseline;gap:6px;min-width:0;padding:5px 10px;border-left:1px solid var(--rd-grid);white-space:nowrap;overflow:hidden}
 .main.rdon .rdgc:first-child{border-left:0}
-.main.rdon :is(.rdgc,.rdnx,.rdlf)>i{flex:none;font-style:normal;font-size:12px;color:var(--rd-ink3)}
-.main.rdon :is(.rdgc,.rdnx,.rdlf)>b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--rd-ink)}
-.main.rdon :is(.rdgc,.rdnx,.rdlf)>b.rdgx{font-weight:400;color:var(--rd-ink4)}
+.main.rdon :is(.rdgc,.rdnx,.rdlw)>i{flex:none;font-style:normal;font-size:12px;color:var(--rd-ink3)}
+.main.rdon :is(.rdgc,.rdnx,.rdlw)>b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--rd-ink)}
+.main.rdon :is(.rdgc,.rdnx,.rdlw)>b.rdgx{font-weight:400;color:var(--rd-ink4)}
 .main.rdon .rdgc>em{flex:none;font-style:normal;font-size:11.5px;font-weight:700;padding:0 5px;border-radius:3px;background:var(--rd-nv1);color:var(--rd-nv7);line-height:17px}
-.main.rdon :is(.rdgc,.rdlf)>.rdga{flex:none;color:var(--rd-ink4)}
+.main.rdon :is(.rdgc,.rdlw)>.rdga{flex:none;color:var(--rd-ink4)}
 .main.rdon .rdgc.rdg-o{align-items:center;gap:2px;padding:0 8px 0 10px;font-size:12px;font-weight:600;color:var(--rd-ink3)}   /* 요약 줄 오른쪽 끝 "정보 표 ⌄" = 누르면 펼쳐진다는 표시(줄 전체가 단추) */
 .main.rdon .rdg-o svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .main.rdon .rdg:hover .rdg-o{color:var(--rd-nv7)}
@@ -72,43 +72,37 @@
 .main.rdon .rdvb.on{background:var(--rd-nv7);color:#fff}
 .main.rdon .rdvb:focus-visible{outline:2px solid var(--rd-nv7);outline-offset:-2px}
 
-/* ── 아래 배치(.rdv): 창이 좁아 옆에 둘 자리가 없을 때. 정보 표(폭에 맞춰 통째 축소) 아래에 그 P/O 할 일 ── */
-.main.rdon.rdv .apr.rdb{grid-template-columns:var(--rd-no) calc(var(--rd-lw) * var(--rd-z))}
-.main.rdon.rdv .apr.rdb>.rdtk{grid-column:2;grid-row:3;position:static;border-left:0;border-top:1px solid var(--rd-rule)}
+/* ── 좁은 배치 둘(화면 폭으로만 갈림 · 뼈대는 같음): .rdp 폰 · .rdv 넓은 폰(폴드 펼침 · 태블릿 세로 · 좁은 창).
+ * 번호 · 이름 → 요약 → 할 일 → 정보 표(처음엔 접힘). 글씨는 모니터와 같은 크기(이름 줄 14px · 나머지 13px).
+ * .rdv 만 다른 것: 요약 두 칸 · 할 일 묶음을 옆으로 나란히(40-tasks.css) · 정보 표는 줄 폭에 맞춰 통째 축소(--rd-z, 옆으로 안 밀어도 됨).
+ * (168r1 의 .rdv 는 [번호 | 줄인 정보 표 / 할 일] 이라 폴드 펼친 폭 · 아이패드 세로에서 머리 줄 글씨가 7 ~ 9px 였음 → 168r2 에서 폰 뼈대로) ── */
 .main.rdon:is(.rdv,.rdp) .apr.rdb>.rdtk>.rdth{position:static;height:30px}   /* 할 일 머리도 늘 진한 남색(12/22 "헤딩은 무조건 진하게") */
-.main.rdon.rdv .apr.rdb>.poh{position:static}
-/* 아래 배치의 요약 줄 = 두 줄(장비 | 출하 → 도착 / 도착지 | 목표): 좁은 폭에서 날짜가 … 로 잘리지 않게 */
-.main.rdon.rdv .rdg{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto}
-.main.rdon.rdv .rdgc.rdg-o{grid-column:3;grid-row:1 / span 2;border-left:1px solid var(--rd-grid)}
-.main.rdon.rdv .rdgc:is(.rdg-d,.rdg-g){border-top:1px solid var(--rd-grid)}
-.main.rdon.rdv .rdgc.rdg-d{border-left:0}
-
-/* ── 폰 배치(.rdp): 번호 · 이름 → 요약 → 할 일 → 정보 표(처음엔 접힘 · 펴면 옆으로 밀어서 봄). 글씨는 모니터와 같은 크기 ── */
 .main.rdon.rdp .bscroll.bd{padding:0 6px}
-.main.rdon.rdp .apw{width:auto}
-.main.rdon.rdp .bscroll.bd>:is(.bhead,.bstick,.pjtop){width:auto}
-.main.rdon.rdp .apr.rdb{display:block;width:auto;background:var(--rd-paper)}
-.main.rdon.rdp .rdph{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 10px;box-sizing:border-box;background:var(--k-hd);color:var(--k-hd-tx)}
-.main.rdon.rdp .rdpn{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:20px;letter-spacing:-.015em;overflow-wrap:anywhere}
-.main.rdon.rdp .rdpst{flex:none;padding:0 6px;border-radius:3px;background:rgba(255,255,255,.16);font-size:12px;font-weight:700;line-height:20px}
-.main.rdon.rdp .rdg{display:block;padding:5px 0;cursor:default}
-.main.rdon.rdp .rdg:hover{background:var(--rd-paper)}
-.main.rdon.rdp .rdgc{display:flex;padding:2px 10px;border-left:0;white-space:normal;overflow:visible;flex-wrap:wrap}
-.main.rdon.rdp .rdgc>i{width:46px}
-.main.rdon.rdp .rdgc.rdg-w>i{width:auto}
-.main.rdon.rdp .rdgc.rdg-w>i:first-of-type{width:46px}
-.main.rdon.rdp .rdgc.rdg-w>i:first-of-type{order:-1}   /* 폰: "출하" 이름표가 다른 줄 이름표와 같은 자리, 몇 항차 딱지는 그 뒤 */
-.main.rdon.rdp .rdgc>b{flex:1 1 0;overflow:visible;white-space:normal;overflow-wrap:anywhere}
-.main.rdon.rdp .rdgc.rdg-w>b{flex:0 1 auto}
-.main.rdon.rdp .apr.rdb>.rdtk{position:static;border-left:0;border-top:1px solid var(--rd-rule)}
-.main.rdon.rdp .rdshb{display:flex;align-items:center;gap:6px;width:100%;height:34px;margin:0;padding:0 10px 0 6px;border:0;border-top:1px solid var(--rd-rule);border-radius:0;background:var(--rd-th2);font:inherit;font-size:13px;color:var(--rd-ink);cursor:pointer;text-align:left}
-.main.rdon.rdp .rdshb svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .12s}
-.main.rdon.rdp .rdshb[aria-expanded="false"] svg{transform:rotate(-90deg)}
-.main.rdon.rdp .rdshb b{font-weight:700}
-.main.rdon.rdp .rdshb span{margin-left:auto;font-size:12px;color:var(--rd-ink3)}
-.main.rdon.rdp .apr.rdb.fp>.rdsh{display:none}
-.main.rdon.rdp .rdsh{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--rd-rule);overscroll-behavior-x:contain}
-.main.rdon.rdp .rdsh>.poh{zoom:var(--rd-z);width:var(--rd-lw);margin:0;border:0;border-radius:0;box-shadow:none;background:var(--rd-paper);font-size:13px;line-height:18px}
+.main.rdon:is(.rdp,.rdv) .apw{width:auto}
+.main.rdon:is(.rdp,.rdv) .bscroll.bd>:is(.bhead,.bstick,.pjtop){width:auto}
+.main.rdon:is(.rdp,.rdv) .apr.rdb{display:block;width:auto;background:var(--rd-paper)}
+.main.rdon:is(.rdp,.rdv) .rdph{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 10px;box-sizing:border-box;background:var(--k-hd);color:var(--k-hd-tx)}
+.main.rdon:is(.rdp,.rdv) .rdpn{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:20px;letter-spacing:-.015em;overflow-wrap:anywhere}
+.main.rdon:is(.rdp,.rdv) .rdpst{flex:none;padding:0 6px;border-radius:3px;background:rgba(255,255,255,.16);font-size:12px;font-weight:700;line-height:20px}
+.main.rdon:is(.rdp,.rdv) .rdg{display:block;padding:5px 0;cursor:default}
+.main.rdon:is(.rdp,.rdv) .rdg:hover{background:var(--rd-paper)}
+.main.rdon:is(.rdp,.rdv) .rdgc{display:flex;padding:2px 10px;border-left:0;white-space:normal;overflow:visible;flex-wrap:wrap}
+.main.rdon:is(.rdp,.rdv) .rdgc>i{width:46px}
+.main.rdon:is(.rdp,.rdv) .rdgc.rdg-w>i{width:auto}
+.main.rdon:is(.rdp,.rdv) .rdgc.rdg-w>i:first-of-type{width:46px;order:-1}   /* "출하" 이름표가 다른 줄 이름표와 같은 자리, 몇 항차 딱지는 그 뒤 */
+.main.rdon:is(.rdp,.rdv) .rdgc>b{flex:1 1 0;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+.main.rdon:is(.rdp,.rdv) .rdgc.rdg-w>b{flex:0 1 auto}
+.main.rdon.rdv .rdg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px}   /* 넓은 폰: 요약 두 칸(장비 | 출하 → 도착 / 도착지 | 목표). PO No. 줄은 이름 줄에 번호가 없을 때만 맨 위에 */
+.main.rdon.rdv .rdgc.rdg-po{grid-column:1 / -1}
+.main.rdon:is(.rdp,.rdv) .apr.rdb>.rdtk{position:static;border-left:0;border-top:1px solid var(--rd-rule)}
+.main.rdon:is(.rdp,.rdv) .rdshb{display:flex;align-items:center;gap:6px;width:100%;height:34px;margin:0;padding:0 10px 0 6px;border:0;border-top:1px solid var(--rd-rule);border-radius:0;background:var(--rd-th2);font:inherit;font-size:13px;color:var(--rd-ink);cursor:pointer;text-align:left}
+.main.rdon:is(.rdp,.rdv) .rdshb svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .12s}
+.main.rdon:is(.rdp,.rdv) .rdshb[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.main.rdon:is(.rdp,.rdv) .rdshb b{font-weight:700}
+.main.rdon:is(.rdp,.rdv) .rdshb span{margin-left:auto;font-size:12px;color:var(--rd-ink3)}
+.main.rdon:is(.rdp,.rdv) .apr.rdb.fp>.rdsh{display:none}
+.main.rdon:is(.rdp,.rdv) .rdsh{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--rd-rule);overscroll-behavior-x:contain}
+.main.rdon:is(.rdp,.rdv) .rdsh>.poh{zoom:var(--rd-z);width:var(--rd-lw);margin:0;border:0;border-radius:0;box-shadow:none;background:var(--rd-paper);font-size:13px;line-height:18px}
 
 /* ── 좁은 화면 틀(폰 · 좁은 창): 왼쪽 목록 = 얇은 띠(누르면 판 위에 겹쳐 뜸, 41-lanes.js rdNarrow) · 탭 줄은 옆으로 밀기 · 제목 줄 단추는 제목 아래로 ── */
 html.sj.rd.railoff:not(.pres) .main.board>.rail{display:block}
@@ -138,5 +132,5 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
   /* 정보 표는 줄(.apr.rdb) 안의 한 칸: 제 테 · 모서리 · 그림자 없음(줄이 테를 가짐) */
   html.sj.sj .main.rdon .apr.rdb .poh{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
   html.sj.sj .main.rdon .apr.rdb .poh .pohd{border-radius:0!important}
-  html.sj.sj .main.rdon.rdp .rdsh>.poh{background:var(--rd-paper)!important}
+  html.sj.sj .main.rdon:is(.rdp,.rdv) .rdsh>.poh{background:var(--rd-paper)!important}
 }

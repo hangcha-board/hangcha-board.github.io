@@ -89,11 +89,28 @@ const NOW = '2026-12-22T18:30:00+09:00';
     ok(h.errors.length === 0, w + ': 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close();
   }
 
+  // ── 넓은 폰(.rdv): 폴드 펼친 폭 · 태블릿 세로. 168r2 — 폰과 같은 뼈대(이름 줄 큰 글씨 → 요약 → 할 일 → 정보 표), 머리 줄을 통째로 줄이지 않음 ──
+  for (const [w, hh] of [[752, 835], [690, 829], [820, 1180]]) {
+    h = await H.open({ suju: true, rd: true, seed: 'sj', now: NOW, ap: true, tkp: true, fullMenu: false, viewport: { width: w, height: hh }, touch: true, dsf: 2 }); p = h.page; await p.waitForTimeout(900);
+    const q = () => p.evaluate(() => { const m = document.querySelector('.main.board'), r = document.querySelector('.apr.rdb'), n = r.querySelector('.rdph .rdpn'), sh = r.querySelector('.rdsh'), fs = (e) => e ? getComputedStyle(e).fontSize : '';
+      return { cls: m.className.replace(/main board sj nb ap /, ''), z: m.style.getPropertyValue('--rd-z'), over: document.documentElement.scrollWidth - innerWidth, name: fs(n), nameTxt: n ? n.textContent : '', pono: !!r.querySelector('.pono'), dig: fs(r.querySelector('.rdg .rdgc>b')), task: fs(r.querySelector('.rdtk .ln .tx')), secs: [...r.querySelectorAll('.apc4>.rdsec, .apc4>.aplot')].map(e => Math.round(e.getBoundingClientRect().width)),
+        cut: [...document.querySelectorAll('.rdg .rdgc>b, .rdlw>b, .rdlm')].filter(e => e.scrollWidth > e.clientWidth + 1).length, fp: r.classList.contains('fp'), shVis: !!(sh && sh.offsetParent), shOver: sh ? sh.scrollWidth - sh.clientWidth : -1, vp: document.querySelector('meta[name=viewport]').content }; });
+    const v0 = await q();
+    ok(/rdv/.test(v0.cls) && /device-width/.test(v0.vp) && v0.over <= 0 && v0.name === '14px' && !!v0.nameTxt && !v0.pono && v0.dig === '13px' && v0.task === '13px' && v0.fp && !v0.shVis, '넓은 폰 ' + w + ': 이름 줄 ' + v0.name + '("' + v0.nameTxt + '") · 요약 ' + v0.dig + ' · 할 일 ' + v0.task + ' · 정보 표는 접힌 채 · 안 넘침', v0);
+    ok(v0.secs.length >= 2 && v0.secs.every(x => x >= 320) && v0.cut === 0, '넓은 폰 ' + w + ': 할 일 묶음 옆으로 나란히(' + v0.secs.join(' · ') + ') · 요약 · 항차 머리 글 안 잘림', v0);
+    await p.locator('.apr.rdb .rdshb').first().tap(); await p.waitForTimeout(500);
+    const v1 = await q();
+    ok(!v1.fp && v1.shVis && v1.shOver <= 1 && v1.over <= 0 && v1.secs.join() === v0.secs.join(), '넓은 폰 ' + w + ': "정보 표" 누르면 그 자리에서 펼쳐짐 · 화면 폭에 맞음(' + v1.z + '배, 옆으로 안 밀어도 됨) · 할 일 묶음은 그대로', v1);
+    await p.locator('.apr.rdb .rdshb').first().tap(); await p.waitForTimeout(400);
+    ok((await q()).fp && h.errors.length === 0, '넓은 폰 ' + w + ': 다시 누르면 접힘 · 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close();
+  }
+
   // ── 폰 ──
   h = await H.open({ suju: true, rd: true, seed: 'sj', now: NOW, ap: true, tkp: true, fullMenu: false, viewport: { width: 360, height: 780 }, touch: true, dsf: 3 }); p = h.page; await p.waitForTimeout(1000);
   const P = (f, a) => p.evaluate(f, a);
-  let ph = await P(() => ({ cls: document.querySelector('.main.board').className, vp: document.querySelector('meta[name=viewport]').content, over: document.documentElement.scrollWidth - innerWidth, fs: getComputedStyle(document.querySelector('.rdtk .ln .tx')).fontSize, fp: document.querySelector('.apr.rdb').classList.contains('fp'), tasks: document.querySelectorAll('.apr.rdb .rdtk .ln').length }));
+  let ph = await P(() => ({ cls: document.querySelector('.main.board').className, vp: document.querySelector('meta[name=viewport]').content, over: document.documentElement.scrollWidth - innerWidth, fs: getComputedStyle(document.querySelector('.rdtk .ln .tx')).fontSize, fp: document.querySelector('.apr.rdb').classList.contains('fp'), tasks: document.querySelectorAll('.apr.rdb .rdtk .ln').length, cut: [...document.querySelectorAll('.rdg .rdgc>b, .rdlw>b, .rdlm')].filter(e => e.scrollWidth > e.clientWidth + 1).length, thin: [...document.querySelectorAll('.rdtk .apl .ln>.tx')].filter(e => e.getBoundingClientRect().width < 80).length }));
   ok(/rdp/.test(ph.cls) && /device-width/.test(ph.vp) && ph.over <= 0 && ph.fs === '13px' && ph.fp && ph.tasks > 0, '폰 360: 폰 배치 · 기기 폭 그대로 · 옆으로 안 넘침 · 할 일 글씨 ' + ph.fs + ' · 정보 표는 접힌 채', ph);
+  ok(ph.cut === 0 && ph.thin === 0, '폰 360: 요약 · 항차 머리 글 안 잘림 · 글 자리가 80 밑으로 좁아진 할 일 줄 없음(딱지 · 날짜가 다음 줄로)', ph);
   await p.locator('.apr.rdb .rdshb').first().tap(); await p.waitForTimeout(500);
   ph = await P(() => { const s = document.querySelector('.apr.rdb .rdsh'); return { open: !!s.offsetParent, sw: s.scrollWidth, cw: s.clientWidth, over: document.documentElement.scrollWidth - innerWidth }; });
   ok(ph.open && ph.sw > ph.cw + 100 && ph.over <= 0, '폰: "정보 표" 누르면 펼쳐지고 그 안에서만 옆으로 밀림(' + ph.cw + ' 중 ' + ph.sw + ')', ph);
