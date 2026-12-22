@@ -78,8 +78,9 @@ function poNoHtml(c) { var n = poNo(c); return n ? '<div class="pono ' + poNoK(n
 
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
-  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = TKPM ? '' : apTaskHtml(c, lots, open, live);
-  var F = ui.fold || {}, fp = !!F['pc:' + c.id], ft = !!F['tk:' + c.id];   // 수주 104 사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각" = P\u004f 카드 · Task 칸 따로 접기(이 기기에 기억)
+  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = TKPM || RDM ? '' : apTaskHtml(c, lots, open, live);
+  var fp = isFold('pc', c.id), ft = isFold('tk', c.id);   // 수주 104 사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각" = P\u004f 카드 · Task 칸 따로 접기(이 기기에 기억)
+  if (RDM) return rdRowHtml(c, open, live, fp, ft);   // 새 디자인(suju/new/): P\u004f 한 줄 = 번호 | 정보 표 | 그 P\u004f 할 일(66-tkp.js)
   if (TKPM) return '<div class="apr' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + '</div>';   // 수주 132: Task = 오른쪽 할 일 판(66-tkp.js tkpBlockHtml)에
   return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + '<div class="apg tk4">' +   // 맨 위 = P\u004f 머리(55-pohead.js).
     t4 + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
@@ -140,23 +141,30 @@ function apC3(c, lots, open, live) {
 /* 할 일 카드(할 일 판이 없는 배치 = 프레젠테이션 · 인쇄: P\u004f 카드 밑). 수주 157: Task1~4 네 칸 → 한 장(머리 "할 일" + 해결할 문제 + 할 일 줄 + 쓰는 줄 하나). 옛 자료 합치기 = 10-model.js tkMerge */
 function apTaskHtml(c, lots, open, live) { return '<div class="aptk"><span class="aptl">' + apFoldBtn(c, 'tk', '할 일') + '할 일</span>' + apC4(c, lots, open, live) + '</div>'; }
 /* 접기 화살표(P\u004f 카드 머리 맨 왼쪽 · Task 머리 맨 왼쪽). 접으면 머리 줄만 남음 */
+/* 새 디자인(suju/new/)은 접기 기억을 따로 씀(rpc · rtk) → 새 화면에서 "한 줄로" 접어도 지금 앱 화면은 그대로. 폰 배치(RDM 'p')의 정보 표는 처음부터 접혀 있고 편 것만 기억(rpp) */
+/* 새 디자인(RD)은 접기 기억을 따로 둠(지금 앱 것을 안 건드림). 정보 표(pc)는 처음에 접힌 채(요약 한 줄) → 열쇠가 있으면 "펼침": 모니터 · 태블릿 rpo, 폰 rpp(폰에서 편 것이 모니터까지 따라오지 않게).
+ * 할 일(tk)은 처음에 펼친 채 → 열쇠 rtk 가 있으면 접힘. 예전 줄을 쓰는 화면(프레젠테이션 · 인쇄)은 rx* 로 따로, 처음엔 다 펼침 */
+function foldK(k, id) { return (!RD ? k : !RDM ? 'rx' + k : k === 'pc' ? (RDM === 'p' ? 'rpp' : 'rpo') : 'r' + k) + ':' + id; }
+function isFold(k, id) { var v = !!(ui.fold || {})[foldK(k, id)]; return RD && RDM && k === 'pc' ? !v : v; }
 function apFoldBtn(c, k, what) {
-  var on = !!(ui.fold || {})[k + ':' + c.id];
+  var on = isFold(k, c.id);
   return '<button type="button" class="apfold' + (on ? ' on' : '') + '" data-a="apFold" data-id="' + c.id + '" data-k="' + k + '" aria-expanded="' + !on + '" title="' + what + (on ? ' 펼치기' : ' 접기') + '" aria-label="' + what + (on ? ' 펼치기' : ' 접기') + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>';
 }
 ACT.apFold = function (el, e) {
-  if (e) e.stopPropagation(); var k = el.getAttribute('data-k') + ':' + el.getAttribute('data-id');
+  if (e) e.stopPropagation(); var k = foldK(el.getAttribute('data-k'), el.getAttribute('data-id'));
   ui.fold = ui.fold || {}; if (ui.fold[k]) delete ui.fold[k]; else ui.fold[k] = 1; saveUi(); render();
 };   // tkf = 할 일이 적힌 칸
 /* Action Plan: 해결할 문제 + 번호 붙은 할 일 + 맨 아래 쓰는 줄 */
 function apC4(c, lots, open, live) {
   var ek = c.id + ':ap', show = !!ui.sjf.endOpen[ek], R = apUnits(c, show);
-  var h = '<div class="apc4"><div class="approb"><span class="apl0">해결할 문제</span>' + apF(c, 'pjProb') + '</div>' + apList(c, R, live, false);
+  var rd = !!RDM, sum = rd && RDSUM;   // 새 디자인: P\u004f 전체 할 일을 한 묶음(.rdsec)으로 싸서 \ud56d\ucc28 묶음과 같은 급으로. sum = 정보 표를 접은 요약 보기(묶음을 옆으로 나란히 · \ud56d\ucc28 머리에 출하 → 도착)
+  var h = '<div class="apc4">' + (rd ? '<div class="rdsec">' : '') + '<div class="approb"><span class="apl0">해결할 문제</span>' + apF(c, 'pjProb') + '</div>' + apList(c, R, live, false);
   if (R.endedN || show) h += '<button type="button" class="dmore apend" data-a="sjEndMore" data-k="' + ek + '">' + (show ? '끝난 것 접기' : '끝난 것 ' + R.endedN) + '</button>';
-  lots.forEach(function (l, i) {   // 항차에만 있는 할 일 · 모듈(옛 판에서만 고치던 것) = PO 할 일 밑에 "n항차" 묶음으로, 판 줄과 같은 조작. 없는 항차는 안 그림
-    if (!sjTops(l.id).length) return;
-    var sh = !!ui.sjf.endOpen[l.id + ':ap'], Q = apUnits(l, sh);
-    h += '<div class="aplot" data-id="' + l.id + '"><span class="apl0">' + esc(pohLotLab(l, i)) + ' 할 일</span>' + apList(l, Q, live, true);
+  if (rd) h += '</div>';
+  lots.forEach(function (l, i) {   // 항차에만 있는 할 일 · 모듈(옛 판에서만 고치던 것) = PO 할 일 밑에 "n항차" 묶음으로, 판 줄과 같은 조작. 없는 항차는 안 그림(새 디자인 요약 보기에서는 할 일 없는 항차도 머리 한 줄 = 출하 → 도착)
+    var has = sjTops(l.id).length; if (!has && !sum) return;
+    var sh = !!ui.sjf.endOpen[l.id + ':ap'], Q = apUnits(l, sh), lab = '<span class="apl0">' + esc(pohLotLab(l, i)) + ' 할 일</span>';
+    h += '<div class="aplot' + (has ? '' : ' rdl0') + '" data-id="' + l.id + '">' + (sum ? '<div class="rdlh">' + lab + rdLotFacts(l) + '</div>' : lab) + apList(l, Q, live, true);
     if (Q.endedN || sh) h += '<button type="button" class="dmore apend" data-a="sjEndMore" data-k="' + l.id + ':ap">' + (sh ? '끝난 것 접기' : '끝난 것 ' + Q.endedN) + '</button>';
     h += '</div>';
   });
@@ -447,7 +455,7 @@ var apRO = null, apROel = null;
 /* 모델 표: 두 쪽이 나란히 안 들어가면 위아래(.st). P\u004f 합계(.posum)는 표 오른쪽 끝, 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(.sb, 표가 좁아지지 않게) */
 var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
 /* 재는 값(화면 px) → 쓰는 값(CSS px): 앱 확대(ZM) × 프레젠테이션 두 손가락 확대(--presz). 프레젠테이션 확대 중 다시 재면 칸 높이 · 폭이 확대 배수만큼 두 번 커지던 것 고침(12/20) */
-function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1) * (TKPM ? TKPZ : 1); }   // 수주 133: 옆 할 일 판 때문에 P\u004f 카드 쪽을 줄인 배수(66-tkp.js --tkp-z)
+function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1) * (TKPM ? TKPZ : RDM ? RDZ : 1); }   // 수주 133: 옆 할 일 판 때문에 P\u004f 카드 쪽을 줄인 배수(66-tkp.js --tkp-z)
 function apQA(cards, sel) { if (!cards) return [].slice.call(document.querySelectorAll(sel)); var o = []; cards.forEach(function (c) { o.push.apply(o, c.querySelectorAll(sel)); }); return o; }   // 이 P\u004f 줄들 안에서만(없으면 화면 전체)
 function pohBrFit(cards) {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
   var M = apQA(cards, '.poh .pomods'), fz = fitZ(); if (!M.length) return;
@@ -511,7 +519,7 @@ var CQ_TH = /*CQ_TH*/null, apbRO = null, apbEl = null;
 function apbQ() {
   var b = document.querySelector('.main.sj.ap .bscroll'), de = document.documentElement; if (!b || !CQ_TH) return;
   if (typeof ResizeObserver === 'function' && apbEl !== b) { if (!apbRO) apbRO = new ResizeObserver(function () { if (apbQ()) apFitHead(); }); if (apbEl) apbRO.unobserve(apbEl); apbRO.observe(b); apbEl = b; }
-  var cs = getComputedStyle(b), w = TKPM ? TKP_LW : (b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)), ch = false;   // 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭으로 배치(66-tkp.js TKP_LW)   // 카드 쪽을 줄여 그리면(66-tkp.js) 안쪽 폭은 그만큼 넓음
+  var cs = getComputedStyle(b), w = TKPM || RDM ? TKP_LW : (b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)), ch = false;   // 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭으로 배치(66-tkp.js TKP_LW)   // 카드 쪽을 줄여 그리면(66-tkp.js) 안쪽 폭은 그만큼 넓음
   CQ_TH.ge.forEach(function (n) { var on = w >= n; if (de.classList.contains('q-ge' + n) !== on) { de.classList.toggle('q-ge' + n, on); ch = true; } });
   CQ_TH.le.forEach(function (n) { var on = w <= n; if (de.classList.contains('q-le' + n) !== on) { de.classList.toggle('q-le' + n, on); ch = true; } });
   return ch;
@@ -533,9 +541,13 @@ function apFitCards(cards) {   // 이 줄들만 맞춤: 빈 칸 숨기기 → �
   var L = apQA(cards, 'textarea.autoh'); L.forEach(function (el) { el.style.height = 'auto'; });
   var H = L.map(function (el) { return el.scrollHeight; }); L.forEach(function (el, i) { el.style.height = H[i] + 2 + 'px'; });   // = 30-core autoHAll
   pohBrFit(cards); if (typeof pohModeFit === 'function') pohModeFit(cards); if (typeof pohDaysFit === 'function') pohDaysFit(cards); if (typeof pohBrLineFit === 'function') pohBrLineFit(cards);
+  if (RDM === 's') {   // 새 디자인: 머리 줄이 두 줄로 꺾인 P\u004f 는 오른쪽 할 일 머리 · 번호 딱지도 같은 높이로(--rd-hh)
+    var HH = cards.map(function (c) { var hd = c.querySelector('.poh>.pohd'); return hd ? Math.round(hd.getBoundingClientRect().height / (window.ZM || 1)) : 0; });
+    cards.forEach(function (c, i) { var v = HH[i] && Math.abs(HH[i] - 34 * RDZ) > 1.5 ? HH[i] + 'px' : ''; if (c.style.getPropertyValue('--rd-hh') !== v) { if (v) c.style.setProperty('--rd-hh', v); else c.style.removeProperty('--rd-hh'); } });
+  }
   cards.forEach(function (c) { c.classList.add('apfit'); });
   /* 맞춘 높이 기억 · 자리 높이로. 화면 위쪽 밖 줄이 커지면 그만큼 스크롤을 내려 보던 자리 그대로(크롬은 스스로 함 = overflow-anchor) */
-  var fz = fitZ(), sc = document.querySelector('[data-sc="board"]'), top = sc ? sc.getBoundingClientRect().top : 0, anc = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'), dy = 0;
+  var fz = RDM ? fitZ() / RDZ : fitZ(), sc = document.querySelector('[data-sc="board"]'), top = sc ? sc.getBoundingClientRect().top : 0, anc = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'), dy = 0;   // 새 디자인: 줄(.apr) 자체는 안 줄이고 그 안 정보 표(.poh)만 줄임
   var h0 = cards.map(function (c) { return parseFloat(String(c.style.containIntrinsicSize).replace(/^auto\s+/, '')) || 0; });   // 맞추기 전 자리 높이
   var M = cards.map(function (c, i) { var b = c.getBoundingClientRect(); return { c: c, h: Math.round(b.height / fz), above: b.bottom <= top, h0: h0[i] }; });
   M.forEach(function (o) { apLz.H[apLzKey(o.c)] = o.h; o.c.style.containIntrinsicSize = 'auto ' + o.h + 'px'; o.c.style.contentVisibility = ''; if (o.above && !anc && o.h0) dy += (o.h - o.h0) * fz; });

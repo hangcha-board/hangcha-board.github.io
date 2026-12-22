@@ -464,7 +464,7 @@ function pjScopeCases() {
 }
 /* 판 위 = 찾기만(사용자 12/19 밤 "뭐야 이딴 거 빼, 쓸데없는 거": 상황 합계 · 챙길 것 줄 코드째 뺌, 상황 · 빈 칸 자료는 그대로) */
 function pjTopHtml() {
-  return '<div class="pjtop"><div class="pjbar"><span class="pjsp"></span>' + (typeof presHeadBtn === 'function' ? presHeadBtn() : '') + '<label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="찾기 (줄 · 배경까지)" aria-label="찾기"></label></div></div>';
+  return '<div class="pjtop"><div class="pjbar"><span class="pjsp"></span>' + (RD && RDM ? rdViewBtns() : '') + (typeof presHeadBtn === 'function' ? presHeadBtn() : '') + '<label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="찾기 (줄 · 배경까지)" aria-label="찾기"></label></div></div>';
 }
 ACT.pjFind = function (el) { ui.pj.q = el.value; ui.focus = 'pjq'; render(); };
 /* 칸(이름표 + 값) 어디를 눌러도 그 칸을 바로 씀: 값이 작게 보이는 빈 칸("미확인")도 칸 전체가 누르는 자리 (사용자 12/17: 빈 칸으로 두면 고치기 어려움) */

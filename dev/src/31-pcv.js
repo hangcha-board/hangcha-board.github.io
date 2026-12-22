@@ -4,7 +4,12 @@
 var PCV_W = 1536;
 /* 수주 앱(12/20 사용자 "폰 버전은 만들 필요 없어 · 모바일 웹도 그냥 PC 버전으로만 나타나게"): 폰이면 늘 PC 버전, 전환 줄 · 메뉴 없음.
  * hcpcv = '0'은 자동 검사가 옛 폰 배치(원래 앱과 같이 쓰는 코드)를 볼 때만 씀 — 화면 어디에도 이 값을 넣는 단추는 없음 */
-var PCV = (function () { try { var v = localStorage.getItem('hcpcv'); return SJ ? v !== '0' && pcvPhone() : v === '1'; } catch (e) { return false; } })();
+var PCVU = false;   // 새 디자인: "PC 화면으로 보기"를 직접 켰는지(hcpcv '1')
+var PCV = (function () { try { var v = localStorage.getItem('hcpcv'); if (RD) { PCVU = v === '1'; return PCVU && pcvPhone(); } return SJ ? v !== '0' && pcvPhone() : v === '1'; } catch (e) { return false; } })();
+/* 새 디자인(suju/new/, 12/22 사용자 "모니터랑 폰 둘 다 편하게"): 폰 · 작은 태블릿에서 Dashboard 는 기기 폭 그대로(요약 + 할 일이 먼저 보이는 폰 배치, 66-tkp.js RDM 'p' · 'v'),
+ * 표가 넓은 다른 탭 · 간단히 보기 · 프레젠테이션은 예전처럼 PC 화면(1536)을 줄여서. 맨 아래 "PC 화면으로 보기"를 켜면 Dashboard 도 PC 화면 */
+function rdPcvWant() { return pcvPhone() && (PCVU || !(ui.tab === 'board' && !ui.tplView && !ui.miniView) || (typeof presOn === 'function' && presOn())); }
+function rdPcvSync() { if (!RD) return; var w = rdPcvWant(); if (w === PCV) return; PCV = w; pcvMeta(); }
 /* 폰 · 폴드 · 작은 태블릿 = 손가락으로 누르는 기기 + 지금 좁은 화면(모바일 배치, 1100 이하)이거나 기기 화면 짧은 쪽이 900 이하.
  * 손가락 기기 판단은 (hover: none)만 믿지 않음: 삼성 인터넷 · S펜 기기는 hover가 된다고 답하는 경우가 있어 터치 점 수 · 굵은 포인터도 봄(사용자 12/19 "왜 안 보이냐, PC 버튼이") */
 function pcvTouch() { return TOUCH || (navigator.maxTouchPoints || 0) > 0 || !!(window.matchMedia && matchMedia('(any-pointer: coarse)').matches); }
@@ -28,6 +33,7 @@ function winW() { if (!pcvTouch()) return window.innerWidth; if (!VWH) vwhRead()
 function winH() { if (!pcvTouch()) return window.innerHeight; if (!VWH) vwhRead(); return Math.max(window.innerHeight, Math.round(VWH[1])); }
 /* 판 맨 아래 "모바일 버전 | PC 버전". PC 버전일 땐 화면이 작게 보이니 이 줄만 그만큼 키워 손가락으로 누를 수 있게 */
 function pcvBar() {
+  if (RD && pcvPhone() && ui.tab === 'board' && !ui.tplView && !ui.miniView) return '<div class="pcvbar rdpcv"' + (PCV ? ' style="font-size:' + Math.round(13 * Math.max(1, window.innerWidth / Math.max(320, (window.screen || {}).width || 400))) + 'px"' : '') + '><button type="button" data-a="pcvSet" data-v="' + (PCVU ? '0' : '1') + '">' + (PCVU ? '폰 화면으로 보기' : 'PC 화면으로 보기') + '</button></div>';
   if (SJ || (!PCV && !pcvPhone())) return '';
   var sw = Math.max(320, (window.screen || {}).width || 400), k = PCV ? Math.max(1, window.innerWidth / sw) : 1;
   var b = function (v, t) { var on = (v === '1') === PCV; return '<button type="button"' + (on ? ' class="on"' : '') + ' data-a="pcvSet" data-v="' + v + '" aria-pressed="' + on + '">' + t + '</button>'; };
@@ -35,8 +41,8 @@ function pcvBar() {
 }
 function pcvMenu() { return !SJ && (PCV || pcvPhone()) ? '<button data-a="pcvSet" data-v="' + (PCV ? '0' : '1') + '">' + (PCV ? '모바일 버전으로 보기' : 'PC 버전으로 보기') + ' <span class="mut">이 기기에 기억</span></button>' : ''; }
 ACT.pcvSet = function (el) {
-  var v = el.getAttribute('data-v') === '1'; if (v === PCV) return;
+  var v = el.getAttribute('data-v') === '1'; if (RD ? v === PCVU : v === PCV) return;
   try { if (v) localStorage.setItem('hcpcv', '1'); else localStorage.removeItem('hcpcv'); } catch (e) {}
-  PCV = v; closeFloat(); pcvMeta(); window.scrollTo(0, 0);   // 새로 고침은 안 씀(브라우저가 옛 확대 배율을 되살려 PC 화면이 안 줄어듦)
+  PCV = v; if (RD) { PCVU = v; PCV = rdPcvWant(); } closeFloat(); pcvMeta(); window.scrollTo(0, 0);   // 새로 고침은 안 씀(브라우저가 옛 확대 배율을 되살려 PC 화면이 안 줄어듦)
   setTimeout(function () { applyZoom(); render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0; }, 60);
 };

@@ -2,6 +2,10 @@
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
 if (SJ && typeof document !== 'undefined') document.documentElement.classList.add('sj');   // 수주 앱만의 디자인 체계(00-tokens.css html.sj) · 뜨는 것(메뉴 · 창)까지 같은 색
+/* 새 디자인(12/22 사용자 "디자인과 레이아웃은 완전히 처음부터 다시 · 컴포넌트는 전부 유지") = 수주 묶음을 한 벌 더(../suju/new/, build.js). 같은 자료 · 같은 기능 · 같은 저장 키,
+ * 배치(P\u004f 한 줄 = 색 번호 | 머리 줄 → 요약 한 줄 → 할 일, 정보 표는 펼치면 왼쪽 · 할 일은 오른쪽 — 66-tkp.js rdCalc · rdRowHtml)와 겉모양(css/rd/)만 다름. RD 가 아니면 아래 갈림은 하나도 안 탐 */
+var RD = SJ && !!CFG.rd;
+if (RD && typeof document !== 'undefined') document.documentElement.classList.add('rd');
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
 var DAY = 86400000, HOUR = 3600000, MIN = 60000;
 var WD = '일월화수목금토';

@@ -32,7 +32,7 @@ function tkpPref() { var v = +lsGet('hc_tkpw', 0); return v ? Math.max(TKP_WMIN,
 function tkpDockH(H) { var sv = +lsGet('hc_tkph', 0) || Math.round(H * 0.42); return Math.max(140, Math.min(H - 200, sv)); }
 function tkpCalc() {   // → { m, w, z, h }
   var off = { m: '', w: 0, z: 1, h: 0 };
-  if (!SJ || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
+  if (!SJ || RD || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;   // RD(새 디자인) = 따로 뜬 할 일 판 없음, 할 일은 P\u004f 줄 안(아래 rdCalc)
   var a = tkpAvail(), pref = tkpPref(), w = pref;   // 판 폭 = 정한 폭 그대로(기본 520), 가운데 칸이 0.8배 밑으로 가야 할 때만 판을 420(직접 더 좁혔으면 그 폭)까지 줄임
   if ((a - w) / TKP_BOARD < TKP_ZMIN) w = Math.max(Math.min(TKP_MIN, pref), Math.floor(a - TKP_BOARD * TKP_ZMIN));
   var z = tkpZ(a - w);   // 수주 151: 판 안 여백(20)은 줄지 않으니 많이 줄일 땐 따로 뺌(1366 에서 3px 넘침)
@@ -44,7 +44,7 @@ function tkpCalc() {   // → { m, w, z, h }
 /* TKP_NO(수주 157) = 카드 왼쪽 P\u004f 번호 자리. 카드 배치 폭(1144)은 그대로 두고 여백에만 자리를 더함 */
 function tkpZ(x) { return Math.min(1, Math.floor(Math.min(x / TKP_BOARD, (x - 20) / (TKP_LW + TKP_NO)) * 1000) / 1000); }   // 가운데 칸 자리 x → 축소 배수
 function tkpKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + k.h; }
-function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH = k.h; return k; }
+function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH = k.h; if (RD) rdSet(); return k; }
 /* 수주 136 (12/21 사용자 상시 "중간 그 내용 열은 무슨일이 있어도 양옆칸에 밀려서 레이아웃이 바뀌면 싫어 — TEOS Oxide 가 좁히면 아랫줄, 늘리면 다시 올라오는 거"):
  * 가운데 P\u004f 칸은 늘 같은 폭(TKP_LW 1144)으로 배치하고, 자리가 모자라면 통째로 --tkp-z 배 축소만(남으면 가운데). 옆 판 · 아래 판 둘 다 */
 function tkpStyle() { return (TKPM === 'd' ? '--tkp-h:' + TKPH + 'px' : '--tkp-w:' + TKP + 'px') + ';--tkp-z:' + TKPZ + ';--tkp-lw:' + TKP_LW + 'px'; }
@@ -54,7 +54,7 @@ if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM) { tkpPr
 var tkpFixN = 0;
 function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;
-  if (tkpKey(tkpCalc()) === tkpKey({ m: TKPM, w: TKP, z: TKPZ, h: TKPH })) { tkpFixN = 0; return; }
+  if (RD ? rdKey(rdCalc()) === rdKey({ m: RDM, w: RDW, z: RDZ }) : tkpKey(tkpCalc()) === tkpKey({ m: TKPM, w: TKP, z: TKPZ, h: TKPH })) { tkpFixN = 0; return; }
   if (++tkpFixN > 2) { tkpFixN = 0; return; }   // 폭이 경계에서 오락가락해도 끝없이 돌지 않게
   if (typing()) pendingRender = true; else render();
 }
@@ -123,7 +123,7 @@ function tkpCur(follow, want) {
 var tkpView = '';
 function tkpAfter() {
   if (TKPM) { var v = (ui.co || '') + '|' + (ui.only || ''), pb = document.querySelector('.tkp .tkpb'); if (pb && v !== tkpView) { pb.scrollTop = 0; tkpLast = ''; } tkpView = v; tkpCur(); }
-  tkpFix();
+  tkpFix(); if (RDM) rdAfter();
 }
 if (SJ && typeof document !== 'undefined') document.addEventListener('scroll', function (e) {
   if (!TKPM || !e.target || !e.target.classList || !e.target.classList.contains('bscroll')) return;
@@ -167,3 +167,114 @@ if (SJ && typeof document !== 'undefined') {
   });
   document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.tkrw')) { lsSet('hc_tkpw', 0); TKP = -1; tkpFixN = 0; tkpFix(); } });
 }
+
+/* ───────── 새 디자인(RD · suju/new/, 12/22): 할 일 = P\u004f 줄 안 오른쪽 칸 ─────────
+ * 사용자 "아예 아무것도 없다 생각하고 · 한눈에 웬만한 정보가 보이되 쑤셔 넣지 말고 · 칠러 · 스크러버 파는 사람이라 생각하고".
+ * P\u004f 하나 = 가로 한 줄(.apr.rdb): [색 번호 | 정보 표(.poh, 배치 폭 TKP_LW 고정) | 그 P\u004f 할 일(.rdtk)].
+ *   떨어져 있던 오른쪽 할 일 판을 P\u004f 옆에 붙임 → 번호로 짝을 맞출 필요가 없고, 한 P\u004f 를 한 번에 훑음. 줄 · 체크 · 끌기 · 우클릭은 판과 같은 함수(apC4) 그대로.
+ * 자리 = 판 자리(.bpane) 폭 a 에서
+ *   ① 할 일 폭 = 남는 폭(300 ~ 640). 끌어서 정했으면(hc_rdtw) 그 폭
+ *   ② 정보 표가 1배로 안 들어가면 할 일을 300(직접 더 좁혔으면 그 폭)까지 먼저 줄이고, 그다음 정보 표만 통째 축소(--rd-z, 0.55 까지) — 12/21 사용자 "할 일 폭부터 줄이고 그다음 가운데 축소 · 아래로 내리지 마"
+ *   ③ 그보다 좁으면(폰 세로 등) 할 일을 정보 표 아래로(.rdv). 정보 표는 폭에 맞춰 축소만
+ * 프레젠테이션 · 인쇄 · 간단히 보기 · 검사(__tkpOff) = 예전 줄(P\u004f 카드 밑 Task 카드) 그대로 */
+var RDM = '', RDW = 0, RDZ = 1, RDSUM = false;   // 's' 옆(모니터) | 'v' 아래(좁은 창 · 태블릿) | 'p' 폰 | '' 예전 줄(프레젠테이션 · 인쇄 · 검사)
+var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_VZMIN = 0.5, RD_PW = 620, RD_PZ = 0.62;
+function rdPref() { var v = +lsGet('hc_rdtw', 0); return v ? Math.max(RD_TWMIN, Math.min(RD_TMAX, v)) : 0; }
+function rdFl(z) { return Math.floor(z * 1000) / 1000; }
+/* 폭 나누기: 정보 표는 늘 1144 배치(양옆 때문에 배치가 바뀌지 않음 — 12/21 사용자), 남는 폭은 할 일(300 ~ 640, 끌어서 정하면 그 폭).
+ * 자리가 모자라면 할 일을 300까지 줄이고 → 정보 표를 통째로 줄임(0.55배까지) → 그래도 모자라면 할 일이 정보 표 아래로('v') → 폰 폭이면 폰 배치('p') */
+function rdCalc() {
+  var off = { m: '', w: 0, z: 1 };
+  if (typeof rdPcvSync === 'function') rdPcvSync();
+  if (!RD || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
+  var a = tkpAvail() - RD_PAD, pref = rdPref(), room = a - RD_NO, w, z;
+  if (a + RD_PAD < RD_PW) return { m: 'p', w: 0, z: RD_PZ };
+  /* 기본 폭: 남는 자리가 넉넉하면(400 이상) 정보 표 1배 + 할 일 = 남는 만큼(460까지 — 1920 에서 목록을 편 채 458). 모자라면 정보 표를 0.9배까지만 살짝 줄여 할 일 폭(400 → 300)을 지키고, 그다음은 정보 표를 더 줄임.
+   * (할 일 300 · 정보 표 0.98배보다 할 일 390 · 정보 표 0.9배가 줄바꿈이 적어 P\u004f 한 줄 높이가 낮음 — 1914×875 · 배율 110% 에서 잰 것) */
+  if (pref) { w = pref; z = (room - w) / TKP_LW; if (z < TKP_ZLAST) { w = Math.max(RD_TMIN, Math.floor(room - TKP_LW * TKP_ZLAST)); z = (room - w) / TKP_LW; } }
+  else if (room - TKP_LW >= RD_TDEF) { w = Math.min(RD_TCAP, Math.floor(room - TKP_LW)); z = 1; }   // 460 까지만: 목록을 접어 자리가 남아도 할 일은 안 넓어짐(12/21 사용자 "리스트를 접으면 할일도 같이 너무 늘어나"). 더 넓게는 경계를 끌어서(기억)
+  else { w = Math.max(RD_TMIN, Math.min(RD_TDEF, Math.floor(room - TKP_LW * RD_ZSOFT))); z = (room - w) / TKP_LW; }
+  if (z >= TKP_ZLAST) return { m: 's', w: w, z: Math.min(1, rdFl(z)) };
+  return { m: 'v', w: 0, z: Math.max(RD_VZMIN, Math.min(1, rdFl((a - RD_NO) / TKP_LW))) };
+}
+function rdKey(k) { return k.m + '|' + k.w + '|' + k.z; }
+function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; return k; }
+function rdStyle() { return '--rd-tw:' + RDW + 'px;--rd-z:' + RDZ + ';--rd-lw:' + TKP_LW + 'px;--rd-no:' + RD_NO + 'px'; }
+function rdPos() { var full = !!ui.co, list = full ? [IX.company[ui.co]] : companies(), P = []; list.forEach(function (co) { if (co) P = P.concat(tkpPos(co, full)); }); return P; }
+
+/* 접은 P\u004f 의 한 줄 요약(보여 주기만 · 누르면 펼침): 무엇을 몇 대 · 언제 나가서 언제 닿는지 · 어디로 · 목표.
+ * 사용자 12/22 "한눈에 웬만하면 모든 정보 · 너무 많이 쑤셔 넣지는 말고 · 파는 사람이 바로바로 봤을 때" → 다 접으면 P\u004f 가 한 줄씩 대장처럼 보임. 글은 왼쪽 목록 P\u004f 줄(sjRailPo)과 같은 자료 */
+function rdDay(v) { var t = pohDayT(v, false) || pjDayOf(v); return t ? fmtYMD(t) : String(v || '').trim(); }
+function rdVal(v) { return v ? '<b>' + esc(v) + '</b>' : '<b class="rdgx">확인 필요</b>'; }
+function rdDigest(c, ph) {
+  var lots = pohLots(c), rows = lots.length ? lots : [c], k = -1, M = [];
+  rows.forEach(function (l, i) { if (k < 0 && !l.pjShipDone && (!l.closed || c.closed)) k = i; });
+  try { M = pohMods(c, lots).filter(function (x) { return String(x.m || '').trim() || String(x.q || '').trim(); }); } catch (e) { M = []; }
+  var ms = M.map(function (x) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return m + (q ? ' ' + q + '대' : ''); }).join(' · ');
+  var nx = rows[k], when = k < 0 ? '<i>출하</i><b>모두 끝남</b>' : (lots.length > 1 ? '<em>' + (k + 1) + '/' + lots.length + ' \ud56d\ucc28</em>' : '') + '<i>출하</i>' + rdVal(rdDay(nx.pjShip)) + '<span class="rdga" aria-hidden="true">→</span><i>도착</i>' + rdVal(rdDay(nx.date));
+  var dest = sjRailDestOf(c, String(c.pjPlace || '').trim()), goal = typeof poGoalVal === 'function' ? poGoalVal(c) : c.pjGoal || '', rq = rfqIs(c);
+  var cell = function (cls, lab, v) { return '<span class="rdgc ' + cls + '"><i>' + lab + '</i>' + v + '</span>'; };
+  return '<div class="rdg"' + (ph ? '' : ' data-a="apFold" data-k="pc" data-id="' + c.id + '" title="눌러서 정보 표 펼치기"') + '>' +
+    (ph ? cell('rdg-po', rq ? '단계' : 'P\u004f No.', rq ? '<b>RFQ</b>' : rdVal(sjPoNum(c))) : '') +
+    cell('rdg-m', '장비', rdVal(ms)) + '<span class="rdgc rdg-w">' + when + '</span>' + cell('rdg-d', '도착지', rdVal(dest)) + cell('rdg-g', '목표', rdVal(String(goal || '').trim())) +
+    (ph ? '' : '<span class="rdgc rdg-o" aria-hidden="true">정보 표<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></span>') + '</div>';
+}
+function rdNext(c, n) {   // 접은 할 일 자리 = 지금 할 일 한 줄(체크 안 된 줄 중 맨 위 · 우클릭으로 정한 줄, 40-board nowLineId)
+  var id = nowLineId(c.id), it = id && IX.item[id];
+  return '<div class="rdnx" data-a="apFold" data-k="tk" data-id="' + c.id + '" title="눌러서 할 일 펼치기"><i>다음</i>' + (it ? '<b>' + esc(itemText(it)) + '</b>' : '<b class="rdgx">' + (n ? '\ud56d\ucc28별 할 일 ' + n + '개' : '남은 할 일 없음') + '</b>') + '</div>';
+}
+/* 판 위 오른쪽: 얼마나 펼쳐 볼지 세 단계 — 한 줄로(P\u004f 마다 한 줄) | 할 일까지(요약 한 줄 + 할 일, 처음 모양) | 정보 표까지(전부). 줄마다 화살표로 따로 접고 펴는 것은 그대로 */
+function rdViewBtns() {
+  var P = rdPos(), n1 = 0, n2 = 0, n0 = 0; P.forEach(function (c) { var a = isFold('pc', c.id), b = isFold('tk', c.id); if (a && b) n1++; else if (a) n2++; else if (!b) n0++; });
+  var btn = function (v, on, t, tip, d) { return '<button type="button" class="rdvb' + (on ? ' on' : '') + '" data-a="rdFoldAll" data-v="' + v + '" aria-pressed="' + !!on + '" title="' + tip + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + d + '"/></svg>' + t + '</button>'; };
+  return '<div class="rdvw" role="group" aria-label="P\u004f 보기">' + btn('1', P.length && n1 === P.length, '한 줄로', '모든 P\u004f 를 한 줄씩: 무엇을 · 언제 · 어디로 · 다음 할 일', 'M2.5 4h11M2.5 8h11M2.5 12h11') +
+    btn('2', P.length && n2 === P.length, '할 일까지', '요약 한 줄 + 할 일(정보 표는 접어 둠)', 'M2.5 3.5h11M2.5 7h4.5M2.5 10h4.5M2.5 13h4.5M9.5 7h4M9.5 10h4M9.5 13h4') +
+    btn('0', P.length && n0 === P.length, '정보 표까지', '정보 표의 모든 칸과 할 일을 전부 펼쳐 보기', 'M2.5 3.5h11M2.5 6.5h11v6h-11z') + '</div>';
+}
+function rdFoldSet(k, id, on) { var key = foldK(k, id), inv = k === 'pc'; ui.fold = ui.fold || {}; if (on !== inv) ui.fold[key] = 1; else delete ui.fold[key]; }   // on = 접음. 정보 표 열쇠는 "펼침"을 적음(52-sjap foldK)
+ACT.rdFoldAll = function (el) { var v = el.getAttribute('data-v'); rdPos().forEach(function (c) { rdFoldSet('pc', c.id, v !== '0'); rdFoldSet('tk', c.id, v === '1'); }); saveUi(); var sc = document.querySelector('[data-sc="board"]'); if (sc) sc.scrollTop = 0; render(); };
+/* 요약 보기의 \ud56d\ucc28 묶음 머리: 그 \ud56d\ucc28가 언제 나가서 언제 닿는지 · 무엇을 몇 대(보여 주기만, 고치는 곳은 정보 표 ② 선적) */
+function rdLotFacts(l) {
+  var m = String(l.model || '').trim(), q = qtyBare(l.qty), mq = m || q ? (m || '모델 ?') + (q ? ' ' + q + '대' : '') : '';
+  var w = l.pjShipDone ? '<i>출하</i><b class="rdok">끝남</b>' : '<i>출하</i>' + rdVal(rdDay(l.pjShip));
+  var t = '출하 ' + (l.pjShipDone ? '끝남' : rdDay(l.pjShip) || '확인 필요') + ' → 도착 ' + (rdDay(l.date) || '확인 필요') + (mq ? ' · ' + mq : '');
+  return '<span class="rdlf" title="' + esc(t) + '">' + w + '<span class="rdga" aria-hidden="true">→</span><i>도착</i>' + rdVal(rdDay(l.date)) + (mq ? '<span class="rdlm">' + esc(mq) + '</span>' : '') + '</span>';
+}
+
+function rdC4(c, lots, live, fp) { RDSUM = !!fp; try { return apC4(c, lots, false, live); } finally { RDSUM = false; } }
+function rdRowHtml(c, open, live, fp, ft) {
+  var lots = apLots(c), n = tkpLeft(c), no = poNo(c), P = RDM === 'p';
+  var badge = no ? '<span class="tkpno ' + poNoK(no) + '" aria-hidden="true">' + no + '</span>' : '';
+  var tk = '<div class="rdtk tkp">' + (RDM === 's' ? '<div class="rdrw" title="끌어서 할 일 폭 조절 · 두 번 누르면 처음 폭" aria-hidden="true"></div>' : '') +
+    '<div class="tkpoh rdth">' + apFoldBtn(c, 'tk', '할 일') + (P ? '' : badge) + '<b class="rdtt">할 일</b><span class="tkpn' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">남은 ' + n + '</span></div>' +
+    (ft ? rdNext(c, n) : '<div class="apg tk4 tkst"><div class="aptk">' + rdC4(c, lots, live, fp) + '</div></div>') + '</div>';
+  var cls = 'apr rdb' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '');
+  if (P) return '<div class="' + cls + '" data-id="' + c.id + '"><div class="rdph">' + badge + '<strong class="rdpn">' + esc(c.name || '') + '</strong><span class="rdpst">' + (rfqIs(c) ? 'RFQ' : 'P\u004f') + '</span></div>' + rdDigest(c, true) + tk +   // 폰: 번호 · 이름 → 요약 → 할 일 → 정보 표(처음엔 접힘 · 펴면 옆으로 밀어서 봄)
+    '<button type="button" class="rdshb" data-a="apFold" data-k="pc" data-id="' + c.id + '" aria-expanded="' + !fp + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg><b>정보 표</b><span>' + (fp ? '펼치기 · 모든 칸 보기 · 고치기' : '접기 · 옆으로 밀어서 봄') + '</span></button><div class="rdsh">' + pohHtml(c, open, live) + '</div></div>';
+  return '<div class="' + cls + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + (fp ? rdDigest(c) : '') + tk + '</div>';
+}
+/* 그린 뒤: 업체 화면의 붙박이 머리 높이(--rd-st) = 정보 표 · 할 일 머리가 그 밑에 붙음 */
+function rdAfter() {
+  var m = document.querySelector('.main.board.rdon'); if (!m) return;
+  var st = m.querySelector('.bscroll>.bstick'), h = st ? Math.round(st.getBoundingClientRect().height / (window.ZM || 1)) : 0, v = h + 'px';
+  if (m.style.getPropertyValue('--rd-st') !== v) m.style.setProperty('--rd-st', v);
+}
+if (RD && typeof window !== 'undefined') window.addEventListener('resize', function () { if (typeof applyRailOff === 'function') applyRailOff(); });
+if (RD && typeof document !== 'undefined') (function () {
+  var g = null;
+  document.addEventListener('mousedown', function (e) {
+    var t = e.target.closest && e.target.closest('.rdrw'); if (!t || e.button !== 0 || RDM !== 's') return;
+    var a = tkpAvail() - RD_PAD; g = { x: e.clientX, w: RDW, a: a, max: Math.min(RD_TMAX, Math.floor(a - RD_NO - TKP_LW * TKP_ZLAST)), cur: 0 };
+    document.documentElement.classList.add('resizing', 'tkrwing'); e.preventDefault();
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!g) return;
+    var w = Math.round(Math.max(RD_TWMIN, Math.min(g.max, g.w - (e.clientX - g.x) / (window.ZM || 1)))), m = document.querySelector('.main.board.rdon');
+    g.cur = w; if (m) { m.style.setProperty('--rd-tw', w + 'px'); m.style.setProperty('--rd-z', Math.min(1, rdFl((g.a - RD_NO - w) / TKP_LW))); }
+  });
+  document.addEventListener('mouseup', function () {
+    if (!g) return; var w = g.cur; g = null; document.documentElement.classList.remove('resizing', 'tkrwing');
+    if (w) { lsSet('hc_rdtw', w); RDW = -1; tkpFixN = 0; tkpFix(); }
+  });
+  document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.rdrw')) { lsSet('hc_rdtw', 0); RDW = -1; tkpFixN = 0; tkpFix(); } });
+})();

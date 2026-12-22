@@ -103,7 +103,7 @@ function render() {
     if (fe) { if (val != null && !(aSel && fe.tagName !== 'SELECT')) fe.value = val; fe.focus(); try { if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
   }
   var late = 0; Object.keys(IX.item).forEach(function (k) { if (isLate(IX.item[k]) && !IX.cs[IX.item[k].caseId].closed && !tplIsCase(IX.item[k].caseId)) late++; });
-  document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항';
+  document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항' + (RD ? ' · 새 디자인' : '');   // 새 디자인 주소는 탭 제목으로도 구분
   popFit();
   drawLinks();
   if (typeof spellScan === 'function') spellScan(root);

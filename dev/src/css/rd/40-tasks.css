@@ -1,0 +1,35 @@
+/* ───────── 할 일 칸(.rdtk): 그 P/O 의 해결할 문제 + 할 일 목록 하나 + 쓰는 줄 ─────────
+ * 줄 모양 · 올림 단추 · 날짜 자리는 옛 할 일 판 규칙(.tkp …)을 그대로 받음(수주 151 · 159: 번호 없이 체크만 · 날짜 오른쪽 끝 · 종이 한 장). 여기는 자리 · 선 · 촘촘함만. */
+.main.rdon .rdtk{--tks:10px}
+.main.rdon .rdtk>.apg.tk4.tkst{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.main.rdon .rdtk>.apg.tk4>.aptk{display:block;padding:0;margin:0;border:0;background:transparent}
+.main.rdon .rdtk>.apg.tk4>.aptk>.apc4{min-width:0;padding:0}
+/* 해결할 문제 = 정보 표의 "PO 목표" 줄과 같은 높이에 나란히(왼쪽 목표 | 오른쪽 문제) */
+.main.rdon .rdtk .approb{display:flex;align-items:stretch;gap:0;margin:0;padding:0;border-radius:0;border-bottom:1px solid var(--rd-rule);background:var(--rd-paper)}
+.main.rdon .rdtk .approb .apl0{flex:none;display:flex;align-items:flex-start;width:74px;margin:0;padding:6px 0 0 var(--tks);box-sizing:border-box;background:var(--rd-th2);border-right:1px solid var(--rd-grid);font-size:12px;font-weight:600;line-height:18px;color:var(--rd-ink2)}
+.main.rdon .rdtk .approb textarea.apf{flex:1;min-width:0;margin:3px 8px;padding-top:2px;padding-bottom:2px;min-height:24px;font-size:13px;line-height:18px}   /* 칸 모양 · 상태 색은 옛 규칙 그대로(크기만) */
+/* 줄 */
+.main.rdon .rdtk .apcol{gap:0}
+.main.rdon .rdtk .apl .ln{min-height:28px;padding:5px var(--tks);border-radius:0}
+.main.rdon .rdtk .apu{border-bottom:1px solid var(--rd-grid)}
+.main.rdon .rdtk .apu :is(.ln.subl,.ln.sjif){min-height:24px;margin-left:calc(22px * var(--sd,1));padding-top:3px;padding-bottom:3px}
+.main.rdon .rdtk .apqw{margin:0;padding:0}
+.main.rdon .rdtk .apqw textarea.apq{min-height:30px;padding:6px var(--tks) 6px calc(var(--tks) + 18px);line-height:18px;border-radius:0}
+.main.rdon .rdtk .apqw>.tplb{right:var(--tks);top:5px}
+.main.rdon .rdtk .aplot{margin:0;padding:0}
+.main.rdon .rdtk .aplot>.apl0{display:block;padding:8px var(--tks) 2px;font-size:12px;font-weight:600;color:var(--rd-ink2)}
+.main.rdon .rdtk .apend{margin:4px var(--tks) 6px}
+
+/* ── 요약 보기(정보 표 접음 · 할 일 펼침): 묶음(.rdsec = P/O 전체 할 일 · .aplot = 항차 할 일)을 옆으로 나란히. 폰은 한 줄로 쌓인 그대로 ──
+ * 묶음 머리 한 줄: P/O 전체 = "해결할 문제 | 글", 항차 = "n항차 할 일 | 출하 → 도착 · 모델 대수"(보여 주기만). 할 일 없는 항차도 머리는 보임 */
+.main.rdon:is(.rds,.rdv) .apr.rdb.fp:not(.ft) .apc4{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-bottom:-1px}   /* 묶음이 셋 이상 = 줄 폭을 고르게 나눔(한 묶음 340 이상), 모자라면 다음 줄 */
+.main.rdon:is(.rds,.rdv) .apr.rdb.fp:not(.ft) .apc4:not(:has(>:nth-child(2))){max-width:560px}   /* 묶음 하나 · 둘 = 한 묶음 560 까지만(할 일 글과 날짜 사이가 너무 벌어지지 않게) */
+.main.rdon:is(.rds,.rdv) .apr.rdb.fp:not(.ft) .apc4:has(>:nth-child(2)):not(:has(>:nth-child(3))){max-width:1120px}
+.main.rdon:is(.rds,.rdv) .apr.rdb.fp:not(.ft) .apc4>:is(.rdsec,.aplot){min-width:0;border-right:1px solid var(--rd-grid);border-bottom:1px solid var(--rd-grid)}
+.main.rdon .rdlh{display:flex;align-items:stretch;min-height:31px;border-bottom:1px solid var(--rd-rule);background:var(--rd-paper)}
+.main.rdon .rdlh>.apl0{flex:none;display:flex;align-items:flex-start;margin:0;padding:6px 10px 0 var(--tks);box-sizing:border-box;background:var(--rd-th2);border-right:1px solid var(--rd-grid);font-size:12px;font-weight:600;line-height:18px;color:var(--rd-ink2);white-space:nowrap}
+.main.rdon .rdlf{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;padding:6px 10px 0;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden}
+.main.rdon .rdlf>b{flex:none}
+.main.rdon .rdlf>b.rdok{color:var(--rd-ink2)}
+.main.rdon .rdlf>.rdlm{flex:0 1 auto;min-width:0;margin-left:auto;padding-left:6px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--rd-ink2)}
+.main.rdon .aplot.rdl0>.apl:empty::before{content:'할 일 없음';display:block;padding:6px var(--tks);font-size:12.5px;line-height:18px;color:var(--rd-ink4)}
