@@ -1,9 +1,10 @@
 /* ───────── 화면 상태 ───────── */
 var ui = { tab: 'board', sel: '', add: null, openItem: '', showDone: false, selStep: '', logFilter: 'all', modal: null, menu: false, pop: null, logAdd: { from: 'memo', text: '' }, showClosed: false };
+var uiZoom0 = 0;   // 지금 앱의 배율 기억(새 디자인이 저장할 때 그대로 돌려 적음)
 var noKeep = false;   // 켜 두고 그리면 초점 칸의 '쓰던 글'을 새 화면에 안 옮김(자료 값 그대로 보임). 줄을 지우거나 여러 칸에 붙여 넣은 직후
-var rendering = false, pendingRender = false, lastKey = 0, composing = false;
-(function () { var s = lsGet('hc_ui', null); if (s) { ui.tab = 'board'; ui.sel = s.sel || ''; ui.sideTab = s.sideTab === 'notes' ? 'notes' : 'items'; ui.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.coFold = s.coFold && typeof s.coFold === 'object' ? s.coFold : {}; ui.railOpen = s.railOpen && typeof s.railOpen === 'object' ? s.railOpen : {}; ui.zoom = +s.zoom || 0; } })();
-function saveUi() { lsSet('hc_ui', { tab: ui.tab, sel: ui.sel, sideTab: ui.sideTab, fold: ui.fold || {}, coFold: ui.coFold || {}, railOpen: ui.railOpen || {}, zoom: ui.zoom || 0 }); }
+var rendering = false, reRender = false, pendingRender = false, lastKey = 0, composing = false;
+(function () { var s = lsGet('hc_ui', null); if (s) { ui.tab = 'board'; ui.sel = s.sel || ''; ui.sideTab = s.sideTab === 'notes' ? 'notes' : 'items'; ui.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.coFold = s.coFold && typeof s.coFold === 'object' ? s.coFold : {}; ui.railOpen = s.railOpen && typeof s.railOpen === 'object' ? s.railOpen : {}; ui.zoom = +s.zoom || 0; uiZoom0 = ui.zoom; } if (RD) ui.zoom = +lsGet('hcrdzoom', 0) || 0; })();   // 수주 172(검사 F111): 새 디자인은 배율 기억을 따로(지금 앱에서 키워 둔 배율이 새 디자인 배치를 좁은 창 꼴로 바꿨음). 지금 앱의 기억은 건드리지 않음
+function saveUi() { var rd = RD; lsSet('hc_ui', { tab: ui.tab, sel: ui.sel, sideTab: ui.sideTab, fold: ui.fold || {}, coFold: ui.coFold || {}, railOpen: ui.railOpen || {}, zoom: (rd ? uiZoom0 : ui.zoom) || 0 }); if (rd) lsSet('hcrdzoom', ui.zoom || 0); }
 function typing() {
   var a = document.activeElement;
   if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.type === 'checkbox') return false;
@@ -64,6 +65,7 @@ function render() {
   /* 누르는 중(mousedown ~ mouseup)에는 화면을 새로 그리지 않음: 그리면 누른 단추가 새 요소로 바뀌어 그 누름(click)이 통째로 사라짐.
    * (칸에 쓰고 바로 다른 ✕ · 체크 · 목록을 누르면 아무 일도 안 일어나던 원인) 미룬 그리기는 누름이 끝난 직후에 */
   if (ptrDown) { ptrRender = true; return; }
+  if (rendering) { reRender = true; return; }   // 수주 172(검사 F102): 화면을 갈아 끼우는 중에 빠지는 칸의 blur · change 가 또 그리기를 부르면, 끼우던 화면이 깨졌음("The node to be removed is no longer a child" 오류 · 초점 사라짐) → 끝난 뒤 한 번 더 그림
   ptrRender = false; NOWC = {};   // 지금 할 일은 그릴 때마다 다시 셈(40-board.js nowLineId)
   pendingRender = false;
   var root = document.getElementById('app');
@@ -89,10 +91,12 @@ function render() {
   autoHAll(root, kept);   // 12/17 버벅임: 칸마다 재고 쓰기를 번갈아 하면 칸 수만큼 화면 배치를 다시 계산함 → 한 번에 재고 한 번에 씀
   if (SJ && typeof apFitHead === 'function') apFitHead(true);   // 관리표 칸 머리 폭 = 표 칸 폭 (스크롤 되돌리기 전에)
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { var k = el.getAttribute('data-sc'); if (sc[k]) el.scrollTop = sc[k]; if (sc['<' + k]) el.scrollLeft = sc['<' + k]; });   // 가로 = Major PJT 표
+  if (SJ) ctabsShow(root);   // 수주 172: 좁은 폭에서 탭 줄이 옆으로 밀릴 때, 고른 탭이 바뀌면 그 탭이 보이게(전에는 다시 그릴 때마다 맨 왼쪽으로 돌아가 어느 탭인지 안 보였음)
   if (SJ && typeof tkpAfter === 'function') tkpAfter();   // 오른쪽 할 일 판: 왼쪽에 보이는 P\u004f 강조 · 실제 판 폭으로 켜짐/꺼짐 다시 봄(66-tkp.js)
   var want = (window.__noFocus ? '' : ui.focus) || fk; ui.focus = '';
   if (want) {
     var el = root.querySelector('[data-fk="' + want + '"]');
+    if (!el && reRender && want !== fk) ui.focus = want;   // 곧 한 번 더 그림: 그때 생길 칸이면 초점을 거기로
     if (el) {
       if (want === fk && val != null && !aSel && !el.hasAttribute('data-m') && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = val;
       focusQuiet(el);
@@ -116,6 +120,7 @@ function render() {
   [].forEach.call(root.querySelectorAll('select'), function (s) { var o = s.querySelector('option[selected]'); if (o && !o.selected) o.selected = true; });   // 다시 그린 고르는 칸이 옛 선택을 붙잡고 있으면 그린 값으로(새 값이 안 보이던 것)
   delMarkBtn = null; ctxMark();   // 우클릭 메뉴가 열려 있으면 그 대상에 테 (40-board.js)
   if (fl && flipPlay(root, fl)) setTimeout(drawLinks, 230);
+  if (reRender) { reRender = false; render(); }   // 스크롤 · 초점을 다 되돌린 뒤에 한 번 더(먼저 그리면 되돌리기 전 자리 0 을 기억해 화면이 맨 위로 튐)
 }
 /* 떠 있는 메뉴가 화면 아래 · 오른쪽으로 넘치면 안으로. 줄 메뉴(data-ay = 그 줄 윗변)는 아래에 자리가 없으면 줄 위쪽에 띄움(대상 줄을 안 가림) */
 function popFit() {
@@ -222,6 +227,14 @@ function syncHtml() {
 var SJ_THEMES = [['cool', '청회색', '#cdd2da'], ['warm', '따뜻한 회색', '#d5d1ca'], ['sage', '녹회색', '#cbd4ce']];
 function sjTheme() { var v = lsGet('hc_sjtheme', 'cool'); return /^(cool|warm|sage)$/.test(v) ? v : 'cool'; }
 /* 수주 153: 디자인 체계(Ant · 97-ant.css) 하나로 통일 → 화면 색 고르기 뺌(data-sjt 안 붙임, 메뉴에서도 뺌) */
+var ctabsOn = null;
+function ctabsShow(root) {
+  var ct = root.querySelector('.ctabs'), on = ct && ct.querySelector('.ctab[aria-selected="true"]'); if (!on) return;
+  var k = on.getAttribute('data-tab') || on.className, first = ctabsOn === null; if (k === ctabsOn) return; ctabsOn = k;
+  if (ct.scrollWidth <= ct.clientWidth + 1) return;
+  var a = ct.getBoundingClientRect(), b = on.getBoundingClientRect(), g = ct.querySelector('.cgear'), gw = g ? g.getBoundingClientRect().width + 14 : 0;
+  if (b.left < a.left + 8) ct.scrollLeft += b.left - a.left - 12; else if (b.right > a.right - gw) ct.scrollLeft += b.right - (a.right - gw) + 4;
+}
 function sjTools() {   // 수주 149: 탭 줄 오른쪽 끝 = 설정(톱니바퀴, 예전 '더보기') 하나만(사용자 "더보기만 설정 톱니바퀴로 바꿔서 살려"). 저장 상태 · 배율은 설정 안. 저장 문제면 톱니에 빨간 점
   var st = SY.state, bad = mode !== 'local' && (st === 'err' || st === 'auth' || st === 'noapi');
   return '<button type="button" class="btn cgear' + (bad ? ' bad' : '') + '" data-a="menu" aria-label="설정" title="설정' + (bad ? ' (저장 문제)' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg></button>';
@@ -259,7 +272,7 @@ function menuHtml() {
     '<button data-a="import">파일에서 가져오기</button>' +
     '<button data-a="install">앱으로 설치 <span class="mut">주소창 없이 열기</span></button>' + pcvMenu() +
     (mode === 'google' ? '<hr><button data-a="syncRetry">지금 드라이브와 맞추기</button><button data-a="logout">로그아웃</button>' : '') +
-    '<hr><div class="mi"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a> · 문의 ' + esc(CFG.contact || '') + '<br>버전 ' + esc(CFG.build) + '</div></div>';
+    '<hr><div class="mi"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a> · 문의 ' + esc(CFG.contact || '') + '<br>버전 ' + esc(CFG.build) + (RD ? ' · 새 디자인 r' + esc(CFG.rd) : '') + '</div></div>';
 }
 function loginHtml() {
   var err = ui.loginErr ? '<div class="chip red err">' + esc(ui.loginErr) + '</div>' : '';

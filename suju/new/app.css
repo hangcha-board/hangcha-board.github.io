@@ -4764,6 +4764,8 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.rd .rail .ri.redit .rin{background:#fff!important;color:#1b1a17!important;-webkit-text-fill-color:#1b1a17;caret-color:#1b1a17;border-radius:3px;box-shadow:0 0 0 1px #1b1a17 inset}
   /* 뒤로 | 앞으로 띠: 못 누르는 쪽도 읽히게(흐림이 두 번 곱해져 대비 1.6 이었음) */
   html.rd .udbar button:disabled{opacity:1!important;color:rgba(255,255,255,.5)!important}
+  /* 171r7 (검사 F099): 좁은 폭에서 탭 줄이 옆으로 밀려도 설정(톱니) 단추는 늘 오른쪽 끝에 붙어 보임 */
+  html.sj.rd .ctabs>.btn.cgear{position:sticky!important;right:0;z-index:2;margin-left:auto!important;margin-right:0!important;background:var(--rd-floor)!important;box-shadow:-10px 0 8px -2px var(--rd-floor)!important}
 }
 /* 키로 고른 칸(.pnav): 글은 제 색 그대로(바탕 없음). 옛 규칙의 color:inherit 가 요즘 크롬에서는 '끌어 고른 글 = 흰색'을 물려받아 글이 안 보였음 */
 html.sj.rd .pnav::selection{background:transparent;color:currentColor;-webkit-text-fill-color:currentColor}
@@ -4772,6 +4774,8 @@ html.sj.rd .wknow{background:var(--rd-th2);color:var(--rd-ink2)}
 @media print{html.rd .rail,html.rd .ctabs{display:none!important}}   /* 종이에는 목록 · 탭 줄 없이 */
 /* 겹쳐 뜨는 목록: PC 에서 기억한 폭(지금 앱과 같이 쓰는 sj_railw)이 폰 화면보다 넓어도 화면 안에(닫는 손잡이가 화면 밖으로 나갔음) */
 html.sj.rd.railoff.railpeek:not(.pres) .main.board>.rail{width:min(var(--rail-wo,256px),calc(100vw - 52px))}
+
+html.sj.rd.railpeek.railcov:not(.pres) .main.board::after{content:"";position:fixed;inset:0;z-index:39}
 
 /* ───────── P/O 한 줄(.apr.rdb) = [정보 표 | 그 P/O 할 일] (66-tkp.js rdRowHtml) ─────────
  * 168r3(12/22 20:37 사용자 "기본정보들이 엄청 중요한건데 접어버리고 · 깔끔하면서도 모든 내용 다 담고 싶었던 건데"): 정보 표는 처음부터 전부 펼침.
@@ -5249,6 +5253,13 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon .rdlf>.rdlm{flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto;padding-left:6px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--rd-ink2)}
 .main.rdon:is(.rdp,.rdv) .rdlf>.rdlm{margin-left:0;padding-left:0}   /* 좁은 배치: 날짜 바로 뒤에 이어 적고, 내려가면 날짜 밑에 왼쪽부터 */
 .main.rdon .aplot.rdl0>.apl:empty::before{content:'할 일 없음';display:block;padding:6px var(--tks);font-size:12.5px;line-height:18px;color:var(--rd-ink4)}
+/* 171r7 (검사 F113): 업데이트 내역 맨 위 = 새 디자인 r 번호별 내역 */
+.chlogv.chlogrd{grid-template-columns:140px minmax(0,1fr)}
+.chlogrd>.chlogn{grid-row:1 / span 99}
+.chlogrd>.chlogrn{display:none}
+.chlogrd>.chlogl{position:relative;padding-top:26px;border-top:1px solid var(--rd-rule)}
+.chlogrd>.chlogl:first-of-type{border-top:0}
+.chlogrd>.chlogrn+.chlogl::before{content:attr(data-r);position:absolute;left:14px;top:8px;font-size:12px;font-weight:700;color:var(--rd-ink2)}
 
 /* ───────── 좁은 화면의 정보 표(168r5) — .rdv 넓은 폰 · 태블릿 세로 · 좁은 창 / .rdp 폰 ─────────
  * 사용자 12/22 "모니터랑 폰 둘 다 편하게". r3 · r4 는 정보 표(1144)를 그 자리에서 옆으로 밀어 봤음(임시) → 여기서 폭에 맞춰 칸을 다시 놓음. 옆으로 미는 곳 없음 · 글씨 13px 그대로 · 접는 곳 없음.
@@ -5474,3 +5485,72 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 }
 /* Set-up 메일 발송 칸: 좁은 폭에서는 "확정 일정" 묶음이 칸 안 아랫줄로(옆 칸 "상세일정"을 덮지 않게) */
 .main.rdon:is(.rdv,.rdp) .poh .posur>.posurep{flex-wrap:wrap;row-gap:0;min-width:0}
+/* ── 171r7 (검사 F082 · F096): 좁은 폭(폰 · 폴드 · 아이패드 세로)의 업체 · PO 머리 줄 = 겹치지 않게 줄을 나눔
+   길잡이 한 줄 / 업체 이름 · 급한 정도 · + PO 추가 한 줄 / 업체 메모 한 줄 / 찾기 한 줄. 전에는 한 줄에 다 넣어 이름이 화면 밖으로 잘리고 메모가 세로로 찌그러졌고, 찾기 칸이 메모 위를 덮었음 */
+.main.rdon:is(.rdv,.rdp) .bhead:has(>.bcrumb){flex-wrap:wrap;gap:2px 8px}
+.main.rdon:is(.rdv,.rdp) .bhead>.bcrumb{flex:1 1 100%;min-width:0;flex-wrap:wrap}
+.main.rdon:is(.rdv,.rdp) .bhead>.btop{flex:1 1 100%;min-width:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.main.rdon:is(.rdv,.rdp) .btop>.bname{flex:0 1 auto;min-width:0;max-width:100%}
+.main.rdon:is(.rdv,.rdp) .btop .btitle{flex-wrap:wrap;gap:2px 10px;min-width:0}
+.main.rdon:is(.rdv,.rdp) .btop .btitle>h2.big{flex:0 1 auto;min-width:0;max-width:100%}
+.main.rdon:is(.rdv,.rdp) .btop>.mwrap{flex:1 1 220px;min-width:0;width:auto;max-width:none}
+.main.rdon.rdv .pjtop{position:static;height:auto;margin:4px 0 6px;pointer-events:auto}
+.main.rdon.rdv .pjtop>.pjbar{position:static;flex-wrap:wrap;gap:6px}
+.main.rdon.rdv .pjbar>.pjsp{display:none}
+.main.rdon.rdv .pjbar .pjfind{flex:1 1 200px;min-width:0;max-width:420px}
+.main.rdon.rdv .pjbar .pjfind input{min-width:0;width:100%}
+/* ── 171r7 (검사 F084 · F097): 제품 스펙 표 = 좁은 폭에서도 일곱 칸 전부 보이고 적을 수 있게 다시 놓음(옆으로 밀기 없음)
+   960 밑(폴드 펼침 · 아이패드 세로): 비고만 아랫줄로. 700 밑(폰 · 폴드 접힘): 줄마다 세 층(제품 · 모델명 / 방식 · 수 · 용량 / 비고), 칸 이름표는 칸 위에 작게 */
+@media (max-width:960px){
+  html.rd .main .specw{max-width:none}
+  html.rd .main .spect{grid-template-columns:40px 96px minmax(120px,1fr) 112px 104px 132px}
+  html.rd .main .spect .spech>.specc:nth-child(7){display:none}
+  html.rd .main .spect .specc:nth-child(7n){border-right:1px solid var(--sj-line)}
+  html.rd .main .spect .specr>.specc:nth-child(6),html.rd .main .spect .specnew>.specrest{border-right:0}
+  html.rd .main .spect .specr:not(.spech):not(.specnew)>.specno{grid-row:span 2}
+  html.rd .main .spect .specr:not(.spech)>.specc:not(.specno):nth-child(-n+6){border-bottom-style:dashed}
+  html.rd .main .spect .specnew>.specc{border-bottom:0}
+  html.rd .main .spect .specc.c-x{grid-column:2 / -1;border-right:0;gap:8px}
+  html.rd .main .spect .specc.c-x::before{content:"비고";flex:none;padding-left:6px;font-size:11.5px;font-weight:600;color:var(--rd-ink3,#7a776f)}
+}
+@media (max-width:700px){
+  html.rd .main .spect{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  html.rd .main .spect .spech{display:none}
+  html.rd .main .spect .specr:not(.spech):not(.specnew)>.specno{grid-row:span 3}
+  html.rd .main .spect .specc.c-m{grid-column:3 / -1;border-right:0}
+  html.rd .main .spect .specr>.specc:nth-child(6){border-right:0}
+  html.rd .main .spect .specr>.specc:nth-child(5){border-right:1px solid var(--sj-line)}
+  html.rd .main .spect .specc:is(.c-k,.c-m,.c-w,.c-n,.c-cap){flex-direction:column;align-items:stretch;justify-content:flex-start}
+  html.rd .main .spect .specc:is(.c-k,.c-m,.c-w,.c-n,.c-cap)::before{padding:3px 6px 0;font-size:11px;font-weight:600;line-height:14px;color:var(--rd-ink3,#7a776f);white-space:nowrap}
+  html.rd .main .spect .specc.c-k::before{content:"제품"}
+  html.rd .main .spect .specc.c-m::before{content:"모델명"}
+  html.rd .main .spect .specc.c-w::before{content:"방식"}
+  html.rd .main .spect .specc.c-n::before{content:"인렛 · 채널 수"}
+  html.rd .main .spect .specc.c-cap::before{content:"최대 용량 SLM"}
+  html.rd .main .spect .specnew>.specrest{display:none}
+  html.rd .main .spect .specna{padding-top:4px}
+}
+/* ── 171r7 (검사 F088): Set-up 상세일정 창 = 폰 폭에서 표가 창 밖으로 안 나가게(칸을 폭에 맞춰 줄임, 옆으로 밀기 없음) */
+@media (max-width:700px){
+  html.rd .sudpop{max-width:calc(100vw - 16px)}
+  html.rd .sudpop .sudet.poh{padding:4px 10px 10px}
+  html.rd .sudpop .sudkv{padding-left:4px;column-gap:8px}
+  html.rd .sudpop .sudcrew .sudr{grid-template-columns:20px minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1fr) max-content;column-gap:5px}
+  html.rd .sudpop .sudplan .sudr{grid-template-columns:20px 18px minmax(0,1fr) max-content;column-gap:5px}
+  html.rd .sudpop .sudc select.pgi,html.rd .sudpop .sudv select.pgi,html.rd .sudpop .sudv .pgi{max-width:100%}
+  html.rd .sudpop .sudv{min-width:0}
+  html.rd .sudpop .sudhint,html.rd .sudpop .sudwarn{white-space:normal}
+  html.rd .sudpop .prcx{width:30px;height:30px}
+}
+/* ── 171r7 (검사 F090 · F100): 손가락으로 쓸 때 작은 단추의 "눌리는 자리"만 넓힘(보이는 크기 · 배치는 그대로). 급한 정도 점 8×8 → 32×32, 날짜 · PIC · 내부/고객 딱지 높이 16 → 30 */
+@media (pointer:coarse){
+  html.rd .main :is(.apcd,.apdd,.who,.tsub,.apfold,.sjdate,.sjw,.appic,.tdate,.pm,.comemo,.poprcq,.posud,.poadd,.rtw,.coplus,.rmnew){position:relative}
+  html.rd .main :is(.apcd,.apdd,.who,.tsub,.sjdate,.sjw,.appic,.tdate,.comemo,.posud,.poadd,.coplus,.rmnew)::after{content:"";position:absolute;inset:-7px -3px}
+  html.rd .main :is(.apfold,.pm,.poprcq,.rtw)::after{content:"";position:absolute;inset:-7px}
+  html.rd .main .ud[data-a]::before{content:"";position:absolute;inset:-12px}
+}
+/* ── 171r7 (검사 F093): 폰 폭 항차 줄 = PO 마다 같은 자리. 운송 | 출하일 / 소요일 | 도착일 / 도착지 (전에는 "+n일" 글 폭에 따라 소요일이 윗줄 끝으로 올라가거나 도착지가 도착일 옆으로 붙었음) */
+.main.rdon.rdp .poh .poln:not(.poh0)>.trkc[data-f="pjShip"]{flex:1 1 calc(100% - 104px);min-width:0}
+.main.rdon.rdp .poh .poln:not(.poh0)>.trkc.podays{flex:0 0 104px;box-sizing:border-box;min-width:0}
+.main.rdon.rdp .poh .poln:not(.poh0)>.trkc[data-f="date"]{flex:1 1 calc(100% - 104px);min-width:0}
+.main.rdon.rdp .poh .poln:not(.poh0)>.trkc.podest{flex:1 1 100%}

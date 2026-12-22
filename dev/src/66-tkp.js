@@ -185,6 +185,15 @@ function rdPref() { var v = +lsGet('hc_rdtw', 0); return v ? Math.max(RD_TWMIN, 
 function rdFl(z) { return Math.floor(z * 1000) / 1000; }
 function rdLw(c) { return c === 2 ? TKP_LW + RD_LW2 : TKP_LW; }   // 정보 표 배치 폭(두 단 = 기본 TKP_LW + 선적 · Set-up RD_LW2, 사이 선은 오른쪽 단 안쪽)
 function rdCalc() {
+  var k = rdCalc0();
+  if (!RD || winW() / curZoom() < RD_RAILW || lsGet('hc_railoff', 0)) { if (rdSq) { rdSq = false; applyRailOff(); k = rdCalc0(); } return k; }
+  if (!rdSq) { if (k.m === 'v') { rdSq = true; applyRailOff(); k = rdCalc0(); } return k; }
+  if (!k.m) return k;   // 다른 탭 · 프레젠테이션: 그대로 둠
+  var rw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;
+  if (tkpAvail() - (rw - 18) >= TKP_LW * TKP_ZLAST + RD_TMIN + RD_PAD + 40) { rdSq = false; applyRailOff(); k = rdCalc0(); if (k.m === 'v') { rdSq = true; applyRailOff(); k = rdCalc0(); } }
+  return k;
+}
+function rdCalc0() {
   var off = { m: '', w: 0, z: 1, c: 1 };
   if (typeof rdPcvSync === 'function') rdPcvSync();
   if (!RD || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
