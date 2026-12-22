@@ -5425,6 +5425,29 @@ T['수주 156: Memo · Scrap Paper ↑ ↓ 한 번에 옆 줄(사용자 "두 번
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 157: PO마다 왼쪽 번호(사용자 "여기에다가 1,2,3 달아줘. PO마다" · "잘보이는 색으로 구분") — 순서 · 색 · 할 일 판과 같은 번호 · 하나만 봐도 제 번호 · 지우면 다시 셈 · 굴려도 보임 · 카드 자리 그대로 · 안 잘림'] = async () => {
+  const d = apDoc(), base = d.cases.find(c => c.id === 'a2'); for (let i = 3; i <= 6; i++) d.cases.push(Object.assign({}, base, { id: 'p' + i, name: 'P\u004f 10' + i, pjPo: '10' + i, order: 10 + i }));
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = () => p.waitForTimeout(400); await Z();
+  const N = () => p.evaluate(() => { const g = (q, s) => [...document.querySelectorAll(q)].map(e => { const b = e.querySelector(s); return [e.dataset.id, b && b.textContent, b && getComputedStyle(b).backgroundColor].join('|'); }); return { a: g('.aptb .apr', '.pono b'), t: g('.tkpo', '.tkpno') }; });
+  let n = await N(); assert.deepEqual(n.a.map(x => x.split('|').slice(0, 2).join()), ['a1,1', 'a2,2', 'p3,3', 'p4,4', 'p5,5', 'p6,6']); assert.deepEqual(n.t, n.a, '할 일 판 = 같은 번호 · 같은 색');
+  const col = n.a.map(x => x.split('|')[2]); assert.equal(new Set(col.slice(0, 5)).size, 5, '1~5 색 다 다름'); assert.equal(col[5], col[0], '6번 = 1번 색');
+  assert.equal(await p.locator('.apcono').first().textContent(), '1.', '업체 이름 앞 번호');
+  for (const [w, hh] of [[1920, 1000], [1740, 795], [1536, 740], [1366, 680]]) {
+    await p.setViewportSize({ width: w, height: hh }); await p.waitForTimeout(700);
+    const g = await p.evaluate(() => { const s = document.querySelector('.tkps>.bscroll'), S = s.getBoundingClientRect(), b = document.querySelector('.pono b').getBoundingClientRect(), c = document.querySelector('.aptb .poh'), C = c.getBoundingClientRect(); return { in: b.left >= S.left + 1, ov: b.right <= C.left, w: c.offsetWidth, ox: s.scrollWidth > s.clientWidth + 1, r: C.right <= S.right, l: Math.round(C.left - S.left), rr: Math.round(S.right - C.right) }; });
+    assert.ok(g.in && g.ov && g.r && !g.ox && g.w === 1144, w + ' 번호 안 잘림 · 카드 안 덮음 · 배치 폭 그대로 ' + JSON.stringify(g)); if (w === 1920) assert.equal(g.l, g.rr, '1920 카드 자리 = 예전처럼 가운데');
+  }
+  await p.setViewportSize({ width: 1920, height: 1000 }); await p.waitForTimeout(700);
+  await p.evaluate(() => { const s = document.querySelector('.tkps>.bscroll'), r = document.querySelector('.aptb .apr[data-id="p3"]').getBoundingClientRect(); s.scrollTop += r.top - s.getBoundingClientRect().top + 250; }); await Z();
+  assert.ok(await p.evaluate(() => { const b = document.querySelector('.aptb .apr[data-id="p3"] .pono b').getBoundingClientRect(), s = document.querySelector('.tkps>.bscroll').getBoundingClientRect(), k = document.querySelector('.bstick'), st = k ? k.getBoundingClientRect() : { bottom: s.top }; return b.top >= st.bottom && b.bottom < s.top + 120; }), '굴려도 번호 보임');
+  await p.locator('.rail .ri[data-a="goCo"][data-id="ca"]').click(); await Z(); await p.locator('.rail .ri.k[data-id="p3"] .tx').first().click(); await Z();
+  n = await N(); assert.deepEqual(n.a.map(x => x.split('|').slice(0, 2).join()), ['p3,3'], '하나만 봐도 3번'); assert.deepEqual(n.t, n.a);
+  await p.locator('.rail .ri[data-a="goCo"][data-id="ca"]').click(); await Z(); await p.locator('.rail .ri.k[data-id="a2"]').first().click({ button: 'right' }); await Z(); await p.locator('.pop').getByText('삭제하기').click(); await Z();
+  n = await N(); assert.deepEqual(n.a.map(x => x.split('|').slice(0, 2).join()), ['a1,1', 'p3,2', 'p4,3', 'p5,4', 'p6,5'], '지우면 다시 셈'); assert.deepEqual(n.t, n.a);
+  await p.keyboard.press('Control+z'); await Z(); assert.equal((await N()).a.length, 6, '되돌리면 그대로');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

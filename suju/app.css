@@ -4262,6 +4262,12 @@ html.sj{
   --k-nav-tag-bg:rgba(255,255,255,.16);
   --k-nav-tag-tx:rgba(255,255,255,.88);
   --k-on-danger:#ffffff;
+  --k-pn1:#722ed1;
+  --k-pn2:#08838a;
+  --k-pn3:#c41d7f;
+  --k-pn4:#002140;
+  --k-pn5:#8a5a14;
+  --k-pn-tx:#ffffff;
 }
 /* @tokens:end */
 /* ===== 공통 뼈대: 앱 부품 → 체계 토큰(--k-*) ===== */
@@ -4464,10 +4470,10 @@ html.sj.sj .main.sj.ap .apr.tkpo{background:var(--k-card)!important;border:1px s
 html.sj.sj .main.sj.ap .apr.tkpo.cur{border-color:var(--k-sel)!important;box-shadow:var(--k-card-sh,none)!important}
 html.sj.sj .tkpoh{background:var(--k-head)!important;box-shadow:inset 0 -1px 0 var(--k-head-line)!important;color:var(--k-tx)!important}
 html.sj.sj .tkpo.cur .tkpoh{background:var(--k-sel)!important;box-shadow:none!important;color:var(--k-on-sel)!important}
-html.sj.sj .tkpo.cur .tkpoh :is(.tkpno,.tkpk,.tkpsum,.tkpn,b,.apfold){color:var(--k-on-sel)!important}
+html.sj.sj .tkpo.cur .tkpoh :is(.tkpco,.tkpk,.tkpsum,.tkpn,b,.apfold){color:var(--k-on-sel)!important}
 html.sj.sj .tkpo.cur .tkpoh :is(.tkpk,.tkpsum){opacity:.8}
 html.sj.sj .tkpo.cur .tkpoh .pjktag{background:var(--k-on-sel)!important;color:var(--k-sel)!important}
-html.sj.sj .tkpoh .tkpno,html.sj.sj .tkpoh .tkpk,html.sj.sj .tkpoh .tkpsum{color:var(--k-tx3)!important}
+html.sj.sj .tkpoh .tkpk,html.sj.sj .tkpoh .tkpsum{color:var(--k-tx3)!important}
 html.sj.sj .tkpoh .tkpn{color:var(--k-tx2)!important}
 html.sj.sj .main.sj .apr.tkpo>.apg.tk4>.aptk>.aptl{color:var(--k-tx)!important;font-weight:var(--k-fw-h)!important;background:transparent!important}
 html.sj.sj .main.sj .apr>.apg.tk4>.aptk>.aptl::before,html.sj.sj .tkes>.aptk>.aptl::before{background:var(--k-tx3)!important;border-radius:var(--k-dot-r,2px)!important}
@@ -4523,3 +4529,22 @@ html.sj.sj .tkp :is(button.apdp,.sjdate):hover{box-shadow:inset 0 0 0 1px var(--
 html.sj.sj .rail .rgrip{background:var(--k-card)!important}
 html.sj.sj .rail .pjktag{background:var(--k-nav-tag-bg)!important;color:var(--k-nav-tag-tx)!important}
 html.sj.sj .rail .ri.on .pjktag,html.sj.sj .rail .ri.k.cur .pjktag{background:var(--k-nav-on-sel)!important;color:var(--k-nav-sel)!important}
+
+/* ───────── P/O 번호 (수주 157, 52-sjap.js poNoHtml) ─────────
+ * 카드 왼쪽 여백 = [번호 딱지 | 띠]. 딱지는 굴려도 카드 안에서 따라옴. 카드 폭 · 안쪽 배치는 안 건드림(여백 36 = 66-tkp.js TKP_NO).
+ * 색 = 97-ant.css 토큰 --k-pn1~5: 보라 · 청록 · 자홍 · 남색 · 갈색. 상태 색(빨강 · 노랑 · 초록 · 주황)과 파랑은 안 씀 */
+.pn1{--pn:var(--k-pn1)} .pn2{--pn:var(--k-pn2)} .pn3{--pn:var(--k-pn3)} .pn4{--pn:var(--k-pn4)} .pn5{--pn:var(--k-pn5)}
+html.sj .main.sj.ap .aptb .apr{padding-left:36px}
+html.sj .main.sj.ap.tkpon .aptb .apr{margin-left:-36px}   /* 여백으로 내밂: 카드 자리 · 폭 그대로 */
+.pono{position:absolute;left:0;top:0;bottom:0;width:30px;box-shadow:inset -4px 0 0 var(--pn);pointer-events:none}
+.pono b{position:sticky;top:44px;display:flex;align-items:center;justify-content:center;width:30px;height:32px;border-radius:6px 3px 3px 6px;background:var(--pn);color:var(--k-pn-tx);font-size:18px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;pointer-events:auto}
+html.sj .main.sj.ap.tkpon .bstick{box-shadow:-40px 0 0 var(--k-bg)}   /* 붙박이 제목 줄이 왼쪽 띠도 가리게 */
+/* 자리가 빠듯할 때만 카드를 오른쪽으로 밀어 번호 자리(36 × 축소 배수)를 냄. 넉넉하면 예전처럼 가운데(18 = 오른쪽 여백 10 + 굴림대 8) */
+html.sj .main.board.tkpon .tkps>.bscroll.bd{padding-left:max(10px,calc((72px + var(--tkp-lw)) * var(--tkp-z,1) + 18px - (100% - var(--tkp-w,0px))))}
+/* 할 일 판이 없는 화면(프레젠테이션 · 인쇄)이 좁을 때: 카드 폭을 안 뺏게 종이 여백(14) 쪽에 가는 딱지로 */
+/* (max-width:1300px) */html.sj .main.sj.ap:not(.tkpon) .aptb .apr:where(html.q-le1300 .main.sj.ap .bscroll *){margin-left:-13px;padding-left:16px}.main.sj.ap:not(.tkpon) .pono:where(html.q-le1300 .main.sj.ap .bscroll *){width:14px;box-shadow:inset -3px 0 0 var(--pn)}.main.sj.ap:not(.tkpon) .pono b:where(html.q-le1300 .main.sj.ap .bscroll *){width:14px;height:24px;font-size:11px;border-radius:4px 2px 2px 4px}
+
+/* 할 일 판 머리 번호 = 같은 번호 · 같은 색 */
+.tkpgo .tkpno{min-width:18px;height:18px;padding:0 3px;box-sizing:border-box;border-radius:4px;background:var(--pn);color:var(--k-pn-tx);font-size:12px;font-weight:600;line-height:18px;text-align:center}
+.tkpo.cur .tkpgo .tkpno{box-shadow:0 0 0 1px var(--k-pn-tx)}
+.apcono{font-size:14px;font-weight:500;color:var(--sj-ink3)}
