@@ -5284,32 +5284,26 @@ T['수주 142: 업체 머리 — 정식 이름 · 담당자 줄 없음 · (위 �
   const r = await p.evaluate(() => { const b = document.querySelector('.pjbar'), c = document.querySelector('.bscroll .apr'); return b && c ? [b.getBoundingClientRect().bottom, c.getBoundingClientRect().top] : null; }); assert.ok(!r || r[0] <= r[1] + 1, '프레젠테이션 · 찾기가 카드 위에 안 겹침 ' + r);
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['수주 146: 떠 있는 동그란 단추(사용자 "누르면 업체 리스트가 툭 팝업으로" · "드래그하면 위치 바꿀 수 있는") — 누르면 업체 목록 · 고르면 그 업체 · Esc · 밖 누르면 닫힘 · 끌면 자리 옮김 + 기억'] = async () => {
-  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1080 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(400);
-  const M = () => p.evaluate(() => { const m = document.getElementById('cofabm'); return m && !m.hidden ? m.querySelectorAll('.cfi').length : 0; });
-  const k = await p.locator('.tkp').boundingBox(), b0 = await p.locator('#cofab').boundingBox(); assert.ok(b0 && b0.x + b0.width <= k.x + 2 && b0.x > k.x - 80, '처음 자리 = 할 일 판 바로 왼쪽 ' + JSON.stringify([b0, k.x]));
-  await p.click('#cofab'); await Z(); const n = await M(); assert.ok(n >= 2, '누르면 업체 목록(전체 + 업체) ' + n);
-  await p.keyboard.press('Escape'); await Z(); assert.equal(await M(), 0, 'Esc = 닫힘');
-  await p.click('#cofab'); await Z(); await p.mouse.click(600, 600); await Z(); assert.equal(await M(), 0, '밖 누르면 닫힘');
-  await p.click('#cofab'); await Z(); const nm = await p.locator('#cofabm .cfi').nth(1).locator('.cft').textContent(); await p.locator('#cofabm .cfi').nth(1).click(); await Z();
-  assert.equal(await M(), 0, '고르면 닫힘'); assert.equal(await p.locator('.bttl').first().inputValue(), nm, '고른 업체로 감');
-  const bs = await p.locator('#cofab').boundingBox(); await p.mouse.move(bs.x + 22, bs.y + 22); await p.mouse.down(); await p.mouse.move(bs.x + 22 - 300, bs.y + 22 - 200, { steps: 6 }); await p.mouse.up(); await Z();
-  assert.equal(await M(), 0, '끌기는 팝업 안 엶'); const b1 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b1.x - (bs.x - 300)) < 4 && Math.abs(b1.y - (bs.y - 200)) < 4, '끈 자리로 ' + JSON.stringify([b1, bs]));
-  await p.reload(); await p.waitForTimeout(800); const b2 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b2.x - b1.x) < 4 && Math.abs(b2.y - b1.y) < 4, '자리 기억');
+T['수주 161: 떠 있는 동그란 목록 단추 없음(사용자 12/22 "리스트 버튼 없애") · 목록은 ‹ › 손잡이로 접고 펴기 · 수주 147: 업체 머리 한 줄(배율 110%)'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1914, height: 875 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(400); await p.evaluate(() => { const u = JSON.parse(localStorage.getItem('sj_ui') || '{}'); u.zoom = 1.1; localStorage.setItem('sj_ui', JSON.stringify(u)); }); await p.reload(); await p.waitForTimeout(900); assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).zoom), '1.1', '배율 110%');
+  assert.equal(await p.locator('#cofab, #cofabm').count(), 0, '동그란 단추 없음');
+  const W = () => p.locator('.main.board>.rail').evaluate(e => Math.round(e.getBoundingClientRect().width)), w0 = await W(); assert.ok(w0 > 150);
+  await p.click('.rail .rgrip'); await p.waitForTimeout(400); assert.ok(await W() < 40, '접힘 ' + await W()); await p.click('.rail .rgrip'); await p.waitForTimeout(400); assert.equal(await W(), w0, '다시 펴짐');
+  await p.locator('.rail .rco>.ri').first().click(); await Z();
+  const hh = await p.locator('.bhead').first().evaluate(e => [e.getBoundingClientRect().height, getComputedStyle(e).display]); assert.ok(hh[0] < 44 && hh[1] === 'flex', '수주 147: 업체 머리 한 줄(전체 › + 제목, 높이 절반) ' + hh); assert.equal(await p.locator('.bcrumb .bcur').isVisible(), false, '경로 끝 업체 이름(제목과 같음) 숨김');
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['수주 147: 배율 110% 에서도 동그란 단추 처음 자리 = 할 일 판 바로 왼쪽 · 수주 146: 떠 있는 동그란 단추(사용자 "누르면 업체 리스트가 툭 팝업으로" · "드래그하면 위치 바꿀 수 있는") — 누르면 업체 목록 · 고르면 그 업체 · Esc · 밖 누르면 닫힘 · 끌면 자리 옮김 + 기억'] = async () => {
-  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, fullMenu: false, viewport: { width: 1914, height: 875 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(400); await p.evaluate(() => { const u = JSON.parse(localStorage.getItem('sj_ui') || '{}'); u.zoom = 1.1; localStorage.setItem('sj_ui', JSON.stringify(u)); }); await p.reload(); await p.waitForTimeout(900); assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).zoom), '1.1', '배율 110%');
-  const M = () => p.evaluate(() => { const m = document.getElementById('cofabm'); return m && !m.hidden ? m.querySelectorAll('.cfi').length : 0; });
-  const k = await p.locator('.tkp').boundingBox(), b0 = await p.locator('#cofab').boundingBox(); assert.ok(b0 && b0.x + b0.width <= k.x + 2 && b0.x > k.x - 80, '처음 자리 = 할 일 판 바로 왼쪽 ' + JSON.stringify([b0, k.x]));
-  await p.click('#cofab'); await Z(); const n = await M(); assert.ok(n >= 2, '누르면 업체 목록(전체 + 업체) ' + n);
-  await p.keyboard.press('Escape'); await Z(); assert.equal(await M(), 0, 'Esc = 닫힘');
-  await p.click('#cofab'); await Z(); await p.mouse.click(600, 600); await Z(); assert.equal(await M(), 0, '밖 누르면 닫힘');
-  await p.click('#cofab'); await Z(); const nm = await p.locator('#cofabm .cfi').nth(1).locator('.cft').textContent(); await p.locator('#cofabm .cfi').nth(1).click(); await Z();
-  assert.equal(await M(), 0, '고르면 닫힘'); assert.equal(await p.locator('.bttl').first().inputValue(), nm, '고른 업체로 감'); const hh = await p.locator('.bhead').first().evaluate(e => [e.getBoundingClientRect().height, getComputedStyle(e).display]); assert.ok(hh[0] < 44 && hh[1] === 'flex', '수주 147: 업체 머리 한 줄(전체 › + 제목, 높이 절반) ' + hh); assert.equal(await p.locator('.bcrumb .bcur').isVisible(), false, '경로 끝 업체 이름(제목과 같음) 숨김');
-  const bs = await p.locator('#cofab').boundingBox(); await p.mouse.move(bs.x + 22, bs.y + 22); await p.mouse.down(); await p.mouse.move(bs.x + 22 - 300, bs.y + 22 - 200, { steps: 6 }); await p.mouse.up(); await Z();
-  assert.equal(await M(), 0, '끌기는 팝업 안 엶'); const b1 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b1.x - (bs.x - 300)) < 4 && Math.abs(b1.y - (bs.y - 200)) < 4, '끈 자리로 ' + JSON.stringify([b1, bs]));
-  await p.reload(); await p.waitForTimeout(800); const b2 = await p.locator('#cofab').boundingBox(); assert.ok(Math.abs(b2.x - b1.x) < 4 && Math.abs(b2.y - b1.y) < 4, '자리 기억');
+T['수주 161: 폰 · 아이패드 두 손가락 확대(사용자 12/22) — 평소 화면엔 확대를 기다리게 하는 손가락 처리 없음(끌 수 있는 줄 · 프레젠테이션만) · 확대 · 다시 그려도 유지 · 가로로 열고 세로로 돌려도 다 들어옴'] = async () => {
+  const h = await sjOpen({ doc: apDoc(), ap: true, tkp: true, viewport: { width: 915, height: 412 }, touch: true, pcv: true }), p = h.page; await p.waitForTimeout(900);
+  const c = await h.ctx.newCDPSession(p), S = () => p.evaluate(() => visualViewport.scale), Rot = async (w, hh) => { await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: hh, deviceScaleFactor: 1, mobile: true, screenWidth: w, screenHeight: hh }); await p.waitForTimeout(900); };
+  const block = async () => { const { result } = await c.send('Runtime.evaluate', { expression: 'document' }); const { listeners } = await c.send('DOMDebugger.getEventListeners', { objectId: result.objectId }); return listeners.filter(l => /^(touch(start|move)|gesture)/.test(l.type) && !l.passive).map(l => l.type); };
+  assert.deepEqual(await block(), [], '평소 = 막는 손가락 처리 없음'); await p.evaluate(() => document.querySelector('[data-a="presOn"]').click()); await p.waitForTimeout(500); assert.ok((await block()).length >= 2, '프레젠테이션 = 종이 안 확대'); await p.evaluate(() => document.querySelector('[data-a="presOff"]').click()); await p.waitForTimeout(500); assert.deepEqual(await block(), [], '닫으면 뗌');
+  assert.ok(Math.abs(await S() - 915 / 1536) < .01, '가로 ' + await S()); await Rot(412, 915); assert.ok(Math.abs(await S() - 412 / 1536) < .01, '세로로 돌려도 PC 화면이 다 들어옴 ' + await S()); assert.ok(await p.evaluate(() => innerWidth) >= 1536, 'PC 폭 그대로');
+  const F = async (t, d) => { const s = await S(); await c.send('Input.dispatchTouchEvent', { type: t, touchPoints: d ? [{ x: 200 / s, y: (450 - d) / s, id: 0 }, { x: 200 / s, y: (450 + d) / s, id: 1 }] : [] }); };
+  await F('touchStart', 30); for (let d = 40; d <= 150; d += 10) await F('touchMove', d); await F('touchEnd', 0); await p.waitForTimeout(400); const z = await S(); assert.ok(z > .5, '두 손가락 확대 ' + z);
+  const V = () => p.evaluate(() => [visualViewport.offsetLeft, visualViewport.offsetTop]), v0 = await V(), D = async (t, x, y) => c.send('Input.dispatchTouchEvent', { type: t, touchPoints: x ? [{ x: x / z, y: y / z, id: 0 }] : [] });
+  await D('touchStart', 250, 450); for (let i = 1; i <= 10; i++) await D('touchMove', 250 - i * 14, 450 - i * 14); await D('touchEnd'); await p.waitForTimeout(400); const v1 = await V(); assert.ok(v1[0] > v0[0] + 80 && v1[1] > v0[1] + 80, '키운 채 한 손가락으로 밀면 움직임 ' + v0 + ' → ' + v1);
+  await p.evaluate(() => { const b = document.querySelector('.tkp input[type=checkbox], .tkp .ck'); if (b) b.click(); }); await p.waitForTimeout(700); assert.ok(Math.abs(await S() - z) < .01, '눌러서 다시 그려도 확대 그대로 ' + await S());
   assert.deepEqual(h.errors, []); await h.close();
 };
 T['수주 148: 항차 줄 경고 글도 칸 오른쪽 한 줄(사용자 "여기도 이렇게 늘어나지 않게") · 화살표는 경고 뒤에서 시작 · 전체 화면 머리 촘촘(사용자 "전체도 줄여야지")'] = async () => {
@@ -5353,14 +5347,13 @@ T['수주 153: 디자인 체계 Ant Design + 남색(사용자 "이런거 다 남
   const scan = () => p.evaluate((fn) => { const isBlue = eval(fn), out = []; document.querySelectorAll('body *').forEach(e => { if (!e.checkVisibility || !e.checkVisibility() || e.closest('[class*="pc-"],.appic,.picpop')) return; const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return; const c = getComputedStyle(e), hit = []; if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && isBlue(c.color)) hit.push('글 ' + c.color); if (isBlue(c.backgroundColor)) hit.push('면 ' + c.backgroundColor); ['Top', 'Bottom', 'Left', 'Right'].forEach(s => { if (parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && isBlue(c['border' + s + 'Color'])) hit.push('테 ' + c['border' + s + 'Color']); }); if (c.boxShadow !== 'none' && (c.boxShadow.match(/rgba?\([^)]*\)/g) || []).some(isBlue)) hit.push('그림자'); if (hit.length) out.push((e.tagName + '.' + (typeof e.className === 'string' ? e.className : '')).slice(0, 60) + ' ' + hit.join(' ')); }); return [...new Set(out)].slice(0, 8); }, BLUE_FN);
   assert.deepEqual(await scan(), [], '전체 화면에 파랑 없음');
   await p.locator('.rail .rco>.ri').first().click(); await Z(); assert.deepEqual(await scan(), [], '업체 화면에 파랑 없음');
-  const st = await p.evaluate(() => { const g = (s) => { const e = document.querySelector(s); return e ? [getComputedStyle(e).backgroundColor, getComputedStyle(e).color] : null; }; return { on: g('.rail .rco>.ri.on'), tx: g('.rail .rco>.ri.on .tx'), rail: g('.rail'), head: g('.tkpo.cur .tkpoh'), fab: g('#cofab'), pres: g('.ctpres.bpres'), sjt: document.documentElement.getAttribute('data-sjt') }; });
+  const st = await p.evaluate(() => { const g = (s) => { const e = document.querySelector(s); return e ? [getComputedStyle(e).backgroundColor, getComputedStyle(e).color] : null; }; return { on: g('.rail .rco>.ri.on'), tx: g('.rail .rco>.ri.on .tx'), rail: g('.rail'), head: g('.tkpo.cur .tkpoh'), pres: g('.ctpres.bpres'), sjt: document.documentElement.getAttribute('data-sjt') }; });
   assert.equal(st.rail[0], 'rgb(0, 21, 41)', '왼쪽 목록 = 짙은 남색 면'); assert.equal(st.on[0], 'rgb(255, 255, 255)', '고른 업체 줄 = 흰 면'); assert.equal(st.tx[1], 'rgb(0, 33, 64)', '고른 줄 글 = 남색');
-  assert.equal(st.head[0], 'rgb(0, 33, 64)', '지금 P\u004f 할 일 카드 머리 = 남색'); assert.equal(st.fab[0], 'rgb(0, 33, 64)', '동그란 단추 = 남색'); assert.equal(st.pres[0], 'rgb(0, 33, 64)', '프레젠테이션 단추 = 남색'); assert.equal(st.sjt, null, '화면 색(data-sjt) 안 씀');
+  assert.equal(st.head[0], 'rgb(0, 33, 64)', '지금 P\u004f 할 일 카드 머리 = 남색'); assert.equal(st.pres[0], 'rgb(0, 33, 64)', '프레젠테이션 단추 = 남색'); assert.equal(st.sjt, null, '화면 색(data-sjt) 안 씀');
   await p.locator('.rail .ri.k:not(.k2)').first().click(); await Z();
   const cur = await p.evaluate(() => { const r = document.querySelector('.rail .ri.k.cur'); return r && [getComputedStyle(r).backgroundColor, ...[...r.querySelectorAll('.tx,.rlmd')].filter(e => e.textContent.trim()).map(e => getComputedStyle(e).color)]; });
   assert.ok(cur && cur[0] === 'rgb(255, 255, 255)' && cur.length > 1 && cur.slice(1).every(c => /^rgba?\(0, 33, 64/.test(c)), '고른 P\u004f 줄 = 흰 면 + 남색 글(흰 글씨로 안 보이면 안 됨) ' + JSON.stringify(cur));
   await p.click('.cgear'); await Z(); assert.ok(!(await p.locator('.menu.sjmenu').innerText()).includes('화면 색'), '설정에 화면 색 고르기 없음'); assert.deepEqual(await scan(), [], '설정 메뉴에 파랑 없음'); await p.keyboard.press('Escape'); await p.mouse.click(900, 700); await Z();
-  await p.click('#cofab'); await Z(); assert.deepEqual(await scan(), [], '동그란 단추 목록에 파랑 없음'); await p.keyboard.press('Escape'); await Z();
   await p.click('.ctpres.bpres'); await p.waitForTimeout(900); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.main.board')).backgroundColor), 'rgb(0, 12, 23)', '프레젠테이션 둘레 = 짙은 면(글씨 보임)'); await p.keyboard.press('Escape'); await Z();
   assert.deepEqual(h.errors, []); await h.close();
 };

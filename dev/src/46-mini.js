@@ -123,7 +123,7 @@ ACT.coMoveShow = function (el, e) { if (e) e.stopPropagation(); if (ui.pop) { ui
 ACT.coMoveOpen = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var c = IX.cs[el.getAttribute('data-id')]; if (!c) return; var r = el.getBoundingClientRect(), z = window.ZM || 1;
-  closeFloat(); ui.pop = { type: 'blk', k: 'case', id: c.id, rail: 0, mv: 1, x: Math.max(8, Math.min(r.left / z, window.innerWidth / z - 280)), y: r.bottom / z + 4 }; render();
+  closeFloat(); ui.pop = { type: 'blk', k: 'case', id: c.id, rail: 0, mv: 1, x: Math.max(8, Math.min(r.left / z, winW() / z - 280)), y: r.bottom / z + 4 }; render();
 };
 ACT.caseCoMove = function (el, e) {
   if (e) e.stopPropagation();

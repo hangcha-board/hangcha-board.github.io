@@ -32,7 +32,7 @@ function udShow(force) {
 /* 자리 · 크기 = 지금 눈에 보이는 화면(visualViewport) 아래 가운데, 늘 같은 실제 크기.
  * 폰에서 화면을 벌려 키웠거나 PC 버전으로 작게 볼 때도(고정 자리는 확대 전 화면 기준이라 화면 밖으로 나가거나 아주 작아짐) */
 function udBusyLow() {
-  var v = window.visualViewport, s = v && v.scale > 0 ? v.scale : 1, vb = v ? v.offsetTop + v.height : window.innerHeight, zone = 84 / s;
+  var v = window.visualViewport, s = v && v.scale > 0 ? v.scale : 1, vb = v ? v.offsetTop + v.height : winH(), zone = 84 / s;
   var ys = [], a = document.activeElement;
   if (udHandY >= 0) ys.push(udHandY);
   if (a && a !== document.body && a.matches && a.matches('input,textarea,select,[contenteditable="true"]')) { var r = a.getBoundingClientRect(); if (r.height) ys.push(r.bottom); }
@@ -43,7 +43,7 @@ function udPlace() {
   var s = v && v.scale > 0 ? v.scale : 1;
   d.style.fontSize = s !== 1 ? Math.round(1300 / s) / 100 + 'px' : '';
   d.classList.toggle('up', udUp);
-  var ox = v ? v.offsetLeft : 0, oy = v ? v.offsetTop : 0, w = v ? v.width : window.innerWidth, h = v ? v.height : window.innerHeight;
+  var ox = v ? v.offsetLeft : 0, oy = v ? v.offsetTop : 0, w = v ? v.width : winW(), h = v ? v.height : winH();
   var top = oy + h - 16 / s;
   if (udUp) { var hd = document.querySelector('.hd'), hb = hd ? hd.getBoundingClientRect().bottom : 0; top = Math.max(oy, hb > 0 ? hb : 0) + 8 / s; }
   d.style.left = Math.round(ox + w / 2) + 'px'; d.style.top = Math.round(top) + 'px'; d.style.bottom = 'auto';

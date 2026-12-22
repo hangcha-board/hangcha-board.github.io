@@ -1478,7 +1478,8 @@ html.pres .rail .rgrip{display:none}
 
 /* 수주 136 (12/21 아이패드 사용자 그림: 머리 줄이 흐리게 뭉개짐): 아이패드 사파리는 문서가 조금이라도 굴러 위 탭 줄 밑으로 들어가면 그 부분을 흐리게 덮음.
  * 앱은 안쪽 칸만 굴러가므로 문서 자체는 못 굴러가게 고정(PC 화면은 그대로) */
-html.sj,html.sj body{overflow:hidden;overscroll-behavior:none}
+html.sj,html.sj body{overflow:hidden}
+html.sj{overscroll-behavior:none}   /* 수주 161: html 에만. body 에도 걸면 두 손가락으로 키운 화면이 한 손가락으로 안 밀림(키운 자리에서 꼼짝 못 함, 136부터 그랬음) */
 html.sj body{position:fixed;inset:0}
 
 /* 수주 137 (12/21 사용자 "선택한 란이 너무 안 보여 · 훨씬 더"): 목록에서 고른 줄이 확 보이게. 수주 153(Ant · 짙은 남색 목록)부터 = 흰 면 + 남색 글씨(값은 97-ant.css 토큰) */
@@ -3152,26 +3153,6 @@ html.sj.sj .poh .powb .pgi.poplmi{box-sizing:border-box;min-width:112px;max-widt
 .agmgr[data-win][style*="height"] .agl{max-height:none}
 .prcpop[data-max] .prcfig img{height:min(42vh,420px)}
 
-/* 수주 146: 떠 있는 동그란 단추 + 업체 목록 팝업 (68-cofab.js) */
-#cofab{position:fixed;z-index:44;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--k-fab-bg,#25325c);color:var(--k-fab-tx,#fff);box-shadow:0 2px 6px rgba(20,28,60,.28),0 6px 18px rgba(20,28,60,.18);cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:none;transition:background .12s,transform .12s}
-#cofab[hidden]{display:none}
-#cofab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#cofab:hover{background:var(--k-ac-h,#334379)}
-#cofab.on{background:#fff;color:var(--k-fab-bg,#25325c);box-shadow:0 0 0 2px var(--k-fab-bg,#25325c),0 6px 18px rgba(20,28,60,.18)}
-#cofab.drg{cursor:grabbing;transform:scale(1.06)}
-#cofabm{position:fixed;z-index:44;width:240px;max-height:70vh;overflow:auto;padding:6px;border:1px solid var(--sj-edge,#d5dae3);border-radius:8px;background:#fff;box-shadow:0 8px 28px rgba(20,28,60,.2)}
-#cofabm[hidden]{display:none}
-#cofabm .cfh{padding:4px 8px 6px;font-size:12px;font-weight:600;color:#55607a}
-#cofabm .cfh span{font-weight:400;color:#8a93a6}
-#cofabm .cfi{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding:0 8px;border:0;border-radius:6px;background:none;color:#1f2533;font:inherit;font-size:14px;text-align:left;cursor:pointer}
-#cofabm .cfi:hover{background:#eef1f6}
-#cofabm .cfi.on{background:var(--k-sel,#25325c);color:var(--k-on-sel,#fff)}
-#cofabm .cfn{flex:none;min-width:18px;font-size:12px;color:#8a93a6}
-#cofabm .cfi.on .cfn,#cofabm .cfi.on .cfc{color:rgba(255,255,255,.75)}
-#cofabm .cft{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-#cofabm .cfc{flex:none;font-size:12px;color:#8a93a6}
-@media print{ #cofab,#cofabm{display:none} }
-
 /* 수주 149: 맨 위 띠 없앰 → 설정(톱니바퀴) = 탭 줄 오른쪽 끝, 저장 상태 · 배율은 설정 메뉴 맨 위 */
 html.sj .ctabs .cgear{align-self:center;flex:none;position:relative;width:30px;height:28px;margin:0 8px 0 2px;padding:0;border:0;border-radius:6px;background:transparent;color:#4a5470;display:inline-flex;align-items:center;justify-content:center}
 html.sj .ctabs .cgear:hover{background:#c9cdd8;color:#1f2533}
@@ -4205,8 +4186,6 @@ html.sj{
   --k-chk-bd:#d9d9d9;
   --k-chk-r:4px;
   --k-chk-on:rgba(0,0,0,.45);
-  --k-fab-bg:#002140;
-  --k-fab-tx:#ffffff;
   --k-danger-bd:#ffccc7;
   --k-link:#002140;
   --k-link-ul:rgba(0,33,64,.35);
@@ -4526,8 +4505,6 @@ html.sj.sj .tkp .tplb:hover{color:var(--k-ac-tx)!important;box-shadow:inset 0 0 
 html.sj.sj .tkp .tail :is(.tsame,.tsub,.lwait){color:var(--k-tx3)!important}
 html.sj.sj .tkp .tail .xdel{color:var(--k-danger)!important}
 
-/* ── 떠 있는 동그란 단추: 값은 69-cofab.css 가 --k-fab-* 로 받음 ── */
-html.sj.sj #cofab{box-shadow:var(--k-pop-sh)!important}
 
 /* Scrap Paper = 빨간 탭(사용자 요청) → 체계의 위험색 칩 */
 html.sj.sj.sj .ctab.scraptab{align-self:center!important;height:24px!important;min-width:0!important;margin-left:10px!important;padding:0 10px!important;border-radius:var(--k-btn-r)!important;font-weight:600!important;font-size:12.5px!important}

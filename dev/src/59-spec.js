@@ -94,7 +94,7 @@ if (typeof document !== 'undefined') {
     var r = e.target.closest && e.target.closest('.specr[data-i]'); if (!r || ui.modal) return;
     e.preventDefault(); e.stopImmediatePropagation();
     var a = document.activeElement; if (a && a.classList && a.classList.contains('specin') && a.getAttribute('data-g') && a.tagName !== 'SELECT') specSave(a);
-    var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'spec', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 120 * z)) };
+    var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'spec', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, winW() - 240 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 120 * z)) };
     render();
   }, true);
   document.addEventListener('keydown', function (e) {

@@ -76,7 +76,7 @@ ACT.pPick = function (el, e) {
   if (ui.pop && ui.pop.type === 'pic' && ui.pop.id === it.id) { ui.pop = null; render(); return; }
   ui.howPick = ''; ui.mailIt = ''; ui.editItem = ''; ui.pPick = '';
   var r = el.getBoundingClientRect(), W = 320;
-  var x = r.right + 8 + W < window.innerWidth ? r.right + 8 : Math.max(8, r.left - W - 8);   // 딱지 옆(오른쪽, 자리가 없으면 왼쪽)
+  var x = r.right + 8 + W < winW() ? r.right + 8 : Math.max(8, r.left - W - 8);   // 딱지 옆(오른쪽, 자리가 없으면 왼쪽)
   ui.pop = { type: 'pic', id: it.id, x: x, y: Math.max(8, r.top - 8), ay: r.top, q: pPrefill(it), typed: false };
   ui.focus = 'pcin'; render();
   var q = document.querySelector('.picpop [data-fk="pcin"]'); if (q) q.select();   // 바로 치면 바꾸기, End 뒤 쉼표 = 더하기

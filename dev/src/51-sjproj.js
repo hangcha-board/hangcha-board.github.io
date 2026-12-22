@@ -187,7 +187,7 @@ ACT.pjPoKindPick = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var id = el.getAttribute('data-id'); if (!IX.cs[id]) return;
   if (ui.pop && ui.pop.type === 'pjpokind' && ui.pop.id === id) { ui.pop = null; render(); return; }
-  var r = el.getBoundingClientRect(); closeFloat(); ui.pop = { type: 'pjpokind', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - 300)), y: r.bottom + 4, ay: r.top }; render();
+  var r = el.getBoundingClientRect(); closeFloat(); ui.pop = { type: 'pjpokind', id: id, x: Math.max(8, Math.min(r.left, winW() - 300)), y: r.bottom + 4, ay: r.top }; render();
 };
 function pjPoKindPop() {
   var P = ui.pop, c = IX.cs[P.id]; if (!c) return '';

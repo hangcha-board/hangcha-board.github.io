@@ -116,7 +116,7 @@ if (SJ && typeof window !== 'undefined') window.addEventListener('contextmenu', 
   setTimeout(function () {   // 다른 우클릭 처리가 다 끝난 뒤(이 이벤트가 끝난 다음): 메뉴가 새로 떴으면 그 맨 위에, 아니면 이 한 줄 메뉴
     if (RFQ_CTX !== ctx) return; RFQ_CTX = null;
     if (ui.pop && ui.pop !== p0) ui.pop.rfq = ctx;
-    else { ui.menu = false; ui.pop = { type: 'rfq', x: Math.max(8, Math.min(x, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(y, window.innerHeight - 80 * z)), rfq: ctx }; }
+    else { ui.menu = false; ui.pop = { type: 'rfq', x: Math.max(8, Math.min(x, winW() - 240 * z)), y: Math.max(8, Math.min(y, winH() - 80 * z)), rfq: ctx }; }
     render();
   }, 0);
 }, true);

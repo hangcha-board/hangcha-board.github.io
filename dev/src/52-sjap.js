@@ -405,7 +405,7 @@ document.addEventListener('focusout', function (e) { var el = e.target; if (!SJ 
 ACT.apMenu = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
   var id = el.getAttribute('data-id'); if (!IX.item[id]) return;
-  var lr = el.getBoundingClientRect(); ui.pop = { type: 'item', id: id, ap: 1, chip: 1, x: Math.max(8, Math.min(lr.left, window.innerWidth - 300)), y: Math.max(8, lr.bottom + 4), ay: lr.top }; render();
+  var lr = el.getBoundingClientRect(); ui.pop = { type: 'item', id: id, ap: 1, chip: 1, x: Math.max(8, Math.min(lr.left, winW() - 300)), y: Math.max(8, lr.bottom + 4), ay: lr.top }; render();
 };
 function apPopHtml(it, lean) {   // lean = 우클릭 메뉴(수주 128 사용자 "지금 보여준 애들만 다 지워": 부서 · 시점 · 출처 뺌 → 딱지 누를 때만)
   var id = it.id, D = String(it.dept || '').split('·').filter(Boolean);
@@ -517,7 +517,7 @@ function apbQ() {
   return ch;
 }
 var apLz = { io: null, hot: [], t: 0, H: {}, mode: '', w: 0 };
-function apLzKey(c) { return (presOn() ? 'p' : 'n') + (c.getAttribute('data-id') || c.getAttribute('data-co') || '') + '@' + window.innerWidth + 'x' + (window.ZM || 1); }
+function apLzKey(c) { return (presOn() ? 'p' : 'n') + (c.getAttribute('data-id') || c.getAttribute('data-co') || '') + '@' + winW() + 'x' + (window.ZM || 1); }
 function apLzPend() { return [].slice.call(document.querySelectorAll('.aptb .apr:not(.apfit)')); }
 function apLzMark(root) {   // 그리기 직후 · 재기 전: 프레젠테이션을 켜고 끄면 모든 줄 다시, 아직인 줄엔 기억한 높이
   var mode = presOn() ? 'p' : 'n', A = [].slice.call(root.querySelectorAll('.aptb .apr'));

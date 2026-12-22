@@ -8,10 +8,10 @@ var WIN_K = 'hc_win';
 function winAll() { try { return JSON.parse(localStorage.getItem(WIN_K) || '{}') || {}; } catch (x) { return {}; } }
 function winGet(k) { return winAll()[k] || {}; }
 function winPut(k, o) { var A = winAll(); A[k] = Object.assign({}, A[k] || {}, o); try { localStorage.setItem(WIN_K, JSON.stringify(A)); } catch (x) {} }
-function winClamp(x, y, w) { var W = window.innerWidth, H = window.innerHeight; return [Math.round(Math.max(0, Math.min(x, W - Math.min(w, W)))), Math.round(Math.max(0, Math.min(y, H - 40)))]; }   // 화면 좌표(보이는 px)
+function winClamp(x, y, w) { var W = winW(), H = winH(); return [Math.round(Math.max(0, Math.min(x, W - Math.min(w, W)))), Math.round(Math.max(0, Math.min(y, H - 40)))]; }   // 화면 좌표(보이는 px)
 function winAttr(k, x, y) {
   var S = winGet(k), z = window.ZM || 1;
-  if (S.max) return ' data-win="' + k + '" data-max="1" style="left:' + zx(8) + 'px;top:' + zx(8) + 'px;width:' + zx(window.innerWidth - 16) + 'px;height:' + zx(window.innerHeight - 16) + 'px;max-width:none;max-height:none"';
+  if (S.max) return ' data-win="' + k + '" data-max="1" style="left:' + zx(8) + 'px;top:' + zx(8) + 'px;width:' + zx(winW() - 16) + 'px;height:' + zx(winH() - 16) + 'px;max-width:none;max-height:none"';
   var p = S.x != null ? winClamp(S.x, S.y, (S.w || 300) * z) : [x, y];
   return ' data-win="' + k + '" style="left:' + zx(p[0]) + 'px;top:' + zx(p[1]) + 'px' + (S.w ? ';width:' + S.w + 'px' : '') + (S.h ? ';height:' + S.h + 'px;max-height:none' : '') + '"';
 }

@@ -69,6 +69,6 @@ function spellPopHtml(p) {
 if (typeof document !== 'undefined') document.addEventListener('contextmenu', function (e) {
   var r = e.target.closest && e.target.closest('.spr[data-i]'); if (!r || ui.modal) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'spell', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, window.innerWidth - 240 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 100 * z)) };
+  var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'spell', i: +r.getAttribute('data-i'), x: Math.max(8, Math.min(e.clientX, winW() - 240 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 100 * z)) };
   render();
 }, true);

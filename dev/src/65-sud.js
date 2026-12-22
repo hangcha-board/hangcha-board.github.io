@@ -96,8 +96,8 @@ function sudBoardLink(l) {
 ACT.suOpen = function (el, e) {
   if (e) e.stopPropagation(); var id = el.getAttribute('data-id'); if (!IX.cs[id]) return;
   if (ui.pop && ui.pop.type === 'sud' && ui.pop.id === id && !el.closest('.pop')) { closeFloat(); render(); return; }
-  closeFloat(); var r = el.getBoundingClientRect(), z = window.ZM || 1, w = 640 * z, h = Math.min(window.innerHeight - 16, 680 * z);
-  ui.menu = false; ui.pop = { type: 'sud', id: id, x: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), y: Math.max(8, Math.min(r.bottom + 4, window.innerHeight - h - 8)) }; render();
+  closeFloat(); var r = el.getBoundingClientRect(), z = window.ZM || 1, w = 640 * z, h = Math.min(winH() - 16, 680 * z);
+  ui.menu = false; ui.pop = { type: 'sud', id: id, x: Math.max(8, Math.min(r.left, winW() - w - 8)), y: Math.max(8, Math.min(r.bottom + 4, winH() - h - 8)) }; render();
 };
 
 /* ── 창 ── */
@@ -250,7 +250,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('contextmen
   var t = e.target; if ((t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.selectionStart !== t.selectionEnd && !t.readOnly) return;   // 글을 골라 둔 칸 = 브라우저 메뉴(복사)
   var o = IX.cs[r.getAttribute('data-id')]; if (!o || o.del) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'sudctx', id: o.id, x: Math.max(8, Math.min(e.clientX, window.innerWidth - 220 * z)), y: Math.max(8, Math.min(e.clientY, window.innerHeight - 100 * z)) }; render();
+  var z = window.ZM || 1; ui.menu = false; ui.pop = { type: 'sudctx', id: o.id, x: Math.max(8, Math.min(e.clientX, winW() - 220 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 100 * z)) }; render();
 }, true);
 function sudCtxHtml(p) {
   var o = IX.cs[p.id]; if (!o) return '';

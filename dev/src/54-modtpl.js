@@ -215,7 +215,7 @@ function tpDraw() {
 }
 function tpPlace() {
   var box = document.getElementById('tplpk'); if (!box || !TP || !TP.el) return;
-  var z = window.ZM || 1, r = TP.el.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+  var z = window.ZM || 1, r = TP.el.getBoundingClientRect(), W = winW(), H = winH();
   var w = Math.min(420, Math.max(300, r.width)) * z, left = Math.max(8, Math.min(r.left, W - w - 8)), bh = box.getBoundingClientRect().height, top = r.bottom + 4;
   if (top + bh > H - 8 && r.top - bh - 4 > 8) top = r.top - bh - 4;
   box.style.width = w / z + 'px'; box.style.left = left / z + 'px'; box.style.top = Math.max(8, top) / z + 'px';
@@ -244,7 +244,7 @@ function tpPick(i) {
   change(function () { ids = tplApply(tc, tg); }, '모듈 틀을 넣었어: ' + (tc.name || ''));
   ids.forEach(function (id) { var ln = document.querySelector('.bd .ln[data-id="' + id + '"]'); if (ln) { ln.classList.add('flash'); setTimeout(function () { ln.classList.remove('flash'); }, 1400); } });
   var f = ids[0] && document.querySelector('.bd .ln[data-id="' + ids[0] + '"]'); if (f && f.scrollIntoView) {   // 맨 위에 들어간 줄이 스크롤 밖이면 보이게 (판 · 할 일 판 스크롤 칸 기준)
-    var rr = f.getBoundingClientRect(), sc = f.closest('.scroll'), sr = sc ? sc.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    var rr = f.getBoundingClientRect(), sc = f.closest('.scroll'), sr = sc ? sc.getBoundingClientRect() : { top: 0, bottom: winH() };
     if (rr.top < sr.top || rr.bottom > sr.bottom) f.scrollIntoView({ block: 'center' });
   }
 }
