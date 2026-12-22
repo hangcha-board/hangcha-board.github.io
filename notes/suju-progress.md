@@ -476,3 +476,6 @@
 ## 수주 167
 - 54-modtpl.js tplDoneBtn · ACT.mtDone: 틀(숨은 업체 PO) c.tdone = 켠 시각(0 = 미완성), 카드 .tcard.tdone. 색 = 97-ant --k-hd-ok, 모양 = 99-heads 끝. 48-dup dupCase 가 복제본 tdone 을 0 으로.
 - 글씨 = 62-sjap `.main.sj.ap .apl .ln` 13/16 한 곳. 지운 것: 하위 · 만약 12px(62-sjap) · 할 일 판 12.5(69-tkp) · 머리 줄 13.5(61-sjproj) · 하위 PIC 10px. 카드 올림 단추 = 69-tkp 끝(.mapl). 겹쳐 비치던 원인 = --lnbg 가 Ant 층 뒤로 반투명(--sj-hover) → --sj-fill.
+
+## 수주 168
+- 54-modtpl.js tplNoHtml(select.tno) · CHG.mtNo: 번호 = tplList() 차례(order), 고르면 order 1..n 다시. 새 틀 tplAddCase 는 SJ 면 맨 끝. 끄는 동안 번호 = 46-mini mousemove. 검사 '수주 168'.

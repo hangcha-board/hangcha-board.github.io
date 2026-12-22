@@ -37,8 +37,9 @@ function tplCopy(S, fromCase, toCase, base) {
     return r;
   });
 }
-/* 새 틀 = 틀 모음 맨 앞 · /mod 목록 맨 위 (수주 154) */
+/* 새 틀 = 수주는 맨 끝 번호(수주 168: 정해 둔 흐름 번호 1 · 2 · 3 을 안 밀어냄. 154 의 '맨 앞'은 폐기), 원래 앱은 맨 앞 */
 function tplAddCase(name) {
+  if (SJ) return addTopCase(TPL_CO, 'misc', name);
   var min = 1; doc.cases.forEach(function (x) { if (x.companyId === TPL_CO && !x.del) min = Math.min(min, x.order || 0); });
   var c = addTopCase(TPL_CO, 'misc', name); c.order = min - 1; return c;
 }
@@ -101,13 +102,24 @@ function tplCardHtml(c) {
   else { body = miniLinesHtml(c, { n: 0 }); }
   var nm = ui.editCase === c.id ? '<textarea rows="1" class="inp cedit autoh mnmin" data-fk="cedit" data-c="caseRename" data-e="mtNameDone" data-case="' + c.id + '" placeholder="틀 이름 쓰고 Enter" aria-label="틀 이름">' + esc(c.name) + '</textarea>'
     : '<button type="button" class="mnm" data-a="mtRename" data-id="' + c.id + '" title="눌러서 이름 바꾸기">' + esc(c.name || '이름 없음') + '</button>';
-  var inner = '<div class="mhd">' + nm + '<span class="tcn">' + n + '줄</span>' +
+  var inner = '<div class="mhd">' + (SJ ? tplNoHtml(c) : '') + nm + '<span class="tcn">' + n + '줄</span>' +
     (TOUCH || SJ ? '' : '<button type="button" class="xdel" data-a="caseDelQuick" data-id="' + c.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="삭제하기">' + ICO.x + '</button>') + (SJ ? tplDoneBtn(c) : '') + '</div>' +
     '<div class="mkbody">' + body + '</div>' +
     (SJ || ui.linkFrom ? '' : '<div class="mq"><textarea rows="1" class="qline autoh" data-a="noop" data-fk="mq-' + c.id + '" data-case="' + c.id + '" data-side="me" data-who="" data-e="qlineSave" data-nl="1" placeholder="여기에 입력하세요" aria-label="' + esc(c.name) + ' 틀에 할 일 쓰기"></textarea></div>');
   /* 글 지문(data-hh): 판처럼 바뀐 카드만 다시 그림. 쓰고 있는 카드 · 칸은 그대로 남아 한글 조합 · 커서 · 높이가 안 흔들림 (12/19 "작성하고 있는데 화면이 위아래로") */
   return '<div class="mcard tcard' + (SJ && c.tdone ? ' tdone' : '') + '" data-id="' + c.id + '" data-co="' + TPL_CO + '" data-hh="' + strHash(inner) + '">' + inner + '</div>';
 }
+/* 틀 순서 번호(수주 168, 12/22 사용자 "순서를 매길 수 있게 해줘 · 1, 2, 3, 4 · 그것도 다 플로우가 있거든"): 번호 = 늘어선 차례 그대로(따로 저장 안 함, 값은 order 하나).
+ * 바꾸기 = 번호를 눌러 고르기 · 카드 끌기(46-mini.js). 하나를 옮기면 나머지는 저절로 다시 매겨짐 */
+function tplNoHtml(c) {
+  var L = tplList(), i = L.indexOf(c);
+  return '<select class="tno" data-c="mtNo" data-id="' + c.id + '" title="순서: 눌러서 번호 고르기 (카드를 끌어도 돼)" aria-label="틀 순서">' + L.map(function (x, k) { return '<option value="' + (k + 1) + '"' + (k === i ? ' selected' : '') + '>' + (k + 1) + '</option>'; }).join('') + '</select>';
+}
+CHG.mtNo = function (el) {
+  var c = IX.cs[el.getAttribute('data-id')], L = tplList(), i = L.indexOf(c), to = +el.value - 1; if (i < 0 || !(to >= 0) || to === i) return;
+  L.splice(i, 1); L.splice(to, 0, c); el.blur(); window.__flip = true;
+  change(function () { L.forEach(function (x, k) { if (x.order !== k + 1) { x.order = k + 1; touch('cases', x); } }); }, (c.name || '이름 없음') + ' → ' + (to + 1) + '번');
+};
 /* 완성 표시(수주 167): 틀마다 사용자가 켜고 끔. 값 = 틀(PO 한 줄)의 tdone(켠 시각, 0 = 아직). 깔 때는 줄만 복사하므로 할 일 쪽은 그대로 */
 function tplDoneBtn(c) {
   return '<button type="button" class="tdn" data-a="mtDone" data-id="' + c.id + '" aria-pressed="' + !!c.tdone + '" title="' + (c.tdone ? '완성한 틀 · 누르면 미완성으로' : '다 만든 틀이면 눌러서 완성으로 표시') + '"><i aria-hidden="true">' + (c.tdone ? '<svg viewBox="0 0 10 10"><path d="M1.8 5.3 4.1 7.6 8.3 2.8"/></svg>' : '') + '</i>완성</button>';
@@ -209,7 +221,7 @@ function tpTops(c) { return (SJ ? sjTops(c.id) : tplBySeq(itemsOf(c.id).filter(f
 function tpDraw() {
   if (!TP) return;
   var box = document.getElementById('tplpk'); if (!box) { box = document.createElement('div'); box.id = 'tplpk'; box.className = 'tplpk'; box.setAttribute('role', 'listbox'); document.body.appendChild(box); }
-  var L = tpItems(); if (TP.i >= L.length) TP.i = L.length - 1; if (TP.i < 0) TP.i = 0;
+  var L = tpItems(), all = tplList(); if (TP.i >= L.length) TP.i = L.length - 1; if (TP.i < 0) TP.i = 0;
   var h = '<div class="tpkh"><b>모듈 틀</b>' + (TP.passive ? '<span>골라서 한 번에 깔기 · 그냥 쓰면 새 모듈 머리</span>' : '<span>↑↓ 고르기 · Enter 넣기 · Esc 닫기</span>') + '</div>';
   if (!L.length) h += '<div class="tpke">' + (tplList().length ? '"' + esc(TP.q) + '" 이(가) 든 틀이 없어' : '저장한 틀이 없어. ' + (SJ ? 'Dashboard' : '판') + '의 줄 우클릭 → ' + (SJ ? '모듈로 추가' : '모듈 틀로 저장')) + '</div>';
   h += L.map(function (c, k) {
@@ -217,7 +229,7 @@ function tpDraw() {
     if (tops.length === 1 && String(itemText(tops[0]) || '').split('\n')[0].trim() === String(c.name || '').trim())   // 머리 줄 = 틀 이름이면 미리 보기는 그 밑 줄들
       tops = itemsOf(c.id).filter(function (x) { return x.parent === tops[0].id && !x.ended; }).sort(function (a, b) { return a.c - b.c; });
     var pv = tops.slice(0, 3).map(function (x) { return String(itemText(x) || '').split('\n')[0]; }).join(' · ') + (tops.length > 3 ? ' …' : '');
-    return '<button type="button" class="tpkr' + (k === TP.i ? ' on' : '') + '" role="option" aria-selected="' + (k === TP.i) + '" data-i="' + k + '"><span class="tpkn">' + esc(c.name || '이름 없음') + '</span><span class="tpkc">' + n + '줄</span>' + (pv ? '<span class="tpkp">' + esc(pv) + '</span>' : '') + '</button>';
+    return '<button type="button" class="tpkr' + (k === TP.i ? ' on' : '') + '" role="option" aria-selected="' + (k === TP.i) + '" data-i="' + k + '"><span class="tpkn">' + (SJ ? '<i class="tpkno">' + (all.indexOf(c) + 1) + '</i>' : '') + esc(c.name || '이름 없음') + '</span><span class="tpkc">' + n + '줄</span>' + (pv ? '<span class="tpkp">' + esc(pv) + '</span>' : '') + '</button>';
   }).join('');
   h += '<button type="button" class="tpkf" data-go="1">모듈 틀 탭에서 만들기 · 고치기</button>';
   box.innerHTML = h;
