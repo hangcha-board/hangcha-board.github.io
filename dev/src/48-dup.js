@@ -29,7 +29,7 @@ function dupPlace(list, orig, nw, coll) {
 }
 function dupCase(c) {
   var lot = isLot(c), N = dupBundle([c].concat(lot ? [] : lotsOfOrder(c))), nc = N[0];
-  nc.name = (c.name || '') + DUP_SUF; touch('cases', nc);
+  nc.name = (c.name || '') + DUP_SUF; if (nc.tdone) nc.tdone = 0; touch('cases', nc);   // 복제한 모듈 틀은 다시 고칠 것이라 미완성부터
   var sibs = lot ? lotsOfOrder(parentOf(c)) : Object.keys(IX.cs).map(function (k) { return IX.cs[k]; }).filter(function (x) { var p = parentOf(x); return x.companyId === c.companyId && !(isLot(x) && p && p.companyId === c.companyId); });
   sibs.sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.c || 0) - (b.c || 0); });
   dupPlace(sibs, c, nc, 'cases');

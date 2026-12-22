@@ -34,3 +34,14 @@ html.sj.sj .memoh.memoh>.memoc,html.sj.sj .memofold .memofb.memofb{background:va
 html.sj.sj .memofold .memofb.memofb{font-weight:600}
 html.sj.sj .memofold .memofb.memofb:hover{background:var(--k-ac-h)!important}
 html.sj.sj .memofold .memofb.memofb:focus-visible{outline-color:var(--k-hd-tx)}
+
+/* 완성한 모듈 틀(수주 167, 12/22 사용자 "완성된거 내가 보기 쉽게 헤딩 색을 바꾸든 뭐든 좀 구분하게") = 머리 줄이 짙은 청록 + ☑ 완성. 아직이면 남색 + ☐ 완성.
+ * 초록(할 일 완료) · 빨강 · 노랑(급함)과 다른 색. 머리 오른쪽 끝 단추로 켜고 끔 */
+html.sj.sj .mcard.tcard.tdone .mhd.mhd{background:var(--k-hd-ok)!important;border-bottom-color:var(--k-hd-ok)!important}
+.tcard .mhd .tdn{flex:none;display:inline-flex;align-items:center;gap:5px;height:22px;margin-left:auto;padding:0 8px 0 6px;border:1px solid var(--k-hd-line);border-radius:var(--k-btn-r);background:transparent;color:var(--k-hd-tx2);font:inherit;font-size:12px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
+.tcard .mhd .tdn i{box-sizing:border-box;display:grid;place-items:center;width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px}
+.tcard .mhd .tdn svg{display:block;width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tcard .mhd .tdn:hover{border-color:var(--k-hd-tx);color:var(--k-hd-tx)}
+.tcard .mhd .tdn:focus-visible{outline:2px solid var(--k-hd-tx);outline-offset:1px}
+.tcard.tdone .mhd .tdn{border-color:var(--k-hd-ok-line);background:var(--k-hd-ok-line);color:var(--k-hd-ok);font-weight:600}
+.tcard.tdone .mhd .tdn:hover{color:var(--k-hd-ok);opacity:.9}
