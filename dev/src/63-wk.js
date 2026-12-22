@@ -382,7 +382,7 @@ function memoSave(el) {
   if (!L[i] || L[i].t === v) return false;
   if (!document.contains(el) && L[i].t !== el.defaultValue) return false;   // 자리가 바뀐 뒤 늦게 온 저장은 다른 줄에 안 씀
   if (memoGone(el, L) >= 0) { el.__gone = 1; L.splice(i, 1); change(function () { memoPut(L); }, '빈 줄은 지웠어 (Ctrl+Z로 되돌리기)'); return true; }
-  change(function () { L[i].t = v; L[i].ed = now(); if (!L[i].at) L[i].at = L[i].ed; memoPut(L); });
+  change(function () { if (L[i].t || now() - (L[i].ed || L[i].at) > 300000) L[i].ed = now(); L[i].t = v; if (!L[i].at) L[i].at = L[i].ed; memoPut(L); });   // 날짜부터 쓴 새 줄에 메모를 처음 채우는 것도 "수정" 아님
   return true;
 }
 CHG.memoSet = function (el) { if (!memoSave(el)) { var x = memoList()[+el.getAttribute('data-i')]; showSaved('[data-fk="' + el.getAttribute('data-fk') + '"]', x ? memoVal(x, memoCol(el)) : ''); } };
