@@ -5679,6 +5679,26 @@ T['수주 168: 모듈 틀 순서 번호(사용자 "순서를 매길 수 있게 �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 176: "예전에 적은 값"을 마우스로 고르면 그 값이 들어감(밑에 깔린 단추로 안 넘어감) · "+ 모델 추가" 연달아 = 누른 만큼 · 새 칸은 눌러야 목록'] = async () => {
+  for (const rd of [false, true]) {
+    const D = apDoc(), po = D.cases.find(c => c.kind !== 'lot' && c.parent == null && !c.closed && !c.del); Object.assign(po, { pjKind: 'chi', pjCountry: 'USA', pjPlace: 'Town A', pjPlant: 'Fab 1', pjFab: 'F1', pjMods: [{ m: 'TM-1', q: '1' }] });
+    const h = await sjOpen({ doc: D, ap: true, tkp: true, rd }), p = h.page, Z = (n) => p.waitForTimeout(n || 300), T1 = rd ? '새 디자인: ' : '지금 앱: '; await Z(500);
+    const q = (f) => '[data-fk="apf-' + po.id + '-' + f + '"]', val = async (f) => (await h.doc()).cases.find(c => c.id === po.id)[f];
+    const put = async (f, v) => { await p.locator(q(f)).first().click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(180); await p.keyboard.press('Escape'); await Z(80); };
+    for (const v of ['Suwon', 'Osaka', 'Town A']) await put('pjPlace', v);
+    for (const v of ['TM-9', 'TM-1']) { await p.locator('[data-fk="pohm-' + po.id + '-0-m"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(180); await p.keyboard.press('Escape'); await Z(80); }   // 모델명 목록에 띄울 값
+    for (const v of ['Korea', 'Japan', 'USA']) await put('pjCountry', v);
+    for (const f of ['pjCountry', 'pjPlace']) for (let i = 0; i < 3; i++) {
+      await p.locator(q(f)).first().click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await Z(150);
+      const r = p.locator('.remlist .remr').nth(i).locator('.remv'), v = await r.innerText(), b = await r.boundingBox(); await p.mouse.click(b.x + 12, b.y + b.height / 2); await Z();
+      assert.equal(await val(f), v, T1 + f + ' 목록 ' + (i + 1) + '번째 줄 = 고른 값'); assert.equal(await p.locator('.sudpop, .pop, .dlg').count(), 0, T1 + '밑의 단추가 안 눌림'); await p.keyboard.press('Escape'); await Z(80); await p.keyboard.press('Escape'); await Z(80);
+    }
+    const ms = '[data-f="m"][data-fk^="pohm-' + po.id + '-"]', add = p.locator('.apr[data-id="' + po.id + '"] .poadd').first(), n0 = await p.locator(ms).count(); await add.scrollIntoViewIfNeeded();
+    for (let i = 0; i < 3; i++) { const b = await add.boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await Z(250); }
+    assert.equal(await p.locator(ms).count(), n0 + 3, T1 + '누른 만큼 모델 줄'); assert.equal(await p.locator('.remlist').isVisible(), false, T1 + '단추로 생긴 칸엔 목록이 바로 안 뜸');
+    await p.locator(ms).last().click(); await Z(200); assert.equal(await p.locator('.remlist').isVisible(), true, T1 + '그 칸을 누르면 목록'); assert.deepEqual(h.errors, []); await h.close();
+  }
+};
 T['수주 175: 간단히 보기 새 카드 이름 Enter → 할 일 칸으로 이어 씀 · 비웠다 Esc = 느낌표도 원래대로 · RFQ 줄 이름 바꾸기 = 지금 이름 · 설치 안내 창 · 같은 이름 모델 둘이어도 채널 수 안 섞임'] = async () => {
   const D = apDoc(), po = D.cases.find(c => c.kind !== 'lot' && c.parent == null && !c.closed && !c.del);
   po.pjKind = 'chi'; po.pjPo = '4500010001'; po.pjMods = [{ m: 'TM-1', q: '1', ch: '2' }, { m: 'TM-2', q: '1', ch: '1' }];

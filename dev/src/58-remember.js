@@ -17,18 +17,14 @@ function remRec(k, v) {
   m.own = Object.assign({}, m.own || {}); m.own[k] = L.slice(0, 60); touch('meta', m);
 }
 var remBox = null, remEl = null, remHi = -1, remVals = [];
-/* 수주 174(검사 F155): 뜬 목록이 단추("+ 모델 추가" 등)를 덮고 있을 때 그 단추 자리를 누르면 목록을 먼저 치움 → 누름이 단추에 감(전에는 목록의 값이 눌려 새 칸에 옛 이름이 채워졌음) */
+/* 수주 176(검사 F155 · F178 · F179): 단추("+ 모델 추가" 등)를 눌러 새로 생긴 칸으로 커서가 옮겨진 것이면 목록을 바로 띄우지 않음 → 목록이 그 단추를 덮어 다음 누름을 가로채지 않음. 그 칸에 치거나 칸을 누르면 뜸.
+ * 뜬 목록 위의 누름은 언제나 목록 것(174 에서는 밑에 깔린 단추로 넘겨서, 값을 고르면 값은 안 들어가고 밑의 "상세일정" 창이 떴음) */
+var remPtr = { t: 0, btn: 0, fk: '' };
 if (typeof document !== 'undefined') document.addEventListener('pointerdown', function (e) {
-  if (!remBox || remBox.style.display === 'none' || !remBox.contains(e.target) || !document.elementsFromPoint) return;
-  var under = document.elementsFromPoint(e.clientX, e.clientY).filter(function (x) { return !remBox.contains(x) && x !== remBox; })[0];
-  var btn = under && under.closest && under.closest('button, [data-a], [role="button"]'); if (!btn) return;
-  remHide(); remPass = btn; remPassAt = Date.now();
+  var t = e.target, f = t && t.closest && t.closest('[data-fk]');
+  remPtr = { t: Date.now(), btn: t && t.closest && t.closest('button, [data-a], [role="button"]') ? 1 : 0, fk: f ? f.getAttribute('data-fk') : '' };
 }, true);
-var remPass = null, remPassAt = 0;   // 누르기 시작한 곳이 (치운) 목록이라 브라우저가 단추의 click 으로 안 쳐 줌 → 뗄 때 그 단추를 대신 눌러 줌
-if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
-  var b = remPass; remPass = null; if (!b || Date.now() - remPassAt > 1500 || !e.isTrusted || !document.contains(b) || b.contains(e.target)) return;
-  e.preventDefault(); e.stopPropagation(); b.click();
-}, true);
+function remByBtn(el) { return !!remPtr.btn && Date.now() - remPtr.t < 1500 && remPtr.fk !== el.getAttribute('data-fk'); }
 function remHide() { if (remBox) remBox.style.display = 'none'; remEl = null; remHi = -1; remVals = []; }
 function remShow(el) {
   var k = remKind(el); if (!k || (ui && ui.pop)) return remHide();   // 우클릭 메뉴가 떠 있으면 목록은 안 띄움(창 하나만, 12/20 사용자 그림)
@@ -57,7 +53,8 @@ function remPick(el, v) {
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('contextmenu', function () { remHide(); }, true);   // 우클릭 = 메뉴만, 예전에 적은 값 목록은 닫음
-  document.addEventListener('focusin', function (e) { if (remKind(e.target)) { remHi = -1; remShow(e.target); } else remHide(); });
+  document.addEventListener('focusin', function (e) { if (remKind(e.target) && !remByBtn(e.target)) { remHi = -1; remShow(e.target); } else remHide(); });
+  document.addEventListener('click', function (e) { var el = e.target; if (el === document.activeElement && remEl !== el && remKind(el)) { remHi = -1; remShow(el); } });   // 단추로 막 생긴 칸(목록 안 뜸)을 누르면 그때 뜸
   document.addEventListener('focusout', function (e) { if (e.target === remEl) setTimeout(function () { if (document.activeElement !== remEl) remHide(); }, 0); });
   document.addEventListener('input', function (e) { if (remKind(e.target)) { remHi = -1; remShow(e.target); } });
   document.addEventListener('scroll', function () { if (remEl && remBox && remBox.style.display !== 'none') remShow(remEl); }, true);
