@@ -59,7 +59,7 @@ function apHeadHtml() {
 function apCoBand(co, n, open, full) {
   return '<div class="apco" data-id="' + co.id + '">' + (full ? '' : pmBtn(open, 'coFold', co.id, '업체')) +
     '<button type="button" class="apcon" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><span class="apcono">' + (companies().indexOf(co) + 1) + '.</span><strong>' + esc(co.name) + '</strong>' + (co.full ? '<span class="apcof">(' + esc(co.full) + ')</span>' : '') + '<span class="apcoc">· ' + n + 'PO</span></button>' +
-    urgDot(urgOfCo(co), 'cod', 'co', co.id) + coToolsHtml(co) + '</div>';
+    urgDot(urgOfCo(co), 'cod', 'co', co.id) + coToolsHtml(co) + '</div>' + (full ? '' : coMemoInHtml(co));   // "메모" 단추 = 그 줄 바로 아래 쓰는 칸(전에는 아무것도 안 떴음)
 }
 /* 업체 배경(사용자 12/17: 무엇을 고르든 업체 맨 위에 같은 모양) = 띠 밑 한 줄 칸 */
 function apCoBg(co) { return '<div class="apcobg" data-xcol="s">' + sjBgHtml(co, true, true, '목표', true, true) + '</div>'; }

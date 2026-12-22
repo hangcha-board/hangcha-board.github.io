@@ -467,6 +467,12 @@ function pjTopHtml() {
   return '<div class="pjtop"><div class="pjbar"><span class="pjsp"></span>' + (typeof presHeadBtn === 'function' ? presHeadBtn() : '') + '<label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="찾기 (줄 · 배경까지)" aria-label="찾기"></label></div></div>';
 }
 ACT.pjFind = function (el) { ui.pj.q = el.value; ui.focus = 'pjq'; render(); };
+/* 찾기 칸 Esc = 글과 거르기를 같이 지움(브라우저는 글만 지우고 알리지 않아 판이 걸러진 채 남았음) */
+if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) {
+  var el = e.target; if (e.key !== 'Escape' || !el || !el.classList || !el.classList.contains('pjq') || e.isComposing) return;
+  e.preventDefault(); e.stopPropagation(); if (!el.value && !ui.pj.q) { el.blur(); return; }
+  el.value = ''; ui.pj.q = ''; ui.focus = 'pjq'; render();
+}, true);
 /* 칸(이름표 + 값) 어디를 눌러도 그 칸을 바로 씀: 값이 작게 보이는 빈 칸("미확인")도 칸 전체가 누르는 자리 (사용자 12/17: 빈 칸으로 두면 고치기 어려움) */
 if (SJ) document.addEventListener('click', function (e) {
   var t = e.target; if (!t.closest || t.closest('input,textarea,button,select')) return;

@@ -83,7 +83,7 @@ function init() {
   function verGate(b, N, A, R) {   // R = 새 디자인(suju/new/)만 고친 배포(수주 빌드 번호는 그대로, version.json rd 가 올라감)
     if (document.getElementById('upd')) return;
     var d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + (R ? rdNotes(R) : verNotes(N, b, A)) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">' + (R ? '새 디자인 ' + CFG.rd + ' → ' + R.rd : '지금 ' + CFG.build + ' → 새 ' + b) + '</span></div>';
+    d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + (R && !N ? rdNotes(R) : (R ? rdNotes(R) : '') + verNotes(N, b, A)) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">' + (R ? '새 디자인 ' + CFG.rd + ' → ' + R.rd : '지금 ' + CFG.build + ' → 새 ' + b) + '</span></div>';
     document.body.appendChild(d);
     // 손가락으로 확대해 둔 화면(아이패드 · 폰 PC 버전)에서도 지금 보이는 곳 한가운데에 뜨게: 보이는 영역(visualViewport)에 맞춤 (12/20 사용자 "아이패드에서는 업데이트 창도 안 뜨고")
     var vv = window.visualViewport;
@@ -102,7 +102,7 @@ function init() {
   function checkVer() {
     if (location.protocol !== 'https:' && location.hostname !== '127.0.0.1') return;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
-      if (v && v.build > CFG.build) verGate(v.build, v.notes, v.notesAt);
+      if (v && v.build > CFG.build) verGate(v.build, v.notes, v.notesAt, RD && v.rd > CFG.rd ? v : null);   // 수주 빌드와 새 디자인 번호가 같이 오른 배포 = 두 내역 다(전에는 새 디자인 내역이 빠졌음)
       else if (RD && v && v.build === CFG.build && v.rd > CFG.rd) verGate(v.build, null, null, v);
     }).catch(function () {});
   }

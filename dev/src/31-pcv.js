@@ -9,7 +9,7 @@ var PCV_KEY = RD ? 'hcpcvn' : 'hcpcv';   // 새 디자인은 제 키(168r5): 옛
 var PCV = (function () { try { var v = localStorage.getItem(PCV_KEY); if (RD) { PCVU = v === '1'; return PCVU && pcvPhone(); } return SJ ? v !== '0' && pcvPhone() : v === '1'; } catch (e) { return false; } })();
 /* 새 디자인(suju/new/, 12/22 사용자 "모니터랑 폰 둘 다 편하게"): 폰 · 작은 태블릿에서 Dashboard 는 기기 폭 그대로(요약 + 할 일이 먼저 보이는 폰 배치, 66-tkp.js RDM 'p' · 'v'),
  * 표가 넓은 다른 탭 · 간단히 보기 · 프레젠테이션은 예전처럼 PC 화면(1536)을 줄여서. 맨 아래 "PC 화면으로 보기"를 켜면 Dashboard 도 PC 화면 */
-function rdPcvWant() { return pcvPhone() && (PCVU || (typeof presOn === 'function' && presOn())); }
+function rdPcvWant() { return pcvPhone() && PCVU; }   // 직접 켰을 때만. 프레젠테이션이 켜졌다고 PC 화면으로 바꾸지 않음(폴드에서 단추 한 번에 깨알 화면이 됐음)
 function rdPcvSync() { if (!RD) return; var w = rdPcvWant(); if (w === PCV) return; PCV = w; pcvMeta(); }
 /* 폰 · 폴드 · 작은 태블릿 = 손가락으로 누르는 기기 + 지금 좁은 화면(모바일 배치, 1100 이하)이거나 기기 화면 짧은 쪽이 900 이하.
  * 손가락 기기 판단은 (hover: none)만 믿지 않음: 삼성 인터넷 · S펜 기기는 hover가 된다고 답하는 경우가 있어 터치 점 수 · 굵은 포인터도 봄(사용자 12/19 "왜 안 보이냐, PC 버튼이") */

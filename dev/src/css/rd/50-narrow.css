@@ -220,3 +220,5 @@
   html.rd .main .memot>.memor>.memoc.memowc::before{content:'담당자'}
   html.rd .main .memot>.memor>.memoc.memodc::before{content:'마지막 업데이트'}
 }
+/* Set-up 메일 발송 칸: 좁은 폭에서는 "확정 일정" 묶음이 칸 안 아랫줄로(옆 칸 "상세일정"을 덮지 않게) */
+.main.rdon:is(.rdv,.rdp) .poh .posur>.posurep{flex-wrap:wrap;row-gap:0;min-width:0}

@@ -319,6 +319,8 @@ CHG.cinfoSet = function (el) {
   });
   showSaved(fix, v);
 };
+/* 업체 메모 쓰는 칸: 떠 있는 상자 대신 업체 이름 줄 바로 아래 그 자리. 수주 관리표(52-sjap apCoBand)도 같은 칸 */
+function coMemoInHtml(co) { return ui.pop && ui.pop.type === 'coMemo' && ui.pop.id === co.id ? '<div class="comemoin"><span class="mwrap"><textarea class="bmemo autoh" rows="2" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모 (치는 순간 저장, Ctrl+Enter · Esc 닫기)" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button>' + '</span></div>' : ''; }
 function coToolsHtml(co) {
   var memo = (co.memo || '').trim();
   return (SJ ? '' : '<button type="button" class="coadd" data-a="newCaseOpen" data-co="' + co.id + '" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + 'PO 추가</button>') +   // 수주: + 단추 없음(사용자 12/19 밤 "이거 빼"), 추가는 우클릭 "+ P\u004f 추가하기"
@@ -345,7 +347,7 @@ if (TNAV) document.documentElement.classList.add('tnav');
  * 168r4(12/22 사용자 아이패드): 기준 900 → 1216. 목록(256)을 펴 둔 채로는 정보 표와 할 일이 옆으로 못 서는 폭(256 + 여백 30 + 할 일 300 + 정보 표 1144 × 0.55)이면 목록부터 띠로 줄임
  *   → 아이패드 가로(1024 ~ 1194)도 PC 와 같은 배치(정보 표 | 할 일). 12/21 사용자 "뭐든 똑같이 보이게 · 할 일을 아래로 내리지 마" */
 var RD_RAILW = 1216;
-function rdNarrow() { return RD && winW() / curZoom() < RD_RAILW; }
+function rdNarrow() { return RD && !(typeof presOn === 'function' && presOn()) && winW() / curZoom() < RD_RAILW; }   // 프레젠테이션은 제 목록 띠(접기 · 펴기)를 그대로 씀: 좁은 창에서 목록을 펼 길이 없었음
 function railOff() { return SJ && !TNAV && (!!lsGet('hc_railoff', 0) || rdNarrow()); }
 if (SJ && !lsGet('hc_railfix150', 0)) { lsDel('hc_railoff'); lsSet('hc_railfix150', 1); }   // 수주 150: 맨 위 '목록 펼치기' 단추를 없앤 뒤 접힌 채였던 목록이 안 보였음(사용자 "간단 목록도 안 보인다") → 한 번 펼쳐 둠. 접기 · 펴기는 경계 ‹ › 손잡이 · Ctrl+\
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
@@ -639,8 +641,7 @@ function boardHtml() {
         '<button type="button" class="coname" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' 안으로 들어가기"><strong>' + esc(co.name) + '</strong>' + urgDot(urgOfCo(co), 'cod', 'co', co.id) + ICO_GO + '</button>' +
         coToolsHtml(co) + (TOUCH ? '' : '<button type="button" class="xdel" data-a="coDelQuick" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기 · 삭제한 것에 7일 보관)" aria-label="' + esc(co.name) + ' 삭제하기">' + ICO.x + '</button>') +
         (tot ? '<span class="foldtag">접힘</span>' + sumText(tot) : '') + '</div>';
-      if (ui.pop && ui.pop.type === 'coMemo' && ui.pop.id === co.id)   // 업체 메모: 떠 있는 상자 대신 업체 이름 줄 바로 아래 그 자리
-        body += '<div class="comemoin"><span class="mwrap"><textarea class="bmemo autoh" rows="2" data-fk="coMemoTx" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모 (치는 순간 저장, Ctrl+Enter · Esc 닫기)" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button>' + '</span></div>';
+      body += coMemoInHtml(co);
     }
     if (SJ && coOpen) body += sjCoBgHtml(co);   // 업체 배경: 무엇을 고르든 그 업체 맨 위에 같은 모양(44-sjboard.js)
     if (coOpen) {

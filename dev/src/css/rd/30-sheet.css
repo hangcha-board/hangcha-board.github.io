@@ -175,7 +175,7 @@
 
 /* ════ 2 선적: 항차 표 ════
  * 격자(--gl): [no 항차][mq 모델 · 대수][mode 운송 · 인코텀즈][ship 출하일][days 소요일][date 도착일][dest 도착지] */
-.main.rdon .poh .pob2{--gl:[no] var(--c0) [mq] calc(246px + var(--rd-lx,0px)) [mode] 98px [ship] 292px [days] 76px [date] 116px [dest] minmax(0,1fr) [end]}
+.main.rdon .poh .pob2{--gl:[no] var(--c0) [mq] calc(246px + var(--rd-lx,0px)) [mode] 98px [ship] 266px [days] 76px [date] 154px [dest] minmax(0,1fr) [end]}
 .main.rdon .poh .polots{position:relative;display:block;margin:0;padding:0}
 .main.rdon .poh .polines{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent}
 .main.rdon .poh .poln{position:relative;display:grid;grid-template-columns:var(--gl);align-items:center;min-height:28px;margin:0;padding:0;border:0;border-bottom:1px solid var(--rd-grid);border-radius:0;background:transparent;box-shadow:none}
@@ -198,7 +198,11 @@
 .main.rdon .poh .poln>.trkc[data-f="pjShip"]{grid-column:ship}
 .main.rdon .poh .poln>.trkc.podays{grid-column:days}
 .main.rdon .poh .poln>.trkc[data-f="date"]{grid-column:date}
-.main.rdon .poh .poln>.trkc.podest{grid-column:dest;padding:0 8px}
+.main.rdon .poh .poln>.trkc.podest{grid-column:dest;padding:0 6px}
+/* 도착일 칸: 날짜 옆에 딱지(지남 · D-n) 하나까지. 그 뒤 글(도착 완료 · 경고)은 칸 안 아랫줄로(전에는 한 글자 폭으로 꺾여 도착지 위에 겹쳤음) */
+.main.rdon .poh .poln>.trkc[data-f="date"]{flex-wrap:wrap;row-gap:0;align-content:center}
+.main.rdon .poh .poln>.trkc[data-f="date"]>:is(.powu,.dwarn){flex:1 1 100%;padding:0 4px 2px;line-height:14px}
+.main.rdon .poh .poln>.trkc[data-f="date"]>.trkb{flex:none;white-space:nowrap}
 .main.rdon .poh .poln>.powc{grid-column:mq / end;min-width:0}
 .main.rdon .poh .poln>.powc:empty{display:none}
 .main.rdon .poh .poln>.trkc.pomq{display:flex}
@@ -206,7 +210,7 @@
 .main.rdon .poh .poln>.trkc.pomq>input.trkin{flex:none;width:34px;text-align:right;padding:0 4px}
 .main.rdon .poh .poln>.pomq>.pomro{flex:none;min-width:0;padding:0 2px 0 8px;font-size:13px;font-weight:600;line-height:26px;color:var(--rd-ink);white-space:nowrap}
 .main.rdon .poh .poln>.pomq>.pou{flex:none;padding-right:4px}
-.main.rdon .poh .poln>.pomq>.pomtt{flex:1 1 0;display:block;min-width:0;margin:0;padding:0 4px 0 0;font-size:12px;line-height:26px;color:var(--rd-ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main.rdon .poh .poln>.pomq>.pomtt{flex:1 1 0;display:block;min-width:0;margin:0;padding:0 4px 0 0;font-size:12px;line-height:14px;color:var(--rd-ink3);white-space:normal;overflow-wrap:anywhere}   /* 긴 장비명 = 말줄임 말고 칸 안 줄바꿈(값 자르지 말기) */
 .main.rdon .poh .poln>.pomq>.pomtt>.pjarr{margin-right:3px}
 .main.rdon .poh .poln>.pomq.ro{padding:0 8px;font-size:13px;line-height:18px;flex-wrap:wrap}
 .main.rdon .poh .poln>.trkc::before,.main.rdon .poh .poln>.trkc::after{display:none}
@@ -223,7 +227,8 @@
 .main.rdon .poh .poln>.podays{flex-direction:row;justify-content:center;gap:4px;width:auto;margin:0;font-size:11.5px;color:var(--rd-ink3)}
 .main.rdon .poh .poln>.podays>.poarl{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .main.rdon .poh .poln>.podays>.poarw{display:none}
-.main.rdon .poh .poln>.podays::after{content:'→';color:var(--rd-ink4)}
+.main.rdon .poh .poln>.trkc.podays::after{display:inline;content:"→";font-size:14px;line-height:1;color:var(--rd-ink4);opacity:.75}   /* 예상 = 점선 화살표, 출하 완료 = 실선(수주 120 규칙). 전에는 위 ::after 숨김 규칙에 져서 안 보였음 */
+.main.rdon .poh .poln>.trkc.podays.dn::after{color:var(--rd-ink2);opacity:1}
 .main.rdon .poh .podest .trkro{font-size:13px;line-height:18px;color:var(--rd-ink2)}
 /* 항차 밑 딸린 줄(PLM Code · 운송장 · 나눠 싣기) */
 .main.rdon .poh .poln.powb{min-height:26px;background:transparent}
@@ -261,16 +266,21 @@
 .main.rdon .poh .popty .posrow textarea.apf{min-width:56px}
 .main.rdon .poh .popty .posrow>.poc>.pocv>select.pgi{min-width:0;max-width:100%;text-overflow:ellipsis}
 .main.rdon .poh .popty .posrow>.pogstc{flex:none}
-.main.rdon .poh .popty .posrow>.poagc{flex-shrink:8}
+.main.rdon .poh .popty .posrow>.poagc{flex:0 1 auto;min-width:96px}   /* 고객사 칸만 8배로 줄어 End-user 가 길면 폭 0 이 됐음 → 똑같이 줄고 바닥 폭 있음 */
+.main.rdon .poh .popty .posrow>.poc{min-width:72px}
 
 /* ════ 3 Set-up ════ */
-.main.rdon .poh .posu{display:grid;grid-template-columns:var(--c0) 168px 104px 100px 236px minmax(0,1fr);gap:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.main.rdon .poh .posu{display:grid;grid-template-columns:var(--c0) 168px 104px 100px minmax(236px,max-content) minmax(0,1fr);align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
 .main.rdon .poh .posur{display:contents}
 .main.rdon .poh .posuh>span{min-width:0;height:26px;padding:0 8px;box-sizing:border-box;line-height:26px;background:var(--rd-th2);border-bottom:1px solid var(--rd-grid);overflow:hidden}
 .main.rdon .poh .posur:not(.posuh)>*{display:flex;align-items:center;min-width:0;min-height:28px;margin:0;padding:1px;box-sizing:border-box;border-bottom:1px solid var(--rd-grid)}
 .main.rdon .poh .posur>.posun{padding:0 0 0 10px;font-size:12.5px;font-weight:700;line-height:18px;color:var(--rd-ink2);white-space:nowrap}
 .main.rdon .poh .posur>.posuc>:is(.pgi,textarea){flex:1 1 auto;width:100%;min-width:0;max-width:none}
 .main.rdon .poh .posur>.posudc{gap:8px;padding-left:8px}
+/* 메일 발송 칸: 고르는 칸 + "확정 일정 [ ] ~ [ ]" 를 한 줄에(칸 폭 = 내용만큼, 전에는 확정 일정이 아랫줄로 떨어져 줄 선을 뚫었음) */
+.main.rdon .poh .posur>.posurep{flex-wrap:nowrap;gap:6px}
+.main.rdon .poh .posur>.posurep>select.pgi{flex:0 0 auto;width:auto;min-width:96px}
+.main.rdon .poh .posur>.posurep>.sudfix{flex:none;display:inline-flex;align-items:center;gap:4px;margin:0;white-space:nowrap}
 .main.rdon .poh .posud{height:22px;padding:0 9px;font-size:12px}
 .main.rdon .poh .posuds{font-size:11.5px;color:var(--rd-ink3)}
 
@@ -294,6 +304,10 @@
   html.sj.sj .main.rdon .poh .pohd select.pgsel.need:not(:focus){color:rgba(255,255,255,.66)!important;-webkit-text-fill-color:rgba(255,255,255,.66);background-color:transparent!important;border-color:transparent!important}
   html.sj.sj .main.rdon .poh .pohd :is(.pgi,textarea.apf)::placeholder{color:rgba(255,255,255,.55)!important;-webkit-text-fill-color:rgba(255,255,255,.55)}
   html.sj.sj .main.rdon .poh .pohd :is(.pgi,textarea.apf):focus{background-color:#fff!important;color:var(--rd-ink)!important;-webkit-text-fill-color:var(--rd-ink)}
+  html.sj.sj .main.rdon .poh .pohd :is(.pgi,textarea.apf):focus::placeholder{color:var(--rd-ink4)!important;-webkit-text-fill-color:var(--rd-ink4)}
+  html.sj.sj .main.rdon .poh .pohd select.pgsel.pgi:focus:not(.bang):not(.rfqchk){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%2324231f' stroke-opacity='.75' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E")!important}
+  html.sj.sj .main.rdon .poh .pohd select.pgsel.pgi.bang:focus:not(.rfqchk){background-image:var(--sj-bang),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%2324231f' stroke-opacity='.75' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E")!important}
+  html.sj.sj .main.rdon .poh .pohd :is(.pgi,textarea.apf).pnav{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rd-ink)!important}
   html.sj.sj .main.rdon .poh .pohd textarea.apf.popon{font-size:14px!important;font-weight:700!important}
   html.sj.sj .main.rdon .poh .pohd :is(.pgi,textarea.apf):not(.popon){font-size:13px!important;font-weight:600!important}
   html.sj.sj .main.rdon .poh .pogoal>textarea.apf.pogli{font-weight:600!important}
