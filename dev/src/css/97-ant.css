@@ -126,6 +126,7 @@ html.sj{
   --k-pn5:#8a5a14;
   --k-pn-tx:#ffffff;
   --k-hd:#002140;
+  --k-f-on:#d5dfe9;
   --k-hd-tx:#ffffff;
   --k-hd-tx2:rgba(255,255,255,.78);
   --k-hd-line:rgba(255,255,255,.35);
@@ -388,3 +389,6 @@ html.sj.sj .tkp :is(button.apdp,.sjdate):hover{box-shadow:inset 0 0 0 1px var(--
 html.sj.sj .rail .rgrip{background:var(--k-card)!important}
 html.sj.sj .rail .pjktag{background:var(--k-nav-tag-bg)!important;color:var(--k-nav-tag-tx)!important}
 html.sj.sj .rail .ri.on .pjktag,html.sj.sj .rail .ri.k.cur .pjktag{background:var(--k-nav-on-sel)!important;color:var(--k-nav-sel)!important}
+/* 지금 쓰는 칸 = 남색 옅은 면 + 남색 테(수주 165, 12/22 사용자 "내용 쓸 때 … 색깔 제발 좀 눈에 띄게"). 모든 글 칸 같은 규칙. 고르기만 한 칸 · 읽기 전용 · 오류(분홍)는 원래 색 */
+html.sj.sj.sj :is(.main .bpane,.pop,.modal,.dlg) :is(textarea,input:not([type]),input[type="text"],input[type="search"],input[type="number"]):focus:not(.pnav):not([readonly]):not(.bad):not([aria-invalid="true"]){background-color:var(--k-f-on)!important}
+html.sj.sj.sj .memot .memoin:focus{box-shadow:inset 0 0 0 2px var(--k-ac)!important}
