@@ -88,8 +88,6 @@ function wkFields(cn, o, r) {
     wkList(o.pjTools, r.pjTools, 'pjTools', 'Main Tool', WK_TOOL, out, false, r.id);
     if (o.suCrew || r.suCrew) wkList(Array.isArray(o.suCrew) ? o.suCrew : o.suTeam || o.suPpl ? [{ t: String(o.suTeam || ''), n: String(o.suPpl || '') }] : [], r.suCrew, 'suCrew', 'Set-up 출장 인원', WK_SUC, out, false, r.id);   // 옛 판 값(지원 팀 · 인원) = 첫 줄로 견줌(옮겨진 것은 바뀐 게 아님)
     if (o.suPlan || r.suPlan) wkList(o.suPlan, r.suPlan, 'suPlan', 'Set-up 현장 대응 계획', WK_SUP, out, false, r.id);
-    var PA = o.pjPlm || [], PB = r.pjPlm || [];   // 수주 158: 장비마다 한 줄
-    for (var pi = 0; pi < Math.max(PA.length, PB.length); pi++) { var p0 = PA[pi] || '', p1 = PB[pi] || ''; if (p0 !== p1) out.push({ p: 'pjPlm.' + pi, l: 'PLM Code ' + (pi + 1), a: p0, b: p1 }); }
     var A = o.pjChT || [], B = r.pjChT || [];
     for (var j = 0; j < Math.max(A.length, B.length); j++) { var a = wkFmt('chT', A[j]), b = wkFmt('chT', B[j]); if (a !== b) out.push({ p: 'pjChT.' + j, l: 'Ch' + (j + 1) + ' 온도', a: a, b: b }); }
   }
@@ -119,7 +117,7 @@ function wkList(A, B, key, nm, D, out, first, rid) {
       if (!D[k] || (first && (k === 'm' || k === 'q'))) return;
       if (Array.isArray(x[k]) || Array.isArray(y[k])) {
         var P = x[k] || [], Q = y[k] || [];
-        for (var c = 0; c < Math.max(P.length, Q.length); c++) { var a1 = wkFmt(k, P[c]), b1 = wkFmt(k, Q[c]); if (a1 !== b1 && !(k !== 'plm' && a1 === '' && wkHintAt(rid, i, k, c) === false)) out.push({ p: key + '.' + i + '.' + k + '.' + c, l: who + (k === 'plm' ? ' · PLM Code ' + (c + 1) : ' · Ch' + (c + 1) + ' ' + D[k]), a: a1, b: b1 }); }
+        for (var c = 0; c < Math.max(P.length, Q.length); c++) { var a1 = wkFmt(k, P[c]), b1 = wkFmt(k, Q[c]); if (a1 !== b1 && !(k === 'plm' && !a1 && plmWas(b1)) && !(k !== 'plm' && a1 === '' && wkHintAt(rid, i, k, c) === false)) out.push({ p: key + '.' + i + '.' + k + '.' + c, l: who + (k === 'plm' ? ' · PLM Code ' + (c + 1) : ' · Ch' + (c + 1) + ' ' + D[k]), a: a1, b: b1 }); }
         return;
       }
       var a = wkFmt(k, x[k]), b = wkFmt(k, y[k]); if (a !== b && !(a === '' && wkHintAt(rid, i, k) === false)) out.push({ p: key + '.' + i + '.' + k, l: who + ' · ' + D[k], a: a, b: b });

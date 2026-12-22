@@ -2665,7 +2665,8 @@ T['수주 관리표: 12/20 사용자 — 기본 칸 = 표 하나(제목은 한 �
   await R.locator('.pohd [data-fk="pohp-a2-k2"]').selectOption('chi'); await Z();
   assert.deepEqual(await fs('.pomc:nth-child(2) .pomg .pomhl .pgi'), ['m', 'ch', 'q', 'x'], '칠러 첫 줄 = 모델명 · 채널 수 × 판매 수량 · 비고');
   assert.equal(await R.locator('.pomgt small').first().innerText(), 'GST가 파는 칠러');
-  G = await geo(); assert.ok(G[1].h <= 125, '사양이 없는 칠러 줄 = 두 줄 높이(사용자 "너무 세로로 길다") ' + G[1].h);
+  G = await geo(); const plmH = await p.evaluate(() => Math.max(...[...document.querySelectorAll('.poplmb')].map((e) => e.offsetHeight + parseFloat(getComputedStyle(e).marginTop) + parseFloat(getComputedStyle(e).marginBottom))));   // PLM Code 줄(수주 164, 사용자가 시킨 새 줄)은 빼고 잼
+  assert.ok(plmH < 40, 'PLM Code 한 줄 높이 ' + plmH); assert.ok(G[1].h - plmH <= 125, '사양이 없는 칠러 줄 = 두 줄 높이(사용자 "너무 세로로 길다") ' + G[1].h);
   /* 채널 사양을 펴도 두 쪽은 같은 높이, 어떤 폭에서도 카드 밖으로 안 나감 */
   await p.locator('[data-fk="pohm-a2-0-ch"]').selectOption('2'); await Z();
   for (const vw of [3440, 1920, 1536, 1280]) {
@@ -5451,51 +5452,53 @@ T['수주 157: PO마다 왼쪽 번호(사용자 "여기에다가 1,2,3 달아줘
   assert.deepEqual(h.errors, []); await h.close();
 };
 
-T['수주 158: PLM Code(12/22 사용자 "장비마다 고유 번호가 있어. 그걸 적을 수 있게") — 대수만큼 칸 · 번호 · 엑셀 여러 개 붙여 넣기 · 방향키 · Ctrl+Z · 느낌표 없애기 = 줄 전부 · 수량 줄이면 안 숨김 · 복제하면 비움 · 항차로 나누면 따라감 · 열 폭 그대로 · 금주 변경사항 · 프레젠테이션'] = async () => {
-  const d = apDoc(), C = (id) => d.cases.find(c => c.id === id);
-  C('a2').pjMods = [{ m: 'M-10', q: '12' }]; C('a2').pjKind = 'chi'; C('a2l0').pjQm = 1;
-  d.cases.push(Object.assign({}, C('a2l0'), { id: 'a2l1', name: '2차 M-10', qty: '10', order: 4 }));
-  C('a1').pjMods = [{ m: 'M-20', q: '1' }, { m: 'M-30', q: '2' }];
-  const h = await sjOpen({ doc: d, ap: true, viewport: { width: 1920, height: 1100 } }), p = h.page, Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
+T['수주 164: PLM Code = 기본에서 적음(12/22 사용자 "기본에 쓰고 싶은데") — 판매 수량만큼 칸 · 붙여 넣기 · Enter · ↑↓ · Ctrl+Z · 느낌표는 기본에만 · 선적은 따라 보이기 · 나눠 나가면 고르기(맞바꿈) · 158 때 선적에 적은 코드 안 잃음 · 복제하면 비움 · 프레젠테이션'] = async () => {
+  const mk = (old) => {
+    const d = apDoc(), C = (id) => d.cases.find(c => c.id === id);
+    C('a2').pjMods = [{ m: 'M-10', q: '5' }]; C('a2').pjKind = 'chi'; C('a2l0').pjQm = 1;
+    d.cases.push(Object.assign({}, C('a2l0'), { id: 'a2l1', name: '2차 M-10', qty: '3', order: 4, pjQm: undefined }));
+    C('a1').pjMods = [{ m: 'M-20', q: '1' }, { m: 'M-30', q: '2' }];
+    if (old) { C('a2l0').pjPlm = ['', '10000002', '10000009']; d.cases.find(c => c.id === 'a2l1').pjPlm = ['10000003']; C('a1').pjMods[1].plm = ['30000001']; }
+    return d;
+  };
+  let h = await sjOpen({ doc: mk(true), ap: true, viewport: { width: 1920, height: 1100 } }), p = h.page; const Z = () => p.waitForTimeout(200); await p.waitForTimeout(300);
   const fk = (id, j, m) => p.locator('[data-fk="poplm-' + id + '-' + j + '-p' + (m || 0) + '"]'), rec = async (id) => (await h.doc()).cases.find(c => c.id === id), foc = () => p.evaluate(() => document.activeElement.getAttribute('data-fk'));
+  const vals = (id) => p.locator('.apr[data-id="' + id + '"] .poplmb .poplmi').evaluateAll(a => a.map(e => e.value));
+  const ship = (id) => p.locator('.poplm[data-id="' + id + '"]').evaluateAll(a => a.map(r => [...r.querySelectorAll('.poplms, .poplmt')].map(e => e.tagName === 'SELECT' ? e.selectedOptions[0].textContent : e.textContent)));
+  const wk = async () => (await h.doc()).meta.filter(x => x.id.startsWith('wk:') && !x.del);
+  /* 옛 자료(선적에 적은 것): 고치기 전에도 기본에 다 보임 → 아무거나 고치면 옮겨 적힘, 기록엔 안 남음, Ctrl+Z 되돌림 */
+  const want = ['', '10000002', '10000003', '10000009', ''], saved = want.slice(0, 4);   // 항차 대수보다 많이 적혀 있던 것 = 뒤 빈 자리로
+  assert.deepEqual(await vals('a2'), want, '옛 코드가 제 항차 자리로'); assert.deepEqual(await vals('a1'), ['', '30000001', '']);
+  await p.locator('[data-fk="pohm-a2-0-up"]').click(); await p.keyboard.type('100'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
+  assert.deepEqual((await rec('a2')).pjMods[0].plm, saved); assert.equal((await rec('a2l0')).pjPlm, undefined); assert.equal((await rec('a2l1')).pjPlm, undefined); assert.equal((await rec('a2')).pjMods[0].up, '100'); assert.deepEqual(await vals('a2'), want);
+  assert.ok(!(await wk()).some(x => /PLM/.test(x.l)), '옮긴 건 변경 기록 아님');
+  await p.keyboard.press('Control+z'); await Z(); assert.deepEqual((await rec('a2l1')).pjPlm, ['10000003']); assert.deepEqual(await vals('a2'), want);
+  /* 항차를 지워도 코드는 기본에 남음 */
+  await p.locator('[data-fk="pohn-a2"]').click(); await p.locator('[data-fk="pohn-a2"]').fill('1'); await p.keyboard.press('Enter'); await Z(); assert.deepEqual((await rec('a2')).pjMods[0].plm, saved, '항차 지워도 남음');
+  assert.deepEqual(h.errors, []); await h.close();
+
+  h = await sjOpen({ doc: mk(false), ap: true, viewport: { width: 1920, height: 1100 } }); p = h.page; await p.waitForTimeout(300);
+  assert.equal((await vals('a2')).length, 5, '판매 수량만큼'); assert.equal(await p.locator('.apr[data-id="a2"] .poplmb .bang').count(), 5, '느낌표 = 빈 칸마다'); assert.equal(await p.locator('.poplm').count(), 0, '코드가 없으면 선적엔 줄 없음');
+  assert.ok(await p.evaluate(() => [].every.call(document.querySelectorAll('.poplmi'), e => { const b = e.closest('.pomg').getBoundingClientRect(), r = e.getBoundingClientRect(); return r.right <= b.right + 1 && e.scrollWidth <= e.clientWidth + 1; })), '우리 장비 칸 안 · 안 잘림');
   const paste = async (t) => { await p.evaluate((t) => { const x = new DataTransfer(); x.setData('text/plain', t); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: x, bubbles: true, cancelable: true })); }, t); await Z(); };
-  const R = (id) => p.locator('.poplm[data-id="' + id + '"]');
-  assert.equal(await R('a2l0').count(), 1); assert.equal(await R('a2l0').locator('.poplmi').count(), 2, '2대 = 두 칸'); assert.equal(await R('a2l1').locator('.poplmi').count(), 10);
-  assert.equal(await R('a2l0').locator('.powbt').innerText(), 'PLM Code'); assert.deepEqual(await R('a2l0').locator('.poplmn').allInnerTexts(), ['1', '2'], '번호');
-  assert.equal(await R('a1').count(), 2, '안 나눈 PO = 모델마다 한 줄'); assert.deepEqual(await R('a1').locator('.poplmm').allInnerTexts(), ['M-20', 'M-30']);
-  assert.equal(await R('a2l1').locator('.bang').count(), 10, '빈 칸마다 느낌표');
-  /* 열 폭 · 자리: PLM 줄이 있으나 없으나 위 줄 그대로 */
-  const X = () => p.evaluate(() => [].map.call(document.querySelectorAll('.apr[data-id="a2"] .poln[data-id="a2l0"]:not(.powb)>*'), e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; }));
-  const x0 = await X(); await p.addStyleTag({ content: '.poplm.tst{display:none!important}' }); await p.evaluate(() => document.querySelectorAll('.poplm').forEach(e => e.classList.add('tst'))); assert.deepEqual(await X(), x0, '열 폭 그대로'); await p.evaluate(() => document.querySelectorAll('.poplm').forEach(e => e.classList.remove('tst')));
-  assert.ok(await p.evaluate(() => { const b = document.querySelector('.apr[data-id="a2"] .poh').getBoundingClientRect().right; return [].every.call(document.querySelectorAll('.apr[data-id="a2"] .poplmi'), e => e.getBoundingClientRect().right <= b && e.scrollWidth <= e.clientWidth + 1); }), '카드 밖으로 안 나감 · 안 잘림');
-  /* 쓰기 · Enter · 방향키 · Ctrl+Z */
-  await fk('a2l0', 0).click(); await p.keyboard.type('10000001'); await p.keyboard.press('Enter'); await Z(); assert.equal(await foc(), 'poplm-a2l0-1-p0', 'Enter = 다음 칸');
-  assert.deepEqual((await rec('a2l0')).pjPlm, ['10000001']);
-  await p.keyboard.press('ArrowLeft'); assert.equal(await foc(), 'poplm-a2l0-0-p0', '←'); await p.keyboard.press('ArrowRight'); assert.equal(await foc(), 'poplm-a2l0-1-p0', '→');
-  await p.keyboard.press('ArrowDown'); assert.match(String(await foc()), /a2l1/, '↓ ' + await foc()); await p.keyboard.press('Escape');
-  await p.keyboard.press('Control+z'); await Z(); assert.equal((await rec('a2l0')).pjPlm, undefined, 'Ctrl+Z'); await p.keyboard.press('Control+y'); await Z(); assert.deepEqual((await rec('a2l0')).pjPlm, ['10000001'], 'Ctrl+Y');
-  /* 엑셀 여러 개 · "모델 = 번호" 꼴 */
-  await fk('a2l1', 1).click(); await paste('20000001\r\n20000002\r\n20000003\r\n'); assert.deepEqual((await rec('a2l1')).pjPlm, ['', '20000001', '20000002', '20000003']); assert.equal(await foc(), 'poplm-a2l1-1-p0');
-  await p.keyboard.press('Escape'); await p.keyboard.press('Control+z'); await Z(); assert.equal((await rec('a2l1')).pjPlm, undefined, '붙여 넣기 Ctrl+Z 한 번'); await p.keyboard.press('Control+y'); await Z();
-  await fk('a1', 0, 0).click(); await paste('M-20 = 30000001'); await p.keyboard.press('Enter'); await Z(); assert.equal((await rec('a1')).pjMods[0].plm[0], '30000001', '번호만'); assert.equal(await foc(), 'poplm-a1-0-p1', '다음 모델 칸');
-  await p.keyboard.type('AB-7'); await p.keyboard.press('Enter'); await Z(); assert.deepEqual((await rec('a1')).pjMods[1].plm, ['AB-7']); await p.keyboard.press('Escape');
-  /* 느낌표 없애기 · 다시 살리기: 줄 전체, 어느 빈 칸에서든 */
-  await fk('a2l1', 7).click({ button: 'right' }); await Z(); await p.locator('.pop .pbang').click(); await Z(); assert.equal(await R('a2l1').locator('.bang').count(), 0, '한 번에 그 줄 전부'); assert.equal(await R('a2l0').locator('.bang').count(), 1, '다른 줄은 그대로');
-  await fk('a2l1', 0).click({ button: 'right' }); await Z(); await p.locator('.pop .pbang').click(); await Z(); assert.equal(await R('a2l1').locator('.bang').count(), 7);
-  /* 수량을 줄여도 적힌 코드는 보임 */
-  await fk('a2l0', 1).click(); await p.keyboard.type('10000002'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
-  const q = p.locator('[data-fk="trk-a2l0-qty"]'); await q.click(); await q.fill('1'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
-  assert.equal(await R('a2l0').locator('.poplmi').count(), 2); assert.match(await R('a2l0').innerText(), /수량\(1대\)보다 1개 많음/); assert.equal(await R('a2l0').locator('.bang').count(), 0);
-  /* 금주 변경사항 · 프레젠테이션 */
-  const W = (await h.doc()).meta.filter(x => x.id.startsWith('wk:') && !x.del); assert.ok(W.some(x => /^pjPlm\./.test(x.p) && /PLM Code 1/.test(x.l) && x.b === '10000001'), '기록'); assert.ok(W.some(x => /M-20 · PLM Code 1/.test(x.l)), '모델 줄 기록');
-  await p.click('[data-a="presOn"]'); await p.waitForTimeout(600); assert.equal(await R('a2l1').locator('.poplmi:visible').count(), 3, '빈 칸은 뺌'); await p.keyboard.press('Escape'); await Z();
-  /* 복제 = 코드 비움 */
-  const n0 = (await h.doc()).cases.length; await p.locator('.apr[data-id="a1"] .pohd').click({ button: 'right', position: { x: 3, y: 3 } }); await Z(); await p.locator('.pop button', { hasText: '복제' }).click(); await Z();
-  const nd = (await h.doc()).cases.filter(c => /\(복사\)/.test(c.name))[0]; assert.ok(nd, '복제됨 ' + n0); assert.ok(nd.pjMods.length === 2 && nd.pjMods.every(m => !m.plm), '복제본은 비움'); assert.equal((await rec('a1')).pjMods[0].plm[0], '30000001', '원본 그대로');
-  /* 항차로 나누면 모델을 고른 항차로 따라감 */
-  await p.locator('[data-fk="pohn-a1"]').click(); await p.locator('[data-fk="pohn-a1"]').fill('2'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape');
-  const L = (await h.doc()).cases.filter(c => c.parent === 'a1' && !c.del); assert.equal(L.length, 2);
-  await p.locator('[data-fk="trk-' + L[1].id + '-model"]').selectOption('M-30'); await Z(); assert.deepEqual((await rec(L[1].id)).pjPlm, ['AB-7']); assert.equal((await rec('a1')).pjMods[1].plm, undefined);
+  await fk('a2', 0).click(); await p.keyboard.type('10000001'); await p.keyboard.press('Enter'); await Z(); assert.equal(await foc(), 'poplm-a2-1-p0', 'Enter = 다음 칸');
+  await p.keyboard.press('ArrowLeft'); assert.equal(await foc(), 'poplm-a2-0-p0'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Escape');
+  await fk('a2', 1).click(); await paste('10000002\r\n10000003\r\n10000004\r\n'); assert.deepEqual((await rec('a2')).pjMods[0].plm, ['10000001', '10000002', '10000003', '10000004']);
+  await p.keyboard.press('Escape'); await p.keyboard.press('Control+z'); await Z(); assert.deepEqual((await rec('a2')).pjMods[0].plm, ['10000001']); await p.keyboard.press('Control+y'); await Z();
+  assert.ok((await wk()).some(x => /M-10 · PLM Code 1/.test(x.l) && x.b === '10000001'), '금주 변경사항');
+  /* 선적: 1항차부터 대수만큼, 느낌표 없음, 고르면 맞바꿈 */
+  assert.deepEqual(await ship('a2l0'), [['10000001', '10000002']]); assert.deepEqual(await ship('a2l1'), [['10000003', '10000004', '—']]); assert.equal(await p.locator('.poplm .bang, .poplm textarea').count(), 0, '선적엔 느낌표 · 쓰는 칸 없음');
+  assert.ok((await p.locator('[data-fk="poplms-a2l0-0"] option').allTextContents()).includes('10000003 (2항차)'));
+  await p.locator('[data-fk="poplms-a2l0-0"]').selectOption({ label: '10000003 (2항차)' }); await Z(); assert.deepEqual(await ship('a2l0'), [['10000003', '10000002']]); assert.deepEqual(await ship('a2l1'), [['10000001', '10000004', '—']]);
+  await p.keyboard.press('Escape'); await p.keyboard.press('Control+z'); await Z(); assert.deepEqual(await ship('a2l0'), [['10000001', '10000002']]);
+  /* 안 나눈 PO · 모델 둘: 글로만 */
+  await fk('a1', 0, 0).click(); await paste('M-20 = 20000001'); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); assert.deepEqual(await ship('a1'), [['20000001']]);
+  /* 느낌표 없애기 = 그 모델 줄 전부 */
+  await fk('a1', 1, 1).click({ button: 'right' }); await Z(); await p.locator('.pop .pbang').click(); await Z(); assert.equal(await p.locator('.apr[data-id="a1"] .poplmb .bang').count(), 0);
+  /* 프레젠테이션 · 복제 */
+  await p.click('[data-a="presOn"]'); await p.waitForTimeout(600); assert.equal(await p.locator('.apr[data-id="a2"] .poplmi:visible').count(), 4); assert.equal(await p.locator('.poplm[data-id="a2l1"] .poplms:visible').count(), 2); await p.keyboard.press('Escape'); await Z();
+  await p.locator('.apr[data-id="a1"] .pohd').click({ button: 'right', position: { x: 3, y: 3 } }); await Z(); await p.locator('.pop button', { hasText: '복제' }).click(); await Z();
+  const nd = (await h.doc()).cases.find(c => /\(복사\)/.test(c.name)); assert.ok(nd.pjMods.length === 2 && nd.pjMods.every(m => !m.plm), '복제본은 비움');
   assert.deepEqual(h.errors, []); await h.close();
 };
 
