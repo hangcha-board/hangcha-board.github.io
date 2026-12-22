@@ -23,6 +23,9 @@ function persist() {
   if (mode === 'google') { syncInfo.dirty = true; saveSyncInfo(); syncSoon(1500); }
 }
 
+/* 글을 치던 중에 새로 고침 · 뒤로 가기 · 탭 닫기(검사 F115) = 다른 곳을 누른 것과 같이 저장하고 나감 */
+if (typeof window !== 'undefined') ['beforeunload', 'pagehide'].forEach(function (k) { window.addEventListener(k, function () { var a = document.activeElement; if (mode && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|file|radio)$/.test(a.type) && a.id !== 'pjq') try { a.blur(); } catch (x) {} }); });
+
 /* ───────── 되돌리기 ───────── */
 var undoStack = [], redoStack = [];
 function snapshot() { undoStack.push(JSON.stringify(doc)); if (undoStack.length > 30) undoStack.shift(); redoStack = []; }

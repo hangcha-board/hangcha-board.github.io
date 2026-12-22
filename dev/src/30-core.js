@@ -302,7 +302,7 @@ function dropBlankEdit() { var it = IX.item[ui.editItem], el = document.querySel
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (window.__lpAt && Date.now() - window.__lpAt < 450) { e.preventDefault(); e.stopPropagation(); return; }   // 길게 누른 뒤 따라오는 클릭은 무시
-  if (ui.menu || ui.pop) { if (!t.closest('.menu,.pop,.factin,.comemoin') && !t.closest('[data-a="menu"],[data-a="stepPop"],[data-a="logPop"],[data-a="efOpen"],[data-a="factOpen"],[data-a="newCaseOpen"],[data-a="coMemo"],#toast,#udbar')) { closeFloat(); render(); return; } }
+  if (ui.menu || ui.pop) { if (!t.closest('.menu,.pop,.factin,.comemoin') && !t.closest('[data-a="menu"],[data-a="stepPop"],[data-a="logPop"],[data-a="efOpen"],[data-a="factOpen"],[data-a="newCaseOpen"],[data-a="coMemo"],#toast,#udbar')) { var cm = SJ && ui.pop && ui.pop.type === 'coMemo' && t.closest('[data-a]'); closeFloat(); if (!cm) { render(); return; } } }   // 업체 메모 칸은 줄 안에 펼친 칸이라, 다른 단추를 누르면 닫으면서 그 단추도 눌림(검사 F023)
   var wasEdit = false;
   if (ui.waitPick && !t.closest('.lwait')) { ui.waitPick = ''; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.mailIt && !t.closest('.mbox,.lmail')) { ui.mailIt = ''; if (!t.closest('[data-a]')) { render(); return; } }
@@ -413,6 +413,8 @@ document.addEventListener('keydown', function (e) {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y') && mode && !ui.modal) {
     var tg = el && el.tagName;
     var ebl = SJ && tg === 'TEXTAREA' && el.classList.contains('tedit') && !el.value && k === 'z' && !e.shiftKey && IX.item[ui.editItem]; ebl = ebl && ebl.bl && !ebl.text;   // "같은 계층" 단추로 막 만든 빈 줄에 커서가 있을 때 = 그 줄 만든 것부터 되돌림(수주 159)
+    var mz = SJ && tg === 'TEXTAREA' && el.classList.contains('memoin') && el.value === (el.classList.contains('memonewin') ? '' : el.defaultValue) && el.getAttribute('data-fk');   // Memo · Scrap Paper: 줄을 적고 Enter 한 바로 뒤(아직 안 친 칸) = 앱 되돌리기(검사 F072)
+    if (mz) { el.blur(); el = null; ui.focus = mz; tg = ''; }
     if (!ebl && (tg === 'INPUT' && el.type !== 'checkbox' || tg === 'TEXTAREA' || tg === 'SELECT') && !(el.classList && el.classList.contains('pnav'))) return;   // 엑셀식 "고른 상태" 칸(pnav, 글 안 치는 중)에선 앱 되돌리기(사용자 12/19 "+ 누르자마자 Ctrl+Z 안 되잖아")
     e.preventDefault(); if (ebl) { ui.editItem = ''; ui.focus = ''; }
     var isRedo = k === 'y' || e.shiftKey;

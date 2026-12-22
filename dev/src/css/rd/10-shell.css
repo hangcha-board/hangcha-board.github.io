@@ -51,3 +51,8 @@ html.sj.rd .wknow{background:var(--rd-th2);color:var(--rd-ink2)}
 html.sj.rd.railoff.railpeek:not(.pres) .main.board>.rail{width:min(var(--rail-wo,256px),calc(100vw - 52px))}
 
 html.sj.rd.railpeek.railcov:not(.pres) .main.board::after{content:"";position:fixed;inset:0;z-index:39}
+/* 176r12 (검사 F055): 내부 · 고객 딱지는 어디서나 한 색(모듈 틀 카드만 초록 · 보라였음) */
+html.rd.sj .main .sjw:is(.w-in,.w-cu){background:var(--rd-th2);color:var(--rd-ink);border-radius:3px}
+/* 176r12 (검사 F034): 목록의 업체 이름이 길면 "…" 대신 줄을 바꿔 끝까지 */
+html.rd .rail .rco>.ri{height:auto;min-height:26px}
+html.rd .rail .rco>.ri .tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:17px}

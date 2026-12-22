@@ -257,7 +257,7 @@ if (typeof document !== 'undefined') {
       if (k === 'Enter') { stop(); pjtMove(el, e.shiftKey ? 'up' : 'dn'); return; }
       if (k === 'F2') { stop(); pjtEdit(el, true); return; }
       if (k === 'Delete' || k === 'Backspace') { stop(); if (a.r < 0) { if (el.value) { el.value = ''; pjtSave(el, el.getAttribute('data-fk')); } return; } if (!a.nw) pjtLnDel(a.r, a.c, a.k); return; }
-      if (k === 'Escape') { stop(); return; }
+      if (k === 'Escape') { stop(); if (closeFloat()) render(); return; }   // 우클릭 메뉴가 떠 있으면 그것부터 닫음(검사 F066)
       if (k === 'Home' || k === 'End') { stop(); pjtGoFk(pjtTarget(D, a.r, k === 'Home' ? 0 : D.cols.length - 1, 0)); return; }
       if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+Z · C · V 등은 앱 · 브라우저가
       if (k && k.length === 1) { pjtEdit(el, false); e.stopImmediatePropagation(); return; }   // 친 글자가 새 글로 들어감
@@ -277,6 +277,11 @@ if (typeof document !== 'undefined') {
     if ((k === 'ArrowLeft' || k === 'ArrowRight') && a.nw && !el.value) { stop(); pjtMove(el, k === 'ArrowLeft' ? 'lt' : 'rt'); return; }   // 빈 새 줄 칸에선 옆 칸으로
     e.stopImmediatePropagation();   // 쓰는 중 다른 키는 앱 단축키(Ctrl+D · 목록 Delete 등)에 안 넘김
   }, true);
+  document.addEventListener('mousedown', function (e) {   // 줄이 많아 키가 커진 행에서 칸의 빈 자리를 눌러도 그 칸이 골라지게(검사 F067): 글이 있으면 맨 아래 새 줄 칸. 누르는 순간에(click 은 쓰던 칸이 저장되며 표가 다시 그려져 안 옴)
+    var td = e.button === 0 && e.target.closest && e.target.closest('.mpj tbody td[data-pc]'); if (!td || ui.modal || e.target.closest('.mpjin,button,a,.mpjrz')) return;
+    var L = td.querySelectorAll('.mpjin'), q = L[L.length - 1], fk = q && q.getAttribute('data-fk'); if (!q) return;
+    e.preventDefault(); q.focus(); if (document.activeElement !== q && fk) pjtGoFk(fk);
+  });
   /* 우클릭 = 줄(칸 안 항목) / 행(줄 번호 · 빈 자리) / 열(머리) 메뉴 */
   document.addEventListener('contextmenu', function (e) {
     var td = e.target.closest && e.target.closest('.mpj td, .mpj th'); if (!td || ui.modal) return;

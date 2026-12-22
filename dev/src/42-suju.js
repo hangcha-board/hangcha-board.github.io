@@ -55,6 +55,7 @@ function sjItemPop(it) {
       sjSeg('다음 칸 잇기', 'sjNext', id, [['in', '← 내부'], ['me', '내 차례'], ['cu', '고객 →']], '');   // 사용자 12/17: 칸 순서대로, 누르면 이 줄을 옮기지 않고 그 칸에 화살표로 이은 다음 줄 + 입력칸(원래 앱 itWait · itToMe 규칙, 앞 줄 체크 안 함)
   } else if (k === 'ev') h += '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>';
   if (k !== 'ev') h += (r !== 'sub' && !lean ? planbBtn(it) : '') + '<button data-a="addSub" data-id="' + id + '">하위 항목 추가</button>';
+  if (pcvTouch()) h += '<button data-a="sjMove" data-id="' + id + '" data-v="-1">위로 옮기기</button><button data-a="sjMove" data-id="' + id + '" data-v="1">아래로 옮기기</button>';   // 손가락 기기에만(마우스는 끌기 · Alt+↑ ↓). 누른 뒤 메뉴가 그대로 떠 있어 이어서 누를 수 있음(검사 F139)
   if (r === 'seq' && k !== 'ev' && sjParOk(it)) h += '<button data-a="sjPar" data-id="' + id + '" aria-pressed="' + !!it.par + '">' + (it.par ? '✓ ' : '') + '윗줄과 동시에</button>';
   return h + (lean ? '' : '<button data-a="itEnd" data-id="' + id + '">끝 (끝난 것으로 치우기)</button>') + del;
 }
@@ -426,7 +427,7 @@ if (!TOUCH) {
   document.addEventListener('keydown', function (e) {
     /* 엑셀처럼 행 넣기: Ctrl+Enter = 아래에 행, Ctrl+Shift+Enter = 위에 행 (고른 칸 · 쓰는 줄 · 경과 줄) */
     if (SJ && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.isComposing && e.keyCode !== 229 && !ui.modal && !ui.menu && !ui.pop && sjRowKey(document.activeElement, e.shiftKey ? -1 : 1)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !/^(F2)$/.test(e.key) && e.key.length > 1) return;
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !(e.key === 'F2' || SJ && e.key === 'Tab') && e.key.length > 1) return;
     var a = document.activeElement, k = e.key, AR = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
     /* 빈 입력줄에서 방향키 = 옆 칸으로 */
     if (AR[k] && a && a.tagName === 'TEXTAREA' && (a.classList.contains('sjq') || (a.classList.contains('qline') && (a.closest('.lanes') || a.closest('.mcard') || (SJ && (a.closest('.sjbody') || a.closest('.apl')))))) && !a.value) {
@@ -435,11 +436,12 @@ if (!TOUCH) {
       return;
     }
     /* 쓰는 중인 칸(배경 줄 · 줄 고치기)에서 ↑ = 글 맨 앞(또는 한 줄짜리)이면 저장하고 위 칸, ↓ = 글 맨 끝(또는 한 줄짜리)이면 아래 칸 (사용자 12/17 "방향키로 왔다갔다") */
-    if ((k === 'ArrowUp' || k === 'ArrowDown') && a && a.tagName === 'TEXTAREA' && !ui.modal && !ui.menu && !ui.pop && (a.classList.contains('sjsl') && !a.classList.contains('sjnew') || a.classList.contains('tedit'))) {
+    var TB = SJ && k === 'Tab';   // Tab · Shift+Tab = 저장하고 아래 · 위 줄(검사 F057 · F076: 고치기만 닫히고 아무 줄도 안 골라졌음)
+    if ((k === 'ArrowUp' || k === 'ArrowDown' || TB) && a && a.tagName === 'TEXTAREA' && !ui.modal && !ui.menu && !ui.pop && (a.classList.contains('sjsl') && !a.classList.contains('sjnew') || a.classList.contains('tedit'))) {
       var cell = a.closest('.sjsr') || a.closest('.ln[data-id]'); if (!cell) return;
       /* 수주 105(사용자 "HOME버튼처럼"): 먼저 글 안에서 맨 앞 · 맨 끝까지. 이미 맨 앞(↑) · 맨 끝(↓)일 때만 위 · 아래 칸(이 줄은 엑셀식 고른 칸 상태가 따로 없어서) */
-      var up = k === 'ArrowUp', ta = txtArrow(a, e); if (ta !== 'edge') { e.stopImmediatePropagation(); return; }
-      var tg = xcVert(cell, up ? -1 : 1); if (!tg) return;
+      var up = TB ? e.shiftKey : k === 'ArrowUp'; if (!TB && txtArrow(a, e) !== 'edge') { e.stopImmediatePropagation(); return; }
+      var tg = xcVert(cell, up ? -1 : 1) || TB && cell; if (!tg) return;
       e.preventDefault(); e.stopImmediatePropagation();
       var dest = tg.tagName === 'TEXTAREA' ? { fk: tg.getAttribute('data-fk') } : sjCurFrom(tg);
       window.__noFocus = true; try { if (a.classList.contains('tedit') && ENT.teditDone) ENT.teditDone(a); else a.blur(); } finally { window.__noFocus = false; }
@@ -451,8 +453,9 @@ if (!TOUCH) {
     if (!ui.cur || ui.modal || ui.menu || ui.pop) return;
     if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
     var cur = sjCellOf(ui.cur); if (!cur) { ui.cur = null; return; }
-    if (AR[k]) {
+    if (AR[k] || TB) {
       e.preventDefault(); e.stopImmediatePropagation();
+      if (TB) k = e.shiftKey ? 'ArrowUp' : 'ArrowDown';
       var n = k === 'ArrowUp' ? xcVert(cur, -1) : k === 'ArrowDown' ? xcVert(cur, 1) : xcSide(cur, k === 'ArrowLeft' ? -1 : 1);
       if (n) sjGo(n); return;
     }

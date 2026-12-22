@@ -11,11 +11,22 @@ function spellHit(v, R) {
   return '';
 }
 function spellMsg(w) { return /[a-z]/.test(w) && w === w.toLowerCase() ? "'" + w + "'는 소문자입니다!" : "'" + w + "'로 적어 주세요"; }
-function spellWarnFor(el) {   // 빨간 칸 바로 밑에 이유 글, 늘 보임(12/19 밤 사용자 "경고 문구를 바로 아래에")
+var spellCv = null;
+function spellWarnFor(el) {   // 빨간 칸에 이유 글, 늘 보임. 쓰는 중 = 칸 바로 밑(12/19 밤 사용자 "경고 문구를 바로 아래에"), 나온 뒤 = 자리가 있으면 칸 안 오른쪽 끝(검사 F062: 표에서 아랫줄 글을 덮었음)
   var n = el.nextElementSibling; if (n && n.classList.contains('spwarn')) n.remove();
   var w = el.classList.contains('spbad') && el.getAttribute('data-spw'); if (!w || !document.contains(el)) return;
+  if (el.classList.contains('tx') && el.closest('.rail')) return;   // 왼쪽 목록 = 물결 밑줄 + 올리면 글(딱지를 띄우면 바로 밑 PO No. 를 덮음)
   var s = document.createElement('span'); s.className = 'spwarn'; s.setAttribute('role', 'note'); s.textContent = spellMsg(w);
-  el.insertAdjacentElement('afterend', s); s.style.left = el.offsetLeft + 'px'; s.style.top = (el.offsetTop + el.offsetHeight + 2) + 'px';
+  el.insertAdjacentElement('afterend', s);
+  var L = el.offsetLeft, T = el.offsetTop + el.offsetHeight + 2;
+  if (/^(INPUT|TEXTAREA)$/.test(el.tagName) && document.activeElement !== el) {
+    var cs = getComputedStyle(el), cx = spellCv = spellCv || document.createElement('canvas').getContext('2d'), tw = 0; cx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    String(el.value).split('\n').forEach(function (x) { tw = Math.max(tw, cx.measureText(x).width); });
+    var room = function () { return tw + (parseFloat(cs.paddingLeft) || 0) + s.offsetWidth + 14 < el.offsetWidth; };
+    if (!room()) { s.textContent = '→ ' + w; if (!room()) s.textContent = spellMsg(w); }   // 좁은 칸 = 바른 표기만 짧게
+    if (room()) { L += el.offsetWidth - s.offsetWidth - 4; T = el.offsetTop + Math.max(0, (Math.min(el.offsetHeight, 32) - s.offsetHeight) / 2); }
+  }
+  s.style.left = L + 'px'; s.style.top = T + 'px';
 }
 function spellMark(el, R) {
   var v = el.tagName === 'SELECT' ? (el.options[el.selectedIndex] || {}).text : el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el.value : el.textContent;
@@ -32,7 +43,9 @@ function spellScan(root) {
   [].forEach.call((root || document).querySelectorAll('.spbad'), spellWarnFor);
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('input', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || (el.type && !/^(text|search|textarea)$/.test(el.type))) return; spellMark(el); spellWarnFor(el); }, true);   // 수주 108: 글 칸(textarea)도 치는 동안 바로(새 줄 칸을 textarea로 바꾼 뒤 빠지던 것)
+  document.addEventListener('input', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || (el.type && !/^(text|search|textarea)$/.test(el.type))) return; spellMark(el); spellWarnFor(el); }, true);
+  ['focusin', 'focusout'].forEach(function (t) { document.addEventListener(t, function (e) { var el = e.target; if (el && el.classList && el.classList.contains('spbad')) setTimeout(function () { if (el.isConnected) spellWarnFor(el); }, 0); }); });
+   // 수주 108: 글 칸(textarea)도 치는 동안 바로(새 줄 칸을 textarea로 바꾼 뒤 빠지던 것)
 }
 /* 규칙 칸(업무 분장 탭 아래): 한 줄 = 바른 표기 하나. Enter = 저장 + 다음 줄, 맨 아래 "여기에 입력하세요", 우클릭 삭제하기, Ctrl+Z */
 function spellBoxHtml() {

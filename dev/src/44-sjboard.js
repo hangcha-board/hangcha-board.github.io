@@ -402,7 +402,7 @@ if (SJ) {
 /* ✕에 올렸을 때 빨간 테: 그 줄 + 딸린 하위 · 만약 (머리줄이면 이슈 묶음째) */
 function sjDelEls(id) {
   var it = IX.item[id]; if (!it) return [];
-  if (sjIsHead(it)) { var s = document.querySelector('.bd .sji[data-id="' + id + '"]'); return s ? [s] : []; }
+  if (sjIsHead(it)) { var s = document.querySelector('.bd .sji[data-id="' + id + '"]'); if (s) return [s]; }   // 할 일 판(묶음 상자가 없음)은 아래처럼 줄마다: ◆ 줄 + 같이 지워지는 줄 전부(검사 F078)
   var out = [];
   [it].concat(subTree(it)).forEach(function (x) { [].forEach.call(document.querySelectorAll('.bd .ln[data-id="' + x.id + '"]'), function (ln) { out.push(ln); }); });
   return out;

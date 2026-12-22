@@ -22,6 +22,9 @@
 .main.rdon .apr.rdb>.pono{grid-column:1;grid-row:1;position:sticky;left:auto;bottom:auto;top:var(--rd-st,0px);z-index:4;align-self:start;justify-self:start;display:flex;align-items:center;justify-content:center;width:var(--rd-no);height:var(--rd-hh);min-height:26px;box-shadow:none;background:transparent;pointer-events:none}
 .main.rdon .apr.rdb>.pono b{display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 3px;box-sizing:border-box;border-radius:4px;background:var(--pn);color:var(--k-pn-tx);font-size:13px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;pointer-events:auto}
 
+/* 옛 규칙(98-pono)이 번호 글자까지 따로 붙여(sticky) 굴리면 머리 줄에서 어긋났음(검사 F006) → 붙는 건 바깥 .pono 하나 */
+.main.rdon .apr.rdb>.pono b{position:static;top:auto}
+
 /* 정보 표 */
 .main.rdon .apr.rdb>.poh{grid-column:1;grid-row:1;position:sticky;top:calc(var(--rd-st,0px) / var(--rd-z));zoom:var(--rd-z);width:var(--rd-lw);min-width:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;font-size:13px;line-height:18px}
 
@@ -109,4 +112,15 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 /* 172r8 (검사 F146): 옆 배치에서 키 큰 PO 를 굴려 내려가도 그 PO 의 할 일이 머리 밑에 붙어 따라옴. 할 일이 화면보다 길면 할 일만 따로 굴림 */
 .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{position:sticky;top:calc(var(--rd-st,0px) + var(--rd-hh));z-index:1;max-height:calc(var(--rd-vh,100vh) - var(--rd-st,0px) - var(--rd-hh) - 10px);overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin}
 /* 173r9 (검사 F096): 옆 배치의 업체 · PO 머리 줄 = 오른쪽에 떠 있는 프레젠테이션 · 찾기 자리를 비워 둠 */
-.main.rdon.rds .bstick>.bhead>.btop{padding-right:var(--rd-pjw,0px);box-sizing:border-box}
+.main.rdon.rds .bstick>.bhead:has(>.btop){flex-wrap:wrap;gap:2px 8px;align-items:flex-start;padding-right:var(--rd-pjw,0px)}
+/* 176r12 (검사 F180 · F096 나머지): 업체 이름이 길어도 이름 · 급한 정도 점 · + PO 추가 · 업체 메모가 서로 안 덮음. 한 줄에 다 안 들어갈 때만 메모부터 아랫줄로 */
+.main.rdon.rds .bstick>.bhead>.bcrumb{flex:0 1 auto;min-width:0;flex-wrap:wrap;min-height:32px}
+.main.rdon.rds .bstick>.bhead>.btop{flex:1 1 auto;min-width:0;flex-wrap:wrap;align-items:center;gap:2px 16px}
+.main.rdon.rds .btop>.bname{flex:0 1 auto;min-width:0;max-width:100%}
+.main.rdon.rds .btop .btitle{min-width:0}
+.main.rdon.rds .btop .btitle>h2.big{flex:0 1 auto;min-width:0}
+.main.rdon.rds .btop .btitle .bttl{max-width:min(100%,560px)}
+.main.rdon.rds .btop>.mwrap{flex:1 1 260px;min-width:0;contain:inline-size}   /* 메모 글 길이가 줄을 나눌지 정하는 데 안 끼게(이름이 들어가면 길잡이와 한 줄) */
+/* 찾은 게 없을 때(검사 F021): 줄이 없어도 업체 줄 · 안내 글 폭은 평소 판 폭 그대로 */
+.main.rdon.rds .apw:has(.apnf){width:calc(var(--rd-lw) * var(--rd-z) + var(--rd-tw) + 2px);max-width:100%;margin-left:auto;margin-right:auto}
+.main.rdon:is(.rdv,.rdp) .apw:has(.apnf){width:100%}

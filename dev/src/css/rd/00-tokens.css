@@ -23,6 +23,12 @@ html.sj{
   --rd-ink4:#99958b;
   --rd-hd:#24231f;           /* 머리 줄 · 고른 것 */
   --rd-hd2:#3a3833;          /* 올렸을 때 */
+  /* 헤딩 계층(177r12, 12/23 사용자 "높은 계층이 디폴트로 많이 진하고 점점 낮추는 거 그라데이션으로") — 쓰는 곳은 60-tiers.css 한 파일
+   * 1 업체 → 2 P/O → 3 항차 · 구역(기본 · 선적 · Set-up) → 4 칸 이름. -h = 올렸을 때 */
+  --rd-l1:var(--rd-hd); --rd-l1-h:#413e38;
+  --rd-l2:#615d52; --rd-l2-h:#4d4a41;
+  --rd-l3:#c6c1b4; --rd-l3-h:#bab5a7;
+  --rd-l4:#ebe8e1;
   /* 상태(뜻이 있는 색) */
   --rd-red:#d92d20; --rd-red-tx:#b42318; --rd-red-bg:#fdefed; --rd-red-bd:#f3b7b0;
   --rd-amb:#e08a00; --rd-amb-tx:#8a5200; --rd-amb-bg:#fff2d2; --rd-amb-bd:#edcd80;

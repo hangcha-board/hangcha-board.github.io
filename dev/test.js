@@ -5679,6 +5679,32 @@ T['수주 168: 모듈 틀 순서 번호(사용자 "순서를 매길 수 있게 �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 177: 키보드와 마우스로 끝까지(독립 검사) — 고치다 Tab = 저장하고 아랫줄 · 우클릭 메뉴는 ↑ ↓ Enter 로 · 판을 굴리면 메뉴 닫힘 · End-user 직접 입력에서 Esc = 고객사와 동일 그대로 · 없는 글 찾기 = 안내 글 · 치던 글은 새로 고침해도 남음 · Major PJT 빈 자리 누르기'] = async () => {
+  const d = apDoc(); const a2 = d.cases.find(c => c.id === 'a2'); a2.pjAgent = '가나 회사'; a2.pjEuSame = '1'; a2.pjEndU = '';
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 350); await Z(600);
+  const it = async (id) => (await h.doc()).items.find(x => x.id === id), cs = async (id) => (await h.doc()).cases.find(x => x.id === id), cur = () => p.evaluate(() => { const c = document.querySelector('.csel'); return c ? c.getAttribute('data-id') : ''; });
+  const tx = (id) => p.locator('.ln[data-id="' + id + '"] .tx').first(), pt = { position: { x: 8, y: 8 } };
+  const order = await p.evaluate(() => { const r = document.querySelector('.ln[data-id="n2"]').closest('.apl'); return [...r.querySelectorAll('.ln[data-id]')].filter(e => e.offsetParent).map(e => e.getAttribute('data-id')); }), next = order[order.indexOf('n2') + 1];
+  await tx('n2').click(pt); await Z(); await p.keyboard.press('End'); await p.keyboard.type('!'); await p.keyboard.press('Tab'); await Z();
+  assert.ok((await it('n2')).text.endsWith('!'), 'Tab = 저장'); if (next) assert.equal(await cur(), next, 'Tab = 아랫줄이 골라짐'); await p.keyboard.press('Shift+Tab'); await Z(); assert.equal(await cur(), 'n2', 'Shift+Tab = 윗줄');
+  /* 우클릭 메뉴 */
+  await tx('n2').click({ button: 'right', ...pt }); await Z(); await p.keyboard.press('ArrowDown'); assert.equal(await p.evaluate(() => !!document.activeElement.closest('.pop')), true, '메뉴 안에서 ↓'); await p.keyboard.press('End'); const last = await p.evaluate(() => document.activeElement.textContent); assert.ok(/삭제하기/.test(last), '맨 끝 = ' + last); await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator('.pop').count(), 0, 'Esc = 닫힘');
+  await tx('n2').click({ button: 'right', ...pt }); await Z(); await p.mouse.move(900, 600); await p.mouse.wheel(0, 200); await Z(); assert.equal(await p.locator('.pop').count(), 0, '굴리면 닫힘');
+  /* End-user */
+  const eu = p.locator('.apr[data-id="a2"] select[data-c="pohEu"]').first(); await eu.selectOption({ label: '직접 입력' }); await Z(); await p.keyboard.type('zz'); await p.keyboard.press('Escape'); await Z(200); await p.keyboard.press('Escape'); await Z(500);
+  assert.equal((await cs('a2')).pjEuSame, '1', 'Esc = 고객사와 동일 그대로'); assert.equal((await cs('a2')).pjEndU || '', '');
+  await p.locator('.apr[data-id="a2"] select[data-c="pohEu"]').first().selectOption({ label: '직접 입력' }); await Z(); await p.keyboard.type('다라 공장'); await p.keyboard.press('Enter'); await Z(500); assert.equal((await cs('a2')).pjEndU, '다라 공장', 'Enter = 저장'); assert.equal((await cs('a2')).pjEuSame || '', '');
+  /* 없는 글 찾기 */
+  await p.locator('.pjq').click(); await p.keyboard.type('없는글자xyz'); await Z(500); assert.equal(await p.locator('.apnf').count(), 1, '찾은 게 없다는 안내'); await p.keyboard.press('Escape'); await Z(500); assert.equal(await p.locator('.apnf').count(), 0);
+  /* 치던 글 + 새로 고침 */
+  await tx('n2').click(pt); await Z(); await p.keyboard.press('End'); await p.keyboard.type('?'); await p.reload(); await Z(1200); assert.ok((await it('n2')).text.endsWith('!?'), '치던 글이 남음: ' + (await it('n2')).text);
+  /* Major PJT: 키 큰 행의 빈 칸 아래쪽 */
+  await p.evaluate(() => { [...document.querySelectorAll('.ctabs [data-a]')].find(x => x.textContent.trim().startsWith('Major PJT')).click(); }); await Z(700);
+  const td = p.locator('.mpj tbody tr').first().locator('td[data-pc]'); await td.nth(1).locator('.mpjin').last().click(); for (const t of ['하나', '둘', '셋']) { await p.keyboard.type(t); await p.keyboard.press('Enter'); await Z(200); }
+  const b = await td.nth(3).boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height - 6); await Z(200); await p.keyboard.type('여기'); await p.keyboard.press('Enter'); await Z(400);
+  assert.equal(await td.nth(3).locator('.mpjin').first().inputValue(), '여기', '빈 자리를 눌러도 그 칸에 적힘');
+  assert.deepEqual(h.errors, []); await h.close();
+};
 T['수주 176: "예전에 적은 값"을 마우스로 고르면 그 값이 들어감(밑에 깔린 단추로 안 넘어감) · "+ 모델 추가" 연달아 = 누른 만큼 · 새 칸은 눌러야 목록'] = async () => {
   for (const rd of [false, true]) {
     const D = apDoc(), po = D.cases.find(c => c.kind !== 'lot' && c.parent == null && !c.closed && !c.del); Object.assign(po, { pjKind: 'chi', pjCountry: 'USA', pjPlace: 'Town A', pjPlant: 'Fab 1', pjFab: 'F1', pjMods: [{ m: 'TM-1', q: '1' }] });
