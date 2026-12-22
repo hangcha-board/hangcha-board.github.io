@@ -218,19 +218,19 @@ if (SJ) document.addEventListener('keydown', function (e) {
   var q = to && document.querySelector('[data-fk="' + to + '"]');
   if (q) { focusQuiet(q); try { q.select(); } catch (x) {} } else if (!did || document.activeElement === el) el.blur();
 }, true);
-/* 날짜 칸을 고치려고 들어가면(누르기 · F2 · 바로 치기) 칸 안은 요일 없이 "2027.3.2"만 — 어떤 꼴로 치면 되는지 보이게(12/20 사용자 "요일은 빼고, 아니면 벙찌니까").
- * 보여 줄 땐 그대로 "2027.3.2(화)". 안 고치고 나오면 원래 글로 되돌림(저장 안 함). 앱의 모든 날짜 칸 같은 규칙 */
+/* 날짜 칸의 요일: 보여 줄 땐 "2027.3.2(화)". 칸을 누르거나 고르기만 해서는 글이 안 바뀜(12/22 사용자 "클릭하니 갑자기 요일 사라지고").
+ * 글자를 치기 시작하는 순간에만 요일을 떼어 "2027.3.2" 로(12/20 사용자 "요일은 빼고, 아니면 벙찌니까" = 고치는 중엔 요일이 틀린 채 남지 않게). 안 고치고 나오면 원래 글 그대로(저장 안 함). 앱의 모든 날짜 칸 같은 규칙 */
 var DATE_WD_ONLY = /^(\d{4}\.\d{1,2}\.\d{1,2})\s*\(\s*[일월화수목금토]\s*\)$/;
 function dateEditStrip(el) {
   if (!SJ || !el || el.tagName !== 'INPUT' || el.readOnly || el.hasAttribute('data-wd0')) return;
   var m = DATE_WD_ONLY.exec(String(el.value || '').trim()); if (!m) return;
+  var a = null, b = null, all = false; try { a = el.selectionStart; b = el.selectionEnd; all = a === 0 && b === el.value.length; } catch (x) {}
   el.setAttribute('data-wd0', el.value); el.value = m[1];
-  try { if (el.selectionStart != null) { var n = el.value.length; el.setSelectionRange(n, n); } } catch (x) {}
+  try { if (a != null) { var n = el.value.length; if (all) el.setSelectionRange(0, n); else el.setSelectionRange(Math.min(a, n), Math.min(b, n)); } } catch (x) {}   // 커서 · 고른 범위는 그 자리(요일 안이었으면 날짜 끝)
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('focusin', function (e) {
+  document.addEventListener('beforeinput', function (e) {   // 치기 · 지우기 · 붙여 넣기 직전
     var el = e.target; if (!SJ || !el || el.tagName !== 'INPUT' || el.readOnly) return;
-    if (typeof pohCellOf === 'function' && pohCellOf(el) && el !== pohEd) return;   // P/O 칸을 키로 고르기만 한 상태(엑셀 고른 칸) = 보여 주는 글 그대로. 고치기 시작할 때(pohEdit) 뺌
     dateEditStrip(el);
   }, true);
   document.addEventListener('focusout', function (e) {

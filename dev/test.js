@@ -3042,7 +3042,7 @@ T['수주 관리표: 고른 칸 = 엑셀 셀처럼(12/20 사용자 "텍스트 �
   assert.match(a.v, /^2027\.3\.1\([일월화수목금토]\)$/, '고르기만 = 요일 그대로 ' + a.v);
   const fill = a.bg;
   await p.keyboard.press('F2'); await Z(); a = await st();
-  assert.ok(!a.nav, 'F2 = 고치기'); assert.equal(a.v, '2027.3.1', '고칠 땐 요일 빼고'); assert.notEqual(a.bg, fill, '고치기 = 흰 칸 ' + a.bg + ' ' + fill + ' ' + a.ring); assert.notEqual(a.caret, 'rgba(0, 0, 0, 0)', '커서 보임');
+  assert.ok(!a.nav, 'F2 = 고치기'); assert.match(a.v, /^2027\.3\.1\(.\)$/, 'F2 만 눌러서는 요일 그대로(치기 시작할 때 뗌, 12/22)'); assert.notEqual(a.bg, fill, '고치기 = 흰 칸 ' + a.bg + ' ' + fill + ' ' + a.ring); assert.notEqual(a.caret, 'rgba(0, 0, 0, 0)', '커서 보임');
   await p.keyboard.press('Escape'); await Z(); a = await st(); assert.ok(a.nav, 'Esc = 다시 고른 칸');
   await p.keyboard.press('ArrowRight'); await Z(); a = await st(); assert.ok(a.nav && a.fk !== 'trk-a2l0-pjShip', '방향키 = 옆 칸 고르기 ' + a.fk);
   await p.locator('.ctabs').first().click({ position: { x: 4, y: 4 } }); await Z();
@@ -3083,10 +3083,12 @@ T['수주 관리표: 선적 항차 모델 · 수량 = 위 모델 줄에서(12/20
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, clip: await p.locator('.poln[data-id="L0"]').locator('xpath=ancestor::*[contains(@class,"polots")]').boundingBox() });
   assert.ok(Math.abs(lay.lm - (lay.sR + lay.nL) / 2) <= 8, '소요일 = 출하일 글 끝 ~ 도착 희망일 한가운데(사용자 "이걸 중간으로") ' + JSON.stringify([lay.sR, lay.lm, lay.nL]));
   assert.ok(lay.gap >= 30, '배송 묶음은 오른쪽으로 띄움 ' + lay.gap); assert.equal(lay.line, 'solid', '사이 세로 선'); assert.ok(Math.abs(lay.mid) <= 2, '소요일 = 화살표 가운데 ' + lay.mid); assert.ok(lay.ico && /m-sea/.test(lay.cls), '해운 = 배 그림');
-  /* 날짜 칸: 고치려고 들어가면 요일 없이, 그냥 나오면 그대로 · 저장 안 함 */
+  /* 날짜 칸: 누르기만 해서는 요일 그대로(12/22 사용자 "클릭하니 갑자기 요일 사라지고"), 치기 시작하면 요일을 뗌, 그냥 나오면 그대로 · 저장 안 함 */
   const sv = await fk('trk-L0-pjShip').inputValue(); assert.match(sv, /\([일월화수목금토]\)$/);
-  const d0 = JSON.stringify((await h.doc()).cases); await fk('trk-L0-pjShip').click(); await Z(); assert.equal(await fk('trk-L0-pjShip').inputValue(), sv.replace(/\(.\)$/, ''), '고칠 땐 요일 빼고');
-  await p.locator('.ctabs').first().click({ position: { x: 4, y: 4 } }); await Z(); assert.equal(await fk('trk-L0-pjShip').inputValue(), sv, '나오면 다시 요일'); assert.equal(JSON.stringify((await h.doc()).cases), d0, '안 고치면 저장 안 함');
+  const d0 = JSON.stringify((await h.doc()).cases); await fk('trk-L0-pjShip').click(); await Z(); assert.equal(await fk('trk-L0-pjShip').inputValue(), sv, '누르기만 하면 요일 그대로');
+  await p.locator('.ctabs').first().click({ position: { x: 4, y: 4 } }); await Z(); assert.equal(await fk('trk-L0-pjShip').inputValue(), sv, '나와도 그대로'); assert.equal(JSON.stringify((await h.doc()).cases), d0, '안 고치면 저장 안 함');
+  await fk('trk-L0-pjShip').click(); await Z(); await p.keyboard.press('End'); await p.keyboard.type('1'); await Z(); assert.equal(await fk('trk-L0-pjShip').inputValue(), sv.replace(/\(.\)$/, '') + '1', '치기 시작하면 요일을 뗌');
+  await p.keyboard.press('Escape'); await Z(); assert.equal(await fk('trk-L0-pjShip').inputValue(), sv, 'Esc = 원래 글(요일까지)'); assert.equal(JSON.stringify((await h.doc()).cases), d0, 'Esc 는 저장 안 함');
   assert.deepEqual(h.errors, []); await h.close();
   /* 모델 둘: 드롭다운 = 모델 줄 모델만 */
   h = await sjOpen({ doc: mk([{ m: 'M-10', q: '2' }, { m: 'SC-20', q: '3' }], [{ id: 'L0', model: 'M-10', qty: '2' }, { id: 'L1', model: '', qty: '' }]), ap: true, viewport: { width: 1920, height: 1500 } }); const p2 = h.page; await p2.waitForTimeout(300);

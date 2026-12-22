@@ -44,7 +44,8 @@ function sjRailPo(c) {   // 왼쪽 목록 P\u004f 줄 = [제품 딱지] 번호, 
   var s = split ? ms : ms + (ms ? ' → ' : '→ ') + dest;
   var seg = function (t) { return '<span class="rlsg">' + esc(t) + '</span>'; };   // 좁은 목록 = 덩어리(모델 하나 · 도착) 사이에서만 줄바꿈("도착/지"처럼 낱말 중간에서 안 꺾임)
   var sub = s ? '<span class="rlmd" title="' + esc(s) + '">' + M.map(function (x, k) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return seg(m + (q ? '(' + q + '대)' : '') + (k < M.length - 1 ? ' ·' : '')); }).join(' ') + (split ? '' : (ms ? ' ' : '') + seg('→ ' + dest)) + '</span>' : '';
-  var top = rfqIs(c) ? '<span class="rlrfq" title="견적 요청(RFQ) 단계 · P\u004f 전">RFQ</span>' : (n ? '<span class="tx" title="P\u004f No. ' + esc(n) + '">' + esc(n) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</span>') + rfqRailHtml(c);
+  var nm = String(c.name || '').trim();
+  var top = rfqIs(c) ? '<span class="rlrfq" title="견적 요청(RFQ) 단계 · P\u004f 전">RFQ</span>' + (nm ? '<span class="tx" title="' + esc(nm) + '">' + esc(nm) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-name') ? ' nb' : ' bang') + '" title="RFQ 이름을 아직 안 적음 (카드 머리 줄의 이름 칸)">확인 필요</span>') : (n ? '<span class="tx" title="P\u004f No. ' + esc(n) + '">' + esc(n) + '</span>' : '<span class="tx need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</span>') + rfqRailHtml(c);
   return sjRailKinds(c) + (sub ? '<span class="rlpo"><span class="rlpo1">' + top + '</span><span class="rlmods">' + sub + '</span></span>' : top);
 }
 function sjRailDestOf(c, city) {   // 최종 받는 곳(3자 무역 중간 뺌) + (도시). 업체 이름과 같으면 도시만
@@ -927,8 +928,9 @@ function pohTop(c, lots, open, live) {
   var showNm = !c.pjPo || String(c.name || '').indexOf(c.pjPo) < 0, kind = pohKindCur(c, lots);
   var pd = parseDateIn(c.pjPoD || '', now(), true), pod = pd && parseRdd(pd), podTxt = pod && !pod.month ? pohWd(pod.t) : c.pjPoD || '';
   /* 카드 머리(12/20 디자인 다시): P\u004f 이름 · No. · Date · 제품 · 종류 = 이 카드가 무엇인지. 그 아래 "기본"(모델 표 · P\u004f 합계) · "선적"(항차 줄 · 판매 구도 · Deliver to) */
-  return '<div class="pohd">' + apFoldBtn(c, 'pc', 'P\u004f 카드') + (showNm ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
-    rfqStgPick(c, live) + (rfqIs(c) ? rfqHeadHtml(c, live) : '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '확인 필요', 'popon') + '</span>' +
+  var rq = rfqIs(c);   // RFQ 단계 = P\u004f No. 가 아직 없으니 이름을 적는 칸이 머리 줄에(12/22 사용자 "RFQ도 이름은 좀 나오게 해라"). P\u004f 로 바뀐 뒤엔 그 이름이 전처럼 머리 줄 앞 · 목록에는 P\u004f No.
+  return '<div class="pohd">' + apFoldBtn(c, 'pc', 'P\u004f 카드') + (showNm && !rq ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
+    rfqStgPick(c, live) + (rq ? '<span class="pof popo porfqnm"><span class="pok">이름</span>' + apF(c, 'name', '확인 필요', 'popon') + '</span>' + rfqHeadHtml(c, live) : '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '확인 필요', 'popon') + '</span>' +
     '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="확인 필요" title="' + esc(rfqPoDTitle(c, 'P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)')) + '" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' + rfqHeadHtml(c, live)) +   // RFQ면 P\u004f No. · Date 대신 안내, P\u004f면 대조 안 한 RFQ 값 수
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +
     '<span class="pohend"><span class="pok">P\u004f 종류</span>' + pohPick(c, 'pjPoKind', pjPoKindName(c.pjPoKind) ? c.pjPoKind : '', PJ_POKIND, 'P\u004f 종류', live) + urgDot(urgOfCase(c), 'nmd', 'case', c.id, c.closed) + '</span>' +   // 펼치기 단추 없음(사용자 12/19 "없애 그냥")
@@ -1341,7 +1343,7 @@ ACT.pohLotDel = function (el, e) {
  * 고치기(마우스로 누름 · F2 · 글 치는 중) = 방향키는 글 안에서, Enter = 저장하고 다음 칸(고르기), Esc = 쓰던 것 버리고 그 칸 고르기. 고르기 상태 칸 = 띠 색 두꺼운 테 */
 var pohEd = null;
 function pohCellOf(t) { return t && t.closest && t.closest('.poh') && t.matches && t.matches('input.pgi, textarea.pgi, select.pgi, input.trkin, textarea.apf') ? t : null; }
-function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('pnav'); if (el && document.activeElement === el && typeof dateEditStrip === 'function') dateEditStrip(el); }   // 고치기 시작 = 날짜 칸은 요일 빼고(53-dates)
+function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('pnav'); }   // 고치기 시작 = 날짜 칸은 요일 빼고(53-dates)
 function pohGeo(el, d) {
   var box = el.closest('.poh'); if (!box) return null;
   var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });

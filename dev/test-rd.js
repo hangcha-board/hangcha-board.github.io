@@ -140,7 +140,7 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
     ok(new RegExp(want).test(s.cls) && (!!two === /rd2/.test(s.cls)) && s.over <= 1 && s.open, w + '×' + hh + ': ' + s.cls + ' · 정보 표 ' + s.z + '배 · 좌우 여백 ' + s.left + '/' + s.right + ' · 전부 펼침 · 안 넘침', s);
     if (two) ok(s.poh[2] === 2288 && s.b2[0] >= s.b1[0] + s.b1[2] - 1 && s.b2[1] === s.b1[1] && s.b3[0] === s.b2[0] && s.b3[1] >= s.b2[1] + s.b2[3] - 1 && s.tk[0] >= s.poh[0] + s.poh[2] - 1 && s.tk[2] >= 400, w + ': 두 단 = ① 기본 | ② 선적 · ③ Set-up(아래) | 할 일 ' + s.tk[2], s);
     else if (side) ok(s.b2[1] >= s.b1[1] + s.b1[3] - 2 && s.tk[0] >= s.poh[0] + s.poh[2] * parseFloat(s.z) - 2 && s.tk[2] >= 300, w + ': 한 단(① → ② → ③) + 오른쪽 할 일 ' + s.tk[2], s);
-    else ok(s.tk[1] >= s.poh[1] + s.poh[3] - 1 && s.inner[0] > s.inner[1], w + ': 정보 표 아래에 할 일 · 정보 표는 그 안에서 옆으로 밀어 봄(' + s.inner[1] + ' 중 ' + s.inner[0] + ')', s);
+    else ok(s.tk[1] >= s.poh[1] + s.poh[3] - 1 && s.inner[0] <= s.inner[1] + 1, w + ': 정보 표 아래에 할 일 · 정보 표는 폭에 맞음(옆으로 미는 곳 없음 ' + s.inner[0] + ' / ' + s.inner[1] + ')', s);
     if (w < 1216) { const rl = await p.evaluate(() => ({ off: document.documentElement.classList.contains('railoff'), w: Math.round(document.querySelector('.main.board>.rail').getBoundingClientRect().width) })); ok(rl.off && rl.w <= 24, w + ': 왼쪽 목록 = 얇은 띠(' + rl.w + ')', rl); }
     ok(h.errors.length === 0, w + ': 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close();
   }
@@ -160,7 +160,7 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   for (const [w, hh] of [[752, 835], [690, 829]]) {
     h = await OPEN({ viewport: { width: w, height: hh }, touch: true, dsf: 2 }); p = h.page; await p.waitForTimeout(900);
     const v0 = await p.evaluate(() => { const m = document.querySelector('.main.board'), r = document.querySelector('.apr.rdb'), P = r.querySelector('.poh'), fs = (e) => e ? getComputedStyle(e).fontSize : ''; return { cls: m.className.replace(/main board sj nb ap /, ''), over: document.documentElement.scrollWidth - innerWidth, vp: document.querySelector('meta[name=viewport]').content, no: fs(r.querySelector('.pohd textarea.popon, .pohd .aptn')), val: fs(r.querySelector('.pomc input.pomm')), task: fs(r.querySelector('.rdtk .ln .tx')), open: !r.classList.contains('fp'), inner: [P.scrollWidth, P.clientWidth] }; });
-    ok(/rdv/.test(v0.cls) && /device-width/.test(v0.vp) && v0.over <= 0 && v0.val === '13px' && v0.task === '13px' && v0.open && v0.inner[0] > v0.inner[1], '넓은 폰 ' + w + ': 글씨 그대로(값 ' + v0.val + ' · 할 일 ' + v0.task + ') · 정보 표 펼침(그 안에서 옆으로) · 화면은 안 넘침', v0);
+    ok(/rdv/.test(v0.cls) && /device-width/.test(v0.vp) && v0.over <= 0 && v0.val === '13px' && v0.task === '13px' && v0.open && v0.inner[0] <= v0.inner[1] + 1, '넓은 폰 ' + w + ': 글씨 그대로(값 ' + v0.val + ' · 할 일 ' + v0.task + ') · 정보 표 펼침 · 옆으로 미는 곳 없음 · 화면은 안 넘침', v0);
     ok(h.errors.length === 0, '넓은 폰 ' + w + ': 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close();
   }
 
@@ -170,10 +170,11 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   let ph = await P(() => { const r = document.querySelector('.apr.rdb'), S = r.querySelector('.poh'), hd = r.querySelector('.pohd').getBoundingClientRect(); return { cls: document.querySelector('.main.board').className, vp: document.querySelector('meta[name=viewport]').content, over: document.documentElement.scrollWidth - innerWidth, fs: getComputedStyle(document.querySelector('.rdtk .ln .tx')).fontSize, open: !r.classList.contains('fp'), tasks: document.querySelectorAll('.apr.rdb .rdtk .ln').length, inner: [S.scrollWidth, S.clientWidth], hd: [Math.round(hd.left), Math.round(hd.width)],
     thin: [...document.querySelectorAll('.apr.rdb .rdtk .ln .tx')].filter(e => e.offsetParent && e.getBoundingClientRect().width < 80).length }; });
   ok(/rdp/.test(ph.cls) && /device-width/.test(ph.vp) && ph.over <= 0 && ph.fs === '13px' && ph.open && ph.tasks > 0, '폰 360: 폰 배치 · 기기 폭 그대로 · 옆으로 안 넘침 · 할 일 글씨 ' + ph.fs + ' · 정보 표 펼침', ph);
-  ok(ph.inner[0] > ph.inner[1] + 100 && ph.hd[1] <= ph.inner[1] + 1 && ph.thin === 0, '폰 360: 정보 표는 그 안에서만 옆으로 밀림(' + ph.inner[1] + ' 중 ' + ph.inner[0] + ') · 머리 줄은 화면 폭 · 찌그러진 할 일 줄 없음', ph);
-  await P(() => { document.querySelector('.apr.rdb .poh').scrollLeft = 400; }); await p.waitForTimeout(200);
-  const hd2 = await P(() => { const r = document.querySelector('.apr.rdb'), a = r.querySelector('.pohd').getBoundingClientRect(), b = r.querySelector('.poh').getBoundingClientRect(); return [Math.round(a.left - b.left), r.querySelector('.poh').scrollLeft]; });
-  ok(hd2[1] > 300 && Math.abs(hd2[0]) <= 1, '폰: 정보 표를 옆으로 밀어도 머리 줄(번호 · PO No.)은 제자리', hd2);
+  ok(ph.inner[0] <= ph.inner[1] + 1 && ph.hd[1] <= ph.inner[1] + 1 && ph.thin === 0, '폰 360: 정보 표가 폭에 맞음(옆으로 미는 곳 없음 ' + ph.inner[0] + ' / ' + ph.inner[1] + ') · 머리 줄은 화면 폭 · 찌그러진 할 일 줄 없음', ph);
+  const out = await P(() => { const o = []; document.querySelectorAll('.apr.rdb>.poh').forEach((poh) => { const pb = poh.getBoundingClientRect(); poh.querySelectorAll('*').forEach((e) => { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.display === 'contents' || cs.visibility === 'hidden' || e.closest('svg')) return; const r = e.getBoundingClientRect(); if (r.width && r.height && (r.right > pb.right + 0.6 || r.left < pb.left - 0.6)) o.push(e.className + ' ' + Math.round(r.left - pb.left) + '~' + Math.round(r.right - pb.left) + '/' + Math.round(pb.width)); }); }); return o.slice(0, 6); });
+  ok(out.length === 0, '폰 360: 정보 표의 모든 칸이 카드 안(밖으로 나간 칸 없음)', out);
+  const lab = await P(() => { const r = document.querySelector('.apr.rdb'), g = (q, ps) => { const e = r.querySelector(q); return e ? getComputedStyle(e, ps || null) : null; }; const k = g('.pomc .pomhl>.poc.pomcl>.pok'), l1 = g('.poln:not(.poh0)>.trkc[data-f="pjShip"]', '::before'), mh = g('.rdmh'), mt = g('.pomc>.poar>em'); return { k: k && k.display, lot: l1 && l1.content, mh: mh && mh.display, mt: mt && mt.display }; });
+  ok(lab.k === 'block' && /출하일/.test(lab.lot || '') && lab.mh === 'none' && lab.mt === 'block', '폰: 칸마다 이름표(모델명 위 · 항차 칸 위 · "물리는 Main Tool")', lab);
   const cdp = await p.context().newCDPSession(p), S = () => P(() => visualViewport.scale);
   const blk = async () => { const { result } = await cdp.send('Runtime.evaluate', { expression: 'document' }); const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId }); return listeners.filter(l => /^(touch(start|move)|gesture)/.test(l.type) && !l.passive).map(l => l.type); };
   const bl = await blk(); ok(bl.length === 0, '폰: 확대를 막는 손가락 처리 없음', bl);
@@ -185,9 +186,6 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   const sl = () => P(() => document.querySelector('.apr.rdb .poh').scrollLeft);
   const v0 = await V(), s0 = await sl(); await pan(); const v1 = await V(), s1 = await sl();
   ok(v1[0] > v0[0] + 40 || s1 > s0 + 40, '폰: 키운 채 한 손가락으로 옆으로 밀림(화면 ' + v0.map(Math.round) + ' → ' + v1.map(Math.round) + ' · 정보 표 ' + Math.round(s0) + ' → ' + Math.round(s1) + ')');
-  await P(() => { const e = document.querySelector('.apr.rdb .poh'); e.scrollLeft = e.scrollWidth; }); await p.waitForTimeout(300);
-  const v2 = await V(); await pan(); await pan(); const v3 = await V();
-  ok(v3[0] > v2[0] + 40, '폰: 정보 표를 끝까지 민 뒤에는 화면이 이어서 밀림(' + v2.map(Math.round) + ' → ' + v3.map(Math.round) + ')');
   await F('touchStart', 150); for (let d = 140; d >= 20; d -= 10) await F('touchMove', d); await F('touchEnd', 0); await p.waitForTimeout(400);
   ok(await S() < sc1 - 0.5, '폰: 두 손가락으로 다시 줄어듦(' + (await S()).toFixed(2) + ')');
   await F('touchStart', 150); for (let d = 140; d >= 20; d -= 10) await F('touchMove', d); await F('touchEnd', 0); await p.waitForTimeout(400);
@@ -196,7 +194,11 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   await p.locator('.rail [data-a="goCo"][data-id]:not([data-id=""])').first().tap(); await p.waitForTimeout(600);
   ok(await P(() => !document.documentElement.classList.contains('railpeek') && !!document.querySelector('.bstick')), '폰: 업체를 고르면 목록이 닫히고 그 업체 화면');
   await p.locator('.ctab', { hasText: 'Memo' }).first().tap(); await p.waitForTimeout(900);
-  ok(/width=1536/.test(await P(() => document.querySelector('meta[name=viewport]').content)), '폰: 다른 탭(Memo)은 예전처럼 PC 화면(1536)');
+  const mmo = await P(() => { const t = document.querySelector('.memot'), b = t && t.getBoundingClientRect(); return { vp: document.querySelector('meta[name=viewport]').content, w: b && Math.round(b.right), iw: innerWidth, over: document.documentElement.scrollWidth - innerWidth, h2: Math.round(document.querySelector('.btitle>h2.big').getBoundingClientRect().height) }; });
+  ok(/device-width/.test(mmo.vp) && mmo.w <= mmo.iw && mmo.over <= 0 && mmo.h2 < 40, '폰: 다른 탭(Memo)도 기기 폭 그대로(PC 화면으로 줄이지 않음) · 표가 화면 안 · 제목 한 줄', mmo);
+  await P(() => { localStorage.setItem('hcpcv', '1'); }); await p.reload(); await p.waitForTimeout(1200);
+  const pv = await P(() => ({ vp: document.querySelector('meta[name=viewport]').content, iw: innerWidth, cls: (document.querySelector('.main') || {}).className })); await P(() => { localStorage.setItem('hcpcv', '0'); });
+  ok(/device-width/.test(pv.vp) && pv.iw < 500, '폰: 옛 앱에서 켠 "PC 버전" 기억(hcpcv 1)이 있어도 새 디자인은 폰 폭 그대로 열림', pv);
   await p.locator('.ctab', { hasText: 'Dashboard' }).first().tap(); await p.waitForTimeout(900);
   ok(/device-width/.test(await P(() => document.querySelector('meta[name=viewport]').content)) && await P(() => /rdp/.test(document.querySelector('.main.board').className)), '폰: Dashboard 로 돌아오면 다시 폰 배치');
   const pb = p.locator('.pcvbar.rdpcv button'); ok(await pb.count() === 1, '폰: 맨 아래 "PC 화면으로 보기" 있음');
