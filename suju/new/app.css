@@ -2254,7 +2254,8 @@ input[aria-invalid="true"]{box-shadow:0 0 0 2px var(--red9)!important;background
 .poh .pgi:hover:not([readonly]):not(:disabled),.poh .trkin:hover:not([readonly]),.main.sj .poh textarea.apf:hover:not([readonly]){background-color:var(--sj-fill-h)}
 .poh .pgi:focus,.poh .trkin:focus,.main.sj .poh textarea.apf:focus{background-color:#fff;border-color:var(--sj-accent);box-shadow:0 0 0 2px var(--sj-ring)}
 .poh .pnav:focus{background-color:var(--sj-fill);border-color:var(--sj-accent);box-shadow:0 0 0 2px var(--sj-accent);caret-color:transparent}   /* 키로 온 칸 = 엑셀 고른 칸 */
-.poh .pnav::selection{background:transparent;color:inherit}
+/* 키로 고른 칸의 글 = 제 색 그대로(P/O 카드 · Major PJT … .pnav 전부 이 한 줄). color:inherit 는 안 됨: 요즘 크롬은 '끌어 고른 글' 색을 부모의 ::selection(97-ant 흰 글)에서 물려받아 글이 안 보였음(수주 169) */
+.pnav.pnav::selection{background:transparent;color:currentColor;-webkit-text-fill-color:currentColor}
 .poh .pnav{cursor:cell}   /* 12/20 사용자 "텍스트 수정할 수 있을 것처럼 하지 마, 엑셀 셀처럼 테두리가 두꺼워지는 식으로": 고른 칸 = 두꺼운 테만, 글에 파란 바탕 · 커서 없음. 고치기(누름 · F2 · 바로 치기) 때만 흰 칸 + 커서 */
 .poh .pgi[readonly],.poh .pgi:disabled,.poh .trkin[readonly],.main.sj .poh textarea.apf[readonly]{background-color:transparent;cursor:default}   /* 못 고치는 칸(끝난 P/O) = 글만 */
 .poh .pgi::placeholder,.poh .trkin::placeholder,.main.sj .poh textarea.apf::placeholder{color:var(--sj-ink4);font-weight:400;opacity:1}
@@ -2845,7 +2846,6 @@ html.sj .rail .rlmd .rlsg{display:inline-block;max-width:100%;overflow-wrap:anyw
 .mpj thead .mpjin{font-weight:600;font-size:12.5px;color:var(--sj-ink2,#3f4653);padding-right:10px;overflow-wrap:break-word;word-break:keep-all}
 .mpj thead .mpjin::placeholder{color:var(--sj-ink4,#8e95a3);font-weight:500}
 .mpjin.pnav{caret-color:transparent;cursor:cell}
-.mpjin.pnav::selection{background:transparent}
 .mpjin:focus{box-shadow:inset 0 0 0 2px var(--sj-accent,#3730aa)}
 .mpjin:not(.pnav):focus{background:#fff;cursor:text}
 .mpj tr:focus-within>.mpjn{color:var(--sj-accent,#3730aa);font-weight:600}

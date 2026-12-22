@@ -1,13 +1,17 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":226};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"],"217":["안 보이는 정리만 (화면 그대로)"],"218":["안 보이는 정리만 (화면 그대로)"],"219":["폰 · 아이패드 두 손가락 확대 · 축소가 더 잘 먹게 손봄"],"221":["안 보이는 정리만 (화면 그대로)"],"222":["안 보이는 정리만 (화면 그대로)"],"223":["쓰거나 지우다가 Esc를 누르면 고치기 전 내용으로 돌아와 (한글을 치던 중에도 한 번에)"],"224":["안 보이는 정리만 (화면 그대로)"],"225":["안 보이는 정리만 (화면 그대로)"],"226":["안 보이는 정리만 (화면 그대로)"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:39","217":"2026.12.22 12:51","218":"2026.12.22 14:04","219":"2026.12.22 14:46","221":"2026.12.22 16:58","222":"2026.12.22 17:06","223":"2026.12.22 17:10","224":"2026.12.22 17:40","225":"2026.12.22 17:59","226":"2026.12.22 18:14"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":227};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"],"217":["안 보이는 정리만 (화면 그대로)"],"218":["안 보이는 정리만 (화면 그대로)"],"219":["폰 · 아이패드 두 손가락 확대 · 축소가 더 잘 먹게 손봄"],"221":["안 보이는 정리만 (화면 그대로)"],"222":["안 보이는 정리만 (화면 그대로)"],"223":["쓰거나 지우다가 Esc를 누르면 고치기 전 내용으로 돌아와 (한글을 치던 중에도 한 번에)"],"224":["안 보이는 정리만 (화면 그대로)"],"225":["안 보이는 정리만 (화면 그대로)"],"226":["안 보이는 정리만 (화면 그대로)"],"227":["안 보이는 정리만 (화면 그대로)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:39","217":"2026.12.22 12:51","218":"2026.12.22 14:04","219":"2026.12.22 14:46","221":"2026.12.22 16:58","222":"2026.12.22 17:06","223":"2026.12.22 17:10","224":"2026.12.22 17:40","225":"2026.12.22 17:59","226":"2026.12.22 18:14","227":"2026.12.22 22:31"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
 if (SJ && typeof document !== 'undefined') document.documentElement.classList.add('sj');   // 수주 앱만의 디자인 체계(00-tokens.css html.sj) · 뜨는 것(메뉴 · 창)까지 같은 색
+/* 새 디자인(12/22 사용자 "디자인과 레이아웃은 완전히 처음부터 다시 · 컴포넌트는 전부 유지") = 수주 묶음을 한 벌 더(../suju/new/, build.js). 같은 자료 · 같은 기능 · 같은 저장 키,
+ * 배치(P\u004f 한 줄 = 색 번호 | 머리 줄 → 요약 한 줄 → 할 일, 정보 표는 펼치면 왼쪽 · 할 일은 오른쪽 — 66-tkp.js rdCalc · rdRowHtml)와 겉모양(css/rd/)만 다름. RD 가 아니면 아래 갈림은 하나도 안 탐 */
+var RD = SJ && !!CFG.rd;
+if (RD && typeof document !== 'undefined') document.documentElement.classList.add('rd');
 var TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
 var DAY = 86400000, HOUR = 3600000, MIN = 60000;
 var WD = '일월화수목금토';
@@ -1033,7 +1037,7 @@ function render() {
     if (fe) { if (val != null && !(aSel && fe.tagName !== 'SELECT')) fe.value = val; fe.focus(); try { if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
   }
   var late = 0; Object.keys(IX.item).forEach(function (k) { if (isLate(IX.item[k]) && !IX.cs[IX.item[k].caseId].closed && !tplIsCase(IX.item[k].caseId)) late++; });
-  document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항';
+  document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항' + (RD ? ' · 새 디자인' : '');   // 새 디자인 주소는 탭 제목으로도 구분
   popFit();
   drawLinks();
   if (typeof spellScan === 'function') spellScan(root);
@@ -1451,7 +1455,12 @@ function txtArrow(el, e) {
 var PCV_W = 1536;
 /* 수주 앱(12/20 사용자 "폰 버전은 만들 필요 없어 · 모바일 웹도 그냥 PC 버전으로만 나타나게"): 폰이면 늘 PC 버전, 전환 줄 · 메뉴 없음.
  * hcpcv = '0'은 자동 검사가 옛 폰 배치(원래 앱과 같이 쓰는 코드)를 볼 때만 씀 — 화면 어디에도 이 값을 넣는 단추는 없음 */
-var PCV = (function () { try { var v = localStorage.getItem('hcpcv'); return SJ ? v !== '0' && pcvPhone() : v === '1'; } catch (e) { return false; } })();
+var PCVU = false;   // 새 디자인: "PC 화면으로 보기"를 직접 켰는지(hcpcv '1')
+var PCV = (function () { try { var v = localStorage.getItem('hcpcv'); if (RD) { PCVU = v === '1'; return PCVU && pcvPhone(); } return SJ ? v !== '0' && pcvPhone() : v === '1'; } catch (e) { return false; } })();
+/* 새 디자인(suju/new/, 12/22 사용자 "모니터랑 폰 둘 다 편하게"): 폰 · 작은 태블릿에서 Dashboard 는 기기 폭 그대로(요약 + 할 일이 먼저 보이는 폰 배치, 66-tkp.js RDM 'p' · 'v'),
+ * 표가 넓은 다른 탭 · 간단히 보기 · 프레젠테이션은 예전처럼 PC 화면(1536)을 줄여서. 맨 아래 "PC 화면으로 보기"를 켜면 Dashboard 도 PC 화면 */
+function rdPcvWant() { return pcvPhone() && (PCVU || !(ui.tab === 'board' && !ui.tplView && !ui.miniView) || (typeof presOn === 'function' && presOn())); }
+function rdPcvSync() { if (!RD) return; var w = rdPcvWant(); if (w === PCV) return; PCV = w; pcvMeta(); }
 /* 폰 · 폴드 · 작은 태블릿 = 손가락으로 누르는 기기 + 지금 좁은 화면(모바일 배치, 1100 이하)이거나 기기 화면 짧은 쪽이 900 이하.
  * 손가락 기기 판단은 (hover: none)만 믿지 않음: 삼성 인터넷 · S펜 기기는 hover가 된다고 답하는 경우가 있어 터치 점 수 · 굵은 포인터도 봄(사용자 12/19 "왜 안 보이냐, PC 버튼이") */
 function pcvTouch() { return TOUCH || (navigator.maxTouchPoints || 0) > 0 || !!(window.matchMedia && matchMedia('(any-pointer: coarse)').matches); }
@@ -1475,6 +1484,7 @@ function winW() { if (!pcvTouch()) return window.innerWidth; if (!VWH) vwhRead()
 function winH() { if (!pcvTouch()) return window.innerHeight; if (!VWH) vwhRead(); return Math.max(window.innerHeight, Math.round(VWH[1])); }
 /* 판 맨 아래 "모바일 버전 | PC 버전". PC 버전일 땐 화면이 작게 보이니 이 줄만 그만큼 키워 손가락으로 누를 수 있게 */
 function pcvBar() {
+  if (RD && pcvPhone() && ui.tab === 'board' && !ui.tplView && !ui.miniView) return '<div class="pcvbar rdpcv"' + (PCV ? ' style="font-size:' + Math.round(13 * Math.max(1, window.innerWidth / Math.max(320, (window.screen || {}).width || 400))) + 'px"' : '') + '><button type="button" data-a="pcvSet" data-v="' + (PCVU ? '0' : '1') + '">' + (PCVU ? '폰 화면으로 보기' : 'PC 화면으로 보기') + '</button></div>';
   if (SJ || (!PCV && !pcvPhone())) return '';
   var sw = Math.max(320, (window.screen || {}).width || 400), k = PCV ? Math.max(1, window.innerWidth / sw) : 1;
   var b = function (v, t) { var on = (v === '1') === PCV; return '<button type="button"' + (on ? ' class="on"' : '') + ' data-a="pcvSet" data-v="' + v + '" aria-pressed="' + on + '">' + t + '</button>'; };
@@ -1482,9 +1492,9 @@ function pcvBar() {
 }
 function pcvMenu() { return !SJ && (PCV || pcvPhone()) ? '<button data-a="pcvSet" data-v="' + (PCV ? '0' : '1') + '">' + (PCV ? '모바일 버전으로 보기' : 'PC 버전으로 보기') + ' <span class="mut">이 기기에 기억</span></button>' : ''; }
 ACT.pcvSet = function (el) {
-  var v = el.getAttribute('data-v') === '1'; if (v === PCV) return;
+  var v = el.getAttribute('data-v') === '1'; if (RD ? v === PCVU : v === PCV) return;
   try { if (v) localStorage.setItem('hcpcv', '1'); else localStorage.removeItem('hcpcv'); } catch (e) {}
-  PCV = v; closeFloat(); pcvMeta(); window.scrollTo(0, 0);   // 새로 고침은 안 씀(브라우저가 옛 확대 배율을 되살려 PC 화면이 안 줄어듦)
+  PCV = v; if (RD) { PCVU = v; PCV = rdPcvWant(); } closeFloat(); pcvMeta(); window.scrollTo(0, 0);   // 새로 고침은 안 씀(브라우저가 옛 확대 배율을 되살려 PC 화면이 안 줄어듦)
   setTimeout(function () { applyZoom(); render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0; }, 60);
 };
 
@@ -3592,7 +3602,12 @@ function railOpen(id) { return !!(ui.railOpen && ui.railOpen[id]); }
 /* 신규 수주: 왼쪽 목록 접기 · 펴기 (사용자 12/17 "좌측 리스트 접었다 폈다"). 머리 띠 "목록" 단추 · Ctrl+\, 이 기기에 기억. 원래 앱은 그대로 */
 var TNAV = !!SJ && !!window.__tnOn;   // 수주 143(12/21 사용자 "그냥 롤백해서 원래대로 폴더 리스트 … 안되겠다"): 위 두 줄 탭 끔 = 왼쪽 폴더 목록 + 접기 손잡이로 되돌림. 코드는 남김(__tnOn = 검사용)   // 수주 138: 목록을 위 두 줄 탭으로(67-topnav.js). __tnOff = 검사용(예전 왼쪽 목록 — 기존 검사는 예전 배치 기준, 두 줄 탭 검사는 harness tn: true)
 if (TNAV) document.documentElement.classList.add('tnav');
-function railOff() { return SJ && !TNAV && !!lsGet('hc_railoff', 0); }
+/* 새 디자인: 좁은 창 · 태블릿 · 폰 = 왼쪽 목록은 얇은 띠(누르면 판 위에 겹쳐 뜸) → 판이 화면 폭을 다 씀.
+ * 168r4(12/22 사용자 아이패드): 기준 900 → 1216. 목록(256)을 펴 둔 채로는 정보 표와 할 일이 옆으로 못 서는 폭(256 + 여백 30 + 할 일 300 + 정보 표 1144 × 0.55)이면 목록부터 띠로 줄임
+ *   → 아이패드 가로(1024 ~ 1194)도 PC 와 같은 배치(정보 표 | 할 일). 12/21 사용자 "뭐든 똑같이 보이게 · 할 일을 아래로 내리지 마" */
+var RD_RAILW = 1216;
+function rdNarrow() { return RD && winW() / curZoom() < RD_RAILW; }
+function railOff() { return SJ && !TNAV && (!!lsGet('hc_railoff', 0) || rdNarrow()); }
 if (SJ && !lsGet('hc_railfix150', 0)) { lsDel('hc_railoff'); lsSet('hc_railfix150', 1); }   // 수주 150: 맨 위 '목록 펼치기' 단추를 없앤 뒤 접힌 채였던 목록이 안 보였음(사용자 "간단 목록도 안 보인다") → 한 번 펼쳐 둠. 접기 · 펴기는 경계 ‹ › 손잡이 · Ctrl+\
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
 applyRailOff();
@@ -3607,6 +3622,7 @@ function railTogHtml(inRail) {
 ACT.railTog = function (el, e) {
   if (e) e.stopPropagation(); if (!SJ) return;
   if (TNAV) { if (tnOn()) tnListSet(!ui.tnList); return; }   // 수주 138: [목록] = 겹친 목록 열고 닫기
+  if (rdNarrow()) { var on = !document.documentElement.classList.contains('railpeek'); railPeek(false); if (on) railPeek(true); return; }   // 좁은 화면: 손잡이 = 겹친 목록 열고 닫기(폭 기억은 그대로)
   var de = document.documentElement; if (railOff()) lsDel('hc_railoff'); else lsSet('hc_railoff', 1);
   railPeek(false); railPk.hold = 0; de.classList.add('railanim'); applyRailOff();
   var g = document.querySelector('.rail .rgrip'); if (g) g.outerHTML = railGripHtml();
@@ -3922,7 +3938,7 @@ function boardHtml() {
   var banner = LF ? '<div class="linkbar"><span class="cdot on"></span><span class="tx"><b>' + esc(itemText(LF)) + '</b> ' + (SJ ? '→ 이을 줄을 눌러 (이미 이어진 줄을 누르면 끊김 · Esc 취소)' : '다음으로 이어질 줄의 점을 눌러.') + '</span><button class="btn md pri" data-a="linkEnd">완료</button></div>' : '';
   if (SJ && cos.length) banner += pjTopHtml();   // 신규 수주: 칸 머리 위에 상황 합계 · 챙길 것 · 찾기 (51-sjproj.js)
   lastCols = 1;
-  return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + (TKPM ? ' tkpon' + (TKPM === 'd' ? ' tkdock' : '') + '" style="' + tkpStyle() : '') + '">' + railHtml(cos) +
+  return '<main class="main board' + (SJ ? sjMainCls() : '') + (LF ? ' linking' : '') + (full ? ' inco' : '') + (TKPM ? ' tkpon' + (TKPM === 'd' ? ' tkdock' : '') + '" style="' + tkpStyle() : RDM ? rdCls() + '" style="' + rdStyle() : '') + '">' + railHtml(cos) +
     '<section class="bpane">' + (SJ ? sjTabStrip() : '') + (tnOn() ? tnHtml(cos) : '') + (TKPM ? '<div class="tkps">' : '') + '<div class="scroll bscroll bd" data-sc="board">' + (full ? '<div class="bstick">' + head + banner + colh + '</div>' : head + banner + colh) + body +   // 업체 안: 경로 · 이름 · 메모 · 칸 머리를 한 덩어리로 위에 고정
     pcvBar() + '<div class="bend" aria-hidden="true"></div></div>' + (TKPM ? tkpHtml(list, full) + '</div>' : '') + '</section>' +   // 수주 132: 오른쪽 할 일 판(66-tkp.js)
     '<datalist id="hcModels">' + knownModels().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist></main>';
@@ -4802,7 +4818,7 @@ if (SJ) (function () { var s = lsGet('hc_sjui', null); if (s && typeof s === 'ob
 function sjSaveUi() { lsSet('hc_sjui', { fold: ui.sjf.fold, bgAll: ui.sjf.bgAll, ifHide: ui.sjf.ifHide, more: ui.sjf.more || {}, apAll: !!ui.sjf.apAll, apOpen: ui.sjf.apOpen || {}, apOff: !!ui.sjf.apOff, mtf: ui.sjf.mtf || {}, pv: 1 }); }
 var SJC = { 'in': 5, me: 7, cu: 9 }, SJ_COLS = ['in', 'me', 'cu'];
 /* 창 폭에 따른 판 모양 (명세 5-7): w = 넓음(배경 = 왼쪽 칸) · nb = 1560 이하(배경 = 이슈 머리 밑 가로 띠) · ph = 폰 700 이하(한 줄로 세우기) */
-function sjLay() { if (TKPM) return 'nb';   /* 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭(1144) 배치 */ var w = winW() - (TKPM === 's' ? TKP * curZoom() : 0);   // 수주 132: 오른쪽 할 일 판이 있으면 그만큼 좁은 판으로 봄
+function sjLay() { if (RD) return RDM || winW() / curZoom() <= 1560 ? 'nb' : 'w';   /* 새 디자인: 옛 폰 배치(ph) 없음 — 좁은 화면은 .rdv · .rdp(66-tkp.js) */ if (TKPM) return 'nb';   /* 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭(1144) 배치 */ var w = winW() - (TKPM === 's' ? TKP * curZoom() : 0);   // 수주 132: 오른쪽 할 일 판이 있으면 그만큼 좁은 판으로 봄
   return w <= 700 ? 'ph' : w / curZoom() <= 1560 ? 'nb' : 'w'; }
 ui.sjLay = '';
 function sjMainCls() { var l = ui.sjLay = sjLay(); return ' sj' + (l !== 'w' ? ' nb' : '') + (l === 'ph' ? ' ph' : '') + (apOn() ? ' ap' : ''); }
@@ -6899,8 +6915,9 @@ function poNoHtml(c) { var n = poNo(c); return n ? '<div class="pono ' + poNoK(n
 
 /* ── P\u004f 한 줄 ── */
 function apRowHtml(c) {
-  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = TKPM ? '' : apTaskHtml(c, lots, open, live);
-  var F = ui.fold || {}, fp = !!F['pc:' + c.id], ft = !!F['tk:' + c.id];   // 수주 104 사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각" = P\u004f 카드 · Task 칸 따로 접기(이 기기에 기억)
+  var open = apOpen(c), live = !c.closed, lots = apLots(c), t4 = TKPM || RDM ? '' : apTaskHtml(c, lots, open, live);
+  var fp = isFold('pc', c.id), ft = isFold('tk', c.id);   // 수주 104 사용자 "태스크랑 저 위에 둘 다 다른 내용이잖아. 화살표 만들어서 접을 수 있게 해, 각각" = P\u004f 카드 · Task 칸 따로 접기(이 기기에 기억)
+  if (RDM) return rdRowHtml(c, open, live, fp, ft);   // 새 디자인(suju/new/): P\u004f 한 줄 = 번호 | 정보 표 | 그 P\u004f 할 일(66-tkp.js)
   if (TKPM) return '<div class="apr' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + '</div>';   // 수주 132: Task = 오른쪽 할 일 판(66-tkp.js tkpBlockHtml)에
   return '<div class="apr' + (open ? ' open' : '') + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + '<div class="apg tk4">' +   // 맨 위 = P\u004f 머리(55-pohead.js).
     t4 + '</div>' + '</div>';   // 아래 줄 = Task 칸 하나(해결할 문제 + 번호 할 일). 사양 · 평가 · 진행 알약 · 메모 · 배경 · 경과 · 목표는 화면에서 뺌(사용자 12/19 "통째로 없애라 했지 … 해결할 문제 있는 컬럼만 남기자. 대신 헤딩은 Task"). 저장 값 그대로
@@ -6961,23 +6978,29 @@ function apC3(c, lots, open, live) {
 /* 할 일 카드(할 일 판이 없는 배치 = 프레젠테이션 · 인쇄: P\u004f 카드 밑). 수주 157: Task1~4 네 칸 → 한 장(머리 "할 일" + 해결할 문제 + 할 일 줄 + 쓰는 줄 하나). 옛 자료 합치기 = 10-model.js tkMerge */
 function apTaskHtml(c, lots, open, live) { return '<div class="aptk"><span class="aptl">' + apFoldBtn(c, 'tk', '할 일') + '할 일</span>' + apC4(c, lots, open, live) + '</div>'; }
 /* 접기 화살표(P\u004f 카드 머리 맨 왼쪽 · Task 머리 맨 왼쪽). 접으면 머리 줄만 남음 */
+/* 새 디자인(RD)은 접기 기억을 따로 둠(지금 앱 것을 안 건드림): 열쇠 r3pc · r3tk(있으면 접힘). 예전 줄을 쓰는 화면(프레젠테이션 · 인쇄)은 rx* 로 따로.
+ * 168r3: 정보 표도 할 일도 처음엔 다 펼침 — 12/22 사용자 "기본정보들이 엄청 중요한건데 접어버리고"(r1 · r2 는 정보 표를 접어 둔 채 시작했음. 그때 열쇠 rpo · rpp 는 안 읽음) */
+function foldK(k, id) { return (!RD ? k : !RDM ? 'rx' + k : 'r3' + k) + ':' + id; }
+function isFold(k, id) { return !!(ui.fold || {})[foldK(k, id)]; }
 function apFoldBtn(c, k, what) {
-  var on = !!(ui.fold || {})[k + ':' + c.id];
+  var on = isFold(k, c.id);
   return '<button type="button" class="apfold' + (on ? ' on' : '') + '" data-a="apFold" data-id="' + c.id + '" data-k="' + k + '" aria-expanded="' + !on + '" title="' + what + (on ? ' 펼치기' : ' 접기') + '" aria-label="' + what + (on ? ' 펼치기' : ' 접기') + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>';
 }
 ACT.apFold = function (el, e) {
-  if (e) e.stopPropagation(); var k = el.getAttribute('data-k') + ':' + el.getAttribute('data-id');
+  if (e) e.stopPropagation(); var k = foldK(el.getAttribute('data-k'), el.getAttribute('data-id'));
   ui.fold = ui.fold || {}; if (ui.fold[k]) delete ui.fold[k]; else ui.fold[k] = 1; saveUi(); render();
 };   // tkf = 할 일이 적힌 칸
 /* Action Plan: 해결할 문제 + 번호 붙은 할 일 + 맨 아래 쓰는 줄 */
 function apC4(c, lots, open, live) {
   var ek = c.id + ':ap', show = !!ui.sjf.endOpen[ek], R = apUnits(c, show);
-  var h = '<div class="apc4"><div class="approb"><span class="apl0">해결할 문제</span>' + apF(c, 'pjProb') + '</div>' + apList(c, R, live, false);
+  var rd = !!RDM, sum = rd && RDSUM;   // 새 디자인: P\u004f 전체 할 일을 한 묶음(.rdsec)으로 싸서 \ud56d\ucc28 묶음과 같은 급으로. sum = 정보 표를 접은 요약 보기(묶음을 옆으로 나란히 · \ud56d\ucc28 머리에 출하 → 도착)
+  var h = '<div class="apc4">' + (rd ? '<div class="rdsec">' : '') + '<div class="approb"><span class="apl0">해결할 문제</span>' + apF(c, 'pjProb') + '</div>' + apList(c, R, live, false);
   if (R.endedN || show) h += '<button type="button" class="dmore apend" data-a="sjEndMore" data-k="' + ek + '">' + (show ? '끝난 것 접기' : '끝난 것 ' + R.endedN) + '</button>';
-  lots.forEach(function (l, i) {   // 항차에만 있는 할 일 · 모듈(옛 판에서만 고치던 것) = PO 할 일 밑에 "n항차" 묶음으로, 판 줄과 같은 조작. 없는 항차는 안 그림
-    if (!sjTops(l.id).length) return;
-    var sh = !!ui.sjf.endOpen[l.id + ':ap'], Q = apUnits(l, sh);
-    h += '<div class="aplot" data-id="' + l.id + '"><span class="apl0">' + esc(pohLotLab(l, i)) + ' 할 일</span>' + apList(l, Q, live, true);
+  if (rd) h += '</div>';
+  lots.forEach(function (l, i) {   // 항차에만 있는 할 일 · 모듈(옛 판에서만 고치던 것) = PO 할 일 밑에 "n항차" 묶음으로, 판 줄과 같은 조작. 없는 항차는 안 그림(새 디자인 요약 보기에서는 할 일 없는 항차도 머리 한 줄 = 출하 → 도착)
+    var has = sjTops(l.id).length; if (!has && (!sum || (lots.length < 2 && RDM !== 's'))) return;   // 폰 · 넓은 폰: \ud56d\ucc28가 하나뿐이면 출하 → 도착이 요약에 이미 있으니 할 일 없는 빈 묶음은 안 그림(168r2). 모니터('s')는 빈 묶음도 머리 한 줄
+    var sh = !!ui.sjf.endOpen[l.id + ':ap'], Q = apUnits(l, sh), lab = '<span class="apl0">' + esc(pohLotLab(l, i)) + ' 할 일</span>';
+    h += '<div class="aplot' + (has ? '' : ' rdl0') + '" data-id="' + l.id + '">' + (sum ? '<div class="rdlh">' + lab + rdLotFacts(l) + '</div>' : lab) + apList(l, Q, live, true);
     if (Q.endedN || sh) h += '<button type="button" class="dmore apend" data-a="sjEndMore" data-k="' + l.id + ':ap">' + (sh ? '끝난 것 접기' : '끝난 것 ' + Q.endedN) + '</button>';
     h += '</div>';
   });
@@ -7268,11 +7291,12 @@ var apRO = null, apROel = null;
 /* 모델 표: 두 쪽이 나란히 안 들어가면 위아래(.st). P\u004f 합계(.posum)는 표 오른쪽 끝, 표 옆에 안 들어가면 "+ 모델 추가" 줄 오른쪽(.sb, 표가 좁아지지 않게) */
 var POH_SUMGAP = 24, POH_SUMMIN = 190, POH_SUMMAX = 300;   // 표 ↔ P\u004f 합계 상자 최소 사이 · 상자 폭(좁으면 .sb)
 /* 재는 값(화면 px) → 쓰는 값(CSS px): 앱 확대(ZM) × 프레젠테이션 두 손가락 확대(--presz). 프레젠테이션 확대 중 다시 재면 칸 높이 · 폭이 확대 배수만큼 두 번 커지던 것 고침(12/20) */
-function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1) * (TKPM ? TKPZ : 1); }   // 수주 133: 옆 할 일 판 때문에 P\u004f 카드 쪽을 줄인 배수(66-tkp.js --tkp-z)
+function fitZ() { return (window.ZM || 1) * (typeof presZoom === 'function' && document.documentElement.classList.contains('preszm') ? presZoom.z || 1 : 1) * (TKPM ? TKPZ : RDM ? RDZ : 1); }   // 수주 133: 옆 할 일 판 때문에 P\u004f 카드 쪽을 줄인 배수(66-tkp.js --tkp-z)
 function apQA(cards, sel) { if (!cards) return [].slice.call(document.querySelectorAll(sel)); var o = []; cards.forEach(function (c) { o.push.apply(o, c.querySelectorAll(sel)); }); return o; }   // 이 P\u004f 줄들 안에서만(없으면 화면 전체)
 function pohBrFit(cards) {   // 12/20 "프레젠테이션 느려 · 특히 아이패드": P\u004f 카드마다 쓰기 → 재기를 번갈아 하면 관리표(한 격자) 전체를 카드 수만큼 다시 잼 → 모든 카드를 단계별로 한꺼번에(쓰기 · 읽기 · 쓰기 …)
   var M = apQA(cards, '.poh .pomods'), fz = fitZ(); if (!M.length) return;
   M.forEach(function (m) { m.classList.remove('st'); m.classList.add('sb'); pohFlowClear(m); });   // ① 먼저 합계를 아래로 → 표가 폭을 다 씀
+  if (RDM) return;   // 새 디자인: 모델 표 · 합계 줄은 제 격자(css/rd/30-sheet.css) — 재서 옮기지 않음
   var D = M.map(function (m) {   // ② 재기
     var box = m.closest('.pobc'), lim = box ? box.getBoundingClientRect().right - (parseFloat(getComputedStyle(box).paddingRight) || 0) * fz + 1 : 1e9, over = false, right = 0;
     [].forEach.call(m.querySelectorAll('.pomc>.pomt, .pomc>.pohx'), function (t) { var r = t.getBoundingClientRect(); if (r.right > lim) over = true; right = Math.max(right, r.right); });
@@ -7332,7 +7356,7 @@ var CQ_TH = {"ge":[1081,1500],"le":[680,900,1080,1300,2160]}, apbRO = null, apbE
 function apbQ() {
   var b = document.querySelector('.main.sj.ap .bscroll'), de = document.documentElement; if (!b || !CQ_TH) return;
   if (typeof ResizeObserver === 'function' && apbEl !== b) { if (!apbRO) apbRO = new ResizeObserver(function () { if (apbQ()) apFitHead(); }); if (apbEl) apbRO.unobserve(apbEl); apbRO.observe(b); apbEl = b; }
-  var cs = getComputedStyle(b), w = TKPM ? TKP_LW : (b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)), ch = false;   // 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭으로 배치(66-tkp.js TKP_LW)   // 카드 쪽을 줄여 그리면(66-tkp.js) 안쪽 폭은 그만큼 넓음
+  var cs = getComputedStyle(b), w = TKPM || RDM ? TKP_LW : (b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)), ch = false;   // 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭으로 배치(66-tkp.js TKP_LW)   // 카드 쪽을 줄여 그리면(66-tkp.js) 안쪽 폭은 그만큼 넓음
   CQ_TH.ge.forEach(function (n) { var on = w >= n; if (de.classList.contains('q-ge' + n) !== on) { de.classList.toggle('q-ge' + n, on); ch = true; } });
   CQ_TH.le.forEach(function (n) { var on = w <= n; if (de.classList.contains('q-le' + n) !== on) { de.classList.toggle('q-le' + n, on); ch = true; } });
   return ch;
@@ -7354,9 +7378,13 @@ function apFitCards(cards) {   // 이 줄들만 맞춤: 빈 칸 숨기기 → �
   var L = apQA(cards, 'textarea.autoh'); L.forEach(function (el) { el.style.height = 'auto'; });
   var H = L.map(function (el) { return el.scrollHeight; }); L.forEach(function (el, i) { el.style.height = H[i] + 2 + 'px'; });   // = 30-core autoHAll
   pohBrFit(cards); if (typeof pohModeFit === 'function') pohModeFit(cards); if (typeof pohDaysFit === 'function') pohDaysFit(cards); if (typeof pohBrLineFit === 'function') pohBrLineFit(cards);
+  if (RDM === 's') {   // 새 디자인: 머리 줄이 두 줄로 꺾인 P\u004f 는 오른쪽 할 일 머리 · 번호 딱지도 같은 높이로(--rd-hh)
+    var HH = cards.map(function (c) { var hd = c.querySelector('.poh>.pohd'); return hd ? Math.round(hd.getBoundingClientRect().height / (window.ZM || 1)) : 0; });
+    cards.forEach(function (c, i) { var v = HH[i] && Math.abs(HH[i] - 34 * RDZ) > 1.5 ? HH[i] + 'px' : ''; if (c.style.getPropertyValue('--rd-hh') !== v) { if (v) c.style.setProperty('--rd-hh', v); else c.style.removeProperty('--rd-hh'); } });
+  }
   cards.forEach(function (c) { c.classList.add('apfit'); });
   /* 맞춘 높이 기억 · 자리 높이로. 화면 위쪽 밖 줄이 커지면 그만큼 스크롤을 내려 보던 자리 그대로(크롬은 스스로 함 = overflow-anchor) */
-  var fz = fitZ(), sc = document.querySelector('[data-sc="board"]'), top = sc ? sc.getBoundingClientRect().top : 0, anc = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'), dy = 0;
+  var fz = RDM ? fitZ() / RDZ : fitZ(), sc = document.querySelector('[data-sc="board"]'), top = sc ? sc.getBoundingClientRect().top : 0, anc = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'), dy = 0;   // 새 디자인: 줄(.apr) 자체는 안 줄이고 그 안 정보 표(.poh)만 줄임
   var h0 = cards.map(function (c) { return parseFloat(String(c.style.containIntrinsicSize).replace(/^auto\s+/, '')) || 0; });   // 맞추기 전 자리 높이
   var M = cards.map(function (c, i) { var b = c.getBoundingClientRect(); return { c: c, h: Math.round(b.height / fz), above: b.bottom <= top, h0: h0[i] }; });
   M.forEach(function (o) { apLz.H[apLzKey(o.c)] = o.h; o.c.style.containIntrinsicSize = 'auto ' + o.h + 'px'; o.c.style.contentVisibility = ''; if (o.above && !anc && o.h0) dy += (o.h - o.h0) * fz; });
@@ -7411,7 +7439,7 @@ if (SJ) window.__apUnits = function (cid) { var c = IX.cs[cid]; if (!c) return n
 /* 글꼴(Pretendard)이 늦게 오면 먼저 잰 칸 높이가 틀려 글이 잘리거나 빈 줄이 생김 → 글꼴이 다 오면 칸 높이를 다시 잼(값 자르지 말기, 사용자 12/17) */
 (function () {
   if (!SJ || typeof document === 'undefined' || !document.fonts) return;
-  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.remove('apfit'); }); apLzRun(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
+  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { if (RDM) rdFitAgain(); var m = document.querySelector('.main'); if (m) autoHAll(m); sjArrows(); [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.remove('apfit'); }); apLzRun(); }, 30); };   // 줄 자리가 바뀌니 화살표도 다시(P\u004f 합계 화살표 포함)
   if (document.fonts.ready) document.fonts.ready.then(again);
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again);
 })();
@@ -8626,7 +8654,7 @@ function pohMChHtml(c, M, i, live) {
     var lh = pohChSplit(A[j]), LJ = function (n) { return L('채널 ' + (j + 1) + ' ' + n); };
     st += '<span class="pochr" data-mr><span class="pochl">채널 ' + (j + 1) + '</span>' + pohMSel(c, i, j, 'chL', (S.chL || [])[j] || '', POH_CHL, '확인 필요', LJ('위치'), live, true) +
       '<span class="pocht">' + pohMIn(c, i, j, 'lo', lh.lo, live) + '<span class="potil" aria-hidden="true">~</span>' + pohMIn(c, i, j, 'hi', lh.hi, live) + '<span class="pou">℃</span></span>' +
-      pohMSel(c, i, j, 'chM', (S.chM || [])[j] || '', POH_CHM, '확인 필요', LJ('제어'), live) + pohMSel(c, i, j, 'chW', (S.chW || [])[j] || '', POH_CHW, '확인 필요', LJ('Switching'), live) + '</span>';
+      (RDM ? '<i class="rdcl" aria-hidden="true">제어</i>' : '') + pohMSel(c, i, j, 'chM', (S.chM || [])[j] || '', POH_CHM, '확인 필요', LJ('제어'), live) + (RDM ? '<i class="rdcl" aria-hidden="true">Switching</i>' : '') + pohMSel(c, i, j, 'chW', (S.chW || [])[j] || '', POH_CHW, '확인 필요', LJ('Switching'), live) + '</span>';   // .rdcl = 새 디자인 폰 배치(한 채널 두 줄)에서 둘째 줄 칸 앞 이름표. 그 밖에서는 안 보임
   }
   h += '<span class="pobrr pochw">' + '<span class="pochs" role="group" aria-label="' + esc(L('채널별 위치 · 온도 · 제어 · Switching')) + '"><span class="pochh" aria-hidden="true"><span class="pochk0">채널별</span><span>위치</span><span>온도</span><span>제어</span><span>Switching</span></span>' + st + '</span></span>';   // 12/20 사용자 "BRANCH 써서 안으로 밀어 넣고 · 밑에놈답게": "채널별"은 표 머리 첫 칸, 채널 1 · 2는 그 밑 가지로 한 단계 더
   return '<span class="pomch" role="group" aria-label="' + esc((x.m || L('')) + ' 채널 사양') + '">' + h + '</span>';
@@ -8730,11 +8758,50 @@ var POH_EX = { m: '확인 필요', q: '확인 필요', 'in': '확인 필요', ch
  *   Main Tool 쪽: 장비명 · Process · 공정 / 총 배기량.
  * 12/19 규칙 그대로: 단가 · 금액은 우리 장비 쪽("메인툴 단가야?") · 금액은 단가 칸 바로 밑 작게 · 챔버 수 칸 없음 · 칠러 채널 사양 / 스크러버 처리 가스는 우리 장비 쪽.
  * 아주 좁아서 두 쪽이 나란히 안 들어가면 위아래로(.st = 52-sjap.js pohBrFit), 화살표는 아래로 */
+/* 새 디자인(suju/new/ 168r3): 모델 표 = 진짜 표 — 칸 이름은 줄마다 되풀이하지 않고 머리 줄에 한 번(.rdmh). 칸 자리는 css/rd/30-sheet.css 의 격자 이름(h-m · h-q …)과 짝 */
+function rdModHead(kind, K) {
+  var c = function (k, t) { return '<i class="h-' + k + '">' + t + '</i>'; };
+  return '<span class="rdmh" aria-hidden="true">' + c('no', 'No.') + c('m', pohModLab(kind)) + (kind === 'scr' ? c('w', '방식') : '') + K.map(function (k) { return c('sp', POH_SPLAB[k]); }).join('') + c('q', '판매 수량') + c('up', '단가 (USD)') + c('amt', '금액') + c('x', '비고') +
+    c('ar', '') + c('mt', '장비명') + (kind === 'scr' ? c('chm', '사용 챔버 수') : '') + c('p', 'Process') + c('s', '공정') + '</span>';
+}
+/* 새 디자인(168r3): 표의 칸 폭은 정해 둔 값이 기본(P\u004f 끼리 세로줄이 맞음). 이름이 긴 P\u004f 만 그 표의 모델명 · 장비명 · PLM Code 칸을 글 길이만큼 넓힘 — 값이 잘려 안 보이지 않게(12/17 "값 자르지 말기").
+ * 넓힌 만큼 비고 칸이 줄어듦. 비고가 100 밑으로 좁아질 만큼 길면(.rdx) 비고를 모델마다 맨 아래 한 줄로 내리고 그 자리를 다 씀. ② 선적은 모델 고르는 칸만 넓힘(도착지 칸이 줄어듦).
+ * 글 폭은 캔버스로 잼(화면을 다시 재지 않음). 칸 숫자는 폭이 같은 숫자(tabular-nums)라 0 으로 바꿔 잼. 글꼴이 늦게 오면 rdFitAgain 이 다시 맞춤 */
+var RD_CV, RD_FF, RD_TXC = {}, RD_FIT = { chi: [150, 136, 142], scr: [130, 112, 104], etc: [150, 140, 208] };   // [모델명 칸 · 장비명 칸 · 비고 칸 폭(정보 표 1144 일 때)] = css/rd/30-sheet.css --gm 과 짝
+function rdTxW(s, wt) {
+  s = String(s == null ? '' : s).trim().replace(/\d/g, '0'); if (!s || typeof document === 'undefined') return 0;
+  var k = wt + s; if (RD_TXC[k] != null) return RD_TXC[k];
+  if (!RD_CV) RD_CV = document.createElement('canvas').getContext('2d');
+  if (!RD_FF) RD_FF = (document.body && getComputedStyle(document.body).fontFamily) || 'sans-serif';
+  RD_CV.font = wt + ' 13px ' + RD_FF;
+  return (RD_TXC[k] = RD_CV.measureText(s).width);
+}
+function rdFit(c, lots) {
+  var B = RD_FIT[pohKindOf(c)] || RD_FIT.etc, mw = 0, tw = 0, pw = 0;
+  pohMods(c, lots).forEach(function (x) {
+    mw = Math.max(mw, rdTxW(x.m, 600)); tw = Math.max(tw, rdTxW(x.mt, 600));
+    (Array.isArray(x.plm) ? x.plm : []).forEach(function (v) { pw = Math.max(pw, rdTxW(v, 500)); });
+  });
+  var ex = Math.max(0, Math.ceil(mw) + 21 - B[0]), et = Math.max(0, Math.ceil(tw) + 33 - B[1]), sum = ex + et, wide = sum > B[2] - 100, room = wide ? B[2] : B[2] - 100;   // 모델명: 좌우 여백 14 · 테 2 · 칸 여백 2 · 여유 3 / 장비명(고르는 칸): ▾ 자리 12 더
+  if (sum > room) { ex = Math.floor(ex * room / sum); et = Math.floor(et * room / sum); }
+  return { x: wide, ml: mw > 150, mx: ex, tx: et, lx: Math.min(90, Math.max(0, Math.ceil(mw) + 31 - 114)), pw: Math.min(200, Math.ceil(pw) + 20) };   // ml = 폰 배치에서 모델명이 채널 수 옆에 못 들어갈 만큼 긺(.rdml → 모델명이 한 줄을 다 씀)   // ② 선적의 모델 고르는 칸(기본 114) · PLM Code 칸(기본 96)
+}
+function rdFitCss(f) { return (f.mx ? '--rd-mx:' + f.mx + 'px;' : '') + (f.tx ? '--rd-tx:' + f.tx + 'px;' : '') + (f.lx ? '--rd-lx:' + f.lx + 'px;' : '') + (f.pw > 96 ? '--rd-pw:' + f.pw + 'px;' : ''); }
+function rdFitAgain() {   // 글꼴(Pretendard)이 온 뒤: 먼저 잰 폭은 임시 글꼴 것이라 다시 재서 그 자리에서 고침(다시 그리지 않음)
+  if (!RDM || typeof document === 'undefined') return;
+  RD_TXC = {}; RD_FF = '';
+  [].forEach.call(document.querySelectorAll('.main.rdon .poh[data-id]'), function (el) {
+    var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
+    var f = rdFit(c, pohLots(c)), st = rdFitCss(f);
+    if ((el.getAttribute('style') || '') !== st) { if (st) el.setAttribute('style', st); else el.removeAttribute('style'); }
+    el.classList.toggle('rdx', f.x); el.classList.toggle('rdml', f.ml);
+  });
+}
 function pohModsHtml(c, lots, kind, live) {
   var M = pohMods(c, lots), del = live && M.length > 1, TN = pohUniq(pohTools(c).map(function (x) { return String(x.t || '').trim(); }));   // 물리는 Main Tool 목록 = 아래 카드 장비명
   var K = pohSpecKeys(kind), thing = kind === 'parts' ? '파츠' : '장비', kn = kind === 'chi' ? '칠러' : kind === 'scr' ? '스크러버' : thing;
   var h = '<span class="pomods' + (kind === 'chi' ? ' chi' : kind === 'scr' ? ' scr' : '') + '" role="group" aria-label="GST 모델명 · 판매 수량"><span class="pombx">' +
-    '<span class="pomhd"><span class="pomgt g"><b>우리 ' + thing + '</b><small>GST가 파는 ' + kn + '</small></span><span class="pomgt t"><b>물리는 Main Tool</b><small>우리 ' + thing + '가 연결되는 공정 장비</small></span></span>', seenT = {};
+    '<span class="pomhd"><span class="pomgt g"><b>우리 ' + thing + '</b><small>GST가 파는 ' + kn + '</small></span><span class="pomgt t"><b>물리는 Main Tool</b><small>우리 ' + thing + '가 연결되는 공정 장비</small></span></span>' + (RDM ? rdModHead(kind, K) : ''), seenT = {};
   M.forEach(function (x, i) {
     var L = 'GST 모델명 ' + (i + 1), mfk = 'pohm-' + c.id + '-' + i + '-mt';
     var spec = K.map(function (k) {
@@ -8927,6 +8994,7 @@ function pohMtTag(t) { return t ? '<span class="pomtt" title="물리는 Main Too
 /* 수주 103 (12/20 사용자 "왜 이리 띄우는 거야? 이유 없어"): 운송 · 인코텀즈 고른 값 = 글 길이만큼만(드롭다운은 원래 가장 긴 보기 "확인 필요" 폭을 차지함) → "해운 · DAP" 한 덩어리. ▾는 마우스 올림 · 고를 때 글 바로 옆에 겹쳐 나옴(옆 글은 안 움직임, 69-chlog.css) */
 var POH_MCV;
 function pohModeFit(cards) {
+  if (RDM) return;   // 새 디자인: 운송 · 인코텀즈는 표의 제 칸
   var A = apQA(cards, '.poh .pomode select.pgsel'); if (!A.length) return;
   var x = POH_MCV || (POH_MCV = document.createElement('canvas').getContext('2d'));
   var W = [].map.call(A, function (el) {   // 읽기(글꼴) 먼저 다 → 쓰기는 뒤에 한꺼번에(번갈아 하면 칸마다 화면 전체를 다시 계산 — 12/20 "프레젠테이션 느려")
@@ -8938,6 +9006,7 @@ function pohModeFit(cards) {
 }
 /* 하위 가지 세로 선 = 바로 위 칸(그 x 자리에서 가장 아래 칸) 밑에서 시작(12/20 사용자 "BRANCH로 밑에 매달아"). 위 줄 높이가 칸마다 달라도(공정 밑 "○○ 공정이란?" 등) 선이 떠 보이지 않게 줄마다 잼 */
 function pohBrLineFit(cards) {
+  if (RDM) return;   // 새 디자인: 가지 선 없음(표 줄로 가름)
   var z = fitZ(), B = apQA(cards, '.poh .pomdt.pombr'), V = [];
   [].forEach.call(B, function (b) { b.style.removeProperty('--brt'); });   // --brt = 가지 선(::before)만 움직임 → 다 지우고 · 다 재고 · 다 씀(번갈아 하면 줄마다 화면 다시 잼)
   [].forEach.call(B, function (b) {
@@ -8949,6 +9018,7 @@ function pohBrLineFit(cards) {
   V.forEach(function (v) { v[0].style.setProperty('--brt', v[1]); });
 }
 function pohDaysFit(cards) {   // 지우기 · 재기 · 쓰기를 한꺼번에(번갈아 하면 줄마다 화면 다시 잼). 폭 + 왼쪽 여백(-) = 바깥 크기 그대로라 다른 줄에 영향 없음
+  if (RDM) return;   // 새 디자인: 소요일 칸은 표의 한 칸(폭 고정)
   var A = apQA(cards, '.poh .poln .podays'), V = [], z = fitZ();
   [].forEach.call(apQA(cards, '.poh .polines'), function (t) {   /* 수주 150: 경고 글은 칸 옆 한 줄이 기본, 그러면 카드 밖으로 나가는 표만 예전처럼 칸 밑(좁은 창) */
     t.classList.remove('wbelow'); var c = t.closest('.poh'); if (!c) return;
@@ -9001,10 +9071,15 @@ function pohDoneLab(rows, k, est, done) {
   var n = rows.filter(function (l) { return l[k]; }).length;
   return !n ? est : n === rows.length ? done : done + ' <i class="podlx">(예상 · 완료)</i>';
 }
+/* 새 디자인 좁은 배치(.rdv · .rdp): 항차 줄이 여러 줄로 꺾여 머리 줄 하나로는 칸 이름을 못 댐 → 칸마다 위에 이름표(::before). 글은 머리 줄과 같은 것을 CSS 변수로 넘김 */
+function rdLotLabs(c, lots, rows) {
+  var t = function (v) { return String(v).replace(/<[^>]*>/g, '').replace(/['"\\<>&]/g, '').trim(); };
+  return "--lb-mq:'" + t(pohModLab(pohKindCur(c, lots)) + ' · 대수') + "';--lb-sh:'" + t(pohDoneLab(rows, 'pjShipDone', '공장(GST) 예상 출하일', '공장(GST) 출하일')) + "';--lb-dt:'" + t(pohDoneLab(rows, 'pjArrDone', '희망 도착일', '도착일')) + "'";
+}
 function pohShipHtml(c, lots, live) {
   var self = !lots.length, rows = self ? [c] : lots, prev = null, M = pohMods(c, lots), n = Math.max(1, lots.length);
   var h = '<div class="pob pob2"><span class="pobl"><b class="pobn">2</b>선적<small>항차 · 배송</small></span><div class="pobc"><div class="polots"><span class="pon"><input class="pgi ponin" data-fk="pohn-' + c.id + '" data-id="' + c.id + '" data-c="pohLotN" value="' + n + '" inputmode="numeric" maxlength="2" aria-label="몇 \ud56d\ucc28 (숫자를 바꾸면 \ud56d\ucc28 줄이 생기거나 빠짐)" title="몇 \ud56d\ucc28? 숫자를 바꾸면 아래 \ud56d\ucc28 줄이 생기거나 뒤에서부터 빠짐 (빠진 \ud56d\ucc28는 삭제한 것에 7일 보관)" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span>\ud56d\ucc28</span></span>' +
-    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' · 대수</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">' + pohDoneLab(rows, 'pjShipDone', '공장(GST) 예상 출하일', '공장(GST) 출하일') + '</span><span title="출하일부터 희망 도착일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">' + pohDoneLab(rows, 'pjArrDone', '희망 도착일', '도착일') + '</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
+    '<div class="trk polines" role="table" aria-label="\ud56d\ucc28 일정"' + (RDM ? ' style="' + rdLotLabs(c, lots, rows) + '"' : '') + '><div class="poln poh0" role="row"><span></span><span>' + pohModLab(pohKindCur(c, lots)) + ' · 대수</span><span title="운송 해운 | 항공 · 인코텀즈(무역 조건) DAP | FCA (사용자 12/19 \ud56d\ucc28별로 고름)">운송 · 인코텀즈</span><span title="Shipping Date · 우리 공장(GST)에서 내보내는 날">' + pohDoneLab(rows, 'pjShipDone', '공장(GST) 예상 출하일', '공장(GST) 출하일') + '</span><span title="출하일부터 희망 도착일까지 (자동)"></span><span title="P\u004f 약속일 · Supplier Commitment Date">' + pohDoneLab(rows, 'pjArrDone', '희망 도착일', '도착일') + '</span><span>도착지 <small>국가명 · 도시명 · 공장명 · 팹명</small></span></div>';
   var anyDd = rows.some(function (l) { return !!pohShipLeft(l); });
   rows.forEach(function (l, i) {
     var prom = pjDayOf(l.date), lv = live && !l.closed, W = pohRowWarn(l, i, prev), last = i === rows.length - 1, tail = last ? ' tl' : ''; prev = W.s;
@@ -9141,11 +9216,42 @@ function pohToolsHtml(c, live) {
 }
 function pohHtml(c, open, live) {
   var lots = pohLots(c);
-  return '<div class="poh" data-id="' + c.id + '">' + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
+  var f = RDM ? rdFit(c, lots) : null, st = f ? rdFitCss(f) : '';
+  return '<div class="poh' + (f && f.x ? ' rdx' : '') + (f && f.ml ? ' rdml' : '') + '" data-id="' + c.id + '"' + (st ? ' style="' + st + '"' : '') + '>' + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
 }
 
 /* ── 키: 머리 안 칸(.pgi) = Enter · Tab 다음 칸, Shift = 앞 칸, ↑↓ = 같은 표 위 · 아래 줄, Esc = 원래 값. 순서 = 머리 → 줄 칸(textarea.apf)과 이어짐 ── */
-function pohNavList(row) { return [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.pgchk, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); }
+function pohNavList(row) { var L = [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.pgchk, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); return RDM ? rdNavSort(L) : L; }
+/* 새 디자인(168r3): 모델 표는 요소 순서(모델명 · 수량 · 비고 · 사양 · PLM Code · 단가 · Main Tool)와 보이는 순서가 다름 → Enter · Tab 은 보이는 순서로(12/20 "키 순서 = 읽는 순서"):
+ * 윗줄(모델명 → 방식 → 채널 · 인렛 수 → 판매 수량 → 단가 → 비고 → 장비명 → 사용 챔버 수 → Process → 공정) → 아랫줄 왼쪽(채널별 · 최대 처리 용량 · 처리 가스) → 아랫줄 오른쪽(연결 · 확인 필요 · 총 배기량) → PLM Code (→ 비고: 이름이 긴 표 .rdx 는 비고가 맨 아래 줄) */
+function rdNavRank(x) {
+  if (RDM !== 's') {   // 좁은 배치(168r4): 윗줄 → 단가 → 비고 → 사양(채널별 · 최대 처리 용량 · 처리 가스) → PLM Code → Main Tool(장비명 · 사용 챔버 수 · Process · 공정 · 총 배기량) → 연결 · 확인 필요
+    if (x.closest('.poplmb')) return 50;
+    if (x.closest('.pomt')) return x.closest('.pomdt') ? 65 : 60;
+    if (x.closest('.pomdl')) return 70;
+    if (x.closest('.pomprw')) return 14;
+    if (x.closest('.pomxc')) return 15;
+    if (x.closest('.pomhl')) return 10;
+    return 40;
+  }
+  if (x.closest('.poplmb')) return 80;
+  if (x.closest('.pomt')) return x.closest('.pomdt') ? 60 : 20;
+  if (x.closest('.pomdl')) return 60;
+  if (x.closest('.pomprw')) return 14;
+  if (x.closest('.pomxc')) return x.closest('.poh.rdx') ? 90 : 15;
+  if (x.closest('.pomhl')) return 10;
+  return 40;
+}
+function rdNavSort(L) {
+  var out = [], i = 0;
+  while (i < L.length) {
+    var mc = L[i].closest('.pomc'); if (!mc) { out.push(L[i++]); continue; }
+    var run = []; while (i < L.length && L[i].closest('.pomc') === mc) run.push(L[i++]);
+    run.map(function (x, k) { return [rdNavRank(x), k, x]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (t) { out.push(t[2]); });
+  }
+  return out;
+}
+function rdNavSide(x) { return RDM !== 's' ? '' : x.closest('.pomt, .pomdl') ? 'R' : x.closest('.pombx') ? 'L' : ''; }   // 모델 표 안: 우리 장비 쪽 | Main Tool 쪽
 function pohKeyOf(x) { return x.getAttribute('data-fk') ? '[data-fk="' + x.getAttribute('data-fk') + '"]' : sjFxKey(x); }
 function pohVal(el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), dc = el.getAttribute('data-c'); if (!c) return el.value;
@@ -9245,7 +9351,7 @@ function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('
 function pohGeo(el, d) {
   var box = el.closest('.poh'); if (!box) return null;
   var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });
-  var r = el.getBoundingClientRect(), best = null, bs = Infinity;
+  var r = el.getBoundingClientRect(), best = null, bs = Infinity, sd = RDM ? rdNavSide(el) : '', sx;
   L.forEach(function (x) {
     var b = x.getBoundingClientRect(), s;
     if (d === 'l' || d === 'r') {
@@ -9253,6 +9359,8 @@ function pohGeo(el, d) {
       var dx = d === 'r' ? b.left - r.right : r.left - b.right; if (dx < -2) return; s = dx;
     } else {
       if (x.classList.contains('ponin') && el.closest('.poplm')) return;   // PLM Code 칸에서 ↑ ↓ = 항차 줄 사이(왼쪽 가운데 [n] 항차 칸으로 안 샘)
+      if (RDM && x.classList.contains('ponin') && Math.abs(b.left - r.left) > 240) return;   // 새 디자인: "몇 [n] 항차" 칸은 선적 머리 줄 오른쪽 끝 → 왼쪽 칸에서 ↑ ↓ 로 거기까지 건너뛰지 않게
+      if (RDM && sd && (sx = rdNavSide(x)) && sx !== sd) return;   // 새 디자인: 모델 표 안에서 ↑ ↓ 는 같은 쪽(우리 장비 | Main Tool)끼리 — 옆쪽 칸이 세로로 더 가깝다고 그리로 건너뛰지 않게
       var dy = d === 'd' ? b.top - r.bottom : r.top - b.bottom; if (dy < -2) return;
       s = Math.round(dy / 8) * 100000 + Math.abs(b.left - r.left);   // 가장 가까운 줄 → 그 줄에서 왼쪽 끝이 가장 가까운 칸(같은 칸 줄)
     }
@@ -9260,6 +9368,7 @@ function pohGeo(el, d) {
   });
   if (!best && (d === 'l' || d === 'r')) {   // 그 줄 끝이면 앞 · 다음 칸(다음 줄로 이어짐)
     var A = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x.offsetParent !== null && !x.readOnly && !x.disabled; });
+    if (RDM) A = rdNavSort(A);
     best = A[A.indexOf(el) + (d === 'r' ? 1 : -1)] || null;
   }
   return best;
@@ -11965,7 +12074,7 @@ function tkpPref() { var v = +lsGet('hc_tkpw', 0); return v ? Math.max(TKP_WMIN,
 function tkpDockH(H) { var sv = +lsGet('hc_tkph', 0) || Math.round(H * 0.42); return Math.max(140, Math.min(H - 200, sv)); }
 function tkpCalc() {   // → { m, w, z, h }
   var off = { m: '', w: 0, z: 1, h: 0 };
-  if (!SJ || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
+  if (!SJ || RD || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;   // RD(새 디자인) = 따로 뜬 할 일 판 없음, 할 일은 P\u004f 줄 안(아래 rdCalc)
   var a = tkpAvail(), pref = tkpPref(), w = pref;   // 판 폭 = 정한 폭 그대로(기본 520), 가운데 칸이 0.8배 밑으로 가야 할 때만 판을 420(직접 더 좁혔으면 그 폭)까지 줄임
   if ((a - w) / TKP_BOARD < TKP_ZMIN) w = Math.max(Math.min(TKP_MIN, pref), Math.floor(a - TKP_BOARD * TKP_ZMIN));
   var z = tkpZ(a - w);   // 수주 151: 판 안 여백(20)은 줄지 않으니 많이 줄일 땐 따로 뺌(1366 에서 3px 넘침)
@@ -11977,7 +12086,7 @@ function tkpCalc() {   // → { m, w, z, h }
 /* TKP_NO(수주 157) = 카드 왼쪽 P\u004f 번호 자리. 카드 배치 폭(1144)은 그대로 두고 여백에만 자리를 더함 */
 function tkpZ(x) { return Math.min(1, Math.floor(Math.min(x / TKP_BOARD, (x - 20) / (TKP_LW + TKP_NO)) * 1000) / 1000); }   // 가운데 칸 자리 x → 축소 배수
 function tkpKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + k.h; }
-function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH = k.h; return k; }
+function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH = k.h; if (RD) rdSet(); return k; }
 /* 수주 136 (12/21 사용자 상시 "중간 그 내용 열은 무슨일이 있어도 양옆칸에 밀려서 레이아웃이 바뀌면 싫어 — TEOS Oxide 가 좁히면 아랫줄, 늘리면 다시 올라오는 거"):
  * 가운데 P\u004f 칸은 늘 같은 폭(TKP_LW 1144)으로 배치하고, 자리가 모자라면 통째로 --tkp-z 배 축소만(남으면 가운데). 옆 판 · 아래 판 둘 다 */
 function tkpStyle() { return (TKPM === 'd' ? '--tkp-h:' + TKPH + 'px' : '--tkp-w:' + TKP + 'px') + ';--tkp-z:' + TKPZ + ';--tkp-lw:' + TKP_LW + 'px'; }
@@ -11987,7 +12096,7 @@ if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM) { tkpPr
 var tkpFixN = 0;
 function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;
-  if (tkpKey(tkpCalc()) === tkpKey({ m: TKPM, w: TKP, z: TKPZ, h: TKPH })) { tkpFixN = 0; return; }
+  if (RD ? rdKey(rdCalc()) === rdKey({ m: RDM, w: RDW, z: RDZ, c: RDC }) : tkpKey(tkpCalc()) === tkpKey({ m: TKPM, w: TKP, z: TKPZ, h: TKPH })) { tkpFixN = 0; return; }
   if (++tkpFixN > 2) { tkpFixN = 0; return; }   // 폭이 경계에서 오락가락해도 끝없이 돌지 않게
   if (typing()) pendingRender = true; else render();
 }
@@ -12056,7 +12165,7 @@ function tkpCur(follow, want) {
 var tkpView = '';
 function tkpAfter() {
   if (TKPM) { var v = (ui.co || '') + '|' + (ui.only || ''), pb = document.querySelector('.tkp .tkpb'); if (pb && v !== tkpView) { pb.scrollTop = 0; tkpLast = ''; } tkpView = v; tkpCur(); }
-  tkpFix();
+  tkpFix(); if (RDM) rdAfter();
 }
 if (SJ && typeof document !== 'undefined') document.addEventListener('scroll', function (e) {
   if (!TKPM || !e.target || !e.target.classList || !e.target.classList.contains('bscroll')) return;
@@ -12100,6 +12209,105 @@ if (SJ && typeof document !== 'undefined') {
   });
   document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.tkrw')) { lsSet('hc_tkpw', 0); TKP = -1; tkpFixN = 0; tkpFix(); } });
 }
+
+/* ───────── 새 디자인(RD · suju/new/, 12/22): P\u004f 한 줄 = [정보 표(전부 펼침) | 그 P\u004f 할 일] ─────────
+ * 사용자 12/22 18:20 "아예 아무것도 없다 생각하고 · 한눈에 웬만한 정보가 보이되 쑤셔 넣지 말고 · 칠러 · 스크러버 파는 사람이라 생각하고".
+ * 168r3(12/22 20:37 사용자 "레이아웃만 바꿨네 · 기본정보들이 엄청 중요한건데 접어버리고 · 기본 정보들을 깔끔하면서도 모든 내용 다 담고 싶었던 건데"):
+ *   정보 표는 처음부터 전부 펼침. 표 자체를 새로 짬(css/rd/30-sheet.css: 머리 한 줄 + 가지런한 칸). 요약 한 줄은 직접 접은 P\u004f 에만.
+ * P\u004f 하나 = 가로 한 줄(.apr.rdb): [정보 표(.poh) | 그 P\u004f 할 일(.rdtk)]. 번호 딱지는 머리 줄 맨 앞.
+ * 자리 = 판 자리(.bpane) 폭 a 에서
+ *   ① 아주 넓으면(3440 와이드 등) 정보 표를 두 단으로: [1 기본] | [2 선적 · 3 Set-up] | 할 일 → 한 화면에 P\u004f 여러 개가 전부 보임(.rd2)
+ *   ② 보통(1920): 정보 표 한 단(TKP_LW) + 할 일 = 남는 폭(300 ~ 460). 끌어서 정했으면(hc_rdtw) 그 폭
+ *   ③ 모자라면 할 일을 300까지 먼저 줄이고, 그다음 정보 표만 통째 축소(--rd-z) — 12/21 사용자 "할 일 폭부터 줄이고 그다음 가운데 축소 · 아래로 내리지 마"
+ *   ④ 그보다 좁으면(폰 · 폴드 · 태블릿 세로) 아래로 쌓음(.rdv · .rdp): 정보 표 칸을 폭에 맞춰 다시 흘림(글씨 크기 그대로)
+ * 프레젠테이션 · 인쇄 · 간단히 보기 · 검사(__tkpOff) = 예전 줄(P\u004f 카드 밑 Task 카드) 그대로 */
+var RDM = '', RDW = 0, RDZ = 1, RDSUM = false, RDC = 1;   // RDM 's' 옆(모니터) | 'v' 넓은 폰(폴드 펼침 · 태블릿 세로 · 좁은 창) | 'p' 폰 | '' 예전 줄(프레젠테이션 · 인쇄 · 검사). RDC = 정보 표 단 수(1 | 2)
+var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TCAP2 = 600, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_PW = 620, RD_LW2 = 1144;
+function rdPref() { var v = +lsGet('hc_rdtw', 0); return v ? Math.max(RD_TWMIN, Math.min(RD_TMAX, v)) : 0; }
+function rdFl(z) { return Math.floor(z * 1000) / 1000; }
+function rdLw(c) { return c === 2 ? TKP_LW + RD_LW2 : TKP_LW; }   // 정보 표 배치 폭(두 단 = 기본 TKP_LW + 선적 · Set-up RD_LW2, 사이 선은 오른쪽 단 안쪽)
+function rdCalc() {
+  var off = { m: '', w: 0, z: 1, c: 1 };
+  if (typeof rdPcvSync === 'function') rdPcvSync();
+  if (!RD || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
+  var a = tkpAvail() - RD_PAD, pref = rdPref(), room = a, w, z, L2 = rdLw(2);
+  if (a + RD_PAD < RD_PW) return { m: 'p', w: 0, z: 1, c: 1 };
+  if (room - L2 >= Math.max(RD_TDEF, pref)) return { m: 's', w: pref || Math.min(RD_TCAP2, Math.floor(room - L2)), z: 1, c: 2 };   // 두 단: 줄이지 않고 들어갈 때만
+  /* 한 단: 남는 자리가 넉넉하면(400 이상) 정보 표 1배 + 할 일 = 남는 만큼(460까지). 모자라면 정보 표를 0.9배까지만 살짝 줄여 할 일 폭(400 → 300)을 지키고, 그다음은 정보 표를 더 줄임 */
+  if (pref) { w = pref; z = (room - w) / TKP_LW; if (z < TKP_ZLAST) { w = Math.max(RD_TMIN, Math.floor(room - TKP_LW * TKP_ZLAST)); z = (room - w) / TKP_LW; } }
+  else if (room - TKP_LW >= RD_TDEF) { w = Math.min(RD_TCAP, Math.floor(room - TKP_LW)); z = 1; }   // 460 까지만: 목록을 접어 자리가 남아도 할 일은 안 넓어짐(12/21 사용자 "리스트를 접으면 할일도 같이 너무 늘어나"). 더 넓게는 경계를 끌어서(기억)
+  else { w = Math.max(RD_TMIN, Math.min(RD_TDEF, Math.floor(room - TKP_LW * RD_ZSOFT))); z = (room - w) / TKP_LW; }
+  if (z >= TKP_ZLAST) return { m: 's', w: w, z: Math.min(1, rdFl(z)), c: 1 };
+  return { m: 'v', w: 0, z: 1, c: 1 };
+}
+function rdKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + (k.c || 1); }
+function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; RDC = k.c || 1; return k; }
+function rdCls() { return ' rdon rd' + RDM + (RDC === 2 ? ' rd2' : ''); }
+function rdStyle() { return '--rd-tw:' + RDW + 'px;--rd-z:' + RDZ + ';--rd-lw:' + rdLw(RDC) + 'px;--rd-la:' + TKP_LW + 'px;--rd-lb:' + RD_LW2 + 'px;--rd-no:' + RD_NO + 'px'; }
+function rdPos() { var full = !!ui.co, list = full ? [IX.company[ui.co]] : companies(), P = []; list.forEach(function (co) { if (co) P = P.concat(tkpPos(co, full)); }); return P; }
+
+/* 접은 P\u004f 의 한 줄 요약(보여 주기만 · 누르면 펼침): 무엇을 몇 대 · 언제 나가서 언제 닿는지 · 어디로 · 목표.
+ * 사용자 12/22 "한눈에 웬만하면 모든 정보 · 너무 많이 쑤셔 넣지는 말고 · 파는 사람이 바로바로 봤을 때" → 다 접으면 P\u004f 가 한 줄씩 대장처럼 보임. 글은 왼쪽 목록 P\u004f 줄(sjRailPo)과 같은 자료 */
+function rdDay(v) { var t = pohDayT(v, false) || pjDayOf(v); return t ? fmtYMD(t) : String(v || '').trim(); }
+function rdVal(v) { return v ? '<b>' + esc(v) + '</b>' : '<b class="rdgx">확인 필요</b>'; }
+function rdDigest(c, ph) {
+  var lots = pohLots(c), rows = lots.length ? lots : [c], k = -1, M = [];
+  rows.forEach(function (l, i) { if (k < 0 && !l.pjShipDone && (!l.closed || c.closed)) k = i; });
+  try { M = pohMods(c, lots).filter(function (x) { return String(x.m || '').trim() || String(x.q || '').trim(); }); } catch (e) { M = []; }
+  var ms = M.map(function (x) { var m = String(x.m || '').trim() || '모델 ?', q = qtyBare(x.q); return m + (q ? ' ' + q + '대' : ''); }).join(' · ');
+  var nx = rows[k], when = k < 0 ? '<i>출하</i><b>모두 끝남</b>' : (lots.length > 1 ? '<em>' + (k + 1) + '/' + lots.length + ' \ud56d\ucc28</em>' : '') + '<i>출하</i>' + rdVal(rdDay(nx.pjShip)) + '<span class="rdga" aria-hidden="true">→</span><i>도착</i>' + rdVal(rdDay(nx.date));
+  var dest = sjRailDestOf(c, String(c.pjPlace || '').trim()), goal = typeof poGoalVal === 'function' ? poGoalVal(c) : c.pjGoal || '', rq = rfqIs(c), pn = ph ? sjPoNum(c) : '';
+  var cell = function (cls, lab, v) { return '<span class="rdgc ' + cls + '"><i>' + lab + '</i>' + v + '</span>'; };
+  return '<div class="rdg"' + (ph ? '' : ' data-a="apFold" data-k="pc" data-id="' + c.id + '" title="눌러서 정보 표 펼치기"') + '>' +
+    (ph && !rq && !(pn && String(c.name || '').indexOf(pn) >= 0) ? cell('rdg-po', 'P\u004f No.', rdVal(pn)) : '') +   // 폰 뼈대: 이름 줄에 P\u004f 번호가 이미 보이면(이름 = 번호가 보통) · RFQ 면(이름 줄 딱지) 다시 안 적음
+    cell('rdg-m', '장비', rdVal(ms)) + '<span class="rdgc rdg-w">' + when + '</span>' + cell('rdg-d', '도착지', rdVal(dest)) + cell('rdg-g', '목표', rdVal(String(goal || '').trim())) +
+    (ph ? '' : '<span class="rdgc rdg-o" aria-hidden="true">정보 표<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></span>') + '</div>';
+}
+function rdNext(c, n) {   // 접은 할 일 자리 = 지금 할 일 한 줄(체크 안 된 줄 중 맨 위 · 우클릭으로 정한 줄, 40-board nowLineId)
+  var id = nowLineId(c.id), it = id && IX.item[id];
+  return '<div class="rdnx" data-a="apFold" data-k="tk" data-id="' + c.id + '" title="눌러서 할 일 펼치기"><i>다음</i>' + (it ? '<b>' + esc(itemText(it)) + '</b>' : '<b class="rdgx">' + (n ? '\ud56d\ucc28별 할 일 ' + n + '개' : '남은 할 일 없음') + '</b>') + '</div>';
+}
+/* 요약 보기의 \ud56d\ucc28 묶음 머리: 그 \ud56d\ucc28가 언제 나가서 언제 닿는지 · 무엇을 몇 대(보여 주기만, 고치는 곳은 정보 표 ② 선적) */
+function rdLotFacts(l) {
+  var m = String(l.model || '').trim(), q = qtyBare(l.qty), mq = m || q ? (m || '모델 ?') + (q ? ' ' + q + '대' : '') : '';
+  var w = l.pjShipDone ? '<i>출하</i><b class="rdok">끝남</b>' : '<i>출하</i>' + rdVal(rdDay(l.pjShip));
+  var t = '출하 ' + (l.pjShipDone ? '끝남' : rdDay(l.pjShip) || '확인 필요') + ' → 도착 ' + (rdDay(l.date) || '확인 필요') + (mq ? ' · ' + mq : '');
+  return '<span class="rdlf" title="' + esc(t) + '"><span class="rdlw">' + w + '<span class="rdga" aria-hidden="true">→</span><i>도착</i>' + rdVal(rdDay(l.date)) + '</span>' + (mq ? '<span class="rdlm">' + esc(mq) + '</span>' : '') + '</span>';   // 날짜 덩어리(.rdlw) | 모델 · 대수(.rdlm): 묶음이 좁으면 모델이 다음 줄로 내려감(… 로 안 잘림)
+}
+
+function rdC4(c, lots, live, fp) { RDSUM = !!fp; try { return apC4(c, lots, false, live); } finally { RDSUM = false; } }
+function rdRowHtml(c, open, live, fp, ft) {   // 어느 폭에서나 같은 뼈대: 번호 딱지 · 정보 표 · (접었으면 요약 한 줄) · 할 일. 옆으로 놓을지 아래로 쌓을지는 CSS(.rds · .rdv · .rdp)
+  var lots = apLots(c), n = tkpLeft(c);
+  var tk = '<div class="rdtk tkp">' + (RDM === 's' ? '<div class="rdrw" title="끌어서 할 일 폭 조절 · 두 번 누르면 처음 폭" aria-hidden="true"></div>' : '') +
+    '<div class="tkpoh rdth">' + apFoldBtn(c, 'tk', '할 일') + '<b class="rdtt">할 일</b><span class="tkpn' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">남은 ' + n + '</span></div>' +
+    (ft ? rdNext(c, n) : '<div class="apg tk4 tkst"><div class="aptk">' + rdC4(c, lots, live, fp) + '</div></div>') + '</div>';
+  return '<div class="apr rdb' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + (fp ? rdDigest(c) : '') + tk + '</div>';
+}
+/* 그린 뒤: 업체 화면의 붙박이 머리 높이(--rd-st) = 정보 표 · 할 일 머리가 그 밑에 붙음 */
+function rdAfter() {
+  var m = document.querySelector('.main.board.rdon'); if (!m) return;
+  var st = m.querySelector('.bscroll>.bstick'), h = st ? Math.round(st.getBoundingClientRect().height / (window.ZM || 1)) : 0, v = h + 'px';
+  if (m.style.getPropertyValue('--rd-st') !== v) m.style.setProperty('--rd-st', v);
+}
+if (RD && typeof window !== 'undefined') window.addEventListener('resize', function () { if (typeof applyRailOff === 'function') applyRailOff(); });
+if (RD && typeof document !== 'undefined') (function () {
+  var g = null;
+  document.addEventListener('mousedown', function (e) {
+    var t = e.target.closest && e.target.closest('.rdrw'); if (!t || e.button !== 0 || RDM !== 's') return;
+    var a = tkpAvail() - RD_PAD, lw = rdLw(RDC); g = { x: e.clientX, w: RDW, a: a, lw: lw, max: Math.min(RD_TMAX, Math.floor(a - lw * (RDC === 2 ? 1 : TKP_ZLAST))), cur: 0 };
+    document.documentElement.classList.add('resizing', 'tkrwing'); e.preventDefault();
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!g) return;
+    var w = Math.round(Math.max(RD_TWMIN, Math.min(g.max, g.w - (e.clientX - g.x) / (window.ZM || 1)))), m = document.querySelector('.main.board.rdon');
+    g.cur = w; if (m) { m.style.setProperty('--rd-tw', w + 'px'); m.style.setProperty('--rd-z', Math.min(1, rdFl((g.a - w) / g.lw))); }
+  });
+  document.addEventListener('mouseup', function () {
+    if (!g) return; var w = g.cur; g = null; document.documentElement.classList.remove('resizing', 'tkrwing');
+    if (w) { lsSet('hc_rdtw', w); RDW = -1; tkpFixN = 0; tkpFix(); }
+  });
+  document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.rdrw')) { lsSet('hc_rdtw', 0); RDW = -1; tkpFixN = 0; tkpFix(); } });
+})();
 
 /* ───────── 수주 138 (12/21 사용자 "답답하네. 리스트를 위로 올려보자" → 시안 1 "두 줄 탭" 채택) ─────────
  * 왼쪽 목록 자리를 없애고 판 위에 두 줄:
@@ -12239,10 +12447,10 @@ function init() {
     if (!K.length) return '';
     return '<div class="updn" aria-label="바뀐 내역">' + K.map(function (n) { var L = Array.isArray(N[n]) ? N[n] : []; return '<div class="updv"><b>' + n + (A && A[n] ? '<small class="updat">' + esc(chlogAtTx(A[n])) + '</small>' : '') + '</b><ol>' + L.map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ol></div>'; }).join('') + '</div>';
   }
-  function verGate(b, N, A) {
+  function verGate(b, N, A, R) {   // R = 새 디자인(suju/new/)만 고친 배포(수주 빌드 번호는 그대로, version.json rd 가 올라감)
     if (document.getElementById('upd')) return;
     var d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + verNotes(N, b, A) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">지금 ' + CFG.build + ' → 새 ' + b + '</span></div>';
+    d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + (R ? rdNotes(R) : verNotes(N, b, A)) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">' + (R ? '새 디자인 ' + CFG.rd + ' → ' + R.rd : '지금 ' + CFG.build + ' → 새 ' + b) + '</span></div>';
     document.body.appendChild(d);
     // 손가락으로 확대해 둔 화면(아이패드 · 폰 PC 버전)에서도 지금 보이는 곳 한가운데에 뜨게: 보이는 영역(visualViewport)에 맞춤 (12/20 사용자 "아이패드에서는 업데이트 창도 안 뜨고")
     var vv = window.visualViewport;
@@ -12252,12 +12460,17 @@ function init() {
     window.__hcLocked = true;
     document.addEventListener('keydown', function (e) { if (!d.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); btn.focus(); } }, true);
     var btn = d.querySelector('button'); btn.focus();
-    btn.onclick = function () { btn.disabled = true; btn.textContent = '여는 중…'; try { persist(); } catch (e) {} setTimeout(function () { location.replace(location.pathname + '?v=' + b); }, 300); };
+    btn.onclick = function () { btn.disabled = true; btn.textContent = '여는 중…'; try { persist(); } catch (e) {} setTimeout(function () { location.replace(location.pathname + '?v=' + b + (R ? 'r' + R.rd : '')); }, 300); };
+  }
+  function rdNotes(R) {   // 새 디자인 번호별 바뀐 내역(새 것 위)
+    var N = R.rdNotes || {}, K = Object.keys(N).map(Number).filter(function (n) { return n > CFG.rd && n <= R.rd; }).sort(function (x, y) { return y - x; });
+    return K.length ? '<div class="updn" aria-label="바뀐 내역">' + K.map(function (n) { var L = Array.isArray(N[n]) ? N[n] : []; return '<div class="updv"><b>새 디자인 ' + n + '</b><ol>' + L.map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ol></div>'; }).join('') + '</div>' : '';
   }
   function checkVer() {
     if (location.protocol !== 'https:' && location.hostname !== '127.0.0.1') return;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (v && v.build > CFG.build) verGate(v.build, v.notes, v.notesAt);
+      else if (RD && v && v.build === CFG.build && v.rd > CFG.rd) verGate(v.build, null, null, v);
     }).catch(function () {});
   }
   checkVer(); setInterval(checkVer, 2 * MIN); window.addEventListener('focus', checkVer); window.addEventListener('pageshow', checkVer);
