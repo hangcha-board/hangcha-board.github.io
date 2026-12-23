@@ -241,7 +241,8 @@ function sudPut(o, g, A) { if (g === 'crew') o.suCrew = A; else o.suPlan = A; to
 function sudFocusNew(o, g, k) { ui.focus = (g === 'crew' ? 'suc-' : 'sup-') + o.id + '-' + k + '-t'; }
 ACT.sudAdd = function (el, e) {
   if (e) e.stopPropagation(); var o = IX.cs[el.getAttribute('data-id')], g = el.getAttribute('data-g'); if (!o || o.closed) return;
-  var A = sudArr(o, g); A.push(g === 'crew' ? { t: '', n: '' } : { t: '' }); sudFocusNew(o, g, A.length - 1);
+  var A = sudArr(o, g), z = A[A.length - 1]; if (g === 'plan' && sudAuto === o.id && z && !String(z.t || '').trim() && !z.ok) A.pop();   // 저절로 생긴 빈 새 줄 = 그 줄을 씀(손가락은 누름과 click 이 한꺼번에 와서 그 줄이 아직 안 사라졌음, 수주 203, 검사 F461)
+  if (g === 'plan') sudAuto = ''; A.push(g === 'crew' ? { t: '', n: '' } : { t: '' }); sudFocusNew(o, g, A.length - 1);
   change(function () { sudPut(o, g, A); }); sudEditFocus();
 };
 ACT.sudSub = function (el, e) {

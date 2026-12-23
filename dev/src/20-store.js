@@ -20,14 +20,15 @@ function loadLocal() {
   doc = normDoc(v);
   syncInfo = mode === 'google' && auth.sub ? (lsGet('hc_sync:' + auth.sub, {}) || {}) : {};
   if (!v && syncInfo.rev) syncInfo.rev = -1;   // 이 PC 자료가 없거나 깨짐 → 드라이브 것을 다시 받음
-  reindex();
+  reindex(); if (typeof sbLoad === 'function') sbLoad();
 }
 function saveSyncInfo() { if (mode === 'google' && auth.sub) lsSet('hc_sync:' + auth.sub, syncInfo); }
 var mutSeq = 0;
+function docPut() { return lsSet(docKey(), doc) || SJ && mode === 'google' && (lsDel('hc_base:' + auth.sub), lsSet(docKey(), doc)); }   // 저장 칸이 꽉 차면 합치기 바탕(22-base.js)을 버리고 자료부터
 function persist() {
   mutSeq++;
-  saveFail = !lsSet(docKey(), doc);
-  if (mode === 'google') { syncInfo.dirty = true; saveSyncInfo(); syncSoon(1500); }
+  saveFail = !docPut();
+  if (mode === 'google') { syncInfo.dirty = true; saveSyncInfo(); sbSave(); syncSoon(1500); }
 }
 
 /* 글을 치던 중에 새로 고침 · 뒤로 가기 · 탭 닫기(검사 F115) = 다른 곳을 누른 것과 같이 저장하고 나감.
@@ -189,7 +190,7 @@ document.addEventListener('pointerdown', function (e) {
 }, true);
 function logout() {
   var t = auth.token;
-  if (auth.sub && !syncInfo.dirty) { lsDel('hc_doc:' + auth.sub); lsDel('hc_sync:' + auth.sub); }
+  if (auth.sub && !syncInfo.dirty) { lsDel('hc_doc:' + auth.sub); lsDel('hc_sync:' + auth.sub); lsDel('hc_base:' + auth.sub); }
   auth = {}; saveAuth(); mode = ''; lsSet('hc_mode', '');
   if (t) { try { fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).catch(function () {}); } catch (e) {} }
   undoWipe(); loadLocal(); ui.sel = ''; SY.state = 'off'; render();
@@ -246,12 +247,15 @@ function driveRead(id) { return gapi(DRIVE + '/' + id + '?alt=media'); }
 function driveMeta(id) { return gapi(DRIVE + '/' + id + '?fields=id,appProperties,trashed'); }
 /* 판 번호(rev) 옆에 다는 꼬리표 = 이번에 쓴 기기 · 때. 두 기기가 같은 순간에 같은 번호로 올리면 번호만으로는 남의 것이 덮은 줄 몰랐음(수주 196, 검사 F393) → 꼬리표가 내 것이 아니면 다시 읽음 */
 function syncTag() { return (syncInfo.w = uid()); }
+/* 꼬리표(w)와 앞 꼬리표들(_h, 22-base.js)을 자료 안에도 넣음: 판 번호를 묻고 자료를 받는 사이에 다른 기기가 올리면 꼬리표와 자료가 서로 다른 판이 됨 */
+function syncProps(rev) { return { rev: String(rev), w: syncTag() }; }
+function syncBody(d, w) { var h = sbTag(w, d); return JSON.stringify(h ? Object.assign({}, d, { _w: w, _h: h }) : d); }
 function driveCreate(d, rev) {
-  var m = multipart({ name: FILE_NAME, parents: ['appDataFolder'], appProperties: { rev: String(rev), w: syncTag() } }, JSON.stringify(d));
+  var P = syncProps(rev), m = multipart({ name: FILE_NAME, parents: ['appDataFolder'], appProperties: P }, syncBody(d, P.w));
   return gapi(UPLOAD + '?uploadType=multipart&fields=id,appProperties', { method: 'POST', headers: { 'Content-Type': m.type }, body: m.body });
 }
 function driveWrite(id, d, rev) {
-  var m = multipart({ appProperties: { rev: String(rev), w: syncTag() } }, JSON.stringify(d));
+  var P = syncProps(rev), m = multipart({ appProperties: P }, syncBody(d, P.w));
   return gapi(UPLOAD + '/' + id + '?uploadType=multipart&fields=id,appProperties', { method: 'PATCH', headers: { 'Content-Type': m.type }, body: m.body });
 }
 function driveDelete(id) { return gapi(DRIVE + '/' + id, { method: 'DELETE' }); }
@@ -260,10 +264,12 @@ var syncBusy = false, syncAgain = false, syncTimer = 0, lastPull = 0, backoff = 
 function syncSoon(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms == null ? 0 : ms); }
 function setSY(state, msg) { var was = SY.state; SY.state = state; SY.msg = msg || ''; if (state === 'ok') SY.at = now(); paintSync(); if (was !== state && (/^(auth|noapi|err)$/.test(state) || /^(auth|noapi|err)$/.test(was))) later(); }   // 위 알림 띠가 바뀌면 화면도 다시 그림
 /* 받은 자료를 지금 자료에 합침. 화면이 바뀌면 true */
-function absorb(remote) {
-  var nr = normDoc(remote), merged = mergeDocs(doc, nr); if (docAhead(doc, nr)) syncInfo.dirty = true;   // 이 기기에만 있는 것(같은 순간에 올리다 덮인 것 포함)은 다시 올림(검사 F393)
+function absorb(remote, ap) {   // ap = 그 파일의 꼬리표들(딸린 파일이면 없음)
+  if (ap && remote && remote._w) ap = { w: remote._w, h: remote._h };   // 자료 안의 꼬리표가 진짜
+  var nr = normDoc(remote), merged = mergeDocs(doc, nr), base = ap && sbOn() ? sbFind(ap.w, ap.h) : null; if (base) sbMerge(doc, nr, merged, base); if (ap && sbOn()) sbTake(nr, ap.w, ap.h);
+  if (docAhead(merged, nr)) syncInfo.dirty = true;   // 이 기기에만 있는 것(같은 순간에 올리다 덮인 것 포함)은 다시 올림(검사 F393)
   var changed = !sameDoc(merged, doc);
-  if (changed) { docIn(merged); lsSet(docKey(), doc); }   // 되돌리기 기록은 그대로(21-merge.js, 검사 F352)
+  if (changed) { docIn(merged); docPut(); } if (ap) sbSave();   // 되돌리기 기록은 그대로(21-merge.js, 검사 F352)
   return changed;
 }
 function syncNow() {
@@ -285,25 +291,25 @@ function syncNow() {
     if (auth.sub !== sub) throw { stale: true };
     if (!files.length) {
       purge(doc);
-      return driveCreate(doc, 1).then(function (f) { syncInfo.fileId = f.id; syncInfo.rev = 1; wrote = true; });
+      return driveCreate(doc, 1).then(function (f) { syncInfo.fileId = f.id; syncInfo.rev = 1; wrote = true; sbPush(); });
     }
     var main = files[0], extra = files.slice(1);
     var rrev = Number(main.appProperties && main.appProperties.rev) || 0;
     var rw = main.appProperties && main.appProperties.w || '', needRead = syncInfo.fileId !== main.id || rrev !== syncInfo.rev || rw !== (syncInfo.w || '') || extra.length;
-    var chain = Promise.resolve();
+    var chain = Promise.resolve(), seen = rw;
     if (needRead) {
       [main].concat(extra).forEach(function (f) {
-        chain = chain.then(function () { return driveRead(f.id); }).then(function (remote) { if (absorb(remote)) { redraw = true; if (scrOld) laterNew(); } });   // 줄이 밀렸으면 올리기가 끝나길 안 기다리고 바로 새로 그림(21-merge.js)
+        chain = chain.then(function () { return driveRead(f.id); }).then(function (remote) { if (f === main && remote && remote._w) seen = remote._w; if (absorb(remote, f === main && main.appProperties || null)) { redraw = true; if (scrOld) laterNew(); } });   // 줄이 밀렸으면 올리기가 끝나길 안 기다리고 바로 새로 그림(21-merge.js)
       });
       if (extra.length) chain = chain.then(function () { syncInfo.dirty = true; });
     }
     return chain.then(function () {
       if (auth.sub !== sub) throw { stale: true };
       syncInfo.fileId = main.id;
-      if (!syncInfo.dirty) { syncInfo.rev = rrev; syncInfo.w = rw; return; }   // 이 기기에만 있는 줄이 있을 때만 올림(absorb 가 dirty 를 켬)
+      if (!syncInfo.dirty) { syncInfo.rev = rrev; syncInfo.w = seen; if (SB && SB.w1 === seen && !SB.ok) { SB.ok = 1; sbSave(); } return; }   // 이 기기에만 있는 줄이 있을 때만 올림(absorb 가 dirty 를 켬)
       purge(doc);
       return driveWrite(main.id, doc, rrev + 1).then(function () {
-        syncInfo.rev = rrev + 1; wrote = true;
+        syncInfo.rev = rrev + 1; wrote = true; sbPush();
         return Promise.all(extra.map(function (f) { return driveDelete(f.id).catch(function () {}); }));
       });
     });

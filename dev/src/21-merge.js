@@ -17,7 +17,13 @@ function seqMap(A, B) {
   for (i = 0, j = 0; i < N && j < M;) { if (A[s + i] === B[s + j]) { out[s + i] = s + j; i++; j++; } else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; }
   return out;
 }
-function seqKey(x) { return isObj(x) && x.id != null ? 'id:' + x.id : 'v:' + JSON.stringify(x); }
+function seqKey(x) { return isObj(x) && x.id != null ? 'id:' + x.id : 'v:' + (mgBoth ? rowBare(x) : JSON.stringify(x)); }
+/* 빈 값('' · 없음 · 빈 목록)과 칸 순서를 뺀 줄 글. 한 줄만 고쳐도 앱이 다른 줄에 빈 칸(in: '')을 채워 넣는데, 그것까지 "고친 줄"로 보면 다른 기기가 지운 줄이 되살아남(수주 203) */
+function rowBare(x) {
+  if (Array.isArray(x)) return '[' + x.map(rowBare).join() + ']'; if (!isObj(x)) return JSON.stringify(x == null ? '' : x);
+  return '{' + Object.keys(x).sort().map(function (k) { var v = rowBare(x[k]); return v === '""' || v === '[]' || v === '{}' ? '' : k + ':' + v; }).filter(Boolean).join() + '}';
+}
+function rowSame(a, b) { return mgBoth ? rowBare(a) === rowBare(b) : jEq(a, b); }
 /* 바탕의 [s, e) 가 r 로 바뀌었다는 조각들 */
 function seqHunks(map, n, X) {
   var H = [], i = 0, j = 0, k;
@@ -29,25 +35,35 @@ function seqHunks(map, n, X) {
   }
   return H;
 }
-/* 닮은 것끼리 짝(차례를 지킴): O 의 몇째가 X 의 몇째인가. 글이 바뀐 줄도 절반 넘게 같으면 같은 줄. 개수가 같으면 같은 자리도 짝 */
+/* 닮은 것끼리 짝(차례를 지킴): O 의 몇째가 X 의 몇째인가. 글이 바뀐 줄도 절반 넘게 같으면 같은 줄. 개수가 같으면 같은 자리도 짝(기기끼리 합칠 때는 약하게: 앞줄을 지우고 끝에 새로 넣은 쪽과 합칠 때 고친 글이 옆줄로 가던 것, 수주 203) */
 function simMap(O, X) {
   var n = O.length, m = X.length, T = [], S = [], i, j, out = [];
-  for (i = 0; i < n; i++) { S.push([]); for (j = 0; j < m; j++) { var v = rowSim(O[i], X[j]); S[i][j] = Math.max(v >= .5 ? v : 0, n === m && i === j ? .5 : 0); } out.push(-1); }
+  for (i = 0; i < n; i++) { S.push([]); for (j = 0; j < m; j++) { var v = rowSim(O[i], X[j]); S[i][j] = Math.max(v >= .5 ? v : 0, n === m && i === j ? (mgBoth ? .2 : .5) : 0); } out.push(-1); }
   for (i = 0; i <= n; i++) T.push(new Array(m + 1).fill(0));
   for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) T[i][j] = Math.max(T[i + 1][j], T[i][j + 1], S[i][j] ? S[i][j] + T[i + 1][j + 1] : 0);
   for (i = 0, j = 0; i < n && j < m;) { if (S[i][j] && T[i][j] === S[i][j] + T[i + 1][j + 1]) out[i++] = j++; else if (T[i][j] === T[i + 1][j]) i++; else j++; }
   return out;
 }
 /* 둘 다 바꾼 자리: 짝지은 줄은 칸마다 합치고, 이쪽에서 되살아날 줄 · 저쪽에서 넣은 줄은 다 남김(잃는 것 없게). 한쪽이 지운 줄은 다른 쪽이 고쳤어도 지움 — 단 저쪽이 고친 줄은 남김 */
+var mgBoth = false;   // 두 기기 것을 합치는 중(22-base.js) = 한쪽이 지운 줄이라도 다른 쪽이 고쳤으면 남김(수주 203). 되돌리기에서는 끔: 되돌려 없어질 줄이 되살아나면 안 됨
 function seqMix(O, A, B, out) {
   var ma = simMap(O, A), mb = simMap(O, B), ia = 0, ib = 0, ka = A.map(seqKey), add = function (v) { if (ka.indexOf(seqKey(v)) < 0) out.push(v); };
   O.forEach(function (v, i) {
     if (ma[i] < 0 && mb[i] < 0) return;
     if (mb[i] >= 0) while (ib < mb[i]) add(B[ib++]);
     if (ma[i] >= 0) while (ia < ma[i]) out.push(A[ia++]);
-    if (ma[i] >= 0 && mb[i] >= 0) out.push(merge3(v, A[ia++], B[ib++])); else if (ma[i] >= 0) { if (!jEq(v, A[ia])) out.push(A[ia]); ia++; } else ib++;
+    if (ma[i] >= 0 && mb[i] >= 0) out.push(merge3(v, A[ia++], B[ib++])); else if (ma[i] >= 0) { if (!rowSame(v, A[ia])) out.push(A[ia]); ia++; } else { if (mgBoth && !rowSame(v, B[ib])) add(B[ib]); ib++; }
   });
   while (ib < B.length) add(B[ib++]); while (ia < A.length) out.push(A[ia++]);
+}
+/* 같은 이름표(id)의 줄이 둘이면 하나만(양쪽이 서로 다른 자리에 받아 둔 같은 줄, 수주 203). 내용이 다르면 고친 쪽 */
+function idOnce(L, o, b) {
+  var at = {}, out = [], as = function (X, v) { return X.some(function (x) { return isObj(x) && x.id === v.id && jEq(x, v); }); };
+  L.forEach(function (v) {
+    if (!isObj(v) || v.id == null) { out.push(v); return; } var i = at['i' + v.id]; if (i == null) { at['i' + v.id] = out.length; out.push(v); return; }
+    if (!jEq(out[i], v) && (as(o, out[i]) || !as(o, v) && as(b, out[i]))) out[i] = v;
+  });
+  return out;
 }
 function merge3L(o, a, b) {
   var ko = o.map(seqKey), kb = b.map(seqKey), ma = seqMap(ko, a.map(seqKey)), mb = seqMap(ko, kb), HA = seqHunks(ma, o.length, a), HB = seqHunks(mb, o.length, b), out = [], at = 0;
@@ -59,14 +75,14 @@ function merge3L(o, a, b) {
     var x = HA[0], y = HB[0];
     if (!x || !y || x.e <= y.s && !(x.s === x.e && y.s === y.e && x.s === y.s) || y.e <= x.s && !(x.s === x.e && y.s === y.e && x.s === y.s)) {   // 안 겹침: 앞선 것부터
       var h = !y ? HA.shift() : !x ? HB.shift() : (x.s < y.s || x.s === y.s && x.e <= y.s) ? HA.shift() : HB.shift();
-      keep(h.s); out.push.apply(out, h.r); at = h.e; continue;
+      keep(h.s); out.push.apply(out, h.r); if (mgBoth) for (var t = h.s; t < h.e; t++) { var mo = h === x ? mb : ma, xo = h === x ? b : a; if (mo[t] >= 0 && !rowSame(o[t], xo[mo[t]])) out.push(xo[mo[t]]); } at = h.e; continue;
     }
     var s = Math.min(x.s, y.s), e = Math.max(x.e, y.e), GA = [], GB = [], more = true;
     while (more) { more = false; while (HA[0] && (HA[0].s < e || HA[0].s === s)) { e = Math.max(e, HA[0].e); GA.push(HA.shift()); more = true; } while (HB[0] && (HB[0].s < e || HB[0].s === s)) { e = Math.max(e, HB[0].e); GB.push(HB.shift()); more = true; } }
     keep(s); var O = o.slice(s, e), A = side(ma, a, GA, s, e), B = side(mb, b, GB, s, e);
     seqMix(O, A, B, out); at = e;
   }
-  keep(o.length); return out;
+  keep(o.length); return idOnce(out, o, b);
 }
 function merge3(o, a, b) {
   if (jEq(o, a)) return b; if (jEq(o, b) || jEq(a, b)) return a;
