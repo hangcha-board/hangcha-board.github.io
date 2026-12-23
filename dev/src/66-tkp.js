@@ -69,6 +69,8 @@ function prRep(on) {
   });
 }
 if (SJ) {
+  window.addEventListener('beforeprint', function () { prHit = 1; pjHits(document); });   // 찾은 칸 표시(노란 면 + 먹색 글)는 화면에서만. 면만 지우면 먹색 머리 줄에서 먹색 글이 남아 P\u004f 번호가 안 보였음(검사 F442) → 표시를 통째로 뗐다가 되돌림
+  window.addEventListener('afterprint', function () { prHit = 0; pjHits(document); });
   window.addEventListener('beforeprint', function () {
     if (tkpPrint || !document.querySelector('.main.sj.ap .aptb')) return;
     var sync = window.__apSync, b = document.querySelector('.bscroll'), top = b ? b.scrollTop : 0;
@@ -85,7 +87,7 @@ if (SJ) {
     var b = document.querySelector('.bscroll'); if (b) b.scrollTop = prTop;
   });
 }
-var prTop = 0, prKeep = null;
+var prTop = 0, prKeep = null, prHit = 0;
 /* 종이 맨 위 제목(검사 F251 F252): Dashboard = 사용자 양식 이름 + 고른 업체 · PO, 다른 탭 = 그 탭 이름. 전에는 어느 탭이든 "프로젝트 관리표 · Action Plan" 이었음 */
 if (SJ) window.addEventListener('beforeprint', function () {
   var a = document.activeElement; if (!tkpPrint && a && a !== document.body && a.blur) a.blur();   // 다른 탭: 고른 칸의 굵은 테 · 커서가 종이에 찍히지 않게(검사 F252). 치던 글은 저장
@@ -297,7 +299,7 @@ function rdNoteR(k) { return !tkpPrint && (k.n ? k.n >= RD_NX : k.m === 'v' && t
 function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; RDC = k.c || 1; RDN = k.n || 0; rdTabL(); return k; }
 /* 넓은 모니터에서 다른 탭도 Dashboard 카드와 같은 왼쪽 선에서 시작: 지금 창 · 배율 · 할 일 폭이면 Dashboard 카드가 얼마나 넓을지 재서 --rd-bw 로(수주 199, 검사 F415: 브라우저 폭으로만 정해서 배율 120% 면 탭을 넘길 때 500px 뛰었음). css/rd/60-tiers.css */
 function rdTabL() {
-  if (!RD || !ui.tplView) return; var t = ui.tplView, k; ui.tplView = 0; try { k = rdCalc0(); } finally { ui.tplView = t; }
+  if (!RD || !ui.tplView) return; var t = ui.tplView, mv = ui.miniView, k; ui.tplView = 0; ui.miniView = 0; try { k = rdCalc0(); } finally { ui.tplView = t; ui.miniView = mv; }   // 카드로 모아 보기에서 바로 넘어와도 같은 자리(검사 F446)
   document.documentElement.style.setProperty('--rd-bw', (k.m === 's' ? Math.round((k.n || rdLw(k.c)) * k.z) + k.w + 2 : 9999) + 'px');
 }
 /* rdh2 = 표가 756 보다 좁음: PO 머리 줄은 늘 두 줄(단계 · 번호 · 날짜 / 제품 · 종류). 전에는 폭 1050 ~ 1100 에서 PO 마다 한 줄이거나 "PO 종류"만 혼자 떨어졌음(수주 194, 검사 F298) */

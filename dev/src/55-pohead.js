@@ -1137,7 +1137,7 @@ function pohDestCell(l, c, live) {   // 항차 도착지 = 위 Deliver to 값을
 }
 ACT.pohDestGo = function (el, e) {
   if (e) e.stopPropagation(); var id = el.getAttribute('data-id'), q = document.querySelector('[data-fk="apf-' + id + '-pjPlant"]'); if (!q) return;
-  if (q.scrollIntoView) q.scrollIntoView({ block: 'nearest' }); q.focus(); if (typeof pohEdit === 'function') pohEdit(q);
+  if (q.scrollIntoView) q.scrollIntoView({ block: 'nearest' }); seeUp(q); q.focus(); if (typeof pohEdit === 'function') pohEdit(q);
 };
 function pohSplitRows(l, live, tail) {
   return '';   // 대별 도착지 줄 = 화면에서 뺌(도착지는 Deliver to 하나, 12/19 밤)
@@ -1455,9 +1455,12 @@ function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('
 function pohGeo(el, d) {
   var box = el.closest('.poh'); if (!box) return null;
   var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });
-  var r = el.getBoundingClientRect(), best = null, bs = Infinity, sd = RDM ? rdNavSide(el) : '', sx, bx = RDM ? el.closest('.pob') : null, bl = bx ? bx.getBoundingClientRect().left : 0;
+  /* 위에 붙은 머리 줄의 칸은 원래 자리(카드 맨 위)로 셈(수주 200, 검사 F449): 굴린 채 ↑ 하면 바로 위 칸 말고 머리 줄 칸으로 튀었고, 머리 줄에서 ↑ 하면 그 밑에 숨은 칸으로 갔음. 머리 줄에서 ↓ 만 보이는 대로(바로 아래 보이는 칸) */
+  var hd = RD && box.querySelector('.pohd'), hs = 0; if (hd && hd.nextElementSibling && !(d === 'd' && hd.contains(el))) hs = Math.max(0, hd.getBoundingClientRect().bottom - hd.nextElementSibling.getBoundingClientRect().top);
+  function gR(x) { var b = x.getBoundingClientRect(); return hs > 2 && hd.contains(x) ? { left: b.left, right: b.right, width: b.width, height: b.height, top: b.top - hs, bottom: b.bottom - hs } : b; }
+  var r = gR(el), best = null, bs = Infinity, sd = RDM ? rdNavSide(el) : '', sx, bx = RDM ? el.closest('.pob') : null, bl = bx ? bx.getBoundingClientRect().left : 0;
   L.forEach(function (x) {
-    var b = x.getBoundingClientRect(), s;
+    var b = gR(x), s;
     if (d === 'l' || d === 'r') {
       var ov = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top); if (ov < Math.min(r.height, b.height) * 0.5) return;
       var dx = d === 'r' ? b.left - r.right : r.left - b.right; if (dx < -2) return; s = dx;

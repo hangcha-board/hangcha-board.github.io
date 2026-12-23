@@ -56,7 +56,7 @@ function keepPut(k) {
   if (!k.same) { q.select(); if (!document.execCommand('insertText', false, k.v) || q.value !== k.v) q.value = k.v; }   // 손으로 친 것과 같게 넣어야 나중에 다른 곳을 누를 때 저장됨
   q.__ty = k.same ? 0 : 1; if (typeof pohCellOf === 'function' && pohCellOf(q)) pohEdit(q);
   try { if (k.s0 != null) q.setSelectionRange(k.s0, k.s1); } catch (x) {}
-  if (q.classList.contains('autoh')) autoH(q); q.scrollIntoView({ block: 'nearest' });
+  if (q.classList.contains('autoh')) autoH(q); q.scrollIntoView({ block: 'nearest' }); if (SJ) seeUp(q);
   return true;
 }
 var CLOCK = svgIco('<circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.5V8l2.25 1.5"></path>');
@@ -105,9 +105,23 @@ function focusSel(a) {
   return n ? s : '';
 }
 /* 초점 줄 때 화면을 끌어당기지 않음. 화면 밖이면 가장 가까운 만큼만 */
-function focusQuiet(el, stay) {   // stay = 화면을 안 굴림(다시 그리며 되살리는 단추 · 체크 칸. 줄이 저절로 옮겨 갈 때 읽던 화면이 그 줄을 따라 튀었음, 검사 F362)
+/* 고른 칸 · 치는 칸이 위에 붙은 줄(P\u004f 머리 줄 · 폴드의 P\u004f 번호 줄 · 할 일 머리 · 표 머리) 밑이나 판 위로 숨었으면 그만큼만 내려 보임(수주 200, 검사 F449: ↑ 로 올라가면 고른 칸이 머리 줄 밑에 숨은 채라, 치면 안 보이는 칸의 값이 바뀌었음) */
+function seeUp(el, ty) {   // ty = 치는 중: 긴 글 칸은 아래쪽이 넉넉히 보이면 그대로 둠(윗줄이 가렸다고 읽던 줄이 밀리지 않게)
+  var sc = RD && el && el.closest && el.closest('.bscroll'), k, r, y, c, q, d; if (!sc) return;
+  for (k = 0; k < 4; k++) {
+    r = el.getBoundingClientRect(); y = sc.getBoundingClientRect().top; if (!r.height || r.height > sc.clientHeight * .7) return;
+    if (r.top >= y) {   // 그 칸 윗변 자리에 다른 붙박이 줄이 덮여 있나
+      c = document.elementFromPoint(Math.max(1, Math.min(winW() - 2, r.left + Math.min(16, r.width / 2))), r.top + 1); while (c && c !== sc && !c.contains(el) && ((q = getComputedStyle(c)).position !== 'sticky' || q.top === 'auto')) c = c.parentElement;   // 왼쪽에 붙은 칸(top 없음)은 아님
+      if (!c || c === sc || c.contains(el) || !sc.contains(c)) return; q = c.getBoundingClientRect(); if (q.bottom <= r.top + 1) return; y = q.bottom;
+    }
+    if (ty && r.bottom - y > 60) return;
+    q = el.closest('.tkst'); d = (y + 4 - r.top) / (window.ZM || 1); if (q && q.scrollTop > 0) { c = Math.min(d, q.scrollTop); q.scrollTop -= c; d -= c; } if (d > 0) { if (sc.scrollTop <= 0) return; sc.scrollTop -= d; }
+  }
+}
+if (typeof document !== 'undefined') document.addEventListener('input', function (e) { if (SJ && e.target === document.activeElement) seeUp(e.target, 1); }, true);   // 반쯤 가린 칸을 눌러 치기 시작해도 친 글이 보이게(누를 때는 화면을 안 옮김)
+function focusQuiet(el, stay) {   // stay = 화면을 안 굴림, 0 = 창 밖일 때만(다시 그리며 되살리는 단추 · 체크 칸. 줄이 저절로 옮겨 갈 때 읽던 화면이 그 줄을 따라 튀었음, 검사 F362)
   el.focus({ preventScroll: true }); if (stay) return;
-  var er = el.getBoundingClientRect(); if ((er.bottom > winH() || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+  var er = el.getBoundingClientRect(); if ((er.bottom > winH() || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); if (SJ && stay !== 0) seeUp(el);
 }
 /* Tab 으로 떠난 칸이 저장 → 다시 그리기를 부르면, 브라우저가 옮겨 준 다음 칸이 새 칸으로 바뀌며 커서가 사라졌음(뒤이어 친 글이 아무 데도 안 들어감. 업무 분장 · 표기 규칙 · 제품 스펙 · 현황판, 검사 F305 F306 F320).
  * Tab 을 누른 순간 갈 칸을 적어 두고, 다 그린 뒤 커서가 없으면 그 칸으로. tabTo(칸) = 저장한 쪽이 갈 칸을 직접 정함(새 줄을 만든 뒤) */
@@ -141,6 +155,7 @@ function render() {
   var root = document.getElementById('app');
   var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), val, s0, s1;
   var fsel = !fk && a && root.contains(a) ? focusSel(a) : '';
+  var aOut = SJ && !!fk && !!a.getClientRects().length && (function (r) { return r.bottom > winH() || r.top < 0; })(a.getBoundingClientRect());   // 그 칸을 화면 밖에 두고 다른 데를 읽는 중이었음 → 다시 그려도 그 칸으로 화면을 안 끌고 감(수주 200)
   var aSel = !!a && a.tagName === 'SELECT';   // 수주 128("rown" 네 번째 = 뿌리): 고르는 칸에 초점이 있는 채 다시 그리면 그 칸 값("직접 입력" 표시 글 \u0001own)이 같은 자리 새 글 칸으로 옮겨 붙었음 → 고르는 칸 값은 글 칸으로 안 옮김
   if ((fk || fsel) && !noKeep && !(a.classList && a.classList.contains('pnav'))) { if (!untouched(a)) val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }   // 고른 상태(pnav, 글 안 치는 중) 칸은 옛 글을 되살리지 않음 = 되돌리기 · 다시 하기 뒤 화면이 자료와 같게(12/20 사용자 "삭제하고 컨트롤지 하는데 복원이 안 되냐")
   var aEd = SJ && !noKeep && a && a.tagName !== 'SELECT' && a === pohEd;   // 고치는 중이던 PO 정보 칸(커서가 글 가운데)은 새로 생긴 칸도 고치는 중으로. 안 이으면 "키로 온 칸"으로 보고 글 전체를 골라, 다음 한 글자에 다 지워졌음(수주 183, 검사 F243)
@@ -172,7 +187,7 @@ function render() {
     if (el) {
       if (want === fk && val != null && !aSel && !el.hasAttribute('data-m') && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = val;
       if (aEd && want === fk && el.tagName !== 'SELECT') pohEdit(el);
-      focusQuiet(el, want === fk && (el.tagName === 'BUTTON' || el.type === 'checkbox'));
+      focusQuiet(el, want === fk ? el.tagName === 'BUTTON' || el.type === 'checkbox' || aOut || 0 : false);
       var elNav = SJ && el.tagName !== 'SELECT' && el !== pohEd && !!pohCellOf(el);   // 고른 칸 = 곧바로 전체 고름. 나중에(setTimeout) 고르면 그 사이 친 글자가 옛 값 뒤에 붙음(빠르게 3 Enter 5, 검사 F266)
       try { if (elNav) el.select(); else if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (want === fk && aNav && el.tagName !== 'SELECT') el.select(); else if (el.value != null && el.setSelectionRange) { var q = ui.focusAt != null ? Math.min(ui.focusAt, el.value.length) : el.value.length; el.setSelectionRange(q, q); } } catch (e) {}
       ui.focusAt = null;

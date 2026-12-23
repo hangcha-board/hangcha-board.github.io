@@ -239,7 +239,7 @@ function docIn(nd) {
     var fk = x.el.getAttribute('data-fk'); goneMark(x.el, fk); x.el.__gone = 1; x.el.setAttribute('data-fk', fk + '-gone');
     if (fk === 'add') ui.add = null; if (fk === 'tedit') ui.editItem = '';
   });
-  if (ui.pop && ui.pop.type === 'sud' && !IX.cs[ui.pop.id]) { ui.pop = null; setTimeout(function () { udSay('다른 곳에서 지워진 항차라 상세일정 창을 닫았어'); }, 0); }   // 치던 글이 있으면 그 알림(goneKeep)이 뒤에 덮음
+  if (ui.pop && ui.pop.type === 'sud' && !IX.cs[ui.pop.id]) { ui.pop = null; if (!own.some(function (x) { return x && x.el.__lost; })) setTimeout(function () { udSay('다른 곳에서 지워진 항차라 상세일정 창을 닫았어'); }, 0); }   // 치던 글이 있으면 그 알림(goneKeep: Memo 에 남겼어)만. 둘 다 띄우면 이것이 늦게 와서 덮었음(수주 200, 검사 F447)
 }
 /* ── 치던 글 건지기 ── 글을 치는 중 다른 창 · 기기에서 그 줄(또는 그 P\u004f · 할 일)을 지우면, 친 글이 말없이 사라지고 커서도 없어졌음(수주 196, 검사 F390 F391).
  * → 같은 화면에 새 줄 칸이 있으면(Memo · Scrap Paper · 업무 분장 · 표기 규칙 · 제품 스펙 · 할 일) 글 · 커서를 거기로 옮겨 이어서 치게 하고,
@@ -266,7 +266,7 @@ function goneKeep(el, s0, s1) {
   var q = goneNew(L);
   if (q) {
     q.focus({ preventScroll: true }); if (!document.execCommand('insertText', false, v) || q.value !== v) { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); }
-    q.__ty = 1; try { if (s0 != null) q.setSelectionRange(s0, s1); } catch (x) {} if (q.classList.contains('autoh')) autoH(q); q.scrollIntoView({ block: 'nearest' });
+    q.__ty = 1; try { if (s0 != null) q.setSelectionRange(s0, s1); } catch (x) {} if (q.classList.contains('autoh')) autoH(q); q.scrollIntoView({ block: 'nearest' }); seeUp(q);
     udSay('다른 곳에서 지워진 줄이라 쓰던 글은 새 줄로 옮겼어'); return;
   }
   if (!/[^\d\s.,:\/()\-~+%]/.test(v)) { udSay('다른 곳에서 지워진 칸이야. 쓰던 값: ' + v.trim()); return; }

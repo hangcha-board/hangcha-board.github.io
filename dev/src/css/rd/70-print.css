@@ -36,4 +36,3 @@ html.rd.prn .prrepw>.prrep{display:table-header-group;break-inside:avoid;font-si
 /* RFQ 안내 글은 종이에 안 나옴(검사 F253) */
 html.rd.prn .main.rdon .porfqn{display:none!important}
 html.rd.prn .main.rdon .pogswait{visibility:hidden}
-@layer rdtop{ html.sj.sj.rd.prn .main .bscroll .qhit.qhit.qhit.qhit{background-color:transparent!important} }   /* 찾기의 노란 칸은 화면에서만(검사 F436) */

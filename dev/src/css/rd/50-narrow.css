@@ -132,7 +132,7 @@
 .main.rdon.rdp .poh .pomg .pomdt.pombr{grid-row:6;padding-right:0}
 .main.rdon.rdp .poh .pomods.chi .pomch>.pochw{grid-row:6}
 .main.rdon.rdp .poh .pomg .pomdt.pombr.poplmb{grid-row:7}
-.main.rdon.rdp .poh .pomods .pomc>.poar{grid-row:8;margin:3px 0 0;padding-left:8px}
+.main.rdon.rdp .poh .pomods .pomc>.poar{grid-row:8;margin:3px -4px 0 0;padding-left:8px}
 .main.rdon.rdp .poh .pomods .pomc>.poar::after{content:''}
 .main.rdon.rdp .poh .pomods .pomc>.pomt{grid-row:9;margin:0 -4px 0 0;padding:0;border-top:0}
 .main.rdon.rdp .poh .pomods .pomc>.poar{border-top:1px solid var(--rd-grid);justify-self:stretch;height:25px}

@@ -375,7 +375,7 @@ function sjMarkCur() {
   [].forEach.call(document.querySelectorAll('.main .csel'), function (x) { x.classList.remove('csel'); });
   if (!ui.cur) return;
   var el = sjCellOf(ui.cur); if (!el) { ui.cur = null; return; }
-  el.classList.add('csel'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+  el.classList.add('csel'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); seeUp(el);
 }
 function sjGo(el) {   // 칸으로 옮겨 가기: 입력줄이면 거기서 쓰기, 줄이면 고르기
   if (!el) return;
