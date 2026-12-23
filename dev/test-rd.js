@@ -140,6 +140,15 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   if (hasM) { await p.locator('[data-fk="' + fk + '"]').click({ button: 'right' }); await Z(); const m2 = p.locator('text=느낌표 다시 살리기').first(); const h2 = await m2.count(); if (h2) { await m2.click(); await Z(); } ok(h2 && await E((k) => document.querySelector('[data-fk="' + k + '"]').classList.contains('bang'), fk), '"느낌표 다시 살리기"'); }
   await p.keyboard.press('Escape');
 
+  // ── 긴 모델명 고치다 Esc = 칸 높이도 그대로(178r14, 검사 F181) · 체크 칸 한 모양(F126 · F183) ──
+  const mk = await E(() => document.querySelector('.apr.rdb [data-fk^="pohm-"][data-f="m"]').getAttribute('data-fk')), mq = p.locator('[data-fk="' + mk + '"]').first(), mh = () => E((k) => { const e = document.querySelector('[data-fk="' + k + '"]'); return [e.offsetHeight, e.scrollHeight <= e.clientHeight + 2, e.value]; }, mk), mv0 = (await mh())[2];
+  const put = async (v) => { await mq.click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await Z(150); };
+  await put('Alpha test chiller dual channel remote box long model name 60'); const mb = await mh(); await mq.click(); await p.keyboard.press('Control+a'); await p.keyboard.type('A'); await Z(100); await p.keyboard.press('Escape'); await Z(150); const ma = await mh();
+  ok(mb[0] > 36 && ma[0] === mb[0] && ma[1] && ma[2] === mb[2], '긴 모델명 고치다 Esc = 두 줄 다 보임', [mb, ma]); await p.keyboard.press('Escape'); await put(mv0);
+  const ck = async (s) => E((s) => [...new Set([...document.querySelectorAll(s)].filter(e => e.offsetParent && !e.closest('.isnow,.sjfail')).map(e => { const c = getComputedStyle(e); return e.offsetWidth + 'x' + e.offsetHeight + ' ' + c.borderTopColor + (e.checked ? ' on' : ''); }))].sort(), s);
+  const c1 = (await ck('.apl .ln>input[type=checkbox]')).filter(x => !/ on$/.test(x)); await p.locator('.ctab', { hasText: 'Memo' }).first().click(); await Z(); const mt = p.locator('.bscroll textarea').first(); await mt.click(); await p.keyboard.type('메모 줄'); await p.keyboard.press('Enter'); await Z(); const c2 = await ck('.memock');
+  ok(c1.length === 1 && c2.length === 1 && c1[0] === c2[0], '안 끝낸 체크 칸 = 할 일 · Memo 같은 크기 · 같은 색', [c1, c2]); await p.keyboard.press('Escape'); await p.locator('.ctab', { hasText: 'Dashboard' }).first().click(); await Z();
+
   // ── 업체 화면 · 탭 · 프레젠테이션 ──
   await p.locator('.rail [data-a="goCo"][data-id]:not([data-id=""])').first().click(); await Z(600);
   const co = await E(() => { const m = document.querySelector('.main.board'), s = m.querySelector('.bstick'); return { st: m.style.getPropertyValue('--rd-st'), h: s ? Math.round(s.getBoundingClientRect().height) : 0, rows: document.querySelectorAll('.apr.rdb').length }; });

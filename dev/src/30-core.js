@@ -382,7 +382,7 @@ document.addEventListener('compositionend', function (e) {
 document.addEventListener('keydown', function (e) {
   lastKey = Date.now();
   var el = e.target;
-  if (e.key === 'Enter' && el.classList && (el.classList.contains('bin') || el.classList.contains('rin') || el.classList.contains('fin'))) { e.preventDefault(); el.blur(); return; }
+  if (e.key === 'Enter' && el.classList && (el.classList.contains('bin') || el.classList.contains('rin') || el.classList.contains('fin'))) { e.preventDefault(); if (el.classList.contains('rin')) rinEnter(el); else el.blur(); return; }
   if (e.key === 'Escape' && el.classList && (el.classList.contains('bin') || el.classList.contains('fin'))) { el.value = el.defaultValue; escAt = Date.now(); el.blur(); return; }
   if (e.key === 'Escape' && ui.railEdit) { escAt = Date.now(); if (el.setAttribute) el.setAttribute('data-esc', '1'); var rnc = ui.railEdit.k === 'case' && IX.cs[ui.railEdit.id]; ui.railEdit = null; if (rnc && dropNewCase(rnc)) return; render(); return; }
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.classList && el.classList.contains('bmemo') && !el.closest('.comemoin')) { e.preventDefault(); el.blur(); return; }
@@ -415,7 +415,7 @@ document.addEventListener('keydown', function (e) {
     var ebl = SJ && tg === 'TEXTAREA' && el.classList.contains('tedit') && !el.value && k === 'z' && !e.shiftKey && IX.item[ui.editItem]; ebl = ebl && ebl.bl && !ebl.text;   // "같은 계층" 단추로 막 만든 빈 줄에 커서가 있을 때 = 그 줄 만든 것부터 되돌림(수주 159)
     var mz = SJ && tg === 'TEXTAREA' && el.classList.contains('memoin') && el.value === (el.classList.contains('memonewin') ? '' : el.defaultValue) && el.getAttribute('data-fk');   // Memo · Scrap Paper: 줄을 적고 Enter 한 바로 뒤(아직 안 친 칸) = 앱 되돌리기(검사 F072)
     if (mz) { el.blur(); el = null; ui.focus = mz; tg = ''; }
-    if (!ebl && (tg === 'INPUT' && el.type !== 'checkbox' || tg === 'TEXTAREA' || tg === 'SELECT') && !(el.classList && el.classList.contains('pnav'))) return;   // 엑셀식 "고른 상태" 칸(pnav, 글 안 치는 중)에선 앱 되돌리기(사용자 12/19 "+ 누르자마자 Ctrl+Z 안 되잖아")
+    if (!ebl && (tg === 'INPUT' && el.type !== 'checkbox' || tg === 'TEXTAREA') && !(el.classList && el.classList.contains('pnav'))) return;   // 엑셀식 "고른 상태" 칸(pnav, 글 안 치는 중)에선 앱 되돌리기(사용자 12/19 "+ 누르자마자 Ctrl+Z 안 되잖아")
     e.preventDefault(); if (ebl) { ui.editItem = ''; ui.focus = ''; }
     var isRedo = k === 'y' || e.shiftKey;
     if (isRedo ? redo() : undo()) { render(); var tt = document.getElementById('toast'); if (tt) tt.innerHTML = ''; udSync(); }   // 사용자: 단축키 땐 아무 알림도 띄우지 말 것(떠 있는 뒤로 · 앞으로는 상태만 맞춤)

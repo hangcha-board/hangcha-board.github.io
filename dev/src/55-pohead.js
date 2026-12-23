@@ -102,7 +102,12 @@ var POH_SPECF = { 'in': 'pjInlet', ch: 'pjCh' };
 function pohSpecSrc(c, lots, M, i) { return lots.length ? lots.filter(function (l) { return pohKey(l.model) === pohKey(M[i].m); }) : M.length === 1 ? [c] : []; }
 function pohMods(c, lots) {
   var M = pohMods0(c, lots); plmFold(c, lots, M);   // 옛 항차 PLM Code도 모델 줄 것으로 읽음(수주 164)
-  M.forEach(function (x, i) { Object.keys(POH_SPECF).forEach(function (k) { var v = ''; pohSpecSrc(c, lots, M, i).forEach(function (l) { if (!v && l[POH_SPECF[k]]) v = String(l[POH_SPECF[k]]); }); if (v && !(x[k] && M.some(function (y, j) { return j !== i && pohKey(y.m) === pohKey(x.m); }))) x[k] = v; }); });   // 이름이 같은 모델이 둘인 동안은 제 줄에 적힌 사양을 씀(항차는 이름으로만 묶여 옆 모델 채널 수가 섞였음, 검사 F156)
+  /* 모델 줄에 적힌 값(빈 값으로 적힌 것도)이 주인. 아직 제 값이 없는 옛 자료만 이름이 같은 항차 것을 읽음. 항차는 이름으로만 묶여서, 이름을 잘못 적었다 바로잡거나 두 이름을 맞바꾸면 옆 모델 채널 수가 섞였음(검사 F156 · F187 · F188) */
+  var has = M.map(function (x) { return { 'in': 'in' in x, ch: 'ch' in x }; });
+  M.forEach(function (x, i) { Object.keys(POH_SPECF).forEach(function (k) {
+    if (has[i][k] || M.some(function (y, j) { return j !== i && has[j][k] && pohKey(y.m) === pohKey(x.m); })) return;
+    var v = ''; pohSpecSrc(c, lots, M, i).forEach(function (l) { if (!v && l[POH_SPECF[k]]) v = String(l[POH_SPECF[k]]); }); if (v) x[k] = v;
+  }); });
   return M;
 }
 function pohMods0(c, lots) {
@@ -121,7 +126,7 @@ function pohMods0(c, lots) {
   return [Object.assign({}, P && P[0] || {}, { m: String(c.model || '').trim(), q: qtyBare(c.qty) })];
 }
 function pohModsPut(c, lots, M) {
-  M = M.map(function (x) { var o = Object.assign({}, x); delete o.auto; o.m = keepLine(o.m || '').trim(); o.q = qtyBare(o.q || ''); return o; });
+  M = M.map(function (x) { var o = Object.assign({}, x); delete o.auto; o.m = keepLine(o.m || '').trim(); o.q = qtyBare(o.q || ''); if (lots.length || M.length > 1) Object.keys(POH_SPECF).forEach(function (k) { if (!(k in o)) o[k] = ''; }); return o; });   // 안 적은 채널 · 인렛 수도 '빈 값'으로 적어 둠 = 다음에 항차 것을 끌어오지 않게
   c.pjMods = M;
   if (!lots.length) {
     c.model = pohUniq(M.map(function (x) { return x.m; })).join(' + ');
@@ -134,6 +139,12 @@ function pohTotal(M) {
   var n = 0, any = false, ap = false;
   M.forEach(function (x) { var q = qtyBare(x.q); if (!q) return; if (/^\d+$/.test(q)) { n += +q; any = true; } else { ap = true; var k = qtyNum(q); if (k != null) { n += k; any = true; } } });
   return any ? (ap ? '약 ' : '') + n + '대' : '';
+}
+/* 항차 카드의 사양 칸(No. of Channel · Inlet)을 고치면 그 모델 줄도 같은 값으로(모델 줄이 주인이라) */
+function pohSpecFromLot(l, f, v) {
+  var k = f === 'pjCh' ? 'ch' : f === 'pjInlet' ? 'in' : '', c = k && isLot(l) && IX.cs[l.parent]; if (!c || !Array.isArray(c.pjMods)) return;
+  var H = c.pjMods.filter(function (x) { return pohKey(x.m) === pohKey(l.model); }); if (H.length !== 1 || !(k in H[0])) return;
+  c.pjMods = c.pjMods.map(function (x) { if (x !== H[0]) return x; var o = Object.assign({}, x); o[k] = v; return o; }); touch('cases', c);
 }
 /* 제품 구분: 항차가 있으면 항차 것(모두 같으면 그 값), 고르면 P\u004f와 항차 모두 */
 function pohKindCur(c, lots) {

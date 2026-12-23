@@ -23,6 +23,11 @@ html.sj.pres .bscroll{flex:1;margin:0;border-radius:8px;background:var(--sj-bg,#
 html.sj.pres .bscroll :is(input,textarea,select){cursor:default;pointer-events:none;caret-color:transparent}   /* 적힌 칸은 평소 모양(회색 상자 · 테 · 드롭다운) 그대로 = 구분 그대로(12/20 사용자 "있는 것들은 인터페이스는 그대로 살려줘야지, 일부러 구분하려고 그런 건데"). 빈 칸만 뺌 */
 html.sj.pres .bscroll :is(input,textarea)::placeholder{color:var(--sj-ink4);opacity:.6}
 html.sj.pres .bscroll .need{color:var(--sj-ink3)!important;background:transparent!important}
+/* 긴 값도 끝까지(검사 F182): 고르는 칸 글은 칸 안에서 줄바꿈(지금 앱 Dashboard · 두 앱 발표 화면, 새 디자인 Dashboard 는 rd/30-sheet), 선적 줄 "→ 장비명"은 옆 칸 위로 안 넘침 */
+html.sj .main:not(.rdon) .poh :not(.pomode)>select.pgi:not(.need){height:auto;min-height:0;padding-top:3px;padding-bottom:3px;line-height:18px;white-space:normal;overflow-wrap:anywhere}   /* 위아래 여백 = 한 줄일 때 원래 칸 높이(26 · 30 · 24) 그대로 */
+html.sj .main:not(.rdon) .poh :not(.pomode)>select.pgi:is(.pommt,.potp,.pots,.posn,.pomwsel,.pochms):not(.need){padding-top:5px;padding-bottom:5px}
+html.sj .main:not(.rdon) .poh :not(.pomode)>select.pgi:is(.pochcn,.pochchL,.pochchM,.pochchW,.potkc):not(.need){padding-top:2px;padding-bottom:2px}
+html.sj.pres .poh .poln .pomq .pomtt{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
 html.sj.pres .bscroll .bang::before{display:none}
 html.sj.pres .bscroll :is(.qline,.sjnew,.spnewin,.specnewin,.poadd,.pohx,.xdel,.radd,.tsub,.lnew,.sjmore,.bend,.pcvbar,.apnew,.powaitp){display:none!important}
 html.sj.pres .bscroll :is(.ln:has(> .qline),.apqw,.qrow){display:none!important}

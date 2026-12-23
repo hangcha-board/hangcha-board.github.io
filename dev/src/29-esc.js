@@ -3,6 +3,8 @@
  * ① 글이 바뀐 칸에서 Esc 한 번 = 고치기 전 글(그린 때 값 defaultValue). 원래 Esc 처리가 있는 칸(줄 고치기 · PO 칸 · Major PJT …)은 그쪽이 하고, 없는 칸은 여기서 되돌리고 커서는 그 칸에 남김
  * ② 안 되돌리는 칸 = 치는 대로 저장되는 긴 메모(원래 앱 업체 메모 · 진행 메모 · 프레젠테이션 노트): Esc = 닫기 · 나가기 그대로(쓴 글이 한 번에 사라지지 않게)
  * ③ 한글 조합 중 Esc = 브라우저가 조합 끝내기로만 써서 두 번 눌러야 했음 → 조합이 끝나면 Esc를 한 번 대신 보냄
+ * ⑤ 되돌린 뒤 여러 줄 칸은 높이도 그 글에 맞춤(검사 F181: 값은 돌아왔는데 칸이 한 줄로 남아 긴 이름이 첫 줄만 보였음)
+ * ⑥ 고르는 칸(▾)을 열어 ↓ ↑ 로 옮겨 보다 Esc = 열기 전 값(검사 F195: 크롬은 옮겨 간 값을 그대로 저장함)
  * ④ 고른 칸 · 줄에서 Delete로 바로 지운 직후의 Esc = 되돌리기(이어서 여러 번 지웠으면 다 같이). 다른 키 · 누름이 끼면 확정 = Ctrl+Z 몫 */
 function escText(el) { return !!el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' && /^(text|search|number|tel|datetime-local|date)$/.test(el.type)) && !el.readOnly && !el.disabled && !el.matches('[data-i="coMemoIn"], [data-i="noteIn"], .presnin'); }
 var escIme = null, escSwal = 0, escDel = null;
@@ -43,6 +45,32 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   }, true);
   var escImeT = 0;
   window.addEventListener('compositionend', function (e) { var el = escIme; if (el && el === e.target) { clearTimeout(escImeT); escImeT = setTimeout(function () { escImeGo(el); }, 0); } }, true);
+}
+/* ⑤ */
+if (typeof window !== 'undefined') window.addEventListener('keydown', function (e) {
+  var el = e.target; if (e.key === 'Escape' && el && el.tagName === 'TEXTAREA' && el.classList.contains('autoh')) setTimeout(function () { if (document.contains(el)) autoH(el); }, 0);
+}, true);
+/* ⑥ 목록이 열려 있는 동안 키는 브라우저 것이라 앱엔 안 옴: Esc 로 닫히면 'change'(옮겨 간 값) 다음에 keyup Escape 만 옴 → 누른 적(keydown) 없는 keyup Escape 바로 앞에 바뀐 것이면 그 한 번을 되돌림.
+ * 값을 고른 것(누름 · Enter)은 그 뒤에 누름 · 키가 와서 여기 안 걸림 */
+var escSel = null, escKd = 0;
+function escSelBack() {
+  var s = escSel; escSel = null; if (!s || Date.now() - s.t > 3000) return;
+  escAt = Date.now(); var top = undoStack[undoStack.length - 1];
+  if (top !== s.top && undo()) redoStack.pop();
+  else if (ui.pohOwn && ui.pohOwn === s.fk) ui.pohOwn = '';   // "직접 입력"까지 내려갔다 Esc = 글 칸 안 열림
+  else { var el = s.fk ? document.querySelector('select[data-fk="' + s.fk + '"]') : s.el; if (el && document.contains(el) && el.value !== s.v) { el.value = s.v; el.dispatchEvent(new Event('change', { bubbles: true })); escSel = null; } return; }
+  if (s.fk) ui.focus = s.fk; render(); var tt = document.getElementById('toast'); if (tt) tt.innerHTML = ''; if (typeof udHide === 'function') udHide();
+}
+if (typeof window !== 'undefined') {
+  var escSel0 = null;
+  window.addEventListener('pointerdown', function (e) { escSel = null; var t = e.target && e.target.closest && e.target.closest('select'); escSel0 = t ? { el: t, v: t.value } : null; }, true);
+  window.addEventListener('click', function () { escSel = null; }, true);
+  window.addEventListener('keydown', function (e) { escSel = null; if (e.key === 'Escape') escKd = Date.now(); if (e.target && e.target.tagName === 'SELECT') escSel0 = { el: e.target, v: e.target.value }; }, true);
+  window.addEventListener('change', function (e) {
+    var el = e.target; if (!e.isTrusted || !el || el.tagName !== 'SELECT' || !escSel0 || escSel0.el !== el) return;
+    escSel = { el: el, fk: el.getAttribute('data-fk') || '', v: escSel0.v, t: Date.now(), top: undoStack[undoStack.length - 1] }; escSel0 = null;
+  }, true);
+  window.addEventListener('keyup', function (e) { if (e.key !== 'Escape') return; var kd = escKd; escKd = 0; if (escSel && kd < escSel.t) escSelBack(); }, true);
 }
 function escImeGo(el) {
   if (escIme !== el) return; escIme = null; if (document.activeElement !== el) return;
