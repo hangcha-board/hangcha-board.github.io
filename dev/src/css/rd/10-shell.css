@@ -30,7 +30,9 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.sj.sj .ctab.ctab[aria-selected="true"]:not(.tdrag){background:var(--rd-hd)!important;color:#fff!important;box-shadow:none!important;font-weight:600!important}
   html.sj.sj .ctab.ctab[aria-selected="true"]:not(.tdrag) small{color:rgba(255,255,255,.72)!important}
   /* 끝냄 체크 칸은 어디서나 같은 색(검사 F126): 할 일 판 · 모듈 틀 · 간단히 보기 · Memo · Scrap Paper. 급한 정도 · 실패 색은 제 규칙 그대로 */
-  html.sj.sj :is(.ln:not(.sjfail),.memor) input[type=checkbox]:checked{background-color:var(--k-chk-on)!important;border-color:var(--k-chk-on)!important}
+  html.sj.sj :is(.sudpop .pgchk,.memor input[type=checkbox]){width:13px!important;height:13px!important}
+  html.sj.sj :is(.ln:not(.sjfail,.isnow),.memor,.sudpop) input[type=checkbox]:not(:checked){border-color:var(--k-chk-bd)!important}   /* 안 끝낸 칸 테도 한 색 · 한 크기(F183) */
+  html.sj.sj :is(.ln:not(.sjfail),.memor,.sudpop) input[type=checkbox]:checked{background-color:var(--k-chk-on)!important;border-color:var(--k-chk-on)!important}
   /* 끝낸 줄 번호: 흰 글이 연한 회색에 묻혀 안 보였음(F125) */
   html.sj.sj .main.sj .apnum.d{background:var(--rd-th2)!important;color:var(--rd-ink2)!important}
   /* 끝낸 메모도 고치는 동안은 진한 글(F124) */

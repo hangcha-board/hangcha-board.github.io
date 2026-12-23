@@ -2548,13 +2548,16 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .ownpop .ownr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 2px 10px}
 .ownpop .ownv{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600}
 .ownpop .ownr>button{flex:none;width:auto;padding:3px 8px;font-size:12px}
-.remlist{position:fixed;z-index:60;display:none;min-width:180px;max-width:320px;max-height:260px;overflow:auto;padding:4px 0;border:1px solid var(--sj-edge,#c9ced8);border-radius:6px;background:#fff;box-shadow:0 6px 18px -6px rgba(20,24,36,.2);font-size:13px}
+.remlist{position:fixed;z-index:60;display:none;min-width:180px;max-width:min(420px,calc(100vw - 8px));box-sizing:border-box;max-height:260px;overflow:auto;padding:4px 0;border:1px solid var(--sj-edge,#c9ced8);border-radius:6px;background:#fff;box-shadow:0 6px 18px -6px rgba(20,24,36,.2);font-size:13px}
 .remlist .remh{padding:2px 10px 4px;font-size:11px;color:var(--sj-ink3,#6b7280)}
-.remlist .remr{display:flex;align-items:center;gap:8px;padding:4px 10px;cursor:pointer}
+.remlist .remr{display:flex;align-items:center;gap:12px;padding:4px 10px;cursor:pointer}
 .remlist .remr:hover,.remlist .remr.on{background:var(--sj-fill,#eef0f4)}
-.remlist .remv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.remlist .remdel{visibility:hidden;font-size:11px;color:var(--sj-bad,#b42318)}
+.remlist .remv{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}   /* 긴 값도 끝까지(줄바꿈) */
+.remlist :is(.remdel,.remspec){flex:none;font-size:11px;white-space:nowrap}
+.remlist .remspec{color:var(--sj-ink3,#6b7280)}
+.remlist .remdel{visibility:hidden;color:var(--sj-bad,#b42318)}
 .remlist .remr:hover .remdel{visibility:visible}
+@media (hover:hover) and (hover:none),(pointer:coarse){.remlist .remr{padding:8px 10px}.remlist .remr .remdel{visibility:visible;padding:6px 0 6px 10px;margin:-6px 0}}   /* 손가락 = 올릴 수 없으니 늘 보임 */
 /* 우클릭 메뉴 = 머리글(업체 · PO · 줄 이름) 없이 항목만(12/19 밤 사용자 "누가 업체명 넣으래?") */
 html:has(.main.sj) .pop:is(.ipop,.blkpop,.sjpop)>.ph{display:none}
 
@@ -3198,6 +3201,11 @@ html.sj.pres .bscroll{flex:1;margin:0;border-radius:8px;background:var(--sj-bg,#
 html.sj.pres .bscroll :is(input,textarea,select){cursor:default;pointer-events:none;caret-color:transparent}   /* 적힌 칸은 평소 모양(회색 상자 · 테 · 드롭다운) 그대로 = 구분 그대로(12/20 사용자 "있는 것들은 인터페이스는 그대로 살려줘야지, 일부러 구분하려고 그런 건데"). 빈 칸만 뺌 */
 html.sj.pres .bscroll :is(input,textarea)::placeholder{color:var(--sj-ink4);opacity:.6}
 html.sj.pres .bscroll .need{color:var(--sj-ink3)!important;background:transparent!important}
+/* 긴 값도 끝까지(검사 F182): 고르는 칸 글은 칸 안에서 줄바꿈(지금 앱 Dashboard · 두 앱 발표 화면, 새 디자인 Dashboard 는 rd/30-sheet), 선적 줄 "→ 장비명"은 옆 칸 위로 안 넘침 */
+html.sj .main:not(.rdon) .poh :not(.pomode)>select.pgi:not(.need){height:auto;min-height:0;padding-top:3px;padding-bottom:3px;line-height:18px;white-space:normal;overflow-wrap:anywhere}   /* 위아래 여백 = 한 줄일 때 원래 칸 높이(26 · 30 · 24) 그대로 */
+html.sj .main:not(.rdon) .poh :not(.pomode)>select.pgi:is(.pommt,.potp,.pots,.posn,.pomwsel,.pochms):not(.need){padding-top:5px;padding-bottom:5px}
+html.sj .main:not(.rdon) .poh :not(.pomode)>select.pgi:is(.pochcn,.pochchL,.pochchM,.pochchW,.potkc):not(.need){padding-top:2px;padding-bottom:2px}
+html.sj.pres .poh .poln .pomq .pomtt{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
 html.sj.pres .bscroll .bang::before{display:none}
 html.sj.pres .bscroll :is(.qline,.sjnew,.spnewin,.specnewin,.poadd,.pohx,.xdel,.radd,.tsub,.lnew,.sjmore,.bend,.pcvbar,.apnew,.powaitp){display:none!important}
 html.sj.pres .bscroll :is(.ln:has(> .qline),.apqw,.qrow){display:none!important}
@@ -4773,7 +4781,9 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.sj.sj .ctab.ctab[aria-selected="true"]:not(.tdrag){background:var(--rd-hd)!important;color:#fff!important;box-shadow:none!important;font-weight:600!important}
   html.sj.sj .ctab.ctab[aria-selected="true"]:not(.tdrag) small{color:rgba(255,255,255,.72)!important}
   /* 끝냄 체크 칸은 어디서나 같은 색(검사 F126): 할 일 판 · 모듈 틀 · 간단히 보기 · Memo · Scrap Paper. 급한 정도 · 실패 색은 제 규칙 그대로 */
-  html.sj.sj :is(.ln:not(.sjfail),.memor) input[type=checkbox]:checked{background-color:var(--k-chk-on)!important;border-color:var(--k-chk-on)!important}
+  html.sj.sj :is(.sudpop .pgchk,.memor input[type=checkbox]){width:13px!important;height:13px!important}
+  html.sj.sj :is(.ln:not(.sjfail,.isnow),.memor,.sudpop) input[type=checkbox]:not(:checked){border-color:var(--k-chk-bd)!important}   /* 안 끝낸 칸 테도 한 색 · 한 크기(F183) */
+  html.sj.sj :is(.ln:not(.sjfail),.memor,.sudpop) input[type=checkbox]:checked{background-color:var(--k-chk-on)!important;border-color:var(--k-chk-on)!important}
   /* 끝낸 줄 번호: 흰 글이 연한 회색에 묻혀 안 보였음(F125) */
   html.sj.sj .main.sj .apnum.d{background:var(--rd-th2)!important;color:var(--rd-ink2)!important}
   /* 끝낸 메모도 고치는 동안은 진한 글(F124) */

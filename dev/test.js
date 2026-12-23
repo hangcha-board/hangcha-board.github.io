@@ -5679,6 +5679,36 @@ T['수주 168: 모듈 틀 순서 번호(사용자 "순서를 매길 수 있게 �
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 178: 이름을 잘못 적었다 고쳐도 채널 수 안 섞임 · 예전 값 목록 삭제하기 = 저장 + Ctrl+Z · 고르는 칸 ↓ Esc = 열기 전 값 · 고르는 칸에서도 Ctrl+Z · Esc 뒤 칸 높이 · 긴 값 끝까지 · 목록 + 새 카드 이어 쓰기'] = async () => {
+  const D = apDoc(), po = D.cases.find(c => c.kind !== 'lot' && c.parent == null && !c.closed && !c.del), LT = 'Etcher-LONG-TOOL-NAME-0123456789012345678901234567890123456789';
+  po.pjKind = 'chi'; po.pjPo = '4500010001'; po.pjMods = [{ m: 'TM-1', q: '1', ch: '2', mt: 'Tool A' }, { m: 'TM-2', q: '1', ch: '1', mt: LT }]; po.pjTools = [{ t: 'Tool A' }, { t: LT }];
+  const lots = D.cases.filter(l => l.parent === po.id); lots.forEach((l, i) => { l.model = i ? 'TM-2' : 'TM-1'; l.pjCh = i ? '1' : '2'; });
+  const at = Date.now(), M0 = D.meta[0] || (D.meta[0] = { id: 'meta', u: 1 }); M0.own = Object.assign({}, M0.own, { model: ['TM-9'].concat([...Array(11)].map((_, i) => 'TX-' + (i + 1))).map((v, i) => ({ v, at: at - i })), note: ['A', 'B'].map((x, i) => ({ v: '긴 비고 가나다라마바사 아자차카타파하 거너더러머버서 어저처커터퍼허 끝' + x, at: at - i })) });
+  const h = await sjOpen({ doc: D, ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 300); await Z(500);
+  const cs = async (id) => (await h.doc()).cases.find(c => c.id === id), q = (fk) => p.locator('[data-fk="' + fk + '"]').first(), fk = (i, f) => 'pohm-' + po.id + '-' + i + '-' + f, esc = async (n) => { for (let i = 0; i < n; i++) { await p.keyboard.press('Escape'); await Z(90); } };
+  const set = async (k, v) => { await q(k).click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(); await esc(2); }, mods = async () => (await cs(po.id)).pjMods.map(m => m.m + ':' + (m.ch || '')).join(' ');
+  const own = (k) => p.evaluate((k) => { const n = Object.keys(localStorage).find(x => /doc:local/.test(x)); return (JSON.parse(localStorage[n]).meta[0].own[k] || []).map(x => x.v); }, k);
+  /* F187 · F188 */
+  await p.locator('.apr[data-id="' + po.id + '"] .poadd').first().click(); await Z(); await set(fk(2, 'm'), 'TM-2'); await set(fk(2, 'm'), 'TM-5'); assert.equal(await mods(), 'TM-1:2 TM-2:1 TM-5:', '옆 모델 이름으로 잘못 넣었다 고쳐도 안 적은 채널 수 = 빈 칸'); assert.equal(await p.$eval('[data-fk="' + fk(2, 'ch') + '"]', e => e.classList.contains('bang')), true, '느낌표 그대로');
+  await set(fk(0, 'm'), 'TM-2'); await set(fk(1, 'm'), 'TM-1'); assert.equal(await mods(), 'TM-2:2 TM-1:1 TM-5:', '이름만 맞바뀜'); await set(fk(0, 'm'), 'TM-1'); await set(fk(1, 'm'), 'TM-2'); assert.equal(await mods(), 'TM-1:2 TM-2:1 TM-5:', '되돌리면 처음과 같음');
+  /* F195 · F194 */
+  await q(fk(0, 'ch')).click(); await Z(200); await p.keyboard.press('ArrowDown'); await Z(120); await p.keyboard.press('Escape'); await Z(); assert.equal((await cs(po.id)).pjMods[0].ch, '2', '↓ Esc = 열기 전 값'); assert.equal(await q(fk(0, 'ch')).inputValue(), '2');
+  await q(fk(0, 'ch')).click(); await Z(200); await p.keyboard.press('ArrowDown'); await Z(120); await p.keyboard.press('Enter'); await Z(); await esc(1); assert.equal((await cs(po.id)).pjMods[0].ch, '3', '↓ Enter = 고른 값, 뒤의 Esc 는 안 되돌림'); if (lots.length) assert.equal((await cs(lots[0].id)).pjCh, '3', '항차도 같은 값');
+  await q(fk(0, 'ch')).click(); await Z(200); await p.keyboard.press('Escape'); await Z(150); await p.keyboard.press('Control+z'); await Z(); assert.equal((await cs(po.id)).pjMods[0].ch, '2', '고르는 칸에 커서가 있어도 Ctrl+Z');
+  /* F181 · F182 */
+  const hx = () => p.$eval('[data-fk="' + fk(0, 'x') + '"]', e => [e.offsetHeight, e.value.length].join()), h0 = await hx(); await q(fk(0, 'x')).click(); await p.keyboard.type('길게 '.repeat(60)); await Z(80); await esc(2); assert.equal(await hx(), h0, 'Esc = 칸 높이도 원래대로');
+  const cut = () => p.$eval('[data-fk="' + fk(1, 'mt') + '"]', e => { const s = getComputedStyle(e), x = document.createElement('canvas').getContext('2d'); x.font = s.font; const w = e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); return [x.measureText(e.options[e.selectedIndex].text).width > w, s.whiteSpace, e.clientHeight > 36].join(); }); assert.equal(await cut(), 'true,normal,true', '긴 장비명 = 칸 안에서 줄바꿈');
+  /* F191 · F192 · F190 */
+  await q(fk(2, 'x')).click(); await Z(200); assert.ok(await p.$$eval('.remlist .remv', L => L.length === 2 && L.every(e => e.scrollWidth <= e.clientWidth + 1 && e.offsetHeight > 24)), '긴 값 = 줄바꿈으로 끝까지'); await esc(2);
+  await q(fk(2, 'm')).click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await Z(150); for (let i = 0; i < 10; i++) await p.keyboard.press('ArrowDown'); assert.ok(await p.evaluate(() => { const b = document.querySelector('.remlist').getBoundingClientRect(), o = document.querySelector('.remr.on').getBoundingClientRect(); return o.top >= b.top && o.bottom <= b.bottom; }), '↓ 로 고른 줄이 보임');
+  const r9 = p.locator('.remlist .remr', { hasText: 'TM-9' }); await r9.hover(); await r9.locator('.remdel').click(); await Z(200); assert.ok(!(await own('model')).includes('TM-9'), '삭제하기 = 바로 저장'); assert.equal(await p.locator('.remlist').isVisible(), true, '목록은 열린 채'); await esc(3); await p.keyboard.press('Control+z'); await Z(); assert.ok((await own('model')).includes('TM-9'), 'Ctrl+Z = 돌아옴');
+  /* F196 */
+  await p.locator('.rail .rmnew').click(); await Z(); await p.locator('.rail .mpick button').first().click(); await Z(); await p.keyboard.type('새 카드 이름'); await p.keyboard.press('Enter'); await Z(400); await p.keyboard.type('이어 친 줄'); await p.keyboard.press('Enter'); await Z();
+  const li = (await h.doc()).items.find(x => x.text === '이어 친 줄'); assert.ok(li && (await cs(li.caseId)).name === '새 카드 이름', '이름 Enter 뒤 이어 친 글 = 그 카드의 줄'); assert.deepEqual(h.errors, []); await h.close();
+  /* 손가락: 삭제하기가 보임 · 줄을 누르면 고르기 (F189) */
+  const h2 = await sjOpen({ doc: D, ap: true, tkp: true, touch: true, viewport: { width: 1194, height: 834 } }), p2 = h2.page; await p2.waitForTimeout(700); const m2 = p2.locator('[data-fk="' + fk(0, 'm') + '"]').first(); await m2.scrollIntoViewIfNeeded(); await m2.tap(); await p2.keyboard.press('Control+a'); await p2.keyboard.press('Delete'); await p2.waitForTimeout(250);
+  assert.equal(await p2.locator('.remlist .remdel').first().isVisible(), true, '손가락 = 삭제하기가 늘 보임'); await p2.locator('.remlist .remr', { hasText: 'TX-2' }).locator('.remv').tap(); await p2.waitForTimeout(300); assert.equal((await h2.doc()).cases.find(c => c.id === po.id).pjMods[0].m, 'TX-2', '누르면 고르기'); assert.deepEqual(h2.errors, []); await h2.close();
+};
 T['수주 177: 키보드와 마우스로 끝까지(독립 검사) — 고치다 Tab = 저장하고 아랫줄 · 우클릭 메뉴는 ↑ ↓ Enter 로 · 판을 굴리면 메뉴 닫힘 · End-user 직접 입력에서 Esc = 고객사와 동일 그대로 · 없는 글 찾기 = 안내 글 · 치던 글은 새로 고침해도 남음 · Major PJT 빈 자리 누르기'] = async () => {
   const d = apDoc(); const a2 = d.cases.find(c => c.id === 'a2'); a2.pjAgent = '가나 회사'; a2.pjEuSame = '1'; a2.pjEndU = '';
   const h = await sjOpen({ doc: d, ap: true, tkp: true, fullMenu: false, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 350); await Z(600);

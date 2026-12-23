@@ -310,6 +310,7 @@ CHG.cinfoSet = function (el) {
   if (cur === v) { showSaved(fix, v); return; }
   change(function () {
     if (SJ && TRK_F.indexOf(f) >= 0) trkPut(c, f, v); else c[f] = v;   // 수주: 약속일 · 출하 · 도착 · 승인은 옛 값을 바뀐 기록으로(53-dates 항차 일정 표와 같음)
+    if (typeof pohSpecFromLot === 'function') pohSpecFromLot(c, f, v);
     if (f === 'ship') c.shipAuto = 0;
     if (f === 'model' && v && !lotVal(c, 'pn')) { var pn = pnOfModel(v, c); if (pn) c.pn = pn; }   // 모델마다 품번이 하나: 전에 넣은 품번을 채움
     if (f === 'po' && v) ui.poEdit = '';
@@ -509,6 +510,12 @@ function railEditStart(t) {
   ui.railEdit = { k: k, id: id }; ui.focus = 'rin'; render();
   var el = document.querySelector('.rin'); if (el) el.select();
   return true;
+}
+/* 목록의 이름 칸에서 Enter. "+ 새 카드"로 막 만든 간단 카드면 이름을 정하고 그 카드의 할 일 칸으로 이어짐(검사 F196: 커서가 사라져 이어 친 글이 버려졌음, 격자의 "새 항목 추가하기"와 같게) */
+function rinEnter(el) {
+  var id = el.getAttribute('data-id'), c = SJ && el.getAttribute('data-k') === 'case' && ui.newCase === id && keepLine(el.value).trim() && IX.cs[id];
+  el.blur(); if (!c || !isMini(c) || c.del) return;
+  var t = document.createElement('i'); t.setAttribute('data-id', id); ACT.railMiniItem(t);
 }
 CHG.nameSet = function (el) {
   if (el.getAttribute('data-esc')) return;
