@@ -41,8 +41,10 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.rd .rail .ri.redit .rin{background:#fff!important;color:#1b1a17!important;-webkit-text-fill-color:#1b1a17;caret-color:#1b1a17;border-radius:3px;box-shadow:0 0 0 1px #1b1a17 inset}
   /* 뒤로 | 앞으로 띠: 못 누르는 쪽도 읽히게(흐림이 두 번 곱해져 대비 1.6 이었음) */
   html.rd .udbar button:disabled{opacity:1!important;color:rgba(255,255,255,.5)!important}
-  /* 171r7 (검사 F099): 좁은 폭에서 탭 줄이 옆으로 밀려도 설정(톱니) 단추는 늘 오른쪽 끝에 붙어 보임 */
-  html.sj.rd .ctabs>.btn.cgear{position:sticky!important;right:0;z-index:2;margin-left:auto!important;margin-right:0!important;background:var(--rd-floor)!important;box-shadow:-10px 0 8px -2px var(--rd-floor)!important}
+  /* 171r7 (검사 F099): 좁은 폭에서 탭 줄이 옆으로 밀려도 설정(톱니) 단추는 늘 오른쪽 끝에 붙어 보임. 남는 자리는 업데이트 내역 왼쪽에만(181r18: 둘 다 auto 라 업데이트 내역이 줄 가운데 떠 있었음) */
+  html.sj.rd .ctabs>.btn.cgear{position:sticky!important;right:0;z-index:2;margin-left:2px!important;margin-right:0!important;background:var(--rd-floor)!important;box-shadow:-5px 0 3px -1px var(--rd-floor),8px 0 0 var(--rd-floor)!important}
+  /* 펼친 폴드(752): 탭 여덟 + 업데이트 내역 + 설정이 한 줄에 다 들어오게 탭 양옆만 좁힘(181r18. 전에는 업데이트 내역이 설정 단추 밑에 깔렸음) */
+  @media (min-width:701px) and (max-width:830px){ html.sj.rd .ctabs .ctab:not(.ctabed){padding:0 7px!important} html.sj.rd .ctabs{gap:1px!important} }
 }
 /* 키로 고른 칸(.pnav): 글은 제 색 그대로(바탕 없음). 옛 규칙의 color:inherit 가 요즘 크롬에서는 '끌어 고른 글 = 흰색'을 물려받아 글이 안 보였음 */
 html.sj.rd .pnav::selection{background:transparent;color:currentColor;-webkit-text-fill-color:currentColor}

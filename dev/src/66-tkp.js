@@ -14,10 +14,11 @@ var TKP = 0, TKPM = '', TKPZ = 1, TKPH = 0;   // 이번에 그린 할 일 판: �
  *   ③ 그보다 좁음(노트북 1280 · 1366 · 1440 · 1536) = 화면 아래에 붙는 판(.tkdock): 높이 --tkp-h, 위 경계를 끌어 조절(이 기기에 기억 hc_tkph), 안은 옆 판과 같은 목록
  *   없음 = (수주 136: 손가락 기기도 PC와 같음, 사용자 "뭐든 똑같이") · 판 자리 760 미만 · 높이 380 미만 · 프레젠테이션 · 간단히 보기 · 다른 탭 · 인쇄 */
 var TKP_LW = 1144, TKP_NO = 36, TKP_BOARD = TKP_LW + TKP_NO + 14, TKP_MIN = 300, TKP_MAX = 400, TKP_ZMIN = 0.8, TKP_ZLAST = 0.55, TKP_DOCKW = 760, TKP_DOCKH = 380;
-function tkpPane() { var b = document.querySelector('.main.board > .bpane'); return b && b.clientWidth && !document.documentElement.classList.contains('pres') ? b : null; }
+function tkpPane() { var b = document.querySelector('.main.board > .bpane'); var pr = document.documentElement.classList.contains('pres'); return b && b.clientWidth && (RD ? pr === (typeof presOn === 'function' && presOn()) : !pr) ? b : null; }   // 새 디자인은 프레젠테이션 판도 실제 폭으로 잼(켜고 끄는 순간만 어림)
 function tkpAvail() {
   var b = tkpPane(); if (b) return b.clientWidth;
   var rw = TNAV ? 0 : railOff() ? 18 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;   // 처음 그리기 전 · 프레젠테이션에서 나올 때 = 어림(그린 뒤 tkpFix 가 실제 폭으로 다시 봄)
+  if (RD && typeof presOn === 'function' && presOn()) rw = railOff() ? 24 : rw + 36;   // 프레젠테이션 틀 여백 12씩 + 목록 사이 12(69-pres.css)
   return winW() / curZoom() - rw;
 }
 function tkpAvailH() {   // 탭 줄 아래 높이
@@ -74,7 +75,24 @@ function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;
   if (RD ? rdKey(rdCalc()) === rdKey({ m: RDM, w: RDW, z: RDZ, c: RDC, n: RDN }) : tkpKey(tkpCalc()) === tkpKey({ m: TKPM, w: TKP, z: TKPZ, h: TKPH })) { tkpFixN = 0; return; }
   if (++tkpFixN > 2) { tkpFixN = 0; return; }   // 폭이 경계에서 오락가락해도 끝없이 돌지 않게
-  if (typing()) pendingRender = true; else render();
+  if (!typing()) render(); else if (RD && !composing) rdRefit(); else pendingRender = true;
+}
+/* 새 디자인: 칸을 고치던 중에 폴드를 접거나 화면을 돌려도 바로 새 배치로(검사 F107: 할 일 판이 화면 밖에 남았음). 치던 글 · 커서는 그대로(저장은 사용자가 Enter · 다른 곳 누를 때). 한글 조합 중이면 끝난 뒤에 */
+function rdRefit() {
+  var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), s0, s1, v;
+  if (!fk || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || untouched(a)) { render(); return; }
+  v = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (x) {}
+  evHold = true;
+  try {
+    a.blur(); render();
+    var q = document.querySelector('#app [data-fk="' + fk + '"]');
+    if (q && q.tagName === a.tagName) {
+      q.focus({ preventScroll: true }); q.select();
+      if (!document.execCommand('insertText', false, v) || q.value !== v) q.value = v;   // 손으로 친 것과 같게 넣어야 나중에 다른 곳을 누를 때 저장됨
+      try { if (s0 != null) q.setSelectionRange(s0, s1); } catch (x) {}
+      if (q.classList.contains('autoh')) autoH(q); q.scrollIntoView({ block: 'nearest' });
+    }
+  } finally { evHold = false; }
 }
 if (SJ) window.addEventListener('resize', function () { clearTimeout(tkpFix.t); tkpFix.t = setTimeout(tkpFix, 80); });
 
@@ -198,14 +216,14 @@ if (SJ && typeof document !== 'undefined') {
  *   ③-1 창 폭 1500 밑(아이패드 가로 · 작은 노트북, 178r15): 통째 축소하면 글씨가 7 ~ 9px 이 됨(검사 F137) → 줄이지 않고 정보 표 칸을 폭에 맞춰 다시 놓음(.rdn = 50-narrow.css 의 .rdv 표 그대로), 할 일은 그대로 옆. 표 폭 · 칸 배치는 창 폭으로만 정하고, 목록 · 할 일 폭을 끌면 그 표를 통째로만 줄임(12/21 사용자 "양옆 폭 때문에 절대 안 바뀜")
  *   ④ 그보다 좁으면(폰 · 폴드 · 태블릿 세로) 아래로 쌓음(.rdv · .rdp): 정보 표 칸을 폭에 맞춰 다시 흘림(글씨 크기 그대로)
  *   종이(인쇄) = ② 를 A3 가로 폭에 맞춘 것
- * 프레젠테이션 · 간단히 보기 · 검사(__tkpOff) = 예전 줄(P\u004f 카드 밑 Task 카드) 그대로 */
+ * 간단히 보기 · 검사(__tkpOff) = 예전 줄(P\u004f 카드 밑 Task 카드) 그대로 */
 var RDM = '', RDW = 0, RDZ = 1, RDSUM = false, RDC = 1, RDN = 0;   // RDN = 옆 배치인데 정보 표를 줄이지 않고 다시 놓은 폭(0 = 모니터 배치) · RDM 's' 옆(모니터) | 'v' 넓은 폰(폴드 펼침 · 태블릿 세로 · 좁은 창) | 'p' 폰 | '' 예전 줄(프레젠테이션 · 인쇄 · 검사). RDC = 정보 표 단 수(1 | 2)
 var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TCAP2 = 600, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_PW = 620, RD_LW2 = 1144, RD_NW = 1500, RD_NLW = 760, RD_NMIN = 640, RD_NSD = 348, RD_PRW = 1526;   // RD_NW 창 폭이 이보다 좁으면 표를 다시 놓음(.rdn). 그 표 폭 = 창 폭 - 348(목록 띠 18 + 여백 30 + 할 일 300), 640 ~ 760. 남는 자리는 할 일 460 까지 → 그다음 양옆
 function rdPref() { var v = +lsGet('hc_rdtw', 0); return v ? Math.max(RD_TWMIN, Math.min(RD_TMAX, v)) : 0; }
 function rdFl(z) { return Math.floor(z * 1000) / 1000; }
 function rdLw(c) { return c === 2 ? TKP_LW + RD_LW2 : TKP_LW; }   // 정보 표 배치 폭(두 단 = 기본 TKP_LW + 선적 · Set-up RD_LW2, 사이 선은 오른쪽 단 안쪽)
 function rdCalc() {
-  var k = rdCalc0(); if (tkpPrint) return k;
+  var k = rdCalc0(); if (tkpPrint || typeof presOn === 'function' && presOn()) return k;   // 프레젠테이션 목록은 제 기억대로(61-pres.js), 여기서 접었다 펴지 않음
   if (!RD || winW() / curZoom() < RD_RAILW || lsGet('hc_railoff', 0)) { if (rdSq) { rdSq = false; applyRailOff(); k = rdCalc0(); } return k; }
   if (!rdSq) { if (k.m === 'v') { rdSq = true; applyRailOff(); k = rdCalc0(); } return k; }
   if (!k.m) return k;   // 다른 탭 · 프레젠테이션: 그대로 둠
@@ -216,7 +234,7 @@ function rdCalc() {
 function rdCalc0() {
   var off = { m: '', w: 0, z: 1, c: 1 };
   if (typeof rdPcvSync === 'function') rdPcvSync();
-  if (!RD || window.__tkpOff || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
+  if (!RD || window.__tkpOff || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board') return off;   // 프레젠테이션도 같은 배치(r18): 옛 배치는 PO 하나가 화면 두 개를 넘고 칸 사이가 비어 있었음
   if (tkpPrint) return { m: 's', w: RD_PRW - TKP_LW - 2, z: 1, c: 1 };   // 종이: 정보 표 1배 + 할 일 = A3 가로 안쪽 폭(404mm = 1526)
   var a = tkpAvail() - RD_PAD, pref = rdPref(), room = a, w, z, L2 = rdLw(2);
   if (a + RD_PAD < RD_PW) return { m: 'p', w: 0, z: 1, c: 1 };

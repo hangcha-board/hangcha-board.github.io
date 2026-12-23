@@ -31,6 +31,10 @@ function leaveSafe(a) {
 }
 if (typeof window !== 'undefined') ['beforeunload', 'pagehide'].forEach(function (k) { window.addEventListener(k, function () { var a = document.activeElement; if (a && a.getAttribute && a.hasAttribute('data-c')) leaveSafe(a); if (mode && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|file|radio)$/.test(a.type) && a.id !== 'pjq') try { a.blur(); } catch (x) {} }); });
 
+/* 화면을 통째로 다시 놓는 동안(폴드를 접음 · 아이패드를 돌림, 66-tkp.js rdRefit) 빠졌다 다시 생기는 칸의 신호를 앱에 안 보냄 = 저장 · 닫기가 저절로 일어나지 않게. 가장 먼저 걸어 둠 */
+var evHold = false;
+if (typeof window !== 'undefined') ['blur', 'focus', 'focusin', 'focusout', 'beforeinput', 'input', 'change'].forEach(function (k) { window.addEventListener(k, function (e) { if (evHold) e.stopImmediatePropagation(); }, true); });
+
 /* ───────── 되돌리기 ───────── */
 var undoStack = [], redoStack = [];
 function snapshot() { undoStack.push(JSON.stringify(doc)); if (undoStack.length > 30) undoStack.shift(); redoStack = []; }

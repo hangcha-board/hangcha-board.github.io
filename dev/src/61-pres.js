@@ -96,6 +96,8 @@ function presTrim(root) {
     var F = g.querySelectorAll(PRES_F); if (!F.length || g.matches('.posuc')) return;
     if (![].some.call(F, function (y) { return !presEmpty(y); }) && !g.querySelector('.trkro, .ln, .pomno')) hide(g);
   });
+  /* 모델 줄: 번호만 있고 아무것도 안 적힌 줄은 뺌(적힌 모델이 하나라도 있을 때) */
+  [].forEach.call(sc.querySelectorAll('.pomods'), function (g) { var R = [].slice.call(g.querySelectorAll('.pomc')), E = R.map(function (r) { return [].every.call(r.querySelectorAll(PRES_F), presEmpty); }); if (E.indexOf(false) >= 0) R.forEach(function (r, i) { if (E[i]) hide(r); }); });
   /* 판매 구도: 고객사가 비면 구도째 뺌(GST → 빈 칸이 남지 않게). Deliver to: 숨은 칸 옆 › 뺌 */
   [].forEach.call(sc.querySelectorAll('.posale'), function (g) { var a = g.querySelector('.poagc'); if (a && a.classList.contains('presh')) hide(g); });
   [].forEach.call(sc.querySelectorAll('.posite .posep'), function (x) { var pv = false, n = x.previousElementSibling, nx = x.nextElementSibling; for (; n; n = n.previousElementSibling) if (n.classList.contains('poc') && !n.classList.contains('presh')) pv = true; if (!pv || !nx || nx.classList.contains('presh')) hide(x); });
