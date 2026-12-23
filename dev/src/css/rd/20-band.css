@@ -44,7 +44,8 @@
 /* 폭 끌기 손잡이 = 할 일 칸 왼쪽 경계 */
 .main.rdon .rdrw{position:absolute;top:0;bottom:0;left:-5px;width:9px;z-index:4;cursor:col-resize}
 .main.rdon .rdrw::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:3px;background:transparent;transition:background .12s}
-.main.rdon .rdrw:hover::after,html.tkrwing .main.rdon .rdrw::after{background:var(--rd-ink3)}
+@media (hover:hover){.main.rdon .rdrw:hover::after{background:var(--rd-ink3)}}   /* 손가락 화면에 :hover 가 있으면 크롬이 옆 체크 칸을 누른 것까지 손잡이로 보냄(r20) */
+html.tkrwing .main.rdon .rdrw::after{background:var(--rd-ink3)}
 
 /* 접기(머리 줄 화살표 · 처음엔 다 펼침): 정보 표를 접으면 그 자리 = 한 줄 요약(.rdg), 할 일을 접으면 = 다음 할 일 한 줄(.rdnx) */
 .main.rdon .apr.rdb.ft>.rdtk{align-self:start}

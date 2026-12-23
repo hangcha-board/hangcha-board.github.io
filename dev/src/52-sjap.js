@@ -536,6 +536,11 @@ function apLzMark(root) {   // 그리기 직후 · 재기 전: 프레젠테이�
   var est = n ? Math.round(sum / n) : 700;
   A.forEach(function (c) { if (!c.classList.contains('apfit')) c.style.containIntrinsicSize = 'auto ' + (apLz.H[apLzKey(c)] || est) + 'px'; });
 }
+function rdHeadH(cards) {   // 새 디자인: 머리 줄이 두 줄로 꺾인 P\u004f 는 오른쪽 할 일 머리 · 번호 딱지도 같은 높이로(--rd-hh)
+  if (RDM !== 's') return;
+  var HH = cards.map(function (c) { var hd = c.querySelector('.poh>.pohd'); return hd ? Math.round(hd.getBoundingClientRect().height / (window.ZM || 1)) : 0; });
+  cards.forEach(function (c, i) { var v = HH[i] && Math.abs(HH[i] - 34 * RDZ) > 1.5 ? HH[i] + 'px' : ''; if (c.style.getPropertyValue('--rd-hh') !== v) { if (v) c.style.setProperty('--rd-hh', v); else c.style.removeProperty('--rd-hh'); } });
+}
 function apFitCards(cards) {   // 이 줄들만 맞춤: 빈 칸 숨기기 → 칸 높이 → 합계 상자 · 모드 칸 · 소요일 · 가지 선 (읽기 다 → 쓰기 다)
   cards = cards.filter(function (c) { return c.isConnected; }); if (!cards.length) return;
   cards.forEach(function (c) { c.style.contentVisibility = 'visible'; });   // 맞추는 동안은 건너뛰지 않게(건너뛴 줄은 글 · 크기를 못 읽음 — 빈 칸으로 잘못 숨김)
@@ -543,10 +548,7 @@ function apFitCards(cards) {   // 이 줄들만 맞춤: 빈 칸 숨기기 → �
   var L = apQA(cards, 'textarea.autoh'); L.forEach(function (el) { el.style.height = 'auto'; });
   var H = L.map(function (el) { return el.scrollHeight; }); L.forEach(function (el, i) { el.style.height = H[i] + 2 + 'px'; });   // = 30-core autoHAll
   pohBrFit(cards); if (typeof pohModeFit === 'function') pohModeFit(cards); if (typeof pohDaysFit === 'function') pohDaysFit(cards); if (typeof pohBrLineFit === 'function') pohBrLineFit(cards);
-  if (RDM === 's') {   // 새 디자인: 머리 줄이 두 줄로 꺾인 P\u004f 는 오른쪽 할 일 머리 · 번호 딱지도 같은 높이로(--rd-hh)
-    var HH = cards.map(function (c) { var hd = c.querySelector('.poh>.pohd'); return hd ? Math.round(hd.getBoundingClientRect().height / (window.ZM || 1)) : 0; });
-    cards.forEach(function (c, i) { var v = HH[i] && Math.abs(HH[i] - 34 * RDZ) > 1.5 ? HH[i] + 'px' : ''; if (c.style.getPropertyValue('--rd-hh') !== v) { if (v) c.style.setProperty('--rd-hh', v); else c.style.removeProperty('--rd-hh'); } });
-  }
+  rdHeadH(cards);
   cards.forEach(function (c) { c.classList.add('apfit'); });
   /* 맞춘 높이 기억 · 자리 높이로. 화면 위쪽 밖 줄이 커지면 그만큼 스크롤을 내려 보던 자리 그대로(크롬은 스스로 함 = overflow-anchor) */
   var fz = RDM ? fitZ() / RDZ : fitZ(), sc = document.querySelector('[data-sc="board"]'), top = sc ? sc.getBoundingClientRect().top : 0, anc = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'), dy = 0;   // 새 디자인: 줄(.apr) 자체는 안 줄이고 그 안 정보 표(.poh)만 줄임

@@ -91,7 +91,7 @@ if (SUJU) {
   /* manifest 는 제 것(168r4): 수주 앱 것을 같이 쓰면 아이패드 · 폰에서 "홈 화면에 추가"한 아이콘이 수주 앱 주소(start_url ../)로 열려 옛 화면이 나옴(12/22 사용자 "아이패드 앱으로 받는데 왜이럼?") */
   W2('index.html', T2(R('index.html')).replace('</title>', ' · 새 디자인</title>'));
   W2('sw.js', T2(R('sw.js')).replace("k.indexOf('sj-shell-') === 0", "k.indexOf('sjn-shell-') === 0"));   // 저장분 이름을 따로(sjn-) → 수주 앱 일꾼과 서로 안 지움
-  { const mf = JSON.parse(up(T(R('manifest.webmanifest')))); mf.name = mf.name + ' 새 디자인'; mf.short_name = '수주 새 디자인'; mf.background_color = mf.theme_color = '#e6e4de'; W2('manifest.webmanifest', JSON.stringify(mf, null, 2) + '\n'); }
+  { const mf = JSON.parse(up(T(R('manifest.webmanifest')))); mf.name = mf.name + ' 새 디자인'; mf.short_name = '수주 새 디자인'; mf.background_color = mf.theme_color = '#e5e4e1'; W2('manifest.webmanifest', JSON.stringify(mf, null, 2) + '\n'); }
   W2('version.json', JSON.stringify({ build: cfg.build, notes, notesAt, rd: rdB, rdNotes: RN }) + '\n');
   for (const f of ['privacy.html', 'terms.html']) W2(f, up(T(R(f))));
   console.log('suju/new (새 디자인) build', tag, 'app.css', fs.statSync(path.join(OUT2, 'app.css')).size);

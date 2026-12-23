@@ -2909,6 +2909,8 @@ html.sj .ctab.scraptab:not([aria-selected="true"]):hover{background:#c02a2a;colo
 html.sj .ctab.scraptab::after{display:none}
 html.sj .ctab.scraptab[aria-selected="true"]{background:var(--c-bg);color:#c62828;box-shadow:inset 0 3px 0 #d93636}
 html.sj .ctab.scraptab[aria-selected="true"]::before,html.sj .ctab.scraptab[aria-selected="true"]::after{display:block}
+/* 종이(수주 183, 검사 F248): 표가 A3 가로 안쪽보다 넓으면 폭에 맞춰 통째로 줄임. 전에는 맨 오른쪽 H 칸 글이 종이 밖으로 잘렸음 */
+@media print{.mpjw{width:fit-content;overflow:visible;max-width:none;border-color:#999}.mpj{zoom:var(--mpj-pz,1)}}
 
 /* 수주 147: 업체 머리 높이 절반 (12/21 사용자 "높이를 절반으로 줄여 · 이렇게 공간이 필요 없다고")
  * 경로 줄(전체 › 업체)을 제목 줄 왼쪽으로 합침 → 한 줄. 업체만 고른 화면은 경로 끝 업체 이름(바로 옆 제목과 같음)을 숨겨 "전체 ›  AMAT". 위 여백 18 → 6 */

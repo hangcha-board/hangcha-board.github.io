@@ -41,7 +41,8 @@ function sjItemPop(it) {
     ((IX.kids[id] || []).length ? '<button data-a="unlinkAll" data-id="' + id + '">나가는 연결 모두 끊기</button>' : '');
   del = lk + tplSaveBtn(it) + del;   // 수주 152(12/21 사용자 "이런거나 우클릭해서 '모듈로 추가'"): 저장 단추는 다시 메뉴에(이름 "모듈로 추가")
   if (P.chip && P.ap) return h + apPopHtml(it) + '</div>';   // 딱지 누름 = 누구 차례 · PIC · 부서 · 시점 · 출처만
-  if (r === 'head') return h + sjRowBtns('sjRowAdd', id) + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' +
+  var mv = pcvTouch() ? '<button data-a="sjMove" data-id="' + id + '" data-v="-1">위로 옮기기</button><button data-a="sjMove" data-id="' + id + '" data-v="1">아래로 옮기기</button>' : '';   // 손가락 기기에만(마우스는 끌기 · Alt+↑ ↓). 누른 뒤 메뉴가 그대로 떠 있어 이어서 누를 수 있음(검사 F139). ◆ 줄은 딸린 줄까지 통째로(r20)
+  if (r === 'head') return h + sjRowBtns('sjRowAdd', id) + mv + '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>' +
     (lean ? '' : sjSeg('종류', 'sjKind', id, [['ev', '일어난 일'], ['', '할 일'], ['if', '만약']], 'ev', { 'if': '이슈 머리줄은 만약이 될 수 없어' }) +
     '<button data-a="itEnd" data-id="' + id + '">끝 (이슈 통째로 끝난 것으로)</button>') + del;
   var k = sjK(it), kc = r === 'if' ? 'if' : k === 'ev' ? 'ev' : '', dis = {};
@@ -55,7 +56,7 @@ function sjItemPop(it) {
       sjSeg('다음 칸 잇기', 'sjNext', id, [['in', '← 내부'], ['me', '내 차례'], ['cu', '고객 →']], '');   // 사용자 12/17: 칸 순서대로, 누르면 이 줄을 옮기지 않고 그 칸에 화살표로 이은 다음 줄 + 입력칸(원래 앱 itWait · itToMe 규칙, 앞 줄 체크 안 함)
   } else if (k === 'ev') h += '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>';
   if (k !== 'ev') h += (r !== 'sub' && !lean ? planbBtn(it) : '') + '<button data-a="addSub" data-id="' + id + '">하위 항목 추가</button>';
-  if (pcvTouch()) h += '<button data-a="sjMove" data-id="' + id + '" data-v="-1">위로 옮기기</button><button data-a="sjMove" data-id="' + id + '" data-v="1">아래로 옮기기</button>';   // 손가락 기기에만(마우스는 끌기 · Alt+↑ ↓). 누른 뒤 메뉴가 그대로 떠 있어 이어서 누를 수 있음(검사 F139)
+  h += mv;
   if (r === 'seq' && k !== 'ev' && (sjParOk(it) || pcvTouch())) h += '<button data-a="sjPar" data-id="' + id + '" aria-pressed="' + !!it.par + '"' + (sjParOk(it) ? '' : ' disabled title="바로 위에 할 일이 없어"') + '>' + (it.par ? '✓ ' : '') + '윗줄과 동시에</button>';   // 손가락 기기에선 안 되는 줄에도 흐리게 둠: 옮기는 동안 메뉴 높이가 바뀌면 같은 자리에 다른 항목이 옴(검사 F218)
   return h + (lean ? '' : '<button data-a="itEnd" data-id="' + id + '">끝 (끝난 것으로 치우기)</button>') + del;
 }
@@ -450,6 +451,13 @@ if (!TOUCH) {
       else if (dest) { ui.cur = dest; sjMarkCur(); }
       return;
     }
+    /* 맨 아래 쓰는 줄("여기에 입력하세요")에서 Tab = Enter 와 같이 적고 커서는 쓰는 줄에, Shift+Tab = 적고 바로 윗줄을 고름(r20, 검사 F057 · F076 나머지: 글은 저장되는데 커서가 사라졌음). 빈 채 Tab 은 전처럼 옆 단추로 */
+    if (TB && a && a.tagName === 'TEXTAREA' && a.classList.contains('qline') && ENT[a.getAttribute('data-e')] && !ui.modal && !ui.menu && !ui.pop && (e.shiftKey || a.value.trim())) {
+      var qf = a.getAttribute('data-fk'); if (a.value.trim()) ENT[a.getAttribute('data-e')](a, e);
+      var q2 = document.querySelector('[data-fk="' + qf + '"]'), u2 = e.shiftKey && q2 && xcVert(q2, -1); e.preventDefault(); e.stopImmediatePropagation();
+      if (u2) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); sjGo(u2); } else if (q2 && document.activeElement !== q2) focusQuiet(q2);
+      return;
+    }
     if (!ui.cur || ui.modal || ui.menu || ui.pop) return;
     if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
     var cur = sjCellOf(ui.cur); if (!cur) { ui.cur = null; return; }
@@ -477,6 +485,12 @@ if (!TOUCH) {
     if (k.length === 1 && !e.repeat) { e.stopImmediatePropagation(); sjEditCur(); return; }   // 글자를 치면 그 칸 고치기 시작
   }, true);
 }
+/* 손가락 기기(아이패드에 키보드를 붙인 것)도 맨 아래 쓰는 줄에서 Tab = 적고 커서는 쓰는 줄에 그대로 */
+if (TOUCH && SJ) document.addEventListener('keydown', function (e) {
+  var a = e.target; if (e.key !== 'Tab' || e.shiftKey || e.isComposing || !a || a.tagName !== 'TEXTAREA' || !a.classList.contains('qline') || !ENT[a.getAttribute('data-e')] || !a.value.trim()) return;
+  var fk = a.getAttribute('data-fk'); e.preventDefault(); e.stopImmediatePropagation(); ENT[a.getAttribute('data-e')](a, e);
+  var q = document.querySelector('[data-fk="' + fk + '"]'); if (q && document.activeElement !== q) focusQuiet(q);
+}, true);
 /* 위 · 아래에 행 추가 단축키: 고른 칸(줄 · 배경 줄)이나 지금 고치는 칸 기준. 고치던 글은 저장하고 새 행으로 */
 function sjRowKey(a, dir) {
   if (a && a.tagName === 'TEXTAREA' && a.classList.contains('tedit')) {

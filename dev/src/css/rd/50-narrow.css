@@ -17,6 +17,11 @@
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomg .pomhl>.poc.pomxc{grid-column:m / end;grid-row:2;display:flex;flex-direction:row;align-items:flex-start;padding:0 8px 2px 0}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomc .poc.pomxc>.pok{display:block;flex:none;height:auto;margin:0;padding:0 5px 0 9px;font-size:11.5px;font-weight:500;line-height:26px;color:var(--rd-ink3);white-space:nowrap}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomc .poc.pomxc>.pocv{flex:1 1 auto}
+/* 표가 700 쯤이면(아이패드 가로 · 펼친 폴드) 비고는 금액 오른쪽 빈 자리(r20, 검사 F240). 이름 · 금액이 길어 자리가 모자란 PO(.rdx)는 전처럼 아랫줄 */
+.main.rdon.rdxr .poh:not(.rdx) .pomg .pomhl>.poc.pomxc{grid-column:x;grid-row:1;padding:0 6px 0 7px}
+.main.rdon.rdxr .poh:not(.rdx) .pomc .poc.pomxc>.pok{display:none}
+.main.rdon.rdxr .poh:not(.rdx) .rdmh>.h-x{display:block}
+.main.rdon.rdxr .poh .pomods>.posum>.pobnd>small{grid-column:x / end;grid-row:1;justify-self:start;padding:0 14px;line-height:30px}
 /* 사양(채널별 · 최대 처리 용량 · 처리 가스) → PLM Code */
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomg .pomdt.pombr{grid-column:m / end;grid-row:3}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomg .pomdt.pombr.poplmb{grid-row:4}
@@ -58,9 +63,9 @@
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc[data-f="date"]::before{content:var(--lb-dt,'도착일')}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc.podest::before{content:'도착지'}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc:is([data-f="pjShip"],[data-f="date"]){flex-wrap:wrap}
-.main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc>:is(.powu,.dwarn){flex:1 1 96px;padding:3px 4px}
+.main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc>:is(.powu,.dwarn){flex:1 1 96px;padding:3px 7px}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln>.pomq>.pomtt{white-space:normal;overflow:visible;line-height:18px;padding:4px 4px 4px 0}
-.main.rdon:is(.rdv,.rdn,.rdp) .poh .podest .trkro{padding:4px 0}
+.main.rdon:is(.rdv,.rdn,.rdp) .poh .podest .trkro{padding:4px 2px}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pow{padding-left:10px}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pow>*{min-width:0;max-width:100%;white-space:normal}
 /* 판매 구도 · Deliver to = 위아래로 */
@@ -69,9 +74,9 @@
 
 /* ════ .rdv: 넓은 폰 · 태블릿 세로 · 좁은 창 ════ */
 /* ① 기본: 윗줄 = 모니터와 같은 표(Main Tool 칸만 뺌). 모델명 칸은 이름이 길면 넓어지되 줄 폭을 넘지 않음 */
-.main.rdon:is(.rdv,.rdn) .poh .pomods{--gm:[no] 34px [m] min(calc(150px + var(--rd-mx,0px)), calc(100% - 306px)) [w sp] 0px [q] 72px [up] 96px [amt] 104px [x] minmax(0,1fr) [end]}
-.main.rdon:is(.rdv,.rdn) .poh .pomods.chi{--gm:[no] 34px [m] min(calc(150px + var(--rd-mx,0px)), calc(100% - 384px)) [w sp] 78px [q] 72px [up] 96px [amt] 104px [x] minmax(0,1fr) [end]}
-.main.rdon:is(.rdv,.rdn) .poh .pomods.scr{--gm:[no] 34px [m] min(calc(130px + var(--rd-mx,0px)), calc(100% - 446px)) [w] 104px [sp] 68px [q] 62px [up] 84px [amt] 94px [x] minmax(0,1fr) [end]}
+.main.rdon:is(.rdv,.rdn) .poh .pomods{--gm:[no] 34px [m] min(calc(150px + var(--rd-mx,0px)), calc(100% - 306px - var(--rd-ux,0px) - var(--rd-ax,0px))) [w sp] 0px [q] 72px [up] calc(96px + var(--rd-ux,0px)) [amt] calc(104px + var(--rd-ax,0px)) [x] minmax(0,1fr) [end]}
+.main.rdon:is(.rdv,.rdn) .poh .pomods.chi{--gm:[no] 34px [m] min(calc(150px + var(--rd-mx,0px)), calc(100% - 384px - var(--rd-ux,0px) - var(--rd-ax,0px))) [w sp] 78px [q] 72px [up] calc(96px + var(--rd-ux,0px)) [amt] calc(104px + var(--rd-ax,0px)) [x] minmax(0,1fr) [end]}
+.main.rdon:is(.rdv,.rdn) .poh .pomods.scr{--gm:[no] 34px [m] min(calc(130px + var(--rd-mx,0px)), calc(100% - 446px - var(--rd-ux,0px) - var(--rd-ax,0px))) [w] 104px [sp] 68px [q] 62px [up] calc(84px + var(--rd-ux,0px)) [amt] calc(94px + var(--rd-ax,0px)) [x] minmax(0,1fr) [end]}
 .main.rdon:is(.rdv,.rdn) .poh .rdmh>:is(.h-x,.h-ar,.h-mt,.h-chm,.h-p,.h-s){display:none}
 .main.rdon:is(.rdv,.rdn) .poh .pomc{padding:1px 0 3px}
 .main.rdon:is(.rdv,.rdn) .poh .pochs{grid-template-columns:46px min(calc(118px + var(--rd-mx,0px)), calc(100% - 382px)) 136px 96px 104px}
@@ -95,6 +100,7 @@
 /* ════ .rdp: 폰 ════ */
 /* ① 기본: 칸마다 이름표 위 · 값 아래. 격자 = 줄 번호 26 + 여섯 칸 */
 .main.rdon.rdp .poh .pomods,.main.rdon.rdp .poh .pomods.chi,.main.rdon.rdp .poh .pomods.scr{--gm:[no] 26px [m c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4] minmax(0,1fr) [c5] minmax(0,1fr) [c6] minmax(0,1fr) [end]}
+.main.rdon.rdp .poh.rdul .pomods:is(.pomods,.chi,.scr){--gm:[no] 26px [m c1] minmax(0,.75fr) [c2] minmax(0,.75fr) [c3] minmax(0,1.02fr) [c4] minmax(0,1.02fr) [c5] minmax(0,1.23fr) [c6] minmax(0,1.23fr) [end]}   /* 단가 · 금액이 길면 수량 칸을 줄여 그 둘을 넓힘(r20, 검사 F237) */
 .main.rdon.rdp .poh .rdmh{display:none}
 .main.rdon.rdp .poh .pomc{padding:3px 4px 4px 0}
 .main.rdon.rdp .poh .pomno{grid-row:1;height:41px;align-items:flex-end;padding:0 0 4px 9px}
@@ -270,7 +276,7 @@
   html.rd .main .spect .specr:not(.spech)>.specc:not(.specno):nth-child(-n+6){border-bottom-style:dashed}
   html.rd .main .spect .specnew>.specc{border-bottom:0}
   html.rd .main .spect .specc.c-x{grid-column:2 / -1;border-right:0;gap:8px}
-  html.rd .main .spect .specc.c-x::before{content:"비고";flex:none;padding-left:6px;font-size:11.5px;font-weight:600;color:var(--rd-ink3,#7a776f)}
+  html.rd .main .spect .specc.c-x::before{content:"비고";flex:none;padding-left:6px;font-size:11.5px;font-weight:600;color:var(--rd-ink3,#787773)}
 }
 @media (max-width:700px){
   html.rd .main .spect{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
@@ -280,7 +286,7 @@
   html.rd .main .spect .specr>.specc:nth-child(6){border-right:0}
   html.rd .main .spect .specr>.specc:nth-child(5){border-right:1px solid var(--sj-line)}
   html.rd .main .spect .specc:is(.c-k,.c-m,.c-w,.c-n,.c-cap){flex-direction:column;align-items:stretch;justify-content:flex-start}
-  html.rd .main .spect .specc:is(.c-k,.c-m,.c-w,.c-n,.c-cap)::before{padding:3px 6px 0;font-size:11px;font-weight:600;line-height:14px;color:var(--rd-ink3,#7a776f);white-space:nowrap}
+  html.rd .main .spect .specc:is(.c-k,.c-m,.c-w,.c-n,.c-cap)::before{padding:3px 6px 0;font-size:11px;font-weight:600;line-height:14px;color:var(--rd-ink3,#787773);white-space:nowrap}
   html.rd .main .spect .specc.c-k::before{content:"제품"}
   html.rd .main .spect .specc.c-m::before{content:"모델명"}
   html.rd .main .spect .specc.c-w::before{content:"방식"}
@@ -306,6 +312,8 @@
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.apfold,.sjdate,.sjw,.appic,.tdate,.pm,.comemo,.poprcq,.posud,.poadd,.rtw,.coplus,.rmnew){position:relative}
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.sjdate,.sjw,.appic,.tdate,.comemo,.posud,.poadd,.coplus,.rmnew)::after{content:"";position:absolute;inset:-7px -3px}
   html.rd .main :is(.apfold,.pm,.poprcq,.rtw)::after{content:"";position:absolute;inset:-7px}
+  html.sj.rd .main .ln.ln>input[type=checkbox]{position:relative}
+  html.sj.rd .main .ln.ln>input[type=checkbox]::after{content:"";position:absolute;inset:-8px -4px -8px -10px}   /* 할 일 체크 칸 13×13 → 눌리는 자리 27×29(r20, 검사 F138: 살짝 빗나가면 체크 대신 글 고치기가 열렸음) */
   html.rd .main .poprcq::after{left:0}   /* 왼쪽에 붙은 "공정 ▾" 칸의 끝을 안 가로챔(r19, 검사 F235) */
   html.rd .main .ud[data-a]::before{content:"";position:absolute;inset:-12px -12px -12px 0}
   html.rd .main.rdon:is(.rdn,.rdv) .poh .pohend>.ud[data-a]{margin-left:9px}

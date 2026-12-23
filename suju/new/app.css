@@ -2911,6 +2911,8 @@ html.sj .ctab.scraptab:not([aria-selected="true"]):hover{background:#c02a2a;colo
 html.sj .ctab.scraptab::after{display:none}
 html.sj .ctab.scraptab[aria-selected="true"]{background:var(--c-bg);color:#c62828;box-shadow:inset 0 3px 0 #d93636}
 html.sj .ctab.scraptab[aria-selected="true"]::before,html.sj .ctab.scraptab[aria-selected="true"]::after{display:block}
+/* 종이(수주 183, 검사 F248): 표가 A3 가로 안쪽보다 넓으면 폭에 맞춰 통째로 줄임. 전에는 맨 오른쪽 H 칸 글이 종이 밖으로 잘렸음 */
+@media print{.mpjw{width:fit-content;overflow:visible;max-width:none;border-color:#999}.mpj{zoom:var(--mpj-pz,1)}}
 
 /* 수주 147: 업체 머리 높이 절반 (12/21 사용자 "높이를 절반으로 줄여 · 이렇게 공간이 필요 없다고")
  * 경로 줄(전체 › 업체)을 제목 줄 왼쪽으로 합침 → 한 줄. 업체만 고른 화면은 경로 끝 업체 이름(바로 옆 제목과 같음)을 숨겨 "전체 ›  AMAT". 위 여백 18 → 6 */
@@ -4673,29 +4675,29 @@ html.sj.sj .mcard.tcard.tdone .mhd.mhd{background:var(--k-hd-ok)!important;borde
  * 색 · 모서리 값은 이 파일에만(--rd-* · 옛 체계 --k-* 를 새 값으로). 다른 파일은 var()만. */
 html.sj{
   /* 바닥 · 종이 · 선 (따뜻한 회색 한 계열) */
-  --rd-floor:#e6e4de;        /* 화면 바닥 */
+  --rd-floor:#e5e4e1;        /* 화면 바닥 */
   --rd-paper:#ffffff;        /* 종이(카드 · 표) */
   --rd-void:#f1f0ed;         /* 카드 안에서 아무 칸도 없는 자리 */
-  --rd-side:#f1efea;         /* 왼쪽 목록 바닥 */
-  --rd-th:#f4f2ed;           /* 이름표 칸(표 머리) */
-  --rd-th2:#eae7e0;          /* 구역 머리(1 기본 …) */
-  --rd-grid:#e3e0d9;         /* 칸 사이 가는 선 */
-  --rd-rule:#cdc9c0;         /* 구역 사이 선 */
-  --rd-edge:#b3aea3;         /* 카드 바깥 테 */
+  --rd-side:#f0efed;         /* 왼쪽 목록 바닥 */
+  --rd-th:#f3f2f0;           /* 이름표 칸(표 머리) */
+  --rd-th2:#e8e7e4;          /* 구역 머리(1 기본 …) */
+  --rd-grid:#e1e0dd;         /* 칸 사이 가는 선 */
+  --rd-rule:#cbc9c5;         /* 구역 사이 선 */
+  --rd-edge:#b0aea9;         /* 카드 바깥 테 */
   /* 먹 */
   --rd-ink:#1b1a17;
-  --rd-ink2:#45433d;
-  --rd-ink3:#6d6a62;
-  --rd-ink4:#99958b;
+  --rd-ink2:#444340;
+  --rd-ink3:#6b6a66;
+  --rd-ink4:#979591;
   --rd-hd:#24231f;           /* 머리 줄 · 고른 것 */
-  --rd-hd2:#3a3833;          /* 올렸을 때 */
+  --rd-hd2:#393836;          /* 올렸을 때 */
   /* 헤딩 계층(177r12 → 177r13) — 쓰는 곳은 60-tiers.css. 12/23 사용자 "높은 계층이 디폴트로 많이 진하고 점점 낮추는 거 그라데이션으로",
    * 177r12(PO 줄까지 진한 갈회색) = "아오 씨발 진짜 이게 디자인이 이게 맞냐?" → 갈색기를 빼고 먹색 한 계열로, 줄 수가 많은 계층일수록 면을 가볍게.
    * 1 업체 → 2 P/O 카드 머리 → 2s 목록의 P/O 줄(여러 줄이라 옅은 면) → 3 구역(기본 · 선적 · Set-up) → 4 칸 이름. -h = 올렸을 때 */
   --rd-l1:var(--rd-hd); --rd-l1-h:#3b3a36;
   --rd-l2:#474642; --rd-l2-h:#373633;
-  --rd-l2s:#edebe7; --rd-l2s-h:#e1dfda;
-  --rd-l3:#d8d6d1; --rd-l3-h:#cccac4;
+  --rd-l2s:#ecebe9; --rd-l2s-h:#e0dfdd;
+  --rd-l3:#d7d6d4; --rd-l3-h:#cbcac7;
   --rd-l4:#f0eeeb;
   /* 상태(뜻이 있는 색) */
   --rd-red:#d92d20; --rd-red-tx:#b42318; --rd-red-bg:#fdefed; --rd-red-bd:#f3b7b0;
@@ -4710,8 +4712,8 @@ html.sj{
   /* 왼쪽 목록 = 밝은 면 + 먹 글, 고른 줄 = 먹색 면 + 흰 글 */
   --k-nav:var(--rd-side); --k-nav-bd:var(--rd-rule); --k-nav-line:rgba(27,26,23,.10);
   --k-nav-tx:var(--rd-ink); --k-nav-tx2:var(--rd-ink2); --k-nav-tx3:var(--rd-ink3); --k-nav-link:var(--rd-ink);
-  --k-nav-hover:rgba(27,26,23,.06); --k-nav-btn-bd:#c9c5bc; --k-nav-btn-bg:var(--rd-paper);
-  --k-nav-tree:#c2c0ba; --k-nav-ico:#99958b; --k-nav-ico2:#6d6a62; --k-nav-r:5px;
+  --k-nav-hover:rgba(27,26,23,.06); --k-nav-btn-bd:#c7c5c1; --k-nav-btn-bg:var(--rd-paper);
+  --k-nav-tree:#c1c0bd; --k-nav-ico:#979591; --k-nav-ico2:#6b6a66; --k-nav-r:5px;
   --k-cnt-bg:rgba(27,26,23,.09); --k-cnt-tx:var(--rd-ink2); --k-cnt-r:999px;
   --k-nav-sel:var(--rd-hd); --k-nav-on-sel:#ffffff; --k-nav-on-sel2:rgba(255,255,255,.72); --k-nav-sel-sh:none;
   --k-nav-danger:var(--rd-red); --k-nav-warn:var(--rd-amb); --k-nav-tag-bg:rgba(27,26,23,.09); --k-nav-tag-tx:var(--rd-ink2);
@@ -4735,9 +4737,9 @@ html.sj{
   --k-ring:rgba(27,26,23,.16);
   --k-focus:0 0 0 2px rgba(27,26,23,.16), inset 0 0 0 1px #1b1a17;
   /* 적는 칸 · 단추 */
-  --k-f-bg:#ffffff; --k-f-bg-top:#ffffff; --k-f-bg-h:#ffffff; --k-f-bd:#d6d2c9; --k-f-bdb:#c4bfb5; --k-f-bd-h:var(--rd-ink3); --k-f-r:var(--rd-r); --k-f-sh:none; --k-f-on:#e4e0d7;
-  --k-btn-bg:#ffffff; --k-btn-bd:#c9c5bc; --k-btn-tx:var(--rd-ink); --k-btn-r:var(--rd-r); --k-btn-sh:none;
-  --k-chk-bd:#aaa59a; --k-chk-r:3px; --k-chk-on:#85817a;
+  --k-f-bg:#ffffff; --k-f-bg-top:#ffffff; --k-f-bg-h:#ffffff; --k-f-bd:#d4d2ce; --k-f-bdb:#c1bfbb; --k-f-bd-h:var(--rd-ink3); --k-f-r:var(--rd-r); --k-f-sh:none; --k-f-on:#e2e0dc;
+  --k-btn-bg:#ffffff; --k-btn-bd:#c7c5c1; --k-btn-tx:var(--rd-ink); --k-btn-r:var(--rd-r); --k-btn-sh:none;
+  --k-chk-bd:#a7a5a0; --k-chk-r:3px; --k-chk-on:#83817e;
   --k-fill:var(--rd-th); --k-fill-h:var(--rd-th2); --k-hover:rgba(27,26,23,.05);
   /* 상태 */
   --k-danger:var(--rd-red); --k-danger-bold:var(--rd-red); --k-danger-h:#b42318; --k-danger-tx:var(--rd-red-tx); --k-danger-soft:var(--rd-red-bg); --k-danger-bd:var(--rd-red-bd); --k-on-danger:#ffffff;
@@ -4753,8 +4755,8 @@ html.sj{
 }
 /* 옛 뿌리 눈금(회색 · 강조 · 딱지) 중 --k-* 로 안 이어진 것 → 같은 따뜻한 회색 · 먹색으로 */
 html.sj{
-  --s1:#fdfdfc; --s2:#f9f8f6; --s3:#f1efeb; --s4:#e9e7e1; --s5:#e2dfd8; --s6:#dbd7cf; --s7:#cfcbc2; --s8:#bbb6ab; --s9:#8e8a80; --s10:#827e75; --s11:#63605a; --s12:#1f1e1b;
-  --a2:#f7f6f3; --a5:#dcd9d1; --a7:#b9b5aa; --a8:#9c978c; --a12:var(--rd-ink); --indigo:var(--rd-hd);
+  --s1:#fdfdfc; --s2:#f9f8f6; --s3:#f0efed; --s4:#e8e7e4; --s5:#e0dfdc; --s6:#d9d7d4; --s7:#cdcbc7; --s8:#b8b6b1; --s9:#8c8a86; --s10:#807e7a; --s11:#61605d; --s12:#1f1e1b;
+  --a2:#f7f6f3; --a5:#dad9d5; --a7:#b7b5b0; --a8:#999792; --a12:var(--rd-ink); --indigo:var(--rd-hd);
   --c-head:var(--rd-th); --c-well:var(--rd-th); --c-track:var(--rd-th); --c-press:var(--rd-th2); --c-faint:var(--rd-ink4); --sunken:var(--rd-th); --press:var(--rd-th2);
   --co-bg:var(--rd-hd); --co-bar:var(--rd-hd2);
 }
@@ -4792,7 +4794,7 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.sj.sj .ctab.ctab[aria-selected="true"]:not(.tdrag) small{color:rgba(255,255,255,.72)!important}
   /* 끝냄 체크 칸은 어디서나 같은 색(검사 F126): 할 일 판 · 모듈 틀 · 간단히 보기 · Memo · Scrap Paper. 급한 정도 · 실패 색은 제 규칙 그대로 */
   html.sj.sj :is(.sudpop .pgchk,.memor input[type=checkbox]){width:13px!important;height:13px!important}
-  html.sj.sj :is(.ln:not(.sjfail,.isnow),.memor,.sudpop) input[type=checkbox]:not(:checked){border-color:var(--k-chk-bd)!important}   /* 안 끝낸 칸 테도 한 색 · 한 크기(F183) */
+  html.sj.sj :is(.ln:not(.sjfail,.isnow.u-y),.memor,.sudpop) input[type=checkbox]:not(:checked){border-color:var(--k-chk-bd)!important}   /* 안 끝낸 칸 테도 한 색 · 한 크기(F183) */
   html.sj.sj :is(.ln:not(.sjfail),.memor,.sudpop) input[type=checkbox]:checked{background-color:var(--k-chk-on)!important;border-color:var(--k-chk-on)!important}
   /* 끝낸 줄 번호: 흰 글이 연한 회색에 묻혀 안 보였음(F125) */
   html.sj.sj .main.sj .apnum.d{background:var(--rd-th2)!important;color:var(--rd-ink2)!important}
@@ -4868,7 +4870,8 @@ html.rd .rail .rco>.ri .tx{white-space:normal;overflow:visible;text-overflow:cli
 /* 폭 끌기 손잡이 = 할 일 칸 왼쪽 경계 */
 .main.rdon .rdrw{position:absolute;top:0;bottom:0;left:-5px;width:9px;z-index:4;cursor:col-resize}
 .main.rdon .rdrw::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:3px;background:transparent;transition:background .12s}
-.main.rdon .rdrw:hover::after,html.tkrwing .main.rdon .rdrw::after{background:var(--rd-ink3)}
+@media (hover:hover){.main.rdon .rdrw:hover::after{background:var(--rd-ink3)}}   /* 손가락 화면에 :hover 가 있으면 크롬이 옆 체크 칸을 누른 것까지 손잡이로 보냄(r20) */
+html.tkrwing .main.rdon .rdrw::after{background:var(--rd-ink3)}
 
 /* 접기(머리 줄 화살표 · 처음엔 다 펼침): 정보 표를 접으면 그 자리 = 한 줄 요약(.rdg), 할 일을 접으면 = 다음 할 일 한 줄(.rdnx) */
 .main.rdon .apr.rdb.ft>.rdtk{align-self:start}
@@ -5009,9 +5012,9 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
  * 한 모델 = 1줄(위 칸들) + 2줄(채널 사양 · 스크러버 사양) + 3줄(PLM Code). 요소는 그대로 두고(display:contents) 칸만 격자 자리에 놓음 */
 .main.rdon .poh .pomodf{display:block;margin:0;padding:0}
 .main.rdon .poh .pomods{display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;row-gap:0;
-  --gm:[no] var(--c0) [m] calc(150px + var(--rd-mx,0px)) [w sp] 0px [q] 72px [up] 96px [amt] 104px [x] minmax(0,1fr) [ar] 36px [mt] calc(140px + var(--rd-tx,0px)) [chm p] 84px [s] 180px [end]}
-.main.rdon .poh .pomods.chi{--gm:[no] var(--c0) [m] calc(150px + var(--rd-mx,0px)) [w sp] 78px [q] 72px [up] 96px [amt] 104px [x] minmax(0,1fr) [ar] 36px [mt] calc(136px + var(--rd-tx,0px)) [chm p] 80px [s] 176px [end]}
-.main.rdon .poh .pomods.scr{--gm:[no] var(--c0) [m] calc(130px + var(--rd-mx,0px)) [w] 100px [sp] 68px [q] 62px [up] 84px [amt] 94px [x] minmax(0,1fr) [ar] 28px [mt] calc(112px + var(--rd-tx,0px)) [chm] 80px [p] 68px [s] 140px [end]}
+  --gm:[no] var(--c0) [m] calc(150px + var(--rd-mx,0px)) [w sp] 0px [q] 72px [up] calc(96px + var(--rd-ux,0px)) [amt] calc(104px + var(--rd-ax,0px)) [x] minmax(0,1fr) [ar] 36px [mt] calc(140px + var(--rd-tx,0px)) [chm p] 84px [s] 180px [end]}
+.main.rdon .poh .pomods.chi{--gm:[no] var(--c0) [m] calc(150px + var(--rd-mx,0px)) [w sp] 78px [q] 72px [up] calc(96px + var(--rd-ux,0px)) [amt] calc(104px + var(--rd-ax,0px)) [x] minmax(0,1fr) [ar] 36px [mt] calc(136px + var(--rd-tx,0px)) [chm p] 80px [s] 176px [end]}
+.main.rdon .poh .pomods.scr{--gm:[no] var(--c0) [m] calc(130px + var(--rd-mx,0px)) [w] 100px [sp] 68px [q] 62px [up] calc(84px + var(--rd-ux,0px)) [amt] calc(94px + var(--rd-ax,0px)) [x] minmax(0,1fr) [ar] 28px [mt] calc(112px + var(--rd-tx,0px)) [chm] 80px [p] 68px [s] 140px [end]}
 .main.rdon .poh .pombx{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent}
 .main.rdon .poh :is(.pomhd,.rdmh,.pomc){display:grid;grid-template-columns:var(--gm);margin:0;padding:0;border:0;border-radius:0}
 /* 머리 1: 우리 장비 | 물리는 Main Tool */
@@ -5357,6 +5360,11 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomg .pomhl>.poc.pomxc{grid-column:m / end;grid-row:2;display:flex;flex-direction:row;align-items:flex-start;padding:0 8px 2px 0}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomc .poc.pomxc>.pok{display:block;flex:none;height:auto;margin:0;padding:0 5px 0 9px;font-size:11.5px;font-weight:500;line-height:26px;color:var(--rd-ink3);white-space:nowrap}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomc .poc.pomxc>.pocv{flex:1 1 auto}
+/* 표가 700 쯤이면(아이패드 가로 · 펼친 폴드) 비고는 금액 오른쪽 빈 자리(r20, 검사 F240). 이름 · 금액이 길어 자리가 모자란 PO(.rdx)는 전처럼 아랫줄 */
+.main.rdon.rdxr .poh:not(.rdx) .pomg .pomhl>.poc.pomxc{grid-column:x;grid-row:1;padding:0 6px 0 7px}
+.main.rdon.rdxr .poh:not(.rdx) .pomc .poc.pomxc>.pok{display:none}
+.main.rdon.rdxr .poh:not(.rdx) .rdmh>.h-x{display:block}
+.main.rdon.rdxr .poh .pomods>.posum>.pobnd>small{grid-column:x / end;grid-row:1;justify-self:start;padding:0 14px;line-height:30px}
 /* 사양(채널별 · 최대 처리 용량 · 처리 가스) → PLM Code */
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomg .pomdt.pombr{grid-column:m / end;grid-row:3}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomg .pomdt.pombr.poplmb{grid-row:4}
@@ -5398,9 +5406,9 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc[data-f="date"]::before{content:var(--lb-dt,'도착일')}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc.podest::before{content:'도착지'}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc:is([data-f="pjShip"],[data-f="date"]){flex-wrap:wrap}
-.main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc>:is(.powu,.dwarn){flex:1 1 96px;padding:3px 4px}
+.main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc>:is(.powu,.dwarn){flex:1 1 96px;padding:3px 7px}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln>.pomq>.pomtt{white-space:normal;overflow:visible;line-height:18px;padding:4px 4px 4px 0}
-.main.rdon:is(.rdv,.rdn,.rdp) .poh .podest .trkro{padding:4px 0}
+.main.rdon:is(.rdv,.rdn,.rdp) .poh .podest .trkro{padding:4px 2px}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pow{padding-left:10px}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pow>*{min-width:0;max-width:100%;white-space:normal}
 /* 판매 구도 · Deliver to = 위아래로 */
@@ -5409,9 +5417,9 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 
 /* ════ .rdv: 넓은 폰 · 태블릿 세로 · 좁은 창 ════ */
 /* ① 기본: 윗줄 = 모니터와 같은 표(Main Tool 칸만 뺌). 모델명 칸은 이름이 길면 넓어지되 줄 폭을 넘지 않음 */
-.main.rdon:is(.rdv,.rdn) .poh .pomods{--gm:[no] 34px [m] min(calc(150px + var(--rd-mx,0px)), calc(100% - 306px)) [w sp] 0px [q] 72px [up] 96px [amt] 104px [x] minmax(0,1fr) [end]}
-.main.rdon:is(.rdv,.rdn) .poh .pomods.chi{--gm:[no] 34px [m] min(calc(150px + var(--rd-mx,0px)), calc(100% - 384px)) [w sp] 78px [q] 72px [up] 96px [amt] 104px [x] minmax(0,1fr) [end]}
-.main.rdon:is(.rdv,.rdn) .poh .pomods.scr{--gm:[no] 34px [m] min(calc(130px + var(--rd-mx,0px)), calc(100% - 446px)) [w] 104px [sp] 68px [q] 62px [up] 84px [amt] 94px [x] minmax(0,1fr) [end]}
+.main.rdon:is(.rdv,.rdn) .poh .pomods{--gm:[no] 34px [m] min(calc(150px + var(--rd-mx,0px)), calc(100% - 306px - var(--rd-ux,0px) - var(--rd-ax,0px))) [w sp] 0px [q] 72px [up] calc(96px + var(--rd-ux,0px)) [amt] calc(104px + var(--rd-ax,0px)) [x] minmax(0,1fr) [end]}
+.main.rdon:is(.rdv,.rdn) .poh .pomods.chi{--gm:[no] 34px [m] min(calc(150px + var(--rd-mx,0px)), calc(100% - 384px - var(--rd-ux,0px) - var(--rd-ax,0px))) [w sp] 78px [q] 72px [up] calc(96px + var(--rd-ux,0px)) [amt] calc(104px + var(--rd-ax,0px)) [x] minmax(0,1fr) [end]}
+.main.rdon:is(.rdv,.rdn) .poh .pomods.scr{--gm:[no] 34px [m] min(calc(130px + var(--rd-mx,0px)), calc(100% - 446px - var(--rd-ux,0px) - var(--rd-ax,0px))) [w] 104px [sp] 68px [q] 62px [up] calc(84px + var(--rd-ux,0px)) [amt] calc(94px + var(--rd-ax,0px)) [x] minmax(0,1fr) [end]}
 .main.rdon:is(.rdv,.rdn) .poh .rdmh>:is(.h-x,.h-ar,.h-mt,.h-chm,.h-p,.h-s){display:none}
 .main.rdon:is(.rdv,.rdn) .poh .pomc{padding:1px 0 3px}
 .main.rdon:is(.rdv,.rdn) .poh .pochs{grid-template-columns:46px min(calc(118px + var(--rd-mx,0px)), calc(100% - 382px)) 136px 96px 104px}
@@ -5435,6 +5443,7 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 /* ════ .rdp: 폰 ════ */
 /* ① 기본: 칸마다 이름표 위 · 값 아래. 격자 = 줄 번호 26 + 여섯 칸 */
 .main.rdon.rdp .poh .pomods,.main.rdon.rdp .poh .pomods.chi,.main.rdon.rdp .poh .pomods.scr{--gm:[no] 26px [m c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4] minmax(0,1fr) [c5] minmax(0,1fr) [c6] minmax(0,1fr) [end]}
+.main.rdon.rdp .poh.rdul .pomods:is(.pomods,.chi,.scr){--gm:[no] 26px [m c1] minmax(0,.75fr) [c2] minmax(0,.75fr) [c3] minmax(0,1.02fr) [c4] minmax(0,1.02fr) [c5] minmax(0,1.23fr) [c6] minmax(0,1.23fr) [end]}   /* 단가 · 금액이 길면 수량 칸을 줄여 그 둘을 넓힘(r20, 검사 F237) */
 .main.rdon.rdp .poh .rdmh{display:none}
 .main.rdon.rdp .poh .pomc{padding:3px 4px 4px 0}
 .main.rdon.rdp .poh .pomno{grid-row:1;height:41px;align-items:flex-end;padding:0 0 4px 9px}
@@ -5610,7 +5619,7 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
   html.rd .main .spect .specr:not(.spech)>.specc:not(.specno):nth-child(-n+6){border-bottom-style:dashed}
   html.rd .main .spect .specnew>.specc{border-bottom:0}
   html.rd .main .spect .specc.c-x{grid-column:2 / -1;border-right:0;gap:8px}
-  html.rd .main .spect .specc.c-x::before{content:"비고";flex:none;padding-left:6px;font-size:11.5px;font-weight:600;color:var(--rd-ink3,#7a776f)}
+  html.rd .main .spect .specc.c-x::before{content:"비고";flex:none;padding-left:6px;font-size:11.5px;font-weight:600;color:var(--rd-ink3,#787773)}
 }
 @media (max-width:700px){
   html.rd .main .spect{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
@@ -5620,7 +5629,7 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
   html.rd .main .spect .specr>.specc:nth-child(6){border-right:0}
   html.rd .main .spect .specr>.specc:nth-child(5){border-right:1px solid var(--sj-line)}
   html.rd .main .spect .specc:is(.c-k,.c-m,.c-w,.c-n,.c-cap){flex-direction:column;align-items:stretch;justify-content:flex-start}
-  html.rd .main .spect .specc:is(.c-k,.c-m,.c-w,.c-n,.c-cap)::before{padding:3px 6px 0;font-size:11px;font-weight:600;line-height:14px;color:var(--rd-ink3,#7a776f);white-space:nowrap}
+  html.rd .main .spect .specc:is(.c-k,.c-m,.c-w,.c-n,.c-cap)::before{padding:3px 6px 0;font-size:11px;font-weight:600;line-height:14px;color:var(--rd-ink3,#787773);white-space:nowrap}
   html.rd .main .spect .specc.c-k::before{content:"제품"}
   html.rd .main .spect .specc.c-m::before{content:"모델명"}
   html.rd .main .spect .specc.c-w::before{content:"방식"}
@@ -5646,6 +5655,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.apfold,.sjdate,.sjw,.appic,.tdate,.pm,.comemo,.poprcq,.posud,.poadd,.rtw,.coplus,.rmnew){position:relative}
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.sjdate,.sjw,.appic,.tdate,.comemo,.posud,.poadd,.coplus,.rmnew)::after{content:"";position:absolute;inset:-7px -3px}
   html.rd .main :is(.apfold,.pm,.poprcq,.rtw)::after{content:"";position:absolute;inset:-7px}
+  html.sj.rd .main .ln.ln>input[type=checkbox]{position:relative}
+  html.sj.rd .main .ln.ln>input[type=checkbox]::after{content:"";position:absolute;inset:-8px -4px -8px -10px}   /* 할 일 체크 칸 13×13 → 눌리는 자리 27×29(r20, 검사 F138: 살짝 빗나가면 체크 대신 글 고치기가 열렸음) */
   html.rd .main .poprcq::after{left:0}   /* 왼쪽에 붙은 "공정 ▾" 칸의 끝을 안 가로챔(r19, 검사 F235) */
   html.rd .main .ud[data-a]::before{content:"";position:absolute;inset:-12px -12px -12px 0}
   html.rd .main.rdon:is(.rdn,.rdv) .poh .pohend>.ud[data-a]{margin-left:9px}
@@ -5671,7 +5682,7 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
   html.sj.sj.rd .rail .rco>.ri[data-id]{background:var(--rd-l1)!important;
     --k-nav-tx:#fff;--k-nav-tx2:rgba(255,255,255,.82);--k-nav-tx3:rgba(255,255,255,.76);--k-nav-ico:rgba(255,255,255,.45);--k-nav-ico2:rgba(255,255,255,.82);--k-cnt-bg:rgba(255,255,255,.2);--k-cnt-tx:#fff}
   html.sj.sj.rd .rail .rco>.ri[data-id]:hover{background:var(--rd-l1-h)!important}
-  html.sj.sj.rd .rail .ri.k{--k-nav-tx:var(--rd-ink);--k-nav-tx2:var(--rd-ink);--k-nav-tx3:#5b5953;--k-nav-tag-bg:rgba(27,26,23,.1);--k-nav-tag-tx:var(--rd-ink2);--k-nav-danger:var(--rd-red-tx);--k-nav-warn:var(--rd-amb-tx);--k-cnt-bg:rgba(27,26,23,.12);--k-cnt-tx:var(--rd-ink)}
+  html.sj.sj.rd .rail .ri.k{--k-nav-tx:var(--rd-ink);--k-nav-tx2:var(--rd-ink);--k-nav-tx3:#5a5956;--k-nav-tag-bg:rgba(27,26,23,.1);--k-nav-tag-tx:var(--rd-ink2);--k-nav-danger:var(--rd-red-tx);--k-nav-warn:var(--rd-amb-tx);--k-cnt-bg:rgba(27,26,23,.12);--k-cnt-tx:var(--rd-ink)}
   html.sj.sj.rd .rail .ri.k:not(.k2){background:var(--rd-l2s)!important;border-radius:0!important}
   html.sj.sj.rd .rail .ri.k:not(.k2):hover{background:var(--rd-l2s-h)!important}
   html.sj.sj.rd .rail .rkids.d1>.rk:last-child>.ri.k:last-child{border-radius:0 0 4px 4px!important}
@@ -5815,6 +5826,27 @@ html.rd .rail :is(.ri,.rall,.rmini,.rk):focus-visible{outline:2px solid var(--rd
   html.sj.sj .main.sj.rdon .rdtk .aphd>.ln.ln.delmark{outline:0!important;box-shadow:none!important}
 }
 @layer rdtop{ html.sj.sj .main.rdon.rds .apr.rdb:not(.fp)>.poh{background:var(--rd-paper)!important} }   /* 표 = 늘 흰 종이(아래 빈 자리만 --rd-void). 칸 사이로 바닥색이 비치지 않게 */
+
+/* ════ r20 ════ */
+/* 좁은 배치에서도 "물리는 Main Tool" = "우리 장비" 와 같은 계층 → 같은 면(검사 F209). 판매 구도 · Deliver to 처럼 왼쪽 머리 칸, 폰은 한 줄 띠. 폰의 판매 구도 · Deliver to 머리는 왼쪽 맞춤 */
+.main.rdon:is(.rdv,.rdn) .poh .pomods .pomc>.poar{grid-row:5 / span 2;align-self:stretch;align-items:flex-start;box-sizing:border-box;width:124px;height:auto;margin:2px 0 -3px;padding:1px 0 0 9px;border-top:1px solid var(--rd-grid);background:var(--rd-l3)}
+.main.rdon.rdn .poh .pomods .pomc>.poar{width:114px}
+.main.rdon:is(.rdv,.rdn) .poh .pomods .pomc>.poar>em{font-weight:700;color:var(--rd-ink)}
+.main.rdon.rdp .poh .pomods .pomc>.poar{height:26px;border-top:1px solid var(--rd-grid);background:var(--rd-l3)}
+.main.rdon.rdp .poh .pomods .pomc>.poar>em{font-weight:700;color:var(--rd-ink)}
+.main.rdon.rdp .poh .popty .pobnd{justify-content:flex-start}
+.main.rdon:is(.rdv,.rdn) .poh .pomods .pomc>.poar::before{line-height:26px}
+/* 푸른 기가 남아 있던 면(검사 F205): 안 된 할 일 줄 · 업데이트 알림 · 급한 정도 없는 점 */
+.main.rdon.sj .ln.sjfail,.main.rdon.sj .ln.sjif.sjfail{--tile:var(--rd-th);--lnbg:var(--rd-th)}
+html.sj.sj #upd .updn{background:var(--rd-side);border-color:var(--rd-rule)}
+html.sj.sj #upd{background:rgba(27,26,23,.5)}
+html.sj.sj .ov{background:rgba(27,26,23,.42)}
+html.sj.sj .ud.u-0[data-a]:hover{--uc:var(--rd-ink4)}
+/* 업체 줄을 끌 때 따라오는 그림 = 그 줄과 같은 먹색 면(검사 F207: 반투명 흰 면이라 밑의 글과 겹쳐 보였음) */
+html.rd .rghost{opacity:1;background:none;box-shadow:var(--rd-sh);border-radius:5px}
+html.rd .rghost>.gtx{border-color:var(--rd-rule)}
+html.rd .rghost>.gtx.co{background:var(--rd-l1);border-color:var(--rd-l1);color:#fff;font-weight:700}
+.main.rdon:is(.rdv,.rdn,.rdp) .poh .poln .podd{margin-left:2px}   /* D-day 글 왼쪽 끝 = 이름표 왼쪽 끝(검사 F239) */
 
 /* ───────── 종이(178r16) — 화면과 같은 옆 배치를 A3 가로에 ─────────
  * html.prn = 인쇄하는 동안만(66-tkp.js beforeprint). @media print 가 아니라 이 이름으로 거는 까닭: 인쇄 직전에 화면에서 줄 높이를 재서 한 쪽보다 긴 P/O 를 고르는데, 그때도 종이와 같은 모양이어야 함.

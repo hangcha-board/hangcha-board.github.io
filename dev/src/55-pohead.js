@@ -214,6 +214,8 @@ ACT.pohKind = function (el, e) {
   var n = v === 'eq' ? (pjIsEq(cur) ? '' : 'eq') : v === 'parts' ? (cur === 'parts' ? '' : 'parts') : (cur === v ? 'eq' : v);   // 장비 · 파츠를 또 누르면 비움, 칠러 · 스크러버를 또 누르면 장비만 (51-sjproj pjKindSet과 같은 규칙)
   change(function () { c.pjKind = n; touch('cases', c); lots.forEach(function (l) { if (!l.closed) { l.pjKind = n; touch('cases', l); } }); }, '제품: ' + (pjKindName(n) || '비움'));
 };
+/* 비우기 전 모델 이름(P\u004f · 줄마다). 비웠다가 새로 적으면 그 이름으로 나가던 항차만 따라감. 다른 이름(지운 모델 등)이 적힌 항차는 그대로 = 빨간 "모델명 불일치"(수주 183, 검사 F245: 지운 모델 항차까지 새 모델 0대로 바뀌었음) */
+var pohWas = {};
 CHG.pohModSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10), f = el.getAttribute('data-f'); if (!c || c.closed || isLot(c) || !(i >= 0) || !/^(m|q|in|ch|u|x|mt|up|cap|w)$/.test(f)) return false;
   var lots = pohLots(c), M = pohMods(c, lots), v = keepLine(el.value).trim(); if (f === 'q') v = qtyBare(v); if (f === 'cap') v = v.replace(/\s*slm$/i, '').replace(/[^\d.,]/g, '');   // 최대 처리 용량 = 숫자만(SLM)
@@ -225,8 +227,11 @@ CHG.pohModSet = function (el) {
   var oldMt = String(M[i].mt || '').trim(), oldM = String(M[i].m || '').trim();
   change(function () {
     /* 모델명을 고치면(오타 수정) 그 이름으로 나가던 항차도 새 이름으로. 같은 이름 모델 줄이 또 있으면 그대로 둠. 새 이름이 이미 다른 모델 줄의 이름일 때도 안 옮김(수주 174 검사 F156: 잘못 적었다 되돌리면 항차가 그 다른 모델 것으로 남고 채널 수까지 섞였음) */
-    if (f === 'm' && v && oldM && pohKey(oldM) !== pohKey(v) && !M.some(function (m, j) { return j !== i && (pohKey(m.m) === pohKey(oldM) || pohKey(m.m) === pohKey(v)); })) lots.forEach(function (l) { if (!l.closed && pohKey(l.model) === pohKey(oldM)) { l.model = v; touch('cases', l); } });
-    if (f === 'm' && v && !oldM && M.length === 1) lots.forEach(function (l) { if (!l.closed && pohKey(l.model) !== pohKey(v)) { l.model = v; touch('cases', l); } });   // 하나뿐인 모델 이름을 비웠다가 새로 적은 것 = 항차도 그 이름으로
+    if (f === 'm') {
+      var wk = c.id + '|' + i, from = oldM || pohWas[wk] || ''; if (!v) pohWas[wk] = oldM; else delete pohWas[wk];
+      if (v && from && pohKey(from) !== pohKey(v) && !M.some(function (m, j) { return j !== i && (pohKey(m.m) === pohKey(from) || pohKey(m.m) === pohKey(v)); })) lots.forEach(function (l) { if (!l.closed && pohKey(l.model) === pohKey(from)) { l.model = v; touch('cases', l); } });
+      if (v && !oldM && M.length === 1) lots.forEach(function (l) { if (!l.closed && !pohKey(l.model)) { l.model = v; touch('cases', l); } });   // 하나뿐인 모델 = 비어 있던 항차도 그 이름으로
+    }
     M[i][f] = v; pohModsPut(c, lots, M); touch('cases', c);
     if (POH_SPECF[f]) pohSpecSrc(c, lots, M, i).forEach(function (l) { if (l.closed && l !== c) return; l[POH_SPECF[f]] = v; touch('cases', l); });
     if ((f === 'ch' || f === 'in') && M[i].mt) { var T1 = pohTools(c), t1 = String(M[i].mt).trim(); T1.forEach(function (x, j) { if (String(x.t || '').trim() === t1) { if (f === 'ch') { x.ch = v; if (j === 0 && pohKindOf(c) === 'chi') c.pjCh = v; } else x.inl = v; } }); pohToolsPut(c, T1); }   // 물린 Main Tool 카드도 같은 수(카드는 따라만 감)
@@ -247,6 +252,7 @@ ACT.pohModAdd = function (el, e) {
 ACT.pohModDel = function (el, e) {
   if (e) e.stopPropagation(); var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10); if (!c || c.closed) return;
   var lots = pohLots(c), M = pohMods(c, lots); if (!M[i] || M.length < 2) return;
+  Object.keys(pohWas).forEach(function (k) { if (k.indexOf(c.id + '|') === 0) delete pohWas[k]; });   // 줄 번호가 당겨지므로
   change(function () { M.splice(i, 1); pohModsPut(c, lots, M); bangShift(c, i); touch('cases', c); }, '모델 줄을 뺐어 (Ctrl+Z로 되돌리기)');
 };
 /* 사양 칸 이름: 누르면 그 자리에서 고침(모든 P\u004f에 같이). 비우면 원래 이름 */
@@ -811,7 +817,7 @@ function rdModHead(kind, K) {
  * 넓힌 만큼 비고 칸이 줄어듦. 비고가 100 밑으로 좁아질 만큼 길면(.rdx) 비고를 모델마다 맨 아래 한 줄로 내리고 그 자리를 다 씀. ② 선적은 모델 고르는 칸만 넓힘(도착지 칸이 줄어듦).
  * 글 폭은 캔버스로 잼(화면을 다시 재지 않음). 칸 숫자는 폭이 같은 숫자(tabular-nums)라 0 으로 바꿔 잼. 글꼴이 늦게 오면 rdFitAgain 이 다시 맞춤.
  * 넓힐 자리도 모자라면 칸 안에서 줄을 바꿔 끝까지 보임(174r10): 모델명 · 장비명 직접 입력 = 글 칸(pohTa), 고르는 칸 = css/rd/30-sheet.css select.pgi */
-var RD_CV, RD_FF, RD_TXC = {}, RD_FIT = { chi: [150, 136, 142], scr: [130, 112, 104], etc: [150, 140, 208] };   // [모델명 칸 · 장비명 칸 · 비고 칸 폭(정보 표 1144 일 때)] = css/rd/30-sheet.css --gm 과 짝
+var RD_CV, RD_FF, RD_TXC = {}, RD_FIT = { chi: [150, 136, 142, 96, 104], scr: [130, 112, 104, 84, 94], etc: [150, 140, 208, 96, 104] };   // [모델명 칸 · 장비명 칸 · 비고 칸(정보 표 1144 일 때) · 단가 칸 · 금액 칸] = css/rd/30-sheet.css --gm 과 짝
 function rdTxW(s, wt) {
   s = String(s == null ? '' : s).trim().replace(/\d/g, '0'); if (!s || typeof document === 'undefined') return 0;
   var k = wt + s; if (RD_TXC[k] != null) return RD_TXC[k];
@@ -821,17 +827,18 @@ function rdTxW(s, wt) {
   return (RD_TXC[k] = RD_CV.measureText(s).width);
 }
 function rdFit(c, lots, el) {   // el = 지금 치고 있는 칸(그 글도 같이 잼)
-  var B = RD_FIT[pohKindOf(c)] || RD_FIT.etc, mw = 0, tw = 0, pw = 0, ef = el ? el.getAttribute('data-f') || '' : '';
+  var B = RD_FIT[pohKindOf(c)] || RD_FIT.etc, mw = 0, tw = 0, pw = 0, uw = 0, aw = 0, ef = el ? el.getAttribute('data-f') || '' : '', ei = el ? +el.getAttribute('data-k') : -1;
   if (ef === 'm') mw = rdTxW(el.value, 600); else if (ef === 'mt') tw = rdTxW(el.value, 600); else if (/^p\d+$/.test(ef)) pw = rdTxW(el.value, 500);
-  pohMods(c, lots).forEach(function (x) {
+  pohMods(c, lots).forEach(function (x, i) {
+    var up = ei === i && ef === 'up' ? el.value : x.up, a = pohSub({ up: up, q: ei === i && ef === 'q' ? el.value : x.q }); uw = Math.max(uw, rdTxW(pohMoney(up), 500)); if (a != null) aw = Math.max(aw, rdTxW('= $' + pohMoney(a), 600));   // 단가 · 금액은 늘 한 줄로 다 보임(r20, 검사 F237: 끝자리가 잘려 다른 금액으로 읽혔음)
     mw = Math.max(mw, rdTxW(x.m, 600)); tw = Math.max(tw, rdTxW(x.mt, 600));
     (Array.isArray(x.plm) ? x.plm : []).forEach(function (v) { pw = Math.max(pw, rdTxW(v, 500)); });
   });
-  var ex = Math.max(0, Math.ceil(mw) + 21 - B[0]), et = Math.max(0, Math.ceil(tw) + 33 - B[1]), sum = ex + et, wide = sum > B[2] - 100, room = wide ? B[2] : B[2] - 100;   // 모델명: 좌우 여백 14 · 테 2 · 칸 여백 2 · 여유 3 / 장비명(고르는 칸): ▾ 자리 12 더
+  var ex = Math.max(0, Math.ceil(mw) + 21 - B[0]), et = Math.max(0, Math.ceil(tw) + 33 - B[1]), eu = Math.max(0, Math.ceil(uw) + 21 - B[3]), ea = Math.max(0, Math.ceil(aw) + 18 - B[4]), sum = ex + et, wide = sum + eu + ea > B[2] - 100, room = Math.max(0, (wide ? B[2] : B[2] - 100) - eu - ea);   // 모델명: 좌우 여백 14 · 테 2 · 칸 여백 2 · 여유 3 / 장비명(고르는 칸): ▾ 자리 12 더
   if (sum > room) { ex = Math.floor(ex * room / sum); et = Math.floor(et * room / sum); }
-  return { x: wide, ml: mw > 150, mx: ex, tx: et, lx: Math.min(90, Math.max(0, Math.ceil(mw) + 31 - 114)), pw: Math.min(200, Math.ceil(pw) + 20) };   // ml = 폰 배치에서 모델명이 채널 수 옆에 못 들어갈 만큼 긺(.rdml → 모델명이 한 줄을 다 씀)   // ② 선적의 모델 고르는 칸(기본 114) · PLM Code 칸(기본 96)
+  return { x: wide, ml: mw > 150, mx: ex, tx: et, ux: eu, ax: ea, lx: Math.min(90, Math.max(0, Math.ceil(mw) + 31 - 114)), pw: Math.min(200, Math.ceil(pw) + 20) };   // ml = 폰 배치에서 모델명이 채널 수 옆에 못 들어갈 만큼 긺(.rdml → 모델명이 한 줄을 다 씀)   // ② 선적의 모델 고르는 칸(기본 114) · PLM Code 칸(기본 96)
 }
-function rdFitCss(f) { return (f.mx ? '--rd-mx:' + f.mx + 'px;' : '') + (f.tx ? '--rd-tx:' + f.tx + 'px;' : '') + (f.lx ? '--rd-lx:' + f.lx + 'px;' : '') + (f.pw > 96 ? '--rd-pw:' + f.pw + 'px;' : ''); }
+function rdFitCss(f) { return (f.mx ? '--rd-mx:' + f.mx + 'px;' : '') + (f.tx ? '--rd-tx:' + f.tx + 'px;' : '') + (f.ux ? '--rd-ux:' + f.ux + 'px;' : '') + (f.ax ? '--rd-ax:' + f.ax + 'px;' : '') + (f.lx ? '--rd-lx:' + f.lx + 'px;' : '') + (f.pw > 96 ? '--rd-pw:' + f.pw + 'px;' : ''); }
 function rdFitAgain() {   // 글꼴(Pretendard)이 온 뒤: 먼저 잰 폭은 임시 글꼴 것이라 다시 재서 그 자리에서 고침(다시 그리지 않음)
   if (!RDM || typeof document === 'undefined') return;
   RD_TXC = {}; RD_FF = '';
@@ -841,11 +848,11 @@ function rdFitEl(el, ta) {
   var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
   var f = rdFit(c, pohLots(c), ta), st = rdFitCss(f); if ((el.getAttribute('style') || '') === st && el.classList.contains('rdx') === f.x) return false;
   if (st) el.setAttribute('style', st); else el.removeAttribute('style');
-  el.classList.toggle('rdx', f.x); el.classList.toggle('rdml', f.ml); return true;
+  el.classList.toggle('rdx', f.x); el.classList.toggle('rdml', f.ml); el.classList.toggle('rdul', !!(f.ux + f.ax)); return true;
 }
-/* 모델명 · 장비명 · PLM Code 를 치는 동안에도 칸이 글 길이만큼 바로 넓어짐(r19, 검사 F184: 치는 동안엔 좁은 칸에 대여섯 줄로 쌓이다가 Enter 하면 표가 한꺼번에 움직였음). 그만두면(Esc) 저장된 값대로 */
+/* 모델명 · 장비명 · PLM Code · 단가 · 수량을 치는 동안에도 칸이 글 길이만큼 바로 넓어짐(r19, 검사 F184: 치는 동안엔 좁은 칸에 대여섯 줄로 쌓이다가 Enter 하면 표가 한꺼번에 움직였음). 그만두면(Esc) 저장된 값대로 */
 if (RD && typeof document !== 'undefined') (function () {
-  function hit(e) { var t = e.target; return RDM && !rendering && t && t.tagName === 'TEXTAREA' && t.matches('.pomm,.pommt,.poplmi') ? t : null; }
+  function hit(e) { var t = e.target; return RDM && !rendering && t && /^(TEXTAREA|INPUT)$/.test(t.tagName) && t.matches('.pomm,.pommt,.poplmi,.pomup,.pomq') ? t : null; }
   function go(t, live) { var p = t.closest('.poh[data-id]'); if (p && rdFitEl(p, live ? t : null)) [].forEach.call(p.querySelectorAll('textarea.autoh'), function (x) { autoH(x); }); }
   document.addEventListener('input', function (e) { var t = hit(e); if (t) go(t, true); });
   document.addEventListener('keyup', function (e) { if (e.key !== 'Escape') return; var t = hit(e); if (t) go(t, true); });
@@ -1272,7 +1279,7 @@ function pohToolsHtml(c, live) {
 function pohHtml(c, open, live) {
   var lots = pohLots(c);
   var f = RDM ? rdFit(c, lots) : null, st = f ? rdFitCss(f) : '';
-  return '<div class="poh' + (f && f.x ? ' rdx' : '') + (f && f.ml ? ' rdml' : '') + '" data-id="' + c.id + '"' + (st ? ' style="' + st + '"' : '') + '>' + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
+  return '<div class="poh' + (f && f.x ? ' rdx' : '') + (f && f.ml ? ' rdml' : '') + (f && f.ux + f.ax ? ' rdul' : '') + '" data-id="' + c.id + '"' + (st ? ' style="' + st + '"' : '') + '>' + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
 }
 
 /* ── 키: 머리 안 칸(.pgi) = Enter · Tab 다음 칸, Shift = 앞 칸, ↑↓ = 같은 표 위 · 아래 줄, Esc = 원래 값. 순서 = 머리 → 줄 칸(textarea.apf)과 이어짐 ── */

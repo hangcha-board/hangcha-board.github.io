@@ -29,9 +29,28 @@ function leaveSafe(a) {
   var c = a.getAttribute('data-c'), v = String(a.value || '').trim(), o = a.defaultValue;
   if (c === 'pohLotN' ? (parseInt(v.replace(/[^\d]/g, ''), 10) || 0) < (parseInt(o, 10) || 1) : /^(memoSet|spellSet)$/.test(c || '') && !v && o) a.value = o;
 }
-if (typeof window !== 'undefined') ['beforeunload', 'pagehide'].forEach(function (k) { window.addEventListener(k, function () { var a = document.activeElement; if (a && a.getAttribute && a.hasAttribute('data-c')) leaveSafe(a); if (mode && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|file|radio)$/.test(a.type) && a.id !== 'pjq') try { a.blur(); } catch (x) {} }); });
+function leaveSave() {
+  var a = document.activeElement; if (a && a.getAttribute && a.hasAttribute('data-c')) leaveSafe(a);
+  if (!mode || !a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || /^(checkbox|file|radio)$/.test(a.type) || a.id === 'pjq') return null;
+  try { a.blur(); } catch (x) {} return a;
+}
+if (typeof window !== 'undefined') {
+  ['beforeunload', 'pagehide'].forEach(function (k) { window.addEventListener(k, leaveSave); });
+  /* 폰 · 아이패드: 다른 앱에 간 사이 기기가 이 탭을 꺼 버리면 "나간다"는 신호가 아예 안 옴 → 가려지는 순간 저장해 둠(r20, 검사 F115 나머지). 돌아왔을 때 그대로 살아 있으면 쓰던 칸 · 커서로 되돌림. PC 는 창만 바꿔도 가려지므로 안 함(치던 채로 둠) */
+  var hidCell = null;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      hidCell = null; if (typeof pcvTouch !== 'function' || !pcvTouch()) return;
+      var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), v = a && a.value, p = -1; try { p = a.selectionStart; } catch (x) {}
+      if (leaveSave() && fk) hidCell = { fk: fk, v: v, p: p };
+    } else if (hidCell) {
+      var h = hidCell; hidCell = null;
+      setTimeout(function () { var e = document.querySelector('[data-fk="' + h.fk + '"]'), n = document.activeElement; if (!e || e.value !== h.v || (n && n !== document.body)) return; try { if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); e.focus({ preventScroll: true }); if (h.p >= 0) e.setSelectionRange(h.p, h.p); } catch (x) {} }, 0);
+    }
+  });
+}
 
-/* 화면을 통째로 다시 놓는 동안(폴드를 접음 · 아이패드를 돌림, 66-tkp.js rdRefit) 빠졌다 다시 생기는 칸의 신호를 앱에 안 보냄 = 저장 · 닫기가 저절로 일어나지 않게. 가장 먼저 걸어 둠 */
+/* 화면을 통째로 다시 놓는 동안(폴드를 접음 · 아이패드를 돌림, 30-core.js keepRender) 빠졌다 다시 생기는 칸의 신호를 앱에 안 보냄 = 저장 · 닫기가 저절로 일어나지 않게. 가장 먼저 걸어 둠 */
 var evHold = false;
 if (typeof window !== 'undefined') ['blur', 'focus', 'focusin', 'focusout', 'beforeinput', 'input', 'change'].forEach(function (k) { window.addEventListener(k, function (e) { if (evHold) e.stopImmediatePropagation(); }, true); });
 

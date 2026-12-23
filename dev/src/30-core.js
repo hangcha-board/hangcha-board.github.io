@@ -15,7 +15,31 @@ function svgIco(d, sz, sw) { return '<svg class="ico" width="' + (sz || 16) + '"
  * (수주 179, 검사 F211: 창 두 개를 열면, 한 창에서 골라만 둔 칸이 다른 창에서 고친 값을 옛 값으로 덮었음) */
 function untouched(a) { return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'radio') && !composing && a.value === a.defaultValue; }
 /* 다른 창 · 다른 기기에서 고친 것이 들어왔을 때: 안 친 칸이면 바로 새 값으로 다시 그림(초점 · 커서는 그대로), 치는 중이면 나간 뒤에 */
-function laterNew() { if (typing() && !untouched(document.activeElement)) pendingRender = true; else render(); }
+function laterNew() { if (typing() && !untouched(document.activeElement)) pendingRender = true; else keepRender(); }
+/* 글을 치던 칸이 있는 채로 화면을 새로 그릴 때(20초 넘게 쉬는 사이 다른 창의 값이 옴 · 인쇄 · 폴드를 접음 · 아이패드를 돌림): 치던 글 · 커서 그대로, 저장은 사용자가 Enter · 다른 곳을 누를 때.
+ * (수주 183, 검사 F243 F247: 새로 생긴 칸이 "글 전체 고름"이 되어 다음 한 글자에 글이 통째로 사라졌고, 인쇄하면 치다 만 글이 저장됐음) */
+function keepRender() {
+  var k = keepTake(); if (!k) { render(); return; }
+  evHold = true;
+  try { k.el.blur(); render(); keepPut(k); } finally { evHold = false; }
+}
+/* 글을 치던 칸(값이 바뀐 것만. any = 안 친 칸도)의 자리 · 글 · 커서 */
+function keepTake(any) {
+  var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), k;
+  if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.type === 'checkbox' || a.type === 'radio' || !any && untouched(a)) return null;
+  k = { el: a, sel: fk ? '[data-fk="' + fk + '"]' : focusSel(a), v: a.value, same: untouched(a) }; if (!k.sel) return null;
+  try { k.s0 = a.selectionStart; k.s1 = a.selectionEnd; } catch (x) {}
+  return k;
+}
+function keepPut(k) {
+  var q = document.querySelector('#app ' + k.sel); if (!q || q.tagName !== k.el.tagName) return false;
+  q.focus({ preventScroll: true });
+  if (!k.same) { q.select(); if (!document.execCommand('insertText', false, k.v) || q.value !== k.v) q.value = k.v; }   // 손으로 친 것과 같게 넣어야 나중에 다른 곳을 누를 때 저장됨
+  if (typeof pohCellOf === 'function' && pohCellOf(q)) pohEdit(q);
+  try { if (k.s0 != null) q.setSelectionRange(k.s0, k.s1); } catch (x) {}
+  if (q.classList.contains('autoh')) autoH(q); q.scrollIntoView({ block: 'nearest' });
+  return true;
+}
 var CLOCK = svgIco('<circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.5V8l2.25 1.5"></path>');
 var ICO = {
   plus: svgIco('<path d="M8 3.5v9M3.5 8h9"></path>', 14, 1.7),
@@ -78,6 +102,8 @@ function render() {
   var fsel = !fk && a && root.contains(a) ? focusSel(a) : '';
   var aSel = !!a && a.tagName === 'SELECT';   // 수주 128("rown" 네 번째 = 뿌리): 고르는 칸에 초점이 있는 채 다시 그리면 그 칸 값("직접 입력" 표시 글 \u0001own)이 같은 자리 새 글 칸으로 옮겨 붙었음 → 고르는 칸 값은 글 칸으로 안 옮김
   if ((fk || fsel) && !noKeep && !(a.classList && a.classList.contains('pnav'))) { if (!untouched(a)) val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }   // 고른 상태(pnav, 글 안 치는 중) 칸은 옛 글을 되살리지 않음 = 되돌리기 · 다시 하기 뒤 화면이 자료와 같게(12/20 사용자 "삭제하고 컨트롤지 하는데 복원이 안 되냐")
+  var aEd = SJ && !noKeep && a && a.tagName !== 'SELECT' && a === pohEd;   // 고치는 중이던 PO 정보 칸(커서가 글 가운데)은 새로 생긴 칸도 고치는 중으로. 안 이으면 "키로 온 칸"으로 보고 글 전체를 골라, 다음 한 글자에 다 지워졌음(수주 183, 검사 F243)
+  var aNav = SJ && a && a.classList && a.classList.contains('pnav') && a.tagName !== 'SELECT' && !!pohCellOf(a);   // 고른 칸(글 전체가 골라진 상태) = 다시 그려도 전체 고름 그대로. 전에는 커서가 글 끝으로 가서, 새 값을 치면 바뀌지 않고 뒤에 붙었음(검사 F250)
   var sc = {};
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { sc[el.getAttribute('data-sc')] = el.scrollTop; if (el.scrollLeft) sc['<' + el.getAttribute('data-sc')] = el.scrollLeft; });
   if (ui.sel && !IX.cs[ui.sel]) ui.sel = '';
@@ -104,13 +130,14 @@ function render() {
     if (!el && reRender && want !== fk) ui.focus = want;   // 곧 한 번 더 그림: 그때 생길 칸이면 초점을 거기로
     if (el) {
       if (want === fk && val != null && !aSel && !el.hasAttribute('data-m') && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = val;
+      if (aEd && want === fk && el.tagName !== 'SELECT') pohEdit(el);
       focusQuiet(el);
-      try { if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (el.value != null && el.setSelectionRange) { var q = ui.focusAt != null ? Math.min(ui.focusAt, el.value.length) : el.value.length; el.setSelectionRange(q, q); } } catch (e) {}
+      try { if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (want === fk && aNav && el.tagName !== 'SELECT') el.select(); else if (el.value != null && el.setSelectionRange) { var q = ui.focusAt != null ? Math.min(ui.focusAt, el.value.length) : el.value.length; el.setSelectionRange(q, q); } } catch (e) {}
       ui.focusAt = null;
     }
   } else if (fsel && !window.__noFocus) {   // data-fk 없는 칸(PO 정보 칸 등)도 다시 그린 뒤 쓰던 글 · 커서 그대로
     var fe = root.querySelector(fsel);
-    if (fe) { if (val != null && !(aSel && fe.tagName !== 'SELECT')) fe.value = val; fe.focus(); try { if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
+    if (fe) { if (val != null && !(aSel && fe.tagName !== 'SELECT')) fe.value = val; if (aEd) pohEdit(fe); fe.focus(); try { if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
   }
   var late = 0; Object.keys(IX.item).forEach(function (k) { if (isLate(IX.item[k]) && !IX.cs[IX.item[k].caseId].closed && !tplIsCase(IX.item[k].caseId)) late++; });
   document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항' + (RD ? ' · 새 디자인' : '');   // 새 디자인 주소는 탭 제목으로도 구분
@@ -220,7 +247,7 @@ function keepLine(v) { return keepText(String(v == null ? '' : v).replace(/\r?\n
 function appHtml() { return !mode ? loginHtml() : headerHtml() + barsHtml() + boardHtml() + (ui.menu ? menuHtml() : '') + (ui.pop ? popHtml() : '') + (ui.modal ? modalHtml() : ''); }
 var lastHtml = '';
 /* 시간이 흘러서 다시 그릴 때: 쓰는 중이면 미루고, 바뀐 게 없으면 화면을 건드리지 않음 */
-function later() { if (typing()) pendingRender = true; else if (appHtml() !== lastHtml) render(); }
+function later() { if (typing()) pendingRender = true; else if (appHtml() !== lastHtml) keepRender(); }
 
 /* ───────── 머리줄 ───────── */
 function syncHtml() {

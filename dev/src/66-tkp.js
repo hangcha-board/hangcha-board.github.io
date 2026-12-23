@@ -56,43 +56,31 @@ var tkpPrint = 0;   // 인쇄(Ctrl+P)하는 동안 = 예전 배치(P\u004f 카�
  *   프레젠테이션에서 인쇄 = 어두운 틀 없이 보던 업체 · P\u004f 그대로(presOn 이 인쇄하는 동안만 꺼짐)
  *   한 쪽보다 긴 P\u004f 만 쪽을 나눔(.prtall). 안 그러면 통째로 다음 쪽으로 밀려 첫 쪽이 빈 쪽이 됐음 */
 var PR_H = 980;   // A3 가로 한 쪽 안쪽 높이 1062 에서 제목 · 업체 줄 뺀 것
+function prHead() { if (RD) rdHeadH([].slice.call(document.querySelectorAll('.aptb .apr.rdb'))); }   // 머리 줄 높이는 종이 폭에서 다시 잼(검사 F249: 창에서 두 줄이던 높이가 종이에 남아 할 일 머리만 두꺼웠음). 끝난 뒤엔 창 폭에서 다시
 function prTall() { [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.toggle('prtall', c.getBoundingClientRect().height / (window.ZM || 1) > PR_H); }); }
 if (SJ) {
   window.addEventListener('beforeprint', function () {
     if (tkpPrint || !document.querySelector('.main.sj.ap .aptb')) return;
     var sync = window.__apSync, b = document.querySelector('.bscroll'), top = b ? b.scrollTop : 0;
-    tkpPrint = 1; document.documentElement.classList.add('prn'); window.__apSync = 1; try { render(); } finally { window.__apSync = sync; }
-    prTop = top; prTall();
+    var k = keepTake(true);
+    tkpPrint = 1; document.documentElement.classList.add('prn'); window.__apSync = 1; try { keepRender(); } finally { window.__apSync = sync; }
+    prKeep = k;   // 종이에 안 나오는 칸(새 디자인의 찾기 칸)은 인쇄하는 동안 초점이 풀림 → 끝난 뒤 되돌림
+    prTop = top; prHead(); prTall();
   });
   window.addEventListener('afterprint', function () {
-    if (!tkpPrint) return; tkpPrint = 0; document.documentElement.classList.remove('prn'); render();
+    if (!tkpPrint) return; tkpPrint = 0; document.documentElement.classList.remove('prn'); keepRender(); prHead();
+    if (prKeep && (!document.activeElement || document.activeElement === document.body)) { evHold = true; try { keepPut(prKeep); } finally { evHold = false; } }
+    prKeep = null;
     var b = document.querySelector('.bscroll'); if (b) b.scrollTop = prTop;
   });
 }
-var prTop = 0;
+var prTop = 0, prKeep = null;
 var tkpFixN = 0;
 function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;
   if (RD ? rdKey(rdCalc()) === rdKey({ m: RDM, w: RDW, z: RDZ, c: RDC, n: RDN }) : tkpKey(tkpCalc()) === tkpKey({ m: TKPM, w: TKP, z: TKPZ, h: TKPH })) { tkpFixN = 0; return; }
   if (++tkpFixN > 2) { tkpFixN = 0; return; }   // 폭이 경계에서 오락가락해도 끝없이 돌지 않게
-  if (!typing()) render(); else if (RD && !composing) rdRefit(); else pendingRender = true;
-}
-/* 새 디자인: 칸을 고치던 중에 폴드를 접거나 화면을 돌려도 바로 새 배치로(검사 F107: 할 일 판이 화면 밖에 남았음). 치던 글 · 커서는 그대로(저장은 사용자가 Enter · 다른 곳 누를 때). 한글 조합 중이면 끝난 뒤에 */
-function rdRefit() {
-  var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), s0, s1, v;
-  if (!fk || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || untouched(a)) { render(); return; }
-  v = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (x) {}
-  evHold = true;
-  try {
-    a.blur(); render();
-    var q = document.querySelector('#app [data-fk="' + fk + '"]');
-    if (q && q.tagName === a.tagName) {
-      q.focus({ preventScroll: true }); q.select();
-      if (!document.execCommand('insertText', false, v) || q.value !== v) q.value = v;   // 손으로 친 것과 같게 넣어야 나중에 다른 곳을 누를 때 저장됨
-      try { if (s0 != null) q.setSelectionRange(s0, s1); } catch (x) {}
-      if (q.classList.contains('autoh')) autoH(q); q.scrollIntoView({ block: 'nearest' });
-    }
-  } finally { evHold = false; }
+  if (composing || typing() && !RD && !untouched(document.activeElement)) pendingRender = true; else keepRender();   // 새 디자인: 칸을 고치던 중에 폴드를 접거나 화면을 돌려도 바로 새 배치로(검사 F107: 할 일 판이 화면 밖에 남았음). 한글 조합 중이면 끝난 뒤에
 }
 if (SJ) window.addEventListener('resize', function () { clearTimeout(tkpFix.t); tkpFix.t = setTimeout(tkpFix, 80); });
 
@@ -218,7 +206,7 @@ if (SJ && typeof document !== 'undefined') {
  *   종이(인쇄) = ② 를 A3 가로 폭에 맞춘 것
  * 간단히 보기 · 검사(__tkpOff) = 예전 줄(P\u004f 카드 밑 Task 카드) 그대로 */
 var RDM = '', RDW = 0, RDZ = 1, RDSUM = false, RDC = 1, RDN = 0;   // RDN = 옆 배치인데 정보 표를 줄이지 않고 다시 놓은 폭(0 = 모니터 배치) · RDM 's' 옆(모니터) | 'v' 넓은 폰(폴드 펼침 · 태블릿 세로 · 좁은 창) | 'p' 폰 | '' 예전 줄(프레젠테이션 · 인쇄 · 검사). RDC = 정보 표 단 수(1 | 2)
-var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TCAP2 = 600, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_PW = 620, RD_LW2 = 1144, RD_NW = 1500, RD_NLW = 760, RD_NMIN = 640, RD_NSD = 348, RD_NV = 900, RD_WIDE = 2200, RD_PRW = 1526;   // RD_NW 창 폭이 이보다 좁으면 표를 다시 놓음(.rdn). 그 표 폭 = 창 폭 - 348(목록 띠 18 + 여백 30 + 할 일 300), 640 ~ 760. 남는 자리는 할 일 460 까지 → 그다음 양옆
+var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TCAP2 = 600, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_PW = 620, RD_LW2 = 1144, RD_NW = 1500, RD_NLW = 760, RD_NMIN = 640, RD_NSD = 348, RD_NV = 900, RD_NX = 690, RD_WIDE = 2200, RD_PRW = 1526;   // RD_NW 창 폭이 이보다 좁으면 표를 다시 놓음(.rdn). 그 표 폭 = 창 폭 - 348(목록 띠 18 + 여백 30 + 할 일 300), 640 ~ 760. 남는 자리는 할 일 460 까지 → 그다음 양옆
 function rdPref() { var v = +lsGet('hc_rdtw', 0); return v ? Math.max(RD_TWMIN, Math.min(RD_TMAX, v)) : 0; }
 function rdFl(z) { return Math.floor(z * 1000) / 1000; }
 function rdLw(c) { return c === 2 ? TKP_LW + RD_LW2 : TKP_LW; }   // 정보 표 배치 폭(두 단 = 기본 TKP_LW + 선적 · Set-up RD_LW2, 사이 선은 오른쪽 단 안쪽)
@@ -254,9 +242,10 @@ function rdCalc0() {
   if (z >= TKP_ZLAST) return { m: 's', w: w, z: Math.min(1, rdFl(z)), c: 1 };
   return { m: 'v', w: 0, z: 1, c: 1 };
 }
-function rdKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + (k.c || 1) + '|' + (k.n || 0); }
+function rdKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + (k.c || 1) + '|' + (k.n || 0) + (rdNoteR(k) ? '|x' : ''); }
+function rdNoteR(k) { return !tkpPrint && (k.n ? k.n >= RD_NX : k.m === 'v' && tkpAvail() - RD_PAD >= RD_NX); }   // 다시 놓은 폭이라도 표가 700 쯤이면 비고는 금액 오른쪽(모델마다 한 줄씩 덜 씀, r20, 검사 F240)
 function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; RDC = k.c || 1; RDN = k.n || 0; return k; }
-function rdCls() { return ' rdon rd' + RDM + (RDC === 2 ? ' rd2' : '') + (RDN ? ' rdn' : ''); }
+function rdCls() { return ' rdon rd' + RDM + (RDC === 2 ? ' rd2' : '') + (RDN ? ' rdn' : '') + (rdNoteR({ m: RDM, n: RDN }) ? ' rdxr' : ''); }
 function rdStyle() { return '--rd-tw:' + RDW + 'px;--rd-z:' + RDZ + ';--rd-lw:' + (RDN || rdLw(RDC)) + 'px;--rd-la:' + TKP_LW + 'px;--rd-lb:' + RD_LW2 + 'px;--rd-no:' + RD_NO + 'px'; }
 function rdPos() { var full = !!ui.co, list = full ? [IX.company[ui.co]] : companies(), P = []; list.forEach(function (co) { if (co) P = P.concat(tkpPos(co, full)); }); return P; }
 
@@ -299,7 +288,7 @@ function rdRowHtml(c, open, live, fp, ft) {   // 어느 폭에서나 같은 뼈�
 }
 /* 할 일 줄에 올리면 뜨는 단추 묶음(.tail: 담당자 · 하위 · 연결 · ✕)이 글을 덮거나, 글을 누른 손에 대신 눌리는 것 막기(수주 179, 두 앱. 검사 F074 · F221)
  *   ① 글을 덮는 줄(.tlov): 글 위에 있는 동안은 안 뜨고, 글이 끝난 자리나 그 오른쪽(날짜 · 담당자)으로 가면 뜸(.tlon). 뜬 뒤에는 단추까지 가는 동안 그대로
- *   ② 단추가 마우스 밑에 막 떴을 때(0.25초 안) 바로 그 단추를 누른 것 = 단추를 보고 누른 게 아니라 그 자리의 글을 누른 것 → 글 고치기. 전에는 ✕ 가 눌려 줄이 지워졌음
+ *   ② 글을 덮는 줄에서 단추가 마우스 밑에 막 떴을 때(0.25초 안) 바로 그 단추를 누른 것 = 단추를 보고 누른 게 아니라 그 자리의 글을 누른 것 → 글 고치기(글을 안 덮는 줄은 빨리 눌러도 단추가 눌림 = 수주 183, 검사 F244). 전에는 ✕ 가 눌려 줄이 지워졌음
  *   덮는지는 줄에 올라올 때 한 번만 재고, 그 뒤는 마우스 자리만 봄 */
 if (SJ && typeof document !== 'undefined') (function () {
   var cur = null, id = '', m = null, on = false, at = 0, under = '', hit = null, was = null, X = 0, Y = 0;
@@ -327,7 +316,7 @@ if (SJ && typeof document !== 'undefined') (function () {
   ['mousemove', 'mouseover'].forEach(function (k) { document.addEventListener(k, function (e) { if (e.target.closest) see(e.target.closest('.ln'), e); }, { passive: true }); });
   document.addEventListener('mousedown', function (e) {
     hit = null; var t = e.button === 0 && e.target.closest && e.target.closest('.ln>.tail'), b = t && e.target.closest('button'); if (!b) return;
-    see(t.parentNode, e); if (m && (!on || under === b.getAttribute('data-a') && Date.now() - at < 250)) hit = t.parentNode;
+    see(t.parentNode, e); if (m && (!on || m.cov && under === b.getAttribute('data-a') && Date.now() - at < 250)) hit = t.parentNode;
   }, true);
   document.addEventListener('click', function (e) {
     var h = hit; hit = null; if (!h || !e.isTrusted || !e.target.closest || !e.target.closest('.ln>.tail') || !document.contains(h)) return;
@@ -350,19 +339,20 @@ function rdAfter() {
 if (RD && typeof window !== 'undefined') window.addEventListener('resize', function () { if (typeof applyRailOff === 'function') applyRailOff(); rdAfter(); });
 if (RD && typeof document !== 'undefined') (function () {
   var g = null;
-  document.addEventListener('mousedown', function (e) {
-    var t = e.target.closest && e.target.closest('.rdrw'); if (!t || e.button !== 0 || RDM !== 's') return;
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target.closest && e.target.closest('.rdrw'); if (!t || e.button !== 0 || e.pointerType === 'touch' || RDM !== 's') return;   // 손가락은 안 받음: 손잡이가 바로 옆 체크 칸을 누른 것을 가로챔(r20에서 재 봄)
     var a = tkpAvail() - RD_PAD, lw = RDN || rdLw(RDC); g = { x: e.clientX, w: RDW, a: a, lw: lw, max: Math.min(RD_TMAX, Math.floor(a - lw * (RDC === 2 ? 1 : TKP_ZLAST))), cur: 0 };
-    document.documentElement.classList.add('resizing', 'tkrwing'); e.preventDefault();
+    document.documentElement.classList.add('resizing', 'tkrwing');
   });
-  document.addEventListener('mousemove', function (e) {
-    if (!g) return;
+  document.addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('.rdrw')) e.preventDefault(); });   // 글이 골라지지 않게
+  document.addEventListener('pointermove', function (e) {
+    if (!g || !g.cur && Math.abs(e.clientX - g.x) < 4) return;
     var w = Math.round(Math.max(RD_TWMIN, Math.min(g.max, g.w - (e.clientX - g.x) / (window.ZM || 1)))), m = document.querySelector('.main.board.rdon');
     g.cur = w; if (m) { m.style.setProperty('--rd-tw', w + 'px'); m.style.setProperty('--rd-z', Math.min(1, rdFl((g.a - w) / g.lw))); }
   });
-  document.addEventListener('mouseup', function () {
+  ['pointerup', 'pointercancel'].forEach(function (k) { document.addEventListener(k, function () {   // 마우스 · 펜. 브라우저가 가져가면(pointercancel) 폭은 그대로
     if (!g) return; var w = g.cur; g = null; document.documentElement.classList.remove('resizing', 'tkrwing');
-    if (w) { lsSet('hc_rdtw', w); RDW = -1; tkpFixN = 0; tkpFix(); }
-  });
+    if (w && k === 'pointercancel') { RDW = -1; tkpFixN = 0; tkpFix(); } else if (w) { lsSet('hc_rdtw', w); RDW = -1; tkpFixN = 0; tkpFix(); }
+  }); });
   document.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.rdrw')) { lsSet('hc_rdtw', 0); RDW = -1; tkpFixN = 0; tkpFix(); } });
 })();
