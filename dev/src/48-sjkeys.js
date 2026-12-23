@@ -62,6 +62,7 @@ function sjMoveStep(it, dir) {   // dir -1 위 · +1 아래. 바뀌었으면 tru
 }
 ACT.sjMove = function (el, e) {   // 줄 메뉴 "위로 · 아래로 옮기기"
   if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], P = ui.pop; if (!it) return;
+  var pe = P && el.closest('.pop'); if (pe) P.at = [parseFloat(pe.style.left) || 0, parseFloat(pe.style.top) || 0];   // 이어서 누를 수 있게 메뉴는 처음 뜬 자리에 그대로(검사 F218: 줄을 따라 위 ↔ 아래로 뛰어, 두 번째 누름이 다른 항목 · 메뉴 밖에 걸렸음)
   change(function () { sjMoveStep(it, +el.getAttribute('data-v')); ui.pop = P; }, '순서를 바꿨어');
 };
 if (SJ) document.addEventListener('keydown', function (e) {

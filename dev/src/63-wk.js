@@ -167,6 +167,7 @@ function wkDiff(P) {
       if (!o || (o.del && !r.del)) { if (r.del) return; if (cn === 'items') { addIt.push([r, w]); return; } added[cn] = (added[cn] || 0) + 1; E.push(Object.assign({ k: cn, r: r.id, p: '', l: nmOf + (o ? ' 되살림' : ' 추가'), a: '', b: cn === 'companies' ? r.name || '' : cn === 'cases' ? (isLot(r) ? w.lotN : w.poN) : '', ev: o ? 'res' : 'add' }, w)); return; }
       if (r.del && !o.del) { if (cn === 'items' && !IX.cs[r.caseId] || cn === 'cases' && isLot(r) && !IX.cs[r.parent]) return; E.push(Object.assign({ k: cn, r: r.id, p: '', l: nmOf + ' 삭제함', a: cn === 'items' ? oneLine(r.text || '') : cn === 'companies' ? r.name || '' : isLot(r) ? w.lotN : w.poN, b: '', ev: 'del' }, w)); return; }
       if (r.del) return;
+      if (cn === 'cases' && r.pjMv && !o.pjMv && Array.isArray(o.pjMods)) { var L0 = (P.cases || []).filter(function (l) { return l.parent === o.id && isLot(l) && !l.del; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.c || 0) - (b.c || 0); }); o.pjMods = o.pjMods.map(function (x) { return Object.assign({}, x); }); pohChRead(o, L0, o.pjMods); }   // 옛 자료를 처음 적을 때 모델 줄에 옮겨 적힌 채널 수(화면은 그대로)는 바뀐 게 아님
       var F = wkFields(cn, o, r);
       if (cn === 'cases' && !isLot(r) && F.some(function (f) { return /^pjMods/.test(f.p); })) poMod[r.id] = 1;
       F.forEach(function (f) { E.push(Object.assign({ k: cn, r: r.id, p: f.p, l: f.l, a: f.a, b: f.b, ev: f.ev || '' }, w)); });

@@ -103,6 +103,12 @@ if (typeof document !== 'undefined') {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); if (nw) { if (e.shiftKey && n) specAdd(n - 1, true); return; } if (el.tagName !== 'SELECT') specSave(el); specAdd(i, !e.shiftKey); return; }
     if (el.tagName === 'SELECT' && e.key === 'Enter' && !nw) { e.preventDefault(); e.stopPropagation(); specGo(specNext(i, g)); return; }   // 고르는 칸 Enter = 다음 칸
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (el.tagName === 'SELECT' && /^Arrow/.test(e.key)) {   // 닫힌 고르는 칸에서 방향키 = 옆 · 위아래 칸으로(값은 그대로). 전에는 브라우저가 값을 바꿔 저장했음(검사 F228)
+      e.preventDefault(); e.stopPropagation(); var rw = el.closest('.specr'), vis = function (x) { return x.offsetParent !== null; }, C = [].filter.call(rw.querySelectorAll('.specin'), vis), q = null;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') q = C[C.indexOf(el) + (e.key === 'ArrowRight' ? 1 : -1)];
+      else { var RS = [].filter.call(rw.parentNode.querySelectorAll('.specr'), function (r) { return !!r.querySelector('.specin'); }), t = RS[RS.indexOf(rw) + (e.key === 'ArrowUp' ? -1 : 1)], g2 = el.closest('.c-w') ? 'w' : 'k'; q = t && ([].filter.call(t.querySelectorAll('.c-' + g2 + ' .specin'), vis)[0] || [].filter.call(t.querySelectorAll('.specin'), vis)[0]); }
+      if (q) { focusQuiet(q); if (q.tagName !== 'SELECT' && q.select) try { q.select(); } catch (x) {} } return;
+    }
     var up = e.key === 'ArrowUp', dn = e.key === 'ArrowDown'; if (!up && !dn || el.tagName === 'SELECT') return;
     if (txtArrow(el, e) !== 'edge') { e.stopPropagation(); return; }   // 수주 105(사용자 "HOME버튼처럼"): 먼저 글 맨 앞 · 맨 끝, 이미 거기일 때만 위 · 아래 칸
     var j = up ? i - 1 : i + 1; if (j < 0) return;

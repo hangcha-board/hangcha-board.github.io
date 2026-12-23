@@ -53,6 +53,12 @@ function remShow(el) {
 /* 목록에서 빼기 = 바로 저장하고 되돌리기에도 남김(검사 F190: 새로 고치면 되살아났음). 열린 칸이 닫히지 않게 화면은 다시 안 그림 */
 function remDel(k, v) {
   snapshot(); var m = meta(); m.own = Object.assign({}, m.own || {}); m.own[k] = pohOwnList(k).filter(function (x) { return String(x.v).toLowerCase() !== v.toLowerCase(); }); touch('meta', m); persist(); udShow();
+  if (remEl) remUz.push({ el: remEl, v: remEl.value, s: undoStack[undoStack.length - 1] });
+}
+var remUz = [];   // "삭제하기" 바로 뒤 Ctrl+Z = 그 값 되살리기(검사 F229: 커서가 글 칸 안이라 브라우저 글 되돌리기로 갔음)
+function remUndo(el, e) {
+  var u = remUz[remUz.length - 1]; if (!u || u.el !== el || el.value !== u.v || u.s !== undoStack[undoStack.length - 1] || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || (e.key || '').toLowerCase() !== 'z') return false;
+  e.preventDefault(); e.stopImmediatePropagation(); remUz.pop(); undo(); udSync(); remHi = -1; remShow(el); return true;
 }
 function remPick(el, v) {
   el.value = v; remHide(); remRec(remKind(el), v);
@@ -60,7 +66,7 @@ function remPick(el, v) {
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('contextmenu', function () { remHide(); }, true);   // 우클릭 = 메뉴만, 예전에 적은 값 목록은 닫음
-  document.addEventListener('focusin', function (e) { if (remKind(e.target) && !remByBtn(e.target)) { remHi = -1; remShow(e.target); } else remHide(); });
+  document.addEventListener('focusin', function (e) { if (remKind(e.target) && !remByBtn(e.target)) { remHi = -1; remShow(e.target); } else remHide(); if (remUz.length && remUz[0].el !== e.target) remUz = []; });
   document.addEventListener('click', function (e) { var el = e.target; if (el === document.activeElement && remEl !== el && remKind(el)) { remHi = -1; remShow(el); } });   // 단추로 막 생긴 칸(목록 안 뜸)을 누르면 그때 뜸
   document.addEventListener('focusout', function (e) { if (e.target === remEl) setTimeout(function () { if (document.activeElement !== remEl) remHide(); }, 0); });
   document.addEventListener('input', function (e) { if (remKind(e.target)) { remHi = -1; remShow(e.target); } });
@@ -69,7 +75,7 @@ if (typeof document !== 'undefined') {
   var remSave = function (el) { var k = remKind(el); if (k && el.value !== el.defaultValue) remRec(k, el.value); };
   document.addEventListener('change', function (e) { remSave(e.target); }, true);
   window.addEventListener('keydown', function (e) {
-    var el = e.target; if (!remKind(el) || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    var el = e.target; if (!remKind(el) || e.isComposing) return; if (remUndo(el, e)) return; if (e.ctrlKey || e.metaKey || e.altKey) return;
     var open = remEl === el && remBox && remBox.style.display !== 'none' && remVals.length;
     if (open && e.key === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); remHi = Math.min(remVals.length - 1, remHi + 1); remShow(el); return; }
     if (open && e.key === 'ArrowUp' && remHi >= 0) { e.preventDefault(); e.stopImmediatePropagation(); remHi--; remShow(el); return; }

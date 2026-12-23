@@ -102,13 +102,39 @@ var POH_SPECF = { 'in': 'pjInlet', ch: 'pjCh' };
 function pohSpecSrc(c, lots, M, i) { return lots.length ? lots.filter(function (l) { return pohKey(l.model) === pohKey(M[i].m); }) : M.length === 1 ? [c] : []; }
 function pohMods(c, lots) {
   var M = pohMods0(c, lots); plmFold(c, lots, M);   // 옛 항차 PLM Code도 모델 줄 것으로 읽음(수주 164)
-  /* 모델 줄에 적힌 값(빈 값으로 적힌 것도)이 주인. 아직 제 값이 없는 옛 자료만 이름이 같은 항차 것을 읽음. 항차는 이름으로만 묶여서, 이름을 잘못 적었다 바로잡거나 두 이름을 맞바꾸면 옆 모델 채널 수가 섞였음(검사 F156 · F187 · F188) */
-  var has = M.map(function (x) { return { 'in': 'in' in x, ch: 'ch' in x }; });
-  M.forEach(function (x, i) { Object.keys(POH_SPECF).forEach(function (k) {
-    if (has[i][k] || M.some(function (y, j) { return j !== i && has[j][k] && pohKey(y.m) === pohKey(x.m); })) return;
-    var v = ''; pohSpecSrc(c, lots, M, i).forEach(function (l) { if (!v && l[POH_SPECF[k]]) v = String(l[POH_SPECF[k]]); }); if (v) x[k] = v;
-  }); });
+  pohChRead(c, lots, M);
   return M;
+}
+/* 채널 · 인렛 수 읽기. 모델 줄에 적힌 값(빈 값으로 적힌 것도)이 주인: 항차는 이름으로만 묶여서, 이름을 잘못 적었다 바로잡거나 두 이름을 맞바꾸면 옆 모델 것이 섞였음(검사 F156 · F187 · F188).
+ * 177 까지는 항차 값을 화면에 보여 줬고, 모델 줄에는 틀린 값이 숨어 있을 수 있음(검사 F227: 178 이 그 값을 꺼내 멀쩡하던 채널 수가 바뀌어 보였음)
+ *   → 180 이 아직 안 적은 P/O(c.pjMv 없음)는 177 이 보여 주던 대로 항차 값으로 읽음. 178 뒤에 그 줄을 직접 고친 기록이 있으면 모델 줄 그대로.
+ *   → 무엇이든 그 P/O 를 적는 순간(pohModsPut · pohChKeep) 보이던 값 그대로 모델 줄에 적고 pjMv 를 표시 = 그 뒤로는 모델 줄이 주인 */
+var POH_T178 = Date.UTC(2026, 11, 23, 0, 15);
+function pohChRead(c, lots, M) {
+  var has = M.map(function (x) { return { 'in': 'in' in x, ch: 'ch' in x }; }), old = Array.isArray(c.pjMods) && !c.pjMv;
+  M.forEach(function (x, i) { Object.keys(POH_SPECF).forEach(function (k) {
+    if (has[i][k] && !old || !has[i][k] && M.some(function (y, j) { return j !== i && has[j][k] && pohKey(y.m) === pohKey(x.m); })) return;
+    var v = ''; pohSpecSrc(c, lots, M, i).forEach(function (l) { if (!v && l[POH_SPECF[k]]) v = String(l[POH_SPECF[k]]); }); if (!v || v === String(x[k] || '')) return;
+    if (has[i][k] && (x[k] && M.some(function (y, j) { return j !== i && pohKey(y.m) === pohKey(x.m); }) || pohChMine(c, lots, i, k))) return;
+    x[k] = v;
+  }); });
+}
+function pohChMine(c, lots, i, k) {   // 178 ~ 179 에서 이 줄의 채널 · 인렛 수나 모델 이름을 직접 고쳤나(금주 변경사항 기록)
+  var ids = {}, row = 'pjMods.' + i + '.' + k; lots.forEach(function (l) { ids[l.id] = 1; });
+  return doc.meta.some(function (w) { return w && !w.del && typeof w.id === 'string' && w.id.indexOf('wk:') === 0 && w.at >= POH_T178 && (w.r === c.id ? w.p === row || /^pjMods\.\d+\.m$/.test(w.p || '') : ids[w.r] && /^(model|pjCh|pjInlet)$/.test(w.p || '')); });
+}
+/* 항차 모델 · 채널 수만 고칠 때(모델 줄은 안 적히는 일)도 그 P/O 모델 줄은 고치기 전에 보이던 값으로 남김. change() 가 앞(pohChHold) · 뒤(pohChKeep)에 부름 */
+function pohChSig(lots) { return lots.map(function (l) { return [l.id, l.model, l.pjCh, l.pjInlet].join('|'); }).join('\n'); }
+function pohChHold() {
+  if (!SJ) return []; var R = [];
+  doc.cases.forEach(function (c) { if (c.del || c.pjMv || isLot(c) || !Array.isArray(c.pjMods)) return; var lots = pohLots(c); if (lots.length) R.push({ id: c.id, sig: pohChSig(lots), M: pohMods(c, lots) }); });
+  return R;
+}
+function pohChKeep(R) {
+  R.forEach(function (h) {
+    var c = IX.cs[h.id]; if (!c || c.del || c.pjMv || !Array.isArray(c.pjMods) || c.pjMods.length !== h.M.length || pohChSig(pohLots(c)) === h.sig) return;
+    c.pjMods = c.pjMods.map(function (x, i) { var o = Object.assign({}, x); Object.keys(POH_SPECF).forEach(function (k) { o[k] = String(h.M[i][k] || ''); }); return o; }); c.pjMv = 1; touch('cases', c);
+  });
 }
 function pohMods0(c, lots) {
   var P = Array.isArray(c.pjMods) ? c.pjMods : null, cp = function (x) { return Object.assign({ m: '', q: '' }, x); };
@@ -127,7 +153,7 @@ function pohMods0(c, lots) {
 }
 function pohModsPut(c, lots, M) {
   M = M.map(function (x) { var o = Object.assign({}, x); delete o.auto; o.m = keepLine(o.m || '').trim(); o.q = qtyBare(o.q || ''); if (lots.length || M.length > 1) Object.keys(POH_SPECF).forEach(function (k) { if (!(k in o)) o[k] = ''; }); return o; });   // 안 적은 채널 · 인렛 수도 '빈 값'으로 적어 둠 = 다음에 항차 것을 끌어오지 않게
-  c.pjMods = M;
+  c.pjMods = M; c.pjMv = 1;   // pjMv = 모델 줄이 채널 · 인렛 수의 주인(pohChRead)
   if (!lots.length) {
     c.model = pohUniq(M.map(function (x) { return x.m; })).join(' + ');
     if (M.length === 1) c.qty = M[0].q;
@@ -143,6 +169,7 @@ function pohTotal(M) {
 /* 항차 카드의 사양 칸(No. of Channel · Inlet)을 고치면 그 모델 줄도 같은 값으로(모델 줄이 주인이라) */
 function pohSpecFromLot(l, f, v) {
   var k = f === 'pjCh' ? 'ch' : f === 'pjInlet' ? 'in' : '', c = k && isLot(l) && IX.cs[l.parent]; if (!c || !Array.isArray(c.pjMods)) return;
+  if (!c.pjMv) { var L0 = pohLots(c); pohModsPut(c, L0, pohMods(c, L0)); }
   var H = c.pjMods.filter(function (x) { return pohKey(x.m) === pohKey(l.model); }); if (H.length !== 1 || !(k in H[0])) return;
   c.pjMods = c.pjMods.map(function (x) { if (x !== H[0]) return x; var o = Object.assign({}, x); o[k] = v; return o; }); touch('cases', c);
 }
