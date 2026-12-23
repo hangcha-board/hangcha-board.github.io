@@ -2576,6 +2576,45 @@ T['새 버전: 꼭 바꿔야 할 때(need)만 막음 · 바뀐 내역은 버전�
     assert.deepEqual(h.errors, []); await h.close();
   }
 };
+T['수주 190: 비고 칸 오른쪽 끝을 눌러도 모델이 안 지워짐, 줄 ✕ 와 비고 칸이 안 겹침(F240 F293) · 손가락: 새 줄 오른쪽을 눌러도 "/mod" 가 안 쳐짐(F294) · 다른 앱을 보고 와도 Major PJT 글이 이어짐(F284)'] = async () => { for (const [w, hh, touch] of [[1194, 834, true], [834, 1194, true], [752, 860, true], [1280, 800, false], [1366, 768, false], [1504, 862, false]]) {
+    const d = apDoc(); Object.assign(d.cases.find(c => c.id === 'a2'), { pjMods: [{ m: 'M-20', q: '3', x: '비고 하나' }, { m: 'M-30', q: '2', x: '비고 둘' }], pjMv: 1 });
+    const h = await sjOpen({ doc: d, rd: true, ap: true, tkp: true, touch, viewport: { width: w, height: hh } }), p = h.page, Z = (n) => p.waitForTimeout(n || 220), N = w + (touch ? ' 손가락: ' : ' 마우스: '); await Z(500);
+    const g = await p.evaluate(() => { const m = [...document.querySelectorAll('.apr[data-id="a2"] .poh .pomc')][1], c = m.querySelector('.pomxc .pgi'); m.scrollIntoView({ block: 'center' }); const R = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }; return { c: R(c), x: R(m.querySelector('.pohx')) }; });
+    assert.ok(g.c[2] <= g.x[0] + 0.5 || g.c[0] >= g.x[2] - 0.5 || g.c[3] <= g.x[1] + 0.5 || g.c[1] >= g.x[3] - 0.5, N + '비고 칸 ' + g.c.map(Math.round) + ' ✕ ' + g.x.map(Math.round));
+    const at = [g.c[2] - 4, (g.c[1] + g.c[3]) / 2]; if (touch) await p.touchscreen.tap(...at); else await p.mouse.click(...at); await Z(300);
+    assert.equal(await p.evaluate(() => document.activeElement.value), '비고 둘', N + '비고 칸에 커서');
+    if (touch) { await p.evaluate(() => document.activeElement.blur()); await Z(); const x = [(g.x[0] + g.x[2]) / 2, (g.x[1] + g.x[3]) / 2]; await p.touchscreen.tap(...x); await Z(300); }   // 안 보이는 ✕ 자리
+    assert.deepEqual((await h.doc()).cases.find(c => c.id === 'a2').pjMods.map(m => m.m), ['M-20', 'M-30'], N + '모델 그대로');
+    assert.ok(await p.evaluate(() => { const b = [...document.querySelectorAll('.ctabs .ctab')].pop().getBoundingClientRect(), c = document.querySelector('.ctabs').getBoundingClientRect(); return b.right <= c.right + 1; }), N + '맨 끝 탭(업데이트 내역)이 안 잘림');
+    if (touch) {
+      const q = await p.evaluate(() => { document.activeElement.blur(); const e = [...document.querySelectorAll('.apqw .qline')].find(x => x.offsetParent); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.right - 40, (r.top + r.bottom) / 2]; }); await p.touchscreen.tap(...q); await Z(300);
+      assert.deepEqual(await p.evaluate(() => [document.activeElement.classList.contains('qline'), document.activeElement.value]), [true, ''], N + '빈 칸에 커서만');
+      await p.evaluate(() => document.activeElement.blur()); await p.evaluate(() => document.querySelector('.ctab[data-tab="pjt"]').click()); await Z(400); const c = p.locator('.mpjin:visible').nth(1); await c.click(); await p.keyboard.type('TESTA');
+      for (const v of [true, false]) { await p.evaluate((v) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v); await Z(300); } await p.keyboard.type('Q'); assert.equal(await p.evaluate(() => document.activeElement.value), 'TESTAQ', N + '이어 친 글');
+    }
+    assert.equal(h.errors.length, 0, JSON.stringify(h.errors)); await h.close(); } };
+T['수주 190: 연도 없이 쓴 날의 해는 짝 날짜를 보고 — 출하 → 도착, 도착 → 출하, 확정 일정 시작 → 끝(F288) · "예전에 적은 값"을 고른 칸은 고른 상태(F285) · Memo · 표기 규칙에서 Tab 해도 커서가 남음(F286 F291) · 슬라이드 노트 치는 동안 글이 보임(F300) · 탭 이름 칸은 폭이 바뀌어도 안 닫힘(F287)'] = async () => {
+    const d = apDoc(), lot = (id, par, m, q, o) => ({ id, u: 1, companyId: 'ca', kind: 'lot', tplId: 'tpl-lot', parent: par, name: o + '차 ' + m, model: m, qty: q, pjKind: 'chi', pjCh: '2', desc: '', ref: '', order: o, closed: false, steps: [] });
+    d.cases = d.cases.filter(c => c.parent !== 'a2'); Object.assign(d.cases.find(c => c.id === 'a2'), { pjMods: [{ m: 'M-20', q: '5' }], pjMv: 1, model: 'M-20', qty: '5', pjKind: 'chi' }); d.cases.push(lot('a2x', 'a2', 'M-20', '3', 1), lot('a2y', 'a2', 'M-20', '2', 2));
+    const h = await sjOpen({ doc: d, rd: true, now: '2026-12-23T11:30:00+09:00', ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 220); await Z(600);
+    const C = async (id) => (await h.doc()).cases.find(c => c.id === id), at = () => p.evaluate(() => { const a = document.activeElement; return (a.dataset.fk || a.tagName) + '=' + (a.value || ''); });
+    const put = async (fk, v) => { const l = p.locator('[data-fk="' + fk + '"]').first(); await l.scrollIntoViewIfNeeded(); await l.click(); await p.keyboard.press('Control+A'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(); };
+    await put('trk-a2x-pjShip', '2027.12.20'); await put('trk-a2x-date', '1/20'); assert.equal((await C('a2x')).date, '2028-01-20', '도착 = 출하 뒤');
+    await put('trk-a2x-date', '3/12'); assert.equal((await C('a2x')).date, '2028-03-12'); await put('trk-a2x-date', '10/30'); assert.equal((await C('a2x')).date, '2027-10-30', '석 달 안쪽으로 앞선 날은 그 해 그대로(늦음 경고 몫)');
+    await put('trk-a2y-date', '2027.12.20'); await put('trk-a2y-pjShip', '11/30'); assert.equal((await C('a2y')).pjShip, '2027.11.30', '출하 = 도착 앞'); await put('trk-a2y-pjShip', '2026.12.30'); assert.equal((await C('a2y')).pjShip, '2026.12.30', '연도를 쓰면 그대로');
+    await p.locator('.posur[data-id="a2y"] select.sudrep').first().selectOption({ label: '회신 받음' }); await Z(); await put('posu-a2y-0-suFix0', '12/28'); assert.equal((await C('a2y')).suFix0, '2027-12-28', '시작 = 도착 뒤'); await put('posu-a2y-0-suFix1', '1/5'); assert.equal((await C('a2y')).suFix1, '2028-01-05', '끝 = 시작 뒤');
+    /* F285 */
+    const M = p.locator('.apr[data-id="a2"] .poh .pomm').first(), o = async () => (await C('a2')).pjMods[0].m; for (const x of ['M-66', 'M-77']) { await M.click(); await p.keyboard.press('Control+A'); await p.keyboard.type(x); await p.keyboard.press('Enter'); await Z(); }
+    const pick = async () => { await M.click(); await p.keyboard.press('Control+A'); await p.keyboard.press('Delete'); await Z(250); const r = p.locator('.remlist .remr').filter({ hasNotText: 'M-77' }).first(), t = await r.evaluate(e => e.firstChild.textContent.trim()); await r.click({ position: { x: 12, y: 8 } }); await Z(300); return t; };
+    const v = await pick(); assert.equal(await o(), v); await p.keyboard.press('Control+z'); await Z(300); assert.equal(await o(), 'M-77', '고른 바로 뒤 Ctrl+Z'); await pick(); await p.keyboard.type('88'); await p.keyboard.press('Enter'); await Z(); assert.equal(await o(), '88', '이어 치면 새 값');
+    /* F286 F291 */
+    await p.click('.ctab[data-tab="memo"]'); await Z(400); await p.click('[data-fk="memo-new"]'); await p.keyboard.type('N'); await p.keyboard.press('Tab'); await Z(); assert.equal(await at(), 'memo-new='); await p.keyboard.type('M'); await p.keyboard.press('Tab'); await Z(); await p.click('[data-fk="memo-0"]'); await p.keyboard.press('End'); await p.keyboard.type('1'); await p.keyboard.press('Shift+Tab'); await Z(); assert.equal(await at(), 'memo-0=N1', '맨 윗줄 Shift+Tab = 저장만'); await p.keyboard.press('Tab'); await Z(); assert.equal(await at(), 'memo-1=M');
+    await p.click('.ctab[data-tab="duty"]'); await Z(400); for (const x of ['Aaa', 'Bbb', 'Ccc', 'Ddd']) { await p.click('[data-fk="spell-new"]'); await p.keyboard.type(x); await p.keyboard.press('Enter'); await Z(120); } const n = await p.locator('.spr[data-i]').count() - 4; for (const [k, w] of [['ArrowDown', 'Ccc'], ['Tab', 'Ddd']]) { await p.click('[data-fk="spell-' + (n + 1) + '"]'); await p.keyboard.press('Control+A'); await p.keyboard.press('Delete'); await p.keyboard.press(k); await Z(); assert.equal(await at(), 'spell-' + (n + 1) + '=' + w, '비우고 ' + k); }
+    /* F287 */
+    await p.click('.ctab[data-tab="memo"]', { button: 'right' }); await p.click('[data-a="tabRename"]'); await Z(); await p.setViewportSize({ width: 1500, height: 900 }); await Z(500); await p.keyboard.type('TEST'); await p.keyboard.press('Enter'); await Z(); assert.equal((await p.locator('.ctab[data-tab="memo"]').innerText()).trim(), 'TEST');
+    /* F300 */
+    await p.click('.ctab[data-tab="board"]'); await Z(400); await p.locator('[data-a="presOn"]:visible').first().click(); await Z(600); await p.click('.presnin'); await p.keyboard.type('메모'); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.presnin')).backgroundColor), 'rgba(0, 0, 0, 0)', '먹색 면 그대로');
+    assert.equal(h.errors.length, 0, JSON.stringify(h.errors)); await h.close(); };
 T['수주 188: 옛 화면 없앰 — /suju/ · /suju/new/ · 옛 index.html 어느 쪽으로 열어도 새 디자인, 같은 자료 · 설치한 앱은 제 주소로 시작 · 옛 묶음은 저장소에 안 올라감'] = async () => {
     const fs = require('fs'), P = require('path'), R = (f) => fs.readFileSync(P.join(__dirname, '..', f), 'utf8'); assert.match(R('.gitignore'), /^\/\.suju-old\/$/m);
     const v = JSON.parse(R('suju/ver.json')); assert.ok(v.rd > 0); assert.deepEqual(JSON.parse(R('suju/new/ver.json')), v);

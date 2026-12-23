@@ -31,6 +31,8 @@
 .apqw:has(textarea:not(:placeholder-shown))>.tplb,.qlw:has(textarea:not(:placeholder-shown))>.tplb,.mq:has(textarea:not(:placeholder-shown))>.tplb{visibility:hidden}
 .linking .tplb,.dragging .tplb{display:none}
 @media (hover:none){.apqw:focus-within>.tplb,.qlw:focus-within>.tplb,.mq:focus-within>.tplb{visibility:visible}}
+/* 손가락 화면은 누르는 순간 :hover 가 켜져서, 안 보이던 단추가 탭을 받아 "/mod " 가 저절로 쳐졌음 → 칸에 들어와 있을 때만 (수주 190) */
+@media (pointer:coarse){:is(.apqw,.qlw,.mq):not(:focus-within)>.tplb{visibility:hidden!important}}
 @media print{.tplb,.tplpk{display:none !important}}
 
 /* 고르기 창 */

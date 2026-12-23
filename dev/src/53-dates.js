@@ -66,6 +66,21 @@ var ICO_CAL = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="c
  * "5월 초"처럼 대략 쓴 값도 그대로(늦음은 가장 이른 날로 따짐). 빈 칸 = 빨간 "미확인". 약속일보다 늦으면 빨강 + 며칠, 14일 안이면 D-n */
 var TRK_F = ['date', 'pjShip', 'pjEta', 'pjAcc'];
 var TRK_LAB = { date: 'P\u004f 약속일', pjShip: '공장(GST) 예상 출하일', pjEta: '도착', pjAcc: '30% 승인' };
+/* 연도 없이 쓴 날짜("1/5")의 해 = 짝이 되는 날짜를 보고 고름(수주 190). 오늘만 보면 출하 2027.12.20 뒤 도착 "1/20" 이 2027.1.20(출하보다 11달 앞)으로 저장됐음.
+ * after = 이 날 뒤에 올 날(출하 → 도착, 시작 → 끝), before = 이 날 앞에 올 날(도착 → 출하). 짝보다 90일까지 앞서거나 늦은 것은 "늦음"으로 보고 그 해 그대로. 연도를 쓴 글 · 날짜가 아닌 글은 친 그대로 돌려줌 */
+function dayNear(v, after, before) {
+  var x = String(v || '').replace(TRK_WD_RE, '$1').trim(), s = parseDateIn(x, now()); if (!s || s === parseDateIn(x, now() + 1500 * DAY)) return v;
+  if (after) return parseDateIn(x, Math.max(now(), after)) || s;
+  while (before) { var n = (+s.slice(0, 4) + 1) + s.slice(4), r = parseDateIn(n, now()) && parseRdd(n); if (!r || r.month || r.t > before + 90 * DAY) break; s = n; }
+  return s;
+}
+/* 항차 날짜 칸의 짝: 도착 = 출하 뒤, 승인 = 도착 뒤, 출하 = 도착 앞. "1월"처럼 달만 써도 같은 해 */
+function trkNear(c, f, v) {
+  var T = function (k) { var r = c && c[k] ? trkLoose(c[k]) : null; return r ? r.t : 0; }, A = f === 'date' || f === 'pjEta' ? T('pjShip') : f === 'pjAcc' ? T('date') || T('pjEta') : 0, B = f === 'pjShip' ? T('date') || T('pjEta') : 0;
+  var m = trkIso(f) && /^(\d{1,2})\s*월(\s*중)?$/.exec(String(v || '').trim());
+  if (m && A && +m[1] >= 1 && +m[1] <= 12) return dayNear(m[1] + '/15', A).slice(0, 7);
+  return dayNear(v, A, B);
+}
 function trkIso(f) { return f === 'date' || f === 'pjAcc'; }
 /* 칸 글 → { t: 가장 이른 날, ap: 대략인지 } */
 var TRK_WD_RE = /(\d)\s*\(\s*[일월화수목금토]\s*\)/g;   // "2027.3.15(월)"의 요일은 읽을 때 뗌(요일은 그릴 때 자동으로 붙임)
@@ -130,7 +145,7 @@ function trkPay(l, f, live) {
 }
 CHG.trkSet = function (el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'); if (!c || TRK_F.indexOf(f) < 0 || c.closed) return false;
-  var v = trkNorm(f, el.value), sel = '[data-fk="trk-' + c.id + '-' + f + '"]';
+  var v = trkNorm(f, trkNear(c, f, el.value)), sel = '[data-fk="trk-' + c.id + '-' + f + '"]';
   if (v === null || !dateOk(el.value, true)) return dateBad(el, true);   // 날짜로 못 읽으면 저장 안 함, 커서 그대로(12/20)   // 약속일 · 승인은 날짜(예: 4/7 · 2027.4.7 · 5월)만
   if ((c[f] || '') === v) { showSaved(sel, trkTxt(v, f)); return false; }
   var noY = !/\d{4}/.test(el.value) && /^\s*\d{1,2}\s*[.\/\-월]/.test(el.value);   // 연도 안 쓰고 적음 → 올해가 아닌 해로 읽었으면 칸 밑에 "연도 확인"(12/19 밤 사용자 "희망일 지났네")

@@ -394,7 +394,7 @@ function memoSave(el) {
 CHG.memoSet = function (el) { if (!memoSave(el)) { var x = memoList()[+el.getAttribute('data-i')]; showSaved('[data-fk="' + el.getAttribute('data-fk') + '"]', x ? memoVal(x, memoCol(el)) : ''); } };
 function memoGo(fk) {
   ui.focus = fk; render(); ui.focus = '';
-  var q = document.querySelector('[data-fk="' + fk + '"]'); if (q && document.activeElement !== q) focusQuiet(q);
+  var q = document.querySelector('[data-fk="' + fk + '"]') || document.querySelector('[data-fk="memo-new"]'); if (q && document.activeElement !== q) focusQuiet(q);
   if (q) try { var n = q.value.length; q.setSelectionRange(n, n); } catch (x) {}
 }
 ENT.memoEnt = function (el) {
@@ -465,9 +465,11 @@ if (typeof document !== 'undefined') {
   function memoLeave(el, fk) { if (memoIdx(el) === 'new') CHG.memoNewC(el); else memoSave(el); memoGo(fk); }
   /* 옆 칸(Scrap Paper): Tab · Shift+Tab, 글 끝 → · 글 맨 앞 ← . 줄 끝에서 Tab = 아랫줄 첫 칸. 새 줄에 쓰고 Tab = 줄로 남기고 그 줄 옆 칸 */
   function memoSide(el, dir, tab) {
-    var C = memoCols(); if (C.length < 2) return false;
+    var C = memoCols(); if (C.length < 2 && !tab) return false;
     var L = memoList(), i = memoIdx(el), o = memoOrd(L), gone = memoGone(el, L), c = gone < 0 && C[C.indexOf(memoCol(el)) + dir], to = i;   // 비운 메모(줄이 지워짐)에서 Tab = 옆 줄로
-    if (!c) { if (!tab) return false; to = o[o.indexOf(i) + dir]; if (to === undefined) return false; c = C[dir > 0 ? 0 : C.length - 1]; }
+    if (!c) { if (!tab) return false; to = o[o.indexOf(i) + dir];
+      if (to === undefined) { if (i === 'new' && keepText(el.value)) to = 'new'; else if (i !== 'new' && el.value !== el.defaultValue) { memoLeave(el, memoFk(i, gone, memoCol(el))); return true; } else return false; }   // 쓰던 줄에서 Tab = 저장하고 이어 쓰기. 브라우저에 맡기면 저장하며 화면을 다시 그려 커서가 사라졌음(수주 190). 갈 줄이 없으면 저장만 하고 그 자리
+      c = C[dir > 0 ? 0 : C.length - 1]; }
     else if (i === 'new' && keepText(el.value)) to = L.length;
     memoLeave(el, memoFk(to, gone, c)); return true;
   }
@@ -543,6 +545,6 @@ if (typeof document !== 'undefined') {
   document.addEventListener('focusout', function (e) {
     var el = e.target; if (!el || !el.classList || !el.classList.contains('ctabin')) return;
     var k = el.getAttribute('data-tn'), v = el.value;
-    setTimeout(function () { if (ui.tabEd === k) tabSetName(k, v); }, 0);
+    setTimeout(function () { var n = document.activeElement; if (n && n.classList && n.classList.contains('ctabin') && n.getAttribute('data-tn') === k) return; if (ui.tabEd === k) tabSetName(k, v); }, 0);   // 창 폭 · 인쇄로 화면을 다시 그린 것이면 새 칸에 커서가 그대로 있음 = 닫지 않음(검사 F287)
   }, true);
 }

@@ -46,6 +46,7 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.sj.rd .ctabs>.btn.cgear::before{content:'';position:absolute;inset:-4px -8px -4px 0;z-index:-1}   /* 톱니 오른쪽 틈: 밑에 깔린 탭이 대신 눌리지 않게(r23, 검사 F174) */
   /* 펼친 폴드(752): 탭 아홉(189 현황판) + 업데이트 내역 + 설정이 한 줄에 다 들어오게 탭 양옆만 좁힘(181r18. 전에는 업데이트 내역이 설정 단추 밑에 깔렸음) */
   @media (min-width:701px) and (max-width:830px){ html.sj.rd .ctabs .ctab:not(.ctabed){padding:0 5px!important} html.sj.rd .ctabs .ctab.scraptab{margin-left:5px!important;padding:0 7px!important} html.sj.rd .ctabs{gap:1px!important} }
+  @media (min-width:831px) and (max-width:899px){ html.sj.rd .ctabs .ctab:not(.ctabed){padding:0 6px!important} html.sj.rd .ctabs .ctab.scraptab{margin-left:5px!important} }   /* 190: 아이패드 세로(834)에서 탭이 아홉이 되며 "업데이트 내역" 이 ⚙ 밑으로 잘렸음 */
 }
 /* 키로 고른 칸(.pnav): 글은 제 색 그대로(바탕 없음). 옛 규칙의 color:inherit 가 요즘 크롬에서는 '끌어 고른 글 = 흰색'을 물려받아 글이 안 보였음 */
 html.sj.rd .pnav::selection{background:transparent;color:currentColor;-webkit-text-fill-color:currentColor}
@@ -73,4 +74,4 @@ html.sj.rd :is(.rail .ri .n,.pono,.pobn,.spno,.tkpn,.rail .ri .rno){user-select:
 html.sj.rd.railpeek .rgrip svg{transform:scaleX(-1)}
 /* PO 머리 줄에서도 급한 정도를 처음 매길 수 있게: 올리면 빈 동그라미(검사 F133) */
 @media (hover:hover){ html.sj.rd .poh .pohd:hover .ud.u-0[data-a],html.sj.rd .poh .pohd .ud.u-0[data-a]:focus-visible{visibility:visible;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)} }
-@media (max-width:700px){ html.sj.rd:has(.pop) .udbar{display:none} }   /* 폰: 메뉴가 떠 있는 동안 "뒤로 | 앞으로" 띠가 맨 아래 "삭제하기" 를 덮지 않게(검사 F173) */
+@media (max-width:700px),(pointer:coarse){ html.sj.rd:has(.pop) .udbar{display:none} }   /* 폰: 메뉴가 떠 있는 동안 "뒤로 | 앞으로" 띠가 맨 아래 "삭제하기" 를 덮지 않게(검사 F173) */

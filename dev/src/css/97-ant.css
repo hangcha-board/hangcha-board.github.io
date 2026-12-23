@@ -393,5 +393,5 @@ html.sj.sj .rail .rgrip{background:var(--k-card)!important}
 html.sj.sj .rail .pjktag{background:var(--k-nav-tag-bg)!important;color:var(--k-nav-tag-tx)!important}
 html.sj.sj .rail .ri.on .pjktag,html.sj.sj .rail .ri.k.cur .pjktag{background:var(--k-nav-on-sel)!important;color:var(--k-nav-sel)!important}
 /* 지금 쓰는 칸 = 남색 옅은 면 + 남색 테(수주 165, 12/22 사용자 "내용 쓸 때 … 색깔 제발 좀 눈에 띄게"). 모든 글 칸 같은 규칙. 고르기만 한 칸 · 읽기 전용 · 오류(분홍)는 원래 색 */
-html.sj.sj.sj :is(.main .bpane,.pop,.modal,.dlg) :is(textarea,input:not([type]),input[type="text"],input[type="search"],input[type="number"]):focus:not(.pnav):not([readonly]):not(.bad):not([aria-invalid="true"]){background-color:var(--k-f-on)!important}
+html.sj.sj.sj :is(.main .bpane,.pop,.modal,.dlg) :is(textarea,input:not([type]),input[type="text"],input[type="search"],input[type="number"]):focus:not(.pnav):not([readonly]):not(.bad):not([aria-invalid="true"]):not(.presnin){background-color:var(--k-f-on)!important}   /* 슬라이드 노트는 먹색 면 + 흰 글 그대로(190, 검사 F300: 치는 동안 흰 글이 옅은 면에 묻혔음) */
 html.sj.sj.sj .memot .memoin:focus{box-shadow:inset 0 0 0 2px var(--k-ac)!important}

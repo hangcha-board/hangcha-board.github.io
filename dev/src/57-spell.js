@@ -75,12 +75,19 @@ ENT.spellNew = function (el) {
   L.push(v); el.value = ''; ui.focus = window.__noFocus ? '' : 'spell-new';
   change(function () { spellPut(L); }, '표기 규칙: ' + v + ' (Ctrl+Z로 되돌리기)');
 };
+/* 줄을 비우고 Tab = 지우고 그 자리에 올라온 줄로(Shift+Tab = 윗줄). 브라우저에 맡기면 지우며 화면을 다시 그려 커서가 사라졌음(수주 190) */
+if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) {
+  var el = e.target; if (!SJ || e.key !== 'Tab' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !el || !el.classList || !el.classList.contains('spin') || el.classList.contains('spnewin') || keepLine(el.value).trim()) return;
+  var j = +el.getAttribute('data-i') - (e.shiftKey ? 1 : 0); if (j < 0) j = 0;
+  e.preventDefault(); e.stopPropagation(); spellSave(el);
+  var q = document.querySelector('[data-fk="' + (j >= spellRules().length ? 'spell-new' : 'spell-' + j) + '"]'); if (q) { focusQuiet(q); try { q.setSelectionRange(q.value.length, q.value.length); } catch (x) {} }
+}, true);
 /* ↑ ↓ = 위 · 아래 줄(업무 분장 표와 같게, 검사 F064) */
 if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) {
   var el = e.target; if (!SJ || !el || !el.classList || !el.classList.contains('spin') || !/^Arrow(Up|Down)$/.test(e.key) || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   if (txtArrow(el, e) !== 'edge') { e.stopPropagation(); return; }
   var n = spellRules().length, nw = el.classList.contains('spnewin'), j = (nw ? n : +el.getAttribute('data-i')) + (e.key === 'ArrowUp' ? -1 : 1); if (j < 0 || j > n) return;
-  e.preventDefault(); e.stopPropagation(); if (!nw) spellSave(el);
+  e.preventDefault(); e.stopPropagation(); if (!nw) { spellSave(el); if (e.key === 'ArrowDown' && spellRules().length < n) j--; }   // 비운 줄은 지워지며 아랫줄이 그 자리로 올라옴(수주 190)
   var q = document.querySelector('[data-fk="' + (j >= spellRules().length ? 'spell-new' : 'spell-' + j) + '"]'); if (q) { focusQuiet(q); var c = e.key === 'ArrowUp' ? 0 : q.value.length; try { q.setSelectionRange(c, c); } catch (x) {} }   // 이어 누르면 계속 넘어가게 가던 쪽 끝에
 }, true);
 ACT.spellDel = function (el, e) {

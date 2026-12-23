@@ -64,7 +64,7 @@
 .main.rdon .poh .pomgt.t{grid-column:ar / end;border-left:1px solid var(--rd-rule)}
 .main.rdon .poh .pomgt.t::before{content:'→';color:var(--rd-ink3);font-size:13px}
 .main.rdon .poh .pomgt b{font-size:12.5px;font-weight:700;line-height:1;color:var(--rd-ink)}
-.main.rdon .poh .pomgt small{font-size:11.5px;font-weight:400;line-height:1;color:var(--rd-ink3)}
+.main.rdon .poh .pomgt small{font-size:11.5px;font-weight:400;line-height:1.4;color:var(--rd-ink3)}
 /* 머리 2: 칸 이름 한 번 */
 .main.rdon .poh .rdmh{height:22px;align-items:center;background:var(--rd-th);border-bottom:1px solid var(--rd-grid)}
 .main.rdon .poh .rdmh>i{min-width:0;padding:0 8px;line-height:22px;overflow:hidden}
@@ -210,13 +210,15 @@
 .main.rdon .poh .poln>.powc{grid-column:mq / end;min-width:0}
 .main.rdon .poh .poln>.powc:empty{display:none}
 .main.rdon .poh .poln>.trkc.pomq{display:flex;flex-wrap:wrap}
+.main.rdon .poh .poln>.trkc.pomq:not(.ro){padding-left:9px}
+.main.rdon .poh .poln>.trkc.pomq:not(.ro)>:first-child{margin-left:-8px}   /* 자리가 모자라 아랫줄로 간 "→ 장비명" 도 모델명 · 이름표와 같은 왼쪽 줄(190, 검사 F299) */
 .main.rdon .poh .poln>.trkc.pomq>select.pgi{flex:none;width:calc(114px + var(--rd-lx,0px));min-width:0;font-weight:600}
 .main.rdon .poh .poln>.trkc.pomq>input.trkin{flex:none;width:42px;text-align:right;padding:0 4px}
 .main.rdon .poh .poln>.pomq>.pomro{flex:none;min-width:0;padding:0 2px 0 8px;font-size:13px;font-weight:600;line-height:26px;color:var(--rd-ink);white-space:nowrap}
 .main.rdon .poh .poln>.pomq>.pou{flex:none;padding-right:4px}
 .main.rdon .poh .poln>.pomq>.pomtt{flex:1 1 auto;max-width:100%;box-sizing:border-box;display:block;min-width:0;margin:0;padding:0 4px 0 0;font-size:12px;line-height:14px;color:var(--rd-ink3);white-space:normal;overflow-wrap:anywhere}   /* 긴 장비명 = 말줄임 말고 통째로 아랫줄(값 자르지 말기). 전에는 대수 옆 79px 에 다섯 줄로 쌓였음(r21, 검사 F164) */
 .main.rdon .poh .poln>.pomq>.pomtt>.pjarr{margin-right:3px}
-.main.rdon .poh .poln>.pomq.ro{padding:0 8px;font-size:13px;line-height:18px;flex-wrap:wrap}
+.main.rdon .poh .poln>.pomq.ro{padding:0 8px;font-size:13px;line-height:18px;flex-wrap:wrap;white-space:pre-wrap;overflow-wrap:anywhere}   /* 항차가 하나여도 긴 이름은 줄바꿈(190. 전에는 옆 칸 위 · 카드 밖으로 나갔음) */
 .main.rdon .poh .poln>.trkc::before,.main.rdon .poh .poln>.trkc::after{display:none}
 .main.rdon .poh .poln>.pomode{gap:0;padding-left:5px}
 .main.rdon .poh .poln>.pomode>.pomsep{flex:none;padding:0 3px;color:var(--rd-ink4)}
@@ -236,6 +238,8 @@
 .main.rdon .poh .poln>.podays>.poarw{display:none}
 .main.rdon .poh .poln>.trkc.podays::after{display:inline;content:"→";font-size:14px;line-height:1;color:var(--rd-ink4);opacity:.75}   /* 예상 = 점선 화살표, 출하 완료 = 실선(수주 120 규칙). 전에는 위 ::after 숨김 규칙에 져서 안 보였음 */
 .main.rdon .poh .poln>.trkc.podays:has(.pomdq)::after{display:none}   /* 운송을 아직 안 고름 = 화살표 없이 글만(글이 칸을 다 써서 화살촉이 옆 느낌표 밑에 깔렸음, 검사 F148) */
+.main.rdon .poh .poln>.trkc.podays.pond:not(.z):has(.pomdq){flex-direction:column;justify-content:center;align-items:center;gap:3px}   /* +n일 위 · "운송 확인 필요" 아래 두 줄(190). 한 줄로는 칸보다 길어 양옆 경고 글 · 도착일 위에 겹쳤음 */
+.main.rdon.rdp .poh .poln>.trkc.podays.pond:not(.z):has(.pomdq){align-items:flex-start}
 .main.rdon .poh .poln>.trkc.podays.dn::after{color:var(--rd-ink2);opacity:1}
 .main.rdon .poh .podest .trkro{font-size:13px;line-height:18px;color:var(--rd-ink2)}
 /* 항차 밑 딸린 줄(PLM Code · 운송장 · 나눠 싣기) */
@@ -325,6 +329,7 @@
   html.sj.sj .main.rdon .poh .pogoal>textarea.apf.pogli{font-weight:600!important}
   html.sj.sj .main.rdon .poh .pomc .pomm{font-weight:600!important}
   html.sj.sj .main.rdon .poh :is(.posp,.pochm,.pomtq:not(.pomtqs),.pomode) select.pgsel.need:not(:focus){color:transparent!important;-webkit-text-fill-color:transparent!important}
+  html.sj.sj .main.rdon.rdp .poh .pochr>select.pochchW.need:not(:focus){color:transparent!important;-webkit-text-fill-color:transparent!important}   /* 폰: 이름표 "Switching" 옆 자리가 좁아 "확인" 에서 끊겼음 → 느낌표만(190, 검사 F297) */
   html.sj.sj .main.rdon .poh select.pgsel.need option{color:var(--rd-ink)!important;-webkit-text-fill-color:var(--rd-ink)!important}
   html.sj.sj .main.rdon .poh :is(input.pomq,.pomq>input.trkin,input.pochi)::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}
   html.sj.sj .main.rdon .poh .pob+.pob{border-top:1px solid var(--rd-rule)!important;box-shadow:none!important}

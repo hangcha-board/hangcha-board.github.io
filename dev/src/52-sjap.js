@@ -343,7 +343,7 @@ CHG.apSet = function (el) {
   var v = AP_LONG[f] ? keepText(el.value) : keepLine(el.value);
   if (f === 'qty') v = qtyBare(v);
   if ((f === 'pjShip' || f === 'pjPoD') && v && !dateOk(v, f === 'pjShip')) return dateBad(el, true);   // 이상한 날짜는 저장 안 함(12/20)
-  if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(v, now(), f === 'pjPoD'), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17). 출하일 = 앞으로 올 날, PO 날짜 = 지난 날
+  if (f === 'pjShip' || f === 'pjPoD') { var dv = parseDateIn(f === 'pjShip' ? trkNear(c, f, v) : v, now(), f === 'pjPoD'), r = dv && parseRdd(dv); if (r && !r.month) v = fmtYMD(r.t); }   // 날짜만 쓰면 연도까지(사용자 12/17). 출하일 = 앞으로 올 날, PO 날짜 = 지난 날
   var sel = '[data-fk="apf-' + c.id + '-' + f + '"]';
   if (f === 'pjEndU' && c.pjEuSame && v === (c.pjEndU || '') && (!v || Date.now() - escAt < 300)) { ui.pohOwn = ''; if (!rendering) render(); return; }   // "직접 입력"을 열었다가 안 적고 나옴 · Esc = "고객사와 동일" 그대로(검사 F044: 비워졌음)
   if ((f === 'pjGoal' ? poGoalVal(c) : c[f] || '') === v && !(f === 'pjEndU' && c.pjEuSame)) { showSaved(sel, v); return; }   // P\u004f 목표 = 안 고친 P\u004f는 업체 목표를 보여 주므로 그 값과 비교(비우면 빈 값으로 저장)   // End-user "직접 입력"으로 같은 글을 다시 적어도 동일 표시는 풂

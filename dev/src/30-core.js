@@ -152,7 +152,7 @@ function render() {
     if (fe) { if (val != null && !(aSel && fe.tagName !== 'SELECT')) fe.value = val; if (aEd) pohEdit(fe); fe.focus(); try { if (SJ && fe.tagName !== 'SELECT' && fe !== pohEd && pohCellOf(fe)) fe.select(); else if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
   }
   var late = 0; Object.keys(IX.item).forEach(function (k) { if (isLate(IX.item[k]) && !IX.cs[IX.item[k].caseId].closed && !tplIsCase(IX.item[k].caseId)) late++; });
-  document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항' + (RD ? ' · 새 디자인' : '');   // 새 디자인 주소는 탭 제목으로도 구분
+  document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항';
   popFit();
   drawLinks();
   if (typeof spellScan === 'function') spellScan(root);
@@ -172,7 +172,7 @@ function popFit() {
   [].forEach.call(document.querySelectorAll('.pop'), function (p) {
     if (at) { p.style.left = at[0] + 'px'; p.style.top = at[1] + 'px'; }
     var r = p.getBoundingClientRect(), ay = parseFloat(p.getAttribute('data-ay'));
-    if (r.bottom > winH() - 8) p.style.top = Math.max(8, ay >= 0 && ay - r.height - 4 >= 8 ? ay - r.height - 4 : winH() - 8 - r.height) / z + 'px';
+    if (r.bottom > winH() - 8) p.style.top = Math.max(8, ay >= 0 && ay <= winH() && ay - r.height - 4 >= 8 ? ay - r.height - 4 : winH() - 8 - r.height) / z + 'px';
     if (r.right > winW() - 8) p.style.left = Math.max(8, winW() - 8 - r.width) / z + 'px';
   });
 }
