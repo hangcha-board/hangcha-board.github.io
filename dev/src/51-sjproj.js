@@ -453,6 +453,13 @@ function pjMark(t) { var q = pjQ(), s = String(t || ''); var i = q ? s.toLowerCa
 function pjText(c) {
   var a = [c.name, sjStageName(c.stage), c.pjShip, c.story]; PJ_INFO.forEach(function (x) { a.push(c[x[0]]); });
   pjLog(c).forEach(function (x) { a.push(x.tx); }); itemsOf(c.id).forEach(function (it) { a.push(it.text); }); (Array.isArray(c.bgl) ? c.bgl : []).forEach(function (b) { a.push(b && b.t); });
+  if (SJ) {   // 화면에 보이는 값은 다 찾아짐(수주 197, 검사 F022: 모델명 · PLM Code · 비고 · 담당자를 못 찾고 "찾는 글이 든 P\u004f 가 없어"라고 했음)
+    (Array.isArray(c.pjMods) ? c.pjMods : []).forEach(function (m) { if (m) a.push(m.m, m.x, m.mt, Array.isArray(m.plm) ? m.plm.join('\n') : m.plm); });
+    (Array.isArray(c.pjTools) ? c.pjTools : []).forEach(function (t) { if (t) a.push(t.t, t.p, t.s); });
+    (Array.isArray(c.suCrew) ? c.suCrew : []).concat(Array.isArray(c.suPlan) ? c.suPlan : []).forEach(function (x) { if (x) a.push(x.t, x.nm); });
+    a.push(c.model, c.dest); Object.keys(c).forEach(function (k) { if (/^(pj|dest|su)[A-Z]/.test(k) && typeof c[k] === 'string') a.push(c[k]); });
+    itemsOf(c.id).forEach(function (it) { a.push(it.dept, it.when, it.sit); if (typeof pidsOf === 'function') pidsOf(it).forEach(function (id) { if (IX.person[id]) a.push(IX.person[id].name); }); });
+  }
   return a.join('\n').toLowerCase();
 }
 function pjOne(c) { var q = pjQ(), co = IX.company[c.companyId]; return (!q || pjText(c).indexOf(q) >= 0 || (co && co.name.toLowerCase().indexOf(q) >= 0)); }
@@ -464,7 +471,16 @@ function pjScopeCases() {
 }
 /* 판 위 = 찾기만(사용자 12/19 밤 "뭐야 이딴 거 빼, 쓸데없는 거": 상황 합계 · 챙길 것 줄 코드째 뺌, 상황 · 빈 칸 자료는 그대로) */
 function pjTopHtml() {
-  return '<div class="pjtop"><div class="pjbar"><span class="pjsp"></span>' + (typeof presHeadBtn === 'function' ? presHeadBtn() : '') + '<label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="찾기 (줄 · 배경까지)" aria-label="찾기"></label></div></div>';
+  return '<div class="pjtop"><div class="pjbar"><span class="pjsp"></span>' + (typeof presHeadBtn === 'function' ? presHeadBtn() : '') + '<label class="pjfind">' + svgIco('<circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path>', 14) + '<input type="search" class="pjq" data-fk="pjq" data-i="pjFind" value="' + esc(ui.pj.q) + '" placeholder="' + (SJ ? '찾기 (모델 · PLM · 할 일)' : '찾기 (줄 · 배경까지)') + '" aria-label="찾기"></label></div></div>';
+}
+/* 찾은 글이 든 칸 · 줄에 형광(수주 197): 값이 글 칸 안이라 낱말만 칠할 수 없어 칸째로 */
+var pjHitOn = false;
+function pjHits(root) {
+  var q = SJ ? pjQ() : ''; if (!q && !pjHitOn) return; pjHitOn = !!q;
+  [].forEach.call((root || document).querySelectorAll('.bscroll :is(textarea,select,input:not([type="checkbox"]):not(.pjq),.ln .tx,.appic)'), function (x) {
+    var t = x.tagName === 'SELECT' ? (x.value && x.selectedOptions[0] || {}).textContent : 'value' in x && x.tagName !== 'SPAN' && x.tagName !== 'BUTTON' ? x.value : x.textContent;
+    x.classList.toggle('qhit', !!q && String(t || '').toLowerCase().indexOf(q) >= 0);
+  });
 }
 ACT.pjFind = function (el) { ui.pj.q = el.value; ui.focus = 'pjq'; render(); };
 /* 찾기 칸 Esc = 글과 거르기를 같이 지움(브라우저는 글만 지우고 알리지 않아 판이 걸러진 채 남았음) */

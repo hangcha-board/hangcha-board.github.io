@@ -13,16 +13,23 @@ function verMark() {   // 표시는 다시 그리지 않고 붙임(치던 글 ·
 function verDay() { var d = new Date(now()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function verDirty() { var a = document.activeElement; return composing || (!!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|file)$/.test(a.type) && !untouched(a)); }   // 치다 만 글이 있음
 /* 새 버전으로: 보던 업체 · PO · 탭 · 굴린 자리를 적어 두고 새로 엶(주소 뒤 ?v= = 깃허브가 붙잡은 옛 index.html 피하기) */
+function verSpot() { var b = document.querySelector('[data-sc="board"]'); return { at: Date.now(), co: ui.co || '', only: ui.only || '', sel: ui.sel || '', tv: ui.tplView || 0, mini: ui.miniView || 0, st: b ? b.scrollTop : 0 }; }
+function verPut(o) { try { sessionStorage.setItem('hc_back', JSON.stringify(o)); } catch (e) {} }
+/* 새로 고침 · 홈 화면 앱이 꺼졌다 켜짐 = 보던 탭 · 업체 · PO · 자리 그대로(수주 197, 검사 F060: 어느 탭이든 Dashboard 맨 위로 돌아갔음). 주소를 새로 열면 전처럼 Dashboard 부터 */
+var VER_APP = function () { try { return !!navigator.standalone || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+function verKeep() { if (!mode || verGo.on) return; var o = verSpot(); o.re = 1; verPut(o); if (VER_APP()) lsSet('hc_spot', o); }
 function verGo() {
   try { persist(); } catch (e) {}
-  var b = document.querySelector('[data-sc="board"]');
-  try { sessionStorage.setItem('hc_back', JSON.stringify({ at: Date.now(), co: ui.co || '', only: ui.only || '', sel: ui.sel || '', tv: ui.tplView === 5 ? 0 : ui.tplView || 0, mini: ui.miniView || 0, st: b && ui.tplView !== 5 ? b.scrollTop : 0 })); } catch (e) {}
+  var o = verSpot(); if (o.tv === 5) o.tv = o.st = 0; verGo.on = 1; verPut(o);
   setTimeout(function () { location.replace(location.pathname + '?v=' + verTag()); }, 120);
 }
 ACT.verGo = function (el) { if (el) { el.disabled = true; el.textContent = '바꾸는 중…'; } verGo(); };
 function verBack() {   // 첫 그리기 앞: 바꾸기 전에 보던 자리로
   var s = null; try { s = JSON.parse(sessionStorage.getItem('hc_back') || 'null'); sessionStorage.removeItem('hc_back'); } catch (e) {}
-  if (!s || !mode || !(Date.now() - s.at < 2 * MIN)) return;
+  var nav = ''; try { nav = performance.getEntriesByType('navigation')[0].type; } catch (e) {}
+  if (s && s.re && !/^(reload|back_forward)$/.test(nav)) s = null;
+  if (!s && SJ && VER_APP()) { s = lsGet('hc_spot', null); if (s && !(Date.now() - s.at < 60 * MIN)) s = null; }
+  if (!s || !mode || !(Date.now() - s.at < (s.re ? 12 * 60 * MIN : 2 * MIN))) return;
   if (s.co && IX.company[s.co]) { ui.co = s.co; if (s.only && IX.cs[s.only]) ui.only = s.only; try { history.replaceState(ui.only ? { hcCo: ui.co, hcOnly: ui.only } : { hcCo: ui.co }, ''); } catch (e) {} }
   if (s.sel && IX.cs[s.sel]) ui.sel = s.sel; if (s.tv && SJ) ui.tplView = s.tv; if (s.mini) ui.miniView = s.mini;
   if (s.st) setTimeout(function () { var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = s.st; }, 60);

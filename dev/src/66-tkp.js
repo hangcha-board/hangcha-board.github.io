@@ -76,6 +76,7 @@ if (SJ) {
     tkpPrint = 1; document.documentElement.classList.add('prn'); window.__apSync = 1; try { keepRender(); } finally { window.__apSync = sync; }
     prKeep = k;   // 종이에 안 나오는 칸(새 디자인의 찾기 칸)은 인쇄하는 동안 초점이 풀림 → 끝난 뒤 되돌림
     prTop = top; prHead(); prTall(); prRep(true);
+    var ae = document.activeElement; if (k && ae && ae !== document.body) { evHold = true; try { ae.blur(); } finally { evHold = false; } }   // 고른 칸의 굵은 테 · 커서는 종이에 안 나오게(검사 F252). 저장하지 않고 조용히 풀었다가 끝나면 prKeep 으로 되돌림
   });
   window.addEventListener('afterprint', function () {
     if (!tkpPrint) return; prRep(false); tkpPrint = 0; document.documentElement.classList.remove('prn'); keepRender(); prHead();
@@ -87,8 +88,9 @@ if (SJ) {
 var prTop = 0, prKeep = null;
 /* 종이 맨 위 제목(검사 F251 F252): Dashboard = 사용자 양식 이름 + 고른 업체 · PO, 다른 탭 = 그 탭 이름. 전에는 어느 탭이든 "프로젝트 관리표 · Action Plan" 이었음 */
 if (SJ) window.addEventListener('beforeprint', function () {
+  var a = document.activeElement; if (!tkpPrint && a && a !== document.body && a.blur) a.blur();   // 다른 탭: 고른 칸의 굵은 테 · 커서가 종이에 찍히지 않게(검사 F252). 치던 글은 저장
   var t = document.querySelector('.ctabs .ctab[aria-selected="true"]'), k = t && t.getAttribute('data-tab'), s = '프로젝트 관리표 · Action Plan';
-  if (k && k !== 'board') s = tabLab(k);
+  if (ui.tplView === 5) s = tabLab('chlog'); else if (ui.miniView) s = '간단히 보기'; else if (k && k !== 'board') s = tabLab(k);
   else { var co = IX.company[ui.co], o = ui.only && IX.cs[ui.only]; if (co) s += ' · ' + co.name + (o ? ' · ' + caseTitle(o) : ''); }
   document.documentElement.style.setProperty('--pr-t', JSON.stringify(s));
 });
@@ -324,7 +326,7 @@ function rdC4(c, lots, live, fp) { RDSUM = !!fp; try { return apC4(c, lots, fals
 function rdRowHtml(c, open, live, fp, ft) {   // 어느 폭에서나 같은 뼈대: 번호 딱지 · 정보 표 · (접었으면 요약 한 줄) · 할 일. 옆으로 놓을지 아래로 쌓을지는 CSS(.rds · .rdv · .rdp)
   var lots = apLots(c), n = tkpLeft(c);
   var tk = '<div class="rdtk tkp">' + (RDM === 's' ? '<div class="rdrw" title="끌어서 할 일 폭 조절 · 두 번 누르면 처음 폭" aria-hidden="true"></div>' : '') +
-    '<div class="tkpoh rdth">' + apFoldBtn(c, 'tk', '할 일') + '<b class="rdtt">할 일</b><span class="tkpn' + (n ? '' : ' z') + '" title="지금 할 줄 ' + n + '개 (하위 · 만약 · 차례가 안 온 줄은 안 셈)">남은 ' + n + '</span></div>' +
+    '<div class="tkpoh rdth">' + apFoldBtn(c, 'tk', '할 일') + '<b class="rdtt">할 일</b><span class="rdtp">' + esc(caseTitle(c)) + '</span><span class="tkpn' + (n ? '' : ' z') + '" title="지금 할 줄 ' + n + '개 (하위 · 만약 · 차례가 안 온 줄은 안 셈)">남은 ' + n + '</span></div>' +
     (ft ? rdNext(c, n) : '<div class="apg tk4 tkst"><div class="aptk">' + rdC4(c, lots, live, fp) + '</div></div>') + '</div>';
   return '<div class="apr rdb' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + (fp ? rdDigest(c) : '') + tk + '</div>';
 }

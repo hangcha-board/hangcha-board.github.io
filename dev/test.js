@@ -6648,6 +6648,45 @@ T['수주 196: 폰 · 폴드 · 아이패드에서 목록으로 PO 를 더하면
   }));
 };
 
+/* ── 수주 197 ── */
+T['수주 197: 켜 둔 화면은 12초마다 새 것을 받아 옴 · 오래 쉬었다 움직이면 바로(F387), 바뀐 게 없으면 판 번호만 물어봄'] = async () => {
+  const h = await sjOpen({ doc: seed195(), rd: true, ap: true, tkp: true }), p = h.page, tick = async (ms) => { await p.clock.runFor(ms); await p.waitForTimeout(400); }, goal = () => p.locator('[data-fk="apf-a1-pjGoal"]').first().inputValue();
+  await p.evaluate(t => { localStorage.setItem('sj_doc:u1', localStorage.getItem('sj_doc:local')); localStorage.setItem('sj_mode', '"google"'); localStorage.setItem('sj_auth', JSON.stringify({ token: t, exp: Date.now() + 864e5, email: 'tester@example.com', sub: 'u1', scope: 'https://www.googleapis.com/auth/drive.appdata', fail: '' })); }, h.G.tok('').access_token);
+  await p.reload(); await p.waitForTimeout(800); await tick(6000); const f = h.G.accounts.u1.files[0]; assert.ok(f, '드라이브에 올라감');
+  const other = (t) => { const d = JSON.parse(f.content), c = d.cases.find(c => c.id === 'a1'); c.pjGoal = t; c.u = (c.u || 0) + 1e6; f.content = JSON.stringify(d); f.appProperties = { rev: String(+f.appProperties.rev + 1), w: 'other' }; };
+  await tick(20000); h.G.calls.length = 0; await tick(16000); assert.ok(h.G.calls.length >= 1 && h.G.calls.every(x => x === 'meta'), '바뀐 게 없으면 판 번호만: ' + h.G.calls); other('폰에서 적음'); assert.equal(await goal(), ''); await tick(16000); assert.equal(await goal(), '폰에서 적음', '가만히 있어도 16초 안에');
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 197: 찾기가 모델명 · PLM Code · 비고 · Main Tool · Set-up 인원까지 찾고 찾은 칸이 노랑, Esc = 다시 다 보임(F022) · 프레젠테이션은 찾기를 비우고 시작(F412)'] = async () => {
+  const d = seed195(); Object.assign(d.cases.find(c => c.id === 'a1').pjMods[1], { x: '듀얼 시험', mt: 'T2', plm: ['PLM-90001', 'PLM-90002'] }); d.cases.find(c => c.id === 'a2l0').suCrew = [{ t: '팀가', n: '1', nm: '김시험' }];
+  const h = await open195({ doc: d }), p = h.page, q = p.locator('.pjq'), ids = () => p.evaluate(() => [...document.querySelectorAll('.main .apr[data-id]')].map(e => e.dataset.id)), all = await ids(), hit = () => p.evaluate(() => [...document.querySelectorAll('.qhit')].map(e => [e.value || e.textContent, getComputedStyle(e).backgroundColor, getComputedStyle(e).webkitTextFillColor].join('|')));
+  for (const [t, id, cell] of [['m-2', 'a1', 'M-2'], ['PLM-90002', 'a1', 'PLM-90002'], ['듀얼', 'a1', '듀얼 시험'], ['T2', 'a1', 'T2'], ['김시험', 'a2', ''], ['123', 'a2', '123'], ['없는말', '', '']]) { await q.fill(t); await h.Z(350); assert.deepEqual(await ids(), id ? [id] : [], '찾기 ' + t); if (cell) { const H = await hit(); assert.ok(H.some(x => x === cell + '|rgb(255, 241, 168)|rgb(27, 26, 23)'), t + ' 노랑 · 먹색 글: ' + JSON.stringify(H)); } }
+  await q.click(); await p.keyboard.press('Escape'); await h.Z(); assert.deepEqual(await ids(), all, 'Esc'); assert.equal((await hit()).length, 0);
+  await q.fill('PLM-90002'); await h.Z(350); await p.locator('[data-a="presOn"]:visible').first().click(); await h.Z(900); assert.deepEqual(await ids(), all, '발표에 PO 가 다 나옴'); await p.keyboard.press('Escape'); await h.Z(); assert.equal(await q.inputValue(), ''); assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 197: 날짜를 잘못 치고 Esc 하면 경고도 없어짐(F411) · PLM Code 를 비웠다 Esc 해도 높이 그대로(F409) · 색 번호 우클릭 = PO 메뉴(F408) · 줄 글이 안 밀림(F075 F223)'] = async () => {
+  const d = seed195(); d.cases.find(c => c.id === 'a1').pjMods[0].plm = ['PLM-90001']; const h = await open195({ doc: d }), p = h.page;
+  for (const k of ['trk-a2l0-pjShip', 'trk-a2l0-date', 'pohd-a2']) { const c = h.fk(k); await c.scrollIntoViewIfNeeded(); await c.click(); const v = await c.inputValue(); await p.keyboard.press('Control+a'); await p.keyboard.type('13/45'); await p.keyboard.press('Enter'); await h.Z(200); assert.ok(await p.locator('.dwarn').count(), k + ' 경고'); await p.keyboard.press('Escape'); await h.Z(); assert.equal(await p.locator('.dwarn, .poh .bad').count(), 0, k + ' Esc 뒤'); assert.equal(await c.inputValue(), v); await p.keyboard.press('Escape'); }
+  const m = p.locator('.apr[data-id="a1"] [data-fk*="plm"]').first(), H = async () => (await m.boundingBox()).height, h0 = await H(); await m.click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Backspace'); await h.Z(200); await p.keyboard.press('Escape'); await h.Z(); assert.ok(Math.abs(await H() - h0) < 1, 'PLM 칸 높이 ' + h0 + ' → ' + await H()); await p.keyboard.press('Escape');
+  for (const s of ['.pono', '.pohd>.apfold']) { await p.locator('.apr[data-id="a1"] ' + s).first().click({ button: 'right' }); await h.Z(); { const t = await p.evaluate(() => [...document.querySelectorAll('.pop,.menu')].map(e => e.innerText).join(' / ')); assert.ok(/급한 정도[\s\S]*복제|급한 정도[\s\S]*간단히 보기/.test(t), s + ' 메뉴: ' + t); } await p.keyboard.press('Escape'); await h.Z(150); }
+  for (const s of ['.main .ln[data-id="n2"] > .tx', '.main .rdtk .aphd .tx']) { const l = p.locator(s).first(); await l.scrollIntoViewIfNeeded(); const a = await l.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().x; }); await l.click(); await h.Z(200); const b = await p.evaluate(() => { const e = document.querySelector('.tedit'), s = getComputedStyle(e); return e.getBoundingClientRect().x + parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth); }); assert.ok(Math.abs(a - b) < .6, s + ' 밀림 ' + (b - a)); await p.keyboard.press('Escape'); await h.Z(150); }
+  assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 197: 새로 고쳐도 보던 탭 · 업체 그대로, 주소를 새로 열면 Dashboard(F060)'] = async () => {
+  const h = await open195({ now: '' }), p = h.page, tab = () => p.evaluate(() => document.querySelector('.ctab[aria-selected="true"]').dataset.tab), n = () => p.locator('.main .apr[data-id]').count(), all = await n(); assert.ok(all > 1);
+  for (const t of ['stat', 'memo', 'pjt', 'chg']) { await p.locator('.ctab[data-tab="' + t + '"]').click(); await h.Z(); await p.reload(); await h.Z(700); assert.equal(await tab(), t); }
+  await p.locator('.ctab[data-tab="board"]').click(); await h.Z(); await p.click('.rail .ri[data-a="goCo"][data-id="ca"]'); await h.Z(); await p.click('.rail .ri.k[data-id="a2"] .tx'); await h.Z(400); assert.equal(await n(), 1); await p.reload(); await h.Z(700); assert.equal(await n(), 1, '고른 PO 그대로'); await p.goto(h.base); await h.Z(700); assert.equal(await n(), all, '새로 열면 전체'); assert.equal(await tab(), 'board'); assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 197: 인쇄하는 동안 고른 칸의 테 · 커서가 없고, 끝나면 치던 글 · 커서 그대로, 저장은 안 됨(F252)'] = async () => {
+  const h = await open195(), p = h.page, st = () => p.evaluate(() => { const a = document.activeElement; return [a.getAttribute('data-fk') || a.tagName, a.value, a.selectionStart].join('|'); }), g = h.fk('apf-a1-pjGoal'); await g.click(); await p.keyboard.type('치던 글'); const s = await st();
+  await p.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); assert.equal(await p.evaluate(() => document.activeElement.tagName), 'BODY'); assert.equal(await g.inputValue(), '치던 글', '종이에는 친 글이'); await p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await h.Z(); assert.equal(await st(), s); assert.ok(!(await h.kase('a1')).pjGoal, '아직 저장 안 함');
+  await p.keyboard.type(' 이어'); await p.keyboard.press('Enter'); await h.Z(); assert.equal((await h.kase('a1')).pjGoal, '치던 글 이어'); assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 197: 폰 · 폴드에서 할 일 머리에 PO 이름, 굴려도 위에 붙어 있음(F094) · PC 에는 안 나옴'] = async () => {
+  const d = apDoc(); for (let i = 0; i < 24; i++) d.items.push(Object.assign({}, d.items.find(x => x.id === 'n2'), { id: 'q' + i, caseId: 'a2', text: '이어 ' + i, sjo: 30 + i }));
+  await Promise.all([[360, 780, 1], [752, 840, 1], [1920, 1000, 0]].map(async ([w, hh, on]) => { const h = await sjOpen({ doc: d, rd: true, ap: true, tkp: true, touch: !!on, pcv: true, viewport: { width: w, height: hh } }), p = h.page; await p.waitForTimeout(600); const t = p.locator('.apr[data-id="a2"] .rdth .rdtp'); assert.equal(await t.isVisible(), !!on, w + ''); if (on) { assert.ok(/123/.test(await t.innerText())); await p.evaluate(() => document.querySelector('.main .ln[data-id="q18"]').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400); const b = await t.boundingBox(), top = await p.evaluate(() => document.querySelector('.bscroll').getBoundingClientRect().top); assert.ok(b && b.y > top - 2 && b.y < top + 160, w + ' 머리 자리 ' + JSON.stringify(b) + ' / ' + top); } assert.deepEqual(h.errors, []); await h.close(); }));
+};
+
 (async () => {
   const only = process.argv[2]; let fail = 0;
   for (const k of Object.keys(T)) {

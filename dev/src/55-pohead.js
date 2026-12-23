@@ -1368,7 +1368,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
   var el = e.target; if (!el || !el.classList || !el.classList.contains('pgi') || e.isComposing || e.keyCode === 229) return;
   var k = e.key;
   var isSel = el.tagName === 'SELECT';
-  if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); el.value = pohVal(el); el.classList.remove('bad'); el.blur(); return; }
+  if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); el.value = pohVal(el); dateClear(el); el.blur(); return; }
   if (isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.altKey && !pohVert(el, k === 'ArrowUp' ? -1 : 1)) { e.preventDefault(); if (RDM) pohNavTo(pohGeo(el, k === 'ArrowUp' ? 'u' : 'd')); return; }   // 끝 줄에서 값이 몰래 바뀌지 않게
   if (!isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.ctrlKey && !e.metaKey && !e.altKey) { txtArrow(el, e); e.stopPropagation(); return; }   // 고치는 중 ↑ ↓ = 글 안에서만(맨 앞 · 맨 끝, 수주 105 사용자 "HOME버튼처럼"). 칸 이동은 고른 칸 상태(위 window 처리)에서만
   if (k === 'F2') { if (isSel) return; e.preventDefault(); var n0 = el.value.length; try { el.setSelectionRange(n0, n0); } catch (x) {} return; }
@@ -1487,7 +1487,7 @@ if (SJ && typeof window !== 'undefined') {
     var el = pohCellOf(e.target); if (!el || e.isComposing || e.keyCode === 229) return;
     if (e.key === 'F2' && el.tagName !== 'SELECT') { e.preventDefault(); e.stopPropagation(); pohEdit(el); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (x) {} return; }   // F2 = 고치기(글 끝에 커서)
     if (e.key === 'Escape' && el === pohEd && el.tagName !== 'SELECT') {   // 고치다 Esc = 쓰던 것 버리고 그 칸 고르기 상태로(엑셀처럼). 고르기 상태에서 Esc = 칸에서 나감
-      e.preventDefault(); e.stopPropagation(); el.value = el.defaultValue; el.classList.remove('bad'); pohEd = null; el.classList.add('pnav'); try { el.select(); } catch (x) {} return;
+      e.preventDefault(); e.stopPropagation(); el.value = el.defaultValue; dateClear(el); pohEd = null; el.classList.add('pnav'); try { el.select(); } catch (x) {} return;
     }
     /* "직접 입력"이 있는 고르는 칸에서 글자를 치면 = 그 글자부터 바로 글 칸(엑셀처럼, 첫 글자가 사라지지 않게) */
     if (el.tagName === 'SELECT' && e.key && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && el.querySelector('option[value="' + POH_OWN + '"]')) {

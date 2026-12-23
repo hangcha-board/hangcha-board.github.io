@@ -43,7 +43,7 @@ if (SJ && typeof document !== 'undefined') document.addEventListener('input', fu
 /* Esc 로 되돌리면 느낌표도 그 값에 맞게(검사 F122 · F001): 되돌리는 쪽 여러 곳이 input 신호 없이 값만 바꿔서, 칸을 비웠다 Esc 하면 느낌표가 남았음 */
 if (SJ && typeof window !== 'undefined') window.addEventListener('keydown', function (e) {
   var el = e.target; if (e.key !== 'Escape' || !el || !el.matches || !el.matches(BANG_SEL)) return;
-  setTimeout(function () { if (!document.contains(el)) return; bangPaint(el); var s = el.parentNode.querySelector('input[data-f="hi"]'); if (s && s !== el) bangPaint(s); }, 0);
+  setTimeout(function () { if (!document.contains(el)) return; bangPaint(el); if (el.classList.contains('autoh')) autoH(el); var s = el.parentNode.querySelector('input[data-f="hi"]'); if (s && s !== el) bangPaint(s); }, 0);
 }, true);
 function bangShift(c, i) {   // i번 모델을 뺐을 때: 그 모델 열쇠는 지우고 뒤 모델 열쇠는 한 칸씩 당김 (없앤 느낌표 pjOk · RFQ 값 pjRfq 둘 다)
   ['pjOk', 'pjRfq'].forEach(function (f) {

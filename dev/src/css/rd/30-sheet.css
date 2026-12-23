@@ -19,11 +19,12 @@
 .main.rdon .poh .pou,.main.rdon .poh .potil{font-size:12px;line-height:26px;color:var(--rd-ink3)}
 
 /* ── 머리 줄(먹색): 번호 · 접기 · 이름 · 단계 · PO No. · PO Date · 제품 … PO 종류 · 급한 정도 ── */
-.main.rdon .poh .pohd{display:flex;align-items:center;flex-wrap:wrap;gap:2px 16px;min-height:34px;margin:0;padding:4px 12px 4px calc(var(--rd-no) / var(--rd-z));box-sizing:border-box;border:0;
+.main.rdon .poh .pohd{display:flex;align-items:flex-start;flex-wrap:wrap;gap:2px 16px;min-height:34px;margin:0;padding:4px 12px 4px calc(var(--rd-no) / var(--rd-z));box-sizing:border-box;border:0;
   --k-f-bd-h:rgba(255,255,255,.5)}
 .main.rdon .poh .pohd>.apfold{flex:none;margin-right:-8px}
 .main.rdon .poh .pohd .aptn{flex:0 1 auto;min-width:0;max-width:300px;font-size:14px;font-weight:700;line-height:24px;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .main.rdon .poh .pohd .pof,.main.rdon .poh .pohd .pohend{display:flex;align-items:center;gap:5px;flex:none;min-height:24px;margin:0}
+.main.rdon .poh .pohd .pof.popo{align-items:flex-start}   /* RFQ 이름이 두 줄이어도 나머지는 첫 줄에(검사 F208) */
 .main.rdon .poh .pohd .pohend{margin-left:auto}
 .main.rdon .poh .pohd .pok{font-size:11.5px;font-weight:500;line-height:24px}
 .main.rdon .poh .pohd :is(.pgi,textarea.apf){height:24px;min-height:24px;line-height:22px}
@@ -154,7 +155,7 @@
 .main.rdon .poh .pocht>.pou{flex:none;padding:0 0 0 2px}
 .main.rdon .poh .poplmp>.poplmc{gap:0 2px}
 .main.rdon .poh .poplmu{display:flex;align-items:center;gap:0;margin:0}
-.main.rdon .poh .poplmn{flex:none;min-width:14px;font-size:11px;line-height:26px;text-align:right;color:var(--rd-ink3);font-variant-numeric:tabular-nums}
+.main.rdon .poh .poplmn{flex:none;min-width:14px;margin-right:3px;font-size:11px;line-height:26px;text-align:right;color:var(--rd-ink3);font-variant-numeric:tabular-nums}
 .main.rdon .poh .pomdt textarea.poplmi{width:var(--rd-pw,96px);min-width:0}
 /* 이름이 긴 PO(.rdx = 55-pohead.js rdFit): 비고를 모델마다 맨 아래 한 줄(PLM Code 줄 아래)로 내림 → 윗줄의 비고 자리를 모델명 · 장비명 칸이 씀. 칸 이름 "비고"는 그 줄 앞에 */
 .main.rdon .poh.rdx .rdmh>.h-x{visibility:hidden}
