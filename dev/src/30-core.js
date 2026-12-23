@@ -106,16 +106,21 @@ function focusSel(a) {
 }
 /* 초점 줄 때 화면을 끌어당기지 않음. 화면 밖이면 가장 가까운 만큼만 */
 /* 고른 칸 · 치는 칸이 위에 붙은 줄(P\u004f 머리 줄 · 폴드의 P\u004f 번호 줄 · 할 일 머리 · 표 머리) 밑이나 판 위로 숨었으면 그만큼만 내려 보임(수주 200, 검사 F449: ↑ 로 올라가면 고른 칸이 머리 줄 밑에 숨은 채라, 치면 안 보이는 칸의 값이 바뀌었음) */
-function seeUp(el, ty) {   // ty = 치는 중: 긴 글 칸은 아래쪽이 넉넉히 보이면 그대로 둠(윗줄이 가렸다고 읽던 줄이 밀리지 않게)
-  var sc = RD && el && el.closest && el.closest('.bscroll'), k, r, y, c, q, d; if (!sc) return;
+function seeUp(el, ty) {   // ty = 치는 중: 긴 글 칸은 커서가 있는 줄이 보이면 그대로 둠(윗줄이 가렸다고 읽던 줄이 밀리지 않게)
+  var bx = RD && el && el.closest && el.closest('.sudet'), br; if (bx) {   // Set-up 상세일정 창 = 창 안을 굴림(수주 201, 검사 F458: ↑ ↓ 로 옮긴 칸이 창 밖에 있었음)
+    r = el.getBoundingClientRect(); br = bx.getBoundingClientRect(); if (r.height > br.height - 16) return;
+    if (r.top < br.top + 6) bx.scrollTop -= (br.top + 6 - r.top) / (window.ZM || 1); else if (r.bottom > br.bottom - 6) bx.scrollTop += (r.bottom - br.bottom + 6) / (window.ZM || 1); return;
+  }
+  var sc = RD && el && el.closest && el.closest('.bscroll'), k, r, y, c, q, d, t; if (!sc) return;
   for (k = 0; k < 4; k++) {
-    r = el.getBoundingClientRect(); y = sc.getBoundingClientRect().top; if (!r.height || r.height > sc.clientHeight * .7) return;
-    if (r.top >= y) {   // 그 칸 윗변 자리에 다른 붙박이 줄이 덮여 있나
-      c = document.elementFromPoint(Math.max(1, Math.min(winW() - 2, r.left + Math.min(16, r.width / 2))), r.top + 1); while (c && c !== sc && !c.contains(el) && ((q = getComputedStyle(c)).position !== 'sticky' || q.top === 'auto')) c = c.parentElement;   // 왼쪽에 붙은 칸(top 없음)은 아님
-      if (!c || c === sc || c.contains(el) || !sc.contains(c)) return; q = c.getBoundingClientRect(); if (q.bottom <= r.top + 1) return; y = q.bottom;
+    r = el.getBoundingClientRect(); y = sc.getBoundingClientRect().top; t = r.top; if (!r.height) return;
+    if (ty && r.height > 60 && el.tagName === 'TEXTAREA' && el.selectionStart != null) { c = txtCaretY(el, el.selectionStart); t += (c.pad + c.y) * r.height / el.offsetHeight; }   // 긴 글 칸 = 커서가 있는 줄로 봄(검사 F457)
+    else if (r.height > sc.clientHeight * .7) return;
+    if (t >= y) {   // 그 칸(줄) 윗변 자리에 다른 붙박이 줄이 덮여 있나
+      c = document.elementFromPoint(Math.max(1, Math.min(winW() - 2, r.left + Math.min(16, r.width / 2))), t + 1); while (c && c !== sc && !c.contains(el) && ((q = getComputedStyle(c)).position !== 'sticky' || q.top === 'auto')) c = c.parentElement;   // 왼쪽에 붙은 칸(top 없음)은 아님
+      if (!c || c === sc || c.contains(el) || !sc.contains(c)) return; q = c.getBoundingClientRect(); if (q.bottom <= t + 1) return; y = q.bottom;
     }
-    if (ty && r.bottom - y > 60) return;
-    q = el.closest('.tkst'); d = (y + 4 - r.top) / (window.ZM || 1); if (q && q.scrollTop > 0) { c = Math.min(d, q.scrollTop); q.scrollTop -= c; d -= c; } if (d > 0) { if (sc.scrollTop <= 0) return; sc.scrollTop -= d; }
+    q = el.closest('.tkst'); d = (y + 4 - t) / (window.ZM || 1); if (q && q.scrollTop > 0) { c = Math.min(d, q.scrollTop); q.scrollTop -= c; d -= c; } if (d > 0) { if (sc.scrollTop <= 0) return; sc.scrollTop -= d; }
   }
 }
 if (typeof document !== 'undefined') document.addEventListener('input', function (e) { if (SJ && e.target === document.activeElement) seeUp(e.target, 1); }, true);   // 반쯤 가린 칸을 눌러 치기 시작해도 친 글이 보이게(누를 때는 화면을 안 옮김)
@@ -617,12 +622,14 @@ window.addEventListener('resize', function () { applyZoom(); if (mode && ui.tab 
  * 칸 사이 이동은 고른 칸 상태(엑셀처럼 테만, pnav)에서만. 고른 상태가 없는 칸(스펙 · 업무 분장 · 할 일 줄 등)만 'edge'에서 한 번 더 누르면 옆 칸 */
 function txtWrapped(el, at, dir) {   // 칸 폭에서 접힌 줄이 커서 위 · 아래에 더 있는지(커서 자리 높이로 봄)
   if (!el.value || el.tagName !== 'TEXTAREA') return false;
+  var C = txtCaretY(el, at); return dir < 0 ? C.y >= C.lh - 2 : C.y + C.lh < el.scrollHeight - C.pad * 2 - 2;
+}
+function txtCaretY(el, at) {   // 커서가 있는 줄의 자리(안쪽 여백 뒤에서 잰 높이) · 줄 높이
   var cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || 20, pad = parseFloat(cs.paddingTop) || 0;
   var m = document.createElement('div');
   m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;box-sizing:border-box;width:' + el.clientWidth + 'px;font:' + cs.font + ';letter-spacing:' + cs.letterSpacing + ';padding:' + cs.padding;
   m.textContent = el.value.slice(0, at); var sp = document.createElement('span'); sp.textContent = '\u200b'; m.appendChild(sp); document.body.appendChild(m);
-  var y = sp.offsetTop - pad, total = el.scrollHeight - pad * 2; document.body.removeChild(m);
-  return dir < 0 ? y >= lh - 2 : y + lh < total - 2;
+  var y = sp.offsetTop - pad; document.body.removeChild(m); return { y: y, lh: lh, pad: pad };
 }
 function txtAtEdge(el, at, up) {   // at 자리가 글의 첫 줄(up) · 끝 줄인지(폭에서 접힌 줄도 셈)
   var v = String(el.value || '');

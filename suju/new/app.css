@@ -6212,6 +6212,7 @@ html.rd .sudpop .sudcrew .sudtot>.sudtv{box-sizing:border-box;width:61px;padding
 @media (max-width:700px){html.rd .sudpop .sudcrew .sudc .sudnum{box-sizing:border-box;width:50px;min-width:0}html.rd .sudpop .sudcrew .sudtot>.sudtv{width:50px}}
 /* 숫자만 적은 인원: 합계 "14명"의 숫자와 끝이 맞게 "명" 자리만큼 비움(검사 F378) */
 html.rd .sudpop .sudcrew .sudc .sudnum.nn{padding-left:2px;padding-right:18.5px}
+html.rd .sudpop .sudkv .sudwhen{min-height:26px;padding-top:2px;padding-bottom:2px}   /* 시기 칸도 다른 칸처럼 26px = 이름표와 글이 같은 높이(검사 F378) */
 @media (min-width:701px){html.rd .sudpop .sudcrew .sudc .sudnum.nn{width:calc(3.2em - 6.5px)}}
 /* 넓은 화면: 정보 표가 할 일 판보다 짧으면 표 아래 끝에도 테 한 줄(검사 F376) */
 @layer rdtop{@media (min-width:1200px){html.sj.sj.rd .main.rdon .apr.rdb>.poh{box-shadow:0 1px 0 var(--rd-edge)!important}}}
@@ -6250,7 +6251,7 @@ html.rd.prn .main.rdon .poh>.rdpin,html.sj.rd.pres.preszm .main.rdon .poh>.rdpin
 /* 선적 수량 칸의 굵은 테가 옆 "대"를 안 덮게(검사 F010) */
 .main.rdon .poh .poln>.trkc.pomq>input.trkin{width:39px;padding-left:0;margin-right:3px}
 /* 네 자리 넘는 수량도 끝까지(검사 F441) */
-@supports (field-sizing:content){ .main.rdon .poh .poln>.trkc.pomq>input.trkin{width:auto;field-sizing:content;min-width:39px;max-width:80px} }
+@supports (field-sizing:content){ .main.rdon .poh .poln>.trkc.pomq>input.trkin:not(:placeholder-shown){width:auto;field-sizing:content;min-width:39px;max-width:80px} }   /* 빈 칸은 39px 그대로: 안 보이는 안내 글 폭만큼 넓어져 줄이 둘이 됐음(검사 F453) */
 .main.rdon:not(.rdp) .poh .pomc .poc.pomqc>.pocv>.pgi.pomq{padding-left:0}
 .main.rdon:is(.rdp,.rdv) .apr.rdb :is(textarea,input,select){scroll-margin-top:calc(var(--rd-st,0px) + 34px)}   /* 윗칸으로 갈 때 그 칸이 위에 붙은 줄 밑에 숨지 않게 */
 
