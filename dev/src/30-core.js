@@ -188,6 +188,7 @@ function render() {
   if (typeof spellScan === 'function') spellScan(root);
   if (typeof presPaint === 'function' && !presOn()) presPaint(root);   // 프레젠테이션을 닫았으면 칸을 먼저 되돌림(읽기 전용이 남으면 느낌표가 안 붙음)
   if (typeof bangScan === 'function') bangScan(root);
+  if (typeof pjHits === 'function') pjHits(root);
   if (typeof tchLines === 'function') tchLines(root);   // 손가락으로 끌 수 있는 줄에만 막는 손가락 신호(40-board.js)
   if (typeof presPaint === 'function') presPaint(root);   // 프레젠테이션(61-pres.js): 읽기 전용 · 빈 칸 숨김
   if (SJ && typeof apLzRun === 'function') apLzRun();   // P\u004f 줄 맞추기: 보이는 줄은 바로, 나머지는 나중에(52-sjap.js)

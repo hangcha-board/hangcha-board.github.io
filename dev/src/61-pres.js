@@ -18,7 +18,7 @@ function presBar() {
 /* 틀 모양(여백 · 목록 자리)은 그리기 전에 먼저 씌움. 그린 뒤에 씌우면 옛 폭으로 잰 표가 화면보다 넓어짐(192) */
 function presCls() { var on = presOn(), k = document.documentElement.classList; k.toggle('pres', on); k.toggle('presnw', presNarrow()); return on; }
 ACT.presOn = function (el, e) {
-  if (e) e.stopPropagation(); closeFloat(); tplLeave(); ui.pop = null; ui.menu = false; ui.editCase = ''; ui.editItem = ''; ui.add = null; ui.linkFrom = ''; ui.cur = null; ui.pres = 1; ui.presRail = false;
+  if (e) e.stopPropagation(); closeFloat(); tplLeave(); ui.pop = null; ui.menu = false; ui.editCase = ''; ui.editItem = ''; ui.add = null; ui.linkFrom = ''; ui.cur = null; ui.pres = 1; ui.presRail = false; if (ui.pj) ui.pj.q = '';   // 찾던 글이 남으면 발표 화면이 비고, 거기선 찾기 칸을 못 지움(검사 F412)
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (typeof remHide === 'function') remHide();
   if (typeof applyRailOff === 'function') applyRailOff();   // 좁은 창(새 디자인은 목록이 띠)에서도 프레젠테이션은 제 목록 기억대로
   if (RD) presCls();
@@ -64,6 +64,7 @@ if (typeof document !== 'undefined') {
     if (!presOn() || window.__hcLocked) return;   // 업데이트 창이 떠 있으면 그 창 규칙대로
     if (e.target && e.target.closest && e.target.closest('.presnote')) return;   // 슬라이드 노트 = 그냥 쓰기(Esc = 노트에서 나오기, 아래)
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ACT.presOff(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z' || e.code === 'KeyZ')) { e.preventDefault(); e.stopImmediatePropagation(); presNoteUndo(); return; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'Backslash' || e.key === '\\' || e.key === '\u20a9')) { e.preventDefault(); e.stopImmediatePropagation(); ACT.presRail(); return; }   // 목록 접기 · 펴기
     var nav = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey;
     if (nav) { var b = document.querySelector('.bscroll'); if (b) { e.preventDefault(); var h = b.clientHeight * .9, d = { ArrowUp: -60, ArrowDown: 60, PageUp: -h, PageDown: h, ' ': e.shiftKey ? -h : h }[e.key]; if (e.key === 'Home') b.scrollTop = 0; else if (e.key === 'End') b.scrollTop = b.scrollHeight; else b.scrollTop += d; } }
@@ -190,7 +191,10 @@ function presNoteH() { var v = +lsGet('hc_presnh', 0) || 0; return v ? Math.min(
 var presDrag = null;
 function presDragMove(e) { if (!presDrag) return; e.preventDefault(); var h = Math.min(Math.max(presDrag.h0 + (presDrag.y0 - e.clientY), 56), presNoteMax()); presDrag.el.style.height = h + 'px'; presDrag.h = h; }
 function presDragEnd() { if (!presDrag) return; var d = presDrag; presDrag = null; document.documentElement.classList.remove('presdrag'); if (d.h != null) lsSet('hc_presnh', Math.round(d.h)); window.removeEventListener('pointermove', presDragMove, true); window.removeEventListener('pointerup', presDragEnd, true); window.removeEventListener('pointercancel', presDragEnd, true); }
-var presNoteT = 0;
+var presNoteT = 0, presNoteTop = null;
+function presNoteUndo() {   // 노트에서 나온 뒤 발표 화면의 Ctrl+Z = 마지막으로 고친 노트만 되돌림. 다른 값은 발표 중에 안 바뀜(검사 F410)
+  if (!presNoteTop || undoStack[undoStack.length - 1] !== presNoteTop) return; presNoteTop = null; undo(true); var q = document.querySelector('.presnin'); if (q) q.value = presNoteGet(q.getAttribute('data-k'));
+}
 /* 노트는 화면마다 따로 된 기록(doc.meta 안 id 'pn:<열쇠>')에 둠. 여러 기기 동기화는 기록 하나씩 '나중에 고친 쪽'이 이겨서,
  * 공용 meta 기록에 두면 다른 기기(옛 화면)에서 노트를 쓰는 순간 제품 스펙 · 업무 분장 · 탭 순서까지 그 기기 값으로 되돌아감 → 떼어 냄(12/20). 옛 meta().presNote는 읽기만 */
 function presNoteRec(k) { for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === 'pn:' + k) return doc.meta[i]; return null; }
@@ -200,6 +204,7 @@ function presNoteSave(el) {
   liveSnap('pn-' + k);
   var r = presNoteRec(k) || { id: 'pn:' + k }; r = Object.assign({}, r, { t: el.value }); if (el.value) delete r.del; else r.del = 1;
   touch('meta', r); persist();   // 저장만(화면은 다시 안 그림). 공용 meta 기록은 안 건드림
+  presNoteTop = undoStack[undoStack.length - 1];
 }
 if (typeof document !== 'undefined') {
   ['input', 'change', 'keydown', 'paste', 'cut', 'beforeinput', 'mousedown', 'pointerdown', 'click', 'dblclick', 'contextmenu', 'drop'].forEach(function (t) {

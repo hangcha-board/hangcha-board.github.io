@@ -5201,11 +5201,12 @@ html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-he
 .main.rdon .poh .pou,.main.rdon .poh .potil{font-size:12px;line-height:26px;color:var(--rd-ink3)}
 
 /* ── 머리 줄(먹색): 번호 · 접기 · 이름 · 단계 · PO No. · PO Date · 제품 … PO 종류 · 급한 정도 ── */
-.main.rdon .poh .pohd{display:flex;align-items:center;flex-wrap:wrap;gap:2px 16px;min-height:34px;margin:0;padding:4px 12px 4px calc(var(--rd-no) / var(--rd-z));box-sizing:border-box;border:0;
+.main.rdon .poh .pohd{display:flex;align-items:flex-start;flex-wrap:wrap;gap:2px 16px;min-height:34px;margin:0;padding:4px 12px 4px calc(var(--rd-no) / var(--rd-z));box-sizing:border-box;border:0;
   --k-f-bd-h:rgba(255,255,255,.5)}
 .main.rdon .poh .pohd>.apfold{flex:none;margin-right:-8px}
 .main.rdon .poh .pohd .aptn{flex:0 1 auto;min-width:0;max-width:300px;font-size:14px;font-weight:700;line-height:24px;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .main.rdon .poh .pohd .pof,.main.rdon .poh .pohd .pohend{display:flex;align-items:center;gap:5px;flex:none;min-height:24px;margin:0}
+.main.rdon .poh .pohd .pof.popo{align-items:flex-start}   /* RFQ 이름이 두 줄이어도 나머지는 첫 줄에(검사 F208) */
 .main.rdon .poh .pohd .pohend{margin-left:auto}
 .main.rdon .poh .pohd .pok{font-size:11.5px;font-weight:500;line-height:24px}
 .main.rdon .poh .pohd :is(.pgi,textarea.apf){height:24px;min-height:24px;line-height:22px}
@@ -5336,7 +5337,7 @@ html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-he
 .main.rdon .poh .pocht>.pou{flex:none;padding:0 0 0 2px}
 .main.rdon .poh .poplmp>.poplmc{gap:0 2px}
 .main.rdon .poh .poplmu{display:flex;align-items:center;gap:0;margin:0}
-.main.rdon .poh .poplmn{flex:none;min-width:14px;font-size:11px;line-height:26px;text-align:right;color:var(--rd-ink3);font-variant-numeric:tabular-nums}
+.main.rdon .poh .poplmn{flex:none;min-width:14px;margin-right:3px;font-size:11px;line-height:26px;text-align:right;color:var(--rd-ink3);font-variant-numeric:tabular-nums}
 .main.rdon .poh .pomdt textarea.poplmi{width:var(--rd-pw,96px);min-width:0}
 /* 이름이 긴 PO(.rdx = 55-pohead.js rdFit): 비고를 모델마다 맨 아래 한 줄(PLM Code 줄 아래)로 내림 → 윗줄의 비고 자리를 모델명 · 장비명 칸이 씀. 칸 이름 "비고"는 그 줄 앞에 */
 .main.rdon .poh.rdx .rdmh>.h-x{visibility:hidden}
@@ -6098,9 +6099,10 @@ html.sj.rd.pres.preszm .main.rdon .apr.rdb>:is(.pono,.poh,.rdtk),html.sj.rd.pres
 /* ── 다른 탭(r18, 검사 F198 · F204) ── 표의 맨 위 머리 줄은 어느 탭이나 같은 먹색(전엔 Memo · Scrap Paper 만 진하고 나머지는 흰 종이와 거의 같은 색) */
 html.rd .main :is(.dutyt .dutyh,.spect .spech>.specc){background:var(--rd-l1);color:#fff;border-color:rgba(255,255,255,.2)}
 html.rd .main .spect .spech small{color:rgba(255,255,255,.76)}
-/* Major PJT = 엑셀 판: 열 이름(A · B · C)은 엑셀처럼 옅은 머리 */
-html.rd .main .mpj .mpjh>*{background:var(--rd-l3)}
-html.rd .main .mpj .mpjh .mpjin,html.rd .main .mpj .mpjh .mpjin::placeholder{font-weight:600;color:var(--rd-ink)}
+/* Major PJT 표 머리도 다른 표와 같은 먹색(197, 검사 F198 · 사용자 "헤딩은 무조건 진하게"). 머리 칸을 고르거나 고치는 동안만 흰 면 */
+html.rd .main .mpj .mpjh>*{background:var(--rd-l1);color:#fff;border-color:rgba(255,255,255,.2)}
+html.rd .main .mpj .mpjh .mpjin:not(:focus),html.rd .main .mpj .mpjh .mpjin:not(:focus)::placeholder{font-weight:600;color:#fff}
+html.rd .main .mpj .mpjh .mpjin:focus{font-weight:600;color:var(--rd-ink);background:var(--rd-paper)}
 /* 금주 변경사항 = 왼쪽 목록과 같은 차례: 업체 먹색 → PO 옅은 면에 굵은 글 → 항차 흰 바탕 */
 html.rd .main .wknav{background:var(--rd-paper);border-bottom-color:var(--rd-rule)}
 html.rd .main .wkco{margin:8px 10px 10px;border:1px solid var(--rd-edge);border-radius:var(--rd-r2);overflow:hidden}
@@ -6135,12 +6137,12 @@ html.sj.rd.pres .rail .coplus{display:none!important}
 /* ── r19 자잘한 것 ── */
 /* 떠 있는 창(Set-up 상세일정 · 공정이란?)의 머리도 진하게(검사 F201). 창 테 안쪽 끝까지 */
 @layer rdtop{
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch{background:var(--rd-l2)!important;border-bottom:0!important}
-  html.sj.sj.rd .pop:is(.sudpop,.prcpop){padding:0!important;overflow:hidden}   /* 먹색 머리가 창 테까지 닿게(검사 F283) */
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch :is(b,b small){color:#fff!important}
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch b small{opacity:.78}
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch button{color:rgba(255,255,255,.86)!important;background:transparent!important}
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch button:hover{color:#fff!important;background:rgba(255,255,255,.14)!important}
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch{background:var(--rd-l2)!important;border-bottom:0!important}
+  html.sj.sj.rd .pop:is(.sudpop,.prcpop,.agmgr){padding:0!important;overflow:hidden}   /* 먹색 머리가 창 테까지 닿게(검사 F283) */
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch :is(b,b small){color:#fff!important}
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch b small{opacity:.78}
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch button{color:rgba(255,255,255,.86)!important;background:transparent!important}
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch button:hover{color:#fff!important;background:rgba(255,255,255,.14)!important}
 }
 /* 업체 이름이 두 줄이면 위아래 4px(검사 F206: 글이 먹색 면 끝에 붙었음) */
 html.rd .rail .rco>.ri[data-id]{padding-top:4px;padding-bottom:4px;box-sizing:border-box}
@@ -6153,7 +6155,7 @@ html.rd .rail :is(.ri,.rall,.rmini,.rk):focus-visible{outline:2px solid var(--rd
 /* 좁은 짜임에서 Set-up 상태의 "확인 필요" 끝 글자(검사 F238) */
 .main.rdon.rdn .poh select.posus.need.bang{padding-left:23px;padding-right:12px}
 @layer rdtop{
-  html.sj.sj .main.rdon .rdtk .ln.sjhx>.tedit{margin-left:-10px!important;min-height:20px!important}
+  html.sj.sj .main.rdon .rdtk .ln.sjhx>.tedit{margin-left:-5px!important;max-width:none!important;min-height:20px!important}   /* 글을 눌러도 ◆ 줄 글이 옆으로 안 밀림(검사 F075 F223) */
   html.sj.sj .main.rdon .rdtk .ln.sjhx.editing{min-height:30px!important}
   html.sj.sj .main.sj.rdon .rdtk .aphd>.ln.ln.delmark{outline:0!important;box-shadow:none!important}
   html.sj.sj .main.sj.rdon .rdtk .aphd>.ln.ln.ctxmark{outline:0!important}
@@ -6206,6 +6208,22 @@ html.rd .main .wkgone{flex:none;white-space:nowrap}
 html.rd .main .empty0{word-break:keep-all}
 html.rd .pop>.ph+.pdel{margin-top:0}
 html.rd .pop>.ph+.pdel::before{display:none}   /* 고를 것이 "삭제하기" 하나뿐인 메뉴의 뜻 없는 선(검사 F404) */
+/* ── 197 ── */
+html.rd .agmgr>.prch{margin:0;padding:6px 8px 6px 12px}
+html.rd .agmgr>:not(.prch){margin-left:12px;margin-right:12px}
+html.rd .agmgr>:last-child{margin-bottom:10px}
+html.rd .main :is(.wkt,.wkn,.wkar,.memod){color:var(--rd-ink3)}   /* 언제 바꿨는지가 흐려서 안 읽혔음(검사 F069) */
+html.rd .main .spechint{color:var(--rd-ink3)}
+@layer rdtop{ html.sj.sj.rd .main .bscroll .qhit.qhit.qhit{background-color:#fff1a8!important;color:var(--rd-ink)!important;-webkit-text-fill-color:var(--rd-ink)!important} }   /* 찾은 글이 든 칸 */
+html.rd .pjq::-webkit-search-cancel-button{filter:grayscale(1) brightness(.55)}   /* 크롬이 그리는 ✕ 의 파랑 빼기 */
+.main.rdon .poh .poln.delmark{outline-offset:-2px!important}   /* 지울 항차 줄 테가 끊기거나 다음 줄을 긋지 않게(검사 F406) */
+.main.rdon .rdth .rdtp{display:none;min-width:0;font-size:12px;font-weight:600;color:var(--k-hd-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.main.rdon:is(.rdp,.rdv) .rdth .rdtp{display:block}
+.main.rdon:is(.rdp,.rdv) .apr.rdb>.rdtk>.rdth{position:sticky;top:var(--rd-st,0px);z-index:3}   /* 폴드: 할 일을 굴리는 동안 어느 PO 것인지 위에 남음(검사 F094) */
+html.rd .rail .rsech{container-type:inline-size}
+html.rd .rail .rsech .rx{font-style:normal}
+html.rd .rail .rsech .rsecn{white-space:nowrap}
+@container (max-width:176px){html.rd .rail .rsech .rcoadd .rx{display:none}}
 
 /* ───────── 종이(178r16) — 화면과 같은 옆 배치를 A3 가로에 ─────────
  * html.prn = 인쇄하는 동안만(66-tkp.js beforeprint). @media print 가 아니라 이 이름으로 거는 까닭: 인쇄 직전에 화면에서 줄 높이를 재서 한 쪽보다 긴 P/O 를 고르는데, 그때도 종이와 같은 모양이어야 함.
@@ -6242,3 +6260,6 @@ html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.rdtk{flex:none;width:var(--rd-tw)}
 /* 여러 쪽에 걸친 PO: 쪽마다 맨 위에 업체 · PO 번호(66-tkp.js prRep, 192) */
 html.rd.prn .prrepw{display:table;width:100%;table-layout:fixed}
 html.rd.prn .prrepw>.prrep{display:table-header-group;break-inside:avoid;font-size:11.5px;font-weight:600;line-height:20px;color:var(--rd-ink)}
+/* RFQ 안내 글은 종이에 안 나옴(검사 F253) */
+html.rd.prn .main.rdon .porfqn{display:none!important}
+html.rd.prn .main.rdon .pogswait{visibility:hidden}

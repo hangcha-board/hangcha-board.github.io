@@ -48,6 +48,17 @@ function authBack(back) {   // 앱이 열린 채 팝업에서 돌아옴
   if (back.mark === 'none') { if (mode === 'google') setSY('auth'); }
   render();
 }
+/* 다른 기기에서 적고 이 기기로 돌아와 고칠 때 먼저 받아 옴(수주 197, 검사 F387): PC 를 켜 둔 채 폰에서 적고 돌아오면, 창이 가려진 적이 없어 3분까지 안 받았고 그 사이 같은 P\u004f 를 고치면 폰에서 적은 것이 사라졌음.
+ * → 화면이 보이는 동안 12초마다 한 번, 그리고 15초 넘게 손을 안 댔다가 처음 움직이거나(마우스 · 손가락 · 글쇠) 창을 누르면 바로 한 번 받음. 판 번호만 물어보는 작은 부름이라 바뀐 게 없으면 자료는 안 받음 */
+function pullFirst() {
+  var seen = 0, go = function (e) {
+    var t = Date.now(), idle = t - seen; seen = t; if (e.type !== 'focus' && idle < 15000) return;
+    if (mode === 'google' && !document.hidden && !syncBusy && now() - lastPull > 4000 && SY.state !== 'noapi' && SY.state !== 'err') syncNow();
+  };
+  ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(function (k) { window.addEventListener(k, go, { capture: true, passive: true }); });
+  window.addEventListener('focus', function (e) { if (e.target === window) go(e); });
+  setInterval(function () { if (mode === 'google' && SY.state === 'ok' && !document.hidden && !syncBusy && !backoff && now() - lastPull > 11000) syncNow(); }, 4000);
+}
 function init() {
   if (window.top !== window.self) { document.getElementById('app').textContent = '이 화면은 다른 사이트 안에서는 열리지 않아.'; return; }
   takeMoved();
@@ -58,6 +69,7 @@ function init() {
     if (back) authErr(back);
     if (mode === 'google' && !auth.sub) { mode = ''; lsSet('hc_mode', ''); }
     loadLocal(); verBack(); render();
+    if (SJ) window.addEventListener('pagehide', verKeep);
     if (mode === 'google') syncNow();
   }
   setInterval(function () {
@@ -65,7 +77,8 @@ function init() {
     if (!ui.modal) later();
     if (mode === 'google' && !document.hidden && (syncInfo.dirty || now() - lastPull > 3 * MIN) && !syncBusy && SY.state !== 'noapi' && SY.state !== 'err') syncNow();
   }, 30000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && mode) { later(); if (mode === 'google' && now() - lastPull > MIN) syncNow(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && mode) { later(); if (mode === 'google' && now() - lastPull > (SJ ? 4000 : MIN)) syncNow(); } });
+  if (SJ) pullFirst();
   window.addEventListener('online', function () { if (mode === 'google') { backoff = 0; syncNow(); } });
   window.addEventListener('storage', function (e) {
     if (e.key === 'hc_auth' || e.key === 'hc_mode') { location.reload(); return; }

@@ -108,9 +108,10 @@ html.sj.rd.pres.preszm .main.rdon .apr.rdb>:is(.pono,.poh,.rdtk),html.sj.rd.pres
 /* ── 다른 탭(r18, 검사 F198 · F204) ── 표의 맨 위 머리 줄은 어느 탭이나 같은 먹색(전엔 Memo · Scrap Paper 만 진하고 나머지는 흰 종이와 거의 같은 색) */
 html.rd .main :is(.dutyt .dutyh,.spect .spech>.specc){background:var(--rd-l1);color:#fff;border-color:rgba(255,255,255,.2)}
 html.rd .main .spect .spech small{color:rgba(255,255,255,.76)}
-/* Major PJT = 엑셀 판: 열 이름(A · B · C)은 엑셀처럼 옅은 머리 */
-html.rd .main .mpj .mpjh>*{background:var(--rd-l3)}
-html.rd .main .mpj .mpjh .mpjin,html.rd .main .mpj .mpjh .mpjin::placeholder{font-weight:600;color:var(--rd-ink)}
+/* Major PJT 표 머리도 다른 표와 같은 먹색(197, 검사 F198 · 사용자 "헤딩은 무조건 진하게"). 머리 칸을 고르거나 고치는 동안만 흰 면 */
+html.rd .main .mpj .mpjh>*{background:var(--rd-l1);color:#fff;border-color:rgba(255,255,255,.2)}
+html.rd .main .mpj .mpjh .mpjin:not(:focus),html.rd .main .mpj .mpjh .mpjin:not(:focus)::placeholder{font-weight:600;color:#fff}
+html.rd .main .mpj .mpjh .mpjin:focus{font-weight:600;color:var(--rd-ink);background:var(--rd-paper)}
 /* 금주 변경사항 = 왼쪽 목록과 같은 차례: 업체 먹색 → PO 옅은 면에 굵은 글 → 항차 흰 바탕 */
 html.rd .main .wknav{background:var(--rd-paper);border-bottom-color:var(--rd-rule)}
 html.rd .main .wkco{margin:8px 10px 10px;border:1px solid var(--rd-edge);border-radius:var(--rd-r2);overflow:hidden}
@@ -145,12 +146,12 @@ html.sj.rd.pres .rail .coplus{display:none!important}
 /* ── r19 자잘한 것 ── */
 /* 떠 있는 창(Set-up 상세일정 · 공정이란?)의 머리도 진하게(검사 F201). 창 테 안쪽 끝까지 */
 @layer rdtop{
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch{background:var(--rd-l2)!important;border-bottom:0!important}
-  html.sj.sj.rd .pop:is(.sudpop,.prcpop){padding:0!important;overflow:hidden}   /* 먹색 머리가 창 테까지 닿게(검사 F283) */
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch :is(b,b small){color:#fff!important}
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch b small{opacity:.78}
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch button{color:rgba(255,255,255,.86)!important;background:transparent!important}
-  html.sj.sj.rd :is(.sudpop,.prcpop)>.prch button:hover{color:#fff!important;background:rgba(255,255,255,.14)!important}
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch{background:var(--rd-l2)!important;border-bottom:0!important}
+  html.sj.sj.rd .pop:is(.sudpop,.prcpop,.agmgr){padding:0!important;overflow:hidden}   /* 먹색 머리가 창 테까지 닿게(검사 F283) */
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch :is(b,b small){color:#fff!important}
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch b small{opacity:.78}
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch button{color:rgba(255,255,255,.86)!important;background:transparent!important}
+  html.sj.sj.rd :is(.sudpop,.prcpop,.agmgr)>.prch button:hover{color:#fff!important;background:rgba(255,255,255,.14)!important}
 }
 /* 업체 이름이 두 줄이면 위아래 4px(검사 F206: 글이 먹색 면 끝에 붙었음) */
 html.rd .rail .rco>.ri[data-id]{padding-top:4px;padding-bottom:4px;box-sizing:border-box}
@@ -163,7 +164,7 @@ html.rd .rail :is(.ri,.rall,.rmini,.rk):focus-visible{outline:2px solid var(--rd
 /* 좁은 짜임에서 Set-up 상태의 "확인 필요" 끝 글자(검사 F238) */
 .main.rdon.rdn .poh select.posus.need.bang{padding-left:23px;padding-right:12px}
 @layer rdtop{
-  html.sj.sj .main.rdon .rdtk .ln.sjhx>.tedit{margin-left:-10px!important;min-height:20px!important}
+  html.sj.sj .main.rdon .rdtk .ln.sjhx>.tedit{margin-left:-5px!important;max-width:none!important;min-height:20px!important}   /* 글을 눌러도 ◆ 줄 글이 옆으로 안 밀림(검사 F075 F223) */
   html.sj.sj .main.rdon .rdtk .ln.sjhx.editing{min-height:30px!important}
   html.sj.sj .main.sj.rdon .rdtk .aphd>.ln.ln.delmark{outline:0!important;box-shadow:none!important}
   html.sj.sj .main.sj.rdon .rdtk .aphd>.ln.ln.ctxmark{outline:0!important}
@@ -216,3 +217,19 @@ html.rd .main .wkgone{flex:none;white-space:nowrap}
 html.rd .main .empty0{word-break:keep-all}
 html.rd .pop>.ph+.pdel{margin-top:0}
 html.rd .pop>.ph+.pdel::before{display:none}   /* 고를 것이 "삭제하기" 하나뿐인 메뉴의 뜻 없는 선(검사 F404) */
+/* ── 197 ── */
+html.rd .agmgr>.prch{margin:0;padding:6px 8px 6px 12px}
+html.rd .agmgr>:not(.prch){margin-left:12px;margin-right:12px}
+html.rd .agmgr>:last-child{margin-bottom:10px}
+html.rd .main :is(.wkt,.wkn,.wkar,.memod){color:var(--rd-ink3)}   /* 언제 바꿨는지가 흐려서 안 읽혔음(검사 F069) */
+html.rd .main .spechint{color:var(--rd-ink3)}
+@layer rdtop{ html.sj.sj.rd .main .bscroll .qhit.qhit.qhit{background-color:#fff1a8!important;color:var(--rd-ink)!important;-webkit-text-fill-color:var(--rd-ink)!important} }   /* 찾은 글이 든 칸 */
+html.rd .pjq::-webkit-search-cancel-button{filter:grayscale(1) brightness(.55)}   /* 크롬이 그리는 ✕ 의 파랑 빼기 */
+.main.rdon .poh .poln.delmark{outline-offset:-2px!important}   /* 지울 항차 줄 테가 끊기거나 다음 줄을 긋지 않게(검사 F406) */
+.main.rdon .rdth .rdtp{display:none;min-width:0;font-size:12px;font-weight:600;color:var(--k-hd-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.main.rdon:is(.rdp,.rdv) .rdth .rdtp{display:block}
+.main.rdon:is(.rdp,.rdv) .apr.rdb>.rdtk>.rdth{position:sticky;top:var(--rd-st,0px);z-index:3}   /* 폴드: 할 일을 굴리는 동안 어느 PO 것인지 위에 남음(검사 F094) */
+html.rd .rail .rsech{container-type:inline-size}
+html.rd .rail .rsech .rx{font-style:normal}
+html.rd .rail .rsech .rsecn{white-space:nowrap}
+@container (max-width:176px){html.rd .rail .rsech .rcoadd .rx{display:none}}

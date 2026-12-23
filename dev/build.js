@@ -102,7 +102,7 @@ if (SUJU) {
       .replace(/rgba\((?:55,\s?48,\s?170|22,\s?17,\s?94)\b/g, 'rgba(27,26,23').replace(/%23687080/g, '%2368665f');   // 옛 스타일의 남색 테 · 그림자 · 푸른 ▾ → 먹색(수주 196, 검사 F375)
     W2('app.css', '@layer rdtop, base;\n@layer base{\n' + baseCss + '\n}\n' + hovWait(rdCss));
     const sh = sub ? 'sjn-shell-' : 'sj-shell-', T2 = (t) => up(T(t)).replace(new RegExp('\\?v=' + cfg.build + '\\b', 'g'), '?v=' + tag).replace(/sj-shell-v[0-9]+/g, sh + 'v' + tag);
-    W2('index.html', T2(R('index.html')));
+    W2('index.html', T2(R('index.html')).replace('name="theme-color" content="#FFFFFF"', 'name="theme-color" content="#e5e4e1"'));   // 폰 위쪽 띠 색 = 앱 바탕(검사 F121)
     /* 저장분(오프라인용) 이름은 주소마다 따로(sj- · sjn-) → 두 일꾼이 서로 안 지움. suju/ 는 옛 앱들의 저장분도 치움 */
     W2('sw.js', T2(R('sw.js')).replace("k.indexOf('sj-shell-') === 0", sub ? "k.indexOf('sjn-shell-') === 0" : "(k.indexOf('sj-shell-') === 0 || k.indexOf('suju-shell-') === 0)"));
     { const mf = JSON.parse(up(T(R('manifest.webmanifest')))); mf.background_color = mf.theme_color = '#e5e4e1'; W2('manifest.webmanifest', JSON.stringify(mf, null, 2) + '\n'); }   // 시작 주소는 저마다 제 주소(168r4)
