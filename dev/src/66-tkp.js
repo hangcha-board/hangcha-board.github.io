@@ -55,6 +55,7 @@ var tkpPrint = 0;   // 인쇄(Ctrl+P)하는 동안 = 예전 배치(P\u004f 카�
  *   새 디자인 = 화면과 같은 옆 배치(정보 표 | 할 일)를 A3 가로 폭에 딱 맞춰(rdCalc0 의 tkpPrint) — P\u004f 하나가 한 쪽 안에. 전에는 옛 배치(정보 표 밑에 할 일)라 P\u004f 하나가 두세 쪽이었음
  *   프레젠테이션에서 인쇄 = 어두운 틀 없이 보던 업체 · P\u004f 그대로(presOn 이 인쇄하는 동안만 꺼짐)
  *   한 쪽보다 긴 P\u004f 만 쪽을 나눔(.prtall). 안 그러면 통째로 다음 쪽으로 밀려 첫 쪽이 빈 쪽이 됐음 */
+var PR_W = 1527;   // A3 가로 안쪽 폭(420 − 16mm). 지금 앱 종이 배치는 창 폭이 아니라 이 폭으로(52-sjap.js apbQ. 검사 F241: 1366 창에서 뽑으면 좁은 배치가 찍히고 왼쪽 PO 번호가 종이 밖으로 잘렸음)
 var PR_H = 980;   // A3 가로 한 쪽 안쪽 높이 1062 에서 제목 · 업체 줄 뺀 것
 function prHead() { if (RD) rdHeadH([].slice.call(document.querySelectorAll('.aptb .apr.rdb'))); }   // 머리 줄 높이는 종이 폭에서 다시 잼(검사 F249: 창에서 두 줄이던 높이가 종이에 남아 할 일 머리만 두꺼웠음). 끝난 뒤엔 창 폭에서 다시
 function prTall() { [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.toggle('prtall', c.getBoundingClientRect().height / (window.ZM || 1) > PR_H); }); }
@@ -92,12 +93,13 @@ function tkpFix() {
 if (SJ) window.addEventListener('resize', function () { clearTimeout(tkpFix.t); tkpFix.t = setTimeout(function () { tkpFix(); if (RD) rdTopBack(); }, 80); });
 /* 새 디자인: 폴드를 접거나 펴고 아이패드를 돌려도 보던 자리 그대로(r21, 검사 F140: 굴린 px 만 남아서, 짧은 배치에서 보던 2번 PO 가 긴 배치에서는 1번 PO 한가운데였음).
  * 굴릴 때마다 맨 위에 보이던 PO · 구역 · 그 안에서의 비율을 적어 두고, 폭이 바뀐 뒤 그 자리로. 폭이 바뀌는 동안 저절로 굴러간 것은 안 적음 */
-var rdTop = null, rdTopW = 0;
+var rdTop = null, rdTopW = 0, rdTopHold = -1;   // rdTopHold = 폭이 바뀐 뒤 맞춰 놓은 자리. 판 끝이라 더 못 굴려 다른 구역이 맨 위에 보여도, 손으로 굴리기 전까지는 보려던 자리를 기억(다시 펴면 처음 보던 곳)
 function rdTopEls(sc) { return ['.pob', '.rdtk', '.pohd'].reduce(function (L, k) { return L.concat([].filter.call(sc.querySelectorAll(k === '.rdtk' ? '.apr.rdb>.rdtk' : '.apr.rdb>.poh>' + k), function (e) { return e.offsetParent !== null; })); }, []); }   // PO 머리 줄은 위에 붙어 있어서 맨 나중에 봄
 function rdTopY(sc) { var st = sc.querySelector('.bstick'), y = sc.getBoundingClientRect().top; return st && getComputedStyle(st).position === 'sticky' ? st.getBoundingClientRect().bottom : y; }
 function rdTopKey(e) { var r = e.closest('.apr'); return [r.getAttribute('data-id'), (e.className.match(/\b(pob\w+|pohd|rdtk)\b/) || [''])[0]]; }
 function rdTopSee() {
   var sc = document.querySelector('.main.rdon .bscroll'); if (!sc || tkpPrint) return; if (rdTopW && rdTopW !== winW()) return;
+  if (rdTopHold >= 0 && Math.abs(sc.scrollTop - rdTopHold) < 2) return; rdTopHold = -1;
   rdTopW = winW(); if (sc.scrollTop < 4) { rdTop = null; return; }
   var y = rdTopY(sc) + 2, L = rdTopEls(sc), b = null; L.some(function (e) { var r = e.getBoundingClientRect(); if (r.bottom > y && r.top <= y && !b) b = { k: rdTopKey(e), f: (y - r.top) / Math.max(1, r.height) }; return !!b; });
   if (!b) L.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top > y && (!b || r.top < b.t)) b = { k: rdTopKey(e), f: 0, t: r.top }; });
@@ -109,7 +111,7 @@ function rdTopBack() {
   (function go() {
     var c = sc.querySelector('.apr.rdb[data-id="' + t.k[0] + '"]'), e = c && ([].filter.call(c.querySelectorAll('.' + (t.k[1] || 'pohd')), function (x) { return x.offsetParent !== null; })[0] || c);
     if (e) { var r = e.getBoundingClientRect(), f = Math.min(t.f, .98); sc.scrollTop += (r.top + r.height * f - rdTopY(sc) - 2) / (window.ZM || 1); }
-    if (++n < 3) setTimeout(go, 60); else { rdTopW = winW(); var a = document.activeElement; if (e && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && sc.contains(a)) a.scrollIntoView({ block: 'nearest' }); }   // 화면 밖이라 아직 안 잰 PO 는 그려지며 높이가 바뀜 → 두 번 더 맞춤
+    if (++n < 3) setTimeout(go, 60); else { rdTopW = winW(); rdTopHold = sc.scrollTop; var a = document.activeElement; if (e && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && sc.contains(a)) a.scrollIntoView({ block: 'nearest' }); }   // 화면 밖이라 아직 안 잰 PO 는 그려지며 높이가 바뀜 → 두 번 더 맞춤
   })();
 }
 if (RD && typeof document !== 'undefined') document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('bscroll')) { clearTimeout(rdTopSee.t); rdTopSee.t = setTimeout(rdTopSee, 60); } }, true);
@@ -325,9 +327,12 @@ if (SJ && typeof document !== 'undefined') (function () {
   function btnAt(ln, x) { var k = ''; [].forEach.call(ln.querySelectorAll(':scope>.tail button'), function (q) { var r = q.getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right) k = q.getAttribute('data-a'); }); return k; }
   function measure(ln) {
     var t = ln.querySelector(':scope>.tail'), x = ln.querySelector(':scope>.tx'); if (!t || !x || t.getBoundingClientRect().width > 2) return null;   // 폭 0 자리에서 왼쪽으로 뻗는 묶음만(좁은 화면은 늘 제자리에 보임)
-    var l = Infinity, r = -Infinity, a = Infinity, b = -Infinity, end = -Infinity;
-    [].forEach.call(t.querySelectorAll('button'), function (q) { var k = q.getBoundingClientRect(); if (!k.width) return; l = Math.min(l, k.left); r = Math.max(r, k.right); a = Math.min(a, k.top); b = Math.max(b, k.bottom); });
-    if (l === Infinity) return null;
+    var l, r, a, b, end = -Infinity, box = ln.closest('.tkp'), z = window.ZM || 1;
+    var rect = function () { l = a = Infinity; r = b = -Infinity; [].forEach.call(t.querySelectorAll('button'), function (q) { var k = q.getBoundingClientRect(); if (!k.width) return; l = Math.min(l, k.left); r = Math.max(r, k.right); a = Math.min(a, k.top); b = Math.max(b, k.bottom); }); };
+    ln.classList.remove('tltight'); t.style.transform = ''; rect(); if (l === Infinity) return null;
+    if (box) {   // 딱지가 많은 줄: 앞쪽 단추가 판 왼쪽 밖으로 나가 안 눌리던 것(수주 186, 검사 F246) → 좁은 단추로(담당자는 옆 PIC 딱지가 같은 일을 함), 그래도 모자라면 판 안으로 당김
+      var bl = box.getBoundingClientRect().left + 2; if (l < bl) { ln.classList.add('tltight'); rect(); if (l < bl) { t.style.transform = 'translateX(' + Math.ceil((bl - l) / z) + 'px)'; rect(); } }
+    }
     var g = document.createRange(); g.selectNodeContents(x);
     [].forEach.call(g.getClientRects(), function (k) { if (k.width > 1 && k.right > l + 1 && k.left < r - 1 && k.bottom > a + 3 && k.top < b - 3) end = Math.max(end, k.right); });
     return { l: l, r: r, a: a, b: b, cov: end > -Infinity, from: end + 4 < r - 10 ? end + 4 : ln.getBoundingClientRect().right - r > 14 ? r : r - 12 };

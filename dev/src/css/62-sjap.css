@@ -345,6 +345,8 @@ html.sj.pres .bscroll .apic0{display:none!important}
 @media print{.main.sj.ap .ctabs{display:none!important}}   /* 종이에는 탭 줄 없이(제목과 겹쳐 찍혔음) */
 /* 한 쪽보다 긴 P/O 만 쪽을 나눔(66-tkp.js prTall). 나눌 때도 모델 한 묶음 · 항차 한 줄 · 이름표와 값 · 할 일 한 줄은 안 갈림(검사 F160) */
 @media print{.main.sj.ap .apr.prtall{break-inside:auto}.main.sj.ap .apr.prtall :is(.pohd,.pogoal,.pomc,.poln,.posale,.posite,.trkr,.ln,.approb){break-inside:avoid}.main.sj.ap .apr.prtall :is(.pohd,.rdsec,.apl0,.rdth){break-after:avoid}}
+/* 쪽이 나뉘면 줄이 통째로 넘어가며 카드가 조금 길어짐 → 아래를 자르지 않게. 할 일 머리는 첫 줄과 같이 넘어감 */
+@media print{.main.sj.ap .apr.prtall>:is(.poh,.apg.tk4){overflow:visible}.main.sj.ap .apr.prtall>.apg.tk4,.main.sj.ap .apr.prtall>.apg.tk4>.aptk{display:block}.main.sj.ap .apr.prtall>.apg.tk4>.aptk>.aptl{break-after:avoid}.main.sj.ap .apr.prtall .pobsu{break-inside:avoid}.main.sj.ap .apr.prtall :is(.poh0,.pobnd){break-after:avoid}}
 /* "만약" 줄 = 윗줄에 딸린 하위 → 하위 줄과 같게 들여 쓰고 └ 가지(12/20 사용자 "모든 게 들여쓰기가 없어서") */
 .main.sj .apl .ln.sjif{margin-left:min(55px,45%)}
 .main.sj .apl .ln.sjif::after{content:'';position:absolute;left:-23px;top:-3px;width:19px;height:16px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:4px;pointer-events:none}

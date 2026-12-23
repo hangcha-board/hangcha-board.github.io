@@ -4,7 +4,18 @@ var uiZoom0 = 0;   // 지금 앱의 배율 기억(새 디자인이 저장할 때
 var noKeep = false;   // 켜 두고 그리면 초점 칸의 '쓰던 글'을 새 화면에 안 옮김(자료 값 그대로 보임). 줄을 지우거나 여러 칸에 붙여 넣은 직후
 var rendering = false, reRender = false, pendingRender = false, lastKey = 0, composing = false;
 (function () { var s = lsGet('hc_ui', null); if (s) { ui.tab = 'board'; ui.sel = s.sel || ''; ui.sideTab = s.sideTab === 'notes' ? 'notes' : 'items'; ui.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.coFold = s.coFold && typeof s.coFold === 'object' ? s.coFold : {}; ui.railOpen = s.railOpen && typeof s.railOpen === 'object' ? s.railOpen : {}; ui.zoom = +s.zoom || 0; uiZoom0 = ui.zoom; } if (RD) ui.zoom = +lsGet('hcrdzoom', 0) || 0; })();   // 수주 172(검사 F111): 새 디자인은 배율 기억을 따로(지금 앱에서 키워 둔 배율이 새 디자인 배치를 좁은 창 꼴로 바꿨음). 지금 앱의 기억은 건드리지 않음
-function saveUi() { var rd = RD; lsSet('hc_ui', { tab: ui.tab, sel: ui.sel, sideTab: ui.sideTab, fold: ui.fold || {}, coFold: ui.coFold || {}, railOpen: ui.railOpen || {}, zoom: (rd ? uiZoom0 : ui.zoom) || 0 }); if (rd) lsSet('hcrdzoom', ui.zoom || 0); }
+/* 화면 기억(접힘 · 고른 것 · 배율). 창 둘을 열어 두면 한쪽이 제 기억으로 통째로 덮어 다른 쪽에서 접은 것이 풀렸음(수주 186, 검사 F118) → 이 창에서 바뀐 것만 저장된 것 위에 얹음 */
+var uiBase = null;
+function uiPack() { return JSON.parse(JSON.stringify({ tab: ui.tab, sel: ui.sel, sideTab: ui.sideTab, fold: ui.fold || {}, coFold: ui.coFold || {}, railOpen: ui.railOpen || {}, zoom: (RD ? uiZoom0 : ui.zoom) || 0 })); }
+function uiOver(base, mine, cur) {   // base = 지난번 이 창의 기억, mine = 지금, cur = 저장된 것
+  var o = Object.assign({}, cur); Object.keys(Object.assign({}, base, mine)).forEach(function (k) { if (JSON.stringify(base[k]) === JSON.stringify(mine[k])) return; if (k in mine) o[k] = mine[k]; else delete o[k]; }); return o;
+}
+function saveUi() {
+  var m = uiPack(), b = uiBase || {}, c = lsGet('hc_ui', null), o = c && typeof c === 'object' ? uiOver(b, m, c) : m;
+  if (c && typeof c === 'object') ['fold', 'coFold', 'railOpen'].forEach(function (k) { o[k] = uiOver(b[k] || {}, m[k], c[k] && typeof c[k] === 'object' ? c[k] : {}); });
+  lsSet('hc_ui', o); uiBase = m; if (RD) lsSet('hcrdzoom', ui.zoom || 0);
+}
+uiBase = uiPack();
 function typing() {
   var a = document.activeElement;
   if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.type === 'checkbox') return false;
@@ -132,12 +143,13 @@ function render() {
       if (want === fk && val != null && !aSel && !el.hasAttribute('data-m') && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = val;
       if (aEd && want === fk && el.tagName !== 'SELECT') pohEdit(el);
       focusQuiet(el);
-      try { if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (want === fk && aNav && el.tagName !== 'SELECT') el.select(); else if (el.value != null && el.setSelectionRange) { var q = ui.focusAt != null ? Math.min(ui.focusAt, el.value.length) : el.value.length; el.setSelectionRange(q, q); } } catch (e) {}
+      var elNav = SJ && el.tagName !== 'SELECT' && el !== pohEd && !!pohCellOf(el);   // 고른 칸 = 곧바로 전체 고름. 나중에(setTimeout) 고르면 그 사이 친 글자가 옛 값 뒤에 붙음(빠르게 3 Enter 5, 검사 F266)
+      try { if (elNav) el.select(); else if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (want === fk && aNav && el.tagName !== 'SELECT') el.select(); else if (el.value != null && el.setSelectionRange) { var q = ui.focusAt != null ? Math.min(ui.focusAt, el.value.length) : el.value.length; el.setSelectionRange(q, q); } } catch (e) {}
       ui.focusAt = null;
     }
   } else if (fsel && !window.__noFocus) {   // data-fk 없는 칸(PO 정보 칸 등)도 다시 그린 뒤 쓰던 글 · 커서 그대로
     var fe = root.querySelector(fsel);
-    if (fe) { if (val != null && !(aSel && fe.tagName !== 'SELECT')) fe.value = val; if (aEd) pohEdit(fe); fe.focus(); try { if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
+    if (fe) { if (val != null && !(aSel && fe.tagName !== 'SELECT')) fe.value = val; if (aEd) pohEdit(fe); fe.focus(); try { if (SJ && fe.tagName !== 'SELECT' && fe !== pohEd && pohCellOf(fe)) fe.select(); else if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
   }
   var late = 0; Object.keys(IX.item).forEach(function (k) { if (isLate(IX.item[k]) && !IX.cs[IX.item[k].caseId].closed && !tplIsCase(IX.item[k].caseId)) late++; });
   document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항' + (RD ? ' · 새 디자인' : '');   // 새 디자인 주소는 탭 제목으로도 구분
@@ -288,6 +300,7 @@ function headerHtml() {
 function barsHtml() {
   var h = '';
   if (saveFail) h += '<div class="bar red"><strong>이 PC에 저장을 못 했어.</strong><span>브라우저 저장 공간이 꽉 찼거나 막혀 있어. 지금 바로 내보내기로 파일을 받아 둬.</span><button class="btn sp" data-a="export">내보내기</button></div>';
+  if (docBad) h += '<div class="bar red"><strong>이 PC에 저장된 자료를 못 읽었어.</strong><span>' + (mode === 'google' ? '구글 드라이브에 있는 자료로 다시 채워. ' : '파일로 내보내 둔 것이 있으면 가져오기로 되살릴 수 있어. ') + '못 읽은 원본은 지우지 않고 따로 남겨 뒀어.</span><button class="btn sp" data-a="badGet">원본 받기</button><button class="btn" data-a="badOff">닫기</button></div>';
   if (mode === 'google' && SY.state === 'auth') h += '<div class="bar"><strong>구글 연결이 끊겼어.</strong><span>' + (auth.fail === 'scope' ? '드라이브 저장 권한이 빠져 있어. 다시 로그인할 때 체크해 줘.' : '쓰던 내용은 이 PC에 그대로 있어. 다시 로그인하면 드라이브에도 저장돼.') + '</span><button class="btn sp" data-a="relogin">다시 로그인</button></div>';
   if (mode === 'google' && SY.state === 'noapi') h += '<div class="bar"><strong>구글 드라이브 저장이 아직 꺼져 있어.</strong><span>구글 설정에서 Google Drive API를 켜야 해. 그때까지는 이 PC에만 저장돼.</span><button class="btn sp" data-a="syncRetry">다시 해보기</button></div>';
   if (mode === 'google' && SY.state === 'err') h += '<div class="bar red"><strong>' + esc(SY.msg) + '</strong><span>쓰던 내용은 이 PC에 그대로 있어.</span><button class="btn sp" data-a="syncRetry">다시 해보기</button></div>';
@@ -481,6 +494,8 @@ ACT.tab = function (el) { ui.tab = el.getAttribute('data-v'); ui.add = null; clo
 ACT.menu = function () { ui.pop = null; ui.menu = !ui.menu; render(); };
 ACT.undo = function () { undo(); document.getElementById('toast').innerHTML = ''; render(); };
 ACT.export = function () { closeFloat(); exportFile(); };
+ACT.badGet = function () { var t = ''; try { t = localStorage.getItem(docBad) || ''; } catch (e) {} if (t) fileDown('못읽은자료-' + ymd(now()).replace(/-/g, '') + '.json', t); };
+ACT.badOff = function () { docBad = ''; render(); };
 ACT.login = function () { if (!CFG.clientId) { ui.loginErr = '로그인 설정이 아직 없어.'; render(); return; } login(); };
 ACT.relogin = function () { relogin(); };
 ACT.localMode = function () { mode = 'local'; lsSet('hc_mode', mode); loadLocal(); render(); };

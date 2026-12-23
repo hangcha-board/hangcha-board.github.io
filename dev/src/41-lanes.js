@@ -311,6 +311,7 @@ CHG.cinfoSet = function (el) {
   change(function () {
     if (SJ && TRK_F.indexOf(f) >= 0) trkPut(c, f, v); else c[f] = v;   // 수주: 약속일 · 출하 · 도착 · 승인은 옛 값을 바뀐 기록으로(53-dates 항차 일정 표와 같음)
     if (typeof pohSpecFromLot === 'function') pohSpecFromLot(c, f, v);
+    if (SJ && (f === 'model' || f === 'qty') && !isLot(c) && Array.isArray(c.pjMods) && c.pjMods.length === 1) { var pm = Object.assign({}, c.pjMods[0]); pm[f === 'qty' ? 'q' : 'm'] = v; c.pjMods = [pm]; }   // 모델 줄이 주인(55-pohead pohMods0)
     if (f === 'ship') c.shipAuto = 0;
     if (f === 'model' && v && !lotVal(c, 'pn')) { var pn = pnOfModel(v, c); if (pn) c.pn = pn; }   // 모델마다 품번이 하나: 전에 넣은 품번을 채움
     if (f === 'po' && v) ui.poEdit = '';

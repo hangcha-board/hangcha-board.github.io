@@ -119,6 +119,9 @@ html.pres .ln.blankln{display:none!important}
 .tkp .ln>.tail .tt{display:none!important}
 .tkp .ln>.tail .ti{display:inline-grid!important}
 .tkp .ln>.tail button{min-width:20px;padding:0 3px}
+.tkp .ln.tltight>.tail{gap:0}
+.tkp .ln.tltight>.tail button{min-width:17px;width:17px;padding:0}
+.tkp .ln.tltight:has(>.appic.on)>.tail [data-a="pPick"]{display:none!important}
 /* 단추 묶음이 글을 덮는 줄(66-tkp.js .tlov): 마우스가 글 오른쪽으로 갔을 때(.tlon)만 보임. 글 위에 있는 동안은 글이 끝까지 읽히고, 글을 눌러도 단추가 안 눌림(검사 F074 · F221) */
 html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail>*{visibility:hidden}
 html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail{pointer-events:none}

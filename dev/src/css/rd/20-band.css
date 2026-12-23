@@ -118,6 +118,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 }
 /* 172r8 (검사 F146): 옆 배치에서 키 큰 PO 를 굴려 내려가도 그 PO 의 할 일이 머리 밑에 붙어 따라옴. 할 일이 화면보다 길면 할 일만 따로 굴림 */
 .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{position:sticky;top:calc(var(--rd-st,0px) + var(--rd-hh));z-index:1;max-height:calc(var(--rd-vh,100vh) - var(--rd-st,0px) - var(--rd-hh) - 10px);overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin}
+/* 프레젠테이션은 판 안의 것이 휠 · 손가락을 안 받음(69-pres.css 읽기 전용) → 할 일을 따로 굴리지 않고 끝까지 펼침. 판만 굴리면 다 보임(검사 F263: 화면보다 긴 할 일의 아래쪽을 볼 길이 없었음) */
+html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-height:none;overflow:visible}
 /* 173r9 (검사 F096): 옆 배치의 업체 · PO 머리 줄 = 오른쪽에 떠 있는 프레젠테이션 · 찾기 자리를 비워 둠 */
 .main.rdon.rds .bstick>.bhead:has(>.btop){flex-wrap:wrap;gap:2px 8px;align-items:flex-start;padding-right:var(--rd-pjw,0px)}
 /* 176r12 (검사 F180 · F096 나머지): 업체 이름이 길어도 이름 · 급한 정도 점 · + PO 추가 · 업체 메모가 서로 안 덮음. 한 줄에 다 안 들어갈 때만 메모부터 아랫줄로 */

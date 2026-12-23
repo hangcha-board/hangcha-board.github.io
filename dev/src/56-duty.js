@@ -52,7 +52,10 @@ ENT.dutyNew = function (el) {
   var L = dutyList(), x = { t: '', d: '' }; x[g] = v; L.push(x); var i = L.length - 1;
   el.value = '';
   ui.focus = window.__noFocus ? '' : g === 't' ? 'duty-' + i + '-d' : 'duty-new-t';
+  /* Tab(한글을 치던 중에도) · 누르기로 새 줄의 옆 칸에 가 있으면 = 방금 만든 그 줄의 옆 칸으로. 안 옮기면 옆 칸이 또 새 줄이라 한 줄이 둘로 갈라졌음(검사 F269) */
+  var o = g === 't' ? 'd' : 't', side = window.__noFocus && (document.activeElement || {}).getAttribute && document.activeElement.getAttribute('data-fk') === 'duty-new-' + o;
   change(function () { dutyPut(L); }, '업무 분장에 한 줄을 넣었어 (Ctrl+Z로 되돌리기)');
+  if (side) setTimeout(function () { var a = document.activeElement, q = document.querySelector('[data-fk="duty-' + i + '-' + o + '"]'); if (q && a && a.getAttribute('data-fk') === 'duty-new-' + o && !a.value) focusQuiet(q); }, 0);
 };
 function dutyAdd(i, below) {
   var L = dutyList(), at = Math.max(0, Math.min(L.length, below ? i + 1 : i));

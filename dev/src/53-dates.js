@@ -214,6 +214,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
   var to = trkGo(el, dr, dc);
   var dc = el.getAttribute('data-c') || 'trkSet';
   if (dc === 'trkSet' && (trkNorm(el.getAttribute('data-f'), el.value) === null || !dateOk(el.value, true))) { dateBad(el); return; }   // 날짜로 못 읽으면 그 칸에 그대로(빨간 테, Esc = 원래 값)
+  if (el === pohEd) pohEd = null;   // Enter · Tab = 다 쓴 칸. 마지막 줄이라 제자리에 남아도 '고른 칸'으로: 이어 치면 새 값, ↑ · Ctrl+Z · Delete 도 됨(수주 186, 검사 F266 — '3' Enter '5' Enter 가 35 로 저장됐음)
   ui.focus = to; var did = CHG[dc] ? CHG[dc](el) : false; ui.focus = '';
   var q = to && document.querySelector('[data-fk="' + to + '"]');
   if (q) { focusQuiet(q); try { q.select(); } catch (x) {} } else if (!did || document.activeElement === el) el.blur();
