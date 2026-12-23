@@ -23,12 +23,14 @@ html.sj{
   --rd-ink4:#99958b;
   --rd-hd:#24231f;           /* 머리 줄 · 고른 것 */
   --rd-hd2:#3a3833;          /* 올렸을 때 */
-  /* 헤딩 계층(177r12, 12/23 사용자 "높은 계층이 디폴트로 많이 진하고 점점 낮추는 거 그라데이션으로") — 쓰는 곳은 60-tiers.css 한 파일
-   * 1 업체 → 2 P/O → 3 항차 · 구역(기본 · 선적 · Set-up) → 4 칸 이름. -h = 올렸을 때 */
-  --rd-l1:var(--rd-hd); --rd-l1-h:#413e38;
-  --rd-l2:#615d52; --rd-l2-h:#4d4a41;
-  --rd-l3:#c6c1b4; --rd-l3-h:#bab5a7;
-  --rd-l4:#ebe8e1;
+  /* 헤딩 계층(177r12 → 177r13) — 쓰는 곳은 60-tiers.css. 12/23 사용자 "높은 계층이 디폴트로 많이 진하고 점점 낮추는 거 그라데이션으로",
+   * 177r12(PO 줄까지 진한 갈회색) = "아오 씨발 진짜 이게 디자인이 이게 맞냐?" → 갈색기를 빼고 먹색 한 계열로, 줄 수가 많은 계층일수록 면을 가볍게.
+   * 1 업체 → 2 P/O 카드 머리 → 2s 목록의 P/O 줄(여러 줄이라 옅은 면) → 3 구역(기본 · 선적 · Set-up) → 4 칸 이름. -h = 올렸을 때 */
+  --rd-l1:var(--rd-hd); --rd-l1-h:#3b3a36;
+  --rd-l2:#474642; --rd-l2-h:#373633;
+  --rd-l2s:#edebe7; --rd-l2s-h:#e1dfda;
+  --rd-l3:#d8d6d1; --rd-l3-h:#cccac4;
+  --rd-l4:#f0eeeb;
   /* 상태(뜻이 있는 색) */
   --rd-red:#d92d20; --rd-red-tx:#b42318; --rd-red-bg:#fdefed; --rd-red-bd:#f3b7b0;
   --rd-amb:#e08a00; --rd-amb-tx:#8a5200; --rd-amb-bg:#fff2d2; --rd-amb-bd:#edcd80;
@@ -43,7 +45,7 @@ html.sj{
   --k-nav:var(--rd-side); --k-nav-bd:var(--rd-rule); --k-nav-line:rgba(27,26,23,.10);
   --k-nav-tx:var(--rd-ink); --k-nav-tx2:var(--rd-ink2); --k-nav-tx3:var(--rd-ink3); --k-nav-link:var(--rd-ink);
   --k-nav-hover:rgba(27,26,23,.06); --k-nav-btn-bd:#c9c5bc; --k-nav-btn-bg:var(--rd-paper);
-  --k-nav-tree:#c4c0b6; --k-nav-ico:#99958b; --k-nav-ico2:#6d6a62; --k-nav-r:5px;
+  --k-nav-tree:#c2c0ba; --k-nav-ico:#99958b; --k-nav-ico2:#6d6a62; --k-nav-r:5px;
   --k-cnt-bg:rgba(27,26,23,.09); --k-cnt-tx:var(--rd-ink2); --k-cnt-r:999px;
   --k-nav-sel:var(--rd-hd); --k-nav-on-sel:#ffffff; --k-nav-on-sel2:rgba(255,255,255,.72); --k-nav-sel-sh:none;
   --k-nav-danger:var(--rd-red); --k-nav-warn:var(--rd-amb); --k-nav-tag-bg:rgba(27,26,23,.09); --k-nav-tag-tx:var(--rd-ink2);
