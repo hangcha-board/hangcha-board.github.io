@@ -62,6 +62,7 @@ function escSelBack() {
   var s = escSel; escSel = null; if (!s || Date.now() - s.t > 3000) return;
   escAt = Date.now(); var top = undoStack[undoStack.length - 1];
   if (top !== s.top && undo()) redoStack.pop();
+  else if (ui.pop && ui.pop.type === 'agmgr') ui.pop = null;   // "⚙ 고객사 관리"까지 내려갔다 Esc = 창 안 뜸(r19, 검사 F231)
   else if (ui.pohOwn && ui.pohOwn === s.fk) ui.pohOwn = '';   // "직접 입력"까지 내려갔다 Esc = 글 칸 안 열림
   else { var el = s.fk ? document.querySelector('select[data-fk="' + s.fk + '"]') : s.el; if (el && document.contains(el) && el.value !== s.v) { el.value = s.v; el.dispatchEvent(new Event('change', { bubbles: true })); escSel = null; } return; }
   if (s.fk) ui.focus = s.fk; render(); var tt = document.getElementById('toast'); if (tt) tt.innerHTML = ''; if (typeof udHide === 'function') udHide();

@@ -5778,6 +5778,29 @@ T['수주 180: 항차 수를 치다 새로 고쳐도 항차가 안 빠짐 · 위
   }
   assert.ok(!(await g.doc()).items.some(x => x.par), '동시에 묶인 줄 없음'); assert.deepEqual(g.errors, []); await g.close();
 };
+T['수주 182: 스크러버 "사용 챔버 수" 저장(두 앱) — 고르면 자료에 남고, 다른 칸을 고쳐도 안 지워지고, 다시 열어도 그대로 · 정보 표 칸마다 다시 그려도 그대로'] = async () => {
+  for (const rd of [false, true]) {
+    const d0 = apDoc(); d0.cases.push({ id: 'sc1', u: 1, companyId: 'ca', kind: 'voy', tplId: 'tpl-order', name: '4500011111', stage: 'won', pjPo: '4500011111', pjKind: 'scr', pjMods: [{ m: 'SC-20', q: '1', mt: 'Tool A' }], pjTool: 'Tool A', pjTools: [{ t: 'Tool A', p: 'CVD', s: '', sp: 'TEOS Oxide' }], pjProc: 'CVD', date: '', desc: '', ref: '', order: 4, closed: false, steps: [] });
+    let h = await sjOpen({ doc: d0, rd, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page; const Z = (n) => p.waitForTimeout(n || 250); await Z(600);
+    const q = () => p.locator('.poh select.pochms').first(), T0 = async () => (await h.doc()).cases.find(c => c.id === 'sc1').pjTools[0];
+    assert.ok(await q().count(), '사용 챔버 수 칸'); await q().selectOption('3'); await Z(); assert.equal((await T0()).chm, '3', '자료에 남음');
+    await p.locator('.apr[data-id="sc1"] .poh select.potp').first().selectOption('Etch'); await Z(); assert.equal((await T0()).chm, '3', '다른 칸(Process)을 고쳐도 그대로'); assert.equal((await T0()).p, 'Etch');
+    const d1 = await h.doc(); assert.deepEqual(h.errors, []); await h.close(); h = await sjOpen({ doc: d1, rd, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }); p = h.page; await Z(600); assert.equal(await q().inputValue(), '3', '다시 열어도 3챔버'); await h.close();
+  }
+};
+T['수주 182: 메뉴로 더 옮길 데가 없는 줄은 되돌리기 칸이 안 쌓임(검사 F219) · 메뉴가 떠 있어도 글 칸에 치기 시작하면 닫힘(F242) · 목록에서 지울 때 판의 P\u004f 카드에도 테(F225)'] = async () => {
+  for (const rd of [false, true]) {
+    const h = await sjOpen({ doc: apDoc(), rd, ap: true, tkp: true, touch: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 220); await Z(600);
+    const ord = () => p.$$eval('.ln[data-id]', a => a.map(e => e.dataset.id).join()), id = await p.evaluate(() => { const L = [...document.querySelectorAll('.apr .ln[data-id]')].filter(e => e.querySelector('.tx') && !e.closest('.done')); return L[1].dataset.id; });
+    await p.evaluate(id => { const x = document.querySelector('.ln[data-id="' + id + '"] .tx'), r = x.getBoundingClientRect(); x.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 8, clientY: r.top + 6 })); }, id); await Z(); const o = [await ord()], up = p.locator('.pop [data-a="sjMove"][data-v="-1"]'); assert.ok(await up.count(), '위로 옮기기');
+    for (let i = 0; i < 8; i++) { await up.click(); await Z(90); const x = await ord(); if (x !== o[o.length - 1]) o.push(x); } await p.keyboard.press('Escape'); await Z();
+    if (o.length > 1) { await p.keyboard.press('Control+z'); await Z(); assert.equal(await ord(), o[o.length - 2], 'Ctrl+Z 한 번 = 마지막으로 옮긴 것'); }
+    const po = p.locator('.rail .ri[data-id]').filter({ has: p.locator('.tx') }), pid = await p.evaluate(() => document.querySelector('.apr').dataset.id); if (!await p.locator('.rail .ri[data-id="' + pid + '"]:visible').count()) { await p.locator('.rail .rco .ri').first().click(); await Z(400); }
+    await p.evaluate(id => { const x = document.querySelector('.rail .ri[data-id="' + id + '"]'), r = x.getBoundingClientRect(); x.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 30, clientY: r.top + 6 })); }, pid); await Z(); await p.locator('.pop [data-a="blkDel"]').first().hover(); await Z(); assert.ok(await p.evaluate(id => document.querySelector('.bd .apr[data-id="' + id + '"]').classList.contains('delmark'), pid), '판의 카드에도 테'); await p.keyboard.press('Escape'); await Z();
+    const g = p.locator('.apr .pogoal textarea').first(); await g.click(); await p.evaluate(() => { const x = document.querySelector('.poh .poln[data-id] .trkin'), r = x.getBoundingClientRect(); x.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 8, clientY: r.top + 6 })); }); await Z(); await g.focus(); assert.equal(await p.locator('.pop').count(), 1, '항차 줄 메뉴 뜸'); { await p.keyboard.type('메뉴 뜬 채 침'); assert.equal(await p.locator('.pop').count(), 0, '치기 시작하면 메뉴 닫힘'); await p.keyboard.press('Enter'); await Z(); assert.ok(JSON.stringify(await h.doc()).includes('메뉴 뜬 채 침'), 'Enter 로 저장'); }
+    assert.deepEqual(h.errors, []); await h.close();
+  }
+};
 T['수주 181: 줄을 적고 Enter 한 바로 뒤 Ctrl+Z · Ctrl+Y = 앱 되돌리기(독립 검사 F213, 두 앱) — 할 일 · 업무 분장 · 표기 규칙, 치던 글이 있으면 글 되돌리기'] = async () => {
   for (const rd of [false, true]) {
     const h = await sjOpen({ doc: apDoc(), rd, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 220), n = async () => (await h.doc()).items.filter(i => !i.del).length; await Z(600);

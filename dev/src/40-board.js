@@ -1136,6 +1136,7 @@ function markEls(kind, id) {
     var ids = [c.id].concat(isLot(c) ? [] : lotsOfOrder(c).map(function (x) { return x.id; })), rows = [];
     ids.forEach(function (x) { rows = rows.concat(q('.bd .crow[data-id="' + x + '"]')); out = out.concat(q('.rail .ri[data-id="' + x + '"]')); });
     out = out.concat(q('.bd .mcard[data-id="' + c.id + '"]'));   // 간단히 보기 카드째
+    if (SJ && apOn() && !ui.miniView) { if (!isLot(c)) out = out.concat(q('.bd .apr[data-id="' + c.id + '"]')); else out = out.concat(q('.bd .poh .poln[data-id="' + c.id + '"]')); }   // 가운데 판의 P\u004f 카드째 · 항차 줄(r19, 검사 F225: 목록에서 지울 때 판에는 테가 없었음)
     var g = rows[0] && rows[0].parentNode;   // 카드 안의 줄이 전부 지워지면 카드째로 표시
     if (g && g.classList.contains('cgrp') && g.querySelectorAll('.crow').length === rows.length && rows.every(function (r) { return r.parentNode === g; })) out.push(g); else out = out.concat(rows);
   }

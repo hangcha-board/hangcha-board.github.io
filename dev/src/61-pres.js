@@ -5,26 +5,34 @@
  * 적는 칸 테 · 회색 면 · 느낌표 · 고르는 칸 화살표 · "여기에 입력하세요" 줄 · + 단추 · ✕ 숨김, 빈 칸 = 흐린 "—". 자료는 그대로(화면만). */
 /* 12/20 사용자 "프레젠테이션 너무 작아서 누르기 힘들어, 잘 안 보이고" · "이런 데(업체 제목 줄) 어딘가" → 탭 줄에서 빼서 Dashboard 제목 줄 맨 오른쪽 또렷한 단추(화면 바꾸기가 아니라 '하는 일'이라 탭이 아님). 전체 · 어느 업체든 같은 자리 */
 function presTab() { return ''; }
-/* 새 디자인 · 폰 폭: 프레젠테이션은 모니터 배치를 통째로 줄인 화면이라(폴드 접힘 0.23배) 단추를 안 보임. "PC 화면으로 보기"를 켜면 다시 보임 */
-function presHeadBtn() { if (RD && typeof pcvPhone === 'function' && pcvPhone() && !PCVU && winW() < 1000) return '';   /* 수주 173(검사 F135): 폰 · 폴드 폭에서만 숨김. 171 은 화면 짧은 변으로 봐서 아이패드(11형 834)를 가로로 돌려도 단추가 없었음 */ return SJ ? '<button type="button" class="ctpres bpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)"><span class="bpresi" aria-hidden="true"></span>프레젠테이션</button>' : ''; }
+/* 새 디자인 r19: 프레젠테이션도 그 폭의 Dashboard 배치라(r18) 폴드 · 세로 아이패드에서도 읽힘 → 단추를 어느 폭에서나 보임(전에는 PC 화면을 0.23배로 줄인 꼴이라 숨겼음, 검사 F083 F098).
+ * 좁은 화면(1000 밑)에서는 왼쪽 목록이 접힌 채 시작하고, 펴면 종이 위에 겹쳐 뜸 */
+function presNarrow() { return RD && presOn() && winW() / curZoom() < 1000; }
+function presHeadBtn() { return SJ ? '<button type="button" class="ctpres bpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)"><span class="bpresi" aria-hidden="true"></span>프레젠테이션</button>' : ''; }
 function presBar() {
   return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +
     presRailBtn() + '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>' + presNoteHtml();
 }
 ACT.presOn = function (el, e) {
-  if (e) e.stopPropagation(); closeFloat(); tplLeave(); ui.pop = null; ui.menu = false; ui.editCase = ''; ui.editItem = ''; ui.add = null; ui.linkFrom = ''; ui.cur = null; ui.pres = 1;
+  if (e) e.stopPropagation(); closeFloat(); tplLeave(); ui.pop = null; ui.menu = false; ui.editCase = ''; ui.editItem = ''; ui.add = null; ui.linkFrom = ''; ui.cur = null; ui.pres = 1; ui.presRail = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (typeof remHide === 'function') remHide();
   if (typeof applyRailOff === 'function') applyRailOff();   // 좁은 창(새 디자인은 목록이 띠)에서도 프레젠테이션은 제 목록 기억대로
   render(); var b = document.querySelector('.bscroll'); if (b) b.scrollTop = 0;
 };
 /* 왼쪽 목록 접기 · 펴기(12/20 사용자 "좌측 리스트도 프레젠테이션 화면에서 접었다 폈다 할 수 있게"): 띠 단추 · Ctrl+\\, 평소 접기와 같은 기억(hc_railoff) */
 function presRailBtn() { var off = typeof railOff === 'function' && railOff(); return '<button type="button" class="presrl' + (off ? ' off' : '') + '" data-a="presRail" aria-pressed="' + off + '" title="왼쪽 목록 ' + (off ? '펼치기' : '접기') + ' (Ctrl+\\)">' + (typeof ICO_RAIL === 'string' ? ICO_RAIL : '') + '<span>' + (off ? '목록 펼치기' : '목록 접기') + '</span></button>'; }
-ACT.presRail = function (el, e) { if (e) e.stopPropagation(); ACT.railTog(); var b = document.querySelector('.presbar .presrl'); if (b) b.outerHTML = presRailBtn(); };
+ACT.presRail = function (el, e) { if (e) e.stopPropagation(); if (presNarrow()) { ui.presRail = !ui.presRail; applyRailOff(); } else ACT.railTog(); var b = document.querySelector('.presbar .presrl'); if (b) b.outerHTML = presRailBtn(); };
+/* 좁은 화면에서 겹쳐 뜬 목록: 목록에서 하나 고르거나 목록 밖을 누르면 닫힘 */
+document.addEventListener('click', function (e) {
+  if (!ui.presRail || !presNarrow() || !e.target.closest || e.target.closest('.presrl')) return;
+  if (e.target.closest('.rail') && !e.target.closest('.ri[data-a], .rco .ri, .rk, .rall')) return;
+  setTimeout(function () { ui.presRail = false; applyRailOff(); var b = document.querySelector('.presbar .presrl'); if (b) b.outerHTML = presRailBtn(); }, 0);
+}, true);
 ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; presZoom(1); if (typeof applyRailOff === 'function') applyRailOff(); render(); };
 function presOn() { return !!(SJ && ui.pres && !ui.tplView && !tkpPrint); }   // 인쇄하는 동안은 꺼짐(66-tkp.js beforeprint): 종이에는 보던 업체 · P\u004f 를 평소 판 모양으로
 /* 그린 뒤(30-core render): 칸 모양만 바꿈. 끄면 다음 그리기에서 원래대로 */
 function presPaint(root) {
-  var on = presOn(); document.documentElement.classList.toggle('pres', on); presTouch(on);
+  var on = presOn(); document.documentElement.classList.toggle('pres', on); document.documentElement.classList.toggle('presnw', presNarrow()); presTouch(on);
   [].forEach.call((root || document).querySelectorAll('.bscroll input, .bscroll textarea, .bscroll select'), function (x) {
     if (on) {
       if (x.tagName === 'SELECT') { if (!x.value) { var op = x.querySelector('option[value=""]'); if (op) { if (!op.hasAttribute('data-t')) op.setAttribute('data-t', op.textContent); op.textContent = '—'; } } }

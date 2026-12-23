@@ -16,6 +16,11 @@ if (typeof window !== 'undefined') {
     var up = e.key === 'ArrowUp' || e.key === 'Tab' && e.shiftKey;
     A[e.key === 'Home' ? 0 : e.key === 'End' ? A.length - 1 : i < 0 ? (up ? A.length - 1 : 0) : (i + (up ? -1 : 1) + A.length) % A.length].focus();
   }, true);
+  /* 메뉴가 떠 있는데 글 칸에 치기 시작함 = 메뉴는 볼일이 없음 → 닫음(r19, 검사 F242: 손가락 화면에서 Ctrl+A 로 고르면 뜬 메뉴가 Enter 를 가져가 날짜가 저장이 안 됐음). 다시 그리지 않고 메뉴만 뗌(치던 글 · 한글 조합 그대로) */
+  document.addEventListener('input', function (e) {
+    var b = ui.pop && !ui.menu ? popMenuEl() : null, t = e.target; if (!b || !t || !/^(INPUT|TEXTAREA)$/.test(t.tagName) || t.type === 'checkbox' || b.contains(t)) return;
+    ui.pop = null; b.remove(); if (typeof delMarkClear === 'function') delMarkClear(); [].forEach.call(document.querySelectorAll('.ctxmark'), function (x) { x.classList.remove('ctxmark'); });
+  }, true);
   var popTy = null;
   var popScroll = function (t) { var b = popMenuEl(); if (!b || ui.menu || t && t.closest && t.closest('.pop')) return; closeFloat(); render(); };
   document.addEventListener('wheel', function (e) { if (!e.ctrlKey) popScroll(e.target); }, { passive: true });

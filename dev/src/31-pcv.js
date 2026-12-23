@@ -25,7 +25,7 @@ function pcvMeta() {
   /* 수주 161(12/22 사용자 "폰이나 아이패드에서 확대 축소가 두 손가락으로 안 되는 거 같은데"): 가장 작은 배율을 여는 순간의 화면 폭으로 못 박아 둬서, 가로로 연 뒤 세로로 돌리면(폴드 펼침 → 접음도) 그 배율에 갇혀 더 안 줄었음 →
    * 못 박지 않음(브라우저가 화면 폭에 다 들어오는 데까지만 줄임) + 화면 폭이 바뀌면 처음 배율을 다시 맞춤. 두 손가락 확대는 5배까지 됨을 분명히 적음 */
   m.setAttribute('content', PCV ? 'width=' + PCV_W + ', initial-scale=' + z + ', minimum-scale=0.1, maximum-scale=5, user-scalable=yes' : 'width=device-width, initial-scale=1');   // PC 버전: 처음엔 PC 화면 전체가 폰 폭에 들어오게(벌려서 키움)
-  pcvMeta.w = sw;
+  pcvMeta.w = sw; if (RD) document.documentElement.style.setProperty('--pcvk', PCV ? Math.max(1, PCV_W / sw).toFixed(2) : '1');   // PC 화면을 줄여 보는 동안 프레젠테이션 위쪽 줄(닫기 · 목록)만 그만큼 키움(r19, 검사 F083 F098: 닫기 단추가 화면에서 21×7px)
 }
 if (PCV) pcvMeta();
 if (typeof window !== 'undefined') window.addEventListener('resize', function () { if (PCV && pcvSw() !== pcvMeta.w) pcvMeta(); });   // 돌리기 · 접기/펴기 때만(두 손가락 확대 · 자판 뜸은 화면 폭이 안 바뀌니 그대로)
