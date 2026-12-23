@@ -1,7 +1,9 @@
-/* ───────── 헤딩 계층(177r12) ─────────
+/* ───────── 헤딩 계층(177r12 → 177r13) ─────────
  * 12/23 사용자 "계층별로 헤딩들이 더 잘 보여야 돼. 높은 계층이 디폴트로 많이 진하고 점점 낮추는 거 그라데이션으로".
- * 화면 어디서나 같은 계층 = 같은 진하기: 업체(--rd-l1 먹색) → P/O(--rd-l2) → 항차 · 구역 1 기본 2 선적 3 Set-up(--rd-l3) → 칸 이름(--rd-l4).
- * 진하기는 계층이 쓰므로 고른 줄은 다른 꼴로 표시: 흰 면 + 굵은 먹색 테 + 왼쪽 막대(세 계층 모두 · 올려도 그대로).
+ * 177r12 는 P/O 줄까지 진한 갈회색 면이라 목록이 통째로 어두운 벽이 됐음("이게 디자인이 이게 맞냐?") → 177r13 에서 다시:
+ *   업체 = 먹색 면(--rd-l1) → P/O = 옅은 면에 굵은 글(목록 --rd-l2s · 카드 머리 하나뿐인 가운데는 --rd-l2) → 항차 = 흰 바탕에 보통 글.
+ *   줄 수가 많은 계층일수록 면을 가볍게. 한 업체 = 카드 하나(진한 머리 + 흰 몸, 가운데 PO 카드와 같은 꼴), 줄 사이는 가는 선.
+ * 고른 줄은 세 계층 모두 흰 면 + 굵은 먹색 테 + 왼쪽 막대.
  * 줄 안의 딱지 · 숫자 · 폴더 · 번호는 --k-nav-* 를 그 줄에서 바꿔 끼워 저절로 읽히는 색이 됨(97-ant.css 가 읽음). 새 부품도 --k-nav-* 만 쓸 것. */
 
 /* ── 왼쪽 목록 ── */
@@ -9,12 +11,19 @@
   html.sj.sj.rd .rail .rco>.ri[data-id]{background:var(--rd-l1)!important;
     --k-nav-tx:#fff;--k-nav-tx2:rgba(255,255,255,.82);--k-nav-tx3:rgba(255,255,255,.76);--k-nav-ico:rgba(255,255,255,.45);--k-nav-ico2:rgba(255,255,255,.82);--k-cnt-bg:rgba(255,255,255,.2);--k-cnt-tx:#fff}
   html.sj.sj.rd .rail .rco>.ri[data-id]:hover{background:var(--rd-l1-h)!important}
-  html.sj.sj.rd .rail .ri.k:not(.k2)[data-id]{background:var(--rd-l2)!important;
-    --k-nav-tx:#fff;--k-nav-tx2:#fff;--k-nav-tx3:rgba(255,255,255,.88);--k-nav-tag-bg:rgba(27,26,23,.42);--k-nav-tag-tx:#fff;--k-nav-danger:#ffc9c2;--k-nav-warn:#ffd98a;--k-cnt-bg:rgba(27,26,23,.42);--k-cnt-tx:#fff}
-  html.sj.sj.rd .rail .ri.k:not(.k2)[data-id]:hover{background:var(--rd-l2-h)!important}
-  html.sj.sj.rd .rail .ri.k.k2[data-id]{background:var(--rd-l3)!important;
-    --k-nav-tx:var(--rd-ink);--k-nav-tx2:var(--rd-ink);--k-nav-tx3:var(--rd-ink2);--k-nav-tag-bg:rgba(27,26,23,.13);--k-nav-tag-tx:var(--rd-ink)}
-  html.sj.sj.rd .rail .ri.k.k2[data-id]:hover{background:var(--rd-l3-h)!important}
+  html.sj.sj.rd .rail .ri.k{--k-nav-tx:var(--rd-ink);--k-nav-tx2:var(--rd-ink);--k-nav-tx3:#5b5953;--k-nav-tag-bg:rgba(27,26,23,.1);--k-nav-tag-tx:var(--rd-ink2);--k-nav-danger:var(--rd-red-tx);--k-nav-warn:var(--rd-amb-tx);--k-cnt-bg:rgba(27,26,23,.12);--k-cnt-tx:var(--rd-ink)}
+  html.sj.sj.rd .rail .ri.k:not(.k2){background:var(--rd-l2s)!important;border-radius:0!important}
+  html.sj.sj.rd .rail .ri.k:not(.k2):hover{background:var(--rd-l2s-h)!important}
+  html.sj.sj.rd .rail .rkids.d1>.rk:last-child>.ri.k:last-child{border-radius:0 0 4px 4px!important}
+  html.sj.sj.rd .rail .rkids.d1.rminis>.rk:first-child>.ri.k{border-radius:4px 4px 0 0!important}
+  html.sj.sj.rd .rail .rkids.d1.rminis>.rk:only-child>.ri.k{border-radius:4px!important}
+  html.sj.sj.rd .rail .ri.k.k2{background:transparent!important}
+  html.sj.sj.rd .rail .ri.k.k2:hover{background:rgba(27,26,23,.07)!important}
+  html.sj.sj.rd .rail .ri.k.eta[data-id]:not(.cur){background:var(--rd-amb-bg)!important;box-shadow:inset 3px 0 0 var(--rd-amb)!important}   /* ETA 지난 항차(177r12 에서 계층 면에 가려졌음) */
+  html.sj.sj.rd .rail .ri .n.z.z{background:transparent!important;color:var(--k-nav-tx3)!important}
+  html.sj.sj.rd .rail .ri.k:not(.k2) :is(.tx,.rmn){font-weight:700!important}
+  html.sj.sj.rd .rail .ri.k:not(.k2) :is(.rmco,.rlmd,.rldst){font-weight:400!important}
+  html.sj.sj.rd .rail .rkids.d1>.rk+.rk::after{background:var(--rd-l3)!important}   /* 줄 사이 선(가지 선보다 옅게) */
   /* 구역 이름(본 버전 목록 · 간단 버전 목록) = 면 없이 진한 글 */
   html.sj.sj.rd .rail .rsech .tx{color:var(--rd-ink)!important;font-weight:700!important}
   html.sj.rd .rail .ri:is(.on,.k.cur)::before{background:var(--rd-ink)!important}   /* 고른 줄로 가는 가지 선 */
@@ -23,17 +32,32 @@
   html.sj.sj.rd .rail .ri:is(.on,.k.cur),html.sj.sj.rd .rail .ri:is(.on,.k.cur):hover,
   html.sj.sj.rd .rail .rco>.ri.on[data-id],html.sj.sj.rd .rail .rco>.ri.on[data-id]:hover,
   html.sj.sj.rd .rail .ri.k.cur[data-id][data-id],html.sj.sj.rd .rail .ri.k.cur[data-id][data-id]:hover{
-    background:var(--rd-paper)!important;color:var(--rd-ink)!important;box-shadow:inset 0 0 0 2.5px var(--rd-ink),inset 5px 0 0 var(--rd-ink)!important;
+    background:var(--rd-paper)!important;color:var(--rd-ink)!important;box-shadow:inset 0 0 0 2px var(--rd-ink),inset 5px 0 0 var(--rd-ink)!important;
     --k-nav-on-sel:var(--rd-ink);--k-nav-on-sel2:var(--rd-ink2);--k-nav-sel:#fff;--k-nav-tx3:var(--rd-ink2);--k-nav-danger:var(--rd-red-tx);--k-nav-warn:var(--rd-amb-tx)}
 }
-/* 면이 생긴 줄끼리 붙지 않게 */
-html.rd .rail .rkids{gap:3px;margin-top:3px}
+/* 한 업체 = 카드 하나: 업체 줄(24px 부터) 밑에 흰 몸을 바로 붙이고, P/O 줄은 카드 폭 전부. 가지 선 자리(19px)는 줄 안으로 들어옴 */
 html.rd .rail .rco{margin-top:4px}
-/* 고른 줄의 왼쪽 막대(5px)가 딱지 · 글을 덮지 않게 모든 줄을 처음부터 그만큼 안쪽에서 시작(고를 때 글이 밀리지 않음) */
-html.rd .rail .ri.k,html.rd .rail .ri.k.k2{padding-left:9px}
+html.rd .rail .rco:has(+.rkids)>.ri{border-radius:5px 5px 0 0}
+html.rd .rail .rkids.d1{gap:0;margin:-2px 0 8px 16px;padding:0 0 0 19px;background:var(--rd-paper);border:1px solid var(--rd-edge);border-top:0;border-radius:0 0 5px 5px}
+html.rd .rail .rkids.d1.rminis{margin-top:2px;border-top:1px solid var(--rd-edge);border-radius:5px}
+html.rd .rail .rkids.d1>.rk>.ri.k{width:calc(100% + 19px);margin-left:-19px;padding-left:28px}
+html.rd .rail .rkids.d1>.rk+.rk::after{content:"";position:absolute;z-index:1;left:-19px;right:0;top:0;height:1px;pointer-events:none}   /* 줄 사이 선 */
+html.rd .rail .rkids .rk::before{z-index:1;pointer-events:none}   /* 가지 선은 줄 면 위에 */
+html.rd .rail .rkids.d1>.rk>.ri.k::before{left:8px}
+html.rd .rail .rkids.d1>.rk>.ri.k>.ud{left:13px}
+html.rd .rail .rkids.d1>.rk>.ri.k.cur{z-index:2}   /* 고른 줄은 가지 선 · 줄 사이 선보다 위 */
+html.rd .rail .rkids.d1>.rk>.ri.k.cur::before{display:none}
+/* 고른 줄의 왼쪽 막대(5px)가 글을 덮지 않게 항차 줄도 처음부터 그만큼 안쪽에서 시작(고를 때 글이 밀리지 않음) */
+html.rd .rail .ri.k.k2{padding-left:9px}
+html.rd .rail .rkids.d2{gap:0;margin:0 1px 0 8px;padding-top:4px;padding-bottom:5px}
 /* 항차 줄도 모델명이 길면 "…" 대신 줄을 바꿔 끝까지(12/17 "값 자르지 말기") */
 html.rd .rail .ri.k.k2{height:auto;min-height:20px}
 html.rd .rail .ri.k.k2 .tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:16px;padding:2px 0}
+html.rd .rail .rminis i.rdot:not(.ud){display:none}   /* 손가락 기기에서 이름 앞에 뜨던 뜻 없는 점 */
+/* 접는 손잡이: 줄 오른쪽 끝을 덮지 않게 목록 오른쪽 여백(8px) 안에만. 누르는 자리(::before)는 그대로 넓음 */
+html.rd .rail .rgrip,html.sj.rd.railoff.railpeek:not(.pres) .main.board>.rail .rgrip{width:8px;border-radius:4px 0 0 4px}
+html.rd .rail .rgrip svg{width:6px}
+html.rd .rail .rgrip,html.rd .rail .rgrip::before{right:0}
 
 /* ── 가운데 ── */
 /* 업체 = 계층 1: 전체 화면의 업체 줄 · 업체를 골랐을 때 판 머리의 업체 이름 */
