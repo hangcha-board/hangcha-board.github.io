@@ -1,9 +1,9 @@
 /* 항차 상황판 · 소스는 src/ 에 있어. 이 파일은 build.js 가 묶은 것 */
 (function () {
 'use strict';
-window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":242};
-var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"],"217":["안 보이는 정리만 (화면 그대로)"],"218":["안 보이는 정리만 (화면 그대로)"],"219":["폰 · 아이패드 두 손가락 확대 · 축소가 더 잘 먹게 손봄"],"221":["안 보이는 정리만 (화면 그대로)"],"222":["안 보이는 정리만 (화면 그대로)"],"223":["쓰거나 지우다가 Esc를 누르면 고치기 전 내용으로 돌아와 (한글을 치던 중에도 한 번에)"],"224":["안 보이는 정리만 (화면 그대로)"],"225":["안 보이는 정리만 (화면 그대로)"],"226":["안 보이는 정리만 (화면 그대로)"],"227":["안 보이는 정리만 (화면 그대로)"],"228":["안 보이는 정리만 (화면 그대로)"],"229":["고치다 Esc 로 버린 글이 저장되던 것 고침"],"230":["인터넷이 끊겼을 때 옛 화면 파일이 다시 뜰 수 있던 것 고침 (앱마다 제 저장분만 씀)"],"231":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"232":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"233":["수주 보드와 같이 올린 판: '앱으로 설치'가 안 되는 기기에서는 설치하는 법을 창으로 알려 줘 · 간단히 보기 새 카드 이름 Enter 뒤 바로 할 일 쓰는 칸으로"],"234":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"235":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"236":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"237":["창을 두 개 열어 두었을 때, 골라만 둔 칸이 다른 창에서 고친 값을 옛 값으로 덮던 것 고침","업체 메모를 적고 Ctrl+Z 하면 메모만 되돌아감. 전에는 앞서 고친 다른 칸까지 같이 되돌아갔음"],"238":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"239":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"240":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"241":["치던 칸이 있을 때 다른 창에서 고친 것이 들어와도 치던 글 · 커서가 그대로"],"242":["오프라인일 때 업데이트 확인용 파일이 쌓이지 않게 정리"]};
-var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:39","217":"2026.12.22 12:51","218":"2026.12.22 14:04","219":"2026.12.22 14:46","221":"2026.12.22 16:58","222":"2026.12.22 17:06","223":"2026.12.22 17:10","224":"2026.12.22 17:40","225":"2026.12.22 17:59","226":"2026.12.22 18:14","227":"2026.12.22 22:31","228":"2026.12.23 03:15","229":"2026.12.23 04:10","230":"2026.12.23 04:23","231":"2026.12.23 05:07","232":"2026.12.23 05:52","233":"2026.12.23 06:31","234":"2026.12.23 06:48","235":"2026.12.23 09:20","236":"2026.12.23 09:23","237":"2026.12.23 11:25","238":"2026.12.23 11:51","239":"2026.12.23 12:06","240":"2026.12.23 12:29","241":"2026.12.23 13:09","242":"2026.12.23 13:39"};
+window.HC_CONFIG = {"clientId":"834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.com","contact":"dankanlab@gmail.com","build":243};
+var HC_CHANGES = {"126":["업데이트 창에 바뀐 내역이 보여 (건너뛴 버전도 버전별로)"],"127":["안 보이는 정리만 (화면 그대로)"],"128":["왼쪽 목록 오른쪽 경계를 누르면 글이 안 잘리는 가장 좁은 폭으로 맞춰"],"129":["안 보이는 정리만 (화면 그대로)"],"130":["안 보이는 정리만 (화면 그대로)"],"131":["안 보이는 정리만 (화면 그대로)"],"132":["안 보이는 정리만 (화면 그대로)"],"133":["안 보이는 정리만 (화면 그대로)"],"134":["안 보이는 정리만 (화면 그대로)"],"135":["안 보이는 정리만 (화면 그대로)"],"136":["안 보이는 정리만 (화면 그대로)"],"137":["안 보이는 정리만 (화면 그대로)"],"138":["안 보이는 정리만 (화면 그대로)"],"139":["안 보이는 정리만 (화면 그대로)"],"140":["안 보이는 정리만 (화면 그대로)"],"141":["안 보이는 정리만 (화면 그대로)"],"142":["안 보이는 정리만 (화면 그대로)"],"143":["안 보이는 정리만 (화면 그대로)"],"144":["업데이트 창: 손가락으로 확대해 둔 상태여도 보이는 곳 한가운데에 떠"],"145":["안 보이는 정리만 (화면 그대로)"],"146":["안 보이는 정리만 (화면 그대로)"],"147":["안 보이는 정리만 (화면 그대로)"],"148":["되돌리기 · 다시 하기 뒤 고른 칸 글이 옛 글로 남아 보이던 것 고침"],"149":["안 보이는 정리만 (화면 그대로)"],"150":["안 보이는 정리만 (화면 그대로)"],"151":["안 보이는 정리만 (화면 그대로)"],"152":["안 보이는 정리만 (화면 그대로)"],"153":["안 보이는 정리만 (화면 그대로)"],"154":["안 보이는 정리만 (화면 그대로)"],"155":["안 보이는 정리만 (화면 그대로)"],"156":["안 보이는 정리만 (화면 그대로)"],"157":["안 보이는 정리만 (화면 그대로)"],"158":["안 보이는 정리만 (화면 그대로)"],"159":["안 보이는 정리만 (화면 그대로)"],"160":["안 보이는 정리만 (화면 그대로)"],"161":["삭제한 것: 번호 + 지운 날짜 · 시간","업데이트 창: 버전마다 배포 날짜 · 시간, 바뀐 것 번호 줄"],"162":["안 보이는 정리만 (화면 그대로)"],"163":["안 보이는 정리만 (화면 그대로)"],"164":["안 보이는 정리만 (화면 그대로)"],"165":["안 보이는 정리만 (화면 그대로)"],"166":["안 보이는 정리만 (화면 그대로)"],"167":["안 보이는 정리만 (화면 그대로)"],"168":["안 보이는 정리만 (화면 그대로)"],"169":["안 보이는 정리만 (화면 그대로)"],"170":["안 보이는 정리만 (화면 그대로)"],"171":["안 보이는 정리만 (화면 그대로)"],"172":["안 보이는 정리만 (화면 그대로)"],"173":["안 보이는 정리만 (화면 그대로)"],"174":["안 보이는 정리만 (화면 그대로)"],"175":["안 보이는 정리만 (화면 그대로)"],"176":["안 보이는 정리만 (화면 그대로)"],"177":["안 보이는 정리만 (화면 그대로)"],"178":["안 보이는 정리만 (빈 칸 흐린 글에서 '예:' 뺌)"],"179":["안 보이는 정리만 (화면 그대로)"],"180":["안 보이는 정리만 (화면 그대로)"],"181":["안 보이는 정리만 (화면 그대로)"],"182":["안 보이는 정리만 (화면 그대로)"],"183":["안 보이는 정리만 (화면 그대로)"],"184":["안 보이는 정리만 (화면 그대로)"],"185":["안 보이는 정리만 (화면 그대로)"],"186":["직접 입력 칸에 숨은 표시 글이 옮겨 붙던 것 고침","모듈 틀: '새 틀 만들기' 단추를 제목 옆으로","2027-02-10처럼 적힌 날짜도 다른 날짜와 같은 모양 · PO 추가 창이 지금 보는 업체를 먼저 고름"],"187":["단추 풀이 글 '펴기' → '펼치기'"],"188":["안 보이는 정리만 (화면 그대로)"],"189":["안 보이는 정리만 (화면 그대로)"],"190":["안 보이는 정리만 (화면 그대로)"],"191":["안 보이는 정리만 (화면 그대로)"],"192":["안 보이는 정리만 (화면 그대로)"],"193":["안 보이는 정리만 (화면 그대로)"],"194":["안 보이는 정리만 (화면 그대로)"],"195":["안 보이는 정리만 (화면 그대로)"],"196":["안 보이는 정리만 (화면 그대로)"],"197":["안 보이는 정리만 (화면 그대로)"],"198":["안 보이는 정리만 (화면 그대로)"],"199":["안 보이는 정리만 (화면 그대로)"],"200":["안 보이는 정리만 (화면 그대로)"],"201":["안 보이는 정리만 (화면 그대로)"],"202":["안 보이는 정리만 (화면 그대로)"],"203":["안 보이는 정리만 (화면 그대로)"],"204":["안 보이는 정리만 (화면 그대로)"],"205":["안 보이는 정리만 (화면 그대로)"],"206":["안 보이는 정리만 (화면 그대로)"],"207":["안 보이는 정리만 (화면 그대로)"],"208":["안 보이는 정리만 (화면 그대로)"],"209":["안 보이는 정리만 (화면 그대로)"],"210":["안 보이는 정리만 (화면 그대로)"],"211":["안 보이는 정리만 (화면 그대로)"],"212":["모듈 틀을 새로 만들면 맨 앞에 나와"],"213":["담당자 고를 때 이름을 누르면 바로 정해지고 창이 닫혀 (색 고르기 · 저장 단추 없앰)","새 이름은 색이 저절로 정해져. 색을 바꾸고 싶으면 정해진 이름 딱지를 다시 누르면 맨 아래에 있어"],"214":["안 보이는 정리만 (화면 그대로)"],"215":["안 보이는 정리만 (화면 그대로)"],"216":["안 보이는 정리만 (화면 그대로)"],"217":["안 보이는 정리만 (화면 그대로)"],"218":["안 보이는 정리만 (화면 그대로)"],"219":["폰 · 아이패드 두 손가락 확대 · 축소가 더 잘 먹게 손봄"],"221":["안 보이는 정리만 (화면 그대로)"],"222":["안 보이는 정리만 (화면 그대로)"],"223":["쓰거나 지우다가 Esc를 누르면 고치기 전 내용으로 돌아와 (한글을 치던 중에도 한 번에)"],"224":["안 보이는 정리만 (화면 그대로)"],"225":["안 보이는 정리만 (화면 그대로)"],"226":["안 보이는 정리만 (화면 그대로)"],"227":["안 보이는 정리만 (화면 그대로)"],"228":["안 보이는 정리만 (화면 그대로)"],"229":["고치다 Esc 로 버린 글이 저장되던 것 고침"],"230":["인터넷이 끊겼을 때 옛 화면 파일이 다시 뜰 수 있던 것 고침 (앱마다 제 저장분만 씀)"],"231":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"232":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"233":["수주 보드와 같이 올린 판: '앱으로 설치'가 안 되는 기기에서는 설치하는 법을 창으로 알려 줘 · 간단히 보기 새 카드 이름 Enter 뒤 바로 할 일 쓰는 칸으로"],"234":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"235":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"236":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"237":["창을 두 개 열어 두었을 때, 골라만 둔 칸이 다른 창에서 고친 값을 옛 값으로 덮던 것 고침","업체 메모를 적고 Ctrl+Z 하면 메모만 되돌아감. 전에는 앞서 고친 다른 칸까지 같이 되돌아갔음"],"238":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"239":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"240":["수주 보드와 같이 올린 판 (이 앱 화면은 그대로)"],"241":["치던 칸이 있을 때 다른 창에서 고친 것이 들어와도 치던 글 · 커서가 그대로"],"242":["오프라인일 때 업데이트 확인용 파일이 쌓이지 않게 정리"],"243":["업데이트 창이 쓰는 중에는 안 뜸. 새 버전은 앱을 다음에 열 때 저절로 들어오고, 바뀐 내역은 하루 한 번만 보여 줌","쓰는 중에 새 버전이 나오면 \"더보기\" 단추에 작은 초록 점만. 눌러서 바로 바꿀 수 있음","왼쪽 목록: \"간단 버전 목록\"을 맨 아래로(업체들 아래)"]};
+var HC_CHANGES_AT = {"47":"2026.12.15 19:27","48":"2026.12.15 19:35","49":"2026.12.15 19:39","50":"2026.12.15 19:49","51":"2026.12.15 19:53","52":"2026.12.15 20:01","53":"2026.12.15 20:01","54":"2026.12.15 20:10","55":"2026.12.15 20:55","56":"2026.12.15 21:15","57":"2026.12.15 21:42","58":"2026.12.15 21:55","59":"2026.12.15 21:58","60":"2026.12.15 22:05","61":"2026.12.15 22:10","62":"2026.12.15 23:28","63":"2026.12.15 23:32","64":"2026.12.16 00:05","65":"2026.12.16 00:16","66":"2026.12.16 00:52","67":"2026.12.16 02:57","68":"2026.12.16 08:00","69":"2026.12.16 08:50","70":"2026.12.16 09:12","71":"2026.12.16 10:30","72":"2026.12.16 12:58","73":"2026.12.17 00:13","74":"2026.12.17 00:41","75":"2026.12.17 00:53","76":"2026.12.17 01:35","77":"2026.12.17 02:43","78":"2026.12.17 03:04","79":"2026.12.17 03:20","80":"2026.12.17 03:34","81":"2026.12.17 03:48","82":"2026.12.17 06:13","83":"2026.12.17 06:32","84":"2026.12.17 13:41","85":"2026.12.17 14:12","86":"2026.12.17 14:54","87":"2026.12.17 16:42","88":"2026.12.17 17:13","89":"2026.12.17 19:58","90":"2026.12.17 20:14","91":"2026.12.17 20:35","92":"2026.12.17 22:08","93":"2026.12.18 09:47","94":"2026.12.18 10:16","95":"2026.12.18 10:40","96":"2026.12.18 11:01","97":"2026.12.18 11:04","98":"2026.12.18 11:52","99":"2026.12.18 12:51","100":"2026.12.18 13:18","101":"2026.12.18 13:27","102":"2026.12.18 15:22","103":"2026.12.18 19:57","104":"2026.12.18 20:37","105":"2026.12.18 22:31","106":"2026.12.18 22:49","107":"2026.12.19 00:15","108":"2026.12.19 10:09","109":"2026.12.19 14:30","110":"2026.12.19 15:28","111":"2026.12.19 15:31","112":"2026.12.19 15:39","113":"2026.12.19 15:53","114":"2026.12.19 16:32","115":"2026.12.19 18:43","116":"2026.12.19 18:56","117":"2026.12.19 19:17","118":"2026.12.19 22:44","119":"2026.12.19 23:33","120":"2026.12.19 23:45","121":"2026.12.19 23:56","124":"2026.12.20 01:00","125":"2026.12.20 01:05","126":"2026.12.20 01:25","127":"2026.12.20 01:43","128":"2026.12.20 02:08","129":"2026.12.20 02:10","130":"2026.12.20 04:17","131":"2026.12.20 09:49","132":"2026.12.20 10:17","133":"2026.12.20 10:32","134":"2026.12.20 10:34","135":"2026.12.20 10:47","136":"2026.12.20 10:53","137":"2026.12.20 10:56","138":"2026.12.20 10:59","139":"2026.12.20 11:00","140":"2026.12.20 11:03","141":"2026.12.20 11:05","142":"2026.12.20 11:15","143":"2026.12.20 11:20","144":"2026.12.20 11:26","145":"2026.12.20 11:32","146":"2026.12.20 11:40","147":"2026.12.20 11:45","148":"2026.12.20 12:11","149":"2026.12.20 12:17","150":"2026.12.20 12:20","151":"2026.12.20 12:32","152":"2026.12.20 12:38","153":"2026.12.20 12:45","154":"2026.12.22 08:41","155":"2026.12.20 12:55","156":"2026.12.20 12:58","157":"2026.12.20 13:05","158":"2026.12.20 13:13","159":"2026.12.20 13:23","160":"2026.12.20 13:25","161":"2026.12.20 13:33","162":"2026.12.20 14:17","163":"2026.12.20 14:35","164":"2026.12.20 14:45","165":"2026.12.20 14:51","166":"2026.12.20 14:57","167":"2026.12.20 15:11","168":"2026.12.20 15:33","169":"2026.12.20 15:42","170":"2026.12.20 16:35","171":"2026.12.20 16:59","172":"2026.12.20 17:16","173":"2026.12.20 17:32","174":"2026.12.20 17:59","175":"2026.12.20 18:09","176":"2026.12.20 18:10","177":"2026.12.20 20:02","178":"2026.12.20 20:10","179":"2026.12.20 20:43","180":"2026.12.20 20:53","181":"2026.12.20 20:57","182":"2026.12.20 21:01","183":"2026.12.20 21:22","184":"2026.12.20 21:25","185":"2026.12.20 22:13","186":"2026.12.20 23:45","187":"2026.12.20 23:53","188":"2026.12.21 00:17","189":"2026.12.21 00:36","190":"2026.12.21 08:01","191":"2026.12.21 11:20","192":"2026.12.21 11:30","193":"2026.12.21 11:32","194":"2026.12.21 11:56","195":"2026.12.21 12:12","196":"2026.12.21 12:36","197":"2026.12.21 16:52","198":"2026.12.21 17:31","199":"2026.12.21 19:46","200":"2026.12.21 19:48","201":"2026.12.21 19:51","203":"2026.12.21 20:06","204":"2026.12.21 20:10","205":"2026.12.21 20:15","206":"2026.12.21 20:29","207":"2026.12.21 20:57","208":"2026.12.21 21:28","209":"2026.12.21 21:58","210":"2026.12.21 22:01","211":"2026.12.21 23:30","212":"2026.12.22 08:41","213":"2026.12.22 09:37","214":"2026.12.22 11:56","215":"2026.12.22 12:06","216":"2026.12.22 12:39","217":"2026.12.22 12:51","218":"2026.12.22 14:04","219":"2026.12.22 14:46","221":"2026.12.22 16:58","222":"2026.12.22 17:06","223":"2026.12.22 17:10","224":"2026.12.22 17:40","225":"2026.12.22 17:59","226":"2026.12.22 18:14","227":"2026.12.22 22:31","228":"2026.12.23 03:15","229":"2026.12.23 04:10","230":"2026.12.23 04:23","231":"2026.12.23 05:07","232":"2026.12.23 05:52","233":"2026.12.23 06:31","234":"2026.12.23 06:48","235":"2026.12.23 09:20","236":"2026.12.23 09:23","237":"2026.12.23 11:25","238":"2026.12.23 11:51","239":"2026.12.23 12:06","240":"2026.12.23 12:29","241":"2026.12.23 13:09","242":"2026.12.23 13:39","243":"2026.12.23 14:21"};
 /* ───────── 도구 ───────── */
 var CFG = window.HC_CONFIG || {};
 var SJ = CFG.variant === 'suju';   // 신규 수주 관리(../suju/): 같은 틀, 판만 '지금 상황 + 할 일' 두 칸 (연결선 · 선적 칸 없음). 42-suju.js
@@ -1321,7 +1321,7 @@ function headerHtml() {
   var n = new Date(now());
   return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="승훈스 진행사항, 처음 화면으로">' + LOGO + '<h1>승훈스 진행사항</h1></button>' + (SJ ? railTogHtml() : '') +
     '<div class="hr"><span id="sync">' + syncHtml() + '</span>' +
-    zoomCtl() + '<button class="btn" data-a="menu" aria-label="더보기" title="더보기">더보기</button></div></header>';
+    zoomCtl() + '<button class="btn' + (verNew() ? ' hasnew' : '') + '" data-a="menu" aria-label="더보기" title="더보기">더보기</button></div></header>';
 }
 function barsHtml() {
   var h = '';
@@ -1333,7 +1333,7 @@ function barsHtml() {
 }
 function menuHtml() {
   var ex = meta().lastExport;
-  return '<div class="menu' + (SJ ? ' sjmenu' : '') + '" data-stop="1">' + (SJ ? '<div class="mi mtop"><span id="sync">' + syncHtml() + '</span>' + zoomCtl() + '</div><hr>' : '') +
+  return '<div class="menu' + (SJ ? ' sjmenu' : '') + '" data-stop="1">' + (SJ ? '<div class="mi mtop"><span id="sync">' + syncHtml() + '</span>' + zoomCtl() + '</div><hr>' : '') + (verNew() ? '<button data-a="verGo">새 버전으로 바꾸기</button><hr>' : '') +
     (mode === 'google' ? '<div class="mi">' + esc(auth.email || '') + ' 로 로그인함</div>' : '<div class="mi">로그인 없이 이 PC에만 저장 중</div>') +
     (mode === 'local' ? '<button data-a="login">구글로 로그인해서 드라이브에도 저장</button>' : '') +
     '<hr>' +
@@ -3897,10 +3897,10 @@ function railHtml(cos) {   // 수주 138: 수주는 [목록]을 눌렀을 때만
   return railHtml0(cos);
 }
 function railHtml0(cos) {
-  var h = '<nav class="rail" data-sc="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? miniRailHtml() + '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
+  var h = '<nav class="rail" data-sc="rail" aria-label="고객사"><button type="button" class="ri rall' + (ui.co || ui.miniView ? '' : ' on') + '" data-a="goCo" data-id=""><span class="rbadge rb0">' + ICO_ALL + '</span><span class="tx">전체</span>' + (SJ ? railTogHtml(true) : '') + '</button><div class="rsep" aria-hidden="true"></div>' + (cos.length ? '<section class="rsec rs-main" data-k="main">' + railSecHead('main', '본 버전 목록', cos.length + '곳') : '') + '<div class="rsecb' + (cos.length && railSecOff('main') ? ' off' : '') + '" data-k="main">';
   cos.forEach(function (co, ci) {
     var OT = openTree(casesOf(co.id, false).filter(function (c) { return !inMini(c); })), n = OT.all, here = ui.co === co.id, on = here && !ui.only, op = railOpen(co.id), t = esc(co.name) + (op ? ' 접기' : ' 펼치기'), hue = coHue(co.name);
-    var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 PO는 위 "간단 버전 목록"에
+    var kids = op ? casesOf(co.id, false).filter(function (c) { return !inMini(c); }) : [];   // 간단 버전 PO는 아래 "간단 버전 목록"에
     h += '<div class="rco' + (op ? ' op' : '') + (here ? ' here' : '') + '"><button type="button" class="rtw" data-a="railFold" data-id="' + co.id + '" aria-expanded="' + op + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' +
       (railEd('co', co.id) ? '<div class="ri redit' + (on ? ' on' : '') + '"><span class="rfold">' + (op ? ICO_FOPEN : ICO_FOLD) + '</span>' + (SJ ? '<span class="rcon">' + (ci + 1) + '.</span>' : '') + rinHtml('co', co.id, co.name) + '</div></div>' :
       '<button type="button" class="ri' + (on ? ' on' : '') + (here && ui.only ? ' par' : '') + '" data-a="goCo" data-id="' + co.id + '" title="' + esc(co.name) + ' (두 번 누르면 이름 바꾸기 · Delete = 삭제)"><span class="rfold" style="--h:' + hue + '">' + (op ? ICO_FOPEN : ICO_FOLD) + urgDot(urgOfCo(co), '', TOUCH ? '' : 'co', co.id) + '</span>' + (SJ ? '<span class="rcon">' + (ci + 1) + '.</span>' : '') + '<span class="tx">' + esc(co.name) + '</span>' + (TOUCH || SJ ? '' : '<span class="radd" data-a="railAdd" data-id="' + co.id + '" role="button" title="' + esc(co.name) + '에 PO 추가" aria-label="' + esc(co.name) + '에 PO 추가">' + ICO.plus + '</span>') + railNum(n) + '</button></div>');
@@ -3920,7 +3920,7 @@ function railHtml0(cos) {
     }
   });
   return h + coAddHtml() + '</div>'   // 수주 넓은 화면: 맨 아래 단추는 CSS로 숨김("본 버전 목록" 머리 옆 "+ 업체 추가하기"), 머리가 없는 좁은 화면은 그대로
-     + (cos.length ? '</section>' : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 · 누르면 글이 안 겹치는 가장 좁은 폭" aria-hidden="true"></div>' + (SJ && !TNAV ? railGripHtml() : '') + '</nav>';
+     + (cos.length ? '</section>' + miniRailHtml() : '') + trashHtml() + '<div class="rsz" title="끌어서 폭 조절 · 누르면 글이 안 겹치는 가장 좁은 폭" aria-hidden="true"></div>' + (SJ && !TNAV ? railGripHtml() : '') + '</nav>';
 }
 /* ───────── 빌드 70: 삭제한 것 = 목록 맨 아래의 접힌 줄. 지운 업체 · PO · 항차를 7일 보관, "되살리기"로 원래 자리에 ─────────
  * 지운 게 없으면 줄 자체가 없음. 늘 접힌 채로 시작(펼침은 저장 안 함). 좁은 화면에서는 아래에서 올라오는 판(30-rail.css) */
@@ -5796,7 +5796,7 @@ ACT.miniNew = function (el, e) {
   var coId = el.getAttribute('data-co') || '', pk = el.closest && el.closest('.mpick'), where = pk ? pk.getAttribute('data-w') : el.closest && el.closest('.rail') ? 'r' : 'g';
   closeFloat(); ui.editItem = ''; ui.editCase = '';
   if (where === 'r') { var o = lsGet('hc_railsec', null) || {}; if (o.mini) { delete o.mini; lsSet('hc_railsec', o); } }   // 목록 간단 버전이 접혀 있으면 펴서 보이게
-  if (!IX.company[coId]) { ui.miniPick = where; render(); return; }
+  if (!IX.company[coId]) { ui.miniPick = where; render(); if (where === 'r') { var mp = document.querySelector('.rail .mpick'); if (mp && mp.scrollIntoView) mp.scrollIntoView({ block: 'nearest' }); } return; }   // 수주 185: 이 구역이 목록 맨 아래라 업체가 많으면 고르는 칸이 화면 밑에 열렸음
   ui.miniPick = 0;
   change(function () { miniMake(coId, where); }, '카드를 만들었어 · ' + IX.company[coId].name);
   miniAfter(where);
@@ -5844,6 +5844,7 @@ function miniMenuBtn(c) {
   return c.mini ? '<button data-a="miniSet" data-id="' + c.id + '" data-v="0">자세히 보기로 되돌리기</button>' : '<button data-a="miniSet" data-id="' + c.id + '" data-v="1">간단히 보기 (작은 카드로)</button>';
 }
 /* 왼쪽 목록(12/18 사용자 "리스트 제일 위쪽에 간단 버전 목록, 본 버전 목록 두 섹션으로 나누고 둘 다 접을 수 있게"):
+ * 12/23 사용자 "제일 아래로 내려줘" → 차례는 전체 → 본 버전 목록 → 간단 버전 목록 → 삭제한 것 (가운데 화면도 업체 표 아래에 작은 카드).
  * 간단 버전 목록 = "카드로 모아 보기"(격자 화면) + 그 밑에 간단히 보기 PO들(업체 딱지), 본 버전 목록 = 원래 업체 폴더 트리(간단 버전 PO는 빠짐). 접힘은 이 기기에 기억 */
 ACT.goMini = function (el, e) {
   if (e) e.stopPropagation();
@@ -11506,7 +11507,7 @@ if (typeof document !== 'undefined') {
 /* ───────── 업데이트 내역 탭 (수주 12/20 사용자: "탭 하나 만들어서 업데이트 내역 좀 텍스트로 내놔라") ─────────
  * 위쪽 크롬 탭(ui.tplView 5). 늘 맨 오른쪽 고정 · 끌어 옮기는 탭 아님 · 다른 탭과 다른 색(12/20 사용자 "항상 제일 오른쪽 탭으로 고정하고 색깔은 다른 색으로"). 자료 = 빌드 때 dev/changes.json 에서 이 앱 몫을 그대로 묶어 넣은 HC_CHANGES(읽기만, 저장 X).
  * 최신 버전부터, 버전마다 바뀐 것을 번호 줄로(사용자 "웬만하면 넘버링"). 지금 쓰는 버전엔 작은 "지금 버전" 딱지. */
-function chlogTab() { return '<button type="button" role="tab" class="ctab chlogtab" data-a="clView" aria-selected="' + (ui.tplView === 5) + '" title="버전마다 바뀐 것">업데이트 내역</button>'; }
+function chlogTab() { return '<button type="button" role="tab" class="ctab chlogtab' + (verNew() ? ' hasnew' : '') + '" data-a="clView" aria-selected="' + (ui.tplView === 5) + '" title="' + (verNew() ? '새 버전이 있어. 다음에 열 때 저절로 바뀌고, 여기를 누르면 지금 바꿀 수 있어' : '버전마다 바뀐 것') + '">업데이트 내역</button>'; }
 /* 버전 배포 날짜 · 시간(KST) "2026.12.20 13:23" → "2026.12.20(일) 13:23" (12/20 사용자 "업데이트 내역에 시간도 써, 날짜랑") */
 function chlogAtTx(v) {
   var m = /^(\d{4})\.(\d{1,2})\.(\d{1,2}) (\d{1,2}:\d{2})$/.exec(String(v || '')); if (!m) return '';
@@ -11520,7 +11521,8 @@ function chlogBoardHtml(cos) {
   var V = chlogList(), cur = (window.HC_CONFIG && HC_CONFIG.build) || 0;
   var RN = RD && CFG.rdNotes && typeof CFG.rdNotes === 'object' ? CFG.rdNotes : null;   // 수주 172(검사 F113): 새 디자인만 고친 내역(r 번호)도 앱 안에서 보이게
   var rdH = RN ? '<div class="chlogv chlogrd"><div class="chlogn">새 디자인 r' + esc(CFG.rd) + '<span class="chlogcur">지금 화면</span></div>' + Object.keys(RN).map(Number).filter(function (n) { return n > 0 && Array.isArray(RN[n]); }).sort(function (a, b) { return b - a; }).map(function (n) { return '<div class="chlogrn">r' + n + '</div><ol class="chlogl" data-r="r' + n + '">' + RN[n].map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ol>'; }).join('') + '</div>' : '';
-  var body = '<section class="mgw chlogw">' + rdH + (V.length ? V.map(function (v) {
+  var nwH = verNew() ? '<div class="chlogv chlognew"><div class="chlogn">새 버전 ' + verTag() + '</div><div class="chlogup"><span>다음에 열 때 저절로 바뀌어. 지금 바꿔도 써 둔 내용은 그대로 남아.</span><button type="button" class="btn pri" data-a="verGo">지금 바꾸기</button></div></div>' : '';
+  var body = '<section class="mgw chlogw">' + nwH + rdH + (V.length ? V.map(function (v) {
     return '<div class="chlogv"><div class="chlogn">버전 ' + v.n + (v.at ? '<time class="chlogat">' + esc(v.at) + '</time>' : '') + (v.n === cur ? '<span class="chlogcur">지금 버전</span>' : '') + '</div><ol class="chlogl">' +
       v.L.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>';
   }).join('') : '<p class="chlogz">아직 적힌 내역이 없어요.</p>') + '</section>';
@@ -12916,6 +12918,96 @@ if (TNAV) {
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ui.tnList && !ui.modal && !ui.pop && !ui.railEdit && !(e.target.closest && e.target.closest('input,textarea'))) { e.preventDefault(); tnListSet(false); } }, true);
 }
 
+/* ───────── 새 버전 알림 (수주 185, 12/23 사용자 "추가로 뭘 시킨 게 없는데 왜 자꾸 업데이트창이 뜨냐? 한번 뜨면 되지?") ─────────
+ * 전에는 배포할 때마다 2분 안에 화면을 통째로 막는 창이 떠서, 하루에 여러 번 올리면 일하다 말고 몇 번씩 눌러야 했음.
+ *   ① 쓰는 중에 새 버전이 나옴 → 창 없음. "업데이트 내역" 탭에 작은 표시만(원래 앱은 "더보기" 단추). 누르면 [지금 바꾸기].
+ *   ② 앱을 다음에 열 때(새로 고침 · 새로 열기 · 1시간 넘게 안 보다가 돌아옴 · 3시간 손 안 댐) 저절로 새 버전. 바뀐 내역은 그때 한 창으로 한 번, 하루에 한 번까지(못 본 것은 다음 날 모아서).
+ *   ③ 옛 화면이 새 자료를 망칠 수 있는 배포(ver.json need 가 지금 빌드보다 높음)일 때만 막음. need = dev/config.json need · sujuNeed.
+ * ver.json = 이 파일이 보는 것(빌드 · 새 디자인 번호 · need). version.json = 184 까지의 옛 화면이 보는 것 → 거기엔 need 번호만 올려 둠(옛 화면은 번호가 오르면 무조건 막으므로). build.js */
+var VN = null, verHid = 0, verAway = 0, verAct = 0, verHand = 0, VER_AWAY = 60 * MIN, VER_IDLE = 180 * MIN;
+function verNew() { return !!VN && (VN.build > CFG.build || (RD && VN.build === CFG.build && VN.rd > CFG.rd)); }
+function verTag() { return (VN && VN.build || CFG.build) + (RD ? 'r' + (VN && VN.rd || CFG.rd) : ''); }
+function verMark() {   // 표시는 다시 그리지 않고 붙임(치던 글 · 커서 그대로). 다음에 그릴 때는 chlogTab · headerHtml 이 같은 모양으로
+  var on = verNew(); [].forEach.call(document.querySelectorAll('.ctabs .chlogtab, .hd .btn[data-a="menu"]'), function (b) { b.classList.toggle('hasnew', on); });
+}
+function verDay() { var d = new Date(now()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function verDirty() { var a = document.activeElement; return composing || (!!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|file)$/.test(a.type) && !untouched(a)); }   // 치다 만 글이 있음
+/* 새 버전으로: 보던 업체 · PO · 탭 · 굴린 자리를 적어 두고 새로 엶(주소 뒤 ?v= = 깃허브가 붙잡은 옛 index.html 피하기) */
+function verGo() {
+  try { persist(); } catch (e) {}
+  var b = document.querySelector('[data-sc="board"]');
+  try { sessionStorage.setItem('hc_back', JSON.stringify({ at: Date.now(), co: ui.co || '', only: ui.only || '', sel: ui.sel || '', tv: ui.tplView === 5 ? 0 : ui.tplView || 0, mini: ui.miniView || 0, st: b && ui.tplView !== 5 ? b.scrollTop : 0 })); } catch (e) {}
+  setTimeout(function () { location.replace(location.pathname + '?v=' + verTag()); }, 120);
+}
+ACT.verGo = function (el) { if (el) { el.disabled = true; el.textContent = '바꾸는 중…'; } verGo(); };
+function verBack() {   // 첫 그리기 앞: 바꾸기 전에 보던 자리로
+  var s = null; try { s = JSON.parse(sessionStorage.getItem('hc_back') || 'null'); sessionStorage.removeItem('hc_back'); } catch (e) {}
+  if (!s || !mode || !(Date.now() - s.at < 2 * MIN)) return;
+  if (s.co && IX.company[s.co]) { ui.co = s.co; if (s.only && IX.cs[s.only]) ui.only = s.only; try { history.replaceState(ui.only ? { hcCo: ui.co, hcOnly: ui.only } : { hcCo: ui.co }, ''); } catch (e) {} }
+  if (s.sel && IX.cs[s.sel]) ui.sel = s.sel; if (s.tv && SJ) ui.tplView = s.tv; if (s.mini) ui.miniView = s.mini;
+  if (s.st) setTimeout(function () { var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = s.st; }, 60);
+}
+function verLines(L) { return '<ol>' + L.map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ol>'; }
+function verVs(N, from, to, A) {   // 건너뛴 버전까지 버전별로, 새 것 위
+  return Object.keys(N || {}).map(Number).filter(function (n) { return n > from && n <= to && Array.isArray(N[n]); }).sort(function (x, y) { return y - x; }).map(function (n) {
+    var L = N[n].filter(function (t) { return !(SJ ? /^수주 \d+ ?[과와] 같은 고침/ : /화면은? 그대로/).test(t); });   // 원래 앱: "이 앱 화면은 그대로" 뿐인 판 · 새 디자인: "수주 n 과 같은 고침"(바로 밑에 그 내역이 있음)은 알릴 것이 없음
+    return L.length ? '<div class="updv"><b>' + (A ? n + (A[n] ? '<small class="updat">' + esc(chlogAtTx(A[n])) + '</small>' : '') : '새 디자인 ' + n) + '</b>' + verLines(L) + '</div>' : ''; }).join('');
+}
+function verBox(html, once) {
+  var d = document.createElement('div'); d.id = 'upd'; if (once) d.className = 'once'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.innerHTML = '<div class="bx">' + html + '</div>';
+  document.body.appendChild(d);
+  // 손가락으로 확대해 둔 화면(아이패드 · 폰 PC 버전)에서도 지금 보이는 곳 한가운데에 뜨게: 보이는 영역(visualViewport)에 맞춤 (12/20 사용자 "아이패드에서는 업데이트 창도 안 뜨고")
+  var vv = window.visualViewport;
+  if (vv) { var fit = function () { if (vv.scale > 1.01 || vv.offsetLeft || vv.offsetTop) { d.style.inset = 'auto'; d.style.left = vv.offsetLeft + 'px'; d.style.top = vv.offsetTop + 'px'; d.style.width = vv.width + 'px'; d.style.height = vv.height + 'px'; } else { d.style.inset = ''; d.style.left = d.style.top = d.style.width = d.style.height = ''; } }; fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  return d;
+}
+/* ② 앱을 열 때 바뀐 내역 한 번. 본 번호 · 본 날 = hc_seen(이 기기). 두 주소(수주 · 새 디자인)가 같이 써서 한쪽에서 봤으면 다른 쪽에서 또 안 뜸 */
+function verOnce() {
+  var s = lsGet('hc_seen', null), t = verDay(), has = mode && doc && doc.companies.some(function (c) { return !c.del; });
+  if (!s || typeof s !== 'object') s = has ? { b: CFG.build - 1, r: RD ? CFG.rd - 1 : 0, d: '' } : { b: CFG.build, r: RD ? CFG.rd : 0, d: '' };
+  if (RD && !s.r) s.r = CFG.rd - 1;
+  var to = { b: Math.max(s.b || 0, CFG.build), r: RD ? Math.max(s.r || 0, CFG.rd) : s.r || 0, d: s.d || '' }, H = '';
+  if (has && s.d === t) return;   // 오늘 이미 한 번 보여 줌 → 다음 날 모아서
+  if (has) H = (RD ? verVs(CFG.rdNotes, s.r, CFG.rd) : '') + verVs(HC_CHANGES, s.b, CFG.build, HC_CHANGES_AT || {});
+  if (H) to.d = t; lsSet('hc_seen', to); if (!H) return;
+  var d = verBox('<strong>새 버전으로 바뀌었어</strong><span>바뀐 것은 한 번만 보여 줄게.' + (SJ ? ' 지난 것은 위쪽 "' + esc(tabLab('chlog')) + '" 탭에 있어.' : '') + '</span><div class="updn" aria-label="바뀐 내역">' + H + '</div><button class="btn pri" type="button">확인</button>', true);
+  var off = function () { document.removeEventListener('keydown', key, true); d.remove(); }, key = function (e) { if (e.key === 'Escape' || (e.key === 'Enter' && !d.contains(e.target))) { e.preventDefault(); e.stopImmediatePropagation(); off(); } };
+  document.addEventListener('keydown', key, true); d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('button')) off(); }); d.querySelector('button').focus();
+}
+/* ③ 꼭 바꿔야 할 때만: 화면을 막고 [업데이트] */
+function verGate() {
+  if (document.getElementById('upd') && !document.querySelector('#upd.once')) return;
+  if (verDirty() && Date.now() - lastKey < 20000) { clearTimeout(verGate.t); verGate.t = setTimeout(verGate, 5000); return; }   // 글을 치는 중이면 손을 멈춘 뒤에
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (v) {
+    var o = document.getElementById('upd'); if (o && !o.classList.contains('once')) return; if (o) o.remove();
+    var H = (RD ? verVs(v.rdNotes, CFG.rd, v.rd || 0) : '') + verVs(v.notes, CFG.build, v.build || 0, v.notesAt || {});
+    try { leaveSave(); persist(); } catch (e) {}
+    var d = verBox('<strong>새 버전으로 바꿔야 해</strong><span>이번에는 자료를 담는 모양이 바뀌어서, 바꿔야 이어서 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + (H ? '<div class="updn" aria-label="바뀐 내역">' + H + '</div>' : '') + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">지금 ' + CFG.build + ' → 새 ' + VN.build + '</span>'), btn = d.querySelector('button'), app = document.getElementById('app');
+    if (app) { app.setAttribute('inert', ''); app.setAttribute('aria-hidden', 'true'); }
+    window.__hcLocked = true;
+    document.addEventListener('keydown', function (e) { if (!d.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); btn.focus(); } }, true);
+    btn.focus(); btn.onclick = function () { btn.disabled = true; btn.textContent = '여는 중…'; if (H) lsSet('hc_seen', { b: VN.build, r: RD ? VN.rd : (lsGet('hc_seen', {}) || {}).r || 0, d: verDay() }); verGo(); };   // 내역은 여기서 봤으니 열고 나서 또 안 뜸
+  });
+}
+/* 안 보는 사이에 저절로: 1시간 넘게 가려져 있었거나(돌아와서 아직 손대기 전 포함) 3시간 손을 안 댔을 때. 치다 만 글 · 열린 창 · 프레젠테이션이 있으면 안 함 */
+function verAuto() {
+  if (!verNew() || verDirty() || ui.modal || ui.pop || ui.menu || document.getElementById('upd') || (typeof presOn === 'function' && presOn())) return;
+  var t = Date.now(), gone = verHid ? t - verHid : verHand ? 0 : verAway; if (gone >= VER_AWAY || t - verAct >= VER_IDLE) verGo();
+}
+function checkVer() {
+  if (location.protocol !== 'https:' && location.hostname !== '127.0.0.1') return;
+  fetch('ver.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+    if (!v || !(v.build > 0)) return; VN = v;
+    if (v.need > CFG.build) verGate(); else { verMark(); verAuto(); }
+  }).catch(function () {});
+}
+function verStart() {
+  verAct = Date.now(); verHid = document.hidden ? Date.now() : 0;
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (k) { window.addEventListener(k, function () { verAct = Date.now(); verHand = 1; }, { capture: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) verHid = Date.now(); else { verAway = verHid ? Date.now() - verHid : 0; verHid = 0; verHand = 0; checkVer(); } });
+  verOnce(); checkVer(); setInterval(checkVer, 2 * MIN); window.addEventListener('focus', checkVer); window.addEventListener('pageshow', checkVer);
+}
+
 /* ───────── 시작 ───────── */
 function finishLogin(interactive) {
   return userinfo().then(function (u) {
@@ -12975,7 +13067,7 @@ function init() {
   else {
     if (back) authErr(back);
     if (mode === 'google' && !auth.sub) { mode = ''; lsSet('hc_mode', ''); }
-    loadLocal(); render();
+    loadLocal(); verBack(); render();
     if (mode === 'google') syncNow();
   }
   setInterval(function () {
@@ -12992,40 +13084,7 @@ function init() {
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   // 새 빌드 확인: 깃허브가 옛 index.html 을 몇 분 붙잡아 두므로, 주소 뒤에 ?v=빌드 를 붙여 새 파일로 다시 엶
   if (/[?&]v=\d+/.test(location.search) && !location.hash) history.replaceState(null, '', location.pathname);
-  // 새 빌드가 있으면 화면 전체를 막고 '업데이트' 버튼만 보여줌. 눌러야 넘어감
-  function verNotes(N, b, A) {   // 건너뛴 버전까지 버전별로(새 것 위)
-    var K = Object.keys(N || {}).map(Number).filter(function (n) { return n > CFG.build && n <= b; }).sort(function (x, y) { return y - x; });
-    if (!K.length) return '';
-    return '<div class="updn" aria-label="바뀐 내역">' + K.map(function (n) { var L = Array.isArray(N[n]) ? N[n] : []; return '<div class="updv"><b>' + n + (A && A[n] ? '<small class="updat">' + esc(chlogAtTx(A[n])) + '</small>' : '') + '</b><ol>' + L.map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ol></div>'; }).join('') + '</div>';
-  }
-  function verGate(b, N, A, R) {   // R = 새 디자인(suju/new/)만 고친 배포(수주 빌드 번호는 그대로, version.json rd 가 올라감)
-    if (document.getElementById('upd')) return;
-    var d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = '<div class="bx"><strong>새 버전이 나왔어</strong><span>업데이트해야 계속 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + (R && !N ? rdNotes(R) : (R ? rdNotes(R) : '') + verNotes(N, b, A)) + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">' + (R ? '새 디자인 ' + CFG.rd + ' → ' + R.rd : '지금 ' + CFG.build + ' → 새 ' + b) + '</span></div>';
-    document.body.appendChild(d);
-    // 손가락으로 확대해 둔 화면(아이패드 · 폰 PC 버전)에서도 지금 보이는 곳 한가운데에 뜨게: 보이는 영역(visualViewport)에 맞춤 (12/20 사용자 "아이패드에서는 업데이트 창도 안 뜨고")
-    var vv = window.visualViewport;
-    if (vv) { var fit = function () { if (vv.scale > 1.01 || vv.offsetLeft || vv.offsetTop) { d.style.inset = 'auto'; d.style.left = vv.offsetLeft + 'px'; d.style.top = vv.offsetTop + 'px'; d.style.width = vv.width + 'px'; d.style.height = vv.height + 'px'; } else { d.style.inset = ''; d.style.left = d.style.top = d.style.width = d.style.height = ''; } }; fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
-    // 뒤 화면은 클릭·키보드·포커스 모두 잠금 (업데이트 말고는 아무것도 못 함)
-    var app = document.getElementById('app'); try { persist(); } catch (e) {} if (app) { app.setAttribute('inert', ''); app.setAttribute('aria-hidden', 'true'); }
-    window.__hcLocked = true;
-    document.addEventListener('keydown', function (e) { if (!d.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); btn.focus(); } }, true);
-    var btn = d.querySelector('button'); btn.focus();
-    btn.onclick = function () { btn.disabled = true; btn.textContent = '여는 중…'; try { persist(); } catch (e) {} setTimeout(function () { location.replace(location.pathname + '?v=' + b + (R ? 'r' + R.rd : '')); }, 300); };
-  }
-  function rdNotes(R) {   // 새 디자인 번호별 바뀐 내역(새 것 위)
-    var N = R.rdNotes || {}, K = Object.keys(N).map(Number).filter(function (n) { return n > CFG.rd && n <= R.rd; }).sort(function (x, y) { return y - x; });
-    return K.length ? '<div class="updn" aria-label="바뀐 내역">' + K.map(function (n) { var L = Array.isArray(N[n]) ? N[n] : []; return '<div class="updv"><b>새 디자인 ' + n + '</b><ol>' + L.map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ol></div>'; }).join('') + '</div>' : '';
-  }
-  function checkVer() {
-    if (location.protocol !== 'https:' && location.hostname !== '127.0.0.1') return;
-    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
-      if (v && v.build > CFG.build) verGate(v.build, v.notes, v.notesAt, RD && v.rd > CFG.rd ? v : null);   // 수주 빌드와 새 디자인 번호가 같이 오른 배포 = 두 내역 다(전에는 새 디자인 내역이 빠졌음)
-      else if (RD && v && v.build === CFG.build && v.rd > CFG.rd) verGate(v.build, null, null, v);
-    }).catch(function () {});
-  }
-  checkVer(); setInterval(checkVer, 2 * MIN); window.addEventListener('focus', checkVer); window.addEventListener('pageshow', checkVer);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkVer(); });
+  verStart();   // 새 버전 알림(68-ver.js): 쓰는 중엔 안 막음, 내역은 열 때 한 번
 }
 init();
 

@@ -64,7 +64,11 @@ W('index.html', T(R('index.html')));
 /* 바뀐 내역(사용자 12/19 밤 "업데이트 창 뜰 때 뭐가 바뀌었는지 명시해"): changes.json → version.json notes(최근 20개 빌드). 실제 고객사 · 모델 · PO 번호 금지(공개 저장소) */
 const notes = {}, notesAt = {}; Object.keys(CH).map(Number).filter(n => n <= cfg.build).sort((a, b) => b - a).slice(0, 20).forEach(n => { notes[n] = CH[n]; if (CHAT[n]) notesAt[n] = CHAT[n]; });
 if (!CH[cfg.build]) console.warn('! changes.json에 빌드 ' + cfg.build + ' 내역이 없어');
-W('version.json', JSON.stringify({ build: cfg.build, notes, notesAt }) + '\n');
+/* 새 버전 알림(수주 185, 12/23 사용자 "왜 자꾸 업데이트창이 뜨냐? 한번 뜨면 되지?"): 앱은 작은 ver.json 만 봄(68-ver.js). need = 이 번호보다 옛 화면은 자료를 망칠 수 있어 막음(config.json need · sujuNeed).
+ * version.json 은 184 까지의 옛 화면이 보는 파일이고 그 화면은 번호가 오르면 무조건 막음 → 거기엔 need 까지만 올려 둠. 자료 모양이 바뀌는 배포에서만 need(새 디자인이면 sujuNeedRd 도)를 그 배포 번호로 올릴 것 */
+const need = Math.min(cfgAll[SUJU ? 'sujuNeed' : 'need'] || 0, cfg.build), upTo = (o, n) => Object.fromEntries(Object.entries(o).filter(([k]) => +k <= n));
+W('ver.json', JSON.stringify({ build: cfg.build, need }) + '\n');
+W('version.json', JSON.stringify({ build: need, notes: upTo(notes, need), notesAt: upTo(notesAt, need) }) + '\n');
 W('sw.js', SUJU ? T(R('sw.js')).replace("k.indexOf('sj-shell-') === 0", "(k.indexOf('sj-shell-') === 0 || k.indexOf('suju-shell-') === 0)") : T(R('sw.js')));   // suju: 예전(따로 만든) 앱의 저장분도 치움
 for (const f of ['manifest.webmanifest', 'privacy.html', 'terms.html']) W(f, SUJU ? T(R(f)) : R(f));
 console.log(SUJU ? 'suju build' : 'build', cfg.build, 'app.js', fs.statSync(path.join(OUT, 'app.js')).size);
@@ -92,7 +96,9 @@ if (SUJU) {
   W2('index.html', T2(R('index.html')).replace('</title>', ' · 새 디자인</title>'));
   W2('sw.js', T2(R('sw.js')).replace("k.indexOf('sj-shell-') === 0", "k.indexOf('sjn-shell-') === 0"));   // 저장분 이름을 따로(sjn-) → 수주 앱 일꾼과 서로 안 지움
   { const mf = JSON.parse(up(T(R('manifest.webmanifest')))); mf.name = mf.name + ' 새 디자인'; mf.short_name = '수주 새 디자인'; mf.background_color = mf.theme_color = '#e5e4e1'; W2('manifest.webmanifest', JSON.stringify(mf, null, 2) + '\n'); }
-  W2('version.json', JSON.stringify({ build: cfg.build, notes, notesAt, rd: rdB, rdNotes: RN }) + '\n');
+  const needRd = Math.min(cfgAll.sujuNeedRd || 0, rdB);
+  W2('ver.json', JSON.stringify({ build: cfg.build, rd: rdB, need }) + '\n');
+  W2('version.json', JSON.stringify({ build: need, notes: upTo(notes, need), notesAt: upTo(notesAt, need), rd: needRd, rdNotes: upTo(RN, needRd) }) + '\n');
   for (const f of ['privacy.html', 'terms.html']) W2(f, up(T(R(f))));
   console.log('suju/new (새 디자인) build', tag, 'app.css', fs.statSync(path.join(OUT2, 'app.css')).size);
 }
