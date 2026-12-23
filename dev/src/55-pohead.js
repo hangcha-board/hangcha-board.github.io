@@ -638,6 +638,7 @@ function pohOwnK(f) { return POH_OWNK[f] || f; }
 function pohOwnList(k) { var o = (meta().own || {})[k]; return Array.isArray(o) ? o.filter(function (x) { return x && x.v; }) : []; }
 function pohOwnRec(f, v) {
   v = String(v || '').trim(); if (!v) return;
+  if (hidOwn) { hidOwn.push(function () { pohOwnRec(f, v); }); return; }   // 다른 앱에 가며 저장하는 쓰다 만 글(20-store.js)
   var k = pohOwnK(f), m = meta(), L = pohOwnList(k).filter(function (x) { return String(x.v).toLowerCase() !== v.toLowerCase(); });
   L.unshift({ v: v, at: now() }); m.own = Object.assign({}, m.own || {}); m.own[k] = L.slice(0, 40); touch('meta', m);
 }

@@ -47,39 +47,56 @@ if (typeof window !== 'undefined') {
   /* 폰 · 아이패드: 다른 앱에 간 사이 기기가 이 탭을 꺼 버리면 "나간다"는 신호가 아예 안 옴 → 가려지는 순간 저장해 둠(r20, 검사 F115 나머지). 돌아왔을 때 그대로 살아 있으면 쓰던 칸 · 커서로 되돌림. PC 는 창만 바꿔도 가려지므로 안 함(치던 채로 둠) */
   var hidCell = null;
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      hidCell = null; if (typeof pcvTouch !== 'function' || !pcvTouch()) return;
-      var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), v = a && a.value, p = -1, ty = !!a && !untouched(a), U = hidUi(), O = SJ ? JSON.stringify(meta().own || {}) : '', T = now(), t0 = undoStack[undoStack.length - 1]; try { p = a.selectionStart; } catch (x) {}
-      if (leaveSave() && fk) hidCell = { fk: fk, v: v, p: p, ty: ty, ui: U, own: O, at: T, n: undoStack.length - 1 - undoStack.lastIndexOf(t0), top: undoStack[undoStack.length - 1] };
-    } else if (hidCell) { var h = hidCell; hidCell = null; setTimeout(function () { hidBack(h); }, 0); }
+    if (document.hidden) { hidCell = null; if (typeof pcvTouch === 'function' && pcvTouch()) hidCell = hidLeave(); }
+    else if (hidCell) { var h = hidCell; hidCell = null; setTimeout(function () { hidBack(h); }, 0); }
   });
+  document.addEventListener('focusout', function () { if (hidEd) setTimeout(hidDone, 0); });
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hidEd && hidAt()) { var H = hidEd; hidEd = null; setTimeout(function () { hidEsc(H, 0); }, 0); } }, true);
 }
-/* 돌아오면 쓰던 칸 · 글 · 커서 그대로. 나갈 때 저장해 둔 것은 조용히 되돌리고 치던 상태로 돌려놓음 = 이어서 치고 Enter, Esc 는 고치기 전 글(수주 196, 검사 F398: 할 일 · Memo 새 줄은 쓰다 만 글이 한 줄로 굳고 이어 친 글이 아무 데도 안 들어갔음) */
-var HID_UI = ['editItem', 'editCase', 'cur', 'pjtEd', 'pohOwn'];
-function ownDrop(old, at) {   // 나갈 때 저장하며 "예전에 적은 값"에 들어간 쓰다 만 글은 뺌
-  var o = JSON.parse(old || '{}'), m = meta(), hit = false, own = Object.assign({}, m.own || {});
-  Object.keys(own).forEach(function (k) {
-    var L = Array.isArray(own[k]) ? own[k] : [], had = {}; (Array.isArray(o[k]) ? o[k] : []).forEach(function (x) { had[x.v] = 1; });
-    var N = L.filter(function (x) { return had[x.v] || !(x.at >= at && x.at < at + 1500); }); if (N.length !== L.length) { own[k] = N; hit = true; }
-  });
-  if (hit) { m.own = own; touch('meta', m); persist(); }
+/* 다른 앱에 갔다 오면 쓰던 칸 · 글 · 커서 그대로(수주 196, 검사 F398). 나갈 때 저장한 것은 저장된 채로 두고, 그 줄을 다시 찾아 고치는 중으로만 엶.
+ * 196 은 돌아올 때 저장한 것을 되돌렸는데, 되돌리기는 "지금 고친 것"이 되어 그 사이 PC 에서 고친 것을 통째로 이겼고(F422), 앞줄이 밀리면 옆줄에 글을 넣었음(F423) → 돌아올 때는 자료를 절대 안 바꿈(수주 198).
+ * 새 줄 칸(할 일 · Memo · 업무 분장 …)은 나갈 때 한 줄이 생기므로 그 줄을 이어 고침. 돌아온 뒤의 Esc = 고치기 전 글(되돌리기 한 걸음, 받아 온 뒤에) */
+var HID_UI = ['editCase', 'cur', 'pjtEd', 'pohOwn'], hidEd = null, hidOwn = null;   // hidOwn = 나가며 저장하는 동안 "예전에 적은 값"에 넣을 것(쓰다 만 글이라 바로 안 넣음)
+var HID_NEW = { memo: function () { return memoList(); }, memodu: function () { return memoList(); }, memow: function () { return memoList(); }, spell: function () { return spellRules(); }, duty: function () { return dutyList(); }, spec: function () { return specList(); } };
+function hidQ(fk) { return document.querySelector('[data-fk="' + fk + '"]'); }
+function hidLeave() {
+  var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'); if (!fk) { leaveSave(); return null; }
+  var h = { fk: fk, v: a.value, p: -1, ty: !untouched(a), org: a.defaultValue, it: fk === 'tedit' ? ui.editItem : '', ui: {} }, m = /^([a-z]+)-new(-.+)?$/.exec(fk), L = m && HID_NEW[m[1]], had = {}, I = {}, t0 = undoStack[undoStack.length - 1];
+  try { h.p = a.selectionStart; } catch (x) {}
+  HID_UI.forEach(function (k) { h.ui[k] = ui[k]; }); if (L) L().forEach(function (x) { had[seqKey(x)] = 1; }); doc.items.forEach(function (x) { I[x.id] = 1; });
+  hidOwn = []; try { if (!leaveSave()) return null; } finally { h.own = hidOwn; hidOwn = null; }
+  if (!SJ || !h.ty) { h.own.forEach(function (f) { f(); }); h.sv = h.v; h.row = fkRow(fk, a); if (h.row) h.row.fk = fk; return h; }
+  if (typeof stHid !== 'undefined' && stHid) return h;   // 현황판은 제 방식(69-stat.js stBack)
+  if (L) { var N = L(), J = []; N.forEach(function (x, i) { if (!had[seqKey(x)]) J.push(i); }); if (J.length === 1) h.fk = m[1] + '-' + J[0] + (m[2] || ''); }
+  else if (!h.it) { var A = doc.items.filter(function (x) { return !I[x.id] && !x.del; }); if (A.length === 1 && String(h.v).indexOf(A[0].text) >= 0) { h.it = A[0].id; h.fk = 'tedit'; } }
+  h.top = undoStack[undoStack.length - 1]; h.n = undoStack.length - 1 - undoStack.lastIndexOf(t0);
+  h.row = fkRow(h.fk, a); if (h.row) { h.row.fk = h.fk; h.row.D = h.row.D.map(clone); }
+  var q = !h.it && hidQ(h.fk); if (!h.it && !q) { render(); q = hidQ(h.fk); } h.sv = h.it ? IX.item[h.it] && IX.item[h.it].text : q ? q.value : null;
+  return h;
 }
-function hidUi() { var o = {}; HID_UI.forEach(function (k) { o[k] = ui[k]; }); o.add = ui.add ? Object.assign({}, ui.add, { text: '' }) : null; return o; }
 function hidBack(h) {
-  var n = document.activeElement, e; if (n && n !== document.body) return;
+  var n = document.activeElement, e, fk = h.fk, m; if (n && n !== document.body && n.getAttribute('data-fk') !== fk) return;
   if (typeof stBack === 'function' && stBack(h)) return;
-  if (SJ && h.ty && h.n > 0 && undoStack[undoStack.length - 1] === h.top) {
-    for (var i = 0; i < h.n; i++) if (undo(true)) redoStack.pop();
-    ownDrop(h.own, h.at);
-    HID_UI.forEach(function (k) { ui[k] = h.ui[k]; }); ui.add = h.ui.add; if (typeof udHide === 'function') udHide(); render();
-  }
-  e = document.querySelector('[data-fk="' + h.fk + '"]'); if (!e || !(SJ && h.ty) && e.value !== h.v) return;
+  if (h.row) { m = fkMove(h.row); if (!m) return; fk = m.fk; }   // 그 사이 줄이 밀렸으면 제 줄로, 없어졌으면 그만둠
+  if (h.it) { var x = IX.item[h.it]; if (!x || x.del || x.text !== h.sv && x.text !== h.org) return; ui.editItem = h.it; }
+  if (SJ && h.ty) { HID_UI.forEach(function (k) { ui[k] = h.ui[k] === h.fk ? fk : h.ui[k]; }); if (h.it) ui.cur = null; render(); }
+  e = hidQ(fk); if (!e || e.value !== h.v && !(SJ && h.ty && (e.value === h.sv || e.value === h.org))) return;   // 그 사이 다른 데서 그 칸을 고쳤으면 그대로 둠
   try {
-    if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); if (e.classList.contains('mpjin')) { ui.pjtEd = h.fk; e.classList.remove('pnav'); }   // Major PJT 칸도 고치는 중으로(검사 F284: 고른 칸이 되어 이어 친 한 글자가 앞 글을 지웠음)
+    if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); if (e.classList.contains('mpjin')) { ui.pjtEd = fk; e.classList.remove('pnav'); }   // Major PJT 칸도 고치는 중으로(검사 F284: 고른 칸이 되어 이어 친 한 글자가 앞 글을 지웠음)
     e.focus({ preventScroll: true });
-    if (e.value !== h.v) { e.select(); if (!document.execCommand('insertText', false, h.v) || e.value !== h.v) e.value = h.v; e.__ty = 1; if (e.classList.contains('autoh')) autoH(e); }
+    if (SJ && h.ty) { e.select(); if (!document.execCommand('insertText', false, h.v) || e.value !== h.v) e.value = h.v; e.__ty = 1; if (e.classList.contains('autoh')) autoH(e); hidEd = { fk: fk, v: h.v, top: h.n > 0 ? h.top : null, n: h.n, own: h.own, at: now() }; }
     if (h.p >= 0) e.setSelectionRange(h.p, h.p); e.scrollIntoView({ block: 'nearest' });
   } catch (x) {}
+}
+function hidAt() { var a = document.activeElement; return !!a && !!a.getAttribute && !!hidEd && a.getAttribute('data-fk') === hidEd.fk && a; }
+function hidDone() {   // 그 칸에서 나감: 돌아와서 더 안 고쳤으면 그 글이 다 쓴 글 = 이제 "예전에 적은 값"에
+  if (!hidEd || hidAt()) return; var H = hidEd; hidEd = null;
+  if (H.own.length && undoStack[undoStack.length - 1] === H.top) { H.own.forEach(function (f) { f(); }); persist(); }
+}
+function hidEsc(H, t) {   // 아직 다른 기기 것을 못 받았으면 조금 기다렸다가(최대 3초) 되돌림
+  if (!H.top || undoStack[undoStack.length - 1] !== H.top) return;
+  if (mode === 'google' && lastPull < H.at && t < 10 && tokenOk() && navigator.onLine !== false) { if (!syncBusy) syncNow(); setTimeout(function () { hidEsc(H, t + 1); }, 300); return; }
+  for (var i = 0; i < H.n; i++) undo(true); if (typeof udHide === 'function') udHide(); render();
 }
 
 /* 화면을 통째로 다시 놓는 동안(폴드를 접음 · 아이패드를 돌림, 30-core.js keepRender) 빠졌다 다시 생기는 칸의 신호를 앱에 안 보냄 = 저장 · 닫기가 저절로 일어나지 않게. 가장 먼저 걸어 둠 */

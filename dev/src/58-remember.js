@@ -12,6 +12,7 @@ function remKind(el) {
 }
 function remRec(k, v) {
   v = String(v || '').replace(/\s+/g, ' ').trim(); if (!k || !v) return;
+  if (hidOwn) { hidOwn.push(function () { remRec(k, v); }); return; }
   var m = meta(), L = pohOwnList(k); if (L[0] && String(L[0].v) === v) return;
   L = L.filter(function (x) { return String(x.v).toLowerCase() !== v.toLowerCase(); }); L.unshift({ v: v, at: now() });
   m.own = Object.assign({}, m.own || {}); m.own[k] = L.slice(0, 60); touch('meta', m);
