@@ -233,6 +233,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
   if (k === 'Enter') dr = e.shiftKey ? -1 : 1; else if (k === 'ArrowDown') dr = 1; else if (k === 'ArrowUp') dr = -1; else if (k === 'Tab') dc = e.shiftKey ? -1 : 1; else return;
   e.preventDefault(); e.stopPropagation();
   var to = trkGo(el, dr, dc);
+  if (!to && dc && el.closest('.apr') && typeof apNavAll === 'function') { var AL = apNavAll(el.closest('.apr')), nx = AL[AL.indexOf(el) + dc]; to = nx && nx.getAttribute('data-fk') || ''; }   // 선적 첫 칸 · 마지막 칸에서 Tab = 그 P\u004f 의 앞 · 다음 칸(판매 구도 …). 전에는 갈 데가 없다고 제자리에 남아, 이어 친 글이 방금 적은 날짜를 덮었음(수주 201, 검사 F455)
   var dc = el.getAttribute('data-c') || 'trkSet';
   if (dc === 'trkSet' && (trkNorm(el.getAttribute('data-f'), el.value) === null || !dateOk(el.value, true))) { dateBad(el); return; }   // 날짜로 못 읽으면 그 칸에 그대로(빨간 테, Esc = 원래 값)
   if (el === pohEd) pohEd = null;   // Enter · Tab = 다 쓴 칸. 마지막 줄이라 제자리에 남아도 '고른 칸'으로: 이어 치면 새 값, ↑ · Ctrl+Z · Delete 도 됨(수주 186, 검사 F266 — '3' Enter '5' Enter 가 35 로 저장됐음)

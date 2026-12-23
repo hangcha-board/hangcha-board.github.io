@@ -467,7 +467,7 @@ function pjText(c) {
     a.push(c.model, c.dest, pjSay('mode', c.mode), pjSay('date', c.date)); Object.keys(c).forEach(function (k) { if (/^(pj|dest|su)[A-Z]/.test(k) && typeof c[k] === 'string') a.push(pjSay(k, c[k])); });
     var L0 = Array.isArray(c.pjMods) ? c.pjMods : [], sum = 0; L0.forEach(function (m) { var v = m && pohSub(m); if (v != null) { sum += v; a.push('$' + pohMoney(v), String(v)); } }); if (sum) a.push('USD ' + pohMoney(sum), String(sum));   // 셈해서 보여 주는 금액 · 합계, 할 일 딱지 · 날짜, 안 보낸 메일(수주 200, 검사 F444)
     if (!c.suRep && !rfqIs(c) && (isLot(c) || !lotsOfOrder(c).length)) a.push('미발송');
-    itemsOf(c.id).forEach(function (it) { if (sjK(it) !== 'ev' && colKey(it) !== 'me') a.push(SJ_SIDE[colKey(it)]); if (apCDay(it)) a.push(apMDs(apCDay(it))); if (it.doneAt && sjDone(it)) a.push(apMDs(it.doneAt)); if (it.due) a.push(apMD(it.due)); a.push(it.dept, it.when, it.sit); if (typeof pidsOf === 'function') pidsOf(it).forEach(function (id) { if (IX.person[id]) a.push(IX.person[id].name); }); });
+    itemsOf(c.id).forEach(function (it) { if (sjK(it) !== 'ev' && colKey(it) !== 'me') a.push(SJ_SIDE[colKey(it)]); if (sjK(it) === 'ev') a.push(sjDateTx(it)); else if (apCDay(it)) a.push(apMDs(apCDay(it)));   /* ◆ 줄은 보이는 대로 2026.12.18(검사 F456) */ if (it.doneAt && sjDone(it)) a.push(apMDs(it.doneAt)); if (it.due) a.push(apMD(it.due)); a.push(it.dept, it.when, it.sit); if (typeof pidsOf === 'function') pidsOf(it).forEach(function (id) { if (IX.person[id]) a.push(IX.person[id].name); }); });
   }
   return a.join('\n').toLowerCase();
 }
@@ -490,7 +490,7 @@ function pjTopHtml() {
 var pjHitOn = false;
 function pjHits(root) {
   var q = SJ && !prHit ? pjQ() : ''; if (!q && !pjHitOn) return; pjHitOn = !!q;
-  [].forEach.call((root || document).querySelectorAll('.bscroll :is(textarea,select,input:not([type="checkbox"]):not(.pjq),.ln .tx,.appic,.ln .sjw,.ln .apcd,.ln .apdd,.ln .apwh,.posub,.posum .posv)'), function (x) {
+  [].forEach.call((root || document).querySelectorAll('.bscroll :is(textarea,select,input:not([type="checkbox"]):not(.pjq),.ln .tx,.appic,.ln .sjw,.ln .apcd,.ln .apdd,.ln .apwh,.sjdate,.posub,.posum .posv)'), function (x) {
     var t = x.tagName === 'SELECT' ? ((x.value || x.classList.contains('sudrep')) && x.selectedOptions[0] || {}).textContent : 'value' in x && x.tagName !== 'SPAN' && x.tagName !== 'BUTTON' ? x.value : x.textContent;
     t = String(t || ''); if (/^\d+$/.test(q)) t += '\n' + t.replace(/,/g, ''); if (x.classList.contains('podn')) t += '\n' + (x.title || '').split(' (')[0];   // 52000 = 52,000 · 출하 완료한 날짜 칸
     x.classList.toggle('qhit', !!q && t.toLowerCase().indexOf(q) >= 0);

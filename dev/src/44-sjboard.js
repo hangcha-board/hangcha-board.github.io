@@ -126,9 +126,9 @@ function sjIssueHtml(h, live) {
   }
   return out + '</section>';
 }
+function sjDateTx(it) { var d = parseRdd(it.at || '') || null, t = d && !d.month ? d.t : it.c; return SJ && d && d.month ? new Date(d.t).getFullYear() + '.' + d.m + '월' : fmtYMD(t); }   // ◆ 줄에 보이는 날짜(찾기도 이 글로, 51-sjproj.js pjText)
 function sjDateChip(it, cls) {
-  var d = parseRdd(it.at || '') || null, t = d && !d.month ? d.t : it.c;
-  return '<button type="button" class="sjdate' + (cls ? ' ' + cls : '') + '" data-a="sjDateOpen" data-id="' + it.id + '" title="일어난 날 · 눌러서 고치기">' + (ui.sjDate === it.id ? '' : SJ && d && d.month ? new Date(d.t).getFullYear() + '.' + d.m + '월' : esc(fmtYMD(t))) + '</button>';
+  return '<button type="button" class="sjdate' + (cls ? ' ' + cls : '') + '" data-a="sjDateOpen" data-id="' + it.id + '" title="일어난 날 · 눌러서 고치기">' + (ui.sjDate === it.id ? '' : esc(sjDateTx(it))) + '</button>';
 }
 function sjDateIn(it) {
   return '<input type="text" class="sjdatein" data-fk="sjd-' + it.id + '" data-id="' + it.id + '" data-c="sjDateSet" data-e="blur" value="' + esc(it.at ? dateInText(it.at, now()) : fmtMD(it.c)) + '" placeholder="날짜" aria-label="일어난 날" spellcheck="false" autocomplete="off">';

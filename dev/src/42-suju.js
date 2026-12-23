@@ -371,11 +371,11 @@ function sjCurFrom(el) {
   if (el.classList.contains('ln')) return { t: 'i', id: el.getAttribute('data-id') };
   return null;
 }
-function sjMarkCur() {
+function sjMarkCur(st) {   // st = 다시 그린 뒤 표시만 되살릴 때: 1 = 화면을 안 옮김, 0 = 창 밖으로 나갔을 때만(수주 201, 검사 F454: 줄을 골라 둔 채 아래를 읽는 중 다른 기기 것이 들어오면 화면이 그 줄로 1,200px 끌려갔음)
   [].forEach.call(document.querySelectorAll('.main .csel'), function (x) { x.classList.remove('csel'); });
   if (!ui.cur) return;
   var el = sjCellOf(ui.cur); if (!el) { ui.cur = null; return; }
-  el.classList.add('csel'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); seeUp(el);
+  el.classList.add('csel'); if (st) return; if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); if (st !== 0) seeUp(el);
 }
 function sjGo(el) {   // 칸으로 옮겨 가기: 입력줄이면 거기서 쓰기, 줄이면 고르기
   if (!el) return;
@@ -390,7 +390,10 @@ function sjEditCur() {
 }
 if (!TOUCH) {
   var sjRender0 = render;
-  render = function () { var r = sjRender0.apply(this, arguments); sjMarkCur(); if (SJ) sjArrows(); return r; };
+  render = function () {
+    var m0 = SJ && ui.cur && sjCellOf(ui.cur), m = m0 && m0.classList.contains('csel') ? m0 : null, k = m && JSON.stringify(ui.cur), b = m && m.getBoundingClientRect(), s = m && m.closest('.bscroll'), out = m && (b.bottom > winH() || b.top < (s ? s.getBoundingClientRect().top : 0)) ? 1 : 0;
+    var r = sjRender0.apply(this, arguments); sjMarkCur(m && ui.cur && JSON.stringify(ui.cur) === k ? out : undefined); if (SJ) sjArrows(); return r;
+  };
   var sjTeditDone0 = ENT.teditDone;
   ENT.teditDone = function (el) {   // 줄 고치다 Enter = 저장하고 같은 열 바로 아래 줄 고르기 (없으면 원래대로 입력줄)
     if (SJ) return sjTeditDone(el);
