@@ -111,7 +111,7 @@ ACT.suOpen = function (el, e) {
 function sudOwner(l) { return isLot(l) ? IX.cs[l.parent] : l; }
 function sudLab(l) { var po = sudOwner(l); if (!po || po === l) return '단일'; return pohLotLab(l, lotsOfOrder(po).indexOf(l)); }
 function sudPopHtml(p) {
-  var l = IX.cs[p.id]; if (!l || l.del) return '';
+  var l = IX.cs[p.id]; if (!l || l.del) { if (ui.pop === p) ui.pop = null; return ''; }   // 지워진 항차 = 창을 정말 닫음(되살리면 창이 저절로 다시 떴음, 검사 F429)
   var po = sudOwner(l), live = !l.closed && !(po && po.closed) && !(typeof presOn === 'function' && presOn()), lab = sudLab(l), pono = po ? String(po.pjPo || po.name || '').trim() : '';
   var L = function (n) { return lab + ' Set-up ' + n; };
   return '<div class="pop sudpop" role="dialog" aria-label="Set-up 상세일정"' + winAttr('sud', p.x, p.y) + '>' +

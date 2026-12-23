@@ -107,7 +107,8 @@ ACT.shipMode = function (el, e) {
 };
 function leadHint(mode) { return mode && leadDays(mode) == null ? '<small class="mut">더보기 &gt; 설정에서 ' + modeName(mode) + '이 며칠 걸리는지 넣으면 출하일을 반입일에서 거꾸로 채워줘.</small>' : ''; }
 function addLotCase(o, i, qty, date, ship, mode, shipAuto) {
-  return put('cases', { id: uid(), companyId: o.companyId, kind: 'lot', parent: o.id, tplId: 'tpl-lot', name: lotNo(i), qty: String(qty == null ? '' : qty).replace(/[^\d]/g, ''), date: date || '', ship: ship || '', mode: mode || '', shipAuto: shipAuto ? 1 : 0, desc: '', ref: '', order: i + 1, closed: false, steps: stepsFromTpl(IX.tpl['tpl-lot']), c: now() + i });
+  var at = i + 1; if (SJ) lotsOfOrder(o).forEach(function (l) { at = Math.max(at, (+l.order || 0) + 1); });   // 늘 맨 뒤: 옛 항차의 차례 값이 1 · 2 …보다 크면 새 항차가 맨 앞 "1항차"가 됐음(수주 199, 검사 F418)
+  return put('cases', { id: uid(), companyId: o.companyId, kind: 'lot', parent: o.id, tplId: 'tpl-lot', name: lotNo(i), qty: String(qty == null ? '' : qty).replace(/[^\d]/g, ''), date: date || '', ship: ship || '', mode: mode || '', shipAuto: shipAuto ? 1 : 0, desc: '', ref: '', order: at, closed: false, steps: stepsFromTpl(IX.tpl['tpl-lot']), c: now() + i });
 }
 ACT.caseKind = function (el) { var m = ui.modal, k = el.getAttribute('data-v'); m.kind = k; if (!m.id) m.tplId = (KINDS.filter(function (x) { return x.k === k; })[0] || {}).tpl || ''; render(); };
 function retemplate(c, tplId) {
@@ -150,6 +151,7 @@ ACT.caseSave = ENT.caseSave = function () {
     ui.sel = c.id; saveUi();
   }, m.id ? '' : 'PO를 만들었어: ' + name);
   if (!m.id && typeof newShow === 'function') newShow(IX.cs[ui.sel]);
+  if (!m.id && typeof newCell === 'function') newCell(IX.cs[ui.sel]);
 };
 ACT.caseDelete = function () {
   var c = IX.cs[ui.modal.id]; if (!c) return;

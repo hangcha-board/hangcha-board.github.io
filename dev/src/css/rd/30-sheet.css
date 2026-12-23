@@ -195,7 +195,7 @@
 .main.rdon .poh .poln>.potr{grid-column:no;display:flex;align-items:center;min-width:0;margin:0;padding:0 0 0 10px}
 .main.rdon .poh .poln::before,.main.rdon .poh .poln::after,.main.rdon .poh .poln>.powbc::before,.main.rdon .poh .poln>.powbc::after,.main.rdon .poh .poln>.potr::before,.main.rdon .poh .poln>.potr::after,.main.rdon .poh .poln .trkn::before,.main.rdon .poh .poln .trkn::after{display:none}
 .main.rdon .poh .poln .trkn{height:22px;margin:0;padding:0;border:0;border-radius:3px;background:transparent;font-size:12.5px;font-weight:700;line-height:22px;color:var(--rd-ink2);white-space:nowrap}
-.main.rdon .poh .poln .trkn.one{padding:0 6px;border:1px solid var(--rd-rule);font-size:11.5px;font-weight:600;line-height:18px;height:20px;color:var(--rd-ink3)}
+.main.rdon .poh .poln .trkn.one{margin:0;padding:0;border:0;border-radius:3px;font-size:12.5px;font-weight:600;line-height:22px;height:22px;color:var(--rd-ink)}   /* "단일" = "1항차"와 같은 모양, ③ Set-up 과도 같게(검사 F373) */
 .main.rdon .poh .poln .trkn:hover{color:var(--rd-ink);text-decoration:underline;text-underline-offset:3px}
 .main.rdon .poh .poln>.trkc{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;min-width:0;min-height:26px;margin:0;padding:0 1px}
 .main.rdon .poh .poln>.trkc.pomq{grid-column:mq}

@@ -13,7 +13,7 @@ function verMark() {   // 표시는 다시 그리지 않고 붙임(치던 글 ·
 function verDay() { var d = new Date(now()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function verDirty() { var a = document.activeElement; return composing || (!!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|file)$/.test(a.type) && !untouched(a)); }   // 치다 만 글이 있음
 /* 새 버전으로: 보던 업체 · PO · 탭 · 굴린 자리를 적어 두고 새로 엶(주소 뒤 ?v= = 깃허브가 붙잡은 옛 index.html 피하기) */
-function verSpot() { var b = document.querySelector('[data-sc="board"]'); return { at: Date.now(), co: ui.co || '', only: ui.only || '', sel: ui.sel || '', tv: ui.tplView || 0, mini: ui.miniView || 0, st: b ? b.scrollTop : 0 }; }
+function verSpot() { var b = document.querySelector('[data-sc="board"]'); return { at: Date.now(), co: ui.co || '', only: ui.only || '', sel: ui.sel || '', tv: ui.tplView || 0, mini: ui.miniView || 0, st: b ? b.scrollTop : 0, tp: b && RD && typeof rdTopAt === 'function' ? rdTopAt(b) : null }; }
 function verPut(o) { try { sessionStorage.setItem('hc_back', JSON.stringify(o)); } catch (e) {} }
 /* 새로 고침 · 홈 화면 앱이 꺼졌다 켜짐 = 보던 탭 · 업체 · PO · 자리 그대로(수주 197, 검사 F060: 어느 탭이든 Dashboard 맨 위로 돌아갔음). 주소를 새로 열면 전처럼 Dashboard 부터 */
 var VER_APP = function () { try { return !!navigator.standalone || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
@@ -32,7 +32,7 @@ function verBack() {   // 첫 그리기 앞: 바꾸기 전에 보던 자리로
   if (!s || !mode || !(Date.now() - s.at < (s.re ? 12 * 60 * MIN : 2 * MIN))) return;
   if (s.co && IX.company[s.co]) { ui.co = s.co; if (s.only && IX.cs[s.only]) ui.only = s.only; try { history.replaceState(ui.only ? { hcCo: ui.co, hcOnly: ui.only } : { hcCo: ui.co }, ''); } catch (e) {} }
   if (s.sel && IX.cs[s.sel]) ui.sel = s.sel; if (s.tv && SJ) ui.tplView = s.tv; if (s.mini) ui.miniView = s.mini;
-  if (s.st) setTimeout(function () { var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = s.st; }, 60);
+  if (s.st) setTimeout(function () { var b = document.querySelector('[data-sc="board"]'); if (!b) return; b.scrollTop = s.st; if (s.tp && typeof rdTopGo === 'function') rdTopGo(b, s.tp); }, 60);   // px 만으로는 아직 안 그린 PO 의 어림 높이 때문에 다른 PO 가 나옴 → 맨 위에 걸렸던 PO 로(수주 199, 검사 F430)
 }
 function verLines(L) { return '<ol>' + L.map(function (t) { return '<li>' + esc(String(t)) + '</li>'; }).join('') + '</ol>'; }
 function verVs(N, from, to, A) {   // 건너뛴 버전까지 버전별로, 새 것 위

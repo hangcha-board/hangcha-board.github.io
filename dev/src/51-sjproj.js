@@ -450,19 +450,30 @@ ACT.pjSugNo = function (el, e) { if (e) e.stopPropagation(); var x = IX.hm[el.ge
 /* ── 판 위: 상황 합계(거르기) · 챙길 것 · 찾기 ── */
 function pjQ() { return (ui.pj.q || '').trim().toLowerCase(); }
 function pjMark(t) { var q = pjQ(), s = String(t || ''); var i = q ? s.toLowerCase().indexOf(q) : -1; if (i < 0) return esc(s).replace(/\n/g, '<br>'); return esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); }
+/* 속 값(mass · sea …)이 아니라 화면에 보이는 이름으로 찾는 칸(수주 199, 검사 F431: "해운" · "항공"은 못 찾고 "mass" 는 찾았음). 새로 고르는 칸을 만들어 속 값이 화면 글과 다르면 WK_VAL(63-wk.js) 에도 넣을 것 */
+function pjSay(k, v) {
+  if (typeof v !== 'string' || !v) return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }).join('\n') : '';
+  var s = typeof wkFmt === 'function' ? wkFmt(k, v, 'cases') : v; if (s === v) return v;
+  return WK_VAL[k] || /^(stage|pjKind|pjPoKind|pjPay1|pjPay2|pjHl|pjStg)$/.test(k) ? s : s + '\n' + v;   // 날짜 · 단가는 보이는 글("52,000")과 친 글(52000) 둘 다
+}
+var PJ_MODF = ['m', 'x', 'mt', 'plm', 'up', 'u', 'w', 'cap', 'gs', 'nf', 'slm', 'cn', 'chL', 'chM'], PJ_TOOLF = ['t', 'p', 's', 'sp', 'cn', 'chL', 'chM'];
 function pjText(c) {
-  var a = [c.name, sjStageName(c.stage), c.pjShip, c.story]; PJ_INFO.forEach(function (x) { a.push(c[x[0]]); });
+  var a = SJ ? [c.name, sjStageName(c.stage), c.story] : [c.name, sjStageName(c.stage), c.pjShip, c.story]; if (!SJ) PJ_INFO.forEach(function (x) { a.push(c[x[0]]); });
   pjLog(c).forEach(function (x) { a.push(x.tx); }); itemsOf(c.id).forEach(function (it) { a.push(it.text); }); (Array.isArray(c.bgl) ? c.bgl : []).forEach(function (b) { a.push(b && b.t); });
   if (SJ) {   // 화면에 보이는 값은 다 찾아짐(수주 197, 검사 F022: 모델명 · PLM Code · 비고 · 담당자를 못 찾고 "찾는 글이 든 P\u004f 가 없어"라고 했음)
-    (Array.isArray(c.pjMods) ? c.pjMods : []).forEach(function (m) { if (m) a.push(m.m, m.x, m.mt, Array.isArray(m.plm) ? m.plm.join('\n') : m.plm); });
-    (Array.isArray(c.pjTools) ? c.pjTools : []).forEach(function (t) { if (t) a.push(t.t, t.p, t.s); });
+    (Array.isArray(c.pjMods) ? c.pjMods : []).forEach(function (m) { if (m) PJ_MODF.forEach(function (k) { a.push(pjSay(k, m[k])); }); });
+    (Array.isArray(c.pjTools) ? c.pjTools : []).forEach(function (t) { if (t) PJ_TOOLF.forEach(function (k) { a.push(pjSay(k, t[k])); }); });
     (Array.isArray(c.suCrew) ? c.suCrew : []).concat(Array.isArray(c.suPlan) ? c.suPlan : []).forEach(function (x) { if (x) a.push(x.t, x.nm); });
-    a.push(c.model, c.dest); Object.keys(c).forEach(function (k) { if (/^(pj|dest|su)[A-Z]/.test(k) && typeof c[k] === 'string') a.push(c[k]); });
+    a.push(c.model, c.dest, pjSay('mode', c.mode), pjSay('date', c.date)); Object.keys(c).forEach(function (k) { if (/^(pj|dest|su)[A-Z]/.test(k) && typeof c[k] === 'string') a.push(pjSay(k, c[k])); });
     itemsOf(c.id).forEach(function (it) { a.push(it.dept, it.when, it.sit); if (typeof pidsOf === 'function') pidsOf(it).forEach(function (id) { if (IX.person[id]) a.push(IX.person[id].name); }); });
   }
   return a.join('\n').toLowerCase();
 }
-function pjOne(c) { var q = pjQ(), co = IX.company[c.companyId]; return (!q || pjText(c).indexOf(q) >= 0 || (co && co.name.toLowerCase().indexOf(q) >= 0)); }
+var pjKept = { q: '', t: 0, m: {} };   // 찾기 글이 그대로인 동안은 한 번 찾은 P\u004f 가 안 사라지고(찾은 값을 고치면 Enter 순간 통째로 없어졌음, 수주 199 검사 F432), 찾는 중에 새로 만든 P\u004f 도 보임(F438: 가운데에 아무것도 안 나타나 또 눌렀음)
+function pjOne(c) {
+  var q = pjQ(), co = IX.company[c.companyId]; if (!q) return true; if (pjKept.q !== q) pjKept = { q: q, t: now(), m: {} };
+  if (pjText(c).indexOf(q) >= 0 || (co && co.name.toLowerCase().indexOf(q) >= 0)) { if (SJ) pjKept.m[c.id] = 1; return true; } return SJ && (!!pjKept.m[c.id] || (c.c || 0) >= pjKept.t);
+}
 function pjShow(c) { if (!pjQ()) return true; if (pjOne(c)) return true; if (isLot(c)) { var p = parentOf(c); return !!(p && pjQ() && pjOne(p)); } return lotsOfOrder(c).some(function (l) { return !l.closed && pjOne(l); }); }
 function pjScopeCases() {
   var cos = ui.co && IX.company[ui.co] ? [IX.company[ui.co]] : companies(), out = [];
@@ -479,7 +490,8 @@ function pjHits(root) {
   var q = SJ ? pjQ() : ''; if (!q && !pjHitOn) return; pjHitOn = !!q;
   [].forEach.call((root || document).querySelectorAll('.bscroll :is(textarea,select,input:not([type="checkbox"]):not(.pjq),.ln .tx,.appic)'), function (x) {
     var t = x.tagName === 'SELECT' ? (x.value && x.selectedOptions[0] || {}).textContent : 'value' in x && x.tagName !== 'SPAN' && x.tagName !== 'BUTTON' ? x.value : x.textContent;
-    x.classList.toggle('qhit', !!q && String(t || '').toLowerCase().indexOf(q) >= 0);
+    t = String(t || ''); if (/^\d+$/.test(q)) t += '\n' + t.replace(/,/g, ''); if (x.classList.contains('podn')) t += '\n' + (x.title || '').split(' (')[0];   // 52000 = 52,000 · 출하 완료한 날짜 칸
+    x.classList.toggle('qhit', !!q && t.toLowerCase().indexOf(q) >= 0);
   });
 }
 ACT.pjFind = function (el) { ui.pj.q = el.value; ui.focus = 'pjq'; render(); };

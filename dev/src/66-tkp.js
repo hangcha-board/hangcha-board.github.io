@@ -101,29 +101,36 @@ function tkpFix() {
   if (++tkpFixN > 2) { tkpFixN = 0; return; }   // 폭이 경계에서 오락가락해도 끝없이 돌지 않게
   if (composing || typing() && !RD && !untouched(document.activeElement)) pendingRender = true; else keepRender();   // 새 디자인: 칸을 고치던 중에 폴드를 접거나 화면을 돌려도 바로 새 배치로(검사 F107: 할 일 판이 화면 밖에 남았음). 한글 조합 중이면 끝난 뒤에
 }
-if (SJ) window.addEventListener('resize', function () { clearTimeout(tkpFix.t); tkpFix.t = setTimeout(function () { if (typeof presNwSync === 'function') presNwSync(); tkpFix(); if (RD) rdTopBack(); }, 80); });
+if (SJ) window.addEventListener('resize', function () { clearTimeout(tkpFix.t); tkpFix.t = setTimeout(function () { if (typeof presNwSync === 'function') presNwSync(); tkpFix(); if (RD) { rdTopBack(); rdTabL(); } }, 80); });
 /* 새 디자인: 폴드를 접거나 펴고 아이패드를 돌려도 보던 자리 그대로(r21, 검사 F140: 굴린 px 만 남아서, 짧은 배치에서 보던 2번 PO 가 긴 배치에서는 1번 PO 한가운데였음).
  * 굴릴 때마다 맨 위에 보이던 PO · 구역 · 그 안에서의 비율을 적어 두고, 폭이 바뀐 뒤 그 자리로. 폭이 바뀌는 동안 저절로 굴러간 것은 안 적음 */
 var rdTop = null, rdTopW = 0, rdTopHold = -1;   // rdTopHold = 폭이 바뀐 뒤 맞춰 놓은 자리. 판 끝이라 더 못 굴려 다른 구역이 맨 위에 보여도, 손으로 굴리기 전까지는 보려던 자리를 기억(다시 펴면 처음 보던 곳)
 function rdTopEls(sc) { return ['.pob', '.rdtk', '.pohd'].reduce(function (L, k) { return L.concat([].filter.call(sc.querySelectorAll(k === '.rdtk' ? '.apr.rdb>.rdtk' : '.apr.rdb>.poh>' + k), function (e) { return e.offsetParent !== null; })); }, []); }   // PO 머리 줄은 위에 붙어 있어서 맨 나중에 봄
 function rdTopY(sc) { var st = sc.querySelector('.bstick'), y = sc.getBoundingClientRect().top; return st && getComputedStyle(st).position === 'sticky' ? st.getBoundingClientRect().bottom : y; }
 function rdTopKey(e) { var r = e.closest('.apr'); return [r.getAttribute('data-id'), (e.className.match(/\b(pob\w+|pohd|rdtk)\b/) || [''])[0]]; }
-function rdTopSee() {
-  var sc = document.querySelector('.main.rdon .bscroll'); if (!sc || tkpPrint) return; if (rdTopW && rdTopW !== winW()) return;
-  if (rdTopHold >= 0 && Math.abs(sc.scrollTop - rdTopHold) < 2) return; rdTopHold = -1;
-  rdTopW = winW(); if (sc.scrollTop < 4) { rdTop = null; return; }
+function rdTopAt(sc) {   // 맨 위에 걸린 P\u004f · 구역 · 그 안에서의 비율. 맨 위면 null
+  if (sc.scrollTop < 4) return null;
   var y = rdTopY(sc) + 2, L = rdTopEls(sc), b = null; L.some(function (e) { var r = e.getBoundingClientRect(); if (r.bottom > y && r.top <= y && !b) b = { k: rdTopKey(e), f: (y - r.top) / Math.max(1, r.height) }; return !!b; });
   if (!b) L.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top > y && (!b || r.top < b.t)) b = { k: rdTopKey(e), f: 0, t: r.top }; });
-  rdTop = b;
+  return b;
 }
-function rdTopBack() {
-  var sc = document.querySelector('.main.rdon .bscroll'), was = rdTopW; if (!sc || !was || was === winW()) return;
-  var t = rdTop, n = 0; if (!t) { rdTopW = winW(); return; }
+function rdTopGo(sc, t, done) {   // 그 P\u004f · 구역으로
+  var n = 0;
   (function go() {
     var c = sc.querySelector('.apr.rdb[data-id="' + t.k[0] + '"]'), e = c && ([].filter.call(c.querySelectorAll('.' + (t.k[1] || 'pohd')), function (x) { return x.offsetParent !== null; })[0] || c);
     if (e) { var r = e.getBoundingClientRect(), f = Math.min(t.f, .98); sc.scrollTop += (r.top + r.height * f - rdTopY(sc) - 2) / (window.ZM || 1); }
-    if (++n < 3) setTimeout(go, 60); else { rdTopW = winW(); rdTopHold = sc.scrollTop; var a = document.activeElement; if (e && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && sc.contains(a)) a.scrollIntoView({ block: 'nearest' }); }   // 화면 밖이라 아직 안 잰 PO 는 그려지며 높이가 바뀜 → 두 번 더 맞춤
+    if (++n < 3) setTimeout(go, 60); else if (done) done(e);   // 화면 밖이라 아직 안 잰 P\u004f 는 그려지며 높이가 바뀜 → 두 번 더 맞춤
   })();
+}
+function rdTopSee() {
+  var sc = document.querySelector('.main.rdon .bscroll'); if (!sc || tkpPrint) return; if (rdTopW && rdTopW !== winW()) return;
+  if (rdTopHold >= 0 && Math.abs(sc.scrollTop - rdTopHold) < 2) return; rdTopHold = -1;
+  rdTopW = winW(); rdTop = rdTopAt(sc);
+}
+function rdTopBack() {
+  var sc = document.querySelector('.main.rdon .bscroll'), was = rdTopW; if (!sc || !was || was === winW()) return;
+  if (!rdTop) { rdTopW = winW(); return; }
+  rdTopGo(sc, rdTop, function (e) { rdTopW = winW(); rdTopHold = sc.scrollTop; var a = document.activeElement; if (e && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && sc.contains(a)) a.scrollIntoView({ block: 'nearest' }); });
 }
 if (RD && typeof document !== 'undefined') document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('bscroll')) { clearTimeout(rdTopSee.t); rdTopSee.t = setTimeout(rdTopSee, 60); } }, true);
 
@@ -287,7 +294,12 @@ function rdCalc0() {
 }
 function rdKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + (k.c || 1) + '|' + (k.n || 0) + (rdNoteR(k) ? '|x' : ''); }
 function rdNoteR(k) { return !tkpPrint && (k.n ? k.n >= RD_NX : k.m === 'v' && tkpAvail() - RD_PAD >= RD_NX); }   // 다시 놓은 폭이라도 표가 700 쯤이면 비고는 금액 오른쪽(모델마다 한 줄씩 덜 씀, r20, 검사 F240)
-function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; RDC = k.c || 1; RDN = k.n || 0; return k; }
+function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; RDC = k.c || 1; RDN = k.n || 0; rdTabL(); return k; }
+/* 넓은 모니터에서 다른 탭도 Dashboard 카드와 같은 왼쪽 선에서 시작: 지금 창 · 배율 · 할 일 폭이면 Dashboard 카드가 얼마나 넓을지 재서 --rd-bw 로(수주 199, 검사 F415: 브라우저 폭으로만 정해서 배율 120% 면 탭을 넘길 때 500px 뛰었음). css/rd/60-tiers.css */
+function rdTabL() {
+  if (!RD || !ui.tplView) return; var t = ui.tplView, k; ui.tplView = 0; try { k = rdCalc0(); } finally { ui.tplView = t; }
+  document.documentElement.style.setProperty('--rd-bw', (k.m === 's' ? Math.round((k.n || rdLw(k.c)) * k.z) + k.w + 2 : 9999) + 'px');
+}
 /* rdh2 = 표가 756 보다 좁음: PO 머리 줄은 늘 두 줄(단계 · 번호 · 날짜 / 제품 · 종류). 전에는 폭 1050 ~ 1100 에서 PO 마다 한 줄이거나 "PO 종류"만 혼자 떨어졌음(수주 194, 검사 F298) */
 function rdCls() { return ' rdon rd' + RDM + (RDC === 2 ? ' rd2' : '') + (RDN ? ' rdn' + (RDN < 756 ? ' rdh2' : '') : '') + (rdNoteR({ m: RDM, n: RDN }) ? ' rdxr' : ''); }
 function rdStyle() { return '--rd-tw:' + RDW + 'px;--rd-z:' + RDZ + ';--rd-lw:' + (RDN || rdLw(RDC)) + 'px;--rd-la:' + TKP_LW + 'px;--rd-lb:' + RD_LW2 + 'px;--rd-no:' + RD_NO + 'px'; }
@@ -362,10 +374,14 @@ if (SJ && typeof document !== 'undefined') (function () {
 })();
 
 /* 그린 뒤: 업체 화면의 붙박이 머리 높이(--rd-st) = 정보 표 · 할 일 머리가 그 밑에 붙음 */
+var rdStOb = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(function () {   // 그린 뒤에 붙박이 머리 높이가 바뀌어도(발표 화면이 켜지며 찾기 · 메모가 숨음, 메모가 길어짐) 밑에 붙는 줄이 따라감: 폴드 발표 화면에서 PO 이름 줄이 64px 아래에 떠 있었음(수주 199)
+  var m = document.querySelector('.main.board.rdon'), st = m && m.querySelector('.bscroll>.bstick'); if (!st || !st.offsetHeight) return;
+  var v = Math.round(st.getBoundingClientRect().height / (window.ZM || 1)) + 'px'; if (m.style.getPropertyValue('--rd-st') !== v) m.style.setProperty('--rd-st', v);
+}) : null;
 function rdAfter() {
   var m = document.querySelector('.main.board.rdon'); if (!m) return;
   var st = m.querySelector('.bscroll>.bstick'), h = st ? Math.round(st.getBoundingClientRect().height / (window.ZM || 1)) : 0, v = h + 'px';
-  if (m.style.getPropertyValue('--rd-st') !== v) m.style.setProperty('--rd-st', v);
+  if (m.style.getPropertyValue('--rd-st') !== v) m.style.setProperty('--rd-st', v); if (rdStOb) { rdStOb.disconnect(); if (st) rdStOb.observe(st); }
   var pb = m.querySelector('.bstick>.pjtop>.pjbar'), pw = pb && getComputedStyle(pb).position === 'absolute' ? Math.ceil(pb.offsetWidth) + 14 + 'px' : '0px';   // 수주 174(검사 F096): 머리 줄 오른쪽에 떠 있는 프레젠테이션 · 찾기 폭만큼 머리 줄을 비워 둠(업체 메모 · + PO 추가가 그 밑에 깔렸음)
   if (m.style.getPropertyValue('--rd-pjw') !== pw) m.style.setProperty('--rd-pjw', pw);
   var bm = m.querySelector('.btop .bmemo'); if (bm && bm.scrollHeight > bm.clientHeight + 1) { autoH(bm); if (st) { v = Math.round(st.getBoundingClientRect().height / (window.ZM || 1)) + 'px'; m.style.setProperty('--rd-st', v); } }   // 자리를 비운 뒤 메모 폭이 줄었으면 높이도 다시(아랫줄이 잘렸음)

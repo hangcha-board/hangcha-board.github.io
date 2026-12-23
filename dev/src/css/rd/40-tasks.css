@@ -21,8 +21,10 @@
 @container rdl (max-width:400px){
   .main.rdon .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc)){row-gap:3px}
   .main.rdon .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc))>:is(.tx,.tedit){flex:1 0 calc(100% - 19px);max-width:calc(100% - 18px)}
+  .main.rdon .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc))>.tedit{flex-basis:calc(100% - 9px);max-width:calc(100% - 8px)}   /* 고치는 칸은 양옆 여백 5px 만큼 더 넓음 → 글 · 체크 칸이 안 밀림(수주 199, 검사 F075) */
 }
 .main.rdon .rdtk .apl .ln:has(>.sjw):has(>.apwh.dt):has(>.sjifc)>:is(.tx,.tedit){flex:1 0 calc(100% - 19px);max-width:calc(100% - 18px)}
+.main.rdon .rdtk .apl .ln:has(>.sjw):has(>.apwh.dt):has(>.sjifc)>.tedit{flex-basis:calc(100% - 9px);max-width:calc(100% - 8px)}
 html.sj.sj .main.rdon .rdtk .apu{border-bottom:1px solid var(--rd-grid);box-shadow:none}   /* 선은 한 겹(수주 196, 검사 F372: 옛 안쪽 그림자까지 2px 이었음) */
 /* 번호 동그라미 테 = 회색(지금 할 일만 주황, 검사 F383 F379) */
 html.sj.rd .main.sj .apnum:not(.n){--tkb:#c4c2bd}

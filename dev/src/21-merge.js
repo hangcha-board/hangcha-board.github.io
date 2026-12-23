@@ -182,7 +182,13 @@ function rowFollow(A, B, i) {
   var s = i, e = i; while (s > 0 && M[s - 1] < 0) s--; while (e < A.length - 1 && M[e + 1] < 0) e++;
   var s2 = s ? M[s - 1] + 1 : 0, e2 = e < A.length - 1 ? M[e + 1] - 1 : B.length - 1, best = -1, bv = .49;
   for (var j = s2; j <= e2; j++) { var v = rowSim(A[i], B[j]); if (v > bv) { bv = v; best = j; } }
-  return best >= 0 ? best : e2 - s2 === e - s ? s2 + i - s : -1;
+  if (best >= 0) return best; if (e2 - s2 === e - s) return s2 + i - s;
+  var K = []; for (var q = s2; q <= e2; q++) if (rowGrew(A[i], B[q])) K.push(q); return K.length === 1 ? K[0] : -1;   // 다른 기기가 그 줄 글을 늘리면서 줄도 더함(수주 199, 검사 F427)
+}
+function rowGrew(a, b) {   // 바뀐 글이 모두 앞 글을 품고 있나(뒤에 덧붙임 · 끝을 지움). 이웃 줄을 잘못 고르느니 못 찾은 것으로 두는 편이 안전해서 좁게 봄
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false; var n = 0, ok = true;
+  Object.keys(Object.assign({}, a, b)).forEach(function (k) { var x = a[k] == null ? '' : String(a[k]), y = b[k] == null ? '' : String(b[k]); if (x === y || k === 'at' || k === 'u') return; if (x.length > 1 && y.length > 1 && (x.indexOf(y) >= 0 || y.indexOf(x) >= 0)) n++; else ok = false; });
+  return ok && n > 0;
 }
 function fkMove(h, el) {   // 바뀐 뒤 그 칸의 새 자리. 줄이 없어졌으면 null
   if (!h) return null; var J = [], n;
@@ -229,10 +235,11 @@ function docIn(nd) {
   inTake(doc, nd); var h = rowHold('in'), own = [document.activeElement, pendingCommit].map(function (el) { return el && !el.__gone && goneText(el) && { el: el, ids: ownIds(el) }; });
   doc = nd; inTick++; reindex(); h();
   own.forEach(function (x) {   // 줄이 아니라 그 칸의 주인(P\u004f · 항차 · 할 일 · 업체)이 지워짐: 치는 중이라도 바로 새로 그림. 전에는 지워진 P\u004f 가 그대로 보여 계속 쳤고, 친 것은 전부 말없이 버려졌음(검사 F390)
-    if (!x || x.el.__gone || !x.ids.some(function (id) { return !ownHas(id); })) return;
-    var fk = x.el.getAttribute('data-fk'); goneMark(x.el, fk); x.el.__gone = 1; x.el.setAttribute('data-fk', fk + '-gone'); scrOld = true;
+    if (!x || !x.ids.some(function (id) { return !ownHas(id); })) return; scrOld = true; if (x.el.__gone) return;   // 줄 번호 칸은 rowHold 가 이미 표시해 둠 → 새로 그리기만(수주 199, 검사 F426: 지워진 P\u004f 가 Enter 를 누를 때까지 남아 있었음)
+    var fk = x.el.getAttribute('data-fk'); goneMark(x.el, fk); x.el.__gone = 1; x.el.setAttribute('data-fk', fk + '-gone');
     if (fk === 'add') ui.add = null; if (fk === 'tedit') ui.editItem = '';
   });
+  if (ui.pop && ui.pop.type === 'sud' && !IX.cs[ui.pop.id]) { ui.pop = null; setTimeout(function () { udSay('다른 곳에서 지워진 항차라 상세일정 창을 닫았어'); }, 0); }   // 치던 글이 있으면 그 알림(goneKeep)이 뒤에 덮음
 }
 /* ── 치던 글 건지기 ── 글을 치는 중 다른 창 · 기기에서 그 줄(또는 그 P\u004f · 할 일)을 지우면, 친 글이 말없이 사라지고 커서도 없어졌음(수주 196, 검사 F390 F391).
  * → 같은 화면에 새 줄 칸이 있으면(Memo · Scrap Paper · 업무 분장 · 표기 규칙 · 제품 스펙 · 할 일) 글 · 커서를 거기로 옮겨 이어서 치게 하고,
@@ -240,12 +247,12 @@ function docIn(nd) {
 function goneText(el) { return SJ && el && el.getAttribute && el.getAttribute('data-fk') && /^(TEXTAREA|INPUT)$/.test(el.tagName) && !/^(checkbox|radio|file)$/.test(el.type) && !(el.closest && el.closest('.dlg, .stgs')); }
 function ownIds(el) { var L = ['data-id', 'data-case', 'data-cid'].map(function (k) { return el.getAttribute(k); }); if (el.getAttribute('data-fk') === 'add' && ui.add) L.push(ui.add.parent, ui.add.caseId); return L.filter(ownHas); }
 function ownHas(id) { return !!id && !!(IX.item[id] || IX.cs[id] || IX.company[id]); }
-function goneMark(el, fk) { if (goneText(el) && !untouched(el)) el.__lost = { fk: fk, id: el.getAttribute('data-id') || el.getAttribute('data-case') || '', lab: el.getAttribute('aria-label') || '' }; }
+function goneMark(el, fk) { if (goneText(el) && !untouched(el)) el.__lost = { fk: fk, id: fk === 'add' && ui.add && ui.add.parent || el.getAttribute('data-id') || el.getAttribute('data-case') || '', lab: el.getAttribute('aria-label') || '' }; }
 function goneNew(L) {
   var m, fk = L.fk, q = null, at = function (k) { return document.querySelector('#app [data-fk="' + k + '"]'); };
   if ((m = /^(memo|memodu|memow|spell)-\d+$/.exec(fk))) q = at(m[1] + '-new');
   else if ((m = /^(duty|spec)-\d+-(.+)$/.exec(fk))) q = at(m[1] + '-new-' + m[2]);
-  else if (fk === 'tedit' || fk === 'add') q = L.cid && [].filter.call(document.querySelectorAll('#app textarea[data-e="apAdd"]'), function (x) { return x.getAttribute('data-case') === L.cid && x.offsetParent; })[0];
+  else if (fk === 'tedit' || fk === 'add') q = L.cid && [].filter.call(document.querySelectorAll('#app textarea[data-e="apAdd"]'), function (x) { var c = IX.cs[L.cid]; return (x.getAttribute('data-case') === L.cid || c && x.getAttribute('data-case') === c.parent) && x.offsetParent; })[0];   // 항차에 딸린 줄도 그 카드의 새 줄로(검사 F428)
   else if ((m = /^sjs-(.+)-\d+$/.exec(fk))) q = at('sjs-' + m[1] + '-n');
   return q && /^(TEXTAREA|INPUT)$/.test(q.tagName) && !q.value ? q : null;
 }

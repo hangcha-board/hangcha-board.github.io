@@ -134,11 +134,12 @@
 .main.rdon.rdp .poh .pomg .pomdt.pombr.poplmb{grid-row:7}
 .main.rdon.rdp .poh .pomods .pomc>.poar{grid-row:8;margin:3px 0 0;padding-left:8px}
 .main.rdon.rdp .poh .pomods .pomc>.poar::after{content:''}
-.main.rdon.rdp .poh .pomods .pomc>.pomt{grid-row:9;margin:0;padding:0;border-top:0}
+.main.rdon.rdp .poh .pomods .pomc>.pomt{grid-row:9;margin:0 -4px 0 0;padding:0;border-top:0}
 .main.rdon.rdp .poh .pomods .pomc>.poar{border-top:1px solid var(--rd-grid);justify-self:stretch;height:25px}
 .main.rdon.rdp .poh .pomc .pomt .poc,.main.rdon.rdp .poh .pomt>.pomdt.pombr{flex:0 0 100%}
 .main.rdon.rdp .poh .pomc .pomt .poc.pomtqs>.pocv>select.pgi{width:176px}
 .main.rdon.rdp .poh .pomods.chi .pomch>.pomdl{grid-row:10;padding:0 0 2px}
+.main.rdon.rdp .poh .pomods.chi .pomch>.pomdl>.pomdp>.pomcv{margin-left:2px}   /* 연결 값을 위 세 값과 같은 세로줄에(검사 F401) */
 .main.rdon.rdp .poh .pomods.chi .pomch>.pomdl>.pomdp{flex:1 1 100%}
 .main.rdon.rdp .poh .pomods.chi .pomch>.pomdl>.pomdp>.pomck{min-width:62px;box-sizing:border-box;padding:0 5px 0 8px}
 /* 채널 표: 한 채널 = 두 줄(위치 · 온도 / 제어 · Switching). 둘째 줄 칸은 앞에 이름표(.rdcl) */

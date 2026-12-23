@@ -150,9 +150,14 @@ function apFoldBtn(c, k, what) {
   var on = isFold(k, c.id);
   return '<button type="button" class="apfold' + (on ? ' on' : '') + '" data-a="apFold" data-id="' + c.id + '" data-k="' + k + '" aria-expanded="' + !on + '" title="' + what + (on ? ' 펼치기' : ' 접기') + '" aria-label="' + what + (on ? ' 펼치기' : ' 접기') + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>';
 }
+/* 위에 붙어 있던 "할 일 P\u004f …" 줄의 ▾ 로 접으면 그 줄이 판 위로 나가고 다음 P\u004f 가 보였음(수주 199, 검사 F435) → 접은 줄이 맨 위에 보이게 */
+function apFoldSee(el) {
+  var q = '[data-a="apFold"][data-k="' + el.getAttribute('data-k') + '"][data-id="' + el.getAttribute('data-id') + '"]', sc = document.querySelector('.main.rdon .bscroll'), b = sc && [].filter.call(sc.querySelectorAll(q), function (x) { return x.offsetParent !== null; })[0]; if (!b) return;
+  var h = b.closest('.rdtk, .poh') || b; if (h.getBoundingClientRect().top < rdTopY(sc) - 1) rdTopGo(sc, { k: [h.closest('.apr').getAttribute('data-id'), h.classList.contains('rdtk') ? 'rdtk' : 'pohd'], f: 0 });   // 머리 줄은 붙박이라 제자리는 그 묶음(.rdtk)으로 잼
+}
 ACT.apFold = function (el, e) {
   if (e) e.stopPropagation(); var k = foldK(el.getAttribute('data-k'), el.getAttribute('data-id'));
-  ui.fold = ui.fold || {}; if (ui.fold[k]) delete ui.fold[k]; else ui.fold[k] = 1; saveUi(); render();
+  ui.fold = ui.fold || {}; if (ui.fold[k]) delete ui.fold[k]; else ui.fold[k] = 1; saveUi(); render(); if (RD) apFoldSee(el);
 };   // tkf = 할 일이 적힌 칸
 /* Action Plan: 해결할 문제 + 번호 붙은 할 일 + 맨 아래 쓰는 줄 */
 function apC4(c, lots, open, live) {
@@ -377,7 +382,8 @@ function apTab(el, dir) {
   var a = document.activeElement; if (a && a.blur) a.blur();
   var go = function () {
     var r2 = document.querySelector('.apr[data-id="' + rid + '"]'); if (!r2) return;
-    var L = apNavAll(r2), cur = L.filter(function (x) { return x.matches(me); })[0], n = L[L.indexOf(cur) + dir]; if (!n) return;   // 수주 132: 같은 P\u004f 상자가 둘(왼쪽 카드 · 오른쪽 할 일 판) → 이어서 한 줄로
+    var L = apNavAll(r2), cur = L.filter(function (x) { return x.matches(me); })[0], n = L[L.indexOf(cur) + dir]; if (!n && dir > 0 && cur && cur.getAttribute('data-f') === 'pjProb') n = document.querySelector('[data-fk="apq-' + rid + '"]'); if (!n) return;   // 해결할 문제 다음 = 할 일 쓰는 줄(Enter 와 같음, 검사 F420)
+      // 수주 132: 같은 P\u004f 상자가 둘(왼쪽 카드 · 오른쪽 할 일 판) → 이어서 한 줄로
     focusQuiet(n); if (n.tagName === 'INPUT' || pohCellOf(n)) { try { n.select(); } catch (er) {} } else { var q = n.value.length; try { n.setSelectionRange(q, q); } catch (er) {} }
   };
   if (el.tagName === 'TEXTAREA') go(); else setTimeout(go, 0);   // 글 칸은 위에서 이미 저장함 → 바로 옮김(미루면 느린 PC 에서 이어 친 첫 글자가 사라졌음, 수주 186)

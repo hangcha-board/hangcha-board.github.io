@@ -99,7 +99,11 @@ html.sj.rd .ctabs>*{flex:none}
 .main.rdon.rdp .pjbar .bpres{height:28px;margin:0;padding:0 10px;font-size:12.5px}
 .main.rdon.rdp .pjbar .pjfind{flex:1 1 140px;min-width:0}
 .main.rdon.rdp .pjbar .pjfind input{min-width:0;width:100%}
-html.sj .main.rdon.rdp .apco{height:auto;min-height:34px;flex-wrap:wrap;padding-top:2px;padding-bottom:2px}   /* 업체 이름이 길면 띠가 두 줄로 커짐(수주 196, 검사 F397: 10-shell 의 높이 34px 이 이겨서 이름 · 메모가 띠 밖으로 떨어졌음) */
+html.sj .main.rdon.rdp .apco{height:auto;min-height:34px;padding-top:2px;padding-bottom:2px}
+html.sj .main.rdon.rdp .apco>.apcon{flex:0 1 auto;min-width:0;text-align:left}
+html.sj .main.rdon.rdp .apco>.apcon strong{min-width:0;line-height:21px;overflow-wrap:anywhere}
+html.sj .main.rdon.rdp .apco>:not(.apcon),html.sj .main.rdon.rdp .apco .apcoc{flex:none;white-space:nowrap}   /* 긴 이름은 이름만 줄을 바꾸고 ▾ · 급한 점 · 메모는 제자리(검사 F419) */
+   /* 업체 이름이 길면 띠가 두 줄로 커짐(수주 196, 검사 F397: 10-shell 의 높이 34px 이 이겨서 이름 · 메모가 띠 밖으로 떨어졌음) */
 html.sj.rd .pcvbar.rdpcv{display:flex;justify-content:center;margin:14px 0 0;padding:0}
 html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(--k-btn-bd);border-radius:var(--rd-r);background:var(--rd-paper);font:inherit;font-size:1em;font-weight:600;color:var(--rd-ink2)}
 @media (max-width:700px){
