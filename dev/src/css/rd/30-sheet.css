@@ -116,7 +116,7 @@
 .main.rdon .poh .pomc .pomtp.ro{display:block;padding:0 8px;font-size:13px;line-height:26px;color:var(--rd-ink3)}
 .main.rdon .poh .pomc .powaitp{height:26px;padding:0 8px;font-size:12px;line-height:26px}
 /* "○○ 공정이란?" = 공정 칸 옆 작은 ? 단추(글은 올리면) */
-.main.rdon .poh .pomc .poprcq{flex:none;width:18px;height:18px;margin:0 4px 0 0;padding:0;border:1px solid var(--rd-rule);border-radius:50%;background:var(--rd-paper);font-size:0;line-height:0;color:var(--rd-ink3);text-decoration:none;cursor:pointer}
+.main.rdon .poh .pomc .poprcq{flex:none;width:18px;height:18px;text-align:center;margin:0 4px 0 0;padding:0;border:1px solid var(--rd-rule);border-radius:50%;background:var(--rd-paper);font-size:0;line-height:0;color:var(--rd-ink3);text-decoration:none;cursor:pointer}
 .main.rdon .poh .pomc .poprcq::before{content:'?';font-size:11px;font-weight:700;line-height:16px}
 .main.rdon .poh .pomc .poprcq:hover{border-color:var(--rd-ink);color:var(--rd-ink)}
 /* 모델 빼기 = 줄 번호 옆, 올렸을 때만 */

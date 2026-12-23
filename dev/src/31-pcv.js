@@ -15,16 +15,20 @@ function rdPcvSync() { if (!RD) return; var w = rdPcvWant(); if (w === PCV) retu
  * 손가락 기기 판단은 (hover: none)만 믿지 않음: 삼성 인터넷 · S펜 기기는 hover가 된다고 답하는 경우가 있어 터치 점 수 · 굵은 포인터도 봄(사용자 12/19 "왜 안 보이냐, PC 버튼이") */
 function pcvTouch() { return TOUCH || (navigator.maxTouchPoints || 0) > 0 || !!(window.matchMedia && matchMedia('(any-pointer: coarse)').matches); }
 function pcvPhone() { var s = window.screen || {}; return pcvTouch() && (window.innerWidth <= 1100 || Math.min(s.width || 9999, s.height || 9999) <= 900); }
+/* 기기 화면 폭. 아이패드 · 아이폰은 가로로 돌려도 screen.width 가 짧은 변 그대로라(834) PC 화면이 필요보다 작게 열림(검사 F136) → 새 디자인은 가로일 때 긴 변으로.
+ * 가로인지는 기기 방향으로만 봄(창 가로세로 비율로 보면 화면 자판이 떴을 때 세로도 가로로 읽혀 쓰는 중에 배율이 튐) */
+function pcvLand() { var o = (window.screen || {}).orientation; return o && o.type ? /^landscape/.test(o.type) : Math.abs(+window.orientation || 0) === 90; }
+function pcvSw() { var s = window.screen || {}, w = s.width || 400; if (RD && pcvLand()) w = Math.max(w, s.height || 0); return Math.max(320, w); }
 function pcvMeta() {
   var m = typeof document !== 'undefined' && document.querySelector('meta[name="viewport"]'); if (!m) return;
-  var sw = Math.max(320, (window.screen || {}).width || 400), z = Math.min(1, Math.round(sw / PCV_W * 1000) / 1000);
+  var sw = pcvSw(), z = Math.min(1, Math.round(sw / PCV_W * 1000) / 1000);
   /* 수주 161(12/22 사용자 "폰이나 아이패드에서 확대 축소가 두 손가락으로 안 되는 거 같은데"): 가장 작은 배율을 여는 순간의 화면 폭으로 못 박아 둬서, 가로로 연 뒤 세로로 돌리면(폴드 펼침 → 접음도) 그 배율에 갇혀 더 안 줄었음 →
    * 못 박지 않음(브라우저가 화면 폭에 다 들어오는 데까지만 줄임) + 화면 폭이 바뀌면 처음 배율을 다시 맞춤. 두 손가락 확대는 5배까지 됨을 분명히 적음 */
   m.setAttribute('content', PCV ? 'width=' + PCV_W + ', initial-scale=' + z + ', minimum-scale=0.1, maximum-scale=5, user-scalable=yes' : 'width=device-width, initial-scale=1');   // PC 버전: 처음엔 PC 화면 전체가 폰 폭에 들어오게(벌려서 키움)
   pcvMeta.w = sw;
 }
 if (PCV) pcvMeta();
-if (typeof window !== 'undefined') window.addEventListener('resize', function () { if (PCV && Math.max(320, (window.screen || {}).width || 400) !== pcvMeta.w) pcvMeta(); });   // 돌리기 · 접기/펴기 때만(두 손가락 확대 · 자판 뜸은 화면 폭이 안 바뀌니 그대로)
+if (typeof window !== 'undefined') window.addEventListener('resize', function () { if (PCV && pcvSw() !== pcvMeta.w) pcvMeta(); });   // 돌리기 · 접기/펴기 때만(두 손가락 확대 · 자판 뜸은 화면 폭이 안 바뀌니 그대로)
 /* 배치에 쓰는 창 크기. 아이패드 · 아이폰 사파리는 두 손가락으로 키우면 window.innerWidth/innerHeight 가 '지금 보이는 만큼'으로 줄어들어, 키운 채 누르거나 쓰면 배치가 좁은 화면용으로 바뀜 →
  * 손가락 기기에선 화면 전체(html) 크기를 재서 씀. 재는 건 창 크기가 바뀔 때만 */
 var VWH = null;
@@ -34,9 +38,9 @@ function winW() { if (!pcvTouch()) return window.innerWidth; if (!VWH) vwhRead()
 function winH() { if (!pcvTouch()) return window.innerHeight; if (!VWH) vwhRead(); return Math.max(window.innerHeight, Math.round(VWH[1])); }
 /* 판 맨 아래 "모바일 버전 | PC 버전". PC 버전일 땐 화면이 작게 보이니 이 줄만 그만큼 키워 손가락으로 누를 수 있게 */
 function pcvBar() {
-  if (RD && pcvPhone() && ui.tab === 'board' && !ui.tplView && !ui.miniView) return '<div class="pcvbar rdpcv"' + (PCV ? ' style="font-size:' + Math.round(13 * Math.max(1, window.innerWidth / Math.max(320, (window.screen || {}).width || 400))) + 'px"' : '') + '><button type="button" data-a="pcvSet" data-v="' + (PCVU ? '0' : '1') + '">' + (PCVU ? '폰 화면으로 보기' : 'PC 화면으로 보기') + '</button></div>';
+  if (RD && pcvPhone() && ui.tab === 'board' && !ui.tplView && !ui.miniView) return RDM === 's' && !PCVU ? '' : '<div class="pcvbar rdpcv"' + (PCV ? ' style="font-size:' + Math.round(13 * Math.max(1, window.innerWidth / pcvSw())) + 'px"' : '') + '><button type="button" data-a="pcvSet" data-v="' + (PCVU ? '0' : '1') + '">' + (PCVU ? '원래 크기로 보기' : 'PC 화면으로 보기') + '</button></div>';
   if (SJ || (!PCV && !pcvPhone())) return '';
-  var sw = Math.max(320, (window.screen || {}).width || 400), k = PCV ? Math.max(1, window.innerWidth / sw) : 1;
+  var sw = pcvSw(), k = PCV ? Math.max(1, window.innerWidth / sw) : 1;
   var b = function (v, t) { var on = (v === '1') === PCV; return '<button type="button"' + (on ? ' class="on"' : '') + ' data-a="pcvSet" data-v="' + v + '" aria-pressed="' + on + '">' + t + '</button>'; };
   return '<div class="pcvbar"' + (k > 1 ? ' style="font-size:' + Math.round(13 * k) + 'px"' : '') + '>' + b('0', '모바일 버전') + '<span aria-hidden="true">|</span>' + b('1', 'PC 버전') + '</div>';
 }

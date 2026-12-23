@@ -13,7 +13,7 @@
 .main.rdon .aptb>.apcog+.apcog{margin-top:20px}
 
 /* 줄 = 종이 한 장 */
-.main.rdon .apr.rdb{position:relative;display:grid;grid-template-columns:calc(var(--rd-lw) * var(--rd-z)) var(--rd-tw);align-items:start;width:max-content;margin:10px 0 0;padding:0;border:1px solid var(--rd-edge);border-radius:var(--rd-r2);overflow:clip;contain-intrinsic-size:auto 480px}
+.main.rdon .apr.rdb{position:relative;display:grid;grid-template-columns:calc(var(--rd-lw) * var(--rd-z)) var(--rd-tw);align-items:start;width:calc(var(--rd-lw) * var(--rd-z) + var(--rd-tw) + 2px);box-sizing:border-box;margin:10px 0 0;padding:0;border:1px solid var(--rd-edge);border-radius:var(--rd-r2);overflow:clip;contain-intrinsic-size:auto 480px}
 .main.rdon .apr.rdb.closed{opacity:.72}
 /* 머리 줄 바탕 = 줄 맨 위를 가로지르는 먹색 띠(정보 표 머리 · 할 일 머리가 그 위에 얹힘). 높이 --rd-hh = 정보 표 머리 높이(두 줄로 꺾이면 52-sjap apFitCards 가 다시 적음) */
 .main.rdon .apr.rdb{--rd-hh:calc(34px * var(--rd-z));background:linear-gradient(var(--k-hd),var(--k-hd)) 0 0 / 100% var(--rd-hh) no-repeat var(--rd-paper)}

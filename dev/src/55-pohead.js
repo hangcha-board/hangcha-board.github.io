@@ -1240,7 +1240,7 @@ function pohNavList(row) { var L = [].filter.call(row.querySelectorAll('textarea
 /* 새 디자인(168r3): 모델 표는 요소 순서(모델명 · 수량 · 비고 · 사양 · PLM Code · 단가 · Main Tool)와 보이는 순서가 다름 → Enter · Tab 은 보이는 순서로(12/20 "키 순서 = 읽는 순서"):
  * 윗줄(모델명 → 방식 → 채널 · 인렛 수 → 판매 수량 → 단가 → 비고 → 장비명 → 사용 챔버 수 → Process → 공정) → 아랫줄 왼쪽(채널별 · 최대 처리 용량 · 처리 가스) → 아랫줄 오른쪽(연결 · 확인 필요 · 총 배기량) → PLM Code (→ 비고: 이름이 긴 표 .rdx 는 비고가 맨 아래 줄) */
 function rdNavRank(x) {
-  if (RDM !== 's') {   // 좁은 배치(168r4): 윗줄 → 단가 → 비고 → 사양(채널별 · 최대 처리 용량 · 처리 가스) → PLM Code → Main Tool(장비명 · 사용 챔버 수 · Process · 공정 · 총 배기량) → 연결 · 확인 필요
+  if (RDM !== 's' || RDN) {   // 좁은 배치(168r4): 윗줄 → 단가 → 비고 → 사양(채널별 · 최대 처리 용량 · 처리 가스) → PLM Code → Main Tool(장비명 · 사용 챔버 수 · Process · 공정 · 총 배기량) → 연결 · 확인 필요
     if (x.closest('.poplmb')) return 50;
     if (x.closest('.pomt')) return x.closest('.pomdt') ? 65 : 60;
     if (x.closest('.pomdl')) return 70;
@@ -1266,7 +1266,7 @@ function rdNavSort(L) {
   }
   return out;
 }
-function rdNavSide(x) { return RDM !== 's' ? '' : x.closest('.pomt, .pomdl') ? 'R' : x.closest('.pombx') ? 'L' : ''; }   // 모델 표 안: 우리 장비 쪽 | Main Tool 쪽
+function rdNavSide(x) { return RDM !== 's' || RDN ? '' : x.closest('.pomt, .pomdl') ? 'R' : x.closest('.pombx') ? 'L' : ''; }   // 모델 표 안: 우리 장비 쪽 | Main Tool 쪽
 function pohKeyOf(x) { return x.getAttribute('data-fk') ? '[data-fk="' + x.getAttribute('data-fk') + '"]' : sjFxKey(x); }
 function pohVal(el) {
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), dc = el.getAttribute('data-c'); if (!c) return el.value;
