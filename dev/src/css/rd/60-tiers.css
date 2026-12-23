@@ -98,6 +98,7 @@ html.rd .main .mcard:not(.tcard){--k-hd:var(--rd-l2)}   /* 간단히 보기의 �
 /* ── 프레젠테이션(r18부터 Dashboard 와 같은 배치 · 같은 계층, 읽기 전용) ── 빈 칸을 뺀 자리에 남는 조각만 정리 */
 html.sj.rd.pres .main.rdon .poh .posur>.presv{visibility:visible}   /* 빈 칸은 글만 숨기고 줄 사이 선은 끝까지 */
 html.sj.rd.pres .main.rdon .poh .posur>.presv>*{visibility:hidden}
+html.sj.rd.pres .main.rdon .poh .posuh>.presv{color:transparent}   /* 모든 항차에서 빈 칸의 머리 이름(면은 끝까지, 192) */
 html.sj.rd.pres .main.rdon .poh .poprcq{display:none}   /* 누를 수 없는 "?" */
 @layer rdtop{html.sj.sj.rd.pres .main.rdon .poh .pon>.ponin{background:transparent!important;border-color:transparent!important;box-shadow:none!important}}   /* "몇 2 항차" 숫자 칸의 상자 */
 html.sj.rd.pres .main.rdon .poh .pow{display:none}   /* 합이 맞음(✓) · 안 맞음 글은 프레젠테이션에서 둘 다 숨음 → 줄째 뺌(빈 줄이 남았음, 검사 F257) */
@@ -132,7 +133,15 @@ html.sj.rd.presnw .presnote{margin-top:8px;height:96px}
 /* PC 화면을 줄여 보는 동안(폰 · 폴드에서 "PC 화면으로 보기"): 위쪽 줄은 손가락으로 누를 크기 */
 html.sj.rd.pres .presbar{zoom:var(--pcvk,1)}
 html.sj.rd.pres:not(.presnw) .main{padding-top:calc(44px * var(--pcvk,1))}
+/* 노트북 폭(표가 폭에 맞춰 줄어드는 곳): 양옆 어두운 테가 표 자리를 뺏어 발표 글씨가 평소보다 작았음 → 테 없이 끝까지, 위 띠와 아래 노트만 어둡게(192, 검사 F255) */
+@media (max-width:1880px){
+  html.sj.rd.pres:not(.presnw) .main{padding-left:0;padding-right:0;padding-bottom:0;gap:0}
+  html.sj.rd.pres:not(.presnw) :is(.bscroll,.presnote),html.sj.rd.pres:not(.presnw) .main>.rail{border-radius:0;box-shadow:none}
+  html.sj.rd.pres:not(.presnw) .main>.rail{border-right:1px solid var(--rd-edge)}
+  html.sj.rd.pres:not(.presnw) .presnote{margin-top:0;border-width:1px 0 0}
+}
 html.sj.rd.pres .rail .coplus{display:none!important}
+@layer rdtop{html.sj.sj.rd.pres .spbad{box-shadow:none!important;text-decoration:none!important}}   /* 표기 경고 테도 쓰는 사람용(192) */
 /* ── r19 자잘한 것 ── */
 /* 떠 있는 창(Set-up 상세일정 · 공정이란?)의 머리도 진하게(검사 F201). 창 테 안쪽 끝까지 */
 @layer rdtop{

@@ -18,7 +18,7 @@ function tkpPane() { var b = document.querySelector('.main.board > .bpane'); var
 function tkpAvail() {
   var b = tkpPane(); if (b) return b.clientWidth;
   var rw = TNAV ? 0 : railOff() ? 18 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-w')) || 256;   // 처음 그리기 전 · 프레젠테이션에서 나올 때 = 어림(그린 뒤 tkpFix 가 실제 폭으로 다시 봄)
-  if (RD && typeof presOn === 'function' && presOn()) rw = railOff() ? 24 : rw + 36;   // 프레젠테이션 틀 여백 12씩 + 목록 사이 12(69-pres.css)
+  if (RD && typeof presOn === 'function' && presOn()) rw = presNarrow() ? 16 : winW() <= 1880 ? (railOff() ? 0 : rw) : railOff() ? 24 : rw + 36;   // 프레젠테이션 틀 여백(rd/60-tiers.css): 좁은 폭 8씩, 노트북 폭 없음, 그 위 12씩 + 목록 사이 12
   return winW() / curZoom() - rw;
 }
 function tkpAvailH() {   // 탭 줄 아래 높이
@@ -59,6 +59,15 @@ var PR_W = 1527;   // A3 가로 안쪽 폭(420 − 16mm). 지금 앱 종이 배�
 var PR_H = 980;   // A3 가로 한 쪽 안쪽 높이 1062 에서 제목 · 업체 줄 뺀 것
 function prHead() { if (RD) rdHeadH([].slice.call(document.querySelectorAll('.aptb .apr.rdb'))); }   // 머리 줄 높이는 종이 폭에서 다시 잼(검사 F249: 창에서 두 줄이던 높이가 종이에 남아 할 일 머리만 두꺼웠음). 끝난 뒤엔 창 폭에서 다시
 function prTall() { [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.toggle('prtall', c.getBoundingClientRect().height / (window.ZM || 1) > PR_H); }); }
+/* 여러 쪽에 걸친 P\u004f 는 쪽마다 맨 위에 업체 · P\u004f 번호 한 줄을 되풀이(192, 검사 F251: 둘째 쪽이 "5항차" 부터 시작해 어느 P\u004f 인지 몰랐음). 표 머리(table-header-group)만 쪽마다 되풀이되므로 인쇄하는 동안만 표로 감쌌다가 풂 */
+function prRep(on) {
+  [].forEach.call(document.querySelectorAll('.prrepw'), function (w) { var c = w.querySelector(':scope > .apr'); if (c) w.parentNode.insertBefore(c, w); w.remove(); });
+  if (on && RD) [].forEach.call(document.querySelectorAll('.aptb .apr.prtall'), function (c) {
+    var o = IX.cs[c.getAttribute('data-id')], co = o && IX.company[o.companyId]; if (!o) return;
+    var w = document.createElement('div'), h = document.createElement('div'); w.className = 'prrepw'; h.className = 'prrep'; h.textContent = (co ? co.name + ' · ' : '') + caseTitle(o);
+    c.parentNode.insertBefore(w, c); w.appendChild(h); w.appendChild(c);
+  });
+}
 if (SJ) {
   window.addEventListener('beforeprint', function () {
     if (tkpPrint || !document.querySelector('.main.sj.ap .aptb')) return;
@@ -66,10 +75,10 @@ if (SJ) {
     var k = keepTake(true);
     tkpPrint = 1; document.documentElement.classList.add('prn'); window.__apSync = 1; try { keepRender(); } finally { window.__apSync = sync; }
     prKeep = k;   // 종이에 안 나오는 칸(새 디자인의 찾기 칸)은 인쇄하는 동안 초점이 풀림 → 끝난 뒤 되돌림
-    prTop = top; prHead(); prTall();
+    prTop = top; prHead(); prTall(); prRep(true);
   });
   window.addEventListener('afterprint', function () {
-    if (!tkpPrint) return; tkpPrint = 0; document.documentElement.classList.remove('prn'); keepRender(); prHead();
+    if (!tkpPrint) return; prRep(false); tkpPrint = 0; document.documentElement.classList.remove('prn'); keepRender(); prHead();
     if (prKeep && (!document.activeElement || document.activeElement === document.body)) { evHold = true; try { keepPut(prKeep); } finally { evHold = false; } }
     prKeep = null;
     var b = document.querySelector('.bscroll'); if (b) b.scrollTop = prTop;

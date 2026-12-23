@@ -15,10 +15,13 @@ function presBar() {
   return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +
     presRailBtn() + '<button type="button" class="presx" data-a="presOff" title="닫고 판으로 돌아가기">닫기 <kbd>Esc</kbd></button></div>' + presNoteHtml();
 }
+/* 틀 모양(여백 · 목록 자리)은 그리기 전에 먼저 씌움. 그린 뒤에 씌우면 옛 폭으로 잰 표가 화면보다 넓어짐(192) */
+function presCls() { var on = presOn(), k = document.documentElement.classList; k.toggle('pres', on); k.toggle('presnw', presNarrow()); return on; }
 ACT.presOn = function (el, e) {
   if (e) e.stopPropagation(); closeFloat(); tplLeave(); ui.pop = null; ui.menu = false; ui.editCase = ''; ui.editItem = ''; ui.add = null; ui.linkFrom = ''; ui.cur = null; ui.pres = 1; ui.presRail = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (typeof remHide === 'function') remHide();
   if (typeof applyRailOff === 'function') applyRailOff();   // 좁은 창(새 디자인은 목록이 띠)에서도 프레젠테이션은 제 목록 기억대로
+  if (RD) presCls();
   render(); var b = document.querySelector('.bscroll'); if (b) b.scrollTop = 0;
 };
 /* 왼쪽 목록 접기 · 펴기(12/20 사용자 "좌측 리스트도 프레젠테이션 화면에서 접었다 폈다 할 수 있게"): 띠 단추 · Ctrl+\\, 평소 접기와 같은 기억(hc_railoff) */
@@ -30,11 +33,11 @@ document.addEventListener('click', function (e) {
   if (e.target.closest('.rail') && !e.target.closest('.ri[data-a], .rco .ri, .rk, .rall')) return;
   setTimeout(function () { ui.presRail = false; applyRailOff(); var b = document.querySelector('.presbar .presrl'); if (b) b.outerHTML = presRailBtn(); }, 0);
 }, true);
-ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; presZoom(1); if (typeof applyRailOff === 'function') applyRailOff(); render(); };
+ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; presZoom(1); if (typeof applyRailOff === 'function') applyRailOff(); if (RD) presCls(); render(); };
 function presOn() { return !!(SJ && ui.pres && !ui.tplView && !tkpPrint); }   // 인쇄하는 동안은 꺼짐(66-tkp.js beforeprint): 종이에는 보던 업체 · P\u004f 를 평소 판 모양으로
 /* 그린 뒤(30-core render): 칸 모양만 바꿈. 끄면 다음 그리기에서 원래대로 */
 function presPaint(root) {
-  var on = presOn(); document.documentElement.classList.toggle('pres', on); document.documentElement.classList.toggle('presnw', presNarrow()); presTouch(on);
+  var on = presCls(); presTouch(on);
   [].forEach.call((root || document).querySelectorAll('.bscroll input, .bscroll textarea, .bscroll select'), function (x) {
     if (on) {
       if (x.tagName === 'SELECT') { if (!x.value) { var op = x.querySelector('option[value=""]'); if (op) { if (!op.hasAttribute('data-t')) op.setAttribute('data-t', op.textContent); op.textContent = '—'; } } }
@@ -91,6 +94,7 @@ function presTrim(root) {
   /* P\u004f 줄(.apr)은 그 줄 차례에 따로(52-sjap apFitCards → presTrim(줄)). 화면 전체로 부를 땐 아직 안 맞춘 줄 안은 건드리지 않음 */
   if (!(sc.classList && sc.classList.contains('apr'))) { var sc0 = sc; sc = { querySelectorAll: function (q) { return [].filter.call(sc0.querySelectorAll(q), function (e) { var a = e.closest('.aptb .apr'); return !a || a.classList.contains('apfit'); }); } }; }
   var hide = function (e) { if (e) e.classList.add('presh'); };
+  if (RDM) presWait(sc, hide);
   /* Set-up 표: 줄이 다 비면 그 줄째, 일부만 비면 자리만 비움(격자 열이 안 어긋나게) */
   [].forEach.call(sc.querySelectorAll('.posu .posur[data-id]'), function (r) { var F = r.querySelectorAll(PRES_F), on = [].some.call(F, function (y) { return !presEmpty(y); });
     [].forEach.call(r.children, function (c) { if (!on) hide(c); else if (c.matches('.posuc') && !c.querySelector('.sudfixed') && ![].some.call(c.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })) c.classList.add('presv'); });
@@ -140,7 +144,32 @@ function presTrim(root) {
     if (sum) { var T = sum.querySelector('.potot'), A = sum.querySelector('.poamt'), tz = T && T.classList.contains('z'), az = A && A.classList.contains('z'); if (tz && az) hide(sum); else { if (tz) T.classList.add('presv'); if (az) A.classList.add('presv'); } }
     if (!any) hide(g.closest('.pob'));
   });
+  if (RDM) presHeads(sc, hide);
   [].forEach.call(sc.querySelectorAll('.trkc.pomode'), function (m) { var sep = m.querySelector('.pomsep'); if (sep && [].some.call(m.querySelectorAll('select'), presEmpty)) sep.classList.add('presv'); });
+}
+/* 새 디자인: 아직 못 정한 값 자리의 안내 글("공정을 선택하세요 →" · "Process 먼저")은 발표에서 뺌. 옆에 켠 체크(세정 가스 포함)가 있으면 안내 글만, 없으면 이름표까지(192, 검사 F256) */
+function presWait(sc, hide) {
+  [].forEach.call(sc.querySelectorAll('.pogswait, .pogsro.z'), function (w) { var box = w.closest('.pomdp'), on = box && [].some.call(box.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); }); hide(on || !box ? w : box); });
+  [].forEach.call(sc.querySelectorAll('.powaitp'), function (w) { hide(w.closest('.poc') || w); });
+}
+/* 새 디자인: 선적 · Set-up 도 칸 이름이 머리 줄(좁은 폭은 칸 위 이름표)에 따로 있음 → 모든 항차에서 빈 칸은 머리 이름도, 한 항차에서만 빈 칸은 그 이름표만 뺌. 아무것도 안 적힌 선적은 통째로(192, 검사 F256) */
+function presHeads(sc, hide) {
+  var gone = function (x) { return !x || x.classList.contains('presv') || x.classList.contains('presh'); };
+  [].forEach.call(sc.querySelectorAll('.pob2'), function (g) {
+    var R = [].slice.call(g.querySelectorAll('.polines > .poln[data-id]')), hd = g.querySelector('.polines > .poh0'), any = false;
+    R.forEach(function (r) {
+      var q = r.querySelector(':scope > .pomq'), d = r.querySelector(':scope > .podest'), y = r.querySelector(':scope > .podays');
+      var F = q ? [].slice.call(q.querySelectorAll(PRES_F)) : []; if (q && (F.length ? F.every(presEmpty) : !/[^\s—]/.test(q.textContent))) q.classList.add('presv');
+      if (d && (d.querySelector('.poneed') || !/[^\s—]/.test(d.textContent))) d.classList.add('presv');
+      if (y && gone(r.querySelector(':scope > [data-f="pjShip"]')) && gone(r.querySelector(':scope > [data-f="date"]'))) y.classList.add('presv');
+    });
+    if (hd) ['', '.pomq', '.pomode', '[data-f="pjShip"]', '', '[data-f="date"]', '.podest'].forEach(function (k, i) { if (!k || !hd.children[i]) return; if (R.every(function (r) { return gone(r.querySelector(':scope > ' + k)); })) hd.children[i].classList.add('presv'); else any = true; });
+    if (hd && !any && R.length < 2 && !g.querySelector('.popty > .pof:not(.presh)') && !g.querySelector('.poplmro')) hide(g);
+  });
+  [].forEach.call(sc.querySelectorAll('.posu'), function (g) {
+    var R = [].filter.call(g.querySelectorAll('.posur[data-id]'), function (r) { return !gone(r.children[0]); }), hd = g.querySelector('.posuh'); if (!hd || !R.length) return;
+    for (var i = 1; i < 5; i++) if (hd.children[i] && R.every(function (r) { return gone(r.children[i]); })) hd.children[i].classList.add('presv');
+  });
 }
 /* 슬라이드 노트(12/20 사용자 "프레젠테이션에서만 슬라이드 노트 하나 넣어 줘 · 아래에다가"): 종이 아래 칸 하나, 여기만 쓸 수 있음.
  * 슬라이드 = 지금 보는 화면(전체 / 업체 / PO)마다 따로 기억 → meta().presNote[열쇠] (새 칸, 더하기만). 쓰는 대로 저장(화면은 안 다시 그림) */

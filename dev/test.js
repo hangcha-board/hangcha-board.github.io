@@ -2683,7 +2683,7 @@ T['수주 186: 느린 PC 에서 Enter · Tab 바로 뒤에 이어 친 글자 = �
     const c = await p.context().newCDPSession(p), K = (k) => { const m = { Enter: ['Enter', 13, '\r'], Tab: ['Tab', 9] }[k], o = m ? { key: m[0], code: m[0], windowsVirtualKeyCode: m[1], text: m[2] } : { key: k, text: k, windowsVirtualKeyCode: k.charCodeAt(0) }; return [c.send('Input.dispatchKeyEvent', { type: 'keyDown', ...o }), c.send('Input.dispatchKeyEvent', { type: 'keyUp', ...o })]; };
     const F = await p.evaluate(() => { const a = document.querySelector('.apr[data-id="a2"] .poh') || document.querySelector('.apr .poh'); return [...a.querySelectorAll('input.pgi,textarea.pgi,input.trkin,textarea.apf')].filter(x => x.getBoundingClientRect().width && !x.readOnly && !x.disabled).map(x => x.dataset.fk).filter(Boolean); });
     await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); const bad = []; let n = 0;
-    for (const key of ['Enter', 'Tab']) for (const fk of F) { const l = p.locator('[data-fk="' + fk + '"]:visible').first(); if (!await l.count()) continue; await l.scrollIntoViewIfNeeded(); await l.click(); await Promise.all([...K(key), ...K('8')]); await Z(120);
+    for (const key of ['Enter', 'Tab']) for (const fk of F) { const l = p.locator('[data-fk="' + fk + '"]:visible').first(); if (!await l.count()) continue; await l.scrollIntoViewIfNeeded().catch(() => l.scrollIntoViewIfNeeded()); await l.click(); await Promise.all([...K(key), ...K('8')]); await Z(120);
       const r = await p.evaluate(() => { const a = document.activeElement; return [a.dataset.fk || a.tagName, a.value, a.tagName]; }); if (/INPUT|TEXTAREA/.test(r[2]) && r[0] !== fk) { n++; if (r[1] !== '8') bad.push(key + ' ' + fk + ' → ' + r.join(' ')); } await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); if (await p.locator('.ov:visible,.sudpop:visible').count()) await p.keyboard.press('Escape'); }
     assert.ok(n > 20, '본 칸 ' + n); assert.deepEqual(bad, []);
     const q = p.locator('.poh input.trkin[data-f="qty"]:visible').last(), qf = await q.getAttribute('data-fk'), id = qf.split('-')[1]; await q.scrollIntoViewIfNeeded(); await q.click(); await p.keyboard.press('Control+A'); await Promise.all([...K('3'), ...K('Enter'), ...K('5'), ...K('Enter')]); await Z(400); assert.equal((await h.doc()).cases.find(x => x.id === id).qty, '5', '빠르게 3 Enter 5 Enter');
@@ -6361,6 +6361,28 @@ T['수주 191: 현황판 — 두 번 눌러도 누른 그 줄만, 안 한 일은
   assert.deepEqual((await h.doc()).meta.find(x => x.id === 'meta').duty.slice(-2).map(x => [x.t, x.d]), [['새팀', '새일'], ['둘째팀', '']], '줄이 안 갈라지고 이어짐');
   await p.locator('[data-fk="duty-0-t"]').click(); await p.keyboard.press('End'); await p.keyboard.type('x'); await p.keyboard.press('Tab'); assert.equal(await act(), 'duty-0-d');
   assert.deepEqual(h.errors, []); await h.close();
+};
+T['수주 192: 새 디자인 — 프레젠테이션은 값이 없는 선적 · Set-up 칸의 이름도 뺌(F256), 노트북 폭에서 글씨가 평소와 같음(F255) · 표기 경고는 아랫글을 안 덮고 발표 · 종이에는 안 나옴(F062) · 긴 PO 는 쪽마다 PO 번호(F251)'] = async () => {
+  const d = apDoc(), a2 = d.cases.find(c => c.id === 'a2'); d.cases = d.cases.filter(c => c.parent !== 'a2'); Object.assign(a2, { pjMods: [{ m: 'M-20', q: '5' }], pjMv: 1, model: 'M-20', qty: '5', pjKind: 'chi', pjAgent: 'omega fab', suWhen: '2027.2월 1주' }); ['pjCountry', 'pjPlace', 'pjPlant', 'pjFab', 'pjShip', 'date', 'mode', 'pjInco'].forEach(k => delete a2[k]);
+  let mt = d.meta.find(x => x.id === 'meta'); if (!mt) d.meta.push(mt = { id: 'meta', u: 1 }); mt.spell = [{ w: 'OMEGA FAB' }];
+  const a1 = d.cases.find(c => c.id === 'a1'), lot = d.cases.find(c => c.parent === 'a1'); if (lot) for (let i = 0; i < 26; i++) d.cases.push(Object.assign(JSON.parse(JSON.stringify(lot)), { id: 'ln' + i, order: 50 + i, name: (i + 9) + '항차' }));
+  for (const [w, hh] of [[1504, 860], [752, 900], [360, 780]]) {
+    const h = await sjOpen({ doc: d, rd: true, ap: true, tkp: true, touch: w < 800, viewport: { width: w, height: hh } }), p = h.page, Z = (n) => p.waitForTimeout(n || 220); await Z(700);
+    /* 표기 경고: 고객사 칸 밑에 자리를 내고 그 안에 */
+    await p.evaluate(() => document.querySelector('.apr[data-id="a2"] .poags').scrollIntoView({ block: 'center' })); await Z(500);
+    const cov = await p.evaluate(() => { const s = document.querySelector('.apr[data-id="a2"] .poags').nextElementSibling; if (!s || !s.classList.contains('spwarn')) return 'x'; const b = s.getBoundingClientRect(); return [...document.querySelectorAll('.apr[data-id="a2"] :is(.pok,select,textarea,input)')].filter(e => { if (!e.checkVisibility() || e === s.previousElementSibling || e.closest('.poagc')) return false; const k = e.getBoundingClientRect(); return k.width && k.left < b.right - 1 && k.right > b.left + 1 && k.top < b.bottom - 2 && k.bottom > b.top + 2; }).map(e => e.className + (e.value || e.textContent)).join(); }); assert.equal(cov, '', w + ' 경고가 덮은 것');
+    const z = () => p.evaluate(() => { const m = document.querySelector('.main'), e = m.querySelector('.poh'); return +getComputedStyle(m).getPropertyValue('--rd-z') || 1; }), z0 = await z();
+    await p.locator('[data-a="presOn"]:visible').first().click(); await Z(900); assert.ok(await z() >= z0 - 0.002, w + ' 발표 글씨 ' + await z() + ' < ' + z0);
+    assert.equal(await p.locator('.bscroll .spwarn').count(), 0);
+    const names = await p.evaluate(() => { const R = document.querySelector('.apr[data-id="a2"]'), o = [], see = e => e.checkVisibility({ visibilityProperty: true }) && getComputedStyle(e).color !== 'rgba(0, 0, 0, 0)'; R.querySelectorAll('.poh0>span,.posuh>span').forEach(e => { if (see(e) && e.getBoundingClientRect().width && e.textContent.trim()) o.push(e.textContent.trim()); }); R.querySelectorAll('.poln:not(.poh0)>.trkc,.posur:not(.posuh)>.posuc').forEach(e => { if (!see(e)) return; const c = getComputedStyle(e, '::before').content; if (c && c !== 'none' && c !== '""') o.push(c.replace(/"/g, '')); }); return o; });
+    assert.ok(names.some(x => /모델명/.test(x)) && names.includes('시기'), w + ' ' + names.join()); assert.ok(!names.some(x => /운송|출하일|도착|인원|상태|컨펌/.test(x)), w + ' 값 없이 남은 이름: ' + names.join());
+    if (w === 1504 && lot) {   // 종이: 한 쪽보다 긴 PO 는 쪽마다 되풀이되는 줄, 끝나면 원래대로
+      await p.keyboard.press('Escape'); await Z(500); const n = await p.locator('.aptb .apr').count(); await p.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); await Z(200);
+      assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.prrepw')].map(e => [getComputedStyle(e.firstChild).display, e.lastChild.dataset.id, /\S+ · \S+/.test(e.firstChild.textContent)])), [['table-header-group', 'a1', true]]); assert.equal(await p.locator('.spwarn').count(), 0);
+      await p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await Z(400); assert.equal(await p.locator('.prrepw,.prrep').count(), 0); assert.equal(await p.locator('.aptb .apr').count(), n); assert.equal(await p.locator('.apr[data-id="a2"] .spwarn').count(), 1);
+    }
+    assert.deepEqual(h.errors, []); await h.close();
+  }
 };
 
 (async () => {

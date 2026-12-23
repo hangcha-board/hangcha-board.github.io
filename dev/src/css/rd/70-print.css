@@ -30,3 +30,6 @@ html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.rdtk{flex:none;width:var(--rd-tw)}
   html.sj.sj.rd .main.board :is(.wkcopy,.wkb,.wkthis,.dutynew,.specnew,.spnew,.memonew){display:none!important}
 }
 @layer rdtop{ @media print{ html.sj.sj.rd:is(html),html.sj.sj.rd body,html.sj.sj.rd .main.board,html.sj.sj.rd .main.board :is(.bpane,.bscroll,.bd){background:#fff!important} } }
+/* 여러 쪽에 걸친 PO: 쪽마다 맨 위에 업체 · PO 번호(66-tkp.js prRep, 192) */
+html.rd.prn .prrepw{display:table;width:100%;table-layout:fixed}
+html.rd.prn .prrepw>.prrep{display:table-header-group;break-inside:avoid;font-size:11.5px;font-weight:600;line-height:20px;color:var(--rd-ink)}
