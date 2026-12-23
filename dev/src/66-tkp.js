@@ -90,7 +90,7 @@ function tkpFix() {
   if (++tkpFixN > 2) { tkpFixN = 0; return; }   // 폭이 경계에서 오락가락해도 끝없이 돌지 않게
   if (composing || typing() && !RD && !untouched(document.activeElement)) pendingRender = true; else keepRender();   // 새 디자인: 칸을 고치던 중에 폴드를 접거나 화면을 돌려도 바로 새 배치로(검사 F107: 할 일 판이 화면 밖에 남았음). 한글 조합 중이면 끝난 뒤에
 }
-if (SJ) window.addEventListener('resize', function () { clearTimeout(tkpFix.t); tkpFix.t = setTimeout(function () { tkpFix(); if (RD) rdTopBack(); }, 80); });
+if (SJ) window.addEventListener('resize', function () { clearTimeout(tkpFix.t); tkpFix.t = setTimeout(function () { if (typeof presNwSync === 'function') presNwSync(); tkpFix(); if (RD) rdTopBack(); }, 80); });
 /* 새 디자인: 폴드를 접거나 펴고 아이패드를 돌려도 보던 자리 그대로(r21, 검사 F140: 굴린 px 만 남아서, 짧은 배치에서 보던 2번 PO 가 긴 배치에서는 1번 PO 한가운데였음).
  * 굴릴 때마다 맨 위에 보이던 PO · 구역 · 그 안에서의 비율을 적어 두고, 폭이 바뀐 뒤 그 자리로. 폭이 바뀌는 동안 저절로 굴러간 것은 안 적음 */
 var rdTop = null, rdTopW = 0, rdTopHold = -1;   // rdTopHold = 폭이 바뀐 뒤 맞춰 놓은 자리. 판 끝이라 더 못 굴려 다른 구역이 맨 위에 보여도, 손으로 굴리기 전까지는 보려던 자리를 기억(다시 펴면 처음 보던 곳)

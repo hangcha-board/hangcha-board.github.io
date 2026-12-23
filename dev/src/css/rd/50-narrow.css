@@ -346,3 +346,16 @@ html.rd .main.board:is(.rdv,.rdp) .bend{height:96px}
 /* 위 알림 줄(구글 연결 끊김 · 저장 못 함 · 자료 못 읽음): 굵은 제목은 한 줄로, 폰에서는 제목 줄 · 설명과 단추 줄로 나눔. 전에는 제목이 두어 자 폭으로 네 줄 */
 html.rd .bar>strong{flex:none}
 @media (max-width:700px){ html.rd .bar{flex-wrap:wrap;gap:3px 8px} html.rd .bar>strong{flex:1 1 100%} html.rd .bar>span{flex:1 1 160px;min-width:0} }
+
+/* 폰: Major PJT 첫 칸은 붙박이를 풂(번호만 붙음). 번호 44 + 첫 칸 170 이 늘 붙어 있어 다른 칸이 한 번도 통째로 안 보였음(검사 F274) */
+@media (max-width:700px){ html.sj.rd .mpj .f1{left:auto} }
+
+/* 폰: 간단히 보기(.rdon 이 안 붙는 화면)도 전체 화면처럼 제목 한 줄, 그 밑에 프레젠테이션 · 찾기(검사 F279: 찾기가 제목을 덮고 단추는 탭 줄 밑에 깔렸음) */
+@media (max-width:700px){
+  html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjtop{position:static;height:auto;margin:0 0 6px;pointer-events:auto}
+  html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjtop>.pjbar{position:static;flex-wrap:wrap;gap:6px}
+  html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjbar>.pjsp{display:none}
+  html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjbar .bpres{height:28px;margin:0;padding:0 10px;font-size:12.5px}
+  html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjbar .pjfind{flex:1 1 140px;min-width:0}
+  html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjbar .pjfind input{min-width:0;width:100%}
+}

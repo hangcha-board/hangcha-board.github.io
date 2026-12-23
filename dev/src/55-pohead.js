@@ -714,7 +714,7 @@ function pohMChHtml(c, M, i, live) {
   var x = M[i], nC = Math.min(parseInt(pohModSpecV(c, x, 'ch'), 10) || 0, 12); if (!nC) return '';
   var S = pohMChOf(c, M, i), A = S.chT || [], L = function (n) { return 'GST 모델명 ' + (i + 1) + ' ' + n; }, st = '', h = '';
   h += '<span class="pomdl pobrr">'; if (nC >= 2) h += pohPair('', '연결', '채널들이 어디에 물리는지', '', ' data-mr', pohMSel(c, i, null, 'cn', S.cn || '', POH_CN, '', L('채널 연결'), live));
-  h += pohPair('w', '확인 필요', '채널 사양에서 아직 확인할 것 (메모)', '', ' data-mr', '<textarea rows="1" class="pgi potq pota autoh' + (S.chQ ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '--chQ" data-id="' + c.id + '" data-k="' + i + '" data-f="chQ" data-c="pohMChSet" placeholder="확인 필요" aria-label="' + esc(L('확인 필요')) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>' + esc(S.chQ || '') + '</textarea>');   // 수주 105: 메모 = 줄바꿈 글 칸(12/20 사용자 "…기술팀 확인..." 잘림 그림 "아씨", 99 비고와 같게)
+  h += pohPair('w', RD ? '더 확인할 것' : '확인 필요', '채널 사양에서 아직 확인할 것 (메모)', '', ' data-mr', '<textarea rows="1" class="pgi potq pota autoh' + (S.chQ ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '--chQ" data-id="' + c.id + '" data-k="' + i + '" data-f="chQ" data-c="pohMChSet" placeholder="확인 필요" aria-label="' + esc(L('확인 필요')) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>' + esc(S.chQ || '') + '</textarea>');   // 수주 105: 메모 = 줄바꿈 글 칸(12/20 사용자 "…기술팀 확인..." 잘림 그림 "아씨", 99 비고와 같게)
   h += '</span>';   // 12/20 사용자 "너무 세로로 길다" → 연결 · 확인 필요 메모를 한 줄에, 그 아래 채널별 표
   for (var j = 0; j < nC; j++) {
     var lh = pohChSplit(A[j]), LJ = function (n) { return L('채널 ' + (j + 1) + ' ' + n); };
@@ -1402,7 +1402,11 @@ function pohLotPop(P) {
 function pohLotDelEls(id, k) {
   var q = function (sel) { return [].slice.call(document.querySelectorAll(sel)); };
   if (k >= 0) return q('.poh .posub[data-id="' + id + '"][data-k="' + k + '"]');
-  return q('.poh .poln[data-id="' + id + '"]').concat(q('.rail .ri[data-id="' + id + '"]'), q('.bd .crow[data-id="' + id + '"]'));
+  return pohLotEls(id).concat(q('.rail .ri[data-id="' + id + '"]'), q('.bd .crow[data-id="' + id + '"]'));
+}
+/* 항차를 지우면 판에서 같이 사라지는 것 = ② 선적 줄 · ③ Set-up 줄 · 그 항차 할 일 묶음(검사 F273: 선적 줄에만 테가 있어 할 일까지 지워지는 걸 몰랐음). 새 디자인 Set-up 줄은 제 상자가 없어(display:contents) 그 안 칸들 */
+function pohLotEls(id) {
+  var out = []; [].forEach.call(document.querySelectorAll('.poh .poln[data-id="' + id + '"], .poh .posur[data-id="' + id + '"], .aplot[data-id="' + id + '"]'), function (e) { if (getComputedStyle(e).display === 'contents') out.push.apply(out, e.children); else out.push(e); }); return out;
 }
 ACT.pohLotDel = function (el, e) {
   if (e) e.stopPropagation(); ui.pop = null;

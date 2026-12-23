@@ -1136,7 +1136,7 @@ function markEls(kind, id) {
     var ids = [c.id].concat(isLot(c) ? [] : lotsOfOrder(c).map(function (x) { return x.id; })), rows = [];
     ids.forEach(function (x) { rows = rows.concat(q('.bd .crow[data-id="' + x + '"]')); out = out.concat(q('.rail .ri[data-id="' + x + '"]')); });
     out = out.concat(q('.bd .mcard[data-id="' + c.id + '"]'));   // 간단히 보기 카드째
-    if (SJ && apOn() && !ui.miniView) { if (!isLot(c)) out = out.concat(q('.bd .apr[data-id="' + c.id + '"]')); else out = out.concat(q('.bd .poh .poln[data-id="' + c.id + '"]')); }   // 가운데 판의 P\u004f 카드째 · 항차 줄(r19, 검사 F225: 목록에서 지울 때 판에는 테가 없었음)
+    if (SJ && apOn() && !ui.miniView) { if (!isLot(c)) out = out.concat(q('.bd .apr[data-id="' + c.id + '"]')); else out = out.concat(pohLotEls(c.id)); }   // 가운데 판의 P\u004f 카드째 · 항차 줄(r19, 검사 F225: 목록에서 지울 때 판에는 테가 없었음)
     var g = rows[0] && rows[0].parentNode;   // 카드 안의 줄이 전부 지워지면 카드째로 표시
     if (g && g.classList.contains('cgrp') && g.querySelectorAll('.crow').length === rows.length && rows.every(function (r) { return r.parentNode === g; })) out.push(g); else out = out.concat(rows);
   }
@@ -1626,11 +1626,14 @@ function coMemoPopHtml(p) {
 }
 /* 수주 174(검사 F158): 업체 메모는 치는 순간 저장이라 Esc 가 버린 글을 못 되돌렸음 → 칸에 들어올 때 글을 기억했다가 Esc 면 그 글로 되돌려 저장("모든 글 칸 Esc = 원상복구") */
 if (typeof document !== 'undefined') {
-  document.addEventListener('focusin', function (e) { var t = e.target; if (t && t.matches && t.matches('[data-i="coMemoIn"]') && t.__v0 == null) t.__v0 = t.value; });
-  document.addEventListener('focusout', function (e) { var t = e.target; if (t && t.matches && t.matches('[data-i="coMemoIn"]')) { liveEnd('memo-' + t.getAttribute('data-id'), t.value === t.__v0); t.__v0 = null; } });
+  /* memoV0 = 들어올 때 글. 칸이 아니라 업체로 기억함: 쓰던 중 폴드를 접거나 다른 창 것이 들어와 화면을 다시 그리면 칸이 새로 생겨서, 칸에 적어 두면 그때까지 친 글이 '처음 글'이 됐음(검사 F259) */
+  var memoV0 = null, memoT = function (t) { return !!(t && t.matches && t.matches('[data-i="coMemoIn"]')); };
+  document.addEventListener('focusin', function (e) { var t = e.target; if (!memoT(t)) { memoV0 = null; return; } var id = t.getAttribute('data-id'); if (!memoV0 || memoV0.id !== id) memoV0 = { id: id, v: t.value }; });
+  document.addEventListener('focusout', function (e) { var t = e.target; if (!memoT(t) || evHold || rendering || !memoV0) return; liveEnd('memo-' + t.getAttribute('data-id'), t.value === memoV0.v); memoV0 = null; });
+  document.addEventListener('click', function (e) { if (memoV0 && !memoT(document.activeElement)) memoV0 = null; }, true);
   document.addEventListener('keydown', function (e) {
-    var t = e.target; if (e.key !== 'Escape' || !t || !t.matches || !t.matches('[data-i="coMemoIn"]') || t.__v0 == null || t.value === t.__v0) return;
-    t.value = t.__v0; ACT.coMemoIn(t);
+    var t = e.target; if (e.key !== 'Escape' || !memoT(t) || !memoV0 || memoV0.id !== t.getAttribute('data-id') || t.value === memoV0.v) return;
+    t.value = memoV0.v; ACT.coMemoIn(t);
   }, true);
 }
 ACT.coMemoIn = function (el) {
