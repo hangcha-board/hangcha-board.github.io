@@ -271,7 +271,7 @@ function showSaved(sel, v) {
     if (x.value == null || x.value === v) return;
     var foc = document.activeElement === x; x.value = v; x.defaultValue = v;
     if (x.classList.contains('autoh')) autoH(x);
-    if (foc) try { x.setSelectionRange(v.length, v.length); } catch (e) {}
+    if (foc) try { if (SJ && x.tagName !== 'SELECT' && x !== pohEd && pohCellOf(x)) x.select(); else x.setSelectionRange(v.length, v.length); } catch (e) {}   // 고른 칸(Enter 뒤 제자리)은 글 전체를 고른 채. 커서를 끝으로 보내면 느린 PC 에서 바로 이어 친 날짜가 옛 날짜 뒤에 붙었음(수주 194, 검사 F307)
   });
 }
 function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }

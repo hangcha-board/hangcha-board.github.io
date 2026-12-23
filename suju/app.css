@@ -2676,6 +2676,7 @@ html.sj.pres .poh .pogoal:has(>.pogli:placeholder-shown){display:none}
 .spin{display:block;width:100%;box-sizing:border-box;min-height:32px;margin:0;padding:6px 12px;line-height:20px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--c-text);outline:0}
 .spin:focus{box-shadow:inset 0 0 0 2px var(--a9)}
 .spin.spnewin{font-weight:400;border-bottom:1px solid var(--s8);background-clip:content-box}
+.spin.spnewin:focus{background-clip:border-box}   /* 누르면 칸 끝까지 같은 색(위 줄들과 같게, 검사 F292) */
 .spin.spnewin::placeholder{color:var(--s9)}
 /* 틀린 표기: 칸 빨간 테 · 목록 이름은 빨간 물결 밑줄, 쓰는 중엔 칸 아래 빨간 글 */
 input.spbad,textarea.spbad,select.spbad{box-shadow:0 0 0 2px var(--red9)!important}
@@ -3419,8 +3420,7 @@ span.stw{display:block;cursor:default}
   .sthd+.sth+.str{border-top:0}
   .str>.stn{grid-area:n;padding-top:4px}
   .str>.stw{grid-area:w;padding:4px 8px 1px 4px}
-  .stw1>b{min-height:27px;max-width:calc(100% - 146px)}   /* 기한 상자(28px)가 같은 줄 오른쪽에 있음: 그 높이만큼은 비워야 아랫줄 PO · 모델을 안 덮음(검사 F324) */
-  .str:has(>.std.y2) .stw1>b{min-height:46px}
+  .stw1>b{min-height:calc(8px + 19px*var(--dl,1));max-width:calc(100% - 146px)}   /* 기한 상자가 같은 줄 오른쪽에 있음: 그 줄 수(--dl, 69-stat.js)만큼은 비워야 아랫줄 PO · 모델을 안 덮음(검사 F324) */
   .stpo{flex:1 0 100%}
   .str>.std{grid-area:w;justify-self:end;margin:2px 6px 0 0;border-radius:3px}
   .str>.sts{grid-area:s}
@@ -3451,10 +3451,10 @@ span.stw{display:block;cursor:default}
 }
 /* 펼친 폴드 · 태블릿 세로: 업체 · 이슈 | 상황 위 · 다음 할 일 아래 | 차례 | 기한 위 · 며칠째 아래(상황이 없는 줄은 다음 할 일이 위) */
 @media screen and (min-width:560px) and (max-width:899px){
-  .str{grid-template-columns:26px minmax(0,1fr) minmax(0,1.45fr) 112px 134px;grid-template-areas:"n w s g d" "n w x g a";padding:2px 0}
+  .str{grid-template-columns:26px minmax(0,1.15fr) minmax(0,1.3fr) 112px 134px;grid-template-areas:"n w s g d" "n w x g a";padding:2px 0}
   .str:has(>.sts.z){grid-template-areas:"n w x g d" "n w z g a"}
   .str>.stw{padding:4px 8px 3px 4px}
-  .stw1>b,.str:has(>.std.y2) .stw1>b{min-height:0;max-width:100%}
+  .stw1>b{min-height:0;max-width:100%}
   .stpo{flex:0 1 auto;max-width:100%}
   .str>.std{grid-area:d;justify-self:stretch;justify-content:flex-end;margin:2px 6px 0 0}
   .str>.sts{padding:0}
@@ -5737,7 +5737,8 @@ html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-he
 .main.rdon.rdp .poh .poln:not(.poh0)>.potr{flex:0 0 100%;min-height:24px;padding:2px 0 0 8px;box-sizing:border-box}
 .main.rdon.rdp .poh .poln:not(.poh0)>.trkc{align-self:flex-start}
 .main.rdon.rdp .poh .poln>.trkc.pomq{flex:1 1 100%;flex-wrap:wrap}
-.main.rdon.rdp .poh .poln>.pomq>.pomtt{flex:1 1 auto;padding-left:6px}   /* → 물리는 장비 이름: 자리가 모자라면 통째로 아랫줄 */
+.main.rdon.rdp .poh .poln>.pomq>.pomtt{flex:1 1 auto}   /* → 물리는 장비 이름: 자리가 모자라면 통째로 아랫줄. 사이는 앞 칸에(아랫줄로 가면 모델명과 왼쪽 끝이 맞게, 검사 F341) */
+.main.rdon.rdp .poh .poln>.pomq>:has(+.pomtt){margin-right:6px}
 .main.rdon.rdp .poh .poln>.trkc.pomode{flex:0 0 auto;min-width:104px;padding-left:5px;box-sizing:border-box}
 .main.rdon.rdp .poh .poln>.trkc[data-f="pjShip"]{flex:1 1 170px}
 .main.rdon.rdp .poh .poln>.trkc.podays{flex:0 0 auto;padding-left:8px}
@@ -5917,12 +5918,19 @@ html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-he
   .main.rdon.rdv .poh .pohd>.pohend{order:2;margin-left:0;flex:1 1 auto}
   html.rd .main.rdon.rdv .poh .pohd>.pohend>.ud[data-a],.main.rdon.rdv .poh .pohd>.pohend>.ud{margin-left:auto}
 }
-/* 할 일 판을 옆에 두고 표가 700 보다 좁을 때(창 900 ~ 1050)도 같은 두 줄(190, 검사 F105) */
-.main.rdon.rdn:not(.rdxr) .poh .pohd{column-gap:16px}
-.main.rdon.rdn:not(.rdxr) .poh .pohd::before{content:'';order:1;flex:0 0 100%;height:0;margin:-1px 0}
-.main.rdon.rdn:not(.rdxr) .poh .pohd>.pokind{order:2;margin-left:24px}
-.main.rdon.rdn:not(.rdxr) .poh .pohd>.pohend{order:2;margin-left:0;flex:1 1 auto}
-html.rd .main.rdon.rdn:not(.rdxr) .poh .pohd>.pohend>.ud[data-a],.main.rdon.rdn:not(.rdxr) .poh .pohd>.pohend>.ud{margin-left:auto}
+/* RFQ 는 칸이 하나 더 많아 폭 820 ~ 899 에서도 같은 두 줄(수주 194, 검사 F298) */
+@media (min-width:801px){
+  .main.rdon.rdv .poh .pohd:has(>.porfqn)::before{content:'';order:1;flex:0 0 100%;height:0;margin:-1px 0}
+  .main.rdon.rdv .poh .pohd:has(>.porfqn)>.pokind{order:2;margin-left:24px}
+  .main.rdon.rdv .poh .pohd:has(>.porfqn)>.pohend{order:2;margin-left:0;flex:1 1 auto}
+  html.rd .main.rdon.rdv .poh .pohd:has(>.porfqn)>.pohend>.ud[data-a],.main.rdon.rdv .poh .pohd:has(>.porfqn)>.pohend>.ud{margin-left:auto}
+}
+/* 할 일 판을 옆에 두고 표가 756 보다 좁을 때(창 900 ~ 1110)도 같은 두 줄(190 · 194, 검사 F105 F298) */
+.main.rdon.rdh2 .poh .pohd{column-gap:16px}
+.main.rdon.rdh2 .poh .pohd::before{content:'';order:1;flex:0 0 100%;height:0;margin:-1px 0}
+.main.rdon.rdh2 .poh .pohd>.pokind{order:2;margin-left:24px}
+.main.rdon.rdh2 .poh .pohd>.pohend{order:2;margin-left:0;flex:1 1 auto}
+html.rd .main.rdon.rdh2 .poh .pohd>.pohend>.ud[data-a],.main.rdon.rdh2 .poh .pohd>.pohend>.ud{margin-left:auto}
 /* 폰: Deliver to 네 칸 = 늘 두 칸씩 두 줄(국가명 › 도시명 / 공장명 › 팹명). 전에는 글 길이에 따라 PO 마다 자리가 달랐음(검사 F176) */
 .main.rdon.rdp .poh .popty .posite .posrow{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px}
 /* 제품 스펙의 제품 칸: "확인 필요" · "칠러 | 스크러버" 가 ▾ 에 잘리던 것(검사 F175) */

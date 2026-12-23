@@ -286,7 +286,8 @@ function rdCalc0() {
 function rdKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + (k.c || 1) + '|' + (k.n || 0) + (rdNoteR(k) ? '|x' : ''); }
 function rdNoteR(k) { return !tkpPrint && (k.n ? k.n >= RD_NX : k.m === 'v' && tkpAvail() - RD_PAD >= RD_NX); }   // 다시 놓은 폭이라도 표가 700 쯤이면 비고는 금액 오른쪽(모델마다 한 줄씩 덜 씀, r20, 검사 F240)
 function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; RDC = k.c || 1; RDN = k.n || 0; return k; }
-function rdCls() { return ' rdon rd' + RDM + (RDC === 2 ? ' rd2' : '') + (RDN ? ' rdn' : '') + (rdNoteR({ m: RDM, n: RDN }) ? ' rdxr' : ''); }
+/* rdh2 = 표가 756 보다 좁음: PO 머리 줄은 늘 두 줄(단계 · 번호 · 날짜 / 제품 · 종류). 전에는 폭 1050 ~ 1100 에서 PO 마다 한 줄이거나 "PO 종류"만 혼자 떨어졌음(수주 194, 검사 F298) */
+function rdCls() { return ' rdon rd' + RDM + (RDC === 2 ? ' rd2' : '') + (RDN ? ' rdn' + (RDN < 756 ? ' rdh2' : '') : '') + (rdNoteR({ m: RDM, n: RDN }) ? ' rdxr' : ''); }
 function rdStyle() { return '--rd-tw:' + RDW + 'px;--rd-z:' + RDZ + ';--rd-lw:' + (RDN || rdLw(RDC)) + 'px;--rd-la:' + TKP_LW + 'px;--rd-lb:' + RD_LW2 + 'px;--rd-no:' + RD_NO + 'px'; }
 function rdPos() { var full = !!ui.co, list = full ? [IX.company[ui.co]] : companies(), P = []; list.forEach(function (co) { if (co) P = P.concat(tkpPos(co, full)); }); return P; }
 

@@ -1491,7 +1491,7 @@ if (SJ && typeof window !== 'undefined') {
       return;
     }
     /* 고르는 칸은 마우스로 눌러 연 뒤에도 ← → = 옆 칸으로(닫힌 고르는 칸에서 브라우저가 ← → 로 값을 바꿔 저장하던 것 막음) */
-    var selLR = el.tagName === 'SELECT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight');
+    var selLR = el.tagName === 'SELECT' && /^Arrow(?:Left|Right|Up|Down)$/.test(e.key);   // ↑ ↓ 도: 마우스로 눌렀던 ▾ 에서 위 · 아래 항차의 같은 칸으로(수주 194, 검사 F308)
     if (el === pohEd && !selLR || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     var d = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' }[e.key]; if (!d) return;
     e.preventDefault(); e.stopPropagation();
