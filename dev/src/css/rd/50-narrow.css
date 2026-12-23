@@ -46,7 +46,7 @@
 .main.rdon.rdn .poh .pomc .pomt .poc.pomtqs>.pocv>select.pgi{width:122px}
 /* 머리 줄: 표 760 이면 한 줄에 다 들어오게 묶음 사이만 좁힘. 그래도 두 줄이 되면(1024 · 1080) 번호 딱지 · 할 일 머리를 첫 줄에 맞춤 */
 .main.rdon.rdn .poh .pohd{column-gap:8px}
-.main.rdon.rdn .apr.rdb>.pono,.main.rdon.rdn .apr.rdb:not(.fp)>.rdtk>.rdth{box-sizing:border-box;padding-bottom:max(0px,calc(var(--rd-hh) - 34px * var(--rd-z)))}
+.main.rdon.rds .apr.rdb>.pono,.main.rdon.rds .apr.rdb:not(.fp)>.rdtk>.rdth{box-sizing:border-box;padding-bottom:max(0px,calc(var(--rd-hh) - 34px * var(--rd-z)))}
 /* ② 선적: 머리 줄의 칸 이름 대신 칸마다 위에 이름표 */
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln.poh0>span{display:none}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0):not(.powb){align-items:start;padding:1px 0 2px}
@@ -155,7 +155,7 @@
 .main.rdon.rdp .poh .poln:not(.poh0)>.potr{flex:0 0 100%;min-height:24px;padding:2px 0 0 8px;box-sizing:border-box}
 .main.rdon.rdp .poh .poln:not(.poh0)>.trkc{align-self:flex-start}
 .main.rdon.rdp .poh .poln>.trkc.pomq{flex:1 1 100%;flex-wrap:wrap}
-.main.rdon.rdp .poh .poln>.pomq>.pomtt{flex:1 1 auto}   /* → 물리는 장비 이름: 자리가 모자라면 통째로 아랫줄 */
+.main.rdon.rdp .poh .poln>.pomq>.pomtt{flex:1 1 auto;padding-left:6px}   /* → 물리는 장비 이름: 자리가 모자라면 통째로 아랫줄 */
 .main.rdon.rdp .poh .poln>.trkc.pomode{flex:0 0 auto;min-width:104px;padding-left:5px;box-sizing:border-box}
 .main.rdon.rdp .poh .poln>.trkc[data-f="pjShip"]{flex:1 1 170px}
 .main.rdon.rdp .poh .poln>.trkc.podays{flex:0 0 auto;padding-left:8px}
@@ -306,6 +306,7 @@
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.apfold,.sjdate,.sjw,.appic,.tdate,.pm,.comemo,.poprcq,.posud,.poadd,.rtw,.coplus,.rmnew){position:relative}
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.sjdate,.sjw,.appic,.tdate,.comemo,.posud,.poadd,.coplus,.rmnew)::after{content:"";position:absolute;inset:-7px -3px}
   html.rd .main :is(.apfold,.pm,.poprcq,.rtw)::after{content:"";position:absolute;inset:-7px}
+  html.rd .main .poprcq::after{left:0}   /* 왼쪽에 붙은 "공정 ▾" 칸의 끝을 안 가로챔(r19, 검사 F235) */
   html.rd .main .ud[data-a]::before{content:"";position:absolute;inset:-12px -12px -12px 0}
   html.rd .main.rdon:is(.rdn,.rdv) .poh .pohend>.ud[data-a]{margin-left:9px}
   html.rd .main.rdon:is(.rdn,.rdv) .poh .pohend>.ud[data-a]::before{left:-9px}   /* PO 머리 줄(178r15, 검사 F138): 점 왼쪽에 빈 자리를 두고 그만큼만 넓힘 → 바로 왼쪽 "PO 종류" 는 안 가로챔 */

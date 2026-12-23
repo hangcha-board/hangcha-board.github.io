@@ -281,7 +281,7 @@ function pohTools(c) {
   return rows;
 }
 function pohToolsPut(c, T) {
-  T = T.map(function (x) { var o = { t: keepLine(x.t || '').trim(), p: keepLine(x.p || '').trim(), s: keepLine(x.s || '').trim() }, ch = keepLine(x.ch || '').trim(); if (ch) o.ch = ch; if ((x.chT || []).some(Boolean)) o.chT = x.chT.slice(); if (x.inl != null) o.inl = keepLine(String(x.inl)).trim(); if (x.cn) o.cn = keepLine(x.cn).trim(); ['chL', 'chM', 'chW'].forEach(function (f) { if ((x[f] || []).some(Boolean)) o[f] = x[f].slice(); }); if (x.chQ) o.chQ = keepLine(x.chQ).trim(); if (x.nf3) o.nf3 = '1'; if (x.sp) o.sp = keepLine(String(x.sp)).trim(); if (x.slm) o.slm = keepLine(String(x.slm)).trim(); return o; });
+  T = T.map(function (x) { var o = { t: keepLine(x.t || '').trim(), p: keepLine(x.p || '').trim(), s: keepLine(x.s || '').trim() }, ch = keepLine(x.ch || '').trim(); if (ch) o.ch = ch; if ((x.chT || []).some(Boolean)) o.chT = x.chT.slice(); if (x.inl != null) o.inl = keepLine(String(x.inl)).trim(); if (x.cn) o.cn = keepLine(x.cn).trim(); ['chL', 'chM', 'chW'].forEach(function (f) { if ((x[f] || []).some(Boolean)) o[f] = x[f].slice(); }); if (x.chQ) o.chQ = keepLine(x.chQ).trim(); if (x.nf3) o.nf3 = '1'; if (x.sp) o.sp = keepLine(String(x.sp)).trim(); if (x.slm) o.slm = keepLine(String(x.slm)).trim(); if (x.chm) o.chm = keepLine(String(x.chm)).trim(); return o; });   // chm = 사용 챔버 수(수주 182: 여기 빠져 있어 고르면 화면에만 보이고 저장이 안 됐음, 다른 칸을 고쳐도 지워졌음)
   c.pjTools = T; c.pjTool = T.map(function (x) { return x.t; }).filter(Boolean).join(' · '); c.pjProc = pohUniq(T.map(function (x) { return x.p; })).join(' · ');
   pohDqOff(c, 'pjTools');
 }
@@ -293,7 +293,7 @@ CHG.pohToolSet = function (el) {
   if (f === 'inl') v = v.replace(/\s*(inlet|인렛|개)$/i, '');
   if (f === 'chm') v = v.replace(/\s*(chamber|챔버|개)$/i, '');
   if (f === 'slm') v = v.replace(/\s*slm$/i, '').replace(/[^\d.,]/g, '');   // 총 배기량 = 숫자만(사용자 12/19)
-  if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; pohOwnRec(f, v); if (((T[i] || {})[f] || '') === v) { render(); return false; } }
+  if (ui.pohOwn === fk && el.tagName !== 'SELECT') { ui.pohOwn = ''; pohOwnRec(f, v); if (((T[i] || {})[f] || '') === v) { render(); return false; } }
   while (T.length <= i) T.push({ t: '', p: '', s: '', ch: '' });
   var mt0 = String(el.getAttribute('data-mt') || '').trim(); if (mt0 && !String(T[i].t || '').trim()) T[i].t = mt0;   // 기본 띠에서 고른 장비에 카드 자료가 아직 없으면 그 이름으로
   if ((T[i][f] || '') === v) { showSaved(sel, v); return false; }
@@ -307,9 +307,11 @@ CHG.pohToolSet = function (el) {
 };
 /* 칠러 채널별 위치 · 제어 · Switching (12/19 밤 사용자 "A안": Main Tool 칠러 카드 채널 줄마다. 비면 "확인 필요") = pjTools[i].chL · chM · chW 배열(chT와 같은 자리) */
 var POH_CHL = ['Top', 'Bottom(ESC)'], POH_CHM = ['Remote', 'Local'], POH_CHW = ['있음', '없음'];   // 비운 칸 = "확인 필요"(목록 맨 위)
+/* 새 디자인: "직접 입력" 글 칸은 어느 칸이나 칸 안에서 줄바꿈(r19, 검사 F185: 장비명 · 고객사만 줄바꿈이고 채널 위치 · 공정 · 방식 · 운송사는 치는 동안 앞이 안 보였음) */
+function pohOwnWrap(h) { return RDM ? h.replace(/^<input class="pgi ([^"]*)"(.*?) value="([^"]*)"(.*)>$/, '<textarea rows="1" class="pgi pota autoh $1"$2$4>$3</textarea>') : h; }
 function pohChSel(c, i, j, f, v, opts, lab, live, own) {
   var fk = 'pohc-' + c.id + '-' + i + '-' + j + '-' + f, need = !v || v === '확인 필요';
-  if (own && live && ui.pohOwn === fk) return '<input class="pgi poch' + f + '" data-fk="' + fk + '" data-id="' + c.id + '" data-k="' + i + '" data-j="' + j + '" data-f="' + f + '" data-c="pohChSet" value="' + esc(v || '') + '" placeholder="확인 필요" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off">';
+  if (own && live && ui.pohOwn === fk) return pohOwnWrap('<input class="pgi poch' + f + '" data-fk="' + fk + '" data-id="' + c.id + '" data-k="' + i + '" data-j="' + j + '" data-f="' + f + '" data-c="pohChSet" value="' + esc(v || '') + '" placeholder="확인 필요" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off">');
   return pohSel(c, i, f, v, opts, '확인 필요', 'poch' + f + (need ? ' need' : ''), lab, 'pohChSet', 'pohc', live, own).replace('data-fk="pohc-' + c.id + '-' + i + '-' + f + '"', 'data-fk="' + fk + '" data-j="' + j + '"').replace('>비우기</option>', '>확인 필요</option>').replace('<option value="" selected hidden>확인 필요</option>', '<option value="" selected>확인 필요</option>');   // 비우기 = 확인 필요로 되돌림, 비면 닫힌 칸 = 확인 필요
 }
 CHG.pohChSet = function (el) {
@@ -319,7 +321,7 @@ CHG.pohChSet = function (el) {
   if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }
   while (T.length <= i) T.push({ t: '', p: '', s: '', ch: '' });
   var A = (T[i][f] || []).slice();
-  if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; pohOwnRec(f, v); if ((A[j] || '') === v) { render(); return false; } }
+  if (ui.pohOwn === fk && el.tagName !== 'SELECT') { ui.pohOwn = ''; pohOwnRec(f, v); if ((A[j] || '') === v) { render(); return false; } }
   if ((A[j] || '') === v) { showSaved(sel, v); return false; }
   while (A.length <= j) A.push(''); A[j] = v;
   change(function () { T[i][f] = A; pohToolsPut(c, T); touch('cases', c); });
@@ -562,12 +564,12 @@ function pohMtPrc(c, M, i, live, seen) {
   if (seen[k]) { var ro = [t.p, kd === 'scr' ? t.sp : t.s].filter(Boolean).join(' · '); return ro ? pohCell('pomtq', 'Process · 공정', '<span class="pomtp ro" title="같은 Main Tool = 위 줄에서 고침">' + esc(ro) + '</span>') : ''; }
   seen[k] = 1;
   var tag = function (h) { return h.replace(/ data-c="pohToolSet"/g, ' data-mt="' + esc(mt) + '" data-c="pohToolSet"'); };
-  var prc = kd === 'scr' ? (own('sp') ? pohIn(c, k, 'sp', t.sp, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !t.p && !t.sp ? pohWaitHtml(L('공정')) : pohSel(c, k, 'sp', t.sp || '', pohPrcOpts(t.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true)) : pohPrcCell(c, k, t, L, own, live);
+  var prc = kd === 'scr' ? (own('sp') ? (RDM ? pohTa : pohIn)(c, k, 'sp', t.sp, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !t.p && !t.sp ? pohWaitHtml(L('공정')) : pohSel(c, k, 'sp', t.sp || '', pohPrcOpts(t.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true)) : pohPrcCell(c, k, t, L, own, live);
   /* 수주 105 사용자 "스크러버 골랐을 때 우리 장비가 4 인렛이잖아. 메인툴에서 사용 챔버 수도 하나 선택할 수 있으면 좋겠다. 장비명 다음에" = 스크러버일 때만, 1~6 + 직접 입력, 자동으로 안 채움(빈 칸 = 빨간 느낌표). 저장 pjTools[k].chm(새 칸) */
   var chm = kd === 'scr' ? pohCell('pomtq pochm', '사용 챔버 수', own('chm') ? pohIn(c, k, 'chm', t.chm, '확인 필요', 'pochmi', L('사용 챔버 수'), 'pohToolSet', 'poht', live) : pohSel(c, k, 'chm', t.chm || '', ['1', '2', '3', '4', '5', '6'], '', 'pochms', L('사용 챔버 수'), 'pohToolSet', 'poht', live, true, function (x) { return x + '챔버'; }), 'Main Tool에서 우리 스크러버에 물리는 챔버 수') : '';
   return tag('<span class="pomtp">' + chm + pohCell('pomtq', 'Process', pohSel(c, k, 'p', t.p, pohProcOrd(c), '확인 필요', 'potp', L('Process'), 'pohToolSet', 'poht', live)) + pohCell('pomtq pomtqs', '공정', prc + pohPrcQ(kd === 'scr' ? t.sp : t.s)) + '</span>');   // "○○ 공정이란?" = 공정 드롭다운 바로 아래(12/20 사용자 "이것은 아래에 띄워 줘, 좀 더 쨍한 파란색")   // Process(CVD | Etch) 한 곳 = 여기. 공정 · 처리 가스는 이 값을 따름(12/19 밤 사용자 "CVD 에칭 고르고 그다음 선택")
 }
-function pohPrcCell(c, i, x, L, own, live) { return own('s') ? pohIn(c, i, 's', x.s, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !x.p && !x.s ? pohWaitHtml(L('공정')) : pohSel(c, i, 's', x.s, pohPrcOpts(x.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true); }
+function pohPrcCell(c, i, x, L, own, live) { return own('s') ? (RDM ? pohTa : pohIn)(c, i, 's', x.s, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !x.p && !x.s ? pohWaitHtml(L('공정')) : pohSel(c, i, 's', x.s, pohPrcOpts(x.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true); }
 function pohGasOpts(p, c) { return POH_GAS[p] ? POH_GAS[p].slice() : []; }
 function pohSel(c, i, f, v, opts, ph, cls, lab, dc, pre, live, own, show) {
   var flat = [], oh = function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(show ? show(x) : x) + '</option>'; };
@@ -669,8 +671,8 @@ CHG.pohMChSet = function (el) {   // 연결(cn) · 확인 필요(chQ) · 채널 
   var c = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), jj = el.getAttribute('data-j'), j = jj == null ? null : parseInt(jj, 10); if (!c || c.closed || !/^(cn|chQ|chL|chM|chW)$/.test(f)) return false;
   var fk = el.getAttribute('data-fk'), sel = '[data-fk="' + fk + '"]', v = keepLine(el.value).trim();
   if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }
-  if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; pohOwnRec(f, v); }
-  var ok = pohMChSave(c, el, f, j, v); if (!ok && ui.pohOwn === '' && el.tagName === 'INPUT') render(); showSaved(sel, v); return ok;
+  if (ui.pohOwn === fk && el.tagName !== 'SELECT') { ui.pohOwn = ''; pohOwnRec(f, v); }
+  var ok = pohMChSave(c, el, f, j, v); if (!ok && ui.pohOwn === '' && el.tagName !== 'SELECT') render(); showSaved(sel, v); return ok;
 };
 CHG.pohMChTSet = function (el) {   // 채널 온도 [lo] ~ [hi] ℃
   var c = IX.cs[el.getAttribute('data-id')], j = parseInt(el.getAttribute('data-j'), 10); if (!c || c.closed || !(j >= 0) || !/^(lo|hi)$/.test(el.getAttribute('data-f'))) return false;
@@ -678,7 +680,7 @@ CHG.pohMChTSet = function (el) {   // 채널 온도 [lo] ~ [hi] ℃
 };
 function pohMSel(c, i, j, f, v, opts, ph, lab, live, own) {   // 모델 줄 채널 고르는 칸(비면 "확인 필요")
   var fk = 'pohq-' + c.id + '-' + i + '-' + (j == null ? '' : j) + '-' + f;
-  if (own && live && ui.pohOwn === fk) return '<input class="pgi poch' + f + '" data-fk="' + fk + '" data-id="' + c.id + '" data-k="' + i + '"' + (j == null ? '' : ' data-j="' + j + '"') + ' data-f="' + f + '" data-c="pohMChSet" value="' + esc(v || '') + '" placeholder="확인 필요" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off">';
+  if (own && live && ui.pohOwn === fk) return pohOwnWrap('<input class="pgi poch' + f + '" data-fk="' + fk + '" data-id="' + c.id + '" data-k="' + i + '"' + (j == null ? '' : ' data-j="' + j + '"') + ' data-f="' + f + '" data-c="pohMChSet" value="' + esc(v || '') + '" placeholder="확인 필요" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off">');
   return pohSel(c, i, f, v, opts, ph, 'poch' + f, lab, 'pohMChSet', 'pohq', live, own).replace('data-fk="pohq-' + c.id + '-' + i + '-' + f + '"', 'data-fk="' + fk + '"' + (j == null ? '' : ' data-j="' + j + '"')).replace('>비우기</option>', '>확인 필요</option>').replace('<option value="" selected hidden>확인 필요</option>', '<option value="" selected>확인 필요</option>');
 }
 function pohMIn(c, i, j, f, v, live) {
@@ -719,8 +721,8 @@ CHG.pohMScSet = function (el) {   // 처리 가스(gs) · 총 배기량(slm)
   var fk = el.getAttribute('data-fk'), sel = '[data-fk="' + fk + '"]', v = keepLine(el.value).trim();
   if (el.value === POH_OWN) { pohOwnOpen(fk); return false; }
   if (f === 'slm') v = v.replace(/\s*slm$/i, '').replace(/[^\d.,]/g, '');   // 숫자만
-  if (ui.pohOwn === fk && el.tagName === 'INPUT') { ui.pohOwn = ''; pohOwnRec(f, v); }
-  var ok = pohMScSave(c, i, f, v); if (!ok && el.tagName === 'INPUT') render(); showSaved(sel, v); return ok;
+  if (ui.pohOwn === fk && el.tagName !== 'SELECT') { ui.pohOwn = ''; pohOwnRec(f, v); }
+  var ok = pohMScSave(c, i, f, v); if (!ok && el.tagName !== 'SELECT') render(); showSaved(sel, v); return ok;
 };
 CHG.pohMScChk = function (el) { var c = IX.cs[el.getAttribute('data-id')], i = parseInt(el.getAttribute('data-k'), 10); if (!c || c.closed || !(i >= 0)) return false; return pohMScSave(c, i, 'nf', el.checked ? '1' : ''); };
 /* 최대 처리 용량(SLM, pjMods[i].cap): 총 배기량이 있고 용량 < 총 배기량 × 1.2면 칸 바로 밑 빨간 글(12/19 밤 사용자, 문구는 코디가 뜻 맞게 고친 것) */
@@ -728,7 +730,7 @@ var POH_CAPW = '최대 처리 용량 여유가 총 배기량 대비 20% 미만�
 /* 스크러버 방식(사용자 12/19 밤 "모델명 옆 괄호 열고 작은 글씨로 burn-wet · wet · plasma 드롭다운"): pjMods[i].w, 비면 스펙 탭 값, 안 골랐으면 흐린 (방식) */
 function pohWSel(c, i, x, L, live) {   // 12/20 사용자 "어떤 방식의 스크러버인지 한눈에" → 모델명 바로 옆 제 칸(이름표 "방식"), 안 골랐으면 다른 고르는 칸처럼 "확인 필요"
   var fk = 'pohm-' + c.id + '-' + i + '-w', v = String(x.w || '') || specVal(x, 'w'), lab = L + ' 스크러버 방식';
-  if (live && ui.pohOwn === fk) return '<span class="pomw">' + pohIn(c, i, 'w', x.w, '방식 이름', 'pomwin', lab, 'pohModSet', 'pohm', live) + '</span>';
+  if (live && ui.pohOwn === fk) return '<span class="pomw">' + (RDM ? pohTa : pohIn)(c, i, 'w', x.w, '방식 이름', 'pomwin', lab, 'pohModSet', 'pohm', live) + '</span>';
   return '<span class="pomw' + (v ? '' : ' z') + '"><select class="pgi pgsel pomwsel' + (v ? '' : ' need') + '" data-fk="' + fk + '" data-id="' + c.id + '" data-k="' + i + '" data-f="w" data-c="pohModSet" aria-label="' + esc(lab) + '" title="' + esc(lab + ' 고르기') + '"' + (live ? '' : ' disabled') + '><option value="" hidden' + (v ? '' : ' selected') + '>확인 필요</option>' + (v ? '<option value="">확인 필요</option>' : '') +
     specWOpts(v).map(function (o) { return '<option value="' + esc(o) + '"' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '<option value="' + POH_OWN + '">직접 입력</option></select>' + specDot(x, 'w') + '</span>';
 }
@@ -748,7 +750,7 @@ function pohMScHtml(c, M, i, live) {
   var TT = pohTools(c), k = pohToolIdx(TT, tool); if (k < 0) k = TT.length; var mt = String(x.mt || '').trim(), dup = false; for (var j = 0; j < i; j++) if (tool && pohToolIdx(TT, pohMTool(c, M, j)) === k) dup = true;
   var proc = '';   // Process(CVD | Etch)는 [물리는 Main Tool] 테두리 안 한 곳에서만 고름(12/19 밤 사용자), 처리 가스는 그 값을 따름
   var gfk = 'pohq-' + c.id + '-' + i + '--gs';
-  var gas = live && ui.pohOwn === gfk ? '<input class="pgi pomgs" data-fk="' + gfk + '" data-id="' + c.id + '" data-k="' + i + '" data-f="gs" data-c="pohMScSet" value="' + esc(S.gs) + '" placeholder="확인 필요" aria-label="' + esc(L('처리 가스')) + '" spellcheck="false" autocomplete="off">' :
+  var gas = live && ui.pohOwn === gfk ? pohOwnWrap('<input class="pgi pomgs" data-fk="' + gfk + '" data-id="' + c.id + '" data-k="' + i + '" data-f="gs" data-c="pohMScSet" value="' + esc(S.gs) + '" placeholder="확인 필요" aria-label="' + esc(L('처리 가스')) + '" spellcheck="false" autocomplete="off">') :
     !p && !S.gs ? pohWaitHtml(L('처리 가스')) : pohSel(c, i, 'gs', S.gs, pohGasOpts(p, c), '', 'pomgs', L('처리 가스'), 'pohMScSet', 'pohq', live, true).replace('data-fk="pohq-' + c.id + '-' + i + '-gs"', 'data-fk="' + gfk + '"');
   /* 수주 105 (사용자 "처리 가스는 장비명 · 공정 입력하면 되는 거 아니야? 공정 선택하라고 하고, 공정을 — 해 버리면 얘도 — · 세정 가스 포함인지만 살려 둬"):
    * 처리 가스 = Main Tool 공정을 따라 읽기만(POH_PRC_GAS). 공정 없음 = "공정을 선택하세요 →", 공정 느낌표 없앰 = "—". 가스를 정할 수 없는 공정(ALD · 직접 입력)은 예전처럼 고르는 칸. 옛 S.gs 저장 값은 그대로 둠 */
@@ -818,8 +820,9 @@ function rdTxW(s, wt) {
   RD_CV.font = wt + ' 13px ' + RD_FF;
   return (RD_TXC[k] = RD_CV.measureText(s).width);
 }
-function rdFit(c, lots) {
-  var B = RD_FIT[pohKindOf(c)] || RD_FIT.etc, mw = 0, tw = 0, pw = 0;
+function rdFit(c, lots, el) {   // el = 지금 치고 있는 칸(그 글도 같이 잼)
+  var B = RD_FIT[pohKindOf(c)] || RD_FIT.etc, mw = 0, tw = 0, pw = 0, ef = el ? el.getAttribute('data-f') || '' : '';
+  if (ef === 'm') mw = rdTxW(el.value, 600); else if (ef === 'mt') tw = rdTxW(el.value, 600); else if (/^p\d+$/.test(ef)) pw = rdTxW(el.value, 500);
   pohMods(c, lots).forEach(function (x) {
     mw = Math.max(mw, rdTxW(x.m, 600)); tw = Math.max(tw, rdTxW(x.mt, 600));
     (Array.isArray(x.plm) ? x.plm : []).forEach(function (v) { pw = Math.max(pw, rdTxW(v, 500)); });
@@ -832,13 +835,22 @@ function rdFitCss(f) { return (f.mx ? '--rd-mx:' + f.mx + 'px;' : '') + (f.tx ? 
 function rdFitAgain() {   // 글꼴(Pretendard)이 온 뒤: 먼저 잰 폭은 임시 글꼴 것이라 다시 재서 그 자리에서 고침(다시 그리지 않음)
   if (!RDM || typeof document === 'undefined') return;
   RD_TXC = {}; RD_FF = '';
-  [].forEach.call(document.querySelectorAll('.main.rdon .poh[data-id]'), function (el) {
-    var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
-    var f = rdFit(c, pohLots(c)), st = rdFitCss(f);
-    if ((el.getAttribute('style') || '') !== st) { if (st) el.setAttribute('style', st); else el.removeAttribute('style'); }
-    el.classList.toggle('rdx', f.x); el.classList.toggle('rdml', f.ml);
-  });
+  [].forEach.call(document.querySelectorAll('.main.rdon .poh[data-id]'), function (el) { rdFitEl(el); });
 }
+function rdFitEl(el, ta) {
+  var c = IX.cs[el.getAttribute('data-id')]; if (!c) return;
+  var f = rdFit(c, pohLots(c), ta), st = rdFitCss(f); if ((el.getAttribute('style') || '') === st && el.classList.contains('rdx') === f.x) return false;
+  if (st) el.setAttribute('style', st); else el.removeAttribute('style');
+  el.classList.toggle('rdx', f.x); el.classList.toggle('rdml', f.ml); return true;
+}
+/* 모델명 · 장비명 · PLM Code 를 치는 동안에도 칸이 글 길이만큼 바로 넓어짐(r19, 검사 F184: 치는 동안엔 좁은 칸에 대여섯 줄로 쌓이다가 Enter 하면 표가 한꺼번에 움직였음). 그만두면(Esc) 저장된 값대로 */
+if (RD && typeof document !== 'undefined') (function () {
+  function hit(e) { var t = e.target; return RDM && !rendering && t && t.tagName === 'TEXTAREA' && t.matches('.pomm,.pommt,.poplmi') ? t : null; }
+  function go(t, live) { var p = t.closest('.poh[data-id]'); if (p && rdFitEl(p, live ? t : null)) [].forEach.call(p.querySelectorAll('textarea.autoh'), function (x) { autoH(x); }); }
+  document.addEventListener('input', function (e) { var t = hit(e); if (t) go(t, true); });
+  document.addEventListener('keyup', function (e) { if (e.key !== 'Escape') return; var t = hit(e); if (t) go(t, true); });
+  document.addEventListener('focusout', function (e) { var t = hit(e); if (t) setTimeout(function () { if (t.isConnected && document.activeElement !== t) go(t, false); }, 0); });
+})();
 function pohModsHtml(c, lots, kind, live) {
   var M = pohMods(c, lots), del = live && M.length > 1, TN = pohUniq(pohTools(c).map(function (x) { return String(x.t || '').trim(); }));   // 물리는 Main Tool 목록 = 아래 카드 장비명
   var K = pohSpecKeys(kind), thing = kind === 'parts' ? '파츠' : '장비', kn = kind === 'chi' ? '칠러' : kind === 'scr' ? '스크러버' : thing;
@@ -1244,7 +1256,7 @@ function pohToolsHtml(c, live) {
     if (kd === 'chi') {   // 칠러: Main Tool 카드 = 장비명 · Process · 공정만. 채널 수 · 연결 · 채널별 위치 · 온도 · 제어 · Switching · 확인 필요는 기본 띠 칠러 모델 줄 밑(사용자 12/19 밤 "온도 제어는 메인툴이 아니라 칠러")
       row('공정', pohPrcCell(c, i, x, L, own, live));
     } else if (kd === 'scr') {   // 스크러버 카드 = 장비명 · Process · 공정만(12/19 밤 사용자 "인렛은 스크러버에 있는 거 아님?" → 가스 · NF3 · 인렛 · 배기량은 기본 띠 스크러버 모델 줄 오른쪽). 공정 = 새 칸 sp(옛 s는 가스였음 → 모델 줄 처리 가스로 읽힘)
-      row('공정', own('sp') ? pohIn(c, i, 'sp', x.sp, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !x.p && !x.sp ? pohWaitHtml(L('공정')) : pohSel(c, i, 'sp', x.sp || '', pohPrcOpts(x.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true));
+      row('공정', own('sp') ? (RDM ? pohTa : pohIn)(c, i, 'sp', x.sp, '공정 이름', 'pots', L('공정'), 'pohToolSet', 'poht', live) : !x.p && !x.sp ? pohWaitHtml(L('공정')) : pohSel(c, i, 'sp', x.sp || '', pohPrcOpts(x.p, c), '', 'pots', L('공정'), 'pohToolSet', 'poht', live, true));
     } else row('공정', pohPrcCell(c, i, x, L, own, live));
     var sum = fold ? pohToolSum(x, kd) : '', empty = !(x.t || x.p || (kd === 'scr' ? x.sp : x.s) || (kd === 'chi' && x.ch));
     h += '<div class="potl' + (empty ? ' z' : '') + (fold ? ' fold' : '') + '" role="listitem" aria-label="' + esc(x.t || 'Main Tool ' + (i + 1)) + '">' +
@@ -1543,7 +1555,7 @@ function pohTkRow(l, live, pre) {
     var cl = md === 'air' ? '운송사' : '선사';
     /* 수주 120 (12/20 사용자 "추적 버튼 좋은데 배송 추적으로 · 조금 더 hawb에 가까이 · 값 적힌 박스 bottom line 맞추라고 · 우측에"): 마지막 번호 칸(HAWB | B/L) 바로 오른쪽, 글 아랫선 = 칸 아래 테. "안내 복사"는 단추 · 우클릭 다 뺌(사용자 "이거 없애" · "안내 복사 전체에서 다 빼") */
     var trk = I.no ? '<a class="potrk" href="' + esc(I.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(I.known ? I.carr + ' 추적 페이지 (새 창)' : '이 운송사 추적 주소는 앱에 없어서 검색으로 (새 창)') + '">배송 추적' + (I.known ? '' : '(검색)') + ' ↗</a>' : '';
-    h += cell(cl, live && ui.pohOwn === 'potk-' + l.id + '-0-pjCarr' ? pohIn(l, 0, 'pjCarr', l.pjCarr || '', cl + ' 이름', 'potkn', L(cl), 'pohTkSet', 'potk', live) : pohSel(l, 0, 'pjCarr', I.carr, POH_CARR[md], '', 'potkc', L(cl), 'pohTkSet', 'potk', live, true));   // "직접 입력"을 고르면 그 자리 글 칸(목록에 없는 운송사)
+    h += cell(cl, live && ui.pohOwn === 'potk-' + l.id + '-0-pjCarr' ? (RDM ? pohTa : pohIn)(l, 0, 'pjCarr', l.pjCarr || '', cl + ' 이름', 'potkn', L(cl), 'pohTkSet', 'potk', live) : pohSel(l, 0, 'pjCarr', I.carr, POH_CARR[md], '', 'potkc', L(cl), 'pohTkSet', 'potk', live, true));   // "직접 입력"을 고르면 그 자리 글 칸(목록에 없는 운송사)
     if (md === 'air') h += cell('MAWB', pohIn(l, 0, 'pjMawb', l.pjMawb || '', '확인 필요', 'potkn', L('MAWB'), 'pohTkSet', 'potk', live)) + cell('HAWB', pohIn(l, 0, 'pjHawb', l.pjHawb || '', '확인 필요', 'potkn', L('HAWB'), 'pohTkSet', 'potk', live) + trk);
     else h += cell('B/L 번호', pohIn(l, 0, 'pjBl', l.pjBl || '', '확인 필요', 'potkn', L('B/L 번호'), 'pohTkSet', 'potk', live) + trk);
   }

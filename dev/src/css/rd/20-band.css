@@ -19,11 +19,17 @@
 .main.rdon .apr.rdb{--rd-hh:calc(34px * var(--rd-z));background:linear-gradient(var(--k-hd),var(--k-hd)) 0 0 / 100% var(--rd-hh) no-repeat var(--rd-paper)}
 
 /* 번호 딱지 = 머리 줄 맨 앞(정보 표와 같은 칸에 겹쳐 놓음 · 굴려도 머리 줄과 같이 붙어 있음) */
-.main.rdon .apr.rdb>.pono{grid-column:1;grid-row:1;position:sticky;left:auto;bottom:auto;top:var(--rd-st,0px);z-index:4;align-self:start;justify-self:start;display:flex;align-items:center;justify-content:center;width:var(--rd-no);height:var(--rd-hh);min-height:26px;box-shadow:none;background:transparent;pointer-events:none}
+.main.rdon .apr.rdb>.pono{grid-column:1;grid-row:1;position:sticky;left:auto;bottom:auto;top:var(--rd-st,0px);z-index:4;align-self:start;justify-self:start;display:flex;align-items:center;justify-content:center;width:var(--rd-no);height:var(--rd-hh);box-shadow:none;background:transparent;pointer-events:none}
 .main.rdon .apr.rdb>.pono b{display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 3px;box-sizing:border-box;border-radius:4px;background:var(--pn);color:var(--k-pn-tx);font-size:13px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;pointer-events:auto}
 
 /* 옛 규칙(98-pono)이 번호 글자까지 따로 붙여(sticky) 굴리면 머리 줄에서 어긋났음(검사 F006) → 붙는 건 바깥 .pono 하나 */
 .main.rdon .apr.rdb>.pono b{position:static;top:auto}
+/* 정보 표가 통째로 줄면 딱지도 같이(r19, 검사 F051: 딱지만 제 크기라 머리 줄 밖으로 나와 "PO 목표" 를 덮었음) */
+.main.rdon.rds .apr.rdb>.pono b{zoom:max(var(--rd-z),.68)}
+/* 할 일이 정보 표보다 길면 그 아래 빈 자리는 종이가 아니라 바닥(r19, 검사 F048: 3440 에서 넓은 흰 면이 빈 표처럼 보였음) */
+.main.rdon.rds .apr.rdb:not(.fp){background-color:var(--rd-void)}
+.main.rdon.rds .apr.rdb:not(.fp)>.poh{background:var(--rd-paper);box-shadow:0 calc(1px / var(--rd-z)) 0 var(--rd-rule)}
+.main.rdon.rds .apr.rdb:not(.fp)>.rdtk{background:var(--rd-paper)}
 
 /* 정보 표 */
 .main.rdon .apr.rdb>.poh{grid-column:1;grid-row:1;position:sticky;top:calc(var(--rd-st,0px) / var(--rd-z));zoom:var(--rd-z);width:var(--rd-lw);min-width:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;font-size:13px;line-height:18px}

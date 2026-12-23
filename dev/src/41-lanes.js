@@ -350,7 +350,7 @@ if (TNAV) document.documentElement.classList.add('tnav');
 var RD_RAILW = 1216;
 var rdSq = false;   // 수주 172(검사 F111): 목록을 편 채로는 할 일이 정보 표 아래로 내려갈 폭(배율을 키웠거나 목록을 넓게 끌어 둔 PC)이면 목록을 띠로 접어 옆 배치를 지킴(66-tkp.js rdCalc)
 function rdNarrow() { return RD && !(typeof presOn === 'function' && presOn()) && (winW() / curZoom() < RD_RAILW || rdSq); }   // 프레젠테이션은 제 목록 띠(접기 · 펴기)를 그대로 씀: 좁은 창에서 목록을 펼 길이 없었음
-function railOff() { return SJ && !TNAV && (!!lsGet('hc_railoff', 0) || rdNarrow()); }
+function railOff() { if (RD && typeof presNarrow === 'function' && presNarrow()) return !ui.presRail; return SJ && !TNAV && (!!lsGet('hc_railoff', 0) || rdNarrow()); }
 if (SJ && !lsGet('hc_railfix150', 0)) { lsDel('hc_railoff'); lsSet('hc_railfix150', 1); }   // 수주 150: 맨 위 '목록 펼치기' 단추를 없앤 뒤 접힌 채였던 목록이 안 보였음(사용자 "간단 목록도 안 보인다") → 한 번 펼쳐 둠. 접기 · 펴기는 경계 ‹ › 손잡이 · Ctrl+\
 function applyRailOff() { document.documentElement.classList.toggle('railoff', railOff()); }
 applyRailOff();
