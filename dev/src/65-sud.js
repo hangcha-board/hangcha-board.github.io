@@ -26,22 +26,22 @@ function sudTotal(l) { var t = 0, has = false; sudGroups(sudCrew(l)).forEach(fun
 function sudPlan(l) { return Array.isArray(l.suPlan) ? l.suPlan : []; }
 function sudSimple(l) { var C = sudCrew(l); return C.length <= 1 && !C.some(function (x) { return x.lv || String(x.nm || '').trim(); }); }
 /* 시기 글 → 날짜(대략): "2027.1.12" · "1/12" = 그날, "1월 초" = 1일 · "1월 중순" = 11일 · "1월 말" = 21일 · "1월 둘째 주" = 8일 · "1월" = 1일. 연도 없으면 앞으로 올 날(석 달보다 더 지났으면 내년) */
-function sudWhenT(v) {
-  v = String(v || '').trim(); if (!v) return null;
-  var d = typeof parseDateIn === 'function' ? parseDateIn(v.replace(/\([^)]*\)/g, ''), now()) : null, r = d && parseRdd(d);
+function sudWhenT(v, arr) {   // arr = 도착(없으면 출하) 날: 설치는 그 뒤에 올 날
+  v = String(v || '').trim(); if (!v) return null; var b0 = Math.max(now(), arr || 0);
+  var d = typeof parseDateIn === 'function' ? parseDateIn(v.replace(/\([^)]*\)/g, ''), b0) : null, r = d && parseRdd(d);
   if (r && !r.month) return r.t;
   var m = /(?:(\d{4})\s*[.\-\/년]\s*)?(\d{1,2})\s*월\s*(초|상순|중순|중|하순|말)?/.exec(v); if (!m) return null;
   var mo = +m[2], day = !m[3] || /초|상순/.test(m[3]) ? 1 : /중/.test(m[3]) ? 11 : 21; if (mo < 1 || mo > 12) return null;
   var wk = /(첫|둘|셋|넷|다섯|[1-5])\s*(?:째|번째)?\s*주/.exec(v.slice(m.index + m[0].length));   // 수주 128: "4월 둘째 주" = 8일쯤(예전엔 1일로 읽어 "≈ 4.1"이 떴음)
   if (wk && !m[3]) day = ({ '첫': 0, '둘': 1, '셋': 2, '넷': 3, '다섯': 4 }[wk[1]] != null ? { '첫': 0, '둘': 1, '셋': 2, '넷': 3, '다섯': 4 }[wk[1]] : +wk[1] - 1) * 7 + 1;
-  var t0 = new Date(now()); t0.setHours(0, 0, 0, 0); var y = m[1] ? +m[1] : t0.getFullYear(), t = new Date(y, mo - 1, day).getTime();
+  var t0 = new Date(b0); t0.setHours(0, 0, 0, 0); var y = m[1] ? +m[1] : t0.getFullYear(), t = new Date(y, mo - 1, day).getTime();
   if (!m[1] && t < t0.getTime() - 90 * 864e5) t = new Date(y + 1, mo - 1, day).getTime();
   return t;
 }
 function sudDays(t) { var a = new Date(now()); a.setHours(0, 0, 0, 0); return Math.round((t - a.getTime()) / 864e5); }
 function sudLate(l) {   // (확정 = 회신 받음이라 늘 null)   // 회신 대기(안 고른 것 포함)인데 시기가 2주 안 · 이미 지남 → 남은 날, 아니면 null
   if (sudRepV(l) === 'got' || l.suSt === 'done') return null;
-  var t = sudWhenT(l.suWhen); if (t == null) return null; var n = sudDays(t); return n <= 14 ? n : null;
+  var t = sudWhenT(l.suWhen, sudArrT(l)); if (t == null) return null; var n = sudDays(t); return n <= 14 ? n : null;
 }
 function sudDn(n) { return n > 0 ? 'D-' + n : n === 0 ? 'D-day' : 'D+' + -n; }
 function sudRepAtShow(v) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseRdd(v); return r ? pohWd(r.t) : String(v || ''); }
@@ -66,6 +66,12 @@ function sudRepSel(l, live, pre, lab) {
  * 시작을 적으면 판 시기 칸 = 확정 날짜 + 초록 ✓ "확정"(출하 완료와 같은 모양). 옛 시기 글(suWhen, 예: 1월 초)은 지우지 않음(창에 "처음 시기"로, 금주 변경사항에 기록) */
 function sudFixed(l) { return sudRepV(l) === 'got' && /^\d{4}-\d{2}-\d{2}$/.test(l.suFix0 || ''); }
 function sudFixT(v) { var r = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && parseRdd(v); return r ? r.t : null; }
+/* 확정 일정에 연도 없이 쓴 날("1/5"): 끝 = 시작 뒤, 시작 = 도착(없으면 출하) 뒤 · 끝 앞(수주 190) */
+function sudFixNear(l, f, v) {
+  if (f === 'suFix1') return dayNear(v, sudFixT(l.suFix0) || sudArrT(l));
+  return dayNear(v, sudArrT(l), sudFixT(l.suFix1));
+}
+function sudArrT(l) { var r = trkLoose(l.date || '') || trkLoose(l.pjEta || '') || trkLoose(l.pjShip || ''); return r ? r.t : 0; }
 function sudFixTxt(l) {
   var a = sudFixT(l.suFix0), b = sudFixT(l.suFix1); if (a == null) return '';
   if (b == null || b === a) return pohWd(a);
@@ -114,7 +120,7 @@ function sudPopHtml(p) {
 }
 function sudHead(n, t, sub) { return '<h4 class="sudh"><b class="sudn">' + n + '</b>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</h4>'; }
 function sudSec1(l, live, L) {
-  var rep = sudRepV(l), late = sudLate(l), t = sudWhenT(l.suWhen);
+  var rep = sudRepV(l), late = sudLate(l), t = sudWhenT(l.suWhen, sudArrT(l));
   var hint = t != null ? '<small class="sudhint">' + (/^\d/.test(String(l.suWhen || '').trim()) && !/월/.test(l.suWhen) ? '' : '≈ ' + pohWd(t) + ' · ') + sudDn(sudDays(t)) + '</small>' : '';
   var repSel = sudRepSel(l, live, 'sud', L('고객사향 일정 컨펌 메일 발송'));
   var h = '<section class="sudsec">' + sudHead(1, '출장 일정') + '<div class="sudkv">' +
@@ -184,7 +190,7 @@ CHG.sudSet = function (el) {
   var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(suWhen|suRep|suRepAt|suSentAt|suBook|suFix0|suFix1)$/.test(f)) return false;
   var v = f === 'suBook' ? (el.checked ? '1' : '') : keepLine(el.value).trim();
   if (f === 'suRep' && v && !/^(sent|got)$/.test(v)) v = '';
-  if ((f === 'suFix0' || f === 'suFix1') && v) { var dx = parseDateIn(v.replace(/\([^)]*\)/g, ''), now()); if (dx) v = dx; else { el.classList.add('bad'); toast('날짜로 못 읽었어 (1/5 · 2027.1.5 꼴로)'); return false; } }   // 확정 일정 = 앞으로 올 날
+  if ((f === 'suFix0' || f === 'suFix1') && v) { var dx = parseDateIn(sudFixNear(o, f, v.replace(/\([^)]*\)/g, '').trim()), now()); if (dx) v = dx; else { el.classList.add('bad'); toast('날짜로 못 읽었어 (1/5 · 2027.1.5 꼴로)'); return false; } }   // 확정 일정 = 앞으로 올 날
   if ((f === 'suRepAt' || f === 'suSentAt') && v) { var d = parseDateIn(v.replace(/\([^)]*\)/g, ''), now(), true); if (d) v = d; }   // 받은 날 = 지난 일(연도 규칙 past)
   if (String(o[f] || '') === v) { if (f === 'suRepAt' || f === 'suSentAt') el.value = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv = sudFixT(v); if (tv != null) el.value = pohWd(tv); } showSaved('[data-fk="' + fk + '"]', v); return false; }
   if (f !== 'suBook') ui.focus = ui.focus || fk;

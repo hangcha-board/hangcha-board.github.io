@@ -52,7 +52,7 @@ if (typeof window !== 'undefined') {
       if (leaveSave() && fk) hidCell = { fk: fk, v: v, p: p };
     } else if (hidCell) {
       var h = hidCell; hidCell = null;
-      setTimeout(function () { var e = document.querySelector('[data-fk="' + h.fk + '"]'), n = document.activeElement; if (!e || e.value !== h.v || (n && n !== document.body)) return; try { if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); e.focus({ preventScroll: true }); if (h.p >= 0) e.setSelectionRange(h.p, h.p); } catch (x) {} }, 0);
+      setTimeout(function () { var e = document.querySelector('[data-fk="' + h.fk + '"]'), n = document.activeElement; if (!e || e.value !== h.v || (n && n !== document.body)) return; try { if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); if (e.classList.contains('mpjin')) { ui.pjtEd = h.fk; e.classList.remove('pnav'); }   /* Major PJT 칸도 고치는 중으로(검사 F284: 고른 칸이 되어 이어 친 한 글자가 앞 글을 지웠음) */ e.focus({ preventScroll: true }); if (h.p >= 0) e.setSelectionRange(h.p, h.p); } catch (x) {} }, 0);
     }
   });
 }

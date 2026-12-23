@@ -2197,6 +2197,8 @@ input[aria-invalid="true"]{box-shadow:0 0 0 2px var(--red9)!important;background
 .apqw:has(textarea:not(:placeholder-shown))>.tplb,.qlw:has(textarea:not(:placeholder-shown))>.tplb,.mq:has(textarea:not(:placeholder-shown))>.tplb{visibility:hidden}
 .linking .tplb,.dragging .tplb{display:none}
 @media (hover:none){.apqw:focus-within>.tplb,.qlw:focus-within>.tplb,.mq:focus-within>.tplb{visibility:visible}}
+/* 손가락 화면은 누르는 순간 :hover 가 켜져서, 안 보이던 단추가 탭을 받아 "/mod " 가 저절로 쳐졌음 → 칸에 들어와 있을 때만 (수주 190) */
+@media (pointer:coarse){:is(.apqw,.qlw,.mq):not(:focus-within)>.tplb{visibility:hidden!important}}
 @media print{.tplb,.tplpk{display:none !important}}
 
 /* 고르기 창 */
@@ -4763,7 +4765,7 @@ html.sj.sj .rail .rgrip{background:var(--k-card)!important}
 html.sj.sj .rail .pjktag{background:var(--k-nav-tag-bg)!important;color:var(--k-nav-tag-tx)!important}
 html.sj.sj .rail .ri.on .pjktag,html.sj.sj .rail .ri.k.cur .pjktag{background:var(--k-nav-on-sel)!important;color:var(--k-nav-sel)!important}
 /* 지금 쓰는 칸 = 남색 옅은 면 + 남색 테(수주 165, 12/22 사용자 "내용 쓸 때 … 색깔 제발 좀 눈에 띄게"). 모든 글 칸 같은 규칙. 고르기만 한 칸 · 읽기 전용 · 오류(분홍)는 원래 색 */
-html.sj.sj.sj :is(.main .bpane,.pop,.modal,.dlg) :is(textarea,input:not([type]),input[type="text"],input[type="search"],input[type="number"]):focus:not(.pnav):not([readonly]):not(.bad):not([aria-invalid="true"]){background-color:var(--k-f-on)!important}
+html.sj.sj.sj :is(.main .bpane,.pop,.modal,.dlg) :is(textarea,input:not([type]),input[type="text"],input[type="search"],input[type="number"]):focus:not(.pnav):not([readonly]):not(.bad):not([aria-invalid="true"]):not(.presnin){background-color:var(--k-f-on)!important}   /* 슬라이드 노트는 먹색 면 + 흰 글 그대로(190, 검사 F300: 치는 동안 흰 글이 옅은 면에 묻혔음) */
 html.sj.sj.sj .memot .memoin:focus{box-shadow:inset 0 0 0 2px var(--k-ac)!important}
 
 /* ───────── P/O 번호 (수주 157, 52-sjap.js poNoHtml) ─────────

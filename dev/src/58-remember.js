@@ -62,7 +62,8 @@ function remUndo(el, e) {
 }
 function remPick(el, v) {
   el.value = v; remHide(); remRec(remKind(el), v);
-  el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));   // 고른 값 = 바로 저장(칸 저장 규칙 그대로)
+  el.dispatchEvent(new Event('input', { bubbles: true })); if (el === pohEd) { pohEd = null; el.classList.add('pnav'); try { el.select(); } catch (x) {} }   // 고른 값 = 다 쓴 칸: 바로 Ctrl+Z 로 돌아오고, 이어 치면 새 값(수주 190. 전에는 뒤에 붙었음)
+  el.dispatchEvent(new Event('change', { bubbles: true }));   // 고른 값 = 바로 저장(칸 저장 규칙 그대로)
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('contextmenu', function () { remHide(); }, true);   // 우클릭 = 메뉴만, 예전에 적은 값 목록은 닫음

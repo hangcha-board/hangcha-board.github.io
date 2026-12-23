@@ -51,7 +51,8 @@ function verOnce() {
   if (has) H = (RD ? verVs(CFG.rdNotes, s.r, CFG.rd) : '') + verVs(HC_CHANGES, s.b, CFG.build, HC_CHANGES_AT || {});
   if (H) to.d = t; lsSet('hc_seen', to); if (!H) return;
   var d = verBox('<strong>새 버전으로 바뀌었어</strong><span>바뀐 것은 한 번만 보여 줄게.' + (SJ ? ' 지난 것은 위쪽 "' + esc(tabLab('chlog')) + '" 탭에 있어.' : '') + '</span><div class="updn" aria-label="바뀐 내역">' + H + '</div><button class="btn pri" type="button">확인</button>', true);
-  var off = function () { document.removeEventListener('keydown', key, true); d.remove(); }, key = function (e) { if (e.key === 'Escape' || (e.key === 'Enter' && !d.contains(e.target))) { e.preventDefault(); e.stopImmediatePropagation(); off(); } };
+  var app = document.getElementById('app'); if (app) app.setAttribute('inert', '');   // 떠 있는 동안 Tab 으로 뒤 칸에 못 감(검사 F301)
+  var off = function () { document.removeEventListener('keydown', key, true); d.remove(); if (app) app.removeAttribute('inert'); }, key = function (e) { if (e.key === 'Escape' || (e.key === 'Enter' && !d.contains(e.target))) { e.preventDefault(); e.stopImmediatePropagation(); off(); } };
   document.addEventListener('keydown', key, true); d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('button')) off(); }); d.querySelector('button').focus();
 }
 /* ③ 꼭 바꿔야 할 때만: 화면을 막고 [업데이트] */

@@ -51,3 +51,13 @@ ACT.pcvSet = function (el) {
   PCV = v; if (RD) { PCVU = v; PCV = rdPcvWant(); } closeFloat(); pcvMeta(); window.scrollTo(0, 0);   // 새로 고침은 안 씀(브라우저가 옛 확대 배율을 되살려 PC 화면이 안 줄어듦)
   setTimeout(function () { applyZoom(); render(); var b = document.querySelector('[data-sc="board"]'); if (b) b.scrollTop = 0; }, 60);
 };
+/* 손가락이 닿은 순간엔 없다가 :hover 로 막 나타난 단추(모델 줄 ✕ · "모듈 틀")가 그 탭을 가로채지 않게(수주 190): 탭은 닿을 때 있던 칸이 받음.
+ * 손가락이 주인 기기는 CSS (pointer:coarse) 규칙으로 이미 안 나타남. 이건 터치 되는 노트북 · 마우스로 알려 주는 태블릿용 */
+if (SJ && typeof document !== 'undefined') {
+  var tapAt = null;
+  window.addEventListener('pointerdown', function (e) { tapAt = e.pointerType === 'touch' && e.isPrimary !== false ? e.target : null; }, true);
+  window.addEventListener('click', function (e) {
+    var t = tapAt, b = e.isTrusted && t && t.isConnected && e.target.closest && e.target.closest('.pohx, .tplb'); tapAt = null; if (!b || b.contains(t)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) t.focus();
+  }, true);
+}
