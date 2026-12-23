@@ -11,7 +11,7 @@ var escIme = null, escSwal = 0, escDel = null;
 /* 원래 Esc 처리가 있는 칸: 글을 버리고 닫거나 고른 상태로 감 */
 function escOwn(el) { return el.matches('.tedit, .rin, .cedit, .pjre, .lndin, .ctabin, .bin, .fin, .fx, .apf, .pgi, .trkin, .mpjin') || !!el.closest('.add, .dlg, .pbox, .mbox, .modal, .pop, .factin'); }
 function escRevert(el) {
-  var v = el.defaultValue; if (el.value === v) return false;
+  var v = el.defaultValue; if (typeof stEscDue === 'function' && stEscDue(el)) return true; if (el.value === v) return false;
   el.value = v; el.classList.remove('bad');
   el.dispatchEvent(new Event('input', { bubbles: true }));   // 칸 높이 · 맞춤법 표시도 같이
   if (typeof remHide === 'function') remHide();
@@ -42,7 +42,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     if (SJ && (ui.menu || ui.pop) && el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !el.closest('.pop, .menu, .factin, .comemoin')) {   // ⑦ 칸에서 우클릭해 뜬 메뉴 · 창(느낌표 · 날짜 · 고객사 관리): 초점이 그 칸에 남아 첫 Esc 를 칸이 먹었음 → 같은 Esc 로 메뉴도 닫음(검사 F009 F045 F046)
       closeFloat(); setTimeout(keepRender, 0);
     }
-    if (!escText(el) || el.value === el.defaultValue) return;
+    if (!escText(el) || el.value === el.defaultValue && !(typeof stOrg !== 'undefined' && stOrg)) return;
     if (escOwn(el)) { if (typeof remHide === 'function') remHide(); return; }   // 예전에 적은 값 목록이 떠 있어도 Esc 한 번에
     if (escRevert(el)) { escAt = Date.now(); pendingCommit = null; e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
@@ -69,7 +69,7 @@ var escSel = null, escKd = 0;
 function escSelBack() {
   var s = escSel; escSel = null; if (!s || Date.now() - s.t > 3000) return;
   escAt = Date.now(); var top = undoStack[undoStack.length - 1];
-  if (top !== s.top && undo()) redoStack.pop();
+  if (top !== s.top && undo(true)) redoStack.pop();
   else if (ui.pop && ui.pop.type === 'agmgr') ui.pop = null;   // "⚙ 고객사 관리"까지 내려갔다 Esc = 창 안 뜸(r19, 검사 F231)
   else if (ui.pohOwn && ui.pohOwn === s.fk) ui.pohOwn = '';   // "직접 입력"까지 내려갔다 Esc = 글 칸 안 열림
   else { var el = s.fk ? document.querySelector('select[data-fk="' + s.fk + '"]') : s.el; if (el && document.contains(el) && el.value !== s.v) { el.value = s.v; el.dispatchEvent(new Event('change', { bubbles: true })); escSel = null; } return; }

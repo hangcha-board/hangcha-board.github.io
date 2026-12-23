@@ -67,14 +67,16 @@ var ICO_CAL = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="c
 var TRK_F = ['date', 'pjShip', 'pjEta', 'pjAcc'];
 var TRK_LAB = { date: 'P\u004f 약속일', pjShip: '공장(GST) 예상 출하일', pjEta: '도착', pjAcc: '30% 승인' };
 /* 연도 없이 쓴 날짜("1/5")의 해 = 오늘과 짝 날짜에 가장 어울리는 해(수주 190 · 193). 오늘만 보면 출하 2027.12.20 뒤 도착 "1/20" 이 2027.1.20(출하보다 11달 앞)으로, 짝만 보면 도착 2027.3.10 인 출하 "7/1" 이 지난여름으로 감.
- * 해마다 "어긋난 날 수"를 더해 가장 작은 해: 오늘 석 달 앞 ~ 아홉 달 뒤, after(이 날 뒤에 올 날: 출하 → 도착, 시작 → 끝) 여섯 달 안, before(이 날 앞에 올 날: 도착 → 출하) 여섯 달 안. 짝을 조금 어긴 날(출하 2027.1.5, 도착 "12/28")은 그 해 그대로 = 경고로 보임(검사 F339).
+ * 먼저, 오늘보다 석 달 넘게 지난 해는 뺌(앞으로 올 날 칸이라: 도착 2027.1.11 인 출하를 "7/10"으로 미루면 2027.7.10, 검사 F358). 짝이 한 달 넘게 지난 날이면(지난 항차를 뒤늦게 적음) 짝 둘레까지는 봐 줌.
+ * 남은 해 가운데 "어긋난 날 수"가 가장 작은 해: 오늘과 짝 가운데 뒤쪽에서 아홉 달 안(검사 F359), after(이 날 뒤에 올 날: 출하 → 도착, 시작 → 끝) 여섯 달 안, before(이 날 앞에 올 날: 도착 → 출하) 여섯 달 안. 짝을 조금 어긴 날(출하 2027.1.5, 도착 "12/28")은 그 해 그대로 = 경고로 보임(검사 F339).
  * 연도를 쓴 글 · 날짜가 아닌 글은 친 그대로 돌려줌 */
 function dayNear(v, after, before) {
   var x = String(v || '').replace(TRK_WD_RE, '$1').trim(), N = now(), s = parseDateIn(x, N); if (!s || s === parseDateIn(x, N + 1500 * DAY)) return v; if (!after && !before) return s;
+  var lo = Math.min(N - 90 * DAY, after && after < N - 30 * DAY ? after - 90 * DAY : N, before && before < N - 30 * DAY ? before - 180 * DAY : N), hi = Math.max(N, after || 0, before || 0) + 275 * DAY;
   var out = function (t, a, b) { return t < a ? a - t : t > b ? t - b : 0; }, Y = [N, after || N, before || N].map(function (t) { return new Date(t).getFullYear(); }), best = s, min = Infinity;
   for (var y = Math.min.apply(null, Y) - 1; y <= Math.max.apply(null, Y) + 1; y++) {
-    var n = parseDateIn(y + s.slice(4), N), r = n && parseRdd(n); if (!r || r.month) continue;
-    var c = out(r.t, N - 90 * DAY, N + 275 * DAY) + (after ? out(r.t, after, after + 180 * DAY) : 0) + (before ? out(r.t, before - 180 * DAY, before) : 0); if (c < min) { min = c; best = n; }
+    var n = parseDateIn(y + s.slice(4), N), r = n && parseRdd(n); if (!r || r.month || r.t < lo) continue;
+    var c = out(r.t, lo, hi) + (after ? out(r.t, after, after + 180 * DAY) : 0) + (before ? out(r.t, before - 180 * DAY, before) : 0); if (c < min) { min = c; best = n; }
   }
   return best;
 }

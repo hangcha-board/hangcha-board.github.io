@@ -64,37 +64,40 @@ if (typeof window !== 'undefined') ['blur', 'focus', 'focusin', 'focusout', 'bef
 
 /* ───────── 되돌리기 ───────── */
 var undoStack = [], redoStack = [];
-function snapshot() { undoStack.push(JSON.stringify(doc)); if (undoStack.length > 30) undoStack.shift(); redoStack = []; }
+function snapshot() { undoStack.push(snapStr()); if (undoStack.length > 30) undoStack.shift(); redoStack = []; }
 /* 치는 순간 저장하는 칸(업체 메모 · 메모 글 · 프레젠테이션 노트)도 되돌리기에 넣음(수주 179, 검사 F215): 칸에 들어와 친 것 전부 = 한 걸음.
  * 전에는 기록이 없어서, 메모를 적고 Ctrl+Z 하면 앞서 한 다른 고침과 메모가 한꺼번에 사라졌음. k = 칸 이름, same = 결국 안 바뀐 채 나감 */
 var liveK = '', liveS = null;
 function liveSnap(k) { if (liveK === k && liveS && undoStack[undoStack.length - 1] === liveS) return; snapshot(); liveK = k; liveS = undoStack[undoStack.length - 1]; }
 function liveEnd(k, same) { if (liveK !== k) return; if (same && liveS && undoStack[undoStack.length - 1] === liveS) undoStack.pop(); liveK = ''; liveS = null; }
-function undo() {
-  var s = undoStack.pop(); if (!s) return false;
-  redoStack.push(JSON.stringify(doc)); restoreDoc(s); return true;
+function undo(one) { return undoStep(undoStack, redoStack, one); }
+function redo() { return undoStep(redoStack, undoStack); }
+/* 되돌릴 것이 그 사이 다른 창 · 기기에서 다시 고쳐진 것뿐이면(되돌려도 그대로) 헛누름이 되지 않게 그 앞의 것까지 감. one = 딱 한 걸음 */
+function undoStep(from, to, one) {
+  for (;;) {
+    var s = from.pop(); if (!s) return false;
+    var mix = !one && inQ.length > 0 && inQ[inQ.length - 1].n > snapIn(s), cur = snapStr();
+    if (restoreDoc(s) || !mix || !from.length) { to.push(cur); return true; }
+  }
 }
-function redo() {
-  var s = redoStack.pop(); if (!s) return false;
-  undoStack.push(JSON.stringify(doc)); restoreDoc(s); return true;
-}
+/* 적어 둔 자료로 돌아감(그 뒤 다른 창 · 기기에서 들어온 것은 그대로 둠, 21-merge.js). 바뀐 것이 있으면 true */
 function restoreDoc(s) {
-  var prev = JSON.parse(s), t = now();
+  var prev = snapDoc(s), t = now(), hit = false, held = rowHold('undo'); inTick++;
   COLLS.forEach(function (c) {
     var pm = {}; prev[c].forEach(function (r) { pm[r.id] = r; });
     var cm = {}; doc[c].forEach(function (r) { cm[r.id] = r; });
-    var out = prev[c].map(function (r) { var cur = cm[r.id]; if (!cur || JSON.stringify(cur) !== JSON.stringify(r)) { r.u = t; } return r; });
-    doc[c].forEach(function (r) { if (!pm[r.id]) { r.del = 1; r.u = t; out.push(r); } });
+    var out = prev[c].map(function (r) { var cur = cm[r.id]; if (!cur || JSON.stringify(cur) !== JSON.stringify(r)) { r.u = t; hit = true; } return r; });
+    doc[c].forEach(function (r) { if (!pm[r.id]) { if (!r.del) hit = true; r.del = 1; r.u = t; out.push(r); } });
     doc[c] = out;
   });
-  reindex(); persist();
+  reindex(); held(); persist(); if (typeof stFree !== 'undefined') stFree = 1; return hit;
 }
 /* 자료를 바꾸는 모든 일은 여기로: change(function(){...}, '되돌릴 때 보일 말') */
 function change(fn, label) {
   snapshot(); if (typeof plmMove === 'function' && plmMove()) reindex();   // 옛 자리 PLM Code 옮기기(55-pohead)
   var hold = typeof pohChHold === 'function' ? pohChHold() : [], lotHold = typeof pohLotHold === 'function' ? pohLotHold() : [];
-  fn();
-  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex(); if (hold.length) pohChKeep(hold); if (lotHold.length) pohLotKeep(lotHold);
+  var held = rowHold(); fn();
+  reindex(); held(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex(); if (hold.length) pohChKeep(hold); if (lotHold.length) pohLotKeep(lotHold);
   if (typeof wkLogAfter === 'function') wkLogAfter(undoStack[undoStack.length - 1]);   // 금주 변경사항(63-wk.js): 바뀌기 전 자료와 견줘 바뀐 칸을 기록(같은 되돌리기 한 번)
   persist();   // 선적 항차 모델 · 수량 자동(55-pohead.js), 같은 되돌리기 한 번에
   if (label) toast(label, true);
@@ -145,7 +148,7 @@ function logout() {
   if (auth.sub && !syncInfo.dirty) { lsDel('hc_doc:' + auth.sub); lsDel('hc_sync:' + auth.sub); }
   auth = {}; saveAuth(); mode = ''; lsSet('hc_mode', '');
   if (t) { try { fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).catch(function () {}); } catch (e) {} }
-  undoStack = []; redoStack = []; loadLocal(); ui.sel = ''; SY.state = 'off'; render();
+  undoWipe(); loadLocal(); ui.sel = ''; SY.state = 'off'; render();
 }
 /* 예전 주소 이동 방식으로 돌아온 주소(#access_token=…)가 남아 있으면 읽고 바로 지움 */
 function authReturn() {
@@ -214,7 +217,7 @@ function setSY(state, msg) { var was = SY.state; SY.state = state; SY.msg = msg 
 function absorb(remote) {
   var merged = mergeDocs(doc, normDoc(remote));
   var changed = !sameDoc(merged, doc);
-  if (changed) { doc = merged; reindex(); lsSet(docKey(), doc); undoStack = []; redoStack = []; }
+  if (changed) { docIn(merged); lsSet(docKey(), doc); }   // 되돌리기 기록은 그대로(21-merge.js, 검사 F352)
   return changed;
 }
 function syncNow() {
@@ -244,7 +247,7 @@ function syncNow() {
     var chain = Promise.resolve();
     if (needRead) {
       [main].concat(extra).forEach(function (f) {
-        chain = chain.then(function () { return driveRead(f.id); }).then(function (remote) { if (absorb(remote)) redraw = true; });
+        chain = chain.then(function () { return driveRead(f.id); }).then(function (remote) { if (absorb(remote)) { redraw = true; if (scrOld) laterNew(); } });   // 줄이 밀렸으면 올리기가 끝나길 안 기다리고 바로 새로 그림(21-merge.js)
       });
       if (extra.length) chain = chain.then(function () { syncInfo.dirty = true; });
     }

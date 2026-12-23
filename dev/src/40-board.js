@@ -900,7 +900,9 @@ ACT.stepPop = function (el, e) {
   if (ui.tab === 'work') ui.selStep = ui.pop.stepId;
   render();
 };
-function popHtml() {   // 빈 칸 우클릭(50-bang.js): 느낌표 없애기 · 다시 살리기 한 줄을 그 자리 메뉴 맨 위에
+function popHtml() {
+  if (!popPin()) { ui.pop = null; return ''; }   // 메뉴를 연 줄이 그 사이 없어졌거나 어디로 갔는지 모름 = 닫음(21-merge.js, 검사 F351)
+  // 빈 칸 우클릭(50-bang.js): 느낌표 없애기 · 다시 살리기 한 줄을 그 자리 메뉴 맨 위에
   if (ui.pop.type === 'bang') { var hb = bangPopHtml(ui.pop); return ui.pop.done ? pohDoneInject(hb, ui.pop) : hb; }
   if (ui.pop.type === 'done') return pohDoneInject('', ui.pop);   // 출하 · 도착 완료 표시만(수주 110)
   if (ui.pop.type === 'rfq') return rfqPopHtml(ui.pop);   // RFQ 때 적은 값 "P\u004f와 같음 확인"(64-rfq.js)
@@ -1169,6 +1171,7 @@ var delMarkBtn = null;
 function delMarkClear() { delMarkBtn = null; [].forEach.call(document.querySelectorAll('.delmark'), function (x) { x.classList.remove('delmark'); }); }
 function delMarkAt(t) {
   var b = t && t.closest ? t.closest('[data-a="sjsDel"],[data-a="sjIssueDel"],[data-a="itDelete"],[data-a="caseDelQuick"],[data-a="coDelQuick"],[data-a="blkDel"],[data-a="pohLotDel"],.pop [data-a="itEnd"],[data-a="pOut"],[data-a="factDel"],[data-a="pDel"],[data-a="coMemoClr"],.pop [data-a="dutyDel"],.pop [data-a="spellDel"],.pop [data-a="specDel"]') : null;
+  if (b && b.classList.contains('prswait')) b = null;   // 아직 안 눌리는 막 뜬 ✕(28-press.js)
   if (b === delMarkBtn) return;
   delMarkClear(); if (!b) return;
   delMarkBtn = b; delTargets(b).forEach(function (x) { x.classList.add('delmark'); });

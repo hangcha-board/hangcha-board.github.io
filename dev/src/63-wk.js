@@ -150,7 +150,7 @@ function wkSkipCase(c) { return !c || c.companyId === (typeof TPL_CO !== 'undefi
 function wkLogAfter(before) {
   if (!SJ || WK_SKIP || !before) return;
   try { if (typeof rfqAfterEdit === 'function') rfqAfterEdit(WK_HINT); } catch (e) {}   // RFQ 값 표시 · 대조 풀기(64-rfq.js)
-  try { wkDiff(JSON.parse(before)); } catch (e) {}
+  try { wkDiff(snapDoc(before)); } catch (e) {}
   if (WK_NOTE) { var c = IX.cs[WK_NOTE.r], w = c && !wkSkipCase(isLot(c) ? IX.cs[c.parent] : c) && wkWhere('cases', c); if (w) { var t = now(); wkPut(Object.assign({ k: 'cases', r: c.id, p: '', l: WK_NOTE.l + ' · P\u004f와 같음 확인', a: WK_NOTE.v, b: WK_NOTE.v, ev: 'ok' }, w), t); } WK_NOTE = null; }   // 우클릭 "P\u004f와 같음 확인"(값은 그대로라 견줘서는 안 나옴)
   WK_HINT = null;
 }
@@ -419,7 +419,7 @@ ENT.memoNew = function (el) {
 };
 function memoPopHtml(p) {
   var x = memoList()[p.i]; if (!x) return '';
-  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><button class="pdel" data-a="memoDel">삭제하기 <span class="mut">(Ctrl+Z)</span></button></div>';
+  return '<div class="pop blkpop" style="left:' + zx(p.x) + 'px;top:' + zx(p.y) + 'px"><div class="ph tx" style="max-width:240px">' + esc(oneLine(x.t || x.w || memoVal(x, 'd')) || (p.i + 1) + '번 줄') + '</div><button class="pdel" data-a="memoDel">삭제하기 <span class="mut">(Ctrl+Z)</span></button></div>';
 }
 ACT.memoDel = function (el, e) {
   if (e) e.stopPropagation(); if (!ui.pop || ui.pop.type !== 'memo') return;
@@ -448,7 +448,7 @@ if (typeof document !== 'undefined') {
     var a = document.activeElement; if (a && a.classList && a.classList.contains('memoin') && a.getAttribute('data-c')) memoSave(a);
     i = memoList().findIndex(function (x) { return x.id === id; }); if (i < 0) return;
     var z = window.ZM || 1;
-    ui.menu = false; ui.pop = { type: 'memo', i: i, x: Math.max(8, Math.min(e.clientX, winW() - 200 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 60 * z)) };
+    ui.menu = false; ui.pop = { type: 'memo', i: i, x: Math.max(8, Math.min(e.clientX, winW() - 264 * z)), y: Math.max(8, Math.min(e.clientY, winH() - 90 * z)) };
     render();
   }, true);
   document.addEventListener('mouseover', function (e) {   // 삭제하기에 올리면 지울 줄 빨간 테
