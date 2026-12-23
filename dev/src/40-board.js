@@ -1425,7 +1425,8 @@ document.addEventListener('click', function (e) {
 /* 줄 위에서 시작한 손가락 움직임을 막을 수 있게 빈 처리를 미리 달아 둠(실제 처리는 lpMove).
  * 수주 161: 예전엔 화면 전체(document)에 달아서, 두 손가락 확대 · 밀기마다 브라우저가 앱 답을 기다려야 했음(자료가 많아 바쁘면 확대가 안 먹음) → 끌 수 있는 줄에만 */
 var tchNo = function () {};
-function tchLines(root) { if (pcvTouch()) [].forEach.call(root.querySelectorAll('.ln[data-id]'), function (l) { l.addEventListener('touchmove', tchNo, { passive: false }); }); }   // 같은 함수라 두 번 달리지 않음
+var tchTab = function (e) { if (typeof tabDg !== 'undefined' && tabDg && tabDg.hold && e.cancelable) e.preventDefault(); };   // 탭을 잡아 끄는 동안만 탭 줄이 안 밀리게(59-pjt.js)
+function tchLines(root) { if (pcvTouch()) { [].forEach.call(root.querySelectorAll('.ln[data-id]'), function (l) { l.addEventListener('touchmove', tchNo, { passive: false }); }); [].forEach.call(root.querySelectorAll('.ctabs'), function (l) { l.addEventListener('touchmove', tchTab, { passive: false }); }); } }   // 같은 함수라 두 번 달리지 않음
 
 /* 연결 모드에서 반대쪽 칸이 비었거나 맞는 줄이 없을 때: 그 자리에서 새로 쓰고 바로 이음 */
 ACT.linkNew = function (el, e) {

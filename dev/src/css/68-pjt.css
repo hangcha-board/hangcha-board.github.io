@@ -73,3 +73,5 @@ html.sj .ctab.scraptab:not([aria-selected="true"]):hover{background:#c02a2a;colo
 html.sj .ctab.scraptab::after{display:none}
 html.sj .ctab.scraptab[aria-selected="true"]{background:var(--c-bg);color:#c62828;box-shadow:inset 0 3px 0 #d93636}
 html.sj .ctab.scraptab[aria-selected="true"]::before,html.sj .ctab.scraptab[aria-selected="true"]::after{display:block}
+/* 종이(수주 183, 검사 F248): 표가 A3 가로 안쪽보다 넓으면 폭에 맞춰 통째로 줄임. 전에는 맨 오른쪽 H 칸 글이 종이 밖으로 잘렸음 */
+@media print{.mpjw{width:fit-content;overflow:visible;max-width:none;border-color:#999}.mpj{zoom:var(--mpj-pz,1)}}

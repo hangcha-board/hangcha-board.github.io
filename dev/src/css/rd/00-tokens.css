@@ -8,29 +8,29 @@
  * 색 · 모서리 값은 이 파일에만(--rd-* · 옛 체계 --k-* 를 새 값으로). 다른 파일은 var()만. */
 html.sj{
   /* 바닥 · 종이 · 선 (따뜻한 회색 한 계열) */
-  --rd-floor:#e6e4de;        /* 화면 바닥 */
+  --rd-floor:#e5e4e1;        /* 화면 바닥 */
   --rd-paper:#ffffff;        /* 종이(카드 · 표) */
   --rd-void:#f1f0ed;         /* 카드 안에서 아무 칸도 없는 자리 */
-  --rd-side:#f1efea;         /* 왼쪽 목록 바닥 */
-  --rd-th:#f4f2ed;           /* 이름표 칸(표 머리) */
-  --rd-th2:#eae7e0;          /* 구역 머리(1 기본 …) */
-  --rd-grid:#e3e0d9;         /* 칸 사이 가는 선 */
-  --rd-rule:#cdc9c0;         /* 구역 사이 선 */
-  --rd-edge:#b3aea3;         /* 카드 바깥 테 */
+  --rd-side:#f0efed;         /* 왼쪽 목록 바닥 */
+  --rd-th:#f3f2f0;           /* 이름표 칸(표 머리) */
+  --rd-th2:#e8e7e4;          /* 구역 머리(1 기본 …) */
+  --rd-grid:#e1e0dd;         /* 칸 사이 가는 선 */
+  --rd-rule:#cbc9c5;         /* 구역 사이 선 */
+  --rd-edge:#b0aea9;         /* 카드 바깥 테 */
   /* 먹 */
   --rd-ink:#1b1a17;
-  --rd-ink2:#45433d;
-  --rd-ink3:#6d6a62;
-  --rd-ink4:#99958b;
+  --rd-ink2:#444340;
+  --rd-ink3:#6b6a66;
+  --rd-ink4:#979591;
   --rd-hd:#24231f;           /* 머리 줄 · 고른 것 */
-  --rd-hd2:#3a3833;          /* 올렸을 때 */
+  --rd-hd2:#393836;          /* 올렸을 때 */
   /* 헤딩 계층(177r12 → 177r13) — 쓰는 곳은 60-tiers.css. 12/23 사용자 "높은 계층이 디폴트로 많이 진하고 점점 낮추는 거 그라데이션으로",
    * 177r12(PO 줄까지 진한 갈회색) = "아오 씨발 진짜 이게 디자인이 이게 맞냐?" → 갈색기를 빼고 먹색 한 계열로, 줄 수가 많은 계층일수록 면을 가볍게.
    * 1 업체 → 2 P/O 카드 머리 → 2s 목록의 P/O 줄(여러 줄이라 옅은 면) → 3 구역(기본 · 선적 · Set-up) → 4 칸 이름. -h = 올렸을 때 */
   --rd-l1:var(--rd-hd); --rd-l1-h:#3b3a36;
   --rd-l2:#474642; --rd-l2-h:#373633;
-  --rd-l2s:#edebe7; --rd-l2s-h:#e1dfda;
-  --rd-l3:#d8d6d1; --rd-l3-h:#cccac4;
+  --rd-l2s:#ecebe9; --rd-l2s-h:#e0dfdd;
+  --rd-l3:#d7d6d4; --rd-l3-h:#cbcac7;
   --rd-l4:#f0eeeb;
   /* 상태(뜻이 있는 색) */
   --rd-red:#d92d20; --rd-red-tx:#b42318; --rd-red-bg:#fdefed; --rd-red-bd:#f3b7b0;
@@ -45,8 +45,8 @@ html.sj{
   /* 왼쪽 목록 = 밝은 면 + 먹 글, 고른 줄 = 먹색 면 + 흰 글 */
   --k-nav:var(--rd-side); --k-nav-bd:var(--rd-rule); --k-nav-line:rgba(27,26,23,.10);
   --k-nav-tx:var(--rd-ink); --k-nav-tx2:var(--rd-ink2); --k-nav-tx3:var(--rd-ink3); --k-nav-link:var(--rd-ink);
-  --k-nav-hover:rgba(27,26,23,.06); --k-nav-btn-bd:#c9c5bc; --k-nav-btn-bg:var(--rd-paper);
-  --k-nav-tree:#c2c0ba; --k-nav-ico:#99958b; --k-nav-ico2:#6d6a62; --k-nav-r:5px;
+  --k-nav-hover:rgba(27,26,23,.06); --k-nav-btn-bd:#c7c5c1; --k-nav-btn-bg:var(--rd-paper);
+  --k-nav-tree:#c1c0bd; --k-nav-ico:#979591; --k-nav-ico2:#6b6a66; --k-nav-r:5px;
   --k-cnt-bg:rgba(27,26,23,.09); --k-cnt-tx:var(--rd-ink2); --k-cnt-r:999px;
   --k-nav-sel:var(--rd-hd); --k-nav-on-sel:#ffffff; --k-nav-on-sel2:rgba(255,255,255,.72); --k-nav-sel-sh:none;
   --k-nav-danger:var(--rd-red); --k-nav-warn:var(--rd-amb); --k-nav-tag-bg:rgba(27,26,23,.09); --k-nav-tag-tx:var(--rd-ink2);
@@ -70,9 +70,9 @@ html.sj{
   --k-ring:rgba(27,26,23,.16);
   --k-focus:0 0 0 2px rgba(27,26,23,.16), inset 0 0 0 1px #1b1a17;
   /* 적는 칸 · 단추 */
-  --k-f-bg:#ffffff; --k-f-bg-top:#ffffff; --k-f-bg-h:#ffffff; --k-f-bd:#d6d2c9; --k-f-bdb:#c4bfb5; --k-f-bd-h:var(--rd-ink3); --k-f-r:var(--rd-r); --k-f-sh:none; --k-f-on:#e4e0d7;
-  --k-btn-bg:#ffffff; --k-btn-bd:#c9c5bc; --k-btn-tx:var(--rd-ink); --k-btn-r:var(--rd-r); --k-btn-sh:none;
-  --k-chk-bd:#aaa59a; --k-chk-r:3px; --k-chk-on:#85817a;
+  --k-f-bg:#ffffff; --k-f-bg-top:#ffffff; --k-f-bg-h:#ffffff; --k-f-bd:#d4d2ce; --k-f-bdb:#c1bfbb; --k-f-bd-h:var(--rd-ink3); --k-f-r:var(--rd-r); --k-f-sh:none; --k-f-on:#e2e0dc;
+  --k-btn-bg:#ffffff; --k-btn-bd:#c7c5c1; --k-btn-tx:var(--rd-ink); --k-btn-r:var(--rd-r); --k-btn-sh:none;
+  --k-chk-bd:#a7a5a0; --k-chk-r:3px; --k-chk-on:#83817e;
   --k-fill:var(--rd-th); --k-fill-h:var(--rd-th2); --k-hover:rgba(27,26,23,.05);
   /* 상태 */
   --k-danger:var(--rd-red); --k-danger-bold:var(--rd-red); --k-danger-h:#b42318; --k-danger-tx:var(--rd-red-tx); --k-danger-soft:var(--rd-red-bg); --k-danger-bd:var(--rd-red-bd); --k-on-danger:#ffffff;
@@ -88,8 +88,8 @@ html.sj{
 }
 /* 옛 뿌리 눈금(회색 · 강조 · 딱지) 중 --k-* 로 안 이어진 것 → 같은 따뜻한 회색 · 먹색으로 */
 html.sj{
-  --s1:#fdfdfc; --s2:#f9f8f6; --s3:#f1efeb; --s4:#e9e7e1; --s5:#e2dfd8; --s6:#dbd7cf; --s7:#cfcbc2; --s8:#bbb6ab; --s9:#8e8a80; --s10:#827e75; --s11:#63605a; --s12:#1f1e1b;
-  --a2:#f7f6f3; --a5:#dcd9d1; --a7:#b9b5aa; --a8:#9c978c; --a12:var(--rd-ink); --indigo:var(--rd-hd);
+  --s1:#fdfdfc; --s2:#f9f8f6; --s3:#f0efed; --s4:#e8e7e4; --s5:#e0dfdc; --s6:#d9d7d4; --s7:#cdcbc7; --s8:#b8b6b1; --s9:#8c8a86; --s10:#807e7a; --s11:#61605d; --s12:#1f1e1b;
+  --a2:#f7f6f3; --a5:#dad9d5; --a7:#b7b5b0; --a8:#999792; --a12:var(--rd-ink); --indigo:var(--rd-hd);
   --c-head:var(--rd-th); --c-well:var(--rd-th); --c-track:var(--rd-th); --c-press:var(--rd-th2); --c-faint:var(--rd-ink4); --sunken:var(--rd-th); --press:var(--rd-th2);
   --co-bg:var(--rd-hd); --co-bar:var(--rd-hd2);
 }

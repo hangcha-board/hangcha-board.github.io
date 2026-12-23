@@ -64,7 +64,7 @@ function pjtSheetHtml() {
     return '<tr class="mpjr' + (r >= n ? ' mpjnew' : '') + '" data-pr="' + r + '" data-hh="' + strHash(inner + (ui.pjtEd || '') + JSON.stringify(ui.pjtIns || '')) + '">' + inner + '</tr>';
   };
   var blank = D.cols.map(function () { return ''; });
-  return '<div class="mpjw" data-sc="pjt"><table class="mpj" style="width:' + W + 'px" aria-label="Major PJT">' + cg + '<thead data-hh="' + strHash(hr + (ui.pjtEd || '')) + '">' + hr + '</thead><tbody>' + D.rows.map(row).join('') + row(blank, n) + '</tbody></table></div>';
+  return '<div class="mpjw" data-sc="pjt"><table class="mpj" style="width:' + W + 'px;--mpj-pz:' + Math.min(1, Math.floor(1520 / W * 1000) / 1000) + '" aria-label="Major PJT">' + cg + '<thead data-hh="' + strHash(hr + (ui.pjtEd || '')) + '">' + hr + '</thead><tbody>' + D.rows.map(row).join('') + row(blank, n) + '</tbody></table></div>';
 }
 function pjtBoardHtml(cos) {
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('pjt')) + '</h2></div></div>';
@@ -344,11 +344,16 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', function (e) {
     var t = e.target.closest && e.target.closest('.ctabs .ctab[data-tab]'); if (!t || e.button !== 0 || !SJ) return;
     var bar = t.parentNode, L = [].slice.call(bar.querySelectorAll('.ctab[data-tab]'));
-    tabDg = { t: t, bar: bar, L: L, x: e.clientX, on: false, i: L.indexOf(t), to: L.indexOf(t), R: null };
+    if (tabDg) clearTimeout(tabDg.tm);
+    tabDg = { t: t, bar: bar, L: L, x: e.clientX, y: e.clientY, on: false, i: L.indexOf(t), to: L.indexOf(t), R: null, hold: e.pointerType !== 'touch', tm: 0 };
+    /* 손가락: 0.35초 눌러 잡은 뒤에만 끌림(r20, 검사 F139). 그냥 밀면 탭 줄이 밀림 — 전에는 밀기만 해도 순서가 바뀌어 저장됐음 */
+    if (!tabDg.hold) { var T0 = tabDg; T0.tm = setTimeout(function () { if (tabDg === T0) { T0.hold = true; T0.t.classList.add('tdrag'); } }, 350); }
   }, true);
+  document.addEventListener('contextmenu', function () { if (tabDg && !tabDg.on) tgEnd(null, true); }, true);   // 더 누르고 있어 메뉴가 뜨면 끌기는 그만
   document.addEventListener('pointermove', function (e) {
     if (!tabDg) return;
     var z = window.ZM || 1, dx = e.clientX - tabDg.x;
+    if (!tabDg.hold) { if (Math.abs(dx) + Math.abs(e.clientY - tabDg.y) > 8) tgEnd(null, true); return; }
     if (!tabDg.on) { if (Math.abs(dx) < 5) return; tabDg.on = true; tabDg.R = tabDg.L.map(function (x) { return x.getBoundingClientRect(); }); tabDg.t.classList.add('tdrag'); tabDg.bar.classList.add('tdragging'); }
     e.preventDefault();
     var R = tabDg.R, me = R[tabDg.i], lo = R[0].left - me.left, hi = R[R.length - 1].right - me.right;
@@ -360,8 +365,8 @@ if (typeof document !== 'undefined') {
     var sh = me.right - me.left + (R.length > 1 ? (tabDg.i > 0 ? me.left - R[tabDg.i - 1].right : R[1].left - me.right) : 0);
     tabDg.L.forEach(function (x, j) { if (j === tabDg.i) return; var s = 0; if (to > tabDg.i && j > tabDg.i && j <= to) s = -sh; if (to < tabDg.i && j < tabDg.i && j >= to) s = sh; x.style.transform = s ? 'translateX(' + s / z + 'px)' : ''; });
   }, true);
-  var tgEnd = function () {
-    if (!tabDg) return; var T = tabDg; tabDg = null;
+  var tgEnd = function (e, off) {
+    if (!tabDg) return; var T = tabDg; tabDg = null; clearTimeout(T.tm); if (off || e && e.type === 'pointercancel') T.to = T.i;   // 브라우저가 밀기로 가져가면(pointercancel) 순서는 그대로
     T.L.forEach(function (x) { x.style.transform = ''; x.classList.remove('tdrag'); }); T.bar.classList.remove('tdragging');
     if (!T.on) return;
     tgJust = Date.now();

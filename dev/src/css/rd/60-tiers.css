@@ -11,7 +11,7 @@
   html.sj.sj.rd .rail .rco>.ri[data-id]{background:var(--rd-l1)!important;
     --k-nav-tx:#fff;--k-nav-tx2:rgba(255,255,255,.82);--k-nav-tx3:rgba(255,255,255,.76);--k-nav-ico:rgba(255,255,255,.45);--k-nav-ico2:rgba(255,255,255,.82);--k-cnt-bg:rgba(255,255,255,.2);--k-cnt-tx:#fff}
   html.sj.sj.rd .rail .rco>.ri[data-id]:hover{background:var(--rd-l1-h)!important}
-  html.sj.sj.rd .rail .ri.k{--k-nav-tx:var(--rd-ink);--k-nav-tx2:var(--rd-ink);--k-nav-tx3:#5b5953;--k-nav-tag-bg:rgba(27,26,23,.1);--k-nav-tag-tx:var(--rd-ink2);--k-nav-danger:var(--rd-red-tx);--k-nav-warn:var(--rd-amb-tx);--k-cnt-bg:rgba(27,26,23,.12);--k-cnt-tx:var(--rd-ink)}
+  html.sj.sj.rd .rail .ri.k{--k-nav-tx:var(--rd-ink);--k-nav-tx2:var(--rd-ink);--k-nav-tx3:#5a5956;--k-nav-tag-bg:rgba(27,26,23,.1);--k-nav-tag-tx:var(--rd-ink2);--k-nav-danger:var(--rd-red-tx);--k-nav-warn:var(--rd-amb-tx);--k-cnt-bg:rgba(27,26,23,.12);--k-cnt-tx:var(--rd-ink)}
   html.sj.sj.rd .rail .ri.k:not(.k2){background:var(--rd-l2s)!important;border-radius:0!important}
   html.sj.sj.rd .rail .ri.k:not(.k2):hover{background:var(--rd-l2s-h)!important}
   html.sj.sj.rd .rail .rkids.d1>.rk:last-child>.ri.k:last-child{border-radius:0 0 4px 4px!important}
@@ -155,3 +155,24 @@ html.rd .rail :is(.ri,.rall,.rmini,.rk):focus-visible{outline:2px solid var(--rd
   html.sj.sj .main.sj.rdon .rdtk .aphd>.ln.ln.delmark{outline:0!important;box-shadow:none!important}
 }
 @layer rdtop{ html.sj.sj .main.rdon.rds .apr.rdb:not(.fp)>.poh{background:var(--rd-paper)!important} }   /* 표 = 늘 흰 종이(아래 빈 자리만 --rd-void). 칸 사이로 바닥색이 비치지 않게 */
+
+/* ════ r20 ════ */
+/* 좁은 배치에서도 "물리는 Main Tool" = "우리 장비" 와 같은 계층 → 같은 면(검사 F209). 판매 구도 · Deliver to 처럼 왼쪽 머리 칸, 폰은 한 줄 띠. 폰의 판매 구도 · Deliver to 머리는 왼쪽 맞춤 */
+.main.rdon:is(.rdv,.rdn) .poh .pomods .pomc>.poar{grid-row:5 / span 2;align-self:stretch;align-items:flex-start;box-sizing:border-box;width:124px;height:auto;margin:2px 0 -3px;padding:1px 0 0 9px;border-top:1px solid var(--rd-grid);background:var(--rd-l3)}
+.main.rdon.rdn .poh .pomods .pomc>.poar{width:114px}
+.main.rdon:is(.rdv,.rdn) .poh .pomods .pomc>.poar>em{font-weight:700;color:var(--rd-ink)}
+.main.rdon.rdp .poh .pomods .pomc>.poar{height:26px;border-top:1px solid var(--rd-grid);background:var(--rd-l3)}
+.main.rdon.rdp .poh .pomods .pomc>.poar>em{font-weight:700;color:var(--rd-ink)}
+.main.rdon.rdp .poh .popty .pobnd{justify-content:flex-start}
+.main.rdon:is(.rdv,.rdn) .poh .pomods .pomc>.poar::before{line-height:26px}
+/* 푸른 기가 남아 있던 면(검사 F205): 안 된 할 일 줄 · 업데이트 알림 · 급한 정도 없는 점 */
+.main.rdon.sj .ln.sjfail,.main.rdon.sj .ln.sjif.sjfail{--tile:var(--rd-th);--lnbg:var(--rd-th)}
+html.sj.sj #upd .updn{background:var(--rd-side);border-color:var(--rd-rule)}
+html.sj.sj #upd{background:rgba(27,26,23,.5)}
+html.sj.sj .ov{background:rgba(27,26,23,.42)}
+html.sj.sj .ud.u-0[data-a]:hover{--uc:var(--rd-ink4)}
+/* 업체 줄을 끌 때 따라오는 그림 = 그 줄과 같은 먹색 면(검사 F207: 반투명 흰 면이라 밑의 글과 겹쳐 보였음) */
+html.rd .rghost{opacity:1;background:none;box-shadow:var(--rd-sh);border-radius:5px}
+html.rd .rghost>.gtx{border-color:var(--rd-rule)}
+html.rd .rghost>.gtx.co{background:var(--rd-l1);border-color:var(--rd-l1);color:#fff;font-weight:700}
+.main.rdon:is(.rdv,.rdn,.rdp) .poh .poln .podd{margin-left:2px}   /* D-day 글 왼쪽 끝 = 이름표 왼쪽 끝(검사 F239) */

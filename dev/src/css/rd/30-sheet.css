@@ -52,9 +52,9 @@
  * 한 모델 = 1줄(위 칸들) + 2줄(채널 사양 · 스크러버 사양) + 3줄(PLM Code). 요소는 그대로 두고(display:contents) 칸만 격자 자리에 놓음 */
 .main.rdon .poh .pomodf{display:block;margin:0;padding:0}
 .main.rdon .poh .pomods{display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;row-gap:0;
-  --gm:[no] var(--c0) [m] calc(150px + var(--rd-mx,0px)) [w sp] 0px [q] 72px [up] 96px [amt] 104px [x] minmax(0,1fr) [ar] 36px [mt] calc(140px + var(--rd-tx,0px)) [chm p] 84px [s] 180px [end]}
-.main.rdon .poh .pomods.chi{--gm:[no] var(--c0) [m] calc(150px + var(--rd-mx,0px)) [w sp] 78px [q] 72px [up] 96px [amt] 104px [x] minmax(0,1fr) [ar] 36px [mt] calc(136px + var(--rd-tx,0px)) [chm p] 80px [s] 176px [end]}
-.main.rdon .poh .pomods.scr{--gm:[no] var(--c0) [m] calc(130px + var(--rd-mx,0px)) [w] 100px [sp] 68px [q] 62px [up] 84px [amt] 94px [x] minmax(0,1fr) [ar] 28px [mt] calc(112px + var(--rd-tx,0px)) [chm] 80px [p] 68px [s] 140px [end]}
+  --gm:[no] var(--c0) [m] calc(150px + var(--rd-mx,0px)) [w sp] 0px [q] 72px [up] calc(96px + var(--rd-ux,0px)) [amt] calc(104px + var(--rd-ax,0px)) [x] minmax(0,1fr) [ar] 36px [mt] calc(140px + var(--rd-tx,0px)) [chm p] 84px [s] 180px [end]}
+.main.rdon .poh .pomods.chi{--gm:[no] var(--c0) [m] calc(150px + var(--rd-mx,0px)) [w sp] 78px [q] 72px [up] calc(96px + var(--rd-ux,0px)) [amt] calc(104px + var(--rd-ax,0px)) [x] minmax(0,1fr) [ar] 36px [mt] calc(136px + var(--rd-tx,0px)) [chm p] 80px [s] 176px [end]}
+.main.rdon .poh .pomods.scr{--gm:[no] var(--c0) [m] calc(130px + var(--rd-mx,0px)) [w] 100px [sp] 68px [q] 62px [up] calc(84px + var(--rd-ux,0px)) [amt] calc(94px + var(--rd-ax,0px)) [x] minmax(0,1fr) [ar] 28px [mt] calc(112px + var(--rd-tx,0px)) [chm] 80px [p] 68px [s] 140px [end]}
 .main.rdon .poh .pombx{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent}
 .main.rdon .poh :is(.pomhd,.rdmh,.pomc){display:grid;grid-template-columns:var(--gm);margin:0;padding:0;border:0;border-radius:0}
 /* 머리 1: 우리 장비 | 물리는 Main Tool */

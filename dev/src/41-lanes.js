@@ -762,6 +762,7 @@ document.addEventListener('mousemove', function (e) {
     var r0 = blk.getBoundingClientRect(); rdg.r0 = r0; rdg.gy = rdg.y - r0.top; rdg.gx = rdg.x - r0.left;
     var g = dgEl('rghost', 'rghost', ''), gc = SJ && !rdg.co && IX.cs[rdg.el.getAttribute('data-id')];
     if (gc) { var gt = document.createElement('div'); gt.className = 'gtx'; gt.textContent = isLot(gc) ? sjRailLot(gc) + ' ' + sjRailName(gc) : (rfqIs(gc) ? 'RFQ ' + (gc.name || '') : 'P\u004f ' + (sjPoNum(gc) || gc.name || '')).trim(); g.appendChild(gt); }   // 수주 P\u004f · 항차 줄: 목록 밖에선 두 층 모양이 깨져서(검사 F033) 글만
+    else if (SJ && rdg.co) { var gd = document.createElement('div'), gn = blk.matches('[data-id]') ? blk : blk.querySelector('[data-id]'), gm = gn && IX.company[gn.getAttribute('data-id')]; gd.className = 'gtx co'; gd.textContent = gm ? gm.name : blk.textContent.trim(); g.appendChild(gd); }   // 업체 줄도 이름만(r20, 검사 F207: 반투명 줄 그림이 밑의 글과 겹쳐 보였음)
     else g.appendChild(blk.cloneNode(true)); g.style.width = r0.width / z + 'px';
     var gk = function (x) { if (rdg.co) return ''; var y = IX.cs[x.getAttribute('data-id')]; return y ? (isLot(y) ? y.parent : y.companyId) : ''; };   // 같은 묶음(같은 업체 · 같은 PO)
     rdg.g = gk(rdg.el);

@@ -83,6 +83,10 @@ function wkFields(cn, o, r) {
     if (!lab) return;
     var a = wkFmt(k, o[k], cn), b = wkFmt(k, r[k], cn); if (a !== b) out.push({ p: k, l: lab, a: a, b: b });
   });
+  if (cn === 'cases' && String(o.pjEuSame || '') !== String(r.pjEuSame || '')) {   // End-user 는 값 둘(고객사와 동일 | 직접 적은 이름)이 한 칸 → 한 줄로(r20, 검사 F044: "고객사와 동일 → (빈 칸)", "(빈 칸) → 이름" 두 줄로 적혔음)
+    var eu = function (x) { return String(x.pjEuSame || '') === '1' ? '고객사와 동일' : wkFmt('pjEndU', x.pjEndU, cn); }, ea = eu(o), eb = eu(r);
+    out = out.filter(function (x) { return x.p !== 'pjEuSame' && x.p !== 'pjEndU'; }); if (ea !== eb) out.push({ p: 'pjEndU', l: D.pjEndU, a: ea, b: eb });
+  }
   if (cn === 'cases') {
     wkList(wkTake(o.pjMods, r.pjMods, o.pjTools), r.pjMods, 'pjMods', '모델', WK_MOD, out, !Array.isArray(o.pjMods), r.id);
     wkList(o.pjTools, r.pjTools, 'pjTools', 'Main Tool', WK_TOOL, out, false, r.id);
