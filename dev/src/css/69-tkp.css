@@ -119,6 +119,9 @@ html.pres .ln.blankln{display:none!important}
 .tkp .ln>.tail .tt{display:none!important}
 .tkp .ln>.tail .ti{display:inline-grid!important}
 .tkp .ln>.tail button{min-width:20px;padding:0 3px}
+/* 단추 묶음이 글을 덮는 줄(66-tkp.js .tlov): 마우스가 글 오른쪽으로 갔을 때(.tlon)만 보임. 글 위에 있는 동안은 글이 끝까지 읽히고, 글을 눌러도 단추가 안 눌림(검사 F074 · F221) */
+html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail>*{visibility:hidden}
+html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail{pointer-events:none}
 html.sj .main.sj .tkp .apl .ln>.nowdot{left:2px}
 /* 간단히 보기 카드 · 모듈 틀 카드(폭 260 안팎): 빈 PIC 자리 · 넓은 들여쓰기 때문에 글이 한 글자씩 꺾이던 것 → 판과 같은 들여쓰기, 날짜는 자리가 모자라면 글 아래 오른쪽 끝 */
 html.sj .main.sj .mapl .ln{flex-wrap:wrap}

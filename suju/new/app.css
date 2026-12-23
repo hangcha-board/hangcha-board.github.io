@@ -2096,6 +2096,9 @@ html.sj.pres .bscroll .apic0{display:none!important}
 .main.sj.ap .aplbg,.main.sj.ap .aplot{margin-top:12px;padding-top:10px;box-shadow:inset 0 1px 0 var(--sj-line)}
 .main.sj.ap .apend{margin:6px 0 0 6px}
 @media print{.main.sj.ap .apr{break-inside:avoid}}
+@media print{.main.sj.ap .ctabs{display:none!important}}   /* 종이에는 탭 줄 없이(제목과 겹쳐 찍혔음) */
+/* 한 쪽보다 긴 P/O 만 쪽을 나눔(66-tkp.js prTall). 나눌 때도 모델 한 묶음 · 항차 한 줄 · 이름표와 값 · 할 일 한 줄은 안 갈림(검사 F160) */
+@media print{.main.sj.ap .apr.prtall{break-inside:auto}.main.sj.ap .apr.prtall :is(.pohd,.pogoal,.pomc,.poln,.posale,.posite,.trkr,.ln,.approb){break-inside:avoid}.main.sj.ap .apr.prtall :is(.pohd,.rdsec,.apl0,.rdth){break-after:avoid}}
 /* "만약" 줄 = 윗줄에 딸린 하위 → 하위 줄과 같게 들여 쓰고 └ 가지(12/20 사용자 "모든 게 들여쓰기가 없어서") */
 .main.sj .apl .ln.sjif{margin-left:min(55px,45%)}
 .main.sj .apl .ln.sjif::after{content:'';position:absolute;left:-23px;top:-3px;width:19px;height:16px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:4px;pointer-events:none}
@@ -3501,6 +3504,9 @@ html.pres .ln.blankln{display:none!important}
 .tkp .ln>.tail .tt{display:none!important}
 .tkp .ln>.tail .ti{display:inline-grid!important}
 .tkp .ln>.tail button{min-width:20px;padding:0 3px}
+/* 단추 묶음이 글을 덮는 줄(66-tkp.js .tlov): 마우스가 글 오른쪽으로 갔을 때(.tlon)만 보임. 글 위에 있는 동안은 글이 끝까지 읽히고, 글을 눌러도 단추가 안 눌림(검사 F074 · F221) */
+html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail>*{visibility:hidden}
+html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail{pointer-events:none}
 html.sj .main.sj .tkp .apl .ln>.nowdot{left:2px}
 /* 간단히 보기 카드 · 모듈 틀 카드(폭 260 안팎): 빈 PIC 자리 · 넓은 들여쓰기 때문에 글이 한 글자씩 꺾이던 것 → 판과 같은 들여쓰기, 날짜는 자리가 모자라면 글 아래 오른쪽 끝 */
 html.sj .main.sj .mapl .ln{flex-wrap:wrap}
@@ -4413,7 +4419,8 @@ html.sj.sj .rail .rlmd,html.sj.sj .rail .rlsg{color:var(--k-nav-tx3)!important}
 html.sj.sj .rail .ri.k.k2:not(.cur),html.sj.sj .rail .ri.k.k2:not(.cur):hover{color:var(--k-nav-tx2)!important}
 html.sj.sj .rail .ri.k.k2:not(.cur) .tx{color:var(--k-nav-tx2)!important}
 html.sj.sj .rail .rlotn{color:var(--k-nav-tx3)!important}
-html.sj.sj .rail .ri.k.k2:not(.cur) .rdot{box-shadow:inset 0 0 0 1.5px var(--k-nav-tx3)!important;background:transparent!important}
+html.sj.sj .rail .ri.k.k2:not(.cur) .rdot:is(.u-r,.u-g){box-shadow:none!important}   /* 항차 줄도 업체 · P/O 줄처럼 제 색(수주 179, 검사 F197: 빨강 · 노랑 · 초록이 다 회색 고리였음) */
+html.sj.sj .rail .ri.k.k2:not(.cur) .rdot:not(.u-r,.u-y,.u-g){box-shadow:inset 0 0 0 1.5px var(--k-nav-tx3)!important;background:transparent!important}
 html.sj.sj .rail .rkids::before,html.sj.sj .rail .rk::before,html.sj.sj .rail .rk::after{border-color:var(--k-nav-line)!important}
 html.sj.sj .rail .rgrip{background:var(--k-card)!important;border:1px solid var(--k-line2)!important;color:var(--k-tx3)!important;box-shadow:none!important}
 /* 급한 점(상태 색) */
@@ -4966,7 +4973,7 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon .poh .pohd .pohend{margin-left:auto}
 .main.rdon .poh .pohd .pok{font-size:11.5px;font-weight:500;line-height:24px}
 .main.rdon .poh .pohd :is(.pgi,textarea.apf){height:24px;min-height:24px;line-height:22px}
-.main.rdon .poh select.pgi.pomwsel{padding-left:5px;padding-right:15px;background-position:right 5px center}
+.main.rdon .poh select.pgi.pomwsel:not(.bang){padding-left:5px;padding-right:15px;background-position:right 5px center}
 .main.rdon .poh .pohd select.pgi:not(.need){height:auto;padding-top:1px;padding-bottom:1px;line-height:20px}
 .main.rdon .poh .pohd textarea.apf.popon{padding-top:1px;padding-bottom:1px;line-height:20px}
 .main.rdon .poh .pohd select.pgsel.pgi:not(.bang):not(.rfqchk){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E")}
@@ -5726,3 +5733,29 @@ html.sj.rd.pres .main.sj.ap .apco :is(.apcono,.apcoc,.apcof){color:rgba(255,255,
 html.sj.rd.pres .main .poh{--k-hd:var(--rd-l2);--k-hd-tx2:rgba(255,255,255,.84);--k-hd-warn:#ffd0ca;--k-sec-bg:var(--rd-l3);--k-sec-n-bg:var(--rd-l1);--k-gh-bg:var(--rd-l4)}
 html.sj.rd.pres .main .poh .pobl small{color:var(--rd-ink2)}
 html.sj.rd.pres .main .apg.tk4{--k-hd:var(--rd-l2)}
+
+/* ───────── 종이(178r16) — 화면과 같은 옆 배치를 A3 가로에 ─────────
+ * html.prn = 인쇄하는 동안만(66-tkp.js beforeprint). @media print 가 아니라 이 이름으로 거는 까닭: 인쇄 직전에 화면에서 줄 높이를 재서 한 쪽보다 긴 P/O 를 고르는데, 그때도 종이와 같은 모양이어야 함.
+ * 흰 종이에 먹색 머리 · 회색 구역 줄만. 붙박이(sticky) · 따로 굴리는 할 일 칸은 품. */
+html.sj.sj.rd.prn{--k-bg:#fff;--rd-floor:#fff}
+html.rd.prn{zoom:1!important}
+html.rd.prn .main.rdon .apw{width:auto;margin:0;padding:0}
+html.rd.prn .main.rdon .apr.rdb{contain:none;content-visibility:visible;margin:10px 0 0}
+html.rd.prn .main.rdon .apr.rdb>.pono,html.rd.prn .main.rdon .apr.rdb>.poh,html.rd.prn .main.rdon .apr.rdb>.poh>.pohd,html.rd.prn .main.rdon .apr.rdb>.rdtk,html.rd.prn .main.rdon .apr.rdb>.rdtk>.rdth{position:relative;top:0}
+html.rd.prn .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{position:static;max-height:none;overflow:visible}
+html.rd.prn .main.rdon :is(.rdrw,.pcvbar,.bhead,.bstick,.pjtop){display:none}
+/* 종이에서 못 누르는 것: 접는 ▾ · 고르는 칸의 ▾ · 공정 설명 ? 는 안 찍음(느낌표가 있는 칸은 느낌표째 그대로) */
+html.sj.sj.rd.prn .main.rdon :is(.apfold,.poprcq){visibility:hidden}
+html.sj.sj.rd.prn .main.rdon .poh select.pgsel.pgi.pgi:not(.bang):not(.rfqchk){background-image:none}
+@layer rdtop{
+@media print{html.sj.rd.prn .main.sj.ap .rdtk .ln>input[type=checkbox]{display:block!important}}   /* 새 디자인 줄에는 번호가 없어 체크 칸이 곧 "했나 · 안 했나" */
+}
+@media print{
+  html.sj.rd .main.rdon .bscroll::before{margin:0 0 6px;color:var(--rd-ink)}
+  html.sj.rd .main.rdon :is(.apco,.pohd,.rdth,.apr){-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* 한 쪽보다 긴 P/O: 쪽마다 줄이 통째로 넘어가며 조금씩 길어짐 → 아래를 자르지 않게(옆 배치 격자 대신 나란한 두 상자) */
+html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall{display:flex;align-items:stretch;overflow:visible}
+html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.pono{position:absolute;left:0;top:0}
+html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.poh{flex:none}
+html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.rdtk{flex:none;width:var(--rd-tw)}

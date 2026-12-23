@@ -2094,6 +2094,9 @@ html.sj.pres .bscroll .apic0{display:none!important}
 .main.sj.ap .aplbg,.main.sj.ap .aplot{margin-top:12px;padding-top:10px;box-shadow:inset 0 1px 0 var(--sj-line)}
 .main.sj.ap .apend{margin:6px 0 0 6px}
 @media print{.main.sj.ap .apr{break-inside:avoid}}
+@media print{.main.sj.ap .ctabs{display:none!important}}   /* 종이에는 탭 줄 없이(제목과 겹쳐 찍혔음) */
+/* 한 쪽보다 긴 P/O 만 쪽을 나눔(66-tkp.js prTall). 나눌 때도 모델 한 묶음 · 항차 한 줄 · 이름표와 값 · 할 일 한 줄은 안 갈림(검사 F160) */
+@media print{.main.sj.ap .apr.prtall{break-inside:auto}.main.sj.ap .apr.prtall :is(.pohd,.pogoal,.pomc,.poln,.posale,.posite,.trkr,.ln,.approb){break-inside:avoid}.main.sj.ap .apr.prtall :is(.pohd,.rdsec,.apl0,.rdth){break-after:avoid}}
 /* "만약" 줄 = 윗줄에 딸린 하위 → 하위 줄과 같게 들여 쓰고 └ 가지(12/20 사용자 "모든 게 들여쓰기가 없어서") */
 .main.sj .apl .ln.sjif{margin-left:min(55px,45%)}
 .main.sj .apl .ln.sjif::after{content:'';position:absolute;left:-23px;top:-3px;width:19px;height:16px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:4px;pointer-events:none}
@@ -3499,6 +3502,9 @@ html.pres .ln.blankln{display:none!important}
 .tkp .ln>.tail .tt{display:none!important}
 .tkp .ln>.tail .ti{display:inline-grid!important}
 .tkp .ln>.tail button{min-width:20px;padding:0 3px}
+/* 단추 묶음이 글을 덮는 줄(66-tkp.js .tlov): 마우스가 글 오른쪽으로 갔을 때(.tlon)만 보임. 글 위에 있는 동안은 글이 끝까지 읽히고, 글을 눌러도 단추가 안 눌림(검사 F074 · F221) */
+html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail>*{visibility:hidden}
+html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail{pointer-events:none}
 html.sj .main.sj .tkp .apl .ln>.nowdot{left:2px}
 /* 간단히 보기 카드 · 모듈 틀 카드(폭 260 안팎): 빈 PIC 자리 · 넓은 들여쓰기 때문에 글이 한 글자씩 꺾이던 것 → 판과 같은 들여쓰기, 날짜는 자리가 모자라면 글 아래 오른쪽 끝 */
 html.sj .main.sj .mapl .ln{flex-wrap:wrap}
@@ -4411,7 +4417,8 @@ html.sj.sj .rail .rlmd,html.sj.sj .rail .rlsg{color:var(--k-nav-tx3)!important}
 html.sj.sj .rail .ri.k.k2:not(.cur),html.sj.sj .rail .ri.k.k2:not(.cur):hover{color:var(--k-nav-tx2)!important}
 html.sj.sj .rail .ri.k.k2:not(.cur) .tx{color:var(--k-nav-tx2)!important}
 html.sj.sj .rail .rlotn{color:var(--k-nav-tx3)!important}
-html.sj.sj .rail .ri.k.k2:not(.cur) .rdot{box-shadow:inset 0 0 0 1.5px var(--k-nav-tx3)!important;background:transparent!important}
+html.sj.sj .rail .ri.k.k2:not(.cur) .rdot:is(.u-r,.u-g){box-shadow:none!important}   /* 항차 줄도 업체 · P/O 줄처럼 제 색(수주 179, 검사 F197: 빨강 · 노랑 · 초록이 다 회색 고리였음) */
+html.sj.sj .rail .ri.k.k2:not(.cur) .rdot:not(.u-r,.u-y,.u-g){box-shadow:inset 0 0 0 1.5px var(--k-nav-tx3)!important;background:transparent!important}
 html.sj.sj .rail .rkids::before,html.sj.sj .rail .rk::before,html.sj.sj .rail .rk::after{border-color:var(--k-nav-line)!important}
 html.sj.sj .rail .rgrip{background:var(--k-card)!important;border:1px solid var(--k-line2)!important;color:var(--k-tx3)!important;box-shadow:none!important}
 /* 급한 점(상태 색) */

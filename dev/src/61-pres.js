@@ -21,7 +21,7 @@ ACT.presOn = function (el, e) {
 function presRailBtn() { var off = typeof railOff === 'function' && railOff(); return '<button type="button" class="presrl' + (off ? ' off' : '') + '" data-a="presRail" aria-pressed="' + off + '" title="왼쪽 목록 ' + (off ? '펼치기' : '접기') + ' (Ctrl+\\)">' + (typeof ICO_RAIL === 'string' ? ICO_RAIL : '') + '<span>' + (off ? '목록 펼치기' : '목록 접기') + '</span></button>'; }
 ACT.presRail = function (el, e) { if (e) e.stopPropagation(); ACT.railTog(); var b = document.querySelector('.presbar .presrl'); if (b) b.outerHTML = presRailBtn(); };
 ACT.presOff = function (el, e) { if (e) e.stopPropagation(); ui.pres = 0; presZoom(1); if (typeof applyRailOff === 'function') applyRailOff(); render(); };
-function presOn() { return !!(SJ && ui.pres && !ui.tplView); }
+function presOn() { return !!(SJ && ui.pres && !ui.tplView && !tkpPrint); }   // 인쇄하는 동안은 꺼짐(66-tkp.js beforeprint): 종이에는 보던 업체 · P\u004f 를 평소 판 모양으로
 /* 그린 뒤(30-core render): 칸 모양만 바꿈. 끄면 다음 그리기에서 원래대로 */
 function presPaint(root) {
   var on = presOn(); document.documentElement.classList.toggle('pres', on); presTouch(on);
@@ -143,8 +143,9 @@ function presNoteRec(k) { for (var i = 0; i < doc.meta.length; i++) if (doc.meta
 function presNoteGet(k) { var r = presNoteRec(k); return r ? (r.del ? '' : r.t || '') : ((meta().presNote || {})[k] || ''); }
 function presNoteSave(el) {
   var k = el.getAttribute('data-k'); if (presNoteGet(k) === el.value) return;
+  liveSnap('pn-' + k);
   var r = presNoteRec(k) || { id: 'pn:' + k }; r = Object.assign({}, r, { t: el.value }); if (el.value) delete r.del; else r.del = 1;
-  touch('meta', r); persist();   // 저장만(화면 다시 그리기 · 되돌리기 칸 없음). 공용 meta 기록은 안 건드림
+  touch('meta', r); persist();   // 저장만(화면은 다시 안 그림). 공용 meta 기록은 안 건드림
 }
 if (typeof document !== 'undefined') {
   ['input', 'change', 'keydown', 'paste', 'cut', 'beforeinput', 'mousedown', 'pointerdown', 'click', 'dblclick', 'contextmenu', 'drop'].forEach(function (t) {
@@ -162,7 +163,7 @@ if (typeof document !== 'undefined') {
       if (t === 'change' && e.target.classList.contains('presnin')) presNoteSave(e.target);
     }, true);
   });
-  document.addEventListener('focusout', function (e) { if (e.target && e.target.classList && e.target.classList.contains('presnin')) { clearTimeout(presNoteT); presNoteSave(e.target); } }, true);
+  document.addEventListener('focusout', function (e) { if (e.target && e.target.classList && e.target.classList.contains('presnin')) { clearTimeout(presNoteT); presNoteSave(e.target); liveEnd('pn-' + e.target.getAttribute('data-k')); } }, true);
 }
 
 /* 두 손가락 확대 · 축소 = 종이 안만(12/20 사용자 "아이패드 줌인하면 슬라이드 노트가 아예 사라져"). 화면 전체 확대는 막고(touch-action · iOS gesture),

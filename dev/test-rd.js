@@ -205,6 +205,35 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
     let back = 0; for (let i = 1; i < seq.length; i++) if (seq[i][1] < seq[i - 1][1] - 14) back++;
     ok(back === 0 && new Set(seq.map(String)).size === seq.length, '1194: Tab = 보이는 순서(위에서 아래로만)', seq); ok(h.errors.length === 0, '1194: 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close(); }
 
+  // ── 179r16 인쇄(검사 F160 · F016 · F019): 화면과 같은 옆 배치 · A3 가로 폭 안 · PO 하나 = 한 쪽 ──
+  const pdfN = async () => { const b = (await p.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1'); return (b.match(/\/Type\s*\/Page\b(?!s)/g) || []).length; };
+  for (const w of [1920, 1194]) {
+    h = await OPEN({ viewport: { width: w, height: 1000 } }); p = h.page; await p.waitForTimeout(900);
+    const c0 = await p.evaluate(() => document.querySelector('.main.board').className), n1 = await pdfN();
+    await p.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(400);
+    const q = await p.evaluate(() => { const A = [...document.querySelectorAll('.apr.rdb')]; return { n: A.length, w: A.map(e => Math.round(e.getBoundingClientRect().width)), h: A.map(e => Math.round(e.getBoundingClientRect().height)), tall: document.querySelectorAll('.prtall').length, side: A.every(e => { const a = e.querySelector('.poh').getBoundingClientRect(), b = e.querySelector('.rdtk').getBoundingClientRect(); return b.left >= a.right - 1 && Math.abs(a.top - b.top) < 2; }), bg: getComputedStyle(document.querySelector('.bscroll')).backgroundColor, cb: [...document.querySelectorAll('.rdtk .ln>input[type=checkbox]')].every(e => getComputedStyle(e).display !== 'none') }; });
+    await p.emulateMedia({ media: null }); await p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await p.waitForTimeout(400);
+    const c1 = await p.evaluate(() => [document.querySelector('.main.board').className, document.documentElement.classList.contains('prn')]);
+    ok(q.w.every(x => x <= 1527) && q.side && q.bg === 'rgb(255, 255, 255)' && q.cb && n1 <= q.n + 1 && c1[0] === c0 && !c1[1], '인쇄(' + w + '): 정보 표 | 할 일 옆으로 · 폭 ' + q.w[0] + ' · 흰 종이 · 체크 칸 · PO ' + q.n + '개 = ' + n1 + '쪽 · 끝나면 화면 그대로', { q, n1, c0, c1 });
+    await p.locator('button:has-text("프레젠테이션")').first().click(); await p.waitForTimeout(700); const n2 = await pdfN(), pr2 = await p.evaluate(() => document.documentElement.classList.contains('pres'));
+    ok(n2 === n1 && pr2, '인쇄(' + w + ' · 프레젠테이션에서): 같은 ' + n2 + '쪽 · 끝나면 프레젠테이션 그대로', { n1, n2, pr2 });
+    ok(h.errors.length === 0, '인쇄(' + w + '): 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close();
+  }
+  // ── 179r16 올림 단추(검사 F074): 글 위에 있는 동안은 글을 안 덮고, 글 오른쪽으로 가면 뜸 ──
+  h = await OPEN({ viewport: { width: 1536, height: 1000 } }); p = h.page; await p.waitForTimeout(900);
+  { const vis = (l) => l.evaluate(e => { const x = e.querySelector(':scope>.tx'), g = document.createRange(); g.selectNodeContents(x); const B = [...e.querySelectorAll(':scope>.tail button')].filter(b => b.getBoundingClientRect().width && getComputedStyle(b).visibility === 'visible').map(b => b.getBoundingClientRect()); return { n: B.length, cov: B.some(b => [...g.getClientRects()].some(q => q.right > b.left + 2 && q.left < b.right - 2 && q.bottom > b.top + 3 && q.top < b.bottom - 3)) }; });
+    const ids = await p.evaluate(() => [...document.querySelectorAll('.rdtk .ln[data-id]')].slice(0, 14).map(e => e.getAttribute('data-id'))); let cov = 0, back = 0, tot = 0;
+    for (const id of ids) { const l = p.locator('.rdtk .ln[data-id="' + id + '"]').first(); await l.scrollIntoViewIfNeeded(); const g = await l.evaluate(e => { const x = e.querySelector(':scope>.tx'), B = [...e.querySelectorAll(':scope>.tail button')].filter(b => b.getBoundingClientRect().width); if (!x || !B.length) return null; const r = x.getBoundingClientRect(), b = B[B.length - 1].getBoundingClientRect(); return [r.left + 8, r.top + 9, b.right - 8, (b.top + b.bottom) / 2]; }); if (!g) continue; tot++;
+      await p.mouse.move(2, 2); await p.mouse.move(g[0], g[1]); await p.waitForTimeout(40); if ((await vis(l)).cov) cov++; await p.mouse.move(g[2] + 12, g[3], { steps: 4 }); await p.mouse.move(g[2], g[3], { steps: 3 }); await p.waitForTimeout(40); if ((await vis(l)).n) back++; }
+    ok(tot > 3 && cov === 0 && back === tot, '올림 단추: 글 위에선 글을 덮는 줄 0 / ' + tot + ', 오른쪽 끝으로 가면 전부 뜸(' + back + ')'); const bg = await p.evaluate(() => [...document.querySelectorAll('.apr.rdb select.pgsel.bang')].filter(e => e.offsetParent && !/^\d+px/.test(getComputedStyle(e).backgroundPosition)).map(e => e.className)); ok(bg.length === 0, '고르는 칸의 느낌표는 늘 글 왼쪽(옆 칸 것으로 안 보임)', bg); ok(h.errors.length === 0, '올림 단추: 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close(); }
+
+  // ── 179r16 칸 이동(검사 F214 · F216): ↑ ↓ = 화면에서 정말 위 · 아래 칸, 세 단이면 같은 단 안에서만 ──
+  for (const w of [3440, 1366]) { h = await OPEN({ viewport: { width: w, height: 1000 } }); p = h.page; await p.waitForTimeout(900);
+    const bad = [], n = await p.evaluate(() => { const b = document.querySelector('.apr.rdb .poh .pob1'); window.__C = [...b.querySelectorAll('textarea.apf,input.pgi,textarea.pgi,select.pgi')].filter(x => x.offsetParent && !x.readOnly && !x.disabled); return Math.min(26, __C.length); }); let mv = 0;
+    for (let i = 0; i < n; i++) for (const k of ['ArrowDown', 'ArrowUp']) { await p.evaluate(i => { const x = window.__x = __C[i], a = document.activeElement; if (a && a !== x) a.blur(); x.scrollIntoView({ block: 'center' }); x.focus({ preventScroll: true }); }, i); await p.keyboard.press(k);
+      const r = await p.evaluate(dn => { const x = __x, y = document.activeElement, a = x.getBoundingClientRect(), b = y.getBoundingClientRect(), pl = e => { const q = e.closest('.pob'); return q ? q.getBoundingClientRect().left : 0; }; if (y === x || y === document.body) return ''; return (dn ? b.top < a.bottom - 2 : b.bottom > a.top + 2) || pl(y) && Math.abs(pl(y) - pl(x)) > 40 ? x.getAttribute('data-fk') + ' → ' + y.getAttribute('data-fk') : 1; }, k === 'ArrowDown'); if (r === 1) mv++; else if (r) bad.push(k + ' ' + r); }
+    ok(mv > n && bad.length === 0, '칸 이동(' + w + '): 기본 칸 ' + n + '개에서 ↑ ↓ = 바로 위 · 아래 칸, 옆 단으로 안 튐', bad.slice(0, 5)); ok(h.errors.length === 0, '칸 이동(' + w + '): 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close(); }
+
   // ── 홈 화면에 추가: 새 주소는 제 manifest(시작 주소 = 새 주소) ──
   { const fs2 = require('fs'), path2 = require('path'), nd = path2.join(__dirname, '..', 'suju', 'new'), mf = JSON.parse(fs2.readFileSync(path2.join(nd, 'manifest.webmanifest'), 'utf8')), ix = fs2.readFileSync(path2.join(nd, 'index.html'), 'utf8'), sw = fs2.readFileSync(path2.join(nd, 'sw.js'), 'utf8');
     ok(mf.start_url === './' && mf.scope === './' && /새 디자인/.test(mf.name) && mf.icons.every(i => /^\.\.\/icon-/.test(i.src)) && /href="manifest\.webmanifest"/.test(ix) && !/\.\.\/manifest/.test(ix + sw), '홈 화면에 추가: 새 주소의 manifest = 제 것(시작 주소 ./ = suju/new/ · 이름 "' + mf.name + '")', mf); }
