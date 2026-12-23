@@ -54,7 +54,7 @@ if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM || RD &&
 var tkpFixN = 0;
 function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;
-  if (RD ? rdKey(rdCalc()) === rdKey({ m: RDM, w: RDW, z: RDZ, c: RDC }) : tkpKey(tkpCalc()) === tkpKey({ m: TKPM, w: TKP, z: TKPZ, h: TKPH })) { tkpFixN = 0; return; }
+  if (RD ? rdKey(rdCalc()) === rdKey({ m: RDM, w: RDW, z: RDZ, c: RDC, n: RDN }) : tkpKey(tkpCalc()) === tkpKey({ m: TKPM, w: TKP, z: TKPZ, h: TKPH })) { tkpFixN = 0; return; }
   if (++tkpFixN > 2) { tkpFixN = 0; return; }   // 폭이 경계에서 오락가락해도 끝없이 돌지 않게
   if (typing()) pendingRender = true; else render();
 }
@@ -177,10 +177,11 @@ if (SJ && typeof document !== 'undefined') {
  *   ① 아주 넓으면(3440 와이드 등) 정보 표를 두 단으로: [1 기본] | [2 선적 · 3 Set-up] | 할 일 → 한 화면에 P\u004f 여러 개가 전부 보임(.rd2)
  *   ② 보통(1920): 정보 표 한 단(TKP_LW) + 할 일 = 남는 폭(300 ~ 460). 끌어서 정했으면(hc_rdtw) 그 폭
  *   ③ 모자라면 할 일을 300까지 먼저 줄이고, 그다음 정보 표만 통째 축소(--rd-z) — 12/21 사용자 "할 일 폭부터 줄이고 그다음 가운데 축소 · 아래로 내리지 마"
+ *   ③-1 창 폭 1500 밑(아이패드 가로 · 작은 노트북, 178r15): 통째 축소하면 글씨가 7 ~ 9px 이 됨(검사 F137) → 줄이지 않고 정보 표 칸을 폭에 맞춰 다시 놓음(.rdn = 50-narrow.css 의 .rdv 표 그대로), 할 일은 그대로 옆. 표 폭 · 칸 배치는 창 폭으로만 정하고, 목록 · 할 일 폭을 끌면 그 표를 통째로만 줄임(12/21 사용자 "양옆 폭 때문에 절대 안 바뀜")
  *   ④ 그보다 좁으면(폰 · 폴드 · 태블릿 세로) 아래로 쌓음(.rdv · .rdp): 정보 표 칸을 폭에 맞춰 다시 흘림(글씨 크기 그대로)
  * 프레젠테이션 · 인쇄 · 간단히 보기 · 검사(__tkpOff) = 예전 줄(P\u004f 카드 밑 Task 카드) 그대로 */
-var RDM = '', RDW = 0, RDZ = 1, RDSUM = false, RDC = 1;   // RDM 's' 옆(모니터) | 'v' 넓은 폰(폴드 펼침 · 태블릿 세로 · 좁은 창) | 'p' 폰 | '' 예전 줄(프레젠테이션 · 인쇄 · 검사). RDC = 정보 표 단 수(1 | 2)
-var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TCAP2 = 600, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_PW = 620, RD_LW2 = 1144;
+var RDM = '', RDW = 0, RDZ = 1, RDSUM = false, RDC = 1, RDN = 0;   // RDN = 옆 배치인데 정보 표를 줄이지 않고 다시 놓은 폭(0 = 모니터 배치) · RDM 's' 옆(모니터) | 'v' 넓은 폰(폴드 펼침 · 태블릿 세로 · 좁은 창) | 'p' 폰 | '' 예전 줄(프레젠테이션 · 인쇄 · 검사). RDC = 정보 표 단 수(1 | 2)
+var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TCAP2 = 600, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_PW = 620, RD_LW2 = 1144, RD_NW = 1500, RD_NLW = 760, RD_NMIN = 640, RD_NSD = 348;   // RD_NW 창 폭이 이보다 좁으면 표를 다시 놓음(.rdn). 그 표 폭 = 창 폭 - 348(목록 띠 18 + 여백 30 + 할 일 300), 640 ~ 760. 남는 자리는 할 일 460 까지 → 그다음 양옆
 function rdPref() { var v = +lsGet('hc_rdtw', 0); return v ? Math.max(RD_TWMIN, Math.min(RD_TMAX, v)) : 0; }
 function rdFl(z) { return Math.floor(z * 1000) / 1000; }
 function rdLw(c) { return c === 2 ? TKP_LW + RD_LW2 : TKP_LW; }   // 정보 표 배치 폭(두 단 = 기본 TKP_LW + 선적 · Set-up RD_LW2, 사이 선은 오른쪽 단 안쪽)
@@ -200,6 +201,14 @@ function rdCalc0() {
   var a = tkpAvail() - RD_PAD, pref = rdPref(), room = a, w, z, L2 = rdLw(2);
   if (a + RD_PAD < RD_PW) return { m: 'p', w: 0, z: 1, c: 1 };
   if (room - L2 >= Math.max(RD_TDEF, pref)) return { m: 's', w: pref || Math.min(RD_TCAP2, Math.floor(room - L2)), z: 1, c: 2 };   // 두 단: 줄이지 않고 들어갈 때만
+  var W = winW() / curZoom(), lw;
+  if (W < RD_NW) {
+    if (W - RD_NSD < TKP_LW * TKP_ZLAST) return { m: 'v', w: 0, z: 1, c: 1 };
+    lw = Math.min(RD_NLW, Math.max(RD_NMIN, Math.floor(W - RD_NSD)));   // 창 폭으로만 정함
+    w = pref || Math.max(RD_TMIN, Math.min(RD_TCAP, Math.floor(room - lw))); z = (room - w) / lw;
+    if (z < TKP_ZLAST) { w = Math.max(RD_TMIN, Math.floor(room - lw * TKP_ZLAST)); z = (room - w) / lw; }
+    return z >= TKP_ZLAST ? { m: 's', w: w, z: Math.min(1, rdFl(z)), c: 1, n: lw } : { m: 'v', w: 0, z: 1, c: 1 };
+  }
   /* 한 단: 남는 자리가 넉넉하면(400 이상) 정보 표 1배 + 할 일 = 남는 만큼(460까지). 모자라면 정보 표를 0.9배까지만 살짝 줄여 할 일 폭(400 → 300)을 지키고, 그다음은 정보 표를 더 줄임 */
   if (pref) { w = pref; z = (room - w) / TKP_LW; if (z < TKP_ZLAST) { w = Math.max(RD_TMIN, Math.floor(room - TKP_LW * TKP_ZLAST)); z = (room - w) / TKP_LW; } }
   else if (room - TKP_LW >= RD_TDEF) { w = Math.min(RD_TCAP, Math.floor(room - TKP_LW)); z = 1; }   // 460 까지만: 목록을 접어 자리가 남아도 할 일은 안 넓어짐(12/21 사용자 "리스트를 접으면 할일도 같이 너무 늘어나"). 더 넓게는 경계를 끌어서(기억)
@@ -207,10 +216,10 @@ function rdCalc0() {
   if (z >= TKP_ZLAST) return { m: 's', w: w, z: Math.min(1, rdFl(z)), c: 1 };
   return { m: 'v', w: 0, z: 1, c: 1 };
 }
-function rdKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + (k.c || 1); }
-function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; RDC = k.c || 1; return k; }
-function rdCls() { return ' rdon rd' + RDM + (RDC === 2 ? ' rd2' : ''); }
-function rdStyle() { return '--rd-tw:' + RDW + 'px;--rd-z:' + RDZ + ';--rd-lw:' + rdLw(RDC) + 'px;--rd-la:' + TKP_LW + 'px;--rd-lb:' + RD_LW2 + 'px;--rd-no:' + RD_NO + 'px'; }
+function rdKey(k) { return k.m + '|' + k.w + '|' + k.z + '|' + (k.c || 1) + '|' + (k.n || 0); }
+function rdSet() { var k = rdCalc(); RDM = k.m; RDW = k.w; RDZ = k.z; RDC = k.c || 1; RDN = k.n || 0; return k; }
+function rdCls() { return ' rdon rd' + RDM + (RDC === 2 ? ' rd2' : '') + (RDN ? ' rdn' : ''); }
+function rdStyle() { return '--rd-tw:' + RDW + 'px;--rd-z:' + RDZ + ';--rd-lw:' + (RDN || rdLw(RDC)) + 'px;--rd-la:' + TKP_LW + 'px;--rd-lb:' + RD_LW2 + 'px;--rd-no:' + RD_NO + 'px'; }
 function rdPos() { var full = !!ui.co, list = full ? [IX.company[ui.co]] : companies(), P = []; list.forEach(function (co) { if (co) P = P.concat(tkpPos(co, full)); }); return P; }
 
 /* 접은 P\u004f 의 한 줄 요약(보여 주기만 · 누르면 펼침): 무엇을 몇 대 · 언제 나가서 언제 닿는지 · 어디로 · 목표.
@@ -266,7 +275,7 @@ if (RD && typeof document !== 'undefined') (function () {
   var g = null;
   document.addEventListener('mousedown', function (e) {
     var t = e.target.closest && e.target.closest('.rdrw'); if (!t || e.button !== 0 || RDM !== 's') return;
-    var a = tkpAvail() - RD_PAD, lw = rdLw(RDC); g = { x: e.clientX, w: RDW, a: a, lw: lw, max: Math.min(RD_TMAX, Math.floor(a - lw * (RDC === 2 ? 1 : TKP_ZLAST))), cur: 0 };
+    var a = tkpAvail() - RD_PAD, lw = RDN || rdLw(RDC); g = { x: e.clientX, w: RDW, a: a, lw: lw, max: Math.min(RD_TMAX, Math.floor(a - lw * (RDC === 2 ? 1 : TKP_ZLAST))), cur: 0 };
     document.documentElement.classList.add('resizing', 'tkrwing'); e.preventDefault();
   });
   document.addEventListener('mousemove', function (e) {

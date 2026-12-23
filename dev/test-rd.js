@@ -181,6 +181,30 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
     const a1 = await p.evaluate(() => ({ peek: document.documentElement.classList.contains('railpeek'), w: Math.round(document.querySelector('.main.board>.rail').getBoundingClientRect().width) }));
     ok(a1.peek && a1.w > 200, '아이패드 가로: 띠를 누르면 목록이 겹쳐 뜸(' + a1.w + ')', a1);
     ok(h.errors.length === 0, '아이패드 가로: 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close(); }
+  // ── 178r15 옆 배치 · 창 1500 밑(.rdn): 정보 표를 줄이지 않고 칸을 다시 놓음(검사 F137) ──
+  const rdnSig = () => { const m = document.querySelector('.main.board'), P = document.querySelector('.apr.rdb .poh'), z = parseFloat(m.style.getPropertyValue('--rd-z')) || 1, o = P.getBoundingClientRect(); return [...P.querySelectorAll('.pof,.poc,.pomdt,.pomdp,.trkc,.poln,.pobl')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round((r.left - o.left) / z), Math.round((r.top - o.top) / z)]; }); };
+  const sigEq = (a, b) => a.length === b.length && a.every((x, i) => Math.abs(x[0] - b[i][0]) <= 10 && Math.abs(x[1] - b[i][1]) <= 6);   // 칸 자리(배율 뺀 값)가 같은지. 줄인 글자의 반올림 몇 px 는 봐줌, 줄이 바뀌면(26) 걸림
+  const rdnM = () => { const m = document.querySelector('.main.board'), R = document.querySelector('.apr.rdb'), P = R.querySelector('.poh'), z = parseFloat(m.style.getPropertyValue('--rd-z')), b = document.querySelector('.bscroll'), rows = [...document.querySelectorAll('.apr.rdb')].map(e => Math.round(e.getBoundingClientRect().width)); let mn = 99; P.querySelectorAll('*').forEach(e => { if (!e.offsetParent || !(e.value || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))) return; const f = parseFloat(getComputedStyle(e).fontSize) * z; if (f && f < mn) mn = f; }); return { cls: m.className.replace(/main board sj nb ap /, ''), z, lw: Math.round(P.getBoundingClientRect().width), tk: Math.round(R.querySelector('.rdtk').getBoundingClientRect().width), min: mn, over: b.scrollWidth - b.clientWidth, same: new Set(rows).size === 1, rows, pcv: document.querySelectorAll('.pcvbar').length }; };
+  for (const [w, hh] of [[1194, 834], [1080, 810], [1024, 1366], [1366, 1024]]) {
+    h = await OPEN({ viewport: { width: w, height: hh }, touch: true, dsf: 2 }); p = h.page; await p.waitForTimeout(900); const a = await p.evaluate(rdnM);
+    ok(/rdn/.test(a.cls) && a.z === 1 && a.min >= 11 && a.tk >= 300 && a.over <= 0 && a.same, '아이패드 ' + w + '×' + hh + ': 정보 표 ' + a.lw + ' 그대로(1배, 가장 작은 글 ' + a.min + 'px) | 할 일 ' + a.tk + ' · 줄 폭 모두 같음 · 안 넘침', a);
+    if (w > hh) ok(a.pcv === 0, '아이패드 ' + w + '×' + hh + ': 이미 PC 꼴이라 "PC 화면으로 보기" 단추 없음(F136)', a);
+    ok(h.errors.length === 0, '아이패드 ' + w + ': 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close();
+  }
+  h = await OPEN({ viewport: { width: 1366, height: 768 } }); p = h.page; await p.waitForTimeout(900);
+  { const g0 = await p.evaluate(rdnSig), m0 = await p.evaluate(rdnM), b = await p.evaluate(() => { const r = document.querySelector('.rdrw').getBoundingClientRect(); return [r.left + r.width / 2, Math.max(r.top + 60, 200)]; });
+    await p.mouse.move(b[0], b[1]); await p.mouse.down(); await p.mouse.move(b[0] - 60, b[1], { steps: 4 }); await p.mouse.move(b[0] - 120, b[1], { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(600);
+    const g1 = await p.evaluate(rdnSig), m1 = await p.evaluate(rdnM);
+    ok(m1.tk > m0.tk + 80 && m1.z < m0.z && sigEq(g0, g1), '1366: 할 일 폭을 끌어 넓혀도(' + m0.tk + ' → ' + m1.tk + ') 정보 표 칸 배치 그대로(통째 ' + m1.z + '배)', { m0, m1, same: sigEq(g0, g1) });
+    await p.locator('.rdrw').first().dblclick(); await p.waitForTimeout(500); const m2 = await p.evaluate(rdnM); ok(m2.tk === m0.tk && m2.z === 1, '1366: 경계 두 번 누름 = 처음 폭', m2);
+    await p.locator('.main.board>.rail .rgrip').first().click(); await p.waitForTimeout(700); const g3 = await p.evaluate(rdnSig), m3 = await p.evaluate(rdnM);
+    ok(sigEq(g0, g3) && m3.lw === m0.lw && m3.tk > m0.tk && m3.tk <= 460, '1366: 왼쪽 목록을 접어도 정보 표 칸 배치 그대로 · 할 일 ' + m3.tk + '(460 까지)', { m3, same: sigEq(g0, g3) });
+    ok(h.errors.length === 0, '1366: 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close(); }
+  h = await OPEN({ viewport: { width: 1194, height: 834 } }); p = h.page; await p.waitForTimeout(900);
+  { await p.locator('.apr.rdb .poh textarea.pomm, .apr.rdb .poh .pomm').first().click(); const seq = []; for (let i = 0; i < 12; i++) { seq.push(await p.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), document.activeElement.tagName]; })); await p.keyboard.press('Tab'); await p.waitForTimeout(60); }
+    let back = 0; for (let i = 1; i < seq.length; i++) if (seq[i][1] < seq[i - 1][1] - 14) back++;
+    ok(back === 0 && new Set(seq.map(String)).size === seq.length, '1194: Tab = 보이는 순서(위에서 아래로만)', seq); ok(h.errors.length === 0, '1194: 콘솔 오류 없음', h.errors.slice(0, 2)); await h.close(); }
+
   // ── 홈 화면에 추가: 새 주소는 제 manifest(시작 주소 = 새 주소) ──
   { const fs2 = require('fs'), path2 = require('path'), nd = path2.join(__dirname, '..', 'suju', 'new'), mf = JSON.parse(fs2.readFileSync(path2.join(nd, 'manifest.webmanifest'), 'utf8')), ix = fs2.readFileSync(path2.join(nd, 'index.html'), 'utf8'), sw = fs2.readFileSync(path2.join(nd, 'sw.js'), 'utf8');
     ok(mf.start_url === './' && mf.scope === './' && /새 디자인/.test(mf.name) && mf.icons.every(i => /^\.\.\/icon-/.test(i.src)) && /href="manifest\.webmanifest"/.test(ix) && !/\.\.\/manifest/.test(ix + sw), '홈 화면에 추가: 새 주소의 manifest = 제 것(시작 주소 ./ = suju/new/ · 이름 "' + mf.name + '")', mf); }
