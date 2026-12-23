@@ -2555,14 +2555,14 @@ T['새 버전: 바뀐 내역은 열 때 한 번, 하루에 한 번까지(못 본
     await re({ b: c.b - 2, r: Math.max(1, c.r - 2), d: day }); assert.equal(await p.locator('#upd').count(), 0, '같은 날 또 올려도 안 뜸');
     await re({ b: c.b - 2, r: Math.max(1, c.r - 2), d: '2020-1-1' }); assert.deepEqual(await ups(), rv([c.r, c.r - 1]).concat(['버전 ' + c.b, '버전 ' + (c.b - 1)]), '다음 날 못 본 것 모아서, 새 것 위');
     await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator('#upd').count(), 0, 'Esc = 닫힘'); await p.reload(); await Z(500); assert.equal(await p.locator('#upd').count(), 0);
-    if (rd) { await p.goto(h.base.replace('suju/new/', 'suju/')); await Z(500); assert.equal(await p.locator('#upd').count(), 0, '새 디자인에서 봤으면 지금 앱에서 또 안 뜸'); }
+    if (rd) { await p.goto(h.base + 'new/'); await Z(500); assert.equal(await p.locator('#upd').count(), 0, '한 주소에서 봤으면 다른 주소에서 또 안 뜸'); }
     assert.deepEqual(h.errors, []); await h.close();
     const e = await H.open({ suju: true, rd, mode: 'local', seen: false }); await e.page.waitForTimeout(500); assert.equal(await e.page.locator('#upd').count(), 0, '빈 화면 = 안 뜸'); await e.close();
   }
 };
 T['새 버전: 꼭 바꿔야 할 때(need)만 막음 · 바뀐 내역은 버전별로, 새 것 위 · 치는 중이면 손을 멈춘 뒤 · 옛 화면이 보는 version.json 은 need 까지만'] = async () => {
   const R = f => JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8')), cfg = R('dev/config.json');
-  for (const [d, n, b] of [['', cfg.need, cfg.build], ['suju/', cfg.sujuNeed, cfg.sujuBuild], ['suju/new/', cfg.sujuNeed, cfg.sujuBuild]]) { const v = R(d + 'ver.json'), o = R(d + 'version.json'); assert.deepEqual([v.build, v.need, o.build], [b, n, n], d); assert.ok(Object.keys(o.notes).every(k => +k <= n), d + ' 내역도 need 까지만'); if (d === 'suju/new/') assert.equal(o.rd, cfg.sujuNeedRd); }
+  for (const [d, n, b] of [['', cfg.need, cfg.build], ['suju/', cfg.sujuNeed, cfg.sujuBuild], ['suju/new/', cfg.sujuNeed, cfg.sujuBuild]]) { const v = R(d + 'ver.json'), o = R(d + 'version.json'); assert.deepEqual([v.build, v.need, o.build], [b, n, n], d); assert.ok(Object.keys(o.notes).every(k => +k <= n), d + ' 내역도 need 까지만'); if (d) assert.equal(o.rd, cfg.sujuNeedRd); }
   for (const rd of [false, true]) {
     const h = await sjOpen({ doc: apDoc(), rd, ap: true, tkp: true }), p = h.page, Z = (n) => p.waitForTimeout(n || 300); await Z(400);
     const c = await p.evaluate(() => ({ b: HC_CONFIG.build, r: HC_CONFIG.rd || 0 }));
@@ -2576,6 +2576,15 @@ T['새 버전: 꼭 바꿔야 할 때(need)만 막음 · 바뀐 내역은 버전�
     assert.deepEqual(h.errors, []); await h.close();
   }
 };
+T['수주 188: 옛 화면 없앰 — /suju/ · /suju/new/ · 옛 index.html 어느 쪽으로 열어도 새 디자인, 같은 자료 · 설치한 앱은 제 주소로 시작 · 옛 묶음은 저장소에 안 올라감'] = async () => {
+    const fs = require('fs'), P = require('path'), R = (f) => fs.readFileSync(P.join(__dirname, '..', f), 'utf8'); assert.match(R('.gitignore'), /^\/\.suju-old\/$/m);
+    const v = JSON.parse(R('suju/ver.json')); assert.ok(v.rd > 0); assert.deepEqual(JSON.parse(R('suju/new/ver.json')), v);
+    for (const d of ['suju/', 'suju/new/']) { const mf = JSON.parse(R(d + 'manifest.webmanifest')), ix = R(d + 'index.html'), sw = R(d + 'sw.js'); assert.deepEqual([mf.name, mf.start_url, mf.scope], ['수주 보드', './', './'], d); mf.icons.map(i => i.src).concat([...ix.matchAll(/(?:href|src)="([^"#?]+)/g)].map(m => m[1]), [...sw.match(/FILES = \[(.*)\]/)[1].matchAll(/'([^'?]+)/g)].map(m => m[1]).filter(x => x !== './' && !/^, /.test(x))).forEach(f => assert.ok(fs.existsSync(P.join(__dirname, '..', d, f)), d + ' 없는 파일 ' + f)); assert.ok(sw.includes((d === 'suju/' ? 'sj' : 'sjn') + '-shell-v' + v.build + 'r' + v.rd), d + ' 저장분 이름'); }
+    const h = await sjOpen({ doc: apDoc(), rd: true, ap: true, tkp: true }), p = h.page, Z = (n) => p.waitForTimeout(n || 300); await Z(600); assert.match(h.base, /\/suju\/$/); const seen = [];
+    for (const u of ['', 'index.html', '?v=187', 'new/', 'new/?v=187r24']) { await p.goto(h.base + u); await p.waitForSelector('.apr.rdb'); await Z(); seen.push(await p.evaluate(() => [HC_CONFIG.rd > 0, document.documentElement.classList.contains('rd'), document.querySelectorAll('.apr.rdb').length, document.title].join())); }
+    assert.equal(new Set(seen).size, 1, seen.join(' / ')); assert.match(seen[0], /^true,true,[1-9]/);
+    const q = p.locator('.poh textarea.popon:visible, .poh .apgoal:visible, .poh input.trkin[data-f="qty"]:visible').first(), fk = await q.getAttribute('data-fk'); await q.click(); await p.keyboard.press('Control+A'); await p.keyboard.type('7'); await p.keyboard.press('Enter'); await Z(); await p.goto(h.base); await Z(600); assert.equal(await p.locator('[data-fk="' + fk + '"]').first().inputValue(), '7', 'new/ 에서 적은 것이 suju/ 에 그대로');
+    assert.equal(h.errors.length, 0, JSON.stringify(h.errors)); await h.close(); };
 T['수주 187: 항차 삭제에 올리면 같이 없어지는 것(선적 · Set-up · 할 일 묶음)에 모두 빨간 테(F273) · 닫힌 고르는 칸은 글자 키로 안 바뀜(F272) · Set-up 마지막 날짜 Enter 뒤 Ctrl+Z(F270) · 업체 메모는 다시 그려져도 Esc = 처음 글(F259), 두 앱'] = async () => { for (const rd of [false, true]) {
     const N = rd ? '새 디자인: ' : '지금 앱: ', d = apDoc(), lot = (id, par, m, q, o) => ({ id, u: 1, companyId: 'ca', kind: 'lot', tplId: 'tpl-lot', parent: par, name: o + '차 ' + m, model: m, qty: q, pjShip: '2027-02-10', pjKind: 'chi', pjCh: '2', date: '2027-03-10', desc: '', ref: '', order: o, closed: false, steps: [] });
     d.cases = d.cases.filter(c => c.parent !== 'a2'); Object.assign(d.cases.find(c => c.id === 'a2'), { pjMods: [{ m: 'M-20', q: '3' }, { m: 'M-30', q: '2' }], pjMv: 1, model: 'M-20', qty: '3', pjKind: 'chi' }); d.cases.push(lot('a2x', 'a2', 'M-20', '3', 1), lot('a2y', 'a2', 'M-30', '2', 2));
@@ -4321,7 +4330,7 @@ T['폰에서 PC 버전(사용자 12/19): 판 맨 아래 "모바일 버전 | PC �
   let s = await st(); assert.equal(s.w, 1536, 'PC 폭 배치'); assert.ok(s.z < 0.3, '폰 폭에 다 들어오게 ' + s.z); assert.deepEqual([s.k, s.on], ['1', 'PC 버전']);
   assert.equal(await p.locator('.rail').isVisible(), true, 'PC처럼 왼쪽 목록');
   await p.reload(); await Z(); assert.equal((await st()).w, 1536, '다시 열어도 PC 버전');
-  await p.goto(h.base + 'suju/'); await Z(); assert.equal((await st()).w, 1536, '수주 앱도 같이');
+  await p.goto(h.base + '.suju-old/'); await Z(); assert.equal((await st()).w, 1536, '수주 옛 화면도 같이');
   await p.goto(h.base); await Z();
   await p.locator('.pcvbar button', { hasText: '모바일 버전' }).tap(); await Z();
   s = await st(); assert.ok(s.w < 500, '모바일 버전 ' + s.w); assert.deepEqual([s.z, s.k, s.on], [1, null, '모바일 버전']);

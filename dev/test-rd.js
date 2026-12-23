@@ -285,8 +285,8 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   }
 
   // ── 홈 화면에 추가: 새 주소는 제 manifest(시작 주소 = 새 주소) ──
-  { const fs2 = require('fs'), path2 = require('path'), nd = path2.join(__dirname, '..', 'suju', 'new'), mf = JSON.parse(fs2.readFileSync(path2.join(nd, 'manifest.webmanifest'), 'utf8')), ix = fs2.readFileSync(path2.join(nd, 'index.html'), 'utf8'), sw = fs2.readFileSync(path2.join(nd, 'sw.js'), 'utf8');
-    ok(mf.start_url === './' && mf.scope === './' && /새 디자인/.test(mf.name) && mf.icons.every(i => /^\.\.\/icon-/.test(i.src)) && /href="manifest\.webmanifest"/.test(ix) && !/\.\.\/manifest/.test(ix + sw), '홈 화면에 추가: 새 주소의 manifest = 제 것(시작 주소 ./ = suju/new/ · 이름 "' + mf.name + '")', mf); }
+  for (const [d, ic] of [['', /^icon-/], ['new', /^\.\.\/icon-/]]) { const fs2 = require('fs'), path2 = require('path'), nd = path2.join(__dirname, '..', 'suju', d), mf = JSON.parse(fs2.readFileSync(path2.join(nd, 'manifest.webmanifest'), 'utf8')), ix = fs2.readFileSync(path2.join(nd, 'index.html'), 'utf8'), sw = fs2.readFileSync(path2.join(nd, 'sw.js'), 'utf8');
+    ok(mf.start_url === './' && mf.scope === './' && mf.name === '수주 보드' && mf.icons.every(i => ic.test(i.src)) && /href="manifest\.webmanifest"/.test(ix) && !/\.\.\/manifest/.test(ix + sw), '홈 화면에 추가: suju/' + d + ' 의 manifest = 제 것(시작 주소 ./)', mf); }
 
   // ── 넓은 폰(.rdv): 폴드 펼친 폭 ──
   for (const [w, hh] of [[752, 835], [690, 829]]) {
