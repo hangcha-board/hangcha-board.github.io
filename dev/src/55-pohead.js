@@ -74,7 +74,7 @@ function sjPoRailSet(el) {
   if (v === sjPoNum(c)) { render(); return; }
   change(function () {
     c.pjPo = v; if (c.pjDq && c.pjDq.pjPo) { c.pjDq = Object.assign({}, c.pjDq); delete c.pjDq.pjPo; }
-    if (v && (/^P\u004f \S+$/.test(c.name || '') ? c.name !== 'P\u004f ' + v : String(c.name || '').indexOf(v) < 0)) { if (!c.pjItem && c.name && !/^P\u004f \S+$/.test(c.name)) c.pjItem = c.name; c.name = 'P\u004f ' + v; }   // 머리 칸(apSet)과 같은 규칙
+    if (v && (/^P\u004f \S+$/.test(c.name || '') ? c.name !== 'P\u004f ' + v : String(c.name || '').indexOf(v) < 0)) { pjNmKeep(c); c.name = 'P\u004f ' + v; }   // 머리 칸(apSet)과 같은 규칙
     touch('cases', c);
   });
 }
@@ -386,6 +386,11 @@ ACT.pohCuT = function (el, e) {
 function pohLotBusy(l) {
   return itemsOf(l.id).some(function (x) { return !x.del; }) || sjBg(l).length > 0 || ['pjShip', 'date', 'pjEta', 'pjAcc', 'dest', 'pjPay1', 'pjPay2'].some(function (f) { return String(l[f] || '').trim(); }) || (l.pjSets || []).some(function (x) { return x && (x.to || x.nt); });
 }
+/* "몇 [2] 항차" = 한두 자리 개수라 누르면 숫자가 통째로 골라짐: 2 를 눌러 3 을 치면 3(전에는 커서만 놓여 23항차가 되며 빈 줄이 스물한 개 생겼음, 수주 196, 검사 F370) */
+if (SJ && typeof document !== 'undefined') (function () {
+  var dn = null; document.addEventListener('mousedown', function (e) { var q = e.target; dn = q && q.classList && q.classList.contains('ponin') && document.activeElement !== q ? q : null; }, true);
+  document.addEventListener('click', function (e) { var q = dn; dn = null; if (q && e.target === q && !q.readOnly && q.selectionStart === q.selectionEnd) q.select(); });
+})();
 CHG.pohLotN = function (el) {
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed || isLot(c)) return false;
   var lots = pohLots(c), n0 = lots.length, cur = Math.max(1, n0), raw = String(el.value || '').replace(/[^\d]/g, ''), N = raw ? Math.min(30, Math.max(1, parseInt(raw, 10) || 1)) : cur, sel = '[data-fk="pohn-' + c.id + '"]';
@@ -766,7 +771,7 @@ function pohCapCell(c, M, i, x, L, live) {   // 아래 줄(이름표 | 값) 한 
 /* 총 배기량(slm) = Main Tool 쪽 값(챔버 모두 합친 배기량, 12/19 밤 사용자) → [물리는 Main Tool] 테두리 안. 저장은 예전 그대로 pjMods[i].slm. 최대 처리 용량보다 크면 칸 밑 빨간 글 */
 function pohMSlm(c, M, i, live) {   // [물리는 Main Tool] 상자 아래 줄(이름표 | 값)
   var x = M[i] || {}, S = pohMScOf(c, M, i), L = function (n) { return 'GST 모델명 ' + (i + 1) + ' ' + n; };
-  return pohPair('', '총 배기량', 'Main Tool 챔버를 모두 합친 배기량', 'poslmw', '', '<span class="poslm"><input class="pgi potslm' + (S.slm ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '--slm" data-id="' + c.id + '" data-k="' + i + '" data-f="slm" data-c="pohMScSet" value="' + esc(S.slm) + '" size="' + Math.max(3, String(S.slm || '').length) + '" placeholder="확인 필요" inputmode="decimal" aria-label="' + esc(L('Main Tool 총 배기량 (slm)')) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span class="pou">slm</span></span>');
+  return pohPair('', '총 배기량', 'Main Tool 챔버를 모두 합친 배기량', 'poslmw', '', '<span class="poslm"><input class="pgi potslm' + (S.slm ? '' : ' z') + '" data-fk="pohq-' + c.id + '-' + i + '--slm" data-id="' + c.id + '" data-k="' + i + '" data-f="slm" data-c="pohMScSet" value="' + esc(S.slm) + '" size="' + Math.max(3, String(S.slm || '').length) + '" placeholder="확인 필요" inputmode="decimal" aria-label="' + esc(L('Main Tool 총 배기량 (slm)')) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '><span class="pou">SLM</span></span>');
 }
 function pohMScHtml(c, M, i, live) {
   var x = M[i], S = pohMScOf(c, M, i), tool = pohMTool(c, M, i), T = tool || {}, p = T.p || '', L = function (n) { return 'GST 모델명 ' + (i + 1) + ' ' + n; }, h = '';
@@ -1007,12 +1012,15 @@ function poGoalHtml(c) {
   var v = poGoalVal(c);
   return '<div class="pogoal"><span class="pok">P\u004f 목표</span><textarea rows="1" class="apf autoh pogli" data-fk="apf-' + c.id + '-pjGoal" data-id="' + c.id + '" data-f="pjGoal" data-c="apSet" data-e="apFEnter" data-nl="1" placeholder="확인 필요" aria-label="P\u004f 목표" spellcheck="false"' + (c.closed ? ' readonly' : '') + '>' + esc(v) + '</textarea></div>';
 }
+/* 이름을 먼저 적고 P\u004f No. 를 나중에 적으면 이름이 "P\u004f 번호"로 바뀜 → 적어 둔 이름은 pjNm 에 남겨 머리 줄 앞에 계속 보임(수주 196, 검사 F371: 화면에서 사라졌음). "새 P\u004f" 같은 저절로 붙은 이름은 뺌 */
+function pjNmKeep(c) { var n = String(c.name || '').trim(); if (n && !c.pjNm && !/^P\u004f \S+$/.test(n) && !/^새 P\u004f(?: \(\d+\))?$/.test(n)) c.pjNm = n; }
 function pohTop(c, lots, open, live) {
   var showNm = !c.pjPo || String(c.name || '').indexOf(c.pjPo) < 0, kind = pohKindCur(c, lots);
   var pd = parseDateIn(c.pjPoD || '', now(), true), pod = pd && parseRdd(pd), podTxt = pod && !pod.month ? pohWd(pod.t) : c.pjPoD || '';
   /* 카드 머리(12/20 디자인 다시): P\u004f 이름 · No. · Date · 제품 · 종류 = 이 카드가 무엇인지. 그 아래 "기본"(모델 표 · P\u004f 합계) · "선적"(항차 줄 · 판매 구도 · Deliver to) */
   var rq = rfqIs(c);   // RFQ 단계 = P\u004f No. 가 아직 없으니 이름을 적는 칸이 머리 줄에(12/22 사용자 "RFQ도 이름은 좀 나오게 해라"). P\u004f 로 바뀐 뒤엔 그 이름이 전처럼 머리 줄 앞 · 목록에는 P\u004f No.
   return '<div class="pohd">' + apFoldBtn(c, 'pc', 'P\u004f 카드') + (showNm && !rq ? '<strong class="aptn" title="이름 (왼쪽 목록에서 고침)">' + esc(c.name || '') + '</strong>' : '') +
+    (!showNm && !rq && c.pjNm ? '<span class="pof popo porfqnm"><span class="pok">이름</span>' + apF(c, 'pjNm', '', 'popon') + '</span>' : '') +
     rfqStgPick(c, live) + (rq ? '<span class="pof popo porfqnm"><span class="pok">이름</span>' + apF(c, 'name', '확인 필요', 'popon') + '</span>' + rfqHeadHtml(c, live) : '<span class="pof popo"><span class="pok">P\u004f No.</span>' + apF(c, 'pjPo', '확인 필요', 'popon') + '</span>' +
     '<span class="pof popd"><span class="pok">P\u004f Date</span><span class="dcol"><input class="pgi podin' + (podTxt ? '' : ' z') + '" data-fk="pohd-' + c.id + '" data-id="' + c.id + '" data-c="pohPoD" value="' + esc(podTxt) + '" placeholder="확인 필요" title="' + esc(rfqPoDTitle(c, 'P\u004f Date = P\u004f 문서에 적힌 날짜 (P\u004f 이름에도 붙음)')) + '" aria-label="P\u004f Date" spellcheck="false" autocomplete="off"' + pohRO(live) + (c.pjPoD && !dateOk(c.pjPoD) ? ' aria-invalid="true" title="' + DATE_BAD + '"' : '') + '>' + dateWarnHtml(c.pjPoD && !dateOk(c.pjPoD)) + '</span></span>' + rfqHeadHtml(c, live)) +   // RFQ면 P\u004f No. · Date 대신 안내, P\u004f면 대조 안 한 RFQ 값 수
     '<span class="pof pokind"><span class="pok">제품</span>' + pohKindSeg(c, kind, live) + '</span>' +

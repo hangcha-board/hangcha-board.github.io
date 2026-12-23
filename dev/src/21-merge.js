@@ -159,6 +159,7 @@ function fkRow(fk, el) {
   if ((m = /^poplm-(.+)-(\d+)-p(\d+)$/.exec(fk))) return one(of(m[1]) && pohMods(of(m[1]), pohLots(of(m[1]))), +m[3], function (j) { return 'poplm-' + m[1] + '-' + m[2] + '-p' + j; }, 'data-f', function (j) { return 'p' + j; });
   if ((m = /^poht-(.+?)-(\d+)-(.*)$/.exec(fk))) return one(of(m[1]) && pohTools(of(m[1])), +m[2], function (j) { return 'poht-' + m[1] + '-' + j + '-' + m[3]; }, 'data-k');
   if ((m = /^trk-(.+)-(to|nt)(\d+)$/.exec(fk))) return one(of(m[1]) && (of(m[1]).pjSets || []), +m[3], function (j) { return 'trk-' + m[1] + '-' + m[2] + j; }, 'data-k', function (j) { return j + (m[2] === 'nt' ? 'n' : ''); });
+  if ((m = /^(suc|sup)-(.+?)-(\d+)-(.+)$/.exec(fk))) return one(of(m[2]) && (m[1] === 'suc' ? sudCrew(of(m[2])) : sudPlan(of(m[2]))), +m[3], function (j) { return m[1] + '-' + m[2] + '-' + j + '-' + m[4]; }, 'data-k');   // Set-up 상세일정 창(수주 196, 검사 F389)
   if ((m = /^sjs-(.+)-(\d+)$/.exec(fk))) return one(sjOwner(m[1]) && sjBg(sjOwner(m[1])), +m[2], function (j) { return 'sjs-' + m[1] + '-' + j; }, 'data-i');
   if ((m = /^duty-(\d+)-(.+)$/.exec(fk))) return one(dutyList(), +m[1], function (j) { return 'duty-' + j + '-' + m[2]; }, 'data-i');
   if ((m = /^spell-(\d+)$/.exec(fk))) return one(spellRules(), +m[1], function (j) { return 'spell-' + j; }, 'data-i');
@@ -192,7 +193,7 @@ function fkMove(h, el) {   // 바뀐 뒤 그 칸의 새 자리. 줄이 없어졌
   return { fk: h.mk(J), at: h.at(J), J: J };
 }
 /* 자료가 바뀌기 전에 부르고, 바뀐 뒤 돌려받은 함수를 부름. how: 'in' = 들어온 자료(커서 둔 칸 · 열어 둔 자리까지), 'undo' = 되돌리기(치던 칸까지), 없음 = 내가 고침(저장을 기다리는 칸 · 누르는 중인 단추만) */
-var ROW_BOX = '.memor, .dutyr, .spr, .specr, .pomc, .potl, .posub, .sjsr, .pbr, .mpj tr', ptrEl = null, ptrHeld = null;   // ptrEl = 지금 누른 곳(30-core mousedown)
+var ROW_BOX = '.memor, .dutyr, .spr, .specr, .pomc, .potl, .posub, .sjsr, .pbr, .sudr, .mpj tr', ptrEl = null, ptrHeld = null;   // ptrEl = 지금 누른 곳(30-core mousedown)
 function rowBox(el) { return el && el.closest ? el.closest(ROW_BOX) : null; }
 function rowHold(how) {
   var all = how === 'in', a = document.activeElement, E = [], N = [], pr = ptrDown && ptrEl && ptrEl.closest && ptrEl.closest('[data-a]'), pb = pr && rowBox(pr), ph = null;
@@ -208,13 +209,13 @@ function rowHold(how) {
     N.forEach(function (x) { x.put(fkMove(x.h)); });
     E.forEach(function (x) {
       var m = fkMove(x.h, x.el), el = x.el; if (m && m.fk === x.h.fk) return;
-      if (!m) { el.__gone = 1; el.setAttribute('data-fk', x.h.fk + '-gone'); return; }
+      if (!m) { if (all) goneMark(el, x.h.fk); el.__gone = 1; el.setAttribute('data-fk', x.h.fk + '-gone'); return; }
       el.setAttribute('data-fk', m.fk); Object.keys(m.at).forEach(function (k) { if (el.hasAttribute(k)) el.setAttribute(k, m.at[k]); });
     });
   };
 }
 /* 번호로 세는 줄이 밀렸나(화면의 ✕ · 체크가 옛 번호를 들고 있음) */
-var ROW_LISTS = ['pjMods', 'pjTools', 'pjSets', 'bgl', 'planb', 'duty', 'spell', 'spec', 'L', 'rows', 'cols'];
+var ROW_LISTS = ['pjMods', 'pjTools', 'pjSets', 'suCrew', 'suPlan', 'bgl', 'planb', 'duty', 'spell', 'spec', 'L', 'rows', 'cols'];
 function rowsMoved(o, n) {
   return ROW_LISTS.some(function (k) {
     var A = o && o[k], B = n && n[k]; if (!Array.isArray(A) || !Array.isArray(B) || jEq(A, B)) return false;
@@ -225,5 +226,44 @@ function rowsMoved(o, n) {
 function docIn(nd) {
   var o = {}; COLLS.forEach(function (c) { (doc[c] || []).forEach(function (r) { o[c + r.id] = r; }); });
   if (COLLS.some(function (c) { return (nd[c] || []).some(function (r) { var p = o[c + r.id]; return p && p !== r && (p.u || 0) !== (r.u || 0) && (rowsMoved(p, r) || p.qty !== r.qty && rowsMoved({ rows: p.pjSets || [] }, { rows: r.pjSets || [] })); }); })) { scrOld = true; pohWas = {}; }
-  inTake(doc, nd); var h = rowHold('in'); doc = nd; inTick++; reindex(); h();
+  inTake(doc, nd); var h = rowHold('in'), own = [document.activeElement, pendingCommit].map(function (el) { return el && !el.__gone && goneText(el) && { el: el, ids: ownIds(el) }; });
+  doc = nd; inTick++; reindex(); h();
+  own.forEach(function (x) {   // 줄이 아니라 그 칸의 주인(P\u004f · 항차 · 할 일 · 업체)이 지워짐: 치는 중이라도 바로 새로 그림. 전에는 지워진 P\u004f 가 그대로 보여 계속 쳤고, 친 것은 전부 말없이 버려졌음(검사 F390)
+    if (!x || x.el.__gone || !x.ids.some(function (id) { return !ownHas(id); })) return;
+    var fk = x.el.getAttribute('data-fk'); goneMark(x.el, fk); x.el.__gone = 1; x.el.setAttribute('data-fk', fk + '-gone'); scrOld = true;
+    if (fk === 'add') ui.add = null; if (fk === 'tedit') ui.editItem = '';
+  });
+}
+/* ── 치던 글 건지기 ── 글을 치는 중 다른 창 · 기기에서 그 줄(또는 그 P\u004f · 할 일)을 지우면, 친 글이 말없이 사라지고 커서도 없어졌음(수주 196, 검사 F390 F391).
+ * → 같은 화면에 새 줄 칸이 있으면(Memo · Scrap Paper · 업무 분장 · 표기 규칙 · 제품 스펙 · 할 일) 글 · 커서를 거기로 옮겨 이어서 치게 하고,
+ *   없으면(모델 비고 · PLM · P\u004f 칸 …) Memo 새 줄로 남기고 위쪽에 잠깐 알림. 숫자 · 날짜만 친 것은 알리기만. 현황판은 제 방식(69-stat.js)이 있어 뺌 */
+function goneText(el) { return SJ && el && el.getAttribute && el.getAttribute('data-fk') && /^(TEXTAREA|INPUT)$/.test(el.tagName) && !/^(checkbox|radio|file)$/.test(el.type) && !(el.closest && el.closest('.dlg, .stgs')); }
+function ownIds(el) { var L = ['data-id', 'data-case', 'data-cid'].map(function (k) { return el.getAttribute(k); }); if (el.getAttribute('data-fk') === 'add' && ui.add) L.push(ui.add.parent, ui.add.caseId); return L.filter(ownHas); }
+function ownHas(id) { return !!id && !!(IX.item[id] || IX.cs[id] || IX.company[id]); }
+function goneMark(el, fk) { if (goneText(el) && !untouched(el)) el.__lost = { fk: fk, id: el.getAttribute('data-id') || el.getAttribute('data-case') || '', lab: el.getAttribute('aria-label') || '' }; }
+function goneNew(L) {
+  var m, fk = L.fk, q = null, at = function (k) { return document.querySelector('#app [data-fk="' + k + '"]'); };
+  if ((m = /^(memo|memodu|memow|spell)-\d+$/.exec(fk))) q = at(m[1] + '-new');
+  else if ((m = /^(duty|spec)-\d+-(.+)$/.exec(fk))) q = at(m[1] + '-new-' + m[2]);
+  else if (fk === 'tedit' || fk === 'add') q = L.cid && [].filter.call(document.querySelectorAll('#app textarea[data-e="apAdd"]'), function (x) { return x.getAttribute('data-case') === L.cid && x.offsetParent; })[0];
+  else if ((m = /^sjs-(.+)-\d+$/.exec(fk))) q = at('sjs-' + m[1] + '-n');
+  return q && /^(TEXTAREA|INPUT)$/.test(q.tagName) && !q.value ? q : null;
+}
+function goneWhere(id) {   // 어느 P\u004f 였는지(지워진 것이라 IX 말고 자료에서)
+  var one = function (k, i) { return (doc[k] || []).filter(function (r) { return r.id === i; })[0]; }, it = one('items', id), c = one('cases', it ? it.caseId : id); if (!c) return '';
+  var p = c.parent && one('cases', c.parent), co = one('companies', c.companyId); return [co && co.name, p && p.name, c.name].filter(Boolean).join(' ');
+}
+function goneKeep(el, s0, s1) {
+  var L = el && el.__lost, v = L ? keepText(el.value) : ''; if (!L) return; el.__lost = null; if (!v.trim()) return;
+  if (L.fk === 'tedit' || L.fk === 'add') { var it = (doc.items || []).filter(function (r) { return r.id === L.id; })[0]; L.cid = it ? it.caseId : L.cid || L.id; }
+  var q = goneNew(L);
+  if (q) {
+    q.focus({ preventScroll: true }); if (!document.execCommand('insertText', false, v) || q.value !== v) { q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); }
+    q.__ty = 1; try { if (s0 != null) q.setSelectionRange(s0, s1); } catch (x) {} if (q.classList.contains('autoh')) autoH(q); q.scrollIntoView({ block: 'nearest' });
+    udSay('다른 곳에서 지워진 줄이라 쓰던 글은 새 줄로 옮겼어'); return;
+  }
+  if (!/[^\d\s.,:\/()\-~+%]/.test(v)) { udSay('다른 곳에서 지워진 칸이야. 쓰던 값: ' + v.trim()); return; }
+  var w = goneWhere(L.id), lab = [w, L.fk === 'tedit' ? '할 일' : L.lab.split(':')[0]].filter(Boolean).join(' · ');
+  change(function () { var M = memoList('memo'); M.push({ id: uid(), t: v.trim() + (lab ? '\n(지워진 칸에 쓰던 글: ' + lab + ')' : ''), at: now() }); memoPut(M, 'memo'); });
+  udSay('다른 곳에서 지워진 칸이라 쓰던 글은 Memo에 남겼어', 1);
 }

@@ -380,6 +380,8 @@ body{letter-spacing:-.005em}
 .udbar button:disabled{color:rgba(255,255,255,.35);cursor:default}
 .udbar svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .udbar i{width:1px;margin:.5em 0;background:rgba(255,255,255,.22)}
+.udbar.say{width:max-content;max-width:calc(100vw - 24px)}
+.udbar .udmsg{padding:.6em 1em;font-weight:500;line-height:1.4;white-space:normal;word-break:keep-all}
 @media print{.udbar{display:none!important}}
 /* 업데이트 창 바뀐 내역(12/19 밤 사용자) */
 #upd .bx:has(.updn){width:420px}

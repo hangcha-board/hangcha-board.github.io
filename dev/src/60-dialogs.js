@@ -149,6 +149,7 @@ ACT.caseSave = ENT.caseSave = function () {
     }
     ui.sel = c.id; saveUi();
   }, m.id ? '' : 'PO를 만들었어: ' + name);
+  if (!m.id && typeof newShow === 'function') newShow(IX.cs[ui.sel]);
 };
 ACT.caseDelete = function () {
   var c = IX.cs[ui.modal.id]; if (!c) return;

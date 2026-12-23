@@ -49,13 +49,37 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       hidCell = null; if (typeof pcvTouch !== 'function' || !pcvTouch()) return;
-      var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), v = a && a.value, p = -1; try { p = a.selectionStart; } catch (x) {}
-      if (leaveSave() && fk) hidCell = { fk: fk, v: v, p: p };
-    } else if (hidCell) {
-      var h = hidCell; hidCell = null;
-      setTimeout(function () { var e = document.querySelector('[data-fk="' + h.fk + '"]'), n = document.activeElement; if ((!n || n === document.body) && typeof stBack === 'function' && stBack(h)) return; if (!e || e.value !== h.v || (n && n !== document.body)) return; try { if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); if (e.classList.contains('mpjin')) { ui.pjtEd = h.fk; e.classList.remove('pnav'); }   /* Major PJT 칸도 고치는 중으로(검사 F284: 고른 칸이 되어 이어 친 한 글자가 앞 글을 지웠음) */ e.focus({ preventScroll: true }); if (h.p >= 0) e.setSelectionRange(h.p, h.p); } catch (x) {} }, 0);
-    }
+      var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), v = a && a.value, p = -1, ty = !!a && !untouched(a), U = hidUi(), O = SJ ? JSON.stringify(meta().own || {}) : '', T = now(), t0 = undoStack[undoStack.length - 1]; try { p = a.selectionStart; } catch (x) {}
+      if (leaveSave() && fk) hidCell = { fk: fk, v: v, p: p, ty: ty, ui: U, own: O, at: T, n: undoStack.length - 1 - undoStack.lastIndexOf(t0), top: undoStack[undoStack.length - 1] };
+    } else if (hidCell) { var h = hidCell; hidCell = null; setTimeout(function () { hidBack(h); }, 0); }
   });
+}
+/* 돌아오면 쓰던 칸 · 글 · 커서 그대로. 나갈 때 저장해 둔 것은 조용히 되돌리고 치던 상태로 돌려놓음 = 이어서 치고 Enter, Esc 는 고치기 전 글(수주 196, 검사 F398: 할 일 · Memo 새 줄은 쓰다 만 글이 한 줄로 굳고 이어 친 글이 아무 데도 안 들어갔음) */
+var HID_UI = ['editItem', 'editCase', 'cur', 'pjtEd', 'pohOwn'];
+function ownDrop(old, at) {   // 나갈 때 저장하며 "예전에 적은 값"에 들어간 쓰다 만 글은 뺌
+  var o = JSON.parse(old || '{}'), m = meta(), hit = false, own = Object.assign({}, m.own || {});
+  Object.keys(own).forEach(function (k) {
+    var L = Array.isArray(own[k]) ? own[k] : [], had = {}; (Array.isArray(o[k]) ? o[k] : []).forEach(function (x) { had[x.v] = 1; });
+    var N = L.filter(function (x) { return had[x.v] || !(x.at >= at && x.at < at + 1500); }); if (N.length !== L.length) { own[k] = N; hit = true; }
+  });
+  if (hit) { m.own = own; touch('meta', m); persist(); }
+}
+function hidUi() { var o = {}; HID_UI.forEach(function (k) { o[k] = ui[k]; }); o.add = ui.add ? Object.assign({}, ui.add, { text: '' }) : null; return o; }
+function hidBack(h) {
+  var n = document.activeElement, e; if (n && n !== document.body) return;
+  if (typeof stBack === 'function' && stBack(h)) return;
+  if (SJ && h.ty && h.n > 0 && undoStack[undoStack.length - 1] === h.top) {
+    for (var i = 0; i < h.n; i++) if (undo(true)) redoStack.pop();
+    ownDrop(h.own, h.at);
+    HID_UI.forEach(function (k) { ui[k] = h.ui[k]; }); ui.add = h.ui.add; if (typeof udHide === 'function') udHide(); render();
+  }
+  e = document.querySelector('[data-fk="' + h.fk + '"]'); if (!e || !(SJ && h.ty) && e.value !== h.v) return;
+  try {
+    if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); if (e.classList.contains('mpjin')) { ui.pjtEd = h.fk; e.classList.remove('pnav'); }   // Major PJT 칸도 고치는 중으로(검사 F284: 고른 칸이 되어 이어 친 한 글자가 앞 글을 지웠음)
+    e.focus({ preventScroll: true });
+    if (e.value !== h.v) { e.select(); if (!document.execCommand('insertText', false, h.v) || e.value !== h.v) e.value = h.v; e.__ty = 1; if (e.classList.contains('autoh')) autoH(e); }
+    if (h.p >= 0) e.setSelectionRange(h.p, h.p); e.scrollIntoView({ block: 'nearest' });
+  } catch (x) {}
 }
 
 /* 화면을 통째로 다시 놓는 동안(폴드를 접음 · 아이패드를 돌림, 30-core.js keepRender) 빠졌다 다시 생기는 칸의 신호를 앱에 안 보냄 = 저장 · 닫기가 저절로 일어나지 않게. 가장 먼저 걸어 둠 */
@@ -82,12 +106,12 @@ function undoStep(from, to, one) {
 }
 /* 적어 둔 자료로 돌아감(그 뒤 다른 창 · 기기에서 들어온 것은 그대로 둠, 21-merge.js). 바뀐 것이 있으면 true */
 function restoreDoc(s) {
-  var prev = snapDoc(s), t = now(), hit = false, held = rowHold('undo'); inTick++;
+  var prev = snapDoc(s), hit = false, held = rowHold('undo'); inTick++;
   COLLS.forEach(function (c) {
     var pm = {}; prev[c].forEach(function (r) { pm[r.id] = r; });
     var cm = {}; doc[c].forEach(function (r) { cm[r.id] = r; });
-    var out = prev[c].map(function (r) { var cur = cm[r.id]; if (!cur || JSON.stringify(cur) !== JSON.stringify(r)) { r.u = t; hit = true; } return r; });
-    doc[c].forEach(function (r) { if (!pm[r.id]) { if (!r.del) hit = true; r.del = 1; r.u = t; out.push(r); } });
+    var out = prev[c].map(function (r) { var cur = cm[r.id]; if (!cur || JSON.stringify(cur) !== JSON.stringify(r)) { r.u = uNext(cur, r); if (!/^wk:/.test(r.id)) hit = true; } return r; });
+    doc[c].forEach(function (r) { if (!pm[r.id]) { if (!r.del && !/^wk:/.test(r.id)) hit = true; r.del = 1; r.u = uNext(r); out.push(r); } });
     doc[c] = out;
   });
   reindex(); held(); persist(); if (typeof stFree !== 'undefined') stFree = 1; return hit;
@@ -200,12 +224,14 @@ function driveList() {
 }
 function driveRead(id) { return gapi(DRIVE + '/' + id + '?alt=media'); }
 function driveMeta(id) { return gapi(DRIVE + '/' + id + '?fields=id,appProperties,trashed'); }
+/* 판 번호(rev) 옆에 다는 꼬리표 = 이번에 쓴 기기 · 때. 두 기기가 같은 순간에 같은 번호로 올리면 번호만으로는 남의 것이 덮은 줄 몰랐음(수주 196, 검사 F393) → 꼬리표가 내 것이 아니면 다시 읽음 */
+function syncTag() { return (syncInfo.w = uid()); }
 function driveCreate(d, rev) {
-  var m = multipart({ name: FILE_NAME, parents: ['appDataFolder'], appProperties: { rev: String(rev) } }, JSON.stringify(d));
+  var m = multipart({ name: FILE_NAME, parents: ['appDataFolder'], appProperties: { rev: String(rev), w: syncTag() } }, JSON.stringify(d));
   return gapi(UPLOAD + '?uploadType=multipart&fields=id,appProperties', { method: 'POST', headers: { 'Content-Type': m.type }, body: m.body });
 }
 function driveWrite(id, d, rev) {
-  var m = multipart({ appProperties: { rev: String(rev) } }, JSON.stringify(d));
+  var m = multipart({ appProperties: { rev: String(rev), w: syncTag() } }, JSON.stringify(d));
   return gapi(UPLOAD + '/' + id + '?uploadType=multipart&fields=id,appProperties', { method: 'PATCH', headers: { 'Content-Type': m.type }, body: m.body });
 }
 function driveDelete(id) { return gapi(DRIVE + '/' + id, { method: 'DELETE' }); }
@@ -215,7 +241,7 @@ function syncSoon(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow,
 function setSY(state, msg) { var was = SY.state; SY.state = state; SY.msg = msg || ''; if (state === 'ok') SY.at = now(); paintSync(); if (was !== state && (/^(auth|noapi|err)$/.test(state) || /^(auth|noapi|err)$/.test(was))) later(); }   // 위 알림 띠가 바뀌면 화면도 다시 그림
 /* 받은 자료를 지금 자료에 합침. 화면이 바뀌면 true */
 function absorb(remote) {
-  var merged = mergeDocs(doc, normDoc(remote));
+  var nr = normDoc(remote), merged = mergeDocs(doc, nr); if (docAhead(doc, nr)) syncInfo.dirty = true;   // 이 기기에만 있는 것(같은 순간에 올리다 덮인 것 포함)은 다시 올림(검사 F393)
   var changed = !sameDoc(merged, doc);
   if (changed) { docIn(merged); lsSet(docKey(), doc); }   // 되돌리기 기록은 그대로(21-merge.js, 검사 F352)
   return changed;
@@ -230,7 +256,7 @@ function syncNow() {
   }
   syncBusy = true; syncAgain = false;
   if (syncInfo.dirty) setSY('busy');
-  var seq = mutSeq, redraw = false, sub = auth.sub;
+  var seq = mutSeq, redraw = false, wrote = false, sub = auth.sub;
   var p = syncInfo.fileId
     ? driveMeta(syncInfo.fileId).then(function (m) { if (m.trashed) throw { status: 404 }; return [m]; })
         .catch(function (e) { if (e.status === 404) { syncInfo.fileId = ''; syncInfo.rev = 0; return driveList(); } throw e; })
@@ -239,11 +265,11 @@ function syncNow() {
     if (auth.sub !== sub) throw { stale: true };
     if (!files.length) {
       purge(doc);
-      return driveCreate(doc, 1).then(function (f) { syncInfo.fileId = f.id; syncInfo.rev = 1; });
+      return driveCreate(doc, 1).then(function (f) { syncInfo.fileId = f.id; syncInfo.rev = 1; wrote = true; });
     }
     var main = files[0], extra = files.slice(1);
     var rrev = Number(main.appProperties && main.appProperties.rev) || 0;
-    var needRead = syncInfo.fileId !== main.id || rrev !== syncInfo.rev || extra.length;
+    var rw = main.appProperties && main.appProperties.w || '', needRead = syncInfo.fileId !== main.id || rrev !== syncInfo.rev || rw !== (syncInfo.w || '') || extra.length;
     var chain = Promise.resolve();
     if (needRead) {
       [main].concat(extra).forEach(function (f) {
@@ -254,12 +280,10 @@ function syncNow() {
     return chain.then(function () {
       if (auth.sub !== sub) throw { stale: true };
       syncInfo.fileId = main.id;
-      if (!syncInfo.dirty && !redraw) { syncInfo.rev = rrev; return; }
-      // 이 기기에만 있는 줄이 있을 때만 올림
-      if (!syncInfo.dirty && needRead) { syncInfo.rev = rrev; return; }
+      if (!syncInfo.dirty) { syncInfo.rev = rrev; syncInfo.w = rw; return; }   // 이 기기에만 있는 줄이 있을 때만 올림(absorb 가 dirty 를 켬)
       purge(doc);
       return driveWrite(main.id, doc, rrev + 1).then(function () {
-        syncInfo.rev = rrev + 1;
+        syncInfo.rev = rrev + 1; wrote = true;
         return Promise.all(extra.map(function (f) { return driveDelete(f.id).catch(function () {}); }));
       });
     });
@@ -268,7 +292,7 @@ function syncNow() {
     saveSyncInfo(); lastPull = now(); backoff = 0;
     syncBusy = false; setSY('ok');
     if (redraw) laterNew();
-    if (syncAgain || syncInfo.dirty) syncSoon(800);
+    if (syncAgain || syncInfo.dirty) syncSoon(800); else if (wrote) syncSoon(2500 + Math.random() * 2500);   // 올린 뒤 한 번 더 봄 = 같은 순간에 올린 다른 기기 것이 덮었으면 다시 받아 합침
     if (lsGet('hc_adopt', 0)) offerAdopt();
   }).catch(function (e) {
     syncBusy = false; saveSyncInfo();
@@ -327,10 +351,9 @@ function importMerge(d) { WK_SKIP = 1; try { change(function () { doc = mergeDoc
 function importReplace(d) {
   if (SJ) lsSet('hc_doc_backup_' + ymd(now()), doc);   // 신규 수주: 통째로 바꾸기 전 자료를 이 PC에 한 벌 남김
   WK_SKIP = 1; try { change(function () {
-    var t = now();
     COLLS.forEach(function (c) {
-      var keep = {}; d[c].forEach(function (r) { keep[r.id] = 1; r.u = t; });
-      doc[c].forEach(function (r) { if (!keep[r.id] && !r.del && c !== 'meta') { r.del = 1; r.u = t; d[c].push(r); } });
+      var keep = {}, cm = {}; doc[c].forEach(function (r) { cm[r.id] = r; }); d[c].forEach(function (r) { keep[r.id] = 1; r.u = uNext(cm[r.id]); });
+      doc[c].forEach(function (r) { if (!keep[r.id] && !r.del && c !== 'meta') { r.del = 1; r.u = uNext(r); d[c].push(r); } });
     });
     doc = mergeDocs(emptyDoc(), d);
   }, '가져온 자료로 바꿨어'); } finally { WK_SKIP = 0; }   // 가져오기는 금주 변경사항에 안 셈

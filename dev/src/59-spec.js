@@ -33,7 +33,7 @@ function specBoardHtml(cos) {
   var nk = ui.specNewK || '';
   var nw = '<div class="specr specnew" role="row"><div class="specc specno z" aria-hidden="true">' + (L.length + 1) + '</div><div class="specc c-k" role="cell"><select class="specin specsel' + (nk ? '' : ' z') + '" data-fk="spec-new-k" data-c="specNewK" aria-label="새 줄 제품"><option value="" hidden' + (nk ? '' : ' selected') + '>칠러 | 스크러버</option>' + SPEC_K.map(function (o) { return '<option value="' + o[0] + '"' + (nk === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
     '<div class="specc c-m" role="cell"><textarea rows="1" class="specin specnewin autoh" data-fk="spec-new-m" data-e="specNew" placeholder="여기에 입력하세요" spellcheck="false" autocomplete="off" aria-label="새 줄 모델명"></textarea></div><div class="specc specrest" role="cell"></div></div>';
-  var body = '<section class="mgw specw"><p class="spechint">모델 하나에 한 줄. 메인에서 이 모델명을 쓰면 빈 칸에 이 값이 들어가 보여 (그 PO에서 고치면 그 PO만 바뀜).</p><div class="spect" role="table" aria-label="제품 스펙">' + hd + rows + nw + '</div></section>';
+  var body = '<section class="mgw specw"><p class="spechint">모델 하나에 한 줄. Dashboard에서 이 모델명을 쓰면 빈 칸에 이 값이 들어가 보여 (그 PO에서 고치면 그 PO만 바뀜).</p><div class="spect" role="table" aria-label="제품 스펙">' + hd + rows + nw + '</div></section>';
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('spec')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
   return '<main class="main board tplv specv' + (SJ ? sjMainCls() : '') + '">' + rail +

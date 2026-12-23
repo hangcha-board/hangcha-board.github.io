@@ -23,7 +23,14 @@
   .main.rdon .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc))>:is(.tx,.tedit){flex:1 0 calc(100% - 19px);max-width:calc(100% - 18px)}
 }
 .main.rdon .rdtk .apl .ln:has(>.sjw):has(>.apwh.dt):has(>.sjifc)>:is(.tx,.tedit){flex:1 0 calc(100% - 19px);max-width:calc(100% - 18px)}
-.main.rdon .rdtk .apu{border-bottom:1px solid var(--rd-grid)}
+html.sj.sj .main.rdon .rdtk .apu{border-bottom:1px solid var(--rd-grid);box-shadow:none}   /* 선은 한 겹(수주 196, 검사 F372: 옛 안쪽 그림자까지 2px 이었음) */
+/* 번호 동그라미 테 = 회색(지금 할 일만 주황, 검사 F383 F379) */
+html.sj.rd .main.sj .apnum:not(.n){--tkb:#c4c2bd}
+/* "만약" 줄: 선 · 면은 줄 전체, 들여쓰기는 체크 · 글만(왼쪽 끝이 계단처럼 들쭉날쭉했음). 앞 줄에 딸린 줄이라 그 사이 선은 없음(하위 줄과 같게) */
+.main.rdon .rdtk .apu.apif{margin-left:0;padding-left:calc(21px + 14px * (var(--ifd,1) - 1))}
+html.sj.sj .main.rdon .rdtk .apu:has(+ .apu.apif){border-bottom:0}
+.main.rdon .rdtk .apu.apif:has(>.lu .ln.sjif.if-live){background:#fff8e6}
+.main.rdon .rdtk .apu.apif:has(>.lu .ln.sjif.sjfail){background:var(--rd-th)}
 .main.rdon .rdtk .apu :is(.ln.subl,.ln.sjif){min-height:24px;margin-left:calc(22px * var(--sd,1));padding-top:3px;padding-bottom:3px}
 .main.rdon .rdtk .apqw{margin:0;padding:0}
 .main.rdon .rdtk .apqw textarea.apq{min-height:30px;padding:6px var(--tks) 6px calc(var(--tks) + 18px);line-height:18px;border-radius:0}

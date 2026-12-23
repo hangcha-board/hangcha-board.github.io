@@ -107,6 +107,7 @@ function presTrim(root) {
     hide(u); var k = u.previousElementSibling; if (k && k.classList.contains('pok')) hide(k);
   });
   [].forEach.call(sc.querySelectorAll('.sudfix, .powb'), function (g) { var F = g.querySelectorAll(PRES_F); if (![].some.call(F, function (y) { return !presEmpty(y); })) hide(g); });   // "확정 일정 — ~ —" · 번호 없는 운송장 줄(검사 F256)
+  [].forEach.call(sc.querySelectorAll('.posur .sudfix'), function (g) { var q = g.querySelector('.sudfix1'), r = g.closest('.posur'); if (q && presEmpty(q) && r.querySelector('.sudfixed')) hide(g); });   // 시작만 적은 확정 일정: 바로 옆 "✓ 확정 날짜"와 같은 날짜가 두 번 나오고 "~ —"가 남았음(수주 196, 검사 F396)
   /* 안에 칸이 있는데 보이는 값이 하나도 없는 묶음 = 통째로 */
   [].slice.call(sc.querySelectorAll(PRES_CELL + ', .posale, .posite')).reverse().forEach(function (g) {
     var F = g.querySelectorAll(PRES_F); if (!F.length || g.matches('.posuc')) return;

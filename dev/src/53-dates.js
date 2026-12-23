@@ -134,7 +134,7 @@ function trkBadges(l, f, prom, dd, card) {
   if ((f === 'pjShip' || f === 'pjEta') && prom && lo && lo.t > prom) late = dayDiff(lo.t, prom);
   if (late) b += '<span class="trkb late" title="P\u004f 약속일 ' + fmtYMD(prom) + '보다 ' + (lo.ap ? '적어도 ' : '') + late + '일 늦음">+' + (lo.ap ? '약 ' : '') + late + '일</span>';
   else if (dd && lo && !lo.ap) b += trkDd(lo.t);
-  if (f === 'date' && lo && !lo.ap && dayDiff(lo.t, now()) < 0 && !pjDelivered(l) && !(l.pjEta && trkLoose(l.pjEta))) b += '<span class="trkb late" title="약속일이 지났는데 도착 기록 없음">지남</span>';
+  if (f === 'date' && lo && !lo.ap && dayDiff(lo.t, now()) < 0 && !pjDelivered(l) && !l.pjArrDone && !(l.pjEta && trkLoose(l.pjEta))) b += '<span class="trkb late" title="약속일이 지났는데 도착 기록 없음">지남</span>';
   if (l.pjDq && l.pjDq[f]) b += '<button type="button" class="trkb chk" data-a="trkOk" data-id="' + l.id + '" data-f="' + f + '" title="확인이 필요한 값(손글씨 등) · 누르면 확인함">확인</button>';
   return { h: b, late: late };
 }
@@ -238,7 +238,8 @@ if (SJ) document.addEventListener('keydown', function (e) {
   if (el === pohEd) pohEd = null;   // Enter · Tab = 다 쓴 칸. 마지막 줄이라 제자리에 남아도 '고른 칸'으로: 이어 치면 새 값, ↑ · Ctrl+Z · Delete 도 됨(수주 186, 검사 F266 — '3' Enter '5' Enter 가 35 로 저장됐음)
   ui.focus = to; var did = CHG[dc] ? CHG[dc](el) : false; ui.focus = '';
   var q = to && document.querySelector('[data-fk="' + to + '"]');
-  if (q) { focusQuiet(q); try { q.select(); } catch (x) {} } else if (!did || document.activeElement === el) el.blur();
+  if (q) { focusQuiet(q); try { q.select(); } catch (x) {} } else if (k === 'Enter' && !did && document.contains(el) && typeof pohCellOf === 'function' && pohCellOf(el)) { el.value = el.defaultValue; pohNavTo(el); }   // 마지막 줄에서 안 바꾸고 Enter = 그 칸이 고른 칸으로 남음(바꾸고 Enter 했을 때와 같게. 커서가 사라져 이어 친 글이 버려졌음, 검사 F381)
+  else if (!did || document.activeElement === el) el.blur();
 }, true);
 /* 날짜 칸의 요일: 보여 줄 땐 "2027.3.2(화)". 칸을 누르거나 고르기만 해서는 글이 안 바뀜(12/22 사용자 "클릭하니 갑자기 요일 사라지고").
  * 글자를 치기 시작하는 순간에만 요일을 떼어 "2027.3.2" 로(12/20 사용자 "요일은 빼고, 아니면 벙찌니까" = 고치는 중엔 요일이 틀린 채 남지 않게). 안 고치고 나오면 원래 글 그대로(저장 안 함). 앱의 모든 날짜 칸 같은 규칙 */

@@ -811,7 +811,7 @@ function bandDrop(ids, srcCid, at) {
         if (it.also) it.also = it.also.filter(function (x) { return set[x]; });
         if (it.parent && !set[it.parent]) it.parent = '';
         touch('items', it);
-        doc.logs.forEach(function (l) { if (l.itemId === it.id && !l.del) { l.caseId = cid; l.stepId = it.stepId; l.u = now(); } });
+        doc.logs.forEach(function (l) { if (l.itemId === it.id && !l.del) { l.caseId = cid; l.stepId = it.stepId; l.u = uNext(l); } });
       });
     }
     blocks.forEach(function (b, k) {
@@ -840,7 +840,7 @@ function dropItem(td, it, at) {
       [it].concat(kids).forEach(function (x) {
         x.caseId = cid; x.stepId = cur ? cur.id : '';
         if (x !== it) { if (x.ref && !set[x.ref]) x.ref = ''; if (x.also) x.also = x.also.filter(function (y) { return set[y]; }); touch('items', x); }
-        doc.logs.forEach(function (l) { if (l.itemId === x.id && !l.del) { l.caseId = cid; l.stepId = x.stepId; l.u = now(); } });
+        doc.logs.forEach(function (l) { if (l.itemId === x.id && !l.del) { l.caseId = cid; l.stepId = x.stepId; l.u = uNext(l); } });
       });
       wasNested = false;
     }

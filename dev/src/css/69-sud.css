@@ -88,6 +88,7 @@ html.sj .sudpop .sudr.sub textarea.pgi.pota{min-height:24px;padding:2px 7px;font
 .sudpop .sudtot{margin-top:2px;padding-top:5px;border-top:2px solid var(--sj-ink2,#3b4252);border-radius:0}
 .sudpop .sudtk{font-size:13px;font-weight:600;line-height:24px;color:var(--sj-ink)}
 .sudpop .sudtv{font-size:14px;font-weight:600;line-height:24px;color:var(--sj-ink);font-variant-numeric:tabular-nums;text-align:right;padding-right:7px}
+.sudpop .sudtu{font-style:normal}
 .sudpop .sudcrew .sudtot>.sudtv{width:3.2em;padding-right:0;padding-left:7px;text-align:right}
 .sudpop .sudadd{display:flex;gap:6px;padding:2px 0 0 38px}
 .sudpop .sudab{height:24px;padding:0 8px;border:1px dashed var(--sj-line2,#c9ced8);border-radius:4px;background:#fff;font:inherit;font-size:12px;color:var(--sj-ink2);cursor:pointer}

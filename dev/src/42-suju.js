@@ -548,8 +548,14 @@ function sjArrows() {
     var y1 = A.top + Math.min(A.height / 2, 16 * z) - R.top, y2 = B.top + Math.min(B.height / 2, 16 * z) - R.top;
     if (use[e.ka.replace('>', '<')]) y1 += 5 * z;   // 그 가장자리로 들어오는 선도 있음: 나가는 선은 조금 아래
     if (use[e.kb.replace('<', '>')]) y2 -= 5 * z;   // 그 가장자리에서 나가는 선도 있음: 들어오는 선은 조금 위
-    var dy = y2 - y1, s = dy > 0 ? 1 : -1, a6 = 6.5 * z;
-    if (e.same) {
+    var lft = e.same && RDM ? [by[e.pid], by[e.id]].map(function (el) { var u = el.closest('.apu.aphd'), q = u ? u.querySelector('.sjdm') : el.querySelector('input[type="checkbox"]'), r = q && q.getBoundingClientRect(); return r && r.width ? { x: r.left - R.left - 1.5 * z, y: r.top + r.height / 2 - R.top } : null; }) : null; if (lft && !(lft[0] && lft[1])) lft = null;
+    if (lft) { x1 = lft[0].x; x2 = lft[1].x; y1 = lft[0].y + (use[e.ka.replace('>', '<')] ? 4 * z : 0); y2 = lft[1].y - (use[e.kb.replace('<', '>')] ? 4 * z : 0); }
+    var dy = y2 - y1, s = dy > 0 ? 1 : -1, a6 = 6.5 * z, C = RDM ? '#44433f' : '#3730aa';
+    if (lft) {   // 새 디자인: 할 일 줄이 카드 폭을 꽉 채워 오른쪽 바깥에 그리면 카드가 잘랐음(수주 196, 검사 F374) → 체크 칸 왼쪽 빈 틈으로 내려가 받는 줄 체크 칸을 가리킴
+      a6 = 5 * z; var ol = 3.2 * z, r1 = Math.max(0, Math.min(3.5 * z, Math.abs(dy) / 2, Math.min(x1, x2) - ol));
+      p = 'M' + P(x1) + ' ' + P(y1) + ' H' + P(ol + r1) + ' Q' + P(ol) + ' ' + P(y1) + ' ' + P(ol) + ' ' + P(y1 + r1 * s) + ' V' + P(y2 - r1 * s) + ' Q' + P(ol) + ' ' + P(y2) + ' ' + P(ol + r1) + ' ' + P(y2) + ' H' + P(x2 - a6 + 1 * z);
+      hd = 'M' + P(x2) + ' ' + P(y2) + ' L' + P(x2 - a6) + ' ' + P(y2 - a6 * .7) + ' L' + P(x2 - a6) + ' ' + P(y2 + a6 * .7) + ' Z';
+    } else if (e.same) {
       var out = Math.max(x1, x2) + 11 * z, xs = x2 + 6 * z, r0 = Math.max(0, Math.min(5 * z, Math.abs(dy) / 2, out - Math.max(x1, xs) - 1));
       p = 'M' + P(x1) + ' ' + P(y1) + ' H' + P(out - r0) + ' Q' + P(out) + ' ' + P(y1) + ' ' + P(out) + ' ' + P(y1 + r0 * s) + ' V' + P(y2 - r0 * s) + ' Q' + P(out) + ' ' + P(y2) + ' ' + P(out - r0) + ' ' + P(y2) + ' H' + P(xs);
       hd = 'M' + P(x2) + ' ' + P(y2) + ' L' + P(x2 + a6) + ' ' + P(y2 - a6 * .6) + ' L' + P(x2 + a6) + ' ' + P(y2 + a6 * .6) + ' Z';
@@ -560,7 +566,7 @@ function sjArrows() {
       hd = 'M' + P(x2) + ' ' + P(y2) + ' L' + P(x2 - a6 * d) + ' ' + P(y2 - a6 * .6) + ' L' + P(x2 - a6 * d) + ' ' + P(y2 + a6 * .6) + ' Z';
     }
     var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'sjar'); sv.setAttribute('aria-hidden', 'true'); sv.setAttribute('data-from', e.pid); sv.setAttribute('data-to', e.id);
-    sv.innerHTML = '<path d="' + p + '" fill="none" stroke="#3730aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="' + P(x1) + '" cy="' + P(y1) + '" r="2.2" fill="#3730aa" opacity=".85"/><path d="' + hd + '" fill="#3730aa" opacity=".85"/>';
+    sv.innerHTML = '<path d="' + p + '" fill="none" stroke="' + C + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="' + P(x1) + '" cy="' + P(y1) + '" r="2.2" fill="' + C + '" opacity=".85"/><path d="' + hd + '" fill="' + C + '" opacity=".85"/>';
     e.box.appendChild(sv);
   });
 }
