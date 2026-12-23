@@ -12,7 +12,7 @@ var AP_WHEN = ['즉시', 'P\u004f 전', '출하 전', '셋업 전', '회신 직�
 var AP_PILLS = [['quote', '견적'], ['won', 'P\u004f'], ['ship', '출하'], ['setup', 'Set-up'], ['eval', '평가']];
 var AP_MORE = [['run', '운영 중'], ['mass', '양산'], ['hold', '반품 · 보류']];
 var AP_CC = ['#2f62c9', '#d0433f', '#23915a', '#7b52c9', '#cf7a1f', '#1f8f9e'];
-var AP_FL = { name: 'RFQ 이름', pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjCountry: '국가명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: '고객사', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: 'P\u004f 목표' };
+var AP_FL = { name: 'RFQ 이름', pjNm: '이름', pjTool: 'Main Tool', pjProc: 'Process', qty: 'Qty.', pjShip: 'Ship Date', pjEval: 'Eval. Period', pjRmk: 'Remarks', pjPlace: 'Place', pjPpl: '담당자', pjPo: 'P\u004f No.', pjPoD: 'P\u004f 날짜', pjFab: '팹명', pjCountry: '국가명', pjPlant: '공장명', pjEndU: 'End-user', pjAgent: '고객사', pjPoNt: 'P\u004f 메모', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjGoal: 'P\u004f 목표' };
 var AP_LONG = { pjWhy: 1, pjProb: 1, pjGoal: 1, pjRmk: 1, pjPoNt: 1 };
 function apOn() { return SJ && !ui.sjf.apOff; }
 /* 날짜: 올해면 12.17, 다른 해면 '27.01.30 (관리표 모양) */
@@ -351,7 +351,7 @@ CHG.apSet = function (el) {
     if (f === 'pjAgent' && !c.pjEuSame && typeof pjEuSame === 'function' && pjEuSame(c)) c.pjEuSame = '1';   // 예전 자료(End-user 글 = 고객사 글)는 고객사를 고쳐도 계속 "고객사와 동일"(12/20)
     if (f === 'pjEndU' && c.pjEuSame) c.pjEuSame = '';   // 직접 적은 End-user = 고객사와 동일 아님
     c[f] = v; if (f === 'pjEndU') c.pjEndUMe = '1'; if (c.pjDq && c.pjDq[f]) { c.pjDq = Object.assign({}, c.pjDq); delete c.pjDq[f]; }   // 고쳐 쓰면 확인한 것으로
-    if (f === 'pjPo' && v && !isLot(c) && (/^P\u004f \S+$/.test(c.name || '') ? c.name !== 'P\u004f ' + v : String(c.name || '').indexOf(v) < 0)) { if (!c.pjItem && c.name && !/^P\u004f \S+$/.test(c.name)) c.pjItem = c.name; c.name = 'P\u004f ' + v; }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 (날짜는 P\u004f Date 칸에만, 12/19 밤 사용자)
+    if (f === 'pjPo' && v && !isLot(c) && (/^P\u004f \S+$/.test(c.name || '') ? c.name !== 'P\u004f ' + v : String(c.name || '').indexOf(v) < 0)) { pjNmKeep(c); c.name = 'P\u004f ' + v; }   // P\u004f가 공식 기준 = 이름이 P\u004f 번호 (날짜는 P\u004f Date 칸에만, 12/19 밤 사용자)
     touch('cases', c);
   });
   showSaved(sel, c[f] || '');
@@ -361,6 +361,7 @@ CHG.apSet = function (el) {
 function apSave(el) { var f = CHG[el.getAttribute('data-c')]; return (typeof f === 'function' ? f : CHG.apSet)(el); }
 ENT.apFEnter = function (el) {
   var nf = window.__noFocus, row = el.closest('.apr'), L = row ? apNavAll(row) : [], nx = L[L.indexOf(el) + 1], nfk = nx ? nx.getAttribute('data-fk') : '';   // P\u004f 머리 칸(55-pohead)과 이어서
+  if (!nfk && el.getAttribute('data-f') === 'pjProb') nfk = 'apq-' + el.getAttribute('data-id');   // 해결할 문제 다음 = 할 일 쓰는 줄(커서가 사라졌음, 수주 196 검사 F405)
   apSave(el);
   if (nf) return;
   var q = nfk && document.querySelector('[data-fk="' + nfk + '"]');

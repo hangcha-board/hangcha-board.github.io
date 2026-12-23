@@ -134,6 +134,11 @@ function sameDoc(a, b) {
     return (a[c] || []).every(function (r) { return m[r.id] === (r.u || 0); });
   });
 }
+/* a 에만 있거나 a 쪽이 더 새 줄이 있나 = 올릴 것이 남았나(수주 196). 오래된 것은 저쪽이 이미 치운(purge) 것일 수 있어 안 봄 */
+function docAhead(a, b) {
+  var lim = now() - 60 * DAY;
+  return COLLS.some(function (c) { var m = {}; (b[c] || []).forEach(function (r) { m[r.id] = r.u || 0; }); return (a[c] || []).some(function (r) { var u = r.u || 0; return u > lim && !(m[r.id] >= u); }); });
+}
 /* 지운 지 90일 넘은 줄은 치움 */
 function purge(d) {
   var lim = now() - 90 * DAY;
@@ -235,11 +240,12 @@ function casesOf(companyId, closed) {
 function allCases(closed) { var out = []; companies().forEach(function (co) { out = out.concat(casesOf(co.id, closed)); }); return out; }
 function itemsOf(caseId) { return IX.itemsBy[caseId] || []; }
 function logsOf(caseId) { return IX.logsBy[caseId] || []; }
+/* 고친 때 = 지금. 단 받은 줄의 고친 때가 이 기기 시계보다 뒤면(다른 기기 시계가 빠르거나 이 기기가 느림) 그보다 1 뒤 = 나중에 고친 것이 늘 이김(수주 196, 검사 F392: 시계가 5분 느린 기기에서 고친 것이 다른 기기에 안 가고 나중에 사라졌음) */
+function uNext() { var t = now(); for (var i = 0; i < arguments.length; i++) t = Math.max(t, (arguments[i] && arguments[i].u || 0) + 1); return t; }
 function put(coll, rec) {
-  rec.u = now();
   var arr = doc[coll];
-  for (var i = 0; i < arr.length; i++) if (arr[i].id === rec.id) { arr[i] = rec; return rec; }
-  arr.push(rec); return rec;
+  for (var i = 0; i < arr.length; i++) if (arr[i].id === rec.id) { rec.u = uNext(rec, arr[i]); arr[i] = rec; return rec; }
+  rec.u = uNext(rec); arr.push(rec); return rec;
 }
 function touch(coll, rec) { return put(coll, rec); }
 

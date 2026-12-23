@@ -29,7 +29,7 @@ var WK_CASE = {
   mode: '운송', pjInco: '인코텀즈', pjSplit: '도착지', pjSets: '항차 수', pjAgent: '고객사', pjEndU: 'End-user', pjEuSame: 'End-user', pjCuT: '고객 구분',
   pjCountry: '국가명', pjPlace: '도시명', pjPlant: '공장명', pjFab: '팹명', pjTool: 'Main Tool', pjProc: 'Process', pjCh: '채널 수', pjInlet: '인렛 수',
   pjGoal: 'P\u004f 목표', pjWhy: '배경 (Goal)', pjProb: '해결할 문제', pjProb2: '해결할 문제', pjProb3: '해결할 문제', pjProb4: '해결할 문제',
-  pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjHl: '상황',
+  pjPoNt: 'P\u004f 메모', pjRmk: 'Remarks', pjEval: 'Eval. Period', pjPpl: '담당자', pjPay: '결제 조건', pjShipTo: '배송지', pjItem: '모델 · 수량', pjNm: '이름', pjHl: '상황',
   stage: '단계', closed: '닫기', desc: '설명', ref: '참고', urg: '급한 정도', memo: '메모',
   pjShipDone: '출하 상태', pjArrDone: '도착 상태', suWhen: 'Set-up 시기', suTeam: 'Set-up 지원 팀', suPpl: 'Set-up 인원', suSt: 'Set-up 상태',   // 수주 110
   suRep: 'Set-up 고객사향 일정 컨펌 메일 발송', suSentAt: 'Set-up 메일 보낸 날짜', suRepAt: 'Set-up 회신 받은 날짜', suBook: 'Set-up 항공권 · 호텔 예약', suFix0: 'Set-up 확정 일정 시작', suFix1: 'Set-up 확정 일정 끝',   // 수주 114 상세일정(65-sud.js)
@@ -274,7 +274,7 @@ function wkBoardHtml(cos) {
       h += '</div>';
     });
     return h + '</section>';
-  }).join('') : '<p class="wkzero">' + (off ? '이 주에 바뀐 값이 없어요.' : '이번 주에 바뀐 값이 아직 없어요. Dashboard에서 값을 바꾸면 여기에 날짜 · 시간과 함께 쌓여요.') + '</p>';
+  }).join('') : '<p class="wkzero">' + (off ? '이 주에 바뀐 값이 없어.' : '이번 주에 바뀐 값이 아직 없어. Dashboard에서 값을 바꾸면 여기에 날짜 · 시간과 함께 쌓여.') + '</p>';
   var head = '<div class="bhead tplh"><div class="btitle"><h2 class="big">' + esc(tabLab('chg', '금주 변경사항')) + '</h2></div></div>';
   var rail = railHtml(cos).replace(/class="(ri\b[^"]*)"/g, function (m, k) { return 'class="' + k.replace(/ (on|cur|par)\b/g, '') + '"'; });
   return '<main class="main board tplv wkv' + (SJ ? sjMainCls() : '') + '">' + rail +
@@ -306,9 +306,9 @@ function wkCopyOld(t) { var a = document.createElement('textarea'); a.value = t;
 /* 수주 139 (12/21 사용자 "탭 하나만 더 추가해줘. Scrap Paper 이라고 이름 적고 빨간색 탭" · "지금 있는 memo처럼 막 적는 거"): Memo 와 같은 줄 방식, 자료만 따로 { id: 'scrap' }, 화면 = ui.tplView 8 */
 function memoK() { return ui.tplView === 8 ? 'scrap' : 'memo'; }
 function memoDef() { return memoK() === 'scrap' ? 'Scrap Paper' : 'Memo'; }
-function memoRec() { var k = memoK(); for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === k && !doc.meta[i].del) return doc.meta[i]; return null; }
-function memoList() { var r = memoRec(); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0, ed: +x.ed || 0, dn: +x.dn || 0, w: String(x.w || ''), du: String(x.du || '') }; }); }
-function memoPut(L) { var r = memoRec() || { id: memoK(), u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { var o = { id: x.id, t: x.t, at: x.at }; if (x.ed) o.ed = x.ed; if (x.dn) o.dn = x.dn; if (x.w) o.w = x.w; if (x.du) o.du = x.du; return o; });   /* ed = 마지막 업데이트 시각(12/20 사용자 "수정하면 최근 수정시각으로 떠야지") */ touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
+function memoRec(k) { k = k || memoK(); for (var i = 0; i < doc.meta.length; i++) if (doc.meta[i].id === k && !doc.meta[i].del) return doc.meta[i]; return null; }
+function memoList(k) { var r = memoRec(k); return (r && Array.isArray(r.L) ? r.L : []).map(function (x) { return { id: String(x.id || ''), t: String(x.t || ''), at: +x.at || 0, ed: +x.ed || 0, dn: +x.dn || 0, w: String(x.w || ''), du: String(x.du || '') }; }); }
+function memoPut(L, k) { var r = memoRec(k) || { id: k || memoK(), u: 0 }, u0 = r.u || 0; r.L = L.map(function (x) { var o = { id: x.id, t: x.t, at: x.at }; if (x.ed) o.ed = x.ed; if (x.dn) o.dn = x.dn; if (x.w) o.w = x.w; if (x.du) o.du = x.du; return o; });   /* ed = 마지막 업데이트 시각(12/20 사용자 "수정하면 최근 수정시각으로 떠야지") */ touch('meta', r); if (r.u <= u0) r.u = u0 + 1; }
 function memoTab() { return '<button type="button" role="tab" class="ctab memotab" data-a="memoView" data-tab="memo" aria-selected="' + (ui.tplView === 7) + '" title="아무거나 한 줄씩 적는 곳">' + esc(tabLab(memoK(), memoDef())) + '</button>'; }
 function scrapTab() { return '<button type="button" role="tab" class="ctab memotab scraptab" data-a="scrapView" data-tab="scrap" aria-selected="' + (ui.tplView === 8) + '" title="아무거나 막 적는 곳 (Memo 와 따로)">' + esc(tabLab('scrap', 'Scrap Paper')) + '</button>'; }
 ACT.scrapView = function (el, e) { ACT.memoView(el, e, 8); };

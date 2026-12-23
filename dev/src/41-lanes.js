@@ -316,7 +316,7 @@ CHG.cinfoSet = function (el) {
     if (f === 'model' && v && !lotVal(c, 'pn')) { var pn = pnOfModel(v, c); if (pn) c.pn = pn; }   // 모델마다 품번이 하나: 전에 넣은 품번을 채움
     if (f === 'po' && v) ui.poEdit = '';
     if (f === 'ship' || f === 'date' || f === 'pjMail' || f === 'pjAcc') ui.dateEdit = '';
-    if (SJ && f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { if (!c.pjItem && c.name) c.pjItem = c.name; c.name = 'P\u004f ' + v; }   // 신규 수주: P\u004f가 공식 기준 = 이름이 P\u004f 번호 (12/19 밤: 날짜 뺌)
+    if (SJ && f === 'pjPo' && v && !isLot(c) && String(c.name || '').indexOf(v) < 0) { pjNmKeep(c); c.name = 'P\u004f ' + v; }   // 신규 수주: P\u004f가 공식 기준 = 이름이 P\u004f 번호 (12/19 밤: 날짜 뺌)
     touch('cases', c);
   });
   showSaved(fix, v);
@@ -485,7 +485,18 @@ ACT.railAddSub = function (el, e) {
     ui.railOpen = ui.railOpen || {}; ui.railOpen[o.companyId] = 1; if (ui.fold) delete ui.fold[o.id]; if (ui.coFold) delete ui.coFold[o.companyId];
     saveUi();
   });
+  newShow(x);
 };
+/* 목록이 접혀 있는 화면(폰 · 폴드 · 아이패드 · 접어 둔 PC)에서는 만든 P\u004f · 항차가 목록에 안 보임 → 그 카드로 감. 전에는 몇 화면 아래에 생겨 아무 일도 안 일어난 것처럼 보였음(수주 196, 검사 F399). 목록이 펴져 있으면 화면은 그대로(수주 105 "선택할 때 화면 안 움직이게") */
+function newShow(x) {
+  if (!SJ || !x || !railOff()) return;
+  var at = function () { return document.querySelector('.main .apr[data-id="' + x.id + '"], .main .poh .trkr[data-id="' + x.id + '"], .main .poh [data-lot="' + x.id + '"]'); };
+  if (!at() && ui.tplView && typeof tplLeave === 'function') { tplLeave(); render(); }
+  if (!at() && ACT.goCase) ACT.goCase({ getAttribute: function () { return x.id; }, closest: function () { return null; } });
+  var el = at(), sb = document.querySelector('[data-sc="board"]'); if (!el || !sb) return;
+  var r = el.getBoundingClientRect(), v = sb.getBoundingClientRect(), z = window.ZM || 1; if (r.top >= v.top && r.bottom <= v.bottom) return;
+  sb.scrollTop += (r.top - v.top) / z - (el.classList.contains('apr') ? 8 : v.height / z / 3);
+}
 /* 왼쪽 목록 업체 이름 옆 +: 그 업체 맨 아래에 PO 한 줄이 바로 생김 (입력칸 없음, 연속으로 눌러도 하나씩) */
 ACT.railAdd = function (el, e) {
   if (e) { e.stopPropagation(); e.preventDefault(); }
@@ -497,6 +508,7 @@ ACT.railAdd = function (el, e) {
     ui.railOpen = ui.railOpen || {}; ui.railOpen[co.id] = 1; if (ui.coFold) delete ui.coFold[co.id];
     saveUi();
   });
+  newShow(x);
 };
 /* 빌드 64 (사용자: "새 폴더, 새 폴더(1)처럼 바로, 연속으로 눌러도"): 업체 + = 바로 "새 PO", 있으면 "새 PO (1)" … 이름은 두 번 눌러 고치기 */
 function newOrderName(co) {

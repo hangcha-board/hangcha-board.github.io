@@ -98,7 +98,8 @@ if (SUJU) {
     const a2 = A.replace(c0, 'window.HC_CONFIG = ' + JSON.stringify(Object.assign({}, cfg, { rd: rdB, rdNotes: RN })) + ';'); W2('app.js', sub ? a2.replace(/src="prc\//g, 'src="../prc/') : a2);
     /* 옛 스타일의 "좁은 화면" 갈림(900 · 700 이하 = 원래 앱의 옛 폰 배치: 목록이 위 가로 띠 · 화면 통째로 굴림)은 새 디자인에서 끔 → 어느 폭에서나 같은 틀(왼쪽 목록 | 탭 줄 | 판).
      * 좁은 화면 배치는 css/rd/ 가 따로 정함(.rdv 아래 · .rdp 폰) */
-    const baseCss = up(sjPaths(cssH)).replace(/@media\s*\(max-width:\s*(?:900|700)px\)\s*\{/g, '@media not all{');
+    const baseCss = up(sjPaths(cssH)).replace(/@media\s*\(max-width:\s*(?:900|700)px\)\s*\{/g, '@media not all{')
+      .replace(/rgba\((?:55,\s?48,\s?170|22,\s?17,\s?94)\b/g, 'rgba(27,26,23').replace(/%23687080/g, '%2368665f');   // 옛 스타일의 남색 테 · 그림자 · 푸른 ▾ → 먹색(수주 196, 검사 F375)
     W2('app.css', '@layer rdtop, base;\n@layer base{\n' + baseCss + '\n}\n' + hovWait(rdCss));
     const sh = sub ? 'sjn-shell-' : 'sj-shell-', T2 = (t) => up(T(t)).replace(new RegExp('\\?v=' + cfg.build + '\\b', 'g'), '?v=' + tag).replace(/sj-shell-v[0-9]+/g, sh + 'v' + tag);
     W2('index.html', T2(R('index.html')));

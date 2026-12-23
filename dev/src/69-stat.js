@@ -177,10 +177,11 @@ function stSwap() {
 }
 /* 저절로 다시 그림(누른 것 없이 줄이 옮겨 가거나 바뀜): 보던 줄이 화면에서 제자리에 있게 굴린 자리를 맞춤(검사 F362) */
 function stAuto() {
-  var q = function () { return document.querySelector('.stv [data-sc="board"]'); }, s = q(), A = [], b, y;
+  var q = function () { return document.querySelector('.stv [data-sc="board"]'); }, s = q(), A = [], b, y, seq = function () { return [].map.call(s.querySelectorAll('.stgs .str[data-id]'), function (r) { var g = r.closest('.stq'); return (g ? g.className : '') + r.getAttribute('data-id'); }); }, S0 = s ? seq() : [], S1, ok = {};
   if (s && s.scrollTop > 4) { b = s.getBoundingClientRect(); y = stY > b.top && stY < b.bottom ? stY : b.top + 60; [].forEach.call(s.querySelectorAll('.stgs .str[data-id]'), function (r) { var c = r.getBoundingClientRect(); if (c.bottom > y && c.top < b.bottom && !stJust[r.getAttribute('data-id')]) A.push([r.getAttribute('data-id'), c.top]); }); }
   render(); s = q(); if (!s) return;
-  A.some(function (p) { var r = s.querySelector('.stgs .str[data-id="' + p[0] + '"]'), d; if (!r) return false; d = (r.getBoundingClientRect().top - p[1]) / (window.ZM || 1); if (Math.abs(d) > 1) s.scrollTop += d; return true; });
+  S1 = seq(); seqMap(S0, S1).forEach(function (j) { if (j >= 0) ok[s.querySelectorAll('.stgs .str[data-id]')[j].getAttribute('data-id')] = 1; });   // 기준 줄 = 앞뒤 차례가 그대로인 줄만. 옮겨 간 줄을 기준으로 잡으면 화면이 그 줄을 따라 한 화면 넘게 튀었음(검사 F394)
+  A.some(function (p) { if (!ok[p[0]]) return false; var r = s.querySelector('.stgs .str[data-id="' + p[0] + '"]'), d; if (!r) return false; d = (r.getBoundingClientRect().top - p[1]) / (window.ZM || 1); if (Math.abs(d) > 1) s.scrollTop += d; return true; });
 }
 function stAll() {
   var up = [], rest = [], n = 0;
@@ -279,7 +280,8 @@ function stGroup(k, lab, L) {
     stHead(k) + L.map(function (R) { return stRow(R, ++n); }).join('') + (k === 'me' ? stAddRow() : L.length ? '' : '<p class="stz">없음</p>') + '</section>';
 }
 function stAddRow() {
-  stDraft(); var v = ui.stAddC && IX.cs[ui.stAddC] && !IX.cs[ui.stAddC].closed ? ui.stAddC : '';
+  stDraft(); if (ui.stAddC && !ui.stAddT && ui.stAddAt && now() - ui.stAddAt > 120000) ui.stAddC = '';   // 고른 P\u004f 는 이어 적는 동안 그대로(수주 196, 검사 F380). 2분 쉬면 비움 = 한참 뒤 다른 할 일이 엉뚱한 P\u004f 로 안 들어가게
+  var v = ui.stAddC && IX.cs[ui.stAddC] && !IX.cs[ui.stAddC].closed ? ui.stAddC : '';
   return '<div class="str stadd' + (ui.stAddBad ? ' bad' : '') + '"><span class="stn">+</span><select class="stsel" data-fk="stadc" data-c="stAddC" aria-label="업체 · P\u004f 고르기"><option value="">업체 · P\u004f 고르기</option>' +
     companies().map(function (co) { var L = casesOf(co.id, false).filter(function (c) { return !tplIsCase(c.id); }); return L.length ? '<optgroup label="' + esc(co.name) + '">' + L.map(function (c) { return '<option value="' + c.id + '"' + (c.id === v ? ' selected' : '') + '>' + (c.id === v ? esc(co.name) + ' · ' : isLot(c) ? '\u00a0\u00a0' : '') + esc(stPoLab(c)) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('') + '</select>' +
     '<textarea rows="1" class="stin staddt autoh" data-fk="stadt" data-m="stAddT" data-e="stAdd" data-nl="1" placeholder="' + (stSaidT && !(stSaid.up && stRestN) ? stSaidT + ' · 이어서 적기' : '여기에 입력하세요') + '" aria-label="할 일 쓰기">' + esc(ui.stAddT || '') + '</textarea></div>';
@@ -386,7 +388,7 @@ function stBack(h) {   // 20-store.js 가 돌아왔을 때 부름
 /* 아직 안 넣은 글(맨 아래 새 줄 · 다음 할 일)은 이 기기에 적어 둠: 새로 고침 · 다른 앱에 갔다 와도 남게(검사 F326) */
 var stDr = null, stDrT = 0;
 function stDraft() { if (!stDr) { stDr = lsGet('hc_stdraft', null) || {}; stDr.nx = stDr.nx || {}; if (ui.stAddT == null) { ui.stAddT = stDr.t || ''; ui.stAddC = stDr.c || ''; } } return stDr; }
-function stDraftPut() { clearTimeout(stDrT); stDraft(); stDr.t = ui.stAddT || ''; stDr.c = ui.stAddC || ''; Object.keys(stDr.nx).forEach(function (k) { if (!stDr.nx[k] || !IX.item[k]) delete stDr.nx[k]; }); lsSet('hc_stdraft', stDr); }
+function stDraftPut() { clearTimeout(stDrT); stDraft(); stDr.t = ui.stAddT || ''; stDr.c = stDr.t && ui.stAddC || ''; Object.keys(stDr.nx).forEach(function (k) { if (!stDr.nx[k] || !IX.item[k]) delete stDr.nx[k]; }); lsSet('hc_stdraft', stDr); }
 /* 줄이 다른 창 · 기기에서 지워졌으면 친 글은 맨 아래 새 줄로(말없이 버리지 않음, 검사 F327) */
 function stToAdd(el, v) { var c = IX.cs[el.getAttribute('data-cs')]; ui.stAddT = (ui.stAddT ? ui.stAddT + '\n' : '') + v; if (c && !c.closed) ui.stAddC = c.id; el.value = el.defaultValue = ''; ui.focus = 'stadt'; stDraftPut(); render(); return true; }
 function stSitSave(el, ent) {   // 쓴 상황 = 다음 할 일 바로 위의 끝낸 줄(날짜가 찍힘). 고치기(두 번 누름 · F2)면 그 줄 글만 바꿈
@@ -418,11 +420,11 @@ ENT.stNext = function (el) {
   change(function () { var it = sjNew(R.c.id, 'me', v, { parent: R.t.id, noParse: true }); apFillNew(it); sjAppendO(it, sjKids(R.t).concat([it])); touch('items', it); });
 };
 function stFindAny(id) { var t = IX.item[id], c = t && IX.cs[t.caseId]; return c ? { id: id, t: t, c: c } : null; }
-CHG.stAddC = function (el) { ui.stAddC = el.value; ui.stAddBad = 0; stDraftPut(); ui.focus = 'stadt'; render(); };
+CHG.stAddC = function (el) { ui.stAddC = el.value; ui.stAddAt = now(); ui.stAddBad = 0; stDraftPut(); ui.focus = 'stadt'; render(); };
 ENT.stAdd = function (el) {
   var v = keepText(el.value), c = IX.cs[ui.stAddC]; if (!v) return;
   if (document.hidden || !c || c.closed) { ui.stAddT = el.value; stDraftPut(); if (window.__noFocus) return; ui.stAddBad = 1; ui.focus = 'stadc'; render(); return; }   // P\u004f 를 안 골랐으면 글은 그대로, 고르는 칸으로
-  stTouch(); el.value = el.defaultValue = ''; ui.stAddT = ''; ui.stAddC = ''; stDraftPut(); ui.focus = window.__noFocus ? '' : 'stadt';
+  stTouch(); el.value = el.defaultValue = ''; ui.stAddT = ''; stDraftPut(); ui.stAddAt = now(); ui.focus = window.__noFocus ? '' : 'stadt';
   change(function () { var it = sjNew(c.id, 'me', v, { noParse: true }); apFillNew(it); it.bd = 1; stNew[it.id] = 1; stSaid = { id: it.id, at: now() }; sjAppendO(it, sjTops(c.id).concat([it])); touch('items', it); });
 };
 /* 기한: 12/24 · 2027.1.5 · 내일 · 금요일 · 다음 주 · 3일 안에 = 날짜. 시각까지 적으면("내일 오후 3시") 그날 + 적은 말, 그 밖(출하 전 · 즉시)은 시점 글 그대로. 비우면 뺌.

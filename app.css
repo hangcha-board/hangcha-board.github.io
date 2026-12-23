@@ -511,6 +511,8 @@ body{letter-spacing:-.005em}
 .udbar button:disabled{color:rgba(255,255,255,.35);cursor:default}
 .udbar svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .udbar i{width:1px;margin:.5em 0;background:rgba(255,255,255,.22)}
+.udbar.say{width:max-content;max-width:calc(100vw - 24px)}
+.udbar .udmsg{padding:.6em 1em;font-weight:500;line-height:1.4;white-space:normal;word-break:keep-all}
 @media print{.udbar{display:none!important}}
 /* 업데이트 창 바뀐 내역(12/19 밤 사용자) */
 #upd .bx:has(.updn){width:420px}
@@ -2702,6 +2704,7 @@ input.spbad,textarea.spbad,select.spbad{box-shadow:0 0 0 2px var(--red9)!importa
 .poh .specadd{border:0;background:none;padding:0 0 0 6px;font-size:11px;color:var(--k-link,#2563eb);cursor:pointer;white-space:nowrap}
 .poh .specadd:hover{text-decoration:underline}
 textarea.specin{display:block;box-sizing:border-box;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:20px;min-height:28px}   /* 수주 105: 스펙 글 칸 줄바꿈 */
+@media (max-width:600px){ .spt{box-sizing:border-box;width:auto;min-width:0} }
 
 /* ═════════ 수주 앱 겉면 (12/20 전면 다시) — html.sj 안에서만. 원래 앱은 이 파일의 어떤 줄에도 안 걸림 ═════════
  * 머리줄 · 왼쪽 목록 · 탭 · 판 제목 · 할 일 줄 딱지 · 뜨는 것(메뉴 · 창).  체계 = 00-tokens.css html.sj
@@ -3425,9 +3428,12 @@ html.sj .ln.flash{outline-offset:-2px;animation:stnew 1.4s ease-out}
   .str>.stw{grid-area:w;padding:4px 8px 1px 4px}
   .stw1>b{min-height:calc(8px + 19px*var(--dl,1));max-width:calc(100% - 146px)}   /* 기한 상자가 같은 줄 오른쪽에 있음: 그 줄 수(--dl, 69-stat.js)만큼은 비워야 아랫줄 PO · 모델을 안 덮음(검사 F324) */
   .stpo{flex:1 0 100%}
-  .str>.std{grid-area:w;justify-self:end;margin:2px 6px 0 0;border-radius:3px}
+  .str>.std{grid-area:w;justify-self:end;margin:2px 6px 0 0;border-radius:3px;pointer-events:none}
+  .str>.std>*{pointer-events:auto}   /* 기한 상자의 빈 왼쪽은 밑의 업체 · PO 단추가 눌리게(검사 F402) */
+  .str:has(>.std>.stdue:placeholder-shown) .stw1>b{max-width:calc(100% - 84px)}
   .str>.sts{grid-area:s}
   .str>.sts.z{grid-area:z}
+  .str>.sts.z:not(:focus-within){align-self:center}
   .str>.sts.z:focus-within{grid-area:s}
   .str>.stx{grid-area:x;padding:0 8px 0 4px}
   .str>.sttn{grid-area:g;padding:1px 0 1px 2px}
@@ -3561,6 +3567,7 @@ html.sj .sudpop .sudr.sub textarea.pgi.pota{min-height:24px;padding:2px 7px;font
 .sudpop .sudtot{margin-top:2px;padding-top:5px;border-top:2px solid var(--sj-ink2,#3b4252);border-radius:0}
 .sudpop .sudtk{font-size:13px;font-weight:600;line-height:24px;color:var(--sj-ink)}
 .sudpop .sudtv{font-size:14px;font-weight:600;line-height:24px;color:var(--sj-ink);font-variant-numeric:tabular-nums;text-align:right;padding-right:7px}
+.sudpop .sudtu{font-style:normal}
 .sudpop .sudcrew .sudtot>.sudtv{width:3.2em;padding-right:0;padding-left:7px;text-align:right}
 .sudpop .sudadd{display:flex;gap:6px;padding:2px 0 0 38px}
 .sudpop .sudab{height:24px;padding:0 8px;border:1px dashed var(--sj-line2,#c9ced8);border-radius:4px;background:#fff;font:inherit;font-size:12px;color:var(--sj-ink2);cursor:pointer}

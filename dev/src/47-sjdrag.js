@@ -186,7 +186,7 @@ function sjMoveCase(it, cid) {
   if (it.caseId === cid) return;
   [it].concat(subTree(it)).forEach(function (x) {
     x.caseId = cid; x.stepId = ''; touch('items', x);
-    doc.logs.forEach(function (l) { if (l.itemId === x.id && !l.del) { l.caseId = cid; l.stepId = ''; l.u = now(); } });
+    doc.logs.forEach(function (l) { if (l.itemId === x.id && !l.del) { l.caseId = cid; l.stepId = ''; l.u = uNext(l); } });
   });
 }
 /* 층 묶음(동시에로 이어진 줄들): 첫 줄 ~ 마지막 줄 */

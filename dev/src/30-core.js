@@ -39,6 +39,7 @@ function keepRender() {
   var k = keepTake(); if (!k) { render(); return; }
   evHold = true;
   try { k.el.blur(); render(); keepPut(k); } finally { evHold = false; }
+  if (k.el.__lost) goneKeep(k.el, k.s0, k.s1);   // 치던 줄이 다른 곳에서 지워짐(21-merge.js)
 }
 /* 글을 치던 칸(값이 바뀐 것만. any = 안 친 칸도)의 자리 · 글 · 커서 */
 function keepTake(any) {
@@ -408,6 +409,7 @@ document.addEventListener('change', function (e) {
   /* 글 칸이 화면에서 빠지는 순간 브라우저가 그 칸에 change 를 한 번 쏨. Esc 직후 다시 그리는 중에 온 것은 사람이 확정한 게 아님
    * (Esc 로 버린 글이 저장되던 원인). Enter 로 닫히는 칸 가운데는 이 change 로 저장하는 것이 있어 Esc 때만 막음 */
   if (Date.now() - escAt < 300 && rendering && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'radio')) return;
+  if (el.__lost) { goneKeep(el); return; }
   var fn = !el.__gone && CHG[el.getAttribute('data-c')]; if (fn) fn(el, e);   // __gone = 다른 창에서 그 줄을 지움 → 친 글을 옆줄에 안 씀
 });
 function setPath(path, v) { var p = path.split('.'), o = ui; for (var i = 0; i < p.length - 1; i++) { o = o[p[i]]; if (o == null) return; } o[p[p.length - 1]] = v; }
@@ -438,7 +440,7 @@ document.addEventListener('focusout', function (e) {
   if (!ptrDown) setTimeout(commitPending, 0);
 });
 function commitPending() {
-  var el = pendingCommit; pendingCommit = null; if (!el || el.__gone) return;
+  var el = pendingCommit; pendingCommit = null; if (el && el.__lost) goneKeep(el); if (!el || el.__gone) return;
   if (document.contains(el) && document.activeElement === el) return;   // 다시 그 칸으로 돌아옴
   var en = el.getAttribute('data-e'), m = el.getAttribute('data-m'); if (!ENT[en]) return;
   if (m) setPath(m, el.value);
@@ -447,6 +449,7 @@ function commitPending() {
 }
 var imeEnter = null, imeTimer = 0, imeFire = 0, compEndAt = 0, entAt = 0;
 function fireEnter(el, e) {
+  if (el && el.__lost) goneKeep(el);
   if (!el || el.__gone || !document.contains(el)) return;
   var en = el.getAttribute('data-e'), m = el.getAttribute('data-m');
   if (!en || !ENT[en]) return;

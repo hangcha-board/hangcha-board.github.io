@@ -156,7 +156,7 @@ function sudSec2(l, live, L) {
     h += '</div>';
   });
   if (live) h += '<div class="sudadd"><button type="button" class="sudab" data-a="sudAdd" data-id="' + l.id + '" data-g="crew">+ 팀 추가</button></div>';
-  h += '<div class="sudr sudtot" role="row"><span></span><span class="sudtk">합계</span><span class="sudtv">' + (tot == null ? '—' : tot + '명') + '</span><span></span><span></span></div>';
+  h += '<div class="sudr sudtot" role="row"><span></span><span class="sudtk">합계</span><span class="sudtv">' + (tot == null ? '—' : tot + '<i class="sudtu">명</i>') + '</span><span></span><span></span></div>';
   return h + '</div></section>';
 }
 function sudActs(l, g, i, live, top) {

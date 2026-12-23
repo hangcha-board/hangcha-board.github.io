@@ -290,7 +290,7 @@
 .main.rdon .poh .posuh>span{min-width:0;height:26px;padding:0 8px;box-sizing:border-box;line-height:26px;background:var(--rd-th2);border-bottom:1px solid var(--rd-grid);overflow:hidden}
 .main.rdon .poh .posuc>.sudfixed{height:auto;min-height:24px;min-width:0;flex-wrap:wrap;gap:0 6px;white-space:normal}   /* 칸보다 길면(해가 넘어가는 기간 · 좁은 폭) 날짜가 아랫줄로. 옆 칸 인원을 안 덮음(검사 F268) */
 .main.rdon .poh .posur:not(.posuh)>*{display:flex;align-items:center;min-width:0;min-height:28px;margin:0;padding:1px;box-sizing:border-box;border-bottom:1px solid var(--rd-grid)}
-.main.rdon .poh .posur>.posun{padding:0 0 0 10px;font-size:12.5px;font-weight:700;line-height:18px;color:var(--rd-ink2);white-space:nowrap}
+.main.rdon .poh .posur>.posun{padding:0 0 0 10px;font-size:12.5px;font-weight:600;line-height:18px;color:var(--rd-ink);white-space:nowrap}
 .main.rdon .poh .posur>.posuc>:is(.pgi,textarea){flex:1 1 auto;width:100%;min-width:0;max-width:none}
 .main.rdon .poh .posur>.posudc{gap:8px;padding-left:8px}
 /* 메일 발송 칸: 고르는 칸 + "확정 일정 [ ] ~ [ ]" 를 한 줄에(칸 폭 = 내용만큼, 전에는 확정 일정이 아랫줄로 떨어져 줄 선을 뚫었음) */

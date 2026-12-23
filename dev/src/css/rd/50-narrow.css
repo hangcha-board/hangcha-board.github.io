@@ -121,7 +121,7 @@
 /* 판매 수량 | 단가 | 금액 = 한 줄 세 칸 */
 .main.rdon.rdp .poh .pomg .pomhl>.poc.pomqc{grid-column:m / c3;grid-row:3 / span 2}
 .main.rdon.rdp .poh .pomc .pomq{text-align:left}
-.main.rdon.rdp .poh .pomc .poc.pomqc>.pocv>.pgi.pomq{flex:none;width:46px}
+.main.rdon.rdp .poh .pomc .poc.pomqc>.pocv>.pgi.pomq{flex:none;width:auto;min-width:26px;max-width:62px;field-sizing:content}   /* 숫자 폭만큼 = "대"가 바로 뒤에(검사 F401) */
 .main.rdon.rdp .poh .pompr>.pomck{display:block;grid-column:c3 / c5;grid-row:3;height:15px;margin:0;padding:0 8px;font-size:11px;font-weight:500;line-height:15px;color:var(--rd-ink3);white-space:nowrap}
 .main.rdon.rdp .poh .popr>.pgi.pomup{grid-column:c3 / c5;grid-row:4;text-align:left}
 .main.rdon.rdp .poh .popr>.posub{grid-column:c5 / end;grid-row:3 / span 2;height:auto;padding:0 4px 0 8px;text-align:left;line-height:26px}
@@ -312,7 +312,7 @@
   html.rd .sudpop{max-width:calc(100vw - 16px)}
   html.rd .sudpop .sudet.poh{padding:4px 10px 10px}
   html.rd .sudpop .sudkv{padding-left:4px;column-gap:8px}
-  html.rd .sudpop .sudcrew .sudr{grid-template-columns:20px minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1fr) max-content;column-gap:5px}
+  html.rd .sudpop .sudcrew .sudr{grid-template-columns:18px minmax(0,1.5fr) 50px minmax(0,1fr) 66px;column-gap:5px}   /* 줄마다 따로 된 표라 단추 칸 폭을 글 길이로 두면 머리 · 합계 줄과 열이 어긋남(196) */
   html.rd .sudpop .sudplan .sudr{grid-template-columns:20px 18px minmax(0,1fr) max-content;column-gap:5px}
   html.rd .sudpop .sudc select.pgi,html.rd .sudpop .sudv select.pgi,html.rd .sudpop .sudv .pgi{max-width:100%}
   html.rd .sudpop .sudv{min-width:0}
@@ -387,3 +387,11 @@ html.sj.rd.pres .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc.presv{
 html.sj.rd.pres .main.rdon:is(.rdv,.rdn) .poh .poln:has(>.pomode.presv):has(>[data-f="pjShip"].presv):has(>[data-f="date"].presv)>.trkc.podest{grid-row:1}   /* 날짜가 아직 없으면 도착지를 윗줄로 */
 html.sj.rd.pres .main.rdon.rdp .poh .posur:not(.posuh)>.posuc.presv{display:none}
 html.sj.rd.pres .main.rdon.rdp .poh .pomods.scr .pomg .pomhl:has(>.pomwc.presh)>.poc.posp{grid-column:m / end}
+
+/* 접은 폴드 PO 머리: "PO 종류"가 다음 줄로 넘어가면 왼쪽부터(오른쪽 끝에 혼자 떨어져 있었음), 제품과 한 줄이면 전처럼 오른쪽 끝(검사 F400) */
+.main.rdon.rdp .poh .pohd>.pokind{flex:1 1 auto}
+.main.rdon.rdp .poh .pohd>.pohend{margin-left:0}
+@media (max-width:700px){
+  html.rd .main .memot>.memor.memoh+.memor>.memoc:is(.memoduc,.memowc,.memodc){border-top:1px solid var(--k-line)}   /* 첫 줄도 메모 글 밑에 선(검사 F403) */
+  html.rd .main .sph small{word-break:keep-all}
+}

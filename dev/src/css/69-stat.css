@@ -118,9 +118,12 @@ html.sj .ln.flash{outline-offset:-2px;animation:stnew 1.4s ease-out}
   .str>.stw{grid-area:w;padding:4px 8px 1px 4px}
   .stw1>b{min-height:calc(8px + 19px*var(--dl,1));max-width:calc(100% - 146px)}   /* 기한 상자가 같은 줄 오른쪽에 있음: 그 줄 수(--dl, 69-stat.js)만큼은 비워야 아랫줄 PO · 모델을 안 덮음(검사 F324) */
   .stpo{flex:1 0 100%}
-  .str>.std{grid-area:w;justify-self:end;margin:2px 6px 0 0;border-radius:3px}
+  .str>.std{grid-area:w;justify-self:end;margin:2px 6px 0 0;border-radius:3px;pointer-events:none}
+  .str>.std>*{pointer-events:auto}   /* 기한 상자의 빈 왼쪽은 밑의 업체 · PO 단추가 눌리게(검사 F402) */
+  .str:has(>.std>.stdue:placeholder-shown) .stw1>b{max-width:calc(100% - 84px)}
   .str>.sts{grid-area:s}
   .str>.sts.z{grid-area:z}
+  .str>.sts.z:not(:focus-within){align-self:center}
   .str>.sts.z:focus-within{grid-area:s}
   .str>.stx{grid-area:x;padding:0 8px 0 4px}
   .str>.sttn{grid-area:g;padding:1px 0 1px 2px}

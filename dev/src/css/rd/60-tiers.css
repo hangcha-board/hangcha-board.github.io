@@ -26,7 +26,7 @@
   html.sj.sj.rd .rail .rkids.d1>.rk+.rk::after{background:var(--rd-l3)!important}   /* 줄 사이 선(가지 선보다 옅게) */
   /* 구역 이름(본 버전 목록 · 간단 버전 목록) = 면 없이 진한 글 */
   html.sj.sj.rd .rail .rsech .tx{color:var(--rd-ink)!important;font-weight:700!important}
-  html.sj.rd .rail .ri:is(.on,.k.cur)::before{background:var(--rd-ink)!important}   /* 고른 줄로 가는 가지 선 */
+  html.sj.rd .rail .ri.on::before{background:var(--rd-ink)!important}   /* 고른 줄로 가는 가지 선. 항차 줄(.k.cur)은 급한 정도 고리 위를 긋고 지나가서 안 바꿈(검사 F377) */
   html.sj.sj.rd .rail .ri.k .rmco{color:var(--k-nav-tx3)!important;opacity:1!important}   /* 간단 버전 목록의 둘째 줄(업체 이름) */
   /* 고른 줄: 전체 · 카드로 모아 보기 · 업체 · P/O · 항차 모두 같은 표시 */
   html.sj.sj.rd .rail .ri:is(.on,.k.cur),html.sj.sj.rd .rail .ri:is(.on,.k.cur):hover,
@@ -195,4 +195,24 @@ html.rd .rghost>.gtx.co{background:var(--rd-l1);border-color:var(--rd-l1);color:
 html.rd .main .mpjsc>.mpjw{flex:0 1 auto}
 html.rd .main .mpj .mpjh>th{vertical-align:middle}
 html.rd .main .mpj .mpjh .mpjin{padding-top:7px!important;padding-bottom:7px!important}
-html.rd .main .mpjsc>.bhead{padding-bottom:6px}
+/* 탭을 넘길 때 제목 · 표가 제자리(수주 196, 검사 F384 F379): 제목 크기 · 높이는 Dashboard 와 같고, 넓은 모니터에서는 표도 Dashboard 카드와 같은 왼쪽 선에서 시작(3440 에서 625px 옆으로 뛰었음) */
+html.rd .main .bhead.tplh{padding:10px 0 0}
+html.rd .main .bhead.tplh .big{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:28px}
+html.rd .main .mpjsc>.bhead.tplh{padding-bottom:2px}
+@media (min-width:2200px) and (max-width:2989.98px){ html.sj.rd .main.sj.tplv:not(.stv) .bscroll.bd{--rdl:max(14px,calc((100% - 1746px) / 2));padding-left:var(--rdl);padding-right:max(14px,calc(100% - var(--rdl) - 1640px))} }
+@media (min-width:2990px){
+  html.sj.rd .main.sj.tplv .bscroll.bd{--rdl:max(14px,calc((100% - 2890px) / 2));padding-left:var(--rdl);padding-right:var(--rdl)}
+  html.sj.rd .main.sj.tplv:not(.stv) .bscroll.bd{padding-right:max(14px,calc(100% - var(--rdl) - 1640px))}
+}
+
+/* Set-up 상세일정 창: 더하기 단추 = 다른 곳과 같은 실선, 합계 숫자 = 인원 숫자와 같은 세로줄(검사 F378) */
+html.rd .sudpop .sudab{border-style:solid}
+html.rd .sudpop .sudcrew .sudtot>.sudtv{width:53px;padding:0;white-space:nowrap}
+html.rd .sudpop .sudcrew .sudtot .sudtu{display:inline-block;width:0;text-indent:2px}
+@media (max-width:700px){html.rd .sudpop .sudcrew .sudc .sudnum{box-sizing:border-box;width:50px;min-width:0}html.rd .sudpop .sudcrew .sudtot>.sudtv{width:42px}}
+/* 넓은 화면: 정보 표가 할 일 판보다 짧으면 표 아래 끝에도 테 한 줄(검사 F376) */
+@media (min-width:1200px){html.rd .main.rdon .apr>.poh{box-shadow:0 1px 0 var(--rd-edge)}}
+html.rd .main .wkgone{flex:none;white-space:nowrap}
+html.rd .main .empty0{word-break:keep-all}
+html.rd .pop>.ph+.pdel{margin-top:0}
+html.rd .pop>.ph+.pdel::before{display:none}   /* 고를 것이 "삭제하기" 하나뿐인 메뉴의 뜻 없는 선(검사 F404) */
