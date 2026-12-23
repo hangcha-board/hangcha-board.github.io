@@ -57,6 +57,7 @@ function sudSentT(l) { return sudDayT(l.suSentAt); }   // 수주 122: 날짜는 
 function sudMd(t) { return t == null ? '' : (new Date(t).getMonth() + 1) + '/' + new Date(t).getDate(); }
 function sudGotT(l) { return sudDayT(l.suRepAt); }
 function sudRepLab(l, v) { return v === 'sent' ? '발송완료(회신 대기중)' : v === 'got' ? '회신 받음' : v; }   // 수주 123: 사용자 "그냥 발송완료(회신 대기중) · 회신 받음 · 끝" = 날짜 · 확인 필요 글 없이 세 개만
+function sudNn(v) { return /^\d+$/.test(String(v || '').trim()) ? ' nn' : ''; }   // 숫자만 적은 인원: 합계 "14명"의 숫자와 오른쪽 끝이 맞게 "명" 자리만큼 비움(검사 F378)
 function sudRepSel(l, live, pre, lab) {
   var rep = sudRepV(l);
   return pohSel(l, 0, 'suRep', rep, SUD_REP.map(function (x) { return x[0]; }), '', 'sudrep nobang' + (rep ? ' ' + rep : ''), lab, 'sudSet', pre, live, false, function (v) { return sudRepLab(l, v); }).replace(/>확인 필요<\/option>/g, '>미발송</option>')
@@ -142,7 +143,7 @@ function sudSec2(l, live, L) {
   G.forEach(function (g, gi) {
     var i = g.i, x = g.r, N = sudGN(g), fk = 'suc-' + l.id + '-' + i + '-t', LL = function (n) { return L((gi + 1) + '번 팀 ' + n); };
     var team = live && ui.pohOwn === fk ? pohTa(l, i, 't', x.t || '', '팀 이름', 'sudteam', LL('팀'), 'sudCrewSet', 'suc', live) : pohSel(l, i, 't', x.t || '', T, '', 'sudteam', LL('팀'), 'sudCrewSet', 'suc', live, true);
-    var nIn = pohIn(l, i, 'n', x.n || '', N.anySub ? String(N.sum) : '', 'sudnum' + (N.anySub && N.typed == null ? ' nobang' : ''), LL('인원'), 'sudCrewSet', 'suc', live);
+    var nIn = pohIn(l, i, 'n', x.n || '', N.anySub ? String(N.sum) : '', 'sudnum' + sudNn(x.n) + (N.anySub && N.typed == null ? ' nobang' : ''), LL('인원'), 'sudCrewSet', 'suc', live);
     var mis = N.anySub && N.typed != null && N.typed !== N.sum ? '<span class="sudmis" title="팀 인원(' + N.typed + ')과 세부 인원 합(' + N.sum + ')이 달라">세부 합 ' + N.sum + '</span>' : '';
     h += '<div class="sudgrp"><div class="sudr" role="row" data-k="' + i + '" data-pgr="sudc"><span class="sudno">' + (gi + 1) + '</span><span class="sudc">' + team + '</span><span class="sudc">' + nIn + mis + '</span>' +
       '<span class="sudc">' + pohTa(l, i, 'nm', x.nm || '', '', 'sudnm nobang', LL('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
@@ -151,7 +152,7 @@ function sudSec2(l, live, L) {
       var LS = function (n) { return L((gi + 1) + '-' + (si + 1) + ' 세부 ' + n); };
       h += '<div class="sudr sub" role="row" data-k="' + s.i + '" data-pgr="sudc"><span class="sudno">' + (gi + 1) + '-' + (si + 1) + '</span>' +
         '<span class="sudc"><i class="sudbr" aria-hidden="true"></i>' + pohIn(l, s.i, 't', s.r.t || '', '', 'sudsubt', LS('이름'), 'sudCrewSet', 'suc', live) + '</span>' +
-        '<span class="sudc">' + pohIn(l, s.i, 'n', s.r.n || '', '', 'sudnum', LS('인원'), 'sudCrewSet', 'suc', live) + '</span><span class="sudc"></span>' + sudActs(l, 'crew', s.i, live, false) + '</div>';
+        '<span class="sudc">' + pohIn(l, s.i, 'n', s.r.n || '', '', 'sudnum' + sudNn(s.r.n), LS('인원'), 'sudCrewSet', 'suc', live) + '</span><span class="sudc"></span>' + sudActs(l, 'crew', s.i, live, false) + '</div>';
     });
     h += '</div>';
   });

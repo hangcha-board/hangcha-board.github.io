@@ -61,7 +61,8 @@ var HID_NEW = { memo: function () { return memoList(); }, memodu: function () { 
 function hidQ(fk) { return document.querySelector('[data-fk="' + fk + '"]'); }
 function hidLeave() {
   var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'); if (!fk) { leaveSave(); return null; }
-  var h = { fk: fk, v: a.value, p: -1, ty: !untouched(a), org: a.defaultValue, it: fk === 'tedit' ? ui.editItem : '', ui: {} }, m = /^([a-z]+)-new(-.+)?$/.exec(fk), L = m && HID_NEW[m[1]], had = {}, I = {}, t0 = undoStack[undoStack.length - 1];
+  var P = hidEd && hidAt() ? hidEd : null; hidEd = P ? null : hidEd;   // P = 갔다 와서 고치던 칸에서 또 나감: 되돌릴 걸음을 이어받음(수주 200, 검사 F448: 두 번 갔다 오면 Esc 가 안 먹었음)
+  var h = { fk: fk, v: a.value, p: -1, ty: !untouched(a) || !!P, org: a.defaultValue, it: fk === 'tedit' ? ui.editItem : '', ui: {} }, m = /^([a-z]+)-new(-.+)?$/.exec(fk), L = m && HID_NEW[m[1]], had = {}, I = {}, t0 = undoStack[undoStack.length - 1];
   try { h.p = a.selectionStart; } catch (x) {}
   HID_UI.forEach(function (k) { h.ui[k] = ui[k]; }); if (L) L().forEach(function (x) { had[seqKey(x)] = 1; }); doc.items.forEach(function (x) { I[x.id] = 1; });
   hidOwn = []; try { if (!leaveSave()) return null; } finally { h.own = hidOwn; hidOwn = null; }
@@ -69,7 +70,7 @@ function hidLeave() {
   if (typeof stHid !== 'undefined' && stHid) return h;   // 현황판은 제 방식(69-stat.js stBack)
   if (L) { var N = L(), J = []; N.forEach(function (x, i) { if (!had[seqKey(x)]) J.push(i); }); if (J.length === 1) h.fk = m[1] + '-' + J[0] + (m[2] || ''); }
   else if (!h.it) { var A = doc.items.filter(function (x) { return !I[x.id] && !x.del; }); if (A.length === 1 && String(h.v).indexOf(A[0].text) >= 0) { h.it = A[0].id; h.fk = 'tedit'; } }
-  h.top = undoStack[undoStack.length - 1]; h.n = undoStack.length - 1 - undoStack.lastIndexOf(t0);
+  h.top = undoStack[undoStack.length - 1]; h.n = undoStack.length - 1 - undoStack.lastIndexOf(t0); if (P && P.n && P.top === t0) { h.n += P.n; h.own = P.own.concat(h.own); }
   h.row = fkRow(h.fk, a); if (h.row) { h.row.fk = h.fk; h.row.D = h.row.D.map(clone); }
   var q = !h.it && hidQ(h.fk); if (!h.it && !q) { render(); q = hidQ(h.fk); } h.sv = h.it ? IX.item[h.it] && IX.item[h.it].text : q ? q.value : null;
   return h;
@@ -85,7 +86,7 @@ function hidBack(h) {
     if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); if (e.classList.contains('mpjin')) { ui.pjtEd = fk; e.classList.remove('pnav'); }   // Major PJT 칸도 고치는 중으로(검사 F284: 고른 칸이 되어 이어 친 한 글자가 앞 글을 지웠음)
     e.focus({ preventScroll: true });
     if (SJ && h.ty) { e.select(); if (!document.execCommand('insertText', false, h.v) || e.value !== h.v) e.value = h.v; e.__ty = 1; if (e.classList.contains('autoh')) autoH(e); hidEd = { fk: fk, v: h.v, top: h.n > 0 ? h.top : null, n: h.n, own: h.own, at: now() }; }
-    if (h.p >= 0) e.setSelectionRange(h.p, h.p); e.scrollIntoView({ block: 'nearest' });
+    if (h.p >= 0) e.setSelectionRange(h.p, h.p); e.scrollIntoView({ block: 'nearest' }); if (SJ) seeUp(e);
   } catch (x) {}
 }
 function hidAt() { var a = document.activeElement; return !!a && !!a.getAttribute && !!hidEd && a.getAttribute('data-fk') === hidEd.fk && a; }

@@ -511,7 +511,8 @@ ACT.railAdd = function (el, e) {
   newShow(x); newCell(x);
 };
 function ttlFit(t) {   // 폰에서 긴 업체 이름이 끝에서 잘리지 않게 글씨만 줄임(검사 F404)
-  if (!RD || winW() > 620) return ''; var w = stTxtW(t) * 18 / 13 * 1.08, room = winW() - 66; return w > room ? ' style="font-size:' + Math.max(11, Math.floor(180 * room / w) / 10) + 'px"' : '';
+  if (!RD || winW() > 620) return ''; var w = rdTxW(t, 700) * 18 / 13 - String(t || '').length * .3 + 4, room = winW() - 66;   // 실제 글꼴로 잼(한글이 자리가 남는데도 작아졌음, 검사 F451)
+  return w > room ? ' style="font-size:' + Math.max(11, Math.floor(180 * room / w) / 10) + 'px"' : '';
 }
 /* 새 P\u004f 를 만들면 커서가 아무 데도 없었음 → 그 P\u004f 의 No. 칸을 고른 칸으로(수주 199, 검사 F381). 화면 밖이면 화면을 안 옮기고 그대로 둠. 폰 · 아이패드는 자판이 떠서 안 함 */
 function newCell(x) {

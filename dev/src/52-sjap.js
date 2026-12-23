@@ -157,7 +157,7 @@ function apFoldSee(el) {
 }
 ACT.apFold = function (el, e) {
   if (e) e.stopPropagation(); var k = foldK(el.getAttribute('data-k'), el.getAttribute('data-id'));
-  ui.fold = ui.fold || {}; if (ui.fold[k]) delete ui.fold[k]; else ui.fold[k] = 1; saveUi(); render(); if (RD) apFoldSee(el);
+  ui.fold = ui.fold || {}; if (ui.fold[k]) delete ui.fold[k]; else ui.fold[k] = 1; saveUi(); render(); if (RD && RDM !== 's') apFoldSee(el);
 };   // tkf = 할 일이 적힌 칸
 /* Action Plan: 해결할 문제 + 번호 붙은 할 일 + 맨 아래 쓰는 줄 */
 function apC4(c, lots, open, live) {
@@ -562,7 +562,8 @@ function apFitCards(cards) {   // 이 줄들만 맞춤: 빈 칸 숨기기 → �
   /* 맞춘 높이 기억 · 자리 높이로. 화면 위쪽 밖 줄이 커지면 그만큼 스크롤을 내려 보던 자리 그대로(크롬은 스스로 함 = overflow-anchor) */
   var fz = RDM ? fitZ() / RDZ : fitZ(), sc = document.querySelector('[data-sc="board"]'), top = sc ? sc.getBoundingClientRect().top : 0, anc = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'), dy = 0;   // 새 디자인: 줄(.apr) 자체는 안 줄이고 그 안 정보 표(.poh)만 줄임
   var h0 = cards.map(function (c) { return parseFloat(String(c.style.containIntrinsicSize).replace(/^auto\s+/, '')) || 0; });   // 맞추기 전 자리 높이
-  var M = cards.map(function (c, i) { var b = c.getBoundingClientRect(); return { c: c, h: Math.round(b.height / fz), above: b.bottom <= top, h0: h0[i] }; });
+  var M = cards.map(function (c, i) { var b = c.getBoundingClientRect(), q = getComputedStyle(c); return { c: c, h: Math.round((b.height / fz - (c.offsetHeight - c.clientHeight) - (parseFloat(q.paddingTop) || 0) - (parseFloat(q.paddingBottom) || 0)) * 100) / 100, above: b.bottom <= top, h0: h0[i] }; });
+  /* 자리 높이(contain-intrinsic-size)는 테 · 안쪽 여백을 뺀 속 높이. 전에는 바깥 높이를 넣어 카드마다 테 2px 씩 크게 잡혔다가 줄을 누를 때 줄어, 아래쪽 P\u004f 가 2 ~ 10px 움직였음(수주 200, 검사 F452) */
   M.forEach(function (o) { apLz.H[apLzKey(o.c)] = o.h; o.c.style.containIntrinsicSize = 'auto ' + o.h + 'px'; o.c.style.contentVisibility = ''; if (o.above && !anc && o.h0) dy += (o.h - o.h0) * fz; });
   if (dy && sc) sc.scrollTop += dy;
   if (typeof pohBrLineFit === 'function') requestAnimationFrame(function () { pohBrLineFit(cards.filter(function (c) { return c.isConnected; })); });
