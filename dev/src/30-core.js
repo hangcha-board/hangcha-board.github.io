@@ -3,7 +3,7 @@ var ui = { tab: 'board', sel: '', add: null, openItem: '', showDone: false, selS
 var uiZoom0 = 0;   // 지금 앱의 배율 기억(새 디자인이 저장할 때 그대로 돌려 적음)
 var noKeep = false;   // 켜 두고 그리면 초점 칸의 '쓰던 글'을 새 화면에 안 옮김(자료 값 그대로 보임). 줄을 지우거나 여러 칸에 붙여 넣은 직후
 var rendering = false, reRender = false, pendingRender = false, lastKey = 0, composing = false;
-(function () { var s = lsGet('hc_ui', null); if (s) { ui.tab = 'board'; ui.sel = s.sel || ''; ui.sideTab = s.sideTab === 'notes' ? 'notes' : 'items'; ui.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.coFold = s.coFold && typeof s.coFold === 'object' ? s.coFold : {}; ui.railOpen = s.railOpen && typeof s.railOpen === 'object' ? s.railOpen : {}; ui.zoom = +s.zoom || 0; uiZoom0 = ui.zoom; } if (RD) ui.zoom = +lsGet('hcrdzoom', 0) || 0; })();   // 수주 172(검사 F111): 새 디자인은 배율 기억을 따로(지금 앱에서 키워 둔 배율이 새 디자인 배치를 좁은 창 꼴로 바꿨음). 지금 앱의 기억은 건드리지 않음
+(function () { var s = lsGet('hc_ui', null); if (s) { ui.tab = 'board'; ui.sel = s.sel || ''; ui.sideTab = s.sideTab === 'notes' ? 'notes' : 'items'; ui.fold = s.fold && typeof s.fold === 'object' ? s.fold : {}; ui.coFold = s.coFold && typeof s.coFold === 'object' ? s.coFold : {}; ui.railOpen = s.railOpen && typeof s.railOpen === 'object' ? s.railOpen : {}; ui.zoom = +s.zoom || 0; uiZoom0 = ui.zoom; } if (RD) { var rz = lsGet('hcrdzoom', null); ui.zoom = +(rz == null ? s && s.zoom : rz) || 0; } })();   // 새 디자인 배율을 한 번도 안 정했으면 옛 화면에서 키워 둔 배율을 이어 씀(검사 F311)   // 수주 172(검사 F111): 새 디자인은 배율 기억을 따로(지금 앱에서 키워 둔 배율이 새 디자인 배치를 좁은 창 꼴로 바꿨음). 지금 앱의 기억은 건드리지 않음
 /* 화면 기억(접힘 · 고른 것 · 배율). 창 둘을 열어 두면 한쪽이 제 기억으로 통째로 덮어 다른 쪽에서 접은 것이 풀렸음(수주 186, 검사 F118) → 이 창에서 바뀐 것만 저장된 것 위에 얹음 */
 var uiBase = null;
 function uiPack() { return JSON.parse(JSON.stringify({ tab: ui.tab, sel: ui.sel, sideTab: ui.sideTab, fold: ui.fold || {}, coFold: ui.coFold || {}, railOpen: ui.railOpen || {}, zoom: (RD ? uiZoom0 : ui.zoom) || 0 })); }
@@ -101,6 +101,28 @@ function focusQuiet(el) {
   el.focus({ preventScroll: true });
   var er = el.getBoundingClientRect(); if ((er.bottom > winH() || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
 }
+/* Tab 으로 떠난 칸이 저장 → 다시 그리기를 부르면, 브라우저가 옮겨 준 다음 칸이 새 칸으로 바뀌며 커서가 사라졌음(뒤이어 친 글이 아무 데도 안 들어감. 업무 분장 · 표기 규칙 · 제품 스펙 · 현황판, 검사 F305 F306 F320).
+ * Tab 을 누른 순간 갈 칸을 적어 두고, 다 그린 뒤 커서가 없으면 그 칸으로. tabTo(칸) = 저장한 쪽이 갈 칸을 직접 정함(새 줄을 만든 뒤) */
+var tabOut = null;
+function tabStops(root) { return [].filter.call(root.querySelectorAll('input,textarea,select,button,a[href],[tabindex]'), function (x) { return x.tabIndex >= 0 && !x.disabled && x.type !== 'hidden' && x.offsetParent !== null; }); }
+function tabMark(x) { if (!x) return null; var r = x && x.closest('[data-id]'), r2 = r === x && x.parentNode.closest ? x.parentNode.closest('[data-id]') : r; return x ? { fk: x.getAttribute('data-fk'), r: r2 && r2 !== x ? r2.getAttribute('data-id') : '', c: x.tagName.toLowerCase() + (x.classList[0] ? '.' + x.classList[0] : '') } : null; }
+function tabTo(fk) { if (tabOut && Date.now() - tabOut.at < 600) tabOut.go = fk; }
+function tabBack(root) {
+  var T = tabOut, a = document.activeElement, q = null; if (Date.now() - T.at > 600 || T.e.defaultPrevented) { tabOut = null; return; }
+  if (T.go) q = root.querySelector('[data-fk="' + T.go + '"]');
+  if (!q && a && a !== document.body && a !== document.documentElement) return;
+  var N = T.to; if (!q && N && N.fk) q = root.querySelector('[data-fk="' + N.fk + '"]');
+  if (!q && N && N.r) q = [].filter.call(root.querySelectorAll('[data-id="' + N.r + '"] ' + N.c), function (x) { return x.offsetParent !== null; })[0];
+  if (!q) { var f = root.querySelector('[data-fk="' + T.fk + '"]'), L = f && tabStops(root); if (f) q = L[L.indexOf(f) + T.d]; }
+  if (!q) return; focusQuiet(q); if (/^(INPUT|TEXTAREA)$/.test(q.tagName) && q.type !== 'checkbox') try { q.select(); } catch (x) {}   // 브라우저의 Tab 처럼 글 전체를 고름
+}
+document.addEventListener('keydown', function (e) {
+  var a = e.target, root = document.getElementById('app'); tabOut = null;
+  if (!SJ || e.key !== 'Tab' && e.code !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey || !root || !a.getAttribute || !a.getAttribute('data-fk') || !root.contains(a)) return;
+  /* 맨 아래 새 줄에서 Tab = Enter 와 같음(그 자리에서 바로 저장하고 옮김): 조금 뒤에 저장하면 느린 PC 에서 그 사이 친 글이 또 다른 새 줄이 됐음(검사 F269) */
+  if (!e.shiftKey && !e.isComposing && e.keyCode !== 229 && /^(duty|spell|spec)-new/.test(a.getAttribute('data-fk')) && ENT[a.getAttribute('data-e')] && String(a.value || '').trim()) { e.preventDefault(); e.stopPropagation(); ENT[a.getAttribute('data-e')](a, e); return; }
+  var L = tabStops(root), i = L.indexOf(a), d = e.shiftKey ? -1 : 1; tabOut = { e: e, fk: a.getAttribute('data-fk'), d: d, at: Date.now(), to: i < 0 ? null : tabMark(L[i + d]) };
+}, true);
 function render() {
   /* 누르는 중(mousedown ~ mouseup)에는 화면을 새로 그리지 않음: 그리면 누른 단추가 새 요소로 바뀌어 그 누름(click)이 통째로 사라짐.
    * (칸에 쓰고 바로 다른 ✕ · 체크 · 목록을 누르면 아무 일도 안 일어나던 원인) 미룬 그리기는 누름이 끝난 직후에 */
@@ -151,6 +173,7 @@ function render() {
     var fe = root.querySelector(fsel);
     if (fe) { if (val != null && !(aSel && fe.tagName !== 'SELECT')) fe.value = val; if (aEd) pohEdit(fe); fe.focus(); try { if (SJ && fe.tagName !== 'SELECT' && fe !== pohEd && pohCellOf(fe)) fe.select(); else if (s0 != null) fe.setSelectionRange(s0, s1); } catch (e) {} }
   }
+  if (tabOut) tabBack(root);
   var late = 0; Object.keys(IX.item).forEach(function (k) { if (isLate(IX.item[k]) && !IX.cs[IX.item[k].caseId].closed && !tplIsCase(IX.item[k].caseId)) late++; });
   document.title = (late ? '(' + late + ') ' : '') + '승훈스 진행사항';
   popFit();

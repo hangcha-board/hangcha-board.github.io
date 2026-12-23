@@ -51,6 +51,7 @@ function wkWeek0(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.g
 function wkAdd(t, n) { var d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }
 function wkDay(t) { var d = new Date(t); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + '(' + WD[d.getDay()] + ')'; }
 function wkWhen(t) { return wkDay(t) + ' ' + fmtHM(t); }
+function wkZ0(v) { return v === '1970.1.1(목)' ? '' : v; }   // 191 전에 잘못 적힌 "날짜 없음"
 function wkEsc(v) { return v === '' ? '<span class="wkz">(빈 칸)</span>' : esc(v); }
 /* 값 → 보이는 글 */
 function wkFmt(k, v, cn) {
@@ -68,6 +69,7 @@ function wkFmt(k, v, cn) {
   if (k === 'pjHl' && typeof pjHlName === 'function') return pjHlName(s) || s;
   if (/^\d+$/.test(s)) { if (k === 'ch' || k === 'pjCh') return s + '채널'; if (k === 'in' || k === 'inl' || k === 'pjInlet') return s + '인렛'; if (k === 'chm') return s + '챔버'; }   // 수주 128: 화면 칸과 같은 글(2 → 2채널)
   if (k === 'up') { var n = typeof pohNum === 'function' ? pohNum(s) : +s; return n == null || isNaN(n) ? s : '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  if (!v && /^(due|ended|doneAt|cday|at)$/.test(k)) return '';   // 0 = 날짜 없음("1970.1.1(목) → …"로 적혔음, 검사 F319)
   if (k === 'due' || k === 'ended' || (typeof v === 'number' && v > 1e12)) return wkDay(+v);
   if (/^\d{4}[-.]\d{1,2}[-.]\d{1,2}$/.test(s)) { var a = s.split(/[-.]/); return wkDay(new Date(+a[0], +a[1] - 1, +a[2]).getTime()); }   // 날짜 = 연도 · 요일까지
   if (v === true || s === '1' && /^(fail|par|closed)$/.test(k)) return '예';
@@ -223,8 +225,8 @@ function wkTree(w0) {
   var C = {}, co = [], cos = companies(), cOrd = {}; cos.forEach(function (x, i) { cOrd[x.id] = i; });
   var row = function (arr, x) {
     var k = x.ev ? x.id : x.r + '|' + x.p, f = arr.filter(function (y) { return y.k === k; })[0];
-    if (!f) { f = { k: k, l: x.l, it: x.it ? x.itN : '', itId: x.it || '', ev: x.ev, v0: x.a, S: [], at: x.at }; arr.push(f); }
-    f.S.push({ v: x.b, at: x.at, a: x.a }); f.l = x.l; if (x.it) f.it = x.itN;
+    if (!f) { f = { k: k, l: x.l, it: x.it ? x.itN : '', itId: x.it || '', ev: x.ev, v0: wkZ0(x.a), S: [], at: x.at }; arr.push(f); }
+    f.S.push({ v: wkZ0(x.b), at: x.at, a: wkZ0(x.a) }); f.l = x.l; if (x.it) f.it = x.itN;
   };
   R.forEach(function (x) {
     var cid = x.co || '?';

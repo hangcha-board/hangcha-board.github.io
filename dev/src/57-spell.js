@@ -72,7 +72,7 @@ ENT.spellEnt = function (el) {
 };
 ENT.spellNew = function (el) {
   var v = keepLine(el.value).trim(); if (!v) return; var L = spellRules(); if (L.indexOf(v) >= 0) { el.value = ''; return; }
-  L.push(v); el.value = ''; ui.focus = window.__noFocus ? '' : 'spell-new';
+  L.push(v); el.value = ''; ui.focus = window.__noFocus ? '' : 'spell-new'; if (tabOut && tabOut.d > 0) tabTo('spell-new');
   change(function () { spellPut(L); }, '표기 규칙: ' + v + ' (Ctrl+Z로 되돌리기)');
 };
 /* 줄을 비우고 Tab = 지우고 그 자리에 올라온 줄로(Shift+Tab = 윗줄). 브라우저에 맡기면 지우며 화면을 다시 그려 커서가 사라졌음(수주 190) */

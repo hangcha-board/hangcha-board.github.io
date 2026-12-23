@@ -436,14 +436,14 @@ ACT.apDept = function (el, e) {
 ACT.apSrc = function (el, e) { if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], v = el.getAttribute('data-v'); ui.pop = null; if (!it || (it.src || '') === v) { render(); return; } change(function () { if (v) it.src = v; else delete it.src; touch('items', it); }); };
 ACT.apWhen = function (el, e) {
   if (e) e.stopPropagation(); var it = IX.item[el.getAttribute('data-id')], v = el.getAttribute('data-v'); ui.pop = null; if (!it) { render(); return; }
-  change(function () { if (it.when === v) delete it.when; else { it.when = v; it.due = 0; } touch('items', it); });
+  change(function () { if (it.when === v) delete it.when; else { it.when = v; it.wa = now(); it.due = 0; } touch('items', it); });   // wa = 시점을 적은 날(현황판이 "이번 주"를 이날 기준으로 읽음)
 };
 CHG.apWhenSet = function (el) {
   var it = IX.item[el.getAttribute('data-id')], v = keepText(el.value); if (!it) return;
   var o = { when: '', due: 0 }; if (v) apWhenTo(o, v);
   if ((it.when || '') === o.when && (it.due || 0) === o.due) return;
   ui.pop = null;
-  change(function () { if (o.when) it.when = o.when; else delete it.when; it.due = o.due; touch('items', it); });
+  change(function () { if (o.when) { it.when = o.when; it.wa = now(); } else { delete it.when; delete it.wa; } it.due = o.due; touch('items', it); });
 };
 
 /* ── 경과 새 줄: 맨 앞에 오늘 날짜 (이미 날짜로 시작하면 그대로) ── */
