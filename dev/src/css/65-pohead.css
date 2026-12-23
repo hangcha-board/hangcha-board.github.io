@@ -146,7 +146,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .pohx svg{width:10px;height:10px}
 .poh .pomc:hover>.pohx,.poh .pomc:focus-within>.pohx{visibility:visible}
 .poh .pohx:hover{background:var(--sj-bad-bg);color:var(--sj-bad)}
-.poh .pomc:has(.pohx:hover){outline:1.5px solid var(--sj-bad);outline-offset:-1px;border-radius:6px}
+.poh .pomc:has(.pohx:hover:not(.prswait)){outline:1.5px solid var(--sj-bad);outline-offset:-1px;border-radius:6px}
 @supports not (grid-template-columns:subgrid){ .poh .pombx{display:block} .poh .pomhd{display:flex;gap:78px} .poh .pomc{display:flex} }
 /* 아주 좁은 폭: 한 줄 안에서 위아래로(우리 장비 → 아래 화살표 → Main Tool) */
 .poh .pomods.st .pombx{display:block;width:100%}

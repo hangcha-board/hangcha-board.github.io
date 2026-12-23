@@ -2387,7 +2387,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .poh .pohx svg{width:10px;height:10px}
 .poh .pomc:hover>.pohx,.poh .pomc:focus-within>.pohx{visibility:visible}.poh .pomc:hover>.pohx{transition:visibility 0s .15s!important}
 .poh .pohx:hover{background:var(--sj-bad-bg);color:var(--sj-bad)}
-.poh .pomc:has(.pohx:hover){outline:1.5px solid var(--sj-bad);outline-offset:-1px;border-radius:6px}
+.poh .pomc:has(.pohx:hover:not(.prswait)){outline:1.5px solid var(--sj-bad);outline-offset:-1px;border-radius:6px}
 @supports not (grid-template-columns:subgrid){ .poh .pombx{display:block} .poh .pomhd{display:flex;gap:78px} .poh .pomc{display:flex} }
 /* 아주 좁은 폭: 한 줄 안에서 위아래로(우리 장비 → 아래 화살표 → Main Tool) */
 .poh .pomods.st .pombx{display:block;width:100%}
@@ -3055,7 +3055,7 @@ html.sj .rail .ri.on .radd,html.sj .rail .ri.k.cur .radd{background:#dfe4f3}
 .agmgr .agr{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:6px;min-height:28px;border-top:1px solid var(--sj-line)}
 .agmgr .agr:first-child{border-top:0}
 .agmgr .agno{font-size:11.5px;color:var(--sj-ink4);text-align:right;font-variant-numeric:tabular-nums}
-.agmgr .agr:has(.agdel:hover),.agmgr .agr:has(.agdel:focus-visible){outline:2px solid var(--sj-bad,#c9302c);outline-offset:-2px;border-radius:4px}   /* 지울 줄에 테(상시 규칙, 검사 F045) */
+.agmgr .agr:has(.agdel:hover:not(.prswait)),.agmgr .agr:has(.agdel:focus-visible){outline:2px solid var(--sj-bad,#c9302c);outline-offset:-2px;border-radius:4px}   /* 지울 줄에 테(상시 규칙, 검사 F045) */
 .agmgr .agn{padding:4px 0;line-height:16px;overflow-wrap:anywhere;font-size:12.5px;font-weight:500;color:var(--sj-ink)}
 .agmgr .agdel{padding:2px 8px;border:0;border-radius:4px;background:none;font:inherit;font-size:12px;color:var(--sj-bad,#c9302c);cursor:pointer}
 .agmgr .agdel:hover{background:var(--sj-bad-bg,#fdeceb)}
@@ -3402,6 +3402,11 @@ span.stw{display:block;cursor:default}
 .stfold[aria-expanded="true"]::before{transform:translateY(-2px) rotate(45deg)}
 .stfold:hover{color:var(--k-tx)}
 .stfold .stc{color:var(--k-tx3)}
+.stsaid{margin-left:4px;font-weight:400;color:var(--k-tx)}
+@keyframes stnew{0%,40%{outline:2px solid var(--k-tx)}100%{outline:2px solid transparent}}
+.str.stnew{outline-offset:-2px;animation:stnew 1.5s ease-out}
+/* 현황판 · 검색에서 온 할 일 줄: 어느 줄인지 1.4초 테(검사 F363. 전에는 flash 만 붙이고 모양이 없었음) */
+html.sj .ln.flash{outline-offset:-2px;animation:stnew 1.4s ease-out}
 .stup{align-self:start;margin:0;padding:5px 6px 0;border:0;background:none;font:inherit;font-size:12px;color:var(--k-tx3);cursor:pointer}
 .stup:hover{color:var(--k-tx);text-decoration:underline;text-underline-offset:3px}
 /* 넓은 모니터: 내 차례(밑에 그다음 할 일) | 남의 차례 */
@@ -3553,7 +3558,7 @@ html.sj .sudpop .sudr.sub textarea.pgi.pota{min-height:24px;padding:2px 7px;font
 .sudpop .sudx svg{width:11px;height:11px}
 .sudpop .sudx:hover{background:var(--sj-bad-bg,#fdeceb);color:var(--sj-bad,#c9302c)}
 .sudpop .sudgrp{display:flex;flex-direction:column;gap:4px;border-radius:4px}
-.sudpop .sudgrp:has(>.sudr:first-child>.sudact .sudx:hover),.sudpop .sudr.sub:has(>.sudact .sudx:hover){outline:1.5px solid var(--sj-bad,#c9302c);outline-offset:2px}   /* 팀 줄 × = 딸린 세부 줄까지 빨간 테 */
+.sudpop .sudgrp:has(>.sudr:first-child>.sudact .sudx:hover:not(.prswait)),.sudpop .sudr.sub:has(>.sudact .sudx:hover:not(.prswait)){outline:1.5px solid var(--sj-bad,#c9302c);outline-offset:2px}   /* 팀 줄 × = 딸린 세부 줄까지 빨간 테 */
 /* 합계 = 굵은 선 + 굵은 숫자(상시 "합계는 굵게") */
 .sudpop .sudtot{margin-top:2px;padding-top:5px;border-top:2px solid var(--sj-ink2,#3b4252);border-radius:0}
 .sudpop .sudtk{font-size:13px;font-weight:600;line-height:24px;color:var(--sj-ink)}
@@ -3958,6 +3963,8 @@ html.sj .ctabs .ctab.ctabed::after{display:none}
 
 /* 지울 범위 미리 보기: ✕ · 메뉴의 "삭제"에 마우스를 올리면 지워질 것 전체에 빨간 테 + 옅은 빨강. 우클릭 메뉴가 열려 있는 동안은 그 대상에 회색 테 */
 .ctxmark{outline:2px solid var(--s9);outline-offset:2px}
+/* 막 뜬 ✕ = 눌리기 시작할 때까지(0.25초) 흐리게(28-press.js prsDim, 검사 F354) */
+.prswait{opacity:.3!important}
 .delmark,.ctxmark.delmark{outline:2px solid var(--red9);outline-offset:2px;box-shadow:inset 0 0 0 999px rgba(229,72,77,.07) !important}
 .main.sj .ln.ln.delmark{outline:2px solid var(--red9)!important;outline-offset:-2px!important}   /* 테를 줄 안쪽에: 판 끝에서 오른쪽 변이 잘리고, 만약 줄은 제 점선 테에 밀려 안 보였음(검사 F079) */
 .aplot.delmark,.aplot.ctxmark{position:relative;outline:0}

@@ -106,6 +106,7 @@ function presTrim(root) {
     var u = x; while (u.parentNode && !u.parentNode.matches(PRES_CELL + ', .pobc, .pocv, .posrow, .pohd') && u.parentNode.querySelectorAll(PRES_F).length === 1) u = u.parentNode;
     hide(u); var k = u.previousElementSibling; if (k && k.classList.contains('pok')) hide(k);
   });
+  [].forEach.call(sc.querySelectorAll('.sudfix, .powb'), function (g) { var F = g.querySelectorAll(PRES_F); if (![].some.call(F, function (y) { return !presEmpty(y); })) hide(g); });   // "확정 일정 — ~ —" · 번호 없는 운송장 줄(검사 F256)
   /* 안에 칸이 있는데 보이는 값이 하나도 없는 묶음 = 통째로 */
   [].slice.call(sc.querySelectorAll(PRES_CELL + ', .posale, .posite')).reverse().forEach(function (g) {
     var F = g.querySelectorAll(PRES_F); if (!F.length || g.matches('.posuc')) return;

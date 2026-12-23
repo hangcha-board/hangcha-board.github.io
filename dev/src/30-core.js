@@ -24,9 +24,15 @@ function typing() {
 function svgIco(d, sz, sw) { return '<svg class="ico" width="' + (sz || 16) + '" height="' + (sz || 16) + '" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.5) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
 /* 들어가 있기만 하고 아직 안 친 글 칸. 이런 칸의 글은 화면에 그릴 때 값일 뿐 사람이 쓴 것이 아님 → 저장 · 되살리기에 쓰지 않음.
  * (수주 179, 검사 F211: 창 두 개를 열면, 한 창에서 골라만 둔 칸이 다른 창에서 고친 값을 옛 값으로 덮었음) */
+/* 되돌리기(Ctrl+Z)가 글자 것인지 앱 것인지: 이 칸에 들어와 한 글자도 안 쳤거나, 친 것을 다 되돌려 처음 글과 같으면 앱 것 */
+function notTyped(a) { return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' && !/^(checkbox|radio|file|range|color)$/.test(a.type)) && !composing && (!a.__ty || a.value === a.defaultValue); }
 function untouched(a) { return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'radio') && !composing && a.value === a.defaultValue; }
 /* 다른 창 · 다른 기기에서 고친 것이 들어왔을 때: 안 친 칸이면 바로 새 값으로 다시 그림(초점 · 커서는 그대로), 치는 중이면 나간 뒤에 */
-function laterNew() { if (typing() && !untouched(document.activeElement)) pendingRender = true; else keepRender(); }
+function laterNew() {
+  var a = document.activeElement;
+  if (typing() && !untouched(a) && !(scrOld && !composing && a.getAttribute('data-fk') && !a.closest('.dlg'))) pendingRender = true; else keepRender();   // 줄이 밀렸으면 치는 중이라도 바로 새로 그림(치던 글 · 커서 그대로) = 화면의 ✕ · 체크가 옛 번호를 들고 있지 않게(21-merge.js)
+}
+document.addEventListener('compositionend', function () { setTimeout(function () { if (scrOld && !composing) laterNew(); }, 0); });
 /* 글을 치던 칸이 있는 채로 화면을 새로 그릴 때(20초 넘게 쉬는 사이 다른 창의 값이 옴 · 인쇄 · 폴드를 접음 · 아이패드를 돌림): 치던 글 · 커서 그대로, 저장은 사용자가 Enter · 다른 곳을 누를 때.
  * (수주 183, 검사 F243 F247: 새로 생긴 칸이 "글 전체 고름"이 되어 다음 한 글자에 글이 통째로 사라졌고, 인쇄하면 치다 만 글이 저장됐음) */
 function keepRender() {
@@ -46,7 +52,7 @@ function keepPut(k) {
   var q = document.querySelector('#app ' + k.sel); if (!q || q.tagName !== k.el.tagName) return false;
   q.focus({ preventScroll: true });
   if (!k.same) { q.select(); if (!document.execCommand('insertText', false, k.v) || q.value !== k.v) q.value = k.v; }   // 손으로 친 것과 같게 넣어야 나중에 다른 곳을 누를 때 저장됨
-  if (typeof pohCellOf === 'function' && pohCellOf(q)) pohEdit(q);
+  q.__ty = k.same ? 0 : 1; if (typeof pohCellOf === 'function' && pohCellOf(q)) pohEdit(q);
   try { if (k.s0 != null) q.setSelectionRange(k.s0, k.s1); } catch (x) {}
   if (q.classList.contains('autoh')) autoH(q); q.scrollIntoView({ block: 'nearest' });
   return true;
@@ -97,8 +103,8 @@ function focusSel(a) {
   return n ? s : '';
 }
 /* 초점 줄 때 화면을 끌어당기지 않음. 화면 밖이면 가장 가까운 만큼만 */
-function focusQuiet(el) {
-  el.focus({ preventScroll: true });
+function focusQuiet(el, stay) {   // stay = 화면을 안 굴림(다시 그리며 되살리는 단추 · 체크 칸. 줄이 저절로 옮겨 갈 때 읽던 화면이 그 줄을 따라 튀었음, 검사 F362)
+  el.focus({ preventScroll: true }); if (stay) return;
   var er = el.getBoundingClientRect(); if ((er.bottom > winH() || er.top < 0) && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
 }
 /* Tab 으로 떠난 칸이 저장 → 다시 그리기를 부르면, 브라우저가 옮겨 준 다음 칸이 새 칸으로 바뀌며 커서가 사라졌음(뒤이어 친 글이 아무 데도 안 들어감. 업무 분장 · 표기 규칙 · 제품 스펙 · 현황판, 검사 F305 F306 F320).
@@ -128,7 +134,7 @@ function render() {
    * (칸에 쓰고 바로 다른 ✕ · 체크 · 목록을 누르면 아무 일도 안 일어나던 원인) 미룬 그리기는 누름이 끝난 직후에 */
   if (ptrDown) { ptrRender = true; return; }
   if (rendering) { reRender = true; return; }   // 수주 172(검사 F102): 화면을 갈아 끼우는 중에 빠지는 칸의 blur · change 가 또 그리기를 부르면, 끼우던 화면이 깨졌음("The node to be removed is no longer a child" 오류 · 초점 사라짐) → 끝난 뒤 한 번 더 그림
-  ptrRender = false; NOWC = {};   // 지금 할 일은 그릴 때마다 다시 셈(40-board.js nowLineId)
+  scrOld = false; ptrRender = false; NOWC = {};   // 지금 할 일은 그릴 때마다 다시 셈(40-board.js nowLineId)
   pendingRender = false;
   var root = document.getElementById('app');
   var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), val, s0, s1;
@@ -164,7 +170,7 @@ function render() {
     if (el) {
       if (want === fk && val != null && !aSel && !el.hasAttribute('data-m') && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = val;
       if (aEd && want === fk && el.tagName !== 'SELECT') pohEdit(el);
-      focusQuiet(el);
+      focusQuiet(el, want === fk && (el.tagName === 'BUTTON' || el.type === 'checkbox'));
       var elNav = SJ && el.tagName !== 'SELECT' && el !== pohEd && !!pohCellOf(el);   // 고른 칸 = 곧바로 전체 고름. 나중에(setTimeout) 고르면 그 사이 친 글자가 옛 값 뒤에 붙음(빠르게 3 Enter 5, 검사 F266)
       try { if (elNav) el.select(); else if (want === fk && s0 != null) el.setSelectionRange(s0, s1); else if (want === fk && aNav && el.tagName !== 'SELECT') el.select(); else if (el.value != null && el.setSelectionRange) { var q = ui.focusAt != null ? Math.min(ui.focusAt, el.value.length) : el.value.length; el.setSelectionRange(q, q); } } catch (e) {}
       ui.focusAt = null;
@@ -268,7 +274,7 @@ function patchKeep(root, html) {
 function showSaved(sel, v) {
   if (!sel) return;
   [].forEach.call(document.querySelectorAll(sel), function (x) {
-    if (x.value == null || x.value === v) return;
+    x.__ty = 0; if (x.value == null || x.value === v) return;
     var foc = document.activeElement === x; x.value = v; x.defaultValue = v;
     if (x.classList.contains('autoh')) autoH(x);
     if (foc) try { if (SJ && x.tagName !== 'SELECT' && x !== pohEd && pohCellOf(x)) x.select(); else x.setSelectionRange(v.length, v.length); } catch (e) {}   // 고른 칸(Enter 뒤 제자리)은 글 전체를 고른 채. 커서를 끝으로 보내면 느린 PC 에서 바로 이어 친 날짜가 옛 날짜 뒤에 붙었음(수주 194, 검사 F307)
@@ -391,6 +397,8 @@ document.addEventListener('click', function (e) {
   var el = t.closest('[data-a]');
   if (!el) { if (blankHit(t)) clearSel(); return; }   // 빈 자리(판 안·밖 어디든) → 고른 줄 풀기
   if (el.classList.contains('crow') && el.getAttribute('data-a') === 'select') { if (blankHit(t, true)) clearSel(); return; }   // 줄의 빈 자리는 고르지 않고 풀기만 (고르기는 이름을 눌러서)
+  if (el.__gone || scrOld && el !== ptrHeld && rowBox(el)) { e.preventDefault(); render(); return; }   // 누르려던 줄이 없어졌거나, 줄이 밀렸는데 화면은 아직 옛것(21-merge.js)
+  if (ui.pop && el.closest('.pop')) { var pi0 = JSON.stringify([ui.pop.i, ui.pop.k, ui.pop.r, ui.pop.c, ui.pop.l]); if (!popPin() || JSON.stringify([ui.pop.i, ui.pop.k, ui.pop.r, ui.pop.c, ui.pop.l]) !== pi0) { ui.pop = null; render(); return; } }   // 화면이 아직 옛것인데 줄이 밀렸으면 누르지 않은 것으로(검사 F351)
   var fn = ACT[el.getAttribute('data-a')];
   if (fn) { if (el.tagName === 'A') e.preventDefault(); fn(el, e); }
   if (wasEdit && document.querySelector('.tedit,.cedit')) render();   // 다른 곳을 누르면 고치던 칸은 그대로 확정되고 닫힘
@@ -400,11 +408,11 @@ document.addEventListener('change', function (e) {
   /* 글 칸이 화면에서 빠지는 순간 브라우저가 그 칸에 change 를 한 번 쏨. Esc 직후 다시 그리는 중에 온 것은 사람이 확정한 게 아님
    * (Esc 로 버린 글이 저장되던 원인). Enter 로 닫히는 칸 가운데는 이 change 로 저장하는 것이 있어 Esc 때만 막음 */
   if (Date.now() - escAt < 300 && rendering && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'radio')) return;
-  var fn = CHG[el.getAttribute('data-c')]; if (fn) fn(el, e);
+  var fn = !el.__gone && CHG[el.getAttribute('data-c')]; if (fn) fn(el, e);   // __gone = 다른 창에서 그 줄을 지움 → 친 글을 옆줄에 안 씀
 });
 function setPath(path, v) { var p = path.split('.'), o = ui; for (var i = 0; i < p.length - 1; i++) { o = o[p[i]]; if (o == null) return; } o[p[p.length - 1]] = v; }
 document.addEventListener('input', function (e) {
-  lastKey = Date.now();
+  lastKey = Date.now(); e.target.__ty = 1;
   var el = e.target, m = el.getAttribute && el.getAttribute('data-m');
   if (el.classList && el.classList.contains('autoh')) autoH(el);
   if (m) setPath(m, el.type === 'checkbox' ? el.checked : el.value);
@@ -416,7 +424,7 @@ document.addEventListener('input', function (e) {
  * 누르는 중에 바로 저장하면 화면이 다시 그려져 누른 단추가 사라지므로, 클릭이 끝난 다음에 저장함. 창(대화상자) 안 칸과 사람 찾기 칸은 제외 */
 var pendingCommit = null, escAt = 0, ptrDown = false, ptrRender = false;
 function ptrFlush() { if (ptrRender && !ptrDown) render(); }
-document.addEventListener('mousedown', function (e) { if (e.button === 0) ptrDown = true; }, true);
+document.addEventListener('mousedown', function (e) { if (e.button === 0) { ptrDown = true; ptrEl = e.target; ptrHeld = null; } }, true);
 document.addEventListener('mouseup', function () { ptrDown = false; setTimeout(function () { commitPending(); ptrFlush(); }, 0); }, true);
 /* 창 밖에서 단추를 놓아 mouseup을 못 받은 경우: 단추가 안 눌린 채 움직이거나 창이 초점을 잃으면 풀어 줌 (그리기가 계속 미뤄지지 않게) */
 document.addEventListener('mousemove', function (e) { if (ptrDown && !(e.buttons & 1)) { ptrDown = false; ptrFlush(); } }, true);
@@ -430,7 +438,7 @@ document.addEventListener('focusout', function (e) {
   if (!ptrDown) setTimeout(commitPending, 0);
 });
 function commitPending() {
-  var el = pendingCommit; pendingCommit = null; if (!el) return;
+  var el = pendingCommit; pendingCommit = null; if (!el || el.__gone) return;
   if (document.contains(el) && document.activeElement === el) return;   // 다시 그 칸으로 돌아옴
   var en = el.getAttribute('data-e'), m = el.getAttribute('data-m'); if (!ENT[en]) return;
   if (m) setPath(m, el.value);
@@ -439,7 +447,7 @@ function commitPending() {
 }
 var imeEnter = null, imeTimer = 0, imeFire = 0, compEndAt = 0, entAt = 0;
 function fireEnter(el, e) {
-  if (!el || !document.contains(el)) return;
+  if (!el || el.__gone || !document.contains(el)) return;
   var en = el.getAttribute('data-e'), m = el.getAttribute('data-m');
   if (!en || !ENT[en]) return;
   if (m) setPath(m, el.value);
@@ -482,14 +490,14 @@ document.addEventListener('keydown', function (e) {
   }
   // Ctrl+Z 되돌리기 · Ctrl+Y(또는 Ctrl+Shift+Z) 다시 하기. 글 쓰는 칸 안에서는 브라우저 기본(글자 되돌리기)
   var k = (e.key || '').toLowerCase();
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y') && mode && !ui.modal) {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y') && mode && (!ui.modal || ui.modal.type === 'people')) {   // 사람 목록 창은 누르는 대로 자료가 바뀌므로 연 채로도(검사 F356)
     var tg = el && el.tagName;
     var ebl = SJ && tg === 'TEXTAREA' && el.classList.contains('tedit') && !el.value && k === 'z' && !e.shiftKey && IX.item[ui.editItem]; ebl = ebl && ebl.bl && !ebl.text;   // "같은 계층" 단추로 막 만든 빈 줄에 커서가 있을 때 = 그 줄 만든 것부터 되돌림(수주 159)
-    var mz = SJ && (tg === 'TEXTAREA' || tg === 'INPUT' && el.matches('.stdue')) && el.matches('.memoin,.apq,.dutyin,.spin,.apf,.stin,.stdue') && el.value === (el.matches('.memonewin,.apq,.dutynewin,.spnewin') ? '' : el.defaultValue) && el.getAttribute('data-fk');   // 줄을 적고 Enter 한 바로 뒤(아직 안 친 칸) = 앱 되돌리기(검사 F072 · F213): Memo · Scrap Paper · 할 일 · 업무 분장 · 표기 규칙 · 해결할 문제(F270)
-    if (mz) { el.blur(); el = null; ui.focus = mz; tg = ''; }
+    var mz = SJ && !ebl && !e.isComposing && notTyped(el);   // 들어가 있기만 한 칸(아직 안 친 칸 · 친 것을 다 되돌린 칸) = 앱 되돌리기. 칸 종류를 안 가림(검사 F072 F213 F270 F356: 할 일 글 · 모델 · 단가 · 출하일 · 작성일 달력에서는 말없이 안 먹었음)
+    if (mz) { var mf = el.getAttribute('data-fk'), te = el.classList.contains('tedit'); if (el === pohEd) pohEd = null; if (te) ui.editItem = ''; el.blur(); if (el.classList.contains('apdpk')) el.remove(); el = null; ui.focus = te ? '' : mf || ''; tg = ''; }
     if (!ebl && (tg === 'INPUT' && el.type !== 'checkbox' || tg === 'TEXTAREA') && !(el.classList && el.classList.contains('pnav'))) return;   // 엑셀식 "고른 상태" 칸(pnav, 글 안 치는 중)에선 앱 되돌리기(사용자 12/19 "+ 누르자마자 Ctrl+Z 안 되잖아")
     e.preventDefault(); if (ebl) { ui.editItem = ''; ui.focus = ''; }
-    var isRedo = k === 'y' || e.shiftKey;
+    var isRedo = k === 'y' || e.shiftKey; if (ui.menu || ui.pop && !/^(own|agmgr|prc|sud)$/.test(ui.pop.type) && popMenuEl()) closeFloat();   // 우클릭 메뉴가 떠 있으면 닫음(되돌리며 줄이 밀림, 검사 F351)
     if (isRedo ? redo() : undo()) { render(); var tt = document.getElementById('toast'); if (tt) tt.innerHTML = ''; udSync(); }   // 사용자: 단축키 땐 아무 알림도 띄우지 말 것(떠 있는 뒤로 · 앞으로는 상태만 맞춤)
     return;
   }

@@ -256,7 +256,7 @@ if (typeof document !== 'undefined') {
       if (k === 'Tab') { stop(); pjtMove(el, e.shiftKey ? 'lt' : 'rt'); return; }
       if (k === 'Enter') { stop(); pjtMove(el, e.shiftKey ? 'up' : 'dn'); return; }
       if (k === 'F2') { stop(); pjtEdit(el, true); return; }
-      if (k === 'Delete' || k === 'Backspace') { stop(); if (a.r < 0) { if (el.value) { el.value = ''; pjtSave(el, el.getAttribute('data-fk')); } return; } if (!a.nw) pjtLnDel(a.r, a.c, a.k); return; }
+      if (k === 'Delete' || k === 'Backspace') { stop(); if (e.repeat) return; if (a.r < 0) { if (el.value) { el.value = ''; pjtSave(el, el.getAttribute('data-fk')); } return; } if (!a.nw) pjtLnDel(a.r, a.c, a.k); return; }
       if (k === 'Escape') { stop(); if (closeFloat()) render(); return; }   // 우클릭 메뉴가 떠 있으면 그것부터 닫음(검사 F066)
       if (k === 'Home' || k === 'End') { stop(); pjtGoFk(pjtTarget(D, a.r, k === 'Home' ? 0 : D.cols.length - 1, 0)); return; }
       if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+Z · C · V 등은 앱 · 브라우저가

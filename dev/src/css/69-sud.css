@@ -83,7 +83,7 @@ html.sj .sudpop .sudr.sub textarea.pgi.pota{min-height:24px;padding:2px 7px;font
 .sudpop .sudx svg{width:11px;height:11px}
 .sudpop .sudx:hover{background:var(--sj-bad-bg,#fdeceb);color:var(--sj-bad,#c9302c)}
 .sudpop .sudgrp{display:flex;flex-direction:column;gap:4px;border-radius:4px}
-.sudpop .sudgrp:has(>.sudr:first-child>.sudact .sudx:hover),.sudpop .sudr.sub:has(>.sudact .sudx:hover){outline:1.5px solid var(--sj-bad,#c9302c);outline-offset:2px}   /* 팀 줄 × = 딸린 세부 줄까지 빨간 테 */
+.sudpop .sudgrp:has(>.sudr:first-child>.sudact .sudx:hover:not(.prswait)),.sudpop .sudr.sub:has(>.sudact .sudx:hover:not(.prswait)){outline:1.5px solid var(--sj-bad,#c9302c);outline-offset:2px}   /* 팀 줄 × = 딸린 세부 줄까지 빨간 테 */
 /* 합계 = 굵은 선 + 굵은 숫자(상시 "합계는 굵게") */
 .sudpop .sudtot{margin-top:2px;padding-top:5px;border-top:2px solid var(--sj-ink2,#3b4252);border-radius:0}
 .sudpop .sudtk{font-size:13px;font-weight:600;line-height:24px;color:var(--sj-ink)}

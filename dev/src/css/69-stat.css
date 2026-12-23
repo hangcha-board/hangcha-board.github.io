@@ -93,6 +93,11 @@ span.stw{display:block;cursor:default}
 .stfold[aria-expanded="true"]::before{transform:translateY(-2px) rotate(45deg)}
 .stfold:hover{color:var(--k-tx)}
 .stfold .stc{color:var(--k-tx3)}
+.stsaid{margin-left:4px;font-weight:400;color:var(--k-tx)}
+@keyframes stnew{0%,40%{outline:2px solid var(--k-tx)}100%{outline:2px solid transparent}}
+.str.stnew{outline-offset:-2px;animation:stnew 1.5s ease-out}
+/* 현황판 · 검색에서 온 할 일 줄: 어느 줄인지 1.4초 테(검사 F363. 전에는 flash 만 붙이고 모양이 없었음) */
+html.sj .ln.flash{outline-offset:-2px;animation:stnew 1.4s ease-out}
 .stup{align-self:start;margin:0;padding:5px 6px 0;border:0;background:none;font:inherit;font-size:12px;color:var(--k-tx3);cursor:pointer}
 .stup:hover{color:var(--k-tx);text-decoration:underline;text-underline-offset:3px}
 /* 넓은 모니터: 내 차례(밑에 그다음 할 일) | 남의 차례 */
