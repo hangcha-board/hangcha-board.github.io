@@ -164,6 +164,7 @@ function popFit() {
     if (r.right > winW() - 8) p.style.left = Math.max(8, winW() - 8 - r.width) / z + 'px';
   });
 }
+if (SJ && typeof window !== 'undefined') window.addEventListener('resize', function () { if (ui.pop || ui.menu) popFit(); });   // 창을 줄이면 떠 있던 작은 창도 화면 안으로(검사 F027)
 /* 접기 · 펴기 · 옮기기 때 줄들이 순간 이동하지 않고 스르륵 (FLIP: 그리기 전 자리 → 새 자리로 0.2초) */
 var FLIP_SEL = '.bd .crow[data-id], .bd .cohr[data-id], .bd .mcard[data-id], .bd .ln[data-id]';
 function flipKey(el) { return (el.classList.contains('cohr') ? 'c' : el.classList.contains('crow') ? 'r' : el.classList.contains('mcard') ? 'm' : 'l') + el.getAttribute('data-id'); }
@@ -244,7 +245,8 @@ function oneLine(v) { return (v || '').replace(/\s*\n\s*/g, ' ').trim(); }
 function keepText(v) { v = String(v == null ? '' : v).replace(/\r\n?/g, '\n'); return v.trim() ? v : ''; }
 function lineText(v) { return keepText(v); }
 function keepLine(v) { return keepText(String(v == null ? '' : v).replace(/\r?\n/g, ' ')); }   // 이름처럼 한 줄 칸: 붙여 넣은 줄바꿈만 공백으로, 나머지 공백은 그대로
-function appHtml() { return !mode ? loginHtml() : headerHtml() + barsHtml() + boardHtml() + (ui.menu ? menuHtml() : '') + (ui.pop ? popHtml() : '') + (ui.modal ? modalHtml() : ''); }
+function keyHint(h) { return SJ && TOUCH ? h.replace(/\s*<span class="mut">[^<]*(?:Ctrl|Alt\+|Delete)[^<]*<\/span>/g, '') : h; }   // 손가락 기기의 메뉴엔 단축키 글을 안 씀(폰에서는 못 누름, 검사 F108)
+function appHtml() { return !mode ? loginHtml() : headerHtml() + barsHtml() + boardHtml() + keyHint((ui.menu ? menuHtml() : '') + (ui.pop ? popHtml() : '')) + (ui.modal ? modalHtml() : ''); }
 var lastHtml = '';
 /* 시간이 흘러서 다시 그릴 때: 쓰는 중이면 미루고, 바뀐 게 없으면 화면을 건드리지 않음 */
 function later() { if (typing()) pendingRender = true; else if (appHtml() !== lastHtml) keepRender(); }
@@ -335,7 +337,7 @@ function dropBlankEdit() { var it = IX.item[ui.editItem], el = document.querySel
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (window.__lpAt && Date.now() - window.__lpAt < 450) { e.preventDefault(); e.stopPropagation(); return; }   // 길게 누른 뒤 따라오는 클릭은 무시
-  if (ui.menu || ui.pop) { if (!t.closest('.menu,.pop,.factin,.comemoin') && !t.closest('[data-a="menu"],[data-a="stepPop"],[data-a="logPop"],[data-a="efOpen"],[data-a="factOpen"],[data-a="newCaseOpen"],[data-a="coMemo"],#toast,#udbar')) { var cm = SJ && ui.pop && ui.pop.type === 'coMemo' && t.closest('[data-a]'); closeFloat(); if (!cm) { render(); return; } } }   // 업체 메모 칸은 줄 안에 펼친 칸이라, 다른 단추를 누르면 닫으면서 그 단추도 눌림(검사 F023)
+  if (ui.menu || ui.pop) { if (!t.closest('.menu,.pop,.factin,.comemoin') && !t.closest('[data-a="menu"],[data-a="stepPop"],[data-a="logPop"],[data-a="efOpen"],[data-a="factOpen"],[data-a="newCaseOpen"],[data-a="coMemo"],#toast,#udbar')) { var cm = SJ && ui.pop && ui.pop.type === 'coMemo' && t.closest('[data-a]') || SJ && t.closest('.ctabs .ctab[data-a]:not([aria-selected="true"])'); closeFloat(); if (!cm) { render(); return; } } }   // 업체 메모 칸은 줄 안에 펼친 칸이라, 다른 단추를 누르면 닫으면서 그 단추도 눌림(검사 F023). 위 탭도 한 번에(F026)
   var wasEdit = false;
   if (ui.waitPick && !t.closest('.lwait')) { ui.waitPick = ''; if (!t.closest('[data-a]')) { render(); return; } }
   if (ui.mailIt && !t.closest('.mbox,.lmail')) { ui.mailIt = ''; if (!t.closest('[data-a]')) { render(); return; } }

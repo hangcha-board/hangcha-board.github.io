@@ -59,12 +59,12 @@ function spellSave(el) {
   if (el.__gone) return false;   // 비워서 이미 지운 줄 칸: 화면에서 빠지며 한 번 더 온 저장이 그 자리로 당겨진 아랫줄까지 지우던 것 막음
   var i = +el.getAttribute('data-i'), v = keepLine(el.value).trim(), L = spellRules();
   if (L[i] == null || L[i] === v || (!document.contains(el) && L[i] !== el.defaultValue)) return false;
-  if (v) L[i] = v; else { L.splice(i, 1); el.__gone = 1; }
+  if (v) L[i] = v; else { L.splice(i, 1); el.__gone = 1; if (document.activeElement === el) el.blur(); }   // 초점을 먼저 뺌: 그대로 두면 다시 그릴 때 빈 글이 그 자리로 올라온 줄에 옮겨 붙음
   change(function () { spellPut(L); }); return true;
 }
 CHG.spellSet = function (el) { spellSave(el); };
 ENT.spellEnt = function (el) {
-  var i = +el.getAttribute('data-i'), n = spellRules().length, to = i + 1 < n ? 'spell-' + (i + 1) : 'spell-new';
+  var i = +el.getAttribute('data-i'), n = spellRules().length, k = keepLine(el.value).trim() ? i + 1 : i, to = k < n - (k === i ? 1 : 0) ? 'spell-' + k : 'spell-new';   // 비우고 Enter = 그 자리에 올라온 줄로(검사 F159)
   ui.focus = window.__noFocus ? '' : to; if (!spellSave(el) && !window.__noFocus) { render(); }
 };
 ENT.spellNew = function (el) {
@@ -72,6 +72,14 @@ ENT.spellNew = function (el) {
   L.push(v); el.value = ''; ui.focus = window.__noFocus ? '' : 'spell-new';
   change(function () { spellPut(L); }, '표기 규칙: ' + v + ' (Ctrl+Z로 되돌리기)');
 };
+/* ↑ ↓ = 위 · 아래 줄(업무 분장 표와 같게, 검사 F064) */
+if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) {
+  var el = e.target; if (!SJ || !el || !el.classList || !el.classList.contains('spin') || !/^Arrow(Up|Down)$/.test(e.key) || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (txtArrow(el, e) !== 'edge') { e.stopPropagation(); return; }
+  var n = spellRules().length, nw = el.classList.contains('spnewin'), j = (nw ? n : +el.getAttribute('data-i')) + (e.key === 'ArrowUp' ? -1 : 1); if (j < 0 || j > n) return;
+  e.preventDefault(); e.stopPropagation(); if (!nw) spellSave(el);
+  var q = document.querySelector('[data-fk="' + (j >= spellRules().length ? 'spell-new' : 'spell-' + j) + '"]'); if (q) { focusQuiet(q); var c = e.key === 'ArrowUp' ? 0 : q.value.length; try { q.setSelectionRange(c, c); } catch (x) {} }   // 이어 누르면 계속 넘어가게 가던 쪽 끝에
+}, true);
 ACT.spellDel = function (el, e) {
   if (e) e.stopPropagation(); var P = ui.pop; if (!P || P.type !== 'spell') return; var L = spellRules(); if (L[P.i] == null) return;
   L.splice(P.i, 1); ui.pop = null; change(function () { spellPut(L); }, '표기 규칙을 뺐어 (Ctrl+Z로 되돌리기)');

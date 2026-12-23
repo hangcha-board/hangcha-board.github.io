@@ -462,7 +462,7 @@ function pohWarnCell(W) {   // 경고 = 그 줄 맨 끝에 짧게(줄 밑에 길
 }
 /* ───── 그리기: 세 띠(사용자 12/19 "보자마자 뭔지": 기본 · 선적 · Main Tool). 값은 칩 · 한 줄, 빈 칸은 흐리게, 색은 경고만 ───── */
 function pohIn(c, i, f, v, ph, cls, lab, dc, pre, live) {
-  return '<input class="pgi' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" value="' + esc(v || '') + '" size="' + Math.max(2, String(v || ph).replace(/[\u2e80-\uffff]/g, 'xx').length + 1) + '" placeholder="' + esc(ph) + '" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>';
+  return '<input' + (f === 'q' ? ' inputmode="numeric"' : f === 'up' ? ' inputmode="decimal"' : '') + ' class="pgi' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '" data-fk="' + pre + '-' + c.id + '-' + i + '-' + f + '" data-id="' + c.id + '" data-k="' + i + '" data-f="' + f + '" data-c="' + dc + '" value="' + esc(v || '') + '" size="' + Math.max(2, String(v || ph).replace(/[\u2e80-\uffff]/g, 'xx').length + 1) + '" placeholder="' + esc(ph) + '" aria-label="' + esc(lab) + '" spellcheck="false" autocomplete="off"' + pohRO(live) + '>';
 }
 /* 글을 쓰는 칸(비고): 칸 폭(최대 320px)에서 줄을 바꿔 다 보이고 높이가 늘어남(12/20 사용자 그림 "…구성 확"에서 잘림 "???", 상시 규칙 "어떤 폭에서도 칸 안 잘리게").
  * 키(Enter · Tab = 저장하고 다음 칸, Esc, F2, 방향키) · 느낌표 · 엑셀 칸 고르기는 input.pgi와 같음. cols = field-sizing을 모르는 브라우저에서 처음 폭 */
@@ -964,7 +964,7 @@ CHG.pohEu = function (el) {
 };
 function pohArr(t) { return '<span class="poar posar" aria-hidden="true"><small>' + t + '</small><svg width="40" height="12" viewBox="0 0 40 12"><path d="M1 6h36M31 1.5 37.5 6 31 10.5"/></svg></span>'; }
 function pohCust(c, live) {
-  var same = pjEuSame(c), own = !same && !!String(c.pjEndU || '').trim(), kind = same ? '직접 판매' : own ? '3자 무역' : 'GST가 누구에게 파는지';
+  var same = pjEuSame(c), own = !same && !!String(c.pjEndU || '').trim(), kind = same ? '직접 판매' : own ? '3자 무역' : RD ? '고객사 미정' : 'GST가 누구에게 파는지';
   return '<div class="popty">' +
     '<div class="pof posale' + (own ? ' tri' : '') + '" role="group" aria-label="판매 구도">' +
       '<span class="pobnd"><b>판매 구도</b><small>' + kind + '</small></span>' +
@@ -1047,7 +1047,7 @@ function pohAutoFill() {
 /* 선적 띠: [n] 항차 ┬ 항차마다 한 줄 = 항차 · 모델 × 수량 · 운송(해운 | 항공) · D-n 출하일(요일) ─ +소요일 → 희망 도착일 · 도착지 (도착 예정은 12/19 사용자 "빼", 저장 값 pjEta 그대로) */
 function pohLotCell(l, f, live, ph) {
   var v = f === 'qty' ? qtyBare(l.qty) : String(l[f] || '');
-  return '<input class="trkin' + (v ? '' : ' z') + '" data-fk="trk-' + l.id + '-' + f + '" data-id="' + l.id + '" data-f="' + f + '" data-c="pohLotSet" value="' + esc(v) + '" size="' + Math.max(2, String(v || ph).replace(/[\u2e80-\uffff]/g, 'xx').length + 1) + '" placeholder="' + esc(ph) + '" spellcheck="false" autocomplete="off" aria-label="' + esc(apLotName(l) + ' ' + ({ model: 'GST 모델명', qty: '수량', destFab: '도착지 팹명', dest: '도착지 공장명', destCity: '도착지 도시명' })[f]) + '"' + pohRO(live) + '>';
+  return '<input' + (f === 'qty' ? ' inputmode="numeric"' : '') + ' class="trkin' + (v ? '' : ' z') + '" data-fk="trk-' + l.id + '-' + f + '" data-id="' + l.id + '" data-f="' + f + '" data-c="pohLotSet" value="' + esc(v) + '" size="' + Math.max(2, String(v || ph).replace(/[\u2e80-\uffff]/g, 'xx').length + 1) + '" placeholder="' + esc(ph) + '" spellcheck="false" autocomplete="off" aria-label="' + esc(apLotName(l) + ' ' + ({ model: 'GST 모델명', qty: '수량', destFab: '도착지 팹명', dest: '도착지 공장명', destCity: '도착지 도시명' })[f]) + '"' + pohRO(live) + '>';
 }
 function pohMtOf(M, model) { var k = pohKey(model), x = k && M.filter(function (y) { return pohKey(y.m) === k; })[0]; return x && x.mt ? String(x.mt) : ''; }
 function pohMtTag(t) { return t ? '<span class="pomtt" title="물리는 Main Tool (기본 띠에서 고름)"><span class="pjarr" aria-hidden="true">→</span>' + esc(t) + '</span>' : ''; }
@@ -1426,6 +1426,7 @@ function pohGeo(el, d) {
       if (RDM && x.classList.contains('ponin') && Math.abs(b.left - r.left) > 240) return;   // 새 디자인: "몇 [n] 항차" 칸은 선적 머리 줄 오른쪽 끝 → 왼쪽 칸에서 ↑ ↓ 로 거기까지 건너뛰지 않게
       if (RDM && sd && (sx = rdNavSide(x)) && sx !== sd) return;   // 새 디자인: 모델 표 안에서 ↑ ↓ 는 같은 쪽(우리 장비 | Main Tool)끼리 — 옆쪽 칸이 세로로 더 가깝다고 그리로 건너뛰지 않게
       if (bx && (sx = x.closest('.pob')) && sx !== bx && Math.abs(sx.getBoundingClientRect().left - bl) > 40) return;   // 새 디자인 세 단(와이드): ↑ ↓ 는 같은 단 안에서만(검사 F214: ① 모델명에서 ↓ 하면 오른쪽 ② 선적으로 튀었음)
+      if (RDM && !bx && d === 'd' && (sx = x.closest('.pob')) && sx.getBoundingClientRect().left - box.getBoundingClientRect().left > 200) return;   // PO 목표에서 ↓ = 맨 왼쪽 단(① 기본)으로
       var dy = d === 'd' ? b.top - r.bottom : r.top - b.bottom; if (dy < -2) return;
       s = Math.round(dy / 8) * 100000 + Math.abs(b.left - r.left);   // 가장 가까운 줄 → 그 줄에서 왼쪽 끝이 가장 가까운 칸(같은 칸 줄)
     }

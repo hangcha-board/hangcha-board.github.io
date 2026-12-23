@@ -291,7 +291,7 @@ function wkText() {
 }
 ACT.wkCopy = function (el, e) {
   if (e) e.stopPropagation();
-  var t = wkText(), ok = function () { toast('이 주 내용을 글로 복사했어 (' + t.split('\n').length + '줄)'); };
+  var t = wkText(), ok = function () { var b = document.querySelector('.wkcopy'); if (b) { var b0 = b.textContent; b.textContent = '✓ 복사했어'; b.classList.add('done'); setTimeout(function () { if (b.isConnected && b.classList.contains('done')) { b.textContent = b0; b.classList.remove('done'); } }, 1800); } toast('이 주 내용을 글로 복사했어 (' + t.split('\n').length + '줄)'); };
   try { navigator.clipboard.writeText(t).then(ok, function () { wkCopyOld(t); ok(); }); } catch (x) { wkCopyOld(t); ok(); }
 };
 function wkCopyOld(t) { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) {} a.remove(); }

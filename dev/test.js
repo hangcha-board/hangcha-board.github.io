@@ -5778,6 +5778,34 @@ T['수주 180: 항차 수를 치다 새로 고쳐도 항차가 안 빠짐 · 위
   }
   assert.ok(!(await g.doc()).items.some(x => x.par), '동시에 묶인 줄 없음'); assert.deepEqual(g.errors, []); await g.close();
 };
+T['수주 184: 칸에서 뜬 메뉴는 Esc 한 번(F009) · 메뉴 연 채 다른 탭 = 한 번에(F026) · 버린 빈 틀은 되돌리기에 안 남음(F059) · 표기 규칙 ↑↓ · 줄 비우고 Enter(F064 F159) · 글로 복사 표시(F070) · 종이 제목 = 탭 이름 · 고른 업체(F251 F252)'] = async () => {
+  for (const rd of [false, true]) {
+    const N = rd ? '새 디자인: ' : '지금 앱: ', h = await sjOpen({ doc: apDoc(), rd, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 220); await Z(600);
+    const nf = () => p.evaluate(() => [...document.querySelectorAll('.menu,.pop')].filter(e => e.getBoundingClientRect().width).length), tab = async (k) => { await p.locator('.ctab[data-tab="' + k + '"]').first().click(); await Z(300); }, cur = () => p.evaluate(() => document.querySelector('.ctabs .ctab[aria-selected="true"]').dataset.tab);
+    const need = p.locator('.poh .pgi.need:visible, .poh textarea.apf:visible').first(); await p.locator('[data-fk="apf-a1-pjGoal"]').first().click({ button: 'right' }).catch(() => {}); await Z(); if (await nf()) { await p.keyboard.press('Escape'); await Z(); assert.equal(await nf(), 0, N + 'Esc 한 번'); } void need;
+    const ln = p.locator('.ln[data-id] .tx:visible').first(); await ln.click({ button: 'right' }); await Z(); assert.equal(await nf(), 1, N + '줄 메뉴'); await tab('memo'); assert.equal(await cur(), 'memo', N + '한 번에 넘어감'); assert.equal(await nf(), 0);
+    await tab('tpl'); const nT = () => p.evaluate(() => (document.querySelector('.ctab[data-tab="tpl"]').innerText.match(/\d+/) || ['0'])[0]), a0 = await nT(); for (let i = 0; i < 2; i++) { await p.locator('[data-a="mtNew"]:visible').first().click(); await Z(); await p.mouse.click(1860, 960); await Z(); } assert.equal(await nT(), a0, N + '버린 틀');
+    await p.keyboard.press('Control+z'); await Z(300); assert.equal(await nT(), a0, N + 'Ctrl+Z 해도 빈 틀이 안 살아남');
+    await tab('duty'); await p.locator('.spnewin:visible').first().click(); for (const v of ['Aaa', 'Bbb', 'Ccc', 'Ddd']) { await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(160); }
+    const f = () => p.evaluate(() => { const a = document.activeElement; return (a.dataset.fk || a.className) + '=' + a.value; }); await p.locator('[data-fk="spell-1"]').click(); await p.keyboard.press('End'); await p.keyboard.press('ArrowDown'); await Z(); assert.equal(await f(), 'spell-2=Ccc', N + '↓'); await p.keyboard.press('Home'); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await f(), 'spell-1=Bbb', N + '↑'); await p.keyboard.press('ArrowUp'); await Z(); assert.equal(await f(), 'spell-0=Aaa', N + '↑ 이어서');
+    await p.locator('[data-fk="spell-1"]').click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.keyboard.press('Enter'); await Z(300); assert.equal(await f(), 'spell-1=Ccc', N + '비우고 Enter = 올라온 줄'); await p.mouse.click(1860, 960); await Z(); assert.equal(await p.locator('.spr[data-i]').count(), 3, N + '한 줄만 지워짐');
+    await tab('board'); const g = p.locator('[data-fk="apf-a1-pjGoal"]').first(); await g.click(); await p.keyboard.press('End'); await p.keyboard.type(' 수정'); await p.keyboard.press('Enter'); await Z(); await tab('chg'); const c = p.locator('[data-a="wkCopy"]:visible').first(); await c.click(); await Z(250); assert.match(await c.innerText(), /복사했어/, N + '글로 복사'); 
+    const ti = async () => { await p.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); const v = await p.evaluate(() => document.documentElement.style.getPropertyValue('--pr-t')); await p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await Z(); return v; }; assert.equal(await ti(), '"금주 변경사항"', N + '종이 제목'); await tab('board'); assert.equal(await ti(), '"프로젝트 관리표 · Action Plan"'); await p.locator('.rail .ri[data-a="goCo"]').nth(1).click(); await Z(300); assert.match(await ti(), /Action Plan · ./, N + '고른 업체');
+    assert.deepEqual(h.errors, []); await h.close();
+  }
+};
+T['수주 184: 폰 · 폴드 — 접고 펴도 보던 PO 그대로(F140) · 단가 · 수량 숫자 자판(F106) · 메뉴에 단축키 글 없음(F108) · Deliver to 네 칸 자리(F176)'] = async () => {
+  for (const rd of [false, true]) {
+    const N = rd ? '새 디자인: ' : '지금 앱: ', d = apDoc(); const h = await sjOpen({ doc: d, rd, ap: true, tkp: true, touch: true, viewport: { width: 752, height: 835 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 250); await Z(700);
+    const im = await p.evaluate(() => [...document.querySelectorAll('.poh .pomup')].map(e => e.inputMode).concat([...document.querySelectorAll('.poh .pomq input')].map(e => e.inputMode === 'numeric' ? 'decimal' : e.inputMode))); assert.ok(im.length && im.every(x => x === 'decimal'), N + im.join());
+    if (rd) {
+      const see = () => p.evaluate(() => { const s = document.querySelector('.bscroll'), y = s.getBoundingClientRect().top + 6, e = [...s.querySelectorAll('.apr.rdb')].find(r => { const b = r.getBoundingClientRect(); return b.top <= y && b.bottom > y; }), q = e && [...e.querySelectorAll('.poh>.pob'), ...e.querySelectorAll('.rdtk'), ...e.querySelectorAll('.poh>.pohd')].find(r => { const b = r.getBoundingClientRect(); return b.height && b.top <= y && b.bottom > y; }); return (e ? e.dataset.id : '-') + ' ' + (q ? q.className : '-'); });
+      const last = await p.evaluate(() => [...document.querySelectorAll('.apr.rdb')].map(e => e.dataset.id)[1]); await p.evaluate((id) => { const s = document.querySelector('.bscroll'), e = s.querySelector('.apr[data-id="' + id + '"] .pob2') || s.querySelector('.apr[data-id="' + id + '"]'); s.scrollTop += e.getBoundingClientRect().top - s.getBoundingClientRect().top + 20; }, last); await Z(350);
+      const a = await see(); await p.setViewportSize({ width: 360, height: 740 }); await Z(650); assert.equal(await see(), a, N + '접음'); const x = await p.evaluate(() => [...new Set([...document.querySelectorAll('.apr .poh .posite')].filter(e => e.offsetParent).map(e => [...e.querySelectorAll('.poc')].map(c => Math.round(c.getBoundingClientRect().left)).join()))]); assert.equal(x.length, 1, N + 'Deliver to ' + x.join(' / ')); await p.setViewportSize({ width: 752, height: 835 }); await Z(650); assert.equal(await see(), a, N + '폄');
+    }
+    assert.deepEqual(h.errors, []); await h.close();
+  }
+};
 T['수주 183: 손가락 — 탭 줄을 밀기만 하면 순서 그대로(전에는 바뀌어 저장됨, 검사 F139), 눌러 잡고 끌면 옮겨짐 · 치던 중 앱이 가려지면 저장(F115)'] = async () => { for (const rd of [false, true]) {
     const h = await sjOpen({ doc: apDoc(), rd, ap: true, tkp: true, touch: true, viewport: { width: 752, height: 835 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 250); await Z(700);
     const c = await p.context().newCDPSession(p), T = (type, a) => c.send('Input.dispatchTouchEvent', { type, touchPoints: a });

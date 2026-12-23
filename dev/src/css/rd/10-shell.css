@@ -60,3 +60,16 @@ html.rd.sj .main .sjw:is(.w-in,.w-cu){background:var(--rd-th2);color:var(--rd-in
 /* 176r12 (검사 F034): 목록의 업체 이름이 길면 "…" 대신 줄을 바꿔 끝까지 */
 html.rd .rail .rco>.ri{height:auto;min-height:26px}
 html.rd .rail .rco>.ri .tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:17px}
+/* 옛 푸른 기 · 옛 주황이 남은 곳(r21, 검사 F127 F131 F132) */
+html.sj.rd .mpjl>.mpjd,html.sj.rd .mpjl>.mpjd:hover{background:var(--rd-th2);color:var(--rd-ink2)}
+html.sj.rd .poh select.pgsel.sudrep:is(.sent,.wait){color:var(--rd-amb-tx)}
+html.sj.rd.pres .presnin::placeholder{color:rgba(255,255,255,.62)}
+html.sj.rd.pres .presng::after{background:rgba(255,255,255,.38)}
+html.sj.rd.pres .presng:hover::after,html.sj.rd.pres.presdrag .presng::after{background:rgba(255,255,255,.66)}
+/* 두 번 누르기(이름 바꾸기)에 옆 딱지 숫자가 "끌어 고른 글"로 잡혀 까만 상자가 생기던 것(검사 F134) */
+html.sj.rd :is(.rail .ri .n,.pono,.pobn,.spno,.tkpn,.rail .ri .rno){user-select:none;-webkit-user-select:none}
+/* 펼친(겹쳐 뜬) 목록의 손잡이는 닫는 쪽 화살표(검사 F091) */
+html.sj.rd.railpeek .rgrip svg{transform:scaleX(-1)}
+/* PO 머리 줄에서도 급한 정도를 처음 매길 수 있게: 올리면 빈 동그라미(검사 F133) */
+@media (hover:hover){ html.sj.rd .poh .pohd:hover .ud.u-0[data-a],html.sj.rd .poh .pohd .ud.u-0[data-a]:focus-visible{visibility:visible;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)} }
+@media (max-width:700px){ html.sj.rd:has(.pop) .udbar{display:none} }   /* 폰: 메뉴가 떠 있는 동안 "뒤로 | 앞으로" 띠가 맨 아래 "삭제하기" 를 덮지 않게(검사 F173) */
