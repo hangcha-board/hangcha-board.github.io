@@ -39,7 +39,8 @@ function leaveSafe(a) {
 function leaveSave() {
   var a = document.activeElement; if (a && a.getAttribute && a.hasAttribute('data-c')) leaveSafe(a);
   if (!mode || !a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || /^(checkbox|file|radio)$/.test(a.type) || a.id === 'pjq') return null;
-  try { a.blur(); } catch (x) {} return a;
+  try { a.blur(); } catch (x) {} if (typeof commitPending === 'function' && !ptrDown) commitPending();   // 나가는 중엔 '조금 뒤 저장'이 안 돌 수 있어 바로
+  return a;
 }
 if (typeof window !== 'undefined') {
   ['beforeunload', 'pagehide'].forEach(function (k) { window.addEventListener(k, leaveSave); });
@@ -52,7 +53,7 @@ if (typeof window !== 'undefined') {
       if (leaveSave() && fk) hidCell = { fk: fk, v: v, p: p };
     } else if (hidCell) {
       var h = hidCell; hidCell = null;
-      setTimeout(function () { var e = document.querySelector('[data-fk="' + h.fk + '"]'), n = document.activeElement; if (!e || e.value !== h.v || (n && n !== document.body)) return; try { if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); if (e.classList.contains('mpjin')) { ui.pjtEd = h.fk; e.classList.remove('pnav'); }   /* Major PJT 칸도 고치는 중으로(검사 F284: 고른 칸이 되어 이어 친 한 글자가 앞 글을 지웠음) */ e.focus({ preventScroll: true }); if (h.p >= 0) e.setSelectionRange(h.p, h.p); } catch (x) {} }, 0);
+      setTimeout(function () { var e = document.querySelector('[data-fk="' + h.fk + '"]'), n = document.activeElement; if ((!n || n === document.body) && typeof stBack === 'function' && stBack(h)) return; if (!e || e.value !== h.v || (n && n !== document.body)) return; try { if (typeof pohCellOf === 'function' && pohCellOf(e)) pohEdit(e); if (e.classList.contains('mpjin')) { ui.pjtEd = h.fk; e.classList.remove('pnav'); }   /* Major PJT 칸도 고치는 중으로(검사 F284: 고른 칸이 되어 이어 친 한 글자가 앞 글을 지웠음) */ e.focus({ preventScroll: true }); if (h.p >= 0) e.setSelectionRange(h.p, h.p); } catch (x) {} }, 0);
     }
   });
 }

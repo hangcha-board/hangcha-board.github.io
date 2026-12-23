@@ -2891,6 +2891,7 @@ html.sj .rail .rlmd .rlsg{display:inline-block;max-width:100%;overflow-wrap:anyw
 .mpjnew>td{background:#fff}
 /* 열 폭 손잡이 = 머리 칸 오른쪽 끝 */
 .mpjrz{position:absolute;top:0;right:-4px;bottom:0;width:8px;cursor:col-resize;z-index:2}
+.mpjh>th:last-child>.mpjrz{right:0}   /* 마지막 칸 손잡이가 표 밖으로 4px 나가 가로 굴림 막대가 늘 떴음(검사 F310) */
 .mpjrz:hover,.mpjrzing .mpjrz:hover{background:linear-gradient(var(--sj-accent,#3730aa),var(--sj-accent,#3730aa)) center/2px 100% no-repeat}
 .mpjrzing,.mpjrzing *{cursor:col-resize!important;user-select:none}
 /* 삭제하기에 올리면 지워질 행 · 열 */
@@ -3307,7 +3308,7 @@ html.sj.pres .pohd .porfqc{display:none}
  * 한 줄 = 이슈 하나: No. | 업체 · 이슈 | 지금 상황(쓰는 칸) | 다음 할 일 · 기다리는 것 | 차례 | 기한 | 며칠째.
  * 폭: 넓은 모니터 = 내 차례 | 남의 차례 나란히, 보통 = 위아래, 좁으면(1100 밑) 업체 칸을 줄이고, 폰 = 줄마다 쌓기. 색은 --k-* 토큰만, 빨강 = 지남 · 내일까지 / 노랑 = 기한 없음 */
 html.sj .main.sj.stv .bscroll.bd{--board-max:2880px}
-.stgs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
+.stgs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin-top:4px}
 .stq{min-width:0;background:var(--k-card);border:1px solid var(--k-card-bd);border-radius:6px;overflow:clip}
 .sthd{display:flex;align-items:center;gap:8px;height:32px;margin:0;padding:0 12px;background:var(--k-hd);color:var(--k-hd-tx);font-size:14px;font-weight:600;letter-spacing:-.01em}
 .stc{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--k-hd-tx2)}
@@ -3327,9 +3328,9 @@ html.sj .main.sj.stv .bscroll.bd{--board-max:2880px}
 .stw{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;margin:0;padding:5px 8px;border:0;background:none;font:inherit;text-align:left;color:inherit;cursor:pointer}
 span.stw{display:block;cursor:default}
 .stw1{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;min-width:0}
-.stw1>b{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.stw1>b{flex:0 1 auto;max-width:100%;overflow-wrap:anywhere;word-break:keep-all;font-weight:600}
 .stpo{min-width:0;overflow-wrap:anywhere;word-break:keep-all;font-size:12px;color:var(--k-tx3)}
-.stt{font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;word-break:keep-all}
+.stt{font-weight:600;overflow-wrap:anywhere;word-break:keep-all}
 .stw:hover .stt,.stw:hover b,.stgo:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--k-tx4)}
 /* 지금 상황: 옛 글 위에 쓰는 칸이 겹쳐 있고, 치기 시작하면 새 글만 보임 */
 .sts{display:grid}
@@ -3339,7 +3340,7 @@ span.stw{display:block;cursor:default}
 .stv .sts>textarea.stin{z-index:1;min-height:100%}
 .stin:focus{box-shadow:inset 0 0 0 2px var(--k-ac)}
 .stin::placeholder{color:var(--k-tx4)}
-.stsx{z-index:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;align-self:start;margin:5px 8px;color:var(--k-tx2);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none}
+.stsx{z-index:2;align-self:start;margin:5px 8px;color:var(--k-tx2);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none}
 .stsx>time{margin-right:6px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--k-tx3)}
 .stsit:not(:placeholder-shown)+.stsx{visibility:hidden}
 .stsit:focus+.stsx{color:var(--k-tx4)}
@@ -3349,26 +3350,31 @@ span.stw{display:block;cursor:default}
 /* 다음 할 일 · 기다리는 것 */
 .stx{display:flex;align-items:flex-start;gap:6px;padding:0 8px}
 .sth>.stx{display:block}
-.stx>.stck{flex:none;width:14px;height:14px;margin:8px 2px 0 0;cursor:pointer}
+/* 체크 칸은 칸 높이 전체가 눌리는 자리(작은 네모만 누르게 하지 않음) */
+.stcl{flex:none;align-self:stretch;display:block;margin:0 -4px 0 -8px;padding:8px 6px 0 8px;cursor:pointer}
+.stcl>.stck{display:block;width:14px;height:14px;margin:0;cursor:pointer}
+.stx.dn>.stgo{color:var(--k-tx3);text-decoration:line-through;text-decoration-color:var(--k-tx4)}
 .stx>.appic{flex:none;margin-top:6px!important}
-.stgo{flex:0 1 auto;min-width:0;margin:5px 0;padding:0;border:0;background:none;font:inherit;font-weight:500;text-align:left;color:var(--k-tx);cursor:pointer;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.stgo{flex:0 1 auto;min-width:0;margin:5px 0;padding:0;border:0;background:none;font:inherit;font-weight:500;text-align:left;color:var(--k-tx);cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
 .stv .stx>textarea.stnx{flex:1;margin:0 -8px 0 -4px;padding-left:4px}
 .stmr{flex:none;margin-top:6px;padding:0 4px;border-radius:3px;background:var(--k-tag-bg);font-size:11px;line-height:17px;font-variant-numeric:tabular-nums;color:var(--k-tx3)}
 /* 차례 */
 .sttn{display:flex;align-items:flex-start;padding:4px 6px}
 .sth>.sttn{display:block}
-.stb{flex:1;height:21px;margin:0;padding:0;border:0;border-radius:3px;background:none;font:inherit;font-size:12px;line-height:21px;color:var(--k-tx4);cursor:pointer}
+.stb{flex:1;height:21px;margin:0;padding:0;border:0;border-radius:3px;background:none;font:inherit;font-size:12px;line-height:21px;color:var(--k-tx3);cursor:pointer}
 .stb:hover:not(:disabled):not(.on){background:var(--k-fill-h);color:var(--k-tx)}
 .stb.on{background:var(--k-tag-bg);box-shadow:inset 0 0 0 1px var(--k-line2);font-weight:600;color:var(--k-tx)}
 .stb:disabled{cursor:default;opacity:.6}
 .stb:focus-visible,.stgo:focus-visible,.stw:focus-visible,.stup:focus-visible,.stfold:focus-visible{outline:2px solid var(--k-ac);outline-offset:-2px}
 /* 기한 */
-.std{display:flex;align-items:flex-start;position:relative}
+.std{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;position:relative}
 .sth>.std{display:block}
-.stdue{flex:1;width:0;min-width:0;height:29px;margin:0;padding:0 2px 0 8px;box-sizing:border-box;border:0;border-radius:0;background:transparent;font:inherit;font-variant-numeric:tabular-nums;color:var(--k-tx);outline:0}
+.stv textarea.stdue{display:block;flex:1 1 60px;width:0;min-width:0;max-width:100%;min-height:29px;margin:0;padding:5px 2px 5px 8px;box-sizing:border-box;border:0;border-radius:0;background:transparent;font:inherit;line-height:19px;resize:none;overflow:hidden;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--k-tx);outline:0}
 .stdue:focus{box-shadow:inset 0 0 0 2px var(--k-ac);background:var(--k-card)}
 .stdue::placeholder{color:var(--k-warn-tx);opacity:1}
 .stdn{flex:none;padding:0 8px 0 2px;font-size:12px;line-height:29px;font-variant-numeric:tabular-nums;color:var(--k-tx3)}
+.stv .std.y2>textarea.stdue{flex-basis:100%!important;padding-bottom:0}
+.std.y2>.stdn{padding-left:8px;line-height:21px}
 .std.near .stdn,.std.near .stdue{font-weight:600;color:var(--k-tx)}
 .std.red{background:var(--k-danger-soft)}
 .std.red .stdue{color:var(--k-danger-tx);font-weight:600}
@@ -3393,7 +3399,7 @@ span.stw{display:block;cursor:default}
 .stfold[aria-expanded="true"]::before{transform:translateY(-2px) rotate(45deg)}
 .stfold:hover{color:var(--k-tx)}
 .stfold .stc{color:var(--k-tx3)}
-.stup{margin:0;padding:0;border:0;background:none;font:inherit;font-size:12px;color:var(--k-tx3);cursor:pointer}
+.stup{align-self:start;margin:0;padding:5px 6px 0;border:0;background:none;font:inherit;font-size:12px;color:var(--k-tx3);cursor:pointer}
 .stup:hover{color:var(--k-tx);text-decoration:underline;text-underline-offset:3px}
 /* 넓은 모니터: 내 차례(밑에 그다음 할 일) | 남의 차례 */
 @media screen and (min-width:2200px){.stgs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr} .stq.q-wait{grid-area:1/2/3/3} .stq.q-rest{grid-area:2/1}}
@@ -3411,7 +3417,8 @@ span.stw{display:block;cursor:default}
   .sthd+.sth+.str{border-top:0}
   .str>.stn{grid-area:n;padding-top:4px}
   .str>.stw{grid-area:w;padding:4px 8px 1px 4px}
-  .stw1>b{flex:none;max-width:calc(100% - 146px)}
+  .stw1>b{min-height:27px;max-width:calc(100% - 146px)}   /* 기한 상자(28px)가 같은 줄 오른쪽에 있음: 그 높이만큼은 비워야 아랫줄 PO · 모델을 안 덮음(검사 F324) */
+  .str:has(>.std.y2) .stw1>b{min-height:46px}
   .stpo{flex:1 0 100%}
   .str>.std{grid-area:w;justify-self:end;margin:2px 6px 0 0;border-radius:3px}
   .str>.sts{grid-area:s}
@@ -3420,14 +3427,16 @@ span.stw{display:block;cursor:default}
   .str>.stx{grid-area:x;padding:0 8px 0 4px}
   .str>.sttn{grid-area:g;padding:1px 0 1px 2px}
   .str>:is(.stda,.stup){grid-area:a;padding:5px 10px 0 0}
-  .stdue{flex:none;width:92px;height:26px;padding:0 6px 0 4px;text-align:right}
+  .stv textarea.stdue{flex:0 1 auto;width:auto;min-width:40px;min-height:26px;padding:4px 6px 3px 4px;line-height:19px;text-align:right}
+  .std{max-width:146px;justify-content:flex-end}
+  .std.y2>.stdn{padding-left:0}
   .stdn{line-height:26px;padding-left:0}
   .stv textarea.stin{min-height:26px;padding:3px 4px}
   .stsx{margin:3px 4px}
   .stph{opacity:1}
   .str>.sts.z .stsx{margin-left:10px;white-space:nowrap}
   .str>.sts.z:focus-within .stsx{margin-left:4px}
-  .stck{margin-top:6px!important}
+  .stcl{margin-left:-6px;padding:6px 6px 0}
   .stgo{margin:3px 0}
   .stx>.appic,.stmr{margin-top:4px!important}
   .stb{height:26px;line-height:26px}
@@ -3443,7 +3452,7 @@ span.stw{display:block;cursor:default}
   .str{grid-template-columns:26px minmax(0,1fr) minmax(0,1.45fr) 112px 134px;grid-template-areas:"n w s g d" "n w x g a";padding:2px 0}
   .str:has(>.sts.z){grid-template-areas:"n w x g d" "n w z g a"}
   .str>.stw{padding:4px 8px 3px 4px}
-  .stw1>b{max-width:100%}
+  .stw1>b,.str:has(>.std.y2) .stw1>b{min-height:0;max-width:100%}
   .stpo{flex:0 1 auto;max-width:100%}
   .str>.std{grid-area:d;justify-self:stretch;justify-content:flex-end;margin:2px 6px 0 0}
   .str>.sts{padding:0}
@@ -3453,7 +3462,9 @@ span.stw{display:block;cursor:default}
   .str>:is(.stda,.stup){justify-self:end;padding:3px 14px 0 0}
   .stadd{grid-template-columns:26px minmax(0,1fr) minmax(0,2.4fr);grid-template-areas:"n c t"}
 }
-@media print{.stv :is(.stadd,.stph,.stup){display:none!important} .stq{overflow:visible} .str{break-inside:avoid} .stv :is(.sthd,.sth){break-after:avoid}}
+/* 손가락: 눌리는 자리 32px */
+@media (pointer:coarse){.stb{height:32px;line-height:32px} .stcl{padding-right:12px;margin-right:-8px}}
+@media print{.stv :is(.stadd,.stph,.stup,.q-rest:has(>.stfold[aria-expanded="false"])){display:none!important} .stq{overflow:visible} .str{break-inside:avoid} .stv :is(.sthd,.sth){break-after:avoid}}
 
 /* Set-up 상세일정 (수주 114, 65-sud.js) ─ 판 줄 끝 작은 글씨 "상세일정" + 떠 있는 창(세 덩어리 · 번호 · 하위 = 가지 · 들여쓰기 · 작은 글씨 · 합계 굵게) */
 .poh .posu{grid-template-columns:54px repeat(5,max-content)}
@@ -4216,7 +4227,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .mhd .cedit.mnmin,.bd .mhd textarea.inp.cedit{flex:1;min-width:0;height:auto;min-height:23px;margin:-2px 0 -2px -5px;padding:3px 5px;border:0;border-radius:var(--r1);background:#fff;box-shadow:var(--e-focus);font:inherit;font-size:var(--f-lg);font-weight:600;line-height:20px;resize:none;outline:0}
 .mhd .ud.nmd{flex:none;margin:0 -2px}
 .mcard:hover .ud.u-0,.mhd:focus-within .ud.u-0{visibility:visible}
-.mco{flex:none;max-width:46%;align-self:center;height:17px;padding:0 5px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--s7);color:var(--s11);font-size:var(--f-xs);font-weight:500;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mco{flex:0 1 auto;min-width:0;align-self:center;min-height:17px;padding:0 5px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--s7);color:var(--s11);font-size:var(--f-xs);font-weight:500;line-height:17px;text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .mhd>.xdel{margin-left:auto;visibility:hidden}
 .mcard:hover .mhd>.xdel,.mhd:focus-within>.xdel{visibility:visible}
 

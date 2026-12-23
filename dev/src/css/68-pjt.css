@@ -51,6 +51,7 @@
 .mpjnew>td{background:#fff}
 /* 열 폭 손잡이 = 머리 칸 오른쪽 끝 */
 .mpjrz{position:absolute;top:0;right:-4px;bottom:0;width:8px;cursor:col-resize;z-index:2}
+.mpjh>th:last-child>.mpjrz{right:0}   /* 마지막 칸 손잡이가 표 밖으로 4px 나가 가로 굴림 막대가 늘 떴음(검사 F310) */
 .mpjrz:hover,.mpjrzing .mpjrz:hover{background:linear-gradient(var(--sj-accent,#3730aa),var(--sj-accent,#3730aa)) center/2px 100% no-repeat}
 .mpjrzing,.mpjrzing *{cursor:col-resize!important;user-select:none}
 /* 삭제하기에 올리면 지워질 행 · 열 */

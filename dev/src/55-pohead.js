@@ -1496,9 +1496,10 @@ if (SJ && typeof window !== 'undefined') {
     var d = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' }[e.key]; if (!d) return;
     e.preventDefault(); e.stopPropagation();
     var v = (d === 'u' || d === 'd') && el.classList.contains('pgi') ? pohVert(el, d === 'u' ? -1 : 1) : '', vq = v && document.querySelector('[data-fk="' + v + '"]');   // 모델 줄 · Main Tool 카드 = 같은 칸 위 · 아래 줄(전과 같음)
-    if (!vq && (d === 'u' || d === 'd') && el.classList.contains('trkin')) {   // 선적 항차 줄: ↑ ↓ = 위 · 아래 항차의 같은 칸(지금 앱에서 출하일 칸이 5px 낮아 2항차 출하일 ↑ 가 "몇 [n] 항차"로 튀었음)
+    var lsel = el.tagName === 'SELECT' && !!el.closest('.trkr');   // 고르는 칸(모델 · 운송 · 인코텀즈)도 같은 규칙(검사 F308)
+    if ((!vq || lsel) && (d === 'u' || d === 'd') && (lsel || el.classList.contains('trkin'))) {   // 선적 항차 줄: ↑ ↓ = 위 · 아래 항차의 같은 칸(지금 앱에서 출하일 칸이 5px 낮아 2항차 출하일 ↑ 가 "몇 [n] 항차"로 튀었음)
       var tr = el.closest('.trkr'), tb = el.closest('.trk'), TR = tr && tb ? [].filter.call(tb.querySelectorAll('.trkr[data-id]'), function (x) { return !x.classList.contains('powb'); }) : [], tn = TR[TR.indexOf(tr) + (d === 'u' ? -1 : 1)];
-      vq = tn && [].filter.call(tn.querySelectorAll('input.trkin[data-f="' + el.getAttribute('data-f') + '"]'), function (x) { return x.offsetParent !== null && !x.readOnly && !x.disabled; })[0] || null;
+      vq = tn && [].filter.call(tn.querySelectorAll((lsel ? 'select' : 'input.trkin') + '[data-f="' + el.getAttribute('data-f') + '"]'), function (x) { return x.offsetParent !== null && !x.readOnly && !x.disabled; })[0] || vq || null;
     }
     pohNavTo(vq || pohGeo(el, d));
   }, true);

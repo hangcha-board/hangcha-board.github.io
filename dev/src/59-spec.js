@@ -76,6 +76,7 @@ ENT.specNew = function (el) {
   var v = keepLine(el.value).trim(); if (!v) return;
   var L = specList(), k = ui.specNewK || ''; L.push({ k: k, m: v, w: '', n: '', cap: '', x: '' }); var i = L.length - 1;
   el.value = ''; ui.focus = window.__noFocus ? '' : k ? specNext(i, 'm', L) : 'spec-' + i + '-k';
+  if (tabOut && tabOut.d > 0) tabTo(k ? specNext(i, 'm', L) : 'spec-' + i + '-k');
   change(function () { specPut(L); }, '제품 스펙에 한 줄을 넣었어 (Ctrl+Z로 되돌리기)');
 };
 function specAdd(i, below) { var L = specList(), at = Math.max(0, Math.min(L.length, below ? i + 1 : i)); L.splice(at, 0, { k: '', m: '', w: '', n: '', cap: '', x: '' }); ui.pop = null; ui.focus = 'spec-' + at + '-k'; change(function () { specPut(L); }); }
