@@ -333,10 +333,10 @@ function pjtFit(c) {
 
 /* ───────── 위쪽 탭 순서: 끌어서 좌우로 (12/20 사용자 "탭들도 내가 좌우로 움직일 수 있게") ─────────
  * 순서 = meta().tabs ['board', 'tpl', 'duty', 'spec', 'pjt'] (모든 기기 같이). 크롬 탭처럼 잡은 탭이 따라오고 다른 탭이 밀려남. Ctrl+Z 됨 */
-var TAB_KEYS = ['board', 'tpl', 'duty', 'spec', 'pjt', 'chg', 'memo', 'scrap'];   // scrap = Scrap Paper(수주 139)   // chg = 금주 변경사항 · memo = Memo(63-wk.js, 12/20). 새 탭은 기억된 순서 맨 끝에 붙음   // 업데이트 내역(62-chlog.js)은 끄는 탭 아님 = 늘 맨 오른쪽
+var TAB_KEYS = ['board', 'stat', 'tpl', 'duty', 'spec', 'pjt', 'chg', 'memo', 'scrap'];   // scrap = Scrap Paper(수주 139)   // chg = 금주 변경사항 · memo = Memo(63-wk.js, 12/20). 새 탭은 기억된 순서 맨 끝에 붙음   // 업데이트 내역(62-chlog.js)은 끄는 탭 아님 = 늘 맨 오른쪽
 function tabOrder() {
   var m = meta(), o = Array.isArray(m.tabs) ? m.tabs.filter(function (k, i, a) { return TAB_KEYS.indexOf(k) >= 0 && a.indexOf(k) === i; }) : [];
-  TAB_KEYS.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); });
+  TAB_KEYS.forEach(function (k) { if (o.indexOf(k) < 0) { if (k === 'stat') o.splice(o.indexOf('board') + 1, 0, k); else o.push(k); } });   // 현황판(수주 189)은 옛 순서에도 Dashboard 바로 옆에
   return o;
 }
 var tabDg = null, tgJust = 0;

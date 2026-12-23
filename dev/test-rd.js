@@ -154,7 +154,7 @@ const OPEN = (o) => H.open(Object.assign({ suju: true, rd: true, seed: 'sj', now
   const co = await E(() => { const m = document.querySelector('.main.board'), s = m.querySelector('.bstick'); return { st: m.style.getPropertyValue('--rd-st'), h: s ? Math.round(s.getBoundingClientRect().height) : 0, rows: document.querySelectorAll('.apr.rdb').length }; });
   ok(co.rows > 0 && parseFloat(co.st) === co.h && co.h > 0, '업체 화면: 붙박이 머리 높이(' + co.st + ')만큼 아래에 붙음', co);
   await p.locator('.rail [data-a="goCo"][data-id=""]').first().click(); await Z(500);
-  for (const t of ['모듈 틀', '업무 분장', '제품 스펙', 'Major PJT', '금주 변경사항', 'Memo', 'Scrap Paper', 'Dashboard']) { await p.locator('.ctab', { hasText: t }).first().click(); await Z(300); }
+  for (const t of ['현황판', '모듈 틀', '업무 분장', '제품 스펙', 'Major PJT', '금주 변경사항', 'Memo', 'Scrap Paper', 'Dashboard']) { await p.locator('.ctab', { hasText: t }).first().click(); await Z(300); }
   ok(await E(() => document.querySelectorAll('.apr.rdb').length) > 0, '탭 7개를 돌고 Dashboard 로 돌아옴');
   const gr = await E(() => { const a = document.querySelector('.chlogtab').getBoundingClientRect(), b = document.querySelector('.ctabs .cgear').getBoundingClientRect(); return [Math.round(b.left - a.right), Math.round(innerWidth - b.right)]; }); ok(gr[0] >= 0 && gr[0] < 16 && gr[1] < 16, '업데이트 내역 · 설정 단추 = 탭 줄 오른쪽 끝에 나란히', gr);
   await p.locator('.pjbar .bpres').first().click(); await Z(700); const pr = await E(() => document.documentElement.classList.contains('pres')); await p.keyboard.press('Escape'); await Z(700);

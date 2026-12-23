@@ -130,6 +130,7 @@ function sjSideChip(it) {
 function sjSetCol(it, n) {
   if (it.side === 'done') { it.prev = n === 'me' ? 'me' : 'wait'; if (n !== 'me') it.who = n; }
   else { it.side = n === 'me' ? 'me' : 'wait'; if (n !== 'me') it.who = n; it.m = now(); }
+  if (SJ) { if (n === 'me') it.tn = 'me'; else delete it.tn; }   // 직접 '내 차례'로 고른 줄 = 현황판(69-stat.js)이 PIC · 글로 어림하지 않음
   touch('items', it);
 }
 ACT.sideCycle = function (el, e) {   // 사용자 12/17 "누르면 바뀌게 하지 말고 펼쳐 놓고 고르게": 딱지를 누르면 줄 메뉴(다음 칸 잇기 단추 줄)
@@ -148,7 +149,7 @@ ACT.sjNext = function (el, e) {
 ACT.sideSet = function (el, e) {
   if (e) e.stopPropagation();
   var it = IX.item[el.getAttribute('data-id')], n = el.getAttribute('data-v'); ui.pop = null;
-  if (!it || colKey(it) === n) { render(); return; }
+  if (!it || colKey(it) === n && !(SJ && n === 'me' && !it.tn && it.side === 'me')) { render(); return; }
   change(function () { sjSetCol(it, n); }, '누구 차례: ' + SJ_SIDE[n]);
 };
 

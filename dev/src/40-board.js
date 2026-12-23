@@ -916,6 +916,7 @@ function popHtml0() {
   if (ui.pop.type === 'duty') return dutyPopHtml(ui.pop);
   if (ui.pop.type === 'memo') return memoPopHtml(ui.pop);   // Memo 줄 우클릭 · 탭 우클릭 이름 바꾸기 (63-wk.js)
   if (ui.pop.type === 'tabn') return tabPopHtml(ui.pop);
+  if (ui.pop.type === 'stat') return statPopHtml(ui.pop);   // 현황판 줄 우클릭 (69-stat.js)
   if (ui.pop.type === 'spec') return specPopHtml(ui.pop);
   if (ui.pop.type === 'pjt') return pjtPopHtml(ui.pop);   // Major PJT 표 우클릭 (59-pjt.js)
   if (ui.pop.type === 'own') return pohOwnPopHtml(ui.pop);
