@@ -93,10 +93,29 @@ html.rd .main .mcard:not(.tcard){--k-hd:var(--rd-l2)}   /* 간단히 보기의 �
   html.sj.sj.rd .main.rdon :is(.apco,.pohd) .ud,html.sj.sj.rd .main .mcard .mhd .ud{box-shadow:0 0 0 1.5px #fff!important}
 }
 
-/* ── 프레젠테이션(읽기 전용 · 옛 배치)도 같은 계층 ── */
-html.sj.rd.pres .main.sj.ap .apco{margin:6px 0;padding:0 10px;border-radius:var(--rd-r);background:var(--rd-l1)}
-html.sj.rd.pres .main.sj.ap .apco .apcon strong{color:#fff}
-html.sj.rd.pres .main.sj.ap .apco :is(.apcono,.apcoc,.apcof){color:rgba(255,255,255,.8)}
-html.sj.rd.pres .main .poh{--k-hd:var(--rd-l2);--k-hd-tx2:rgba(255,255,255,.84);--k-hd-warn:#ffd0ca;--k-sec-bg:var(--rd-l3);--k-sec-n-bg:var(--rd-l1);--k-gh-bg:var(--rd-l4)}
-html.sj.rd.pres .main .poh .pobl small{color:var(--rd-ink2)}
-html.sj.rd.pres .main .apg.tk4{--k-hd:var(--rd-l2)}
+/* ── 프레젠테이션(r18부터 Dashboard 와 같은 배치 · 같은 계층, 읽기 전용) ── 빈 칸을 뺀 자리에 남는 조각만 정리 */
+html.sj.rd.pres .main.rdon .poh .posur>.presv{visibility:visible}   /* 빈 칸은 글만 숨기고 줄 사이 선은 끝까지 */
+html.sj.rd.pres .main.rdon .poh .posur>.presv>*{visibility:hidden}
+html.sj.rd.pres .main.rdon .poh .poprcq{display:none}   /* 누를 수 없는 "?" */
+@layer rdtop{html.sj.sj.rd.pres .main.rdon .poh .pon>.ponin{background:transparent!important;border-color:transparent!important;box-shadow:none!important}}   /* "몇 2 항차" 숫자 칸의 상자 */
+html.sj.rd.pres .main.rdon .poh .pow:not(:has(>.r)){display:none}   /* 맞음(✓) 글만 있던 줄 */
+
+html.sj.rd.pres.preszm .main.rdon .apr.rdb>:is(.pono,.poh,.rdtk),html.sj.rd.pres.preszm .main.rdon .apr.rdb>.poh>.pohd,html.sj.rd.pres.preszm .main.rdon .apr.rdb>.rdtk>:is(.rdth,.apg.tkst){position:static}   /* 두 손가락으로 키운 동안: 붙박이 머리도 커져 종이를 가리므로 풀어 둠 */
+
+/* ── 다른 탭(r18, 검사 F198 · F204) ── 표의 맨 위 머리 줄은 어느 탭이나 같은 먹색(전엔 Memo · Scrap Paper 만 진하고 나머지는 흰 종이와 거의 같은 색) */
+html.rd .main :is(.dutyt .dutyh,.spect .spech>.specc){background:var(--rd-l1);color:#fff;border-color:rgba(255,255,255,.2)}
+html.rd .main .spect .spech small{color:rgba(255,255,255,.76)}
+/* Major PJT = 엑셀 판: 열 이름(A · B · C)은 엑셀처럼 옅은 머리 */
+html.rd .main .mpj .mpjh>*{background:var(--rd-l3)}
+html.rd .main .mpj .mpjh .mpjin,html.rd .main .mpj .mpjh .mpjin::placeholder{font-weight:600;color:var(--rd-ink)}
+/* 금주 변경사항 = 왼쪽 목록과 같은 차례: 업체 먹색 → PO 옅은 면에 굵은 글 → 항차 흰 바탕 */
+html.rd .main .wknav{background:var(--rd-paper);border-bottom-color:var(--rd-rule)}
+html.rd .main .wkco{margin:8px 10px 10px;border:1px solid var(--rd-edge);border-radius:var(--rd-r2);overflow:hidden}
+html.rd .main .wkcoh{align-items:center;padding:5px 12px;background:var(--rd-l1);color:#fff}
+html.rd .main .wkcoh .wkcon{color:rgba(255,255,255,.8)}
+html.rd .main .wkco>.wkl0{margin:0;border:0;border-radius:0}
+html.rd .main .wkpo{margin:0;border:0;border-radius:0}
+html.rd .main .wkpoh{background:var(--rd-l3);color:var(--rd-ink);font-weight:700}
+html.rd .main .wkloth{color:var(--rd-ink);font-weight:600}
+/* 프레젠테이션 위쪽 줄: 아래 목록 · 종이의 양쪽 끝(12px)에 맞춤(전에는 가운데 1640 폭 기준이라 1920 에서 양쪽이 떠 있었음) */
+html.sj.rd.pres .presbar{padding:0 12px 0 14px}

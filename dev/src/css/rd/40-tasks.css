@@ -14,6 +14,7 @@
 .main.rdon .rdtk .apl .ln{justify-content:flex-end}
 .main.rdon .rdtk .apl .ln .apdts{margin-left:0}   /* 날짜를 오른쪽 끝으로 미는 일은 글(.tx 가 남는 폭을 다 씀)과 위 justify-content 가 함 → 내려간 줄에서 딱지와 날짜가 떨어지지 않음 */
 .main.rdon .rdtk .apl .ln>.tx{min-width:min(7em,100%)}   /* 딱지(만약 · 내부 · n일째)가 많은 깊은 줄: 글 자리가 7자 밑으로 줄면 뒤 딱지 · 날짜가 다음 줄 오른쪽 끝으로 내려감(폰에서 글이 두어 자 폭으로 세로로 서던 것) */
+.main.rdon .rdtk .apl .ln>.tedit{min-width:min(7em + 10px,100%)}   /* 고칠 때도 딱지 줄바꿈이 그대로(검사 F222: 고치면 딱지가 한 줄로 서면서 글 칸이 한 단어 폭이 됐음). 10px = 고치는 칸 안쪽 여백 */
 .main.rdon .rdtk .apu{border-bottom:1px solid var(--rd-grid)}
 .main.rdon .rdtk .apu :is(.ln.subl,.ln.sjif){min-height:24px;margin-left:calc(22px * var(--sd,1));padding-top:3px;padding-bottom:3px}
 .main.rdon .rdtk .apqw{margin:0;padding:0}

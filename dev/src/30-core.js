@@ -420,7 +420,7 @@ document.addEventListener('keydown', function (e) {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y') && mode && !ui.modal) {
     var tg = el && el.tagName;
     var ebl = SJ && tg === 'TEXTAREA' && el.classList.contains('tedit') && !el.value && k === 'z' && !e.shiftKey && IX.item[ui.editItem]; ebl = ebl && ebl.bl && !ebl.text;   // "같은 계층" 단추로 막 만든 빈 줄에 커서가 있을 때 = 그 줄 만든 것부터 되돌림(수주 159)
-    var mz = SJ && tg === 'TEXTAREA' && el.classList.contains('memoin') && el.value === (el.classList.contains('memonewin') ? '' : el.defaultValue) && el.getAttribute('data-fk');   // Memo · Scrap Paper: 줄을 적고 Enter 한 바로 뒤(아직 안 친 칸) = 앱 되돌리기(검사 F072)
+    var mz = SJ && tg === 'TEXTAREA' && el.matches('.memoin,.apq,.dutyin,.spin') && el.value === (el.matches('.memonewin,.apq,.dutynewin,.spnewin') ? '' : el.defaultValue) && el.getAttribute('data-fk');   // 줄을 적고 Enter 한 바로 뒤(아직 안 친 칸) = 앱 되돌리기(검사 F072 · F213): Memo · Scrap Paper · 할 일 · 업무 분장 · 표기 규칙
     if (mz) { el.blur(); el = null; ui.focus = mz; tg = ''; }
     if (!ebl && (tg === 'INPUT' && el.type !== 'checkbox' || tg === 'TEXTAREA') && !(el.classList && el.classList.contains('pnav'))) return;   // 엑셀식 "고른 상태" 칸(pnav, 글 안 치는 중)에선 앱 되돌리기(사용자 12/19 "+ 누르자마자 Ctrl+Z 안 되잖아")
     e.preventDefault(); if (ebl) { ui.editItem = ''; ui.focus = ''; }

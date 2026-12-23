@@ -4593,7 +4593,7 @@ T['수주 112: 모든 "직접 입력" 칸 = 첫 글자가 안 사라짐("Brown" 
       const v = await p.evaluate(k => { const e = document.querySelector('[data-fk="' + k + '"]'); return e ? e.tagName + ':' + e.value : 'none'; }, fk);
       if (!/^(INPUT|TEXTAREA):Brown$/.test(v)) bad.push(kind + ' ' + fk + ' ' + way + ' → ' + v);
       await p.keyboard.press('Escape'); await Z(); await p.keyboard.press('Escape'); await Z();
-      await p.locator('h1').first().click().catch(() => {}); await Z();
+      await p.locator('h1').first().click({ timeout: 250 }).catch(() => {}); await Z();
     }
     assert.deepEqual(h.errors, []); await h.close();
   }
@@ -5777,6 +5777,17 @@ T['수주 180: 항차 수를 치다 새로 고쳐도 항차가 안 빠짐 · 위
     await q.keyboard.press('Escape'); await q.waitForTimeout(120);
   }
   assert.ok(!(await g.doc()).items.some(x => x.par), '동시에 묶인 줄 없음'); assert.deepEqual(g.errors, []); await g.close();
+};
+T['수주 181: 줄을 적고 Enter 한 바로 뒤 Ctrl+Z · Ctrl+Y = 앱 되돌리기(독립 검사 F213, 두 앱) — 할 일 · 업무 분장 · 표기 규칙, 치던 글이 있으면 글 되돌리기'] = async () => {
+  for (const rd of [false, true]) {
+    const h = await sjOpen({ doc: apDoc(), rd, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 220), n = async () => (await h.doc()).items.filter(i => !i.del).length; await Z(600);
+    const n0 = await n(); await p.locator('textarea.apq').first().click(); for (const t of ['TT-1', 'TT-2']) { await p.keyboard.type(t); await p.keyboard.press('Enter'); await Z(); } assert.equal(await n(), n0 + 2);
+    await p.keyboard.press('Control+z'); await Z(); assert.equal(await n(), n0 + 1, '한 번 = 마지막 줄'); await p.keyboard.press('Control+z'); await Z(); assert.equal(await n(), n0); await p.keyboard.press('Control+y'); await Z(); assert.equal(await n(), n0 + 1, 'Ctrl+Y');
+    assert.ok(await p.evaluate(() => document.activeElement.matches('textarea.apq')), '커서는 쓰는 칸 그대로'); await p.keyboard.type('글자'); await p.keyboard.press('Control+z'); await Z(); assert.equal(await n(), n0 + 1, '치던 글이 있으면 글만'); await p.keyboard.press('Escape');
+    await p.locator('.ctab[data-tab="duty"]').first().click(); await Z(); const L = (c) => p.$$eval(c, a => a.map(e => e.value).join('|'));
+    for (const [nw, all, t] of [['[data-fk="duty-new-t"]', '.dutyin', '팀가'], ['.spnewin', '.spin', 'Zzz']]) { await p.locator(nw).click(); await p.keyboard.type(t); await p.keyboard.press('Enter'); await Z(); assert.ok((await L(all)).includes(t)); await p.keyboard.press('Control+z'); await Z(); assert.ok(!(await L(all)).includes(t), nw + ' 바로 뒤 Ctrl+Z'); }
+    assert.deepEqual(h.errors, []); await h.close();
+  }
 };
 T['수주 179: 값이 조용히 바뀌거나 사라지던 것(독립 검사, 두 앱) — 할 일 글을 누르면 늘 글 고치기 · 모델을 지워도 항차 그대로 · 창 두 개 · 업체 메모 Ctrl+Z · 항차 점 색'] = async () => {
   for (const rd of [false, true]) {

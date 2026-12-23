@@ -2812,6 +2812,7 @@ html.sj .dutyc{border-top-color:var(--sj-line)}
 html.sj .dutyc.k{background:var(--sj-head);border-right-color:var(--sj-line)}
 html.sj .dutyin.dutyk{font-weight:600;color:var(--sj-ink)}
 html.sj textarea.dutyin{padding-top:9px;padding-bottom:9px;line-height:18px}   /* 칸 가운데 높이에 글(공용 textarea.autoh의 위아래 1px 때문에 글이 칸 위에 붙어 있었음) */
+html.sj textarea.spin{padding-top:7px;padding-bottom:7px;line-height:18px}   /* 표기 규칙도 같게(글이 칸 위에 붙어 있었음) */
 html.sj .dutyin:focus,html.sj .spin:focus{box-shadow:inset 0 0 0 2px var(--sj-accent)}
 html.sj .sph{font-size:15px;font-weight:600}
 html.sj .spr+.spr{border-top-color:var(--sj-line)}

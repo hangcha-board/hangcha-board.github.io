@@ -208,7 +208,7 @@
 /* ── 다른 탭(Memo · Scrap Paper · 모듈 틀 · 업무 분장 · 제품 스펙 …)도 폰에서는 기기 폭 그대로(168r5: 전에는 PC 화면을 0.23배로 줄여 보여 글씨를 읽을 수 없었음) ── */
 @media (max-width:700px){
   html.rd .main .btitle>h2.big{flex:0 0 auto;white-space:nowrap}
-  html.rd .main .btitle{flex-wrap:wrap;gap:6px 10px}
+  html.rd .main .btitle{flex-wrap:wrap;gap:6px 10px;padding-right:0}   /* 다른 탭 제목 줄: 옛 오른쪽 여백 330 이 360 폭에서 화면을 2px 넘김(181r18) */
   /* Memo · Scrap Paper: 한 줄 = 두 층(글 한 줄 전체 / 아래에 Due Date · 담당자 · 마지막 업데이트). 머리 줄 대신 칸마다 작은 이름표 */
   html.rd .main .memot{display:block}
   html.rd .main .memot>.memor{display:grid;grid-template-columns:32px 28px minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.5fr)}
@@ -227,6 +227,20 @@
   html.rd .main .memot>.memor>.memoc.memoduc::before{content:'Due Date'}
   html.rd .main .memot>.memor>.memoc.memowc::before{content:'담당자'}
   html.rd .main .memot>.memor>.memoc.memodc::before{content:'마지막 업데이트'}
+}
+/* 금주 변경사항도 폰에서 두 층(칸 이름 / 옛 값 → 새 값). 전에는 값 칸 폭이 0 에 가까워 글자가 한 자씩 세로로 섰음(r18) */
+@media (max-width:700px){
+  html.rd .main .wknav{flex-wrap:wrap;gap:6px 3px;padding:8px}
+  html.rd .main .wkrng{flex:1 1 auto;justify-content:center;flex-wrap:nowrap;gap:4px;padding:0;white-space:nowrap;font-size:12px;letter-spacing:-.01em}
+  html.rd .main .wkrng>.wknow{padding:1px 4px}
+  html.rd .main .dutynew .dutyin{min-height:100%}
+  html.rd .main .wknav>*{flex-shrink:0}
+  html.rd .main .wknav>.wkcnt{flex:1 1 auto;margin-left:2px}
+  html.rd .main .wknav>.wkb[data-a="wkNext"]{order:0}
+  html.rd .main .wknav>:is(.wkcnt,.wkcopy,.wkthis){order:1}
+  html.rd .main .wkco{margin:8px 6px}
+  html.rd .main .wkr,html.rd .main .wklot .wkr{grid-template-columns:26px minmax(0,1fr);gap:0 8px;padding-right:8px}
+  html.rd .main .wkr>.wkf{grid-column:2}
 }
 /* Set-up 메일 발송 칸: 좁은 폭에서는 "확정 일정" 묶음이 칸 안 아랫줄로(옆 칸 "상세일정"을 덮지 않게) */
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .posur>.posurep{flex-wrap:wrap;row-gap:0;min-width:0}
