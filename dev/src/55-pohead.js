@@ -959,7 +959,7 @@ CHG.pohAg = function (el) {
 function pohAgMgrHtml(p) {
   var L = pohAgList();
   return '<div class="pop agmgr" role="dialog" aria-label="고객사 관리"' + winAttr('agmgr', p.x, p.y) + '><div class="prch"><b>⚙ 고객사 관리</b><span class="winbs">' + winBtns('agmgr') + '<button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></span></div>' +
-    '<div class="agl" role="list">' + L.map(function (x, i) { return '<div class="agr" role="listitem"><span class="agno">' + (i + 1) + '</span><span class="agn" title="' + esc(x) + '">' + esc(x) + '</span><button type="button" class="agdel" data-a="pohAgDel" data-v="' + esc(x) + '" title="목록에서만 빠짐 (이미 적힌 P\u004f는 그대로)">삭제하기</button></div>'; }).join('') + '</div>' +
+    '<div class="agl" data-sc="agl" role="list">' + L.map(function (x, i) { return '<div class="agr" role="listitem"><span class="agno">' + (i + 1) + '</span><span class="agn" title="' + esc(x) + '">' + esc(x) + '</span><button type="button" class="agdel" data-a="pohAgDel" data-v="' + esc(x) + '" title="목록에서만 빠짐 (이미 적힌 P\u004f는 그대로)">삭제하기</button></div>'; }).join('') + '</div>' +
     (L.length ? '' : '<p class="agz">아직 없어. 아래에 더해.</p>') +
     '<div class="agadd"><input class="agin" data-fk="agadd" data-e="pohAgAdd" placeholder="새 고객사 이름" spellcheck="false" autocomplete="off" aria-label="새 고객사 이름"><button type="button" class="btn sm" data-a="pohAgAddBtn">더하기</button></div></div>';
 }
@@ -1315,7 +1315,8 @@ function pohHtml(c, open, live) {
 }
 
 /* ── 키: 머리 안 칸(.pgi) = Enter · Tab 다음 칸, Shift = 앞 칸, ↑↓ = 같은 표 위 · 아래 줄, Esc = 원래 값. 순서 = 머리 → 줄 칸(textarea.apf)과 이어짐 ── */
-function pohNavList(row) { var L = [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.pgchk, input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); return RDM ? rdNavSort(L) : L; }
+/* ent = Enter 로 옮김: 체크 칸에는 안 섬(Tab 은 섬). 체크 칸에 서면 이어 친 글이 아무 데도 안 적히고 띄어쓰기가 체크를 바꿨음(수주 202, 검사 F460) */
+function pohNavList(row, ent) { var L = [].filter.call(row.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, ' + (ent ? '' : 'input.pgchk, ') + 'input.fx, input.trkin'), function (x) { return x.offsetParent !== null && !x.closest('.apdet') && !x.readOnly && !x.disabled; }); return RDM ? rdNavSort(L) : L; }
 /* 새 디자인(168r3): 모델 표는 요소 순서(모델명 · 수량 · 비고 · 사양 · PLM Code · 단가 · Main Tool)와 보이는 순서가 다름 → Enter · Tab 은 보이는 순서로(12/20 "키 순서 = 읽는 순서"):
  * 윗줄(모델명 → 방식 → 채널 · 인렛 수 → 판매 수량 → 단가 → 비고 → 장비명 → 사용 챔버 수 → Process → 공정) → 아랫줄 왼쪽(채널별 · 최대 처리 용량 · 처리 가스) → 아랫줄 오른쪽(연결 · 확인 필요 · 총 배기량) → PLM Code (→ 비고: 이름이 긴 표 .rdx 는 비고가 맨 아래 줄) */
 function rdNavRank(x) {
@@ -1385,16 +1386,18 @@ if (SJ) document.addEventListener('keydown', function (e) {
   else if (k === 'ArrowUp' || k === 'ArrowDown') { to = pohVert(el, k === 'ArrowUp' ? -1 : 1); if (!to) return; }
   else return;
   e.preventDefault(); e.stopPropagation();
-  if (go && row) { var L = row.classList.contains('apr') && typeof apNavAll === 'function' ? apNavAll(row) : pohNavList(row), nx = L[L.indexOf(el) + go]; to = nx ? pohKeyOf(nx) : ''; } else if (to) to = '[data-fk="' + to + '"]';
+  if (go && row) { var L = row.classList.contains('apr') && typeof apNavAll === 'function' ? apNavAll(row, k === 'Enter') : pohNavList(row, k === 'Enter'), nx = L[L.indexOf(el) + go]; to = nx ? pohKeyOf(nx) : ''; } else if (to) to = '[data-fk="' + to + '"]';
+  var sd = !!row && row.classList.contains('sudet'); if (sd && go > 0 && !to && (to = sudMoreFk(el))) to = '[data-fk="' + to + '"]';   // 상세일정 창 계획 맨 아랫줄 = 밑에 새 줄(65-sud.js)
   var fk = to && /^\[data-fk="([^"]+)"\]$/.exec(to), fn = CHG[el.getAttribute('data-c')];
   if (el === pohEd) pohEd = null;   // Enter · Tab = 다 쓴 칸. 갈 칸이 없어 제자리에 남아도 '고른 칸'으로(30-core render 의 aEd 가 '고치는 중'으로 잇지 않게, 검사 F266)
   ui.focus = fk ? fk[1] : ''; try { if (fn) fn(el); } finally { ui.focus = ''; }
   var q = to && document.querySelector(to);
   if (!q && fk && go && document.activeElement === document.body && row.getAttribute('data-id')) {   // 갈 칸이 저장하면서 다른 칸으로 바뀜(새 PO 의 "몇 항차" = 단일 줄이 항차 줄들로) → 새로 그린 데서 이 칸 다음 칸(수주 199, 검사 F381)
-    var r2 = document.querySelector('.apr[data-id="' + row.getAttribute('data-id') + '"]'), L2 = r2 ? apNavAll(r2) : [], me = pohKeyOf(el), i2 = L2.findIndex(function (x) { return x.matches(me); }); q = i2 >= 0 ? L2[i2 + go] : null;
+    var r2 = document.querySelector('.apr[data-id="' + row.getAttribute('data-id') + '"]'), L2 = r2 ? apNavAll(r2, k === 'Enter') : [], me = pohKeyOf(el), i2 = L2.findIndex(function (x) { return x.matches(me); }); q = i2 >= 0 ? L2[i2 + go] : null;
   }
   if (q && q !== el) { focusQuiet(q); pohSelAll(q); }
   else if (!q && document.activeElement === el) el.blur();
+  else if (!q && sd && go && document.activeElement && document.activeElement.getAttribute('data-fk') === el.getAttribute('data-fk')) document.activeElement.blur();   // 창의 맨 끝 · 맨 앞 칸: 고른 채 남으면 이어 친 글이 방금 쓴 글을 덮음(수주 202)
 }, true);
 
 /* 선적 띠 항차 줄 · #k 줄 우클릭 = 삭제하기(사용자 12/19 "우클릭 삭제 모르냐", 다른 곳과 같은 규칙).

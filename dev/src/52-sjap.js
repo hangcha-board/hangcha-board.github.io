@@ -365,7 +365,7 @@ CHG.apSet = function (el) {
 /* 칸마다 저장 함수(data-c): 사이트 = pohSite(지역 · Fab 합침), 나머지 = apSet */
 function apSave(el) { var f = CHG[el.getAttribute('data-c')]; return (typeof f === 'function' ? f : CHG.apSet)(el); }
 ENT.apFEnter = function (el) {
-  var nf = window.__noFocus, row = el.closest('.apr'), L = row ? apNavAll(row) : [], nx = L[L.indexOf(el) + 1], nfk = nx ? nx.getAttribute('data-fk') : '';   // P\u004f 머리 칸(55-pohead)과 이어서
+  var nf = window.__noFocus, row = el.closest('.apr'), L = row ? apNavAll(row, 1) : [], nx = L[L.indexOf(el) + 1], nfk = nx ? nx.getAttribute('data-fk') : '';   // P\u004f 머리 칸(55-pohead)과 이어서
   if (!nfk && el.getAttribute('data-f') === 'pjProb') nfk = 'apq-' + el.getAttribute('data-id');   // 해결할 문제 다음 = 할 일 쓰는 줄(커서가 사라졌음, 수주 196 검사 F405)
   apSave(el);
   if (nf) return;
@@ -373,7 +373,7 @@ ENT.apFEnter = function (el) {
   if (q) { focusQuiet(q); if (pohCellOf(q)) pohSelAll(q); else { var n = q.value.length; try { q.setSelectionRange(n, n); } catch (x) {} } }
   else { var a = document.activeElement; if (a && a.blur) a.blur(); }
 };
-function apNavAll(row) { var id = row.getAttribute('data-id'), L = []; [].forEach.call(id ? document.querySelectorAll('.apr[data-id="' + id + '"]') : [row], function (r) { L = L.concat(pohNavList(r)); }); return L; }   // 수주 132: P\u004f 카드 칸 → 오른쪽 할 일 판 그 P\u004f 상자 칸(66-tkp.js) 순서로
+function apNavAll(row, ent) { var id = row.getAttribute('data-id'), L = []; [].forEach.call(id ? document.querySelectorAll('.apr[data-id="' + id + '"]') : [row], function (r) { L = L.concat(pohNavList(r, ent)); }); return L; }   // 수주 132: P\u004f 카드 칸 → 오른쪽 할 일 판 그 P\u004f 상자 칸(66-tkp.js) 순서로
 /* Tab = 저장하고 같은 줄 다음 칸(사양 트리 칸 포함), Shift+Tab = 앞 칸. Esc = 쓰던 것 버리고 원래 값 */
 function apTab(el, dir) {
   var row = el.closest('.apr'), rid = row && row.getAttribute('data-id'); if (!rid) return;

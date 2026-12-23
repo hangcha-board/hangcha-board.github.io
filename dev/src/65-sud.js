@@ -117,7 +117,7 @@ function sudPopHtml(p) {
   var L = function (n) { return lab + ' Set-up ' + n; };
   return '<div class="pop sudpop" role="dialog" aria-label="Set-up 상세일정"' + winAttr('sud', p.x, p.y) + '>' +
     '<div class="prch"><b>Set-up 상세일정<small>' + esc((po && po.pjPo ? 'P\u004f ' + String(po.pjPo).trim() + ' · ' : pono ? pono + ' · ' : '') + lab) + '</small></b><span class="winbs">' + winBtns('sud') + '<button type="button" class="prcx" data-a="prcClose" aria-label="닫기">' + ICO.x + '</button></span></div>' +
-    '<div class="prcb poh sudet" data-id="' + l.id + '">' + (sudSec1(l, live, L) + sudSec2(l, live, L) + sudSec3(l, live, L)).replace(/>확인 필요<\/option>/g, '>선택</option>') + '</div>' +   // 창 안 = 느낌표 · "확인 필요" 없이(사용자 "상세일정은 느낌표 없어도 돼", 50-bang 이 .sudet 건너뜀)
+    '<div class="prcb poh sudet" data-sc="sud-' + l.id + '" data-id="' + l.id + '">' + (sudSec1(l, live, L) + sudSec2(l, live, L) + sudSec3(l, live, L)).replace(/>확인 필요<\/option>/g, '>선택</option>') + '</div>' +   // 창 안 = 느낌표 · "확인 필요" 없이(사용자 "상세일정은 느낌표 없어도 돼", 50-bang 이 .sudet 건너뜀)
   '</div>' + (p.menu ? bangPopHtml(p.menu) : '');
 }
 function sudHead(n, t, sub) { return '<h4 class="sudh"><b class="sudn">' + n + '</b>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</h4>'; }
@@ -187,7 +187,8 @@ function sudSec3(l, live, L) {
   return h + '</div></section>';
 }
 
-/* ── 저장 ── */
+/* ── 저장 ── 초점은 여기서 안 정함(정보 표와 같음): 다시 그릴 때 render 가 지금 있는 칸을 잇고, Enter · Tab 은 갈 칸을 미리 정해 둠.
+ * 전엔 셋 다 '방금 고친 칸'으로 되돌려서, 고치고 곧바로 다른 칸을 누르면 이어 친 글이 앞 칸을 덮었음(수주 202, 검사 F459) */
 CHG.sudSet = function (el) {
   var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(suWhen|suRep|suRepAt|suSentAt|suBook|suFix0|suFix1)$/.test(f)) return false;
   var v = f === 'suBook' ? (el.checked ? '1' : '') : keepLine(el.value).trim();
@@ -195,7 +196,6 @@ CHG.sudSet = function (el) {
   if ((f === 'suFix0' || f === 'suFix1') && v) { var dx = parseDateIn(sudFixNear(o, f, v.replace(/\([^)]*\)/g, '').trim()), now()); if (dx) v = dx; else { el.classList.add('bad'); toast('날짜로 못 읽었어 (1/5 · 2027.1.5 꼴로)'); return false; } }   // 확정 일정 = 앞으로 올 날
   if ((f === 'suRepAt' || f === 'suSentAt') && v) { var d = parseDateIn(v.replace(/\([^)]*\)/g, ''), now(), true); if (d) v = d; }   // 받은 날 = 지난 일(연도 규칙 past)
   if (String(o[f] || '') === v) { if (f === 'suRepAt' || f === 'suSentAt') el.value = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv = sudFixT(v); if (tv != null) el.value = pohWd(tv); } showSaved('[data-fk="' + fk + '"]', v); return false; }
-  if (f !== 'suBook') ui.focus = ui.focus || fk;
   change(function () { if (v) o[f] = v; else delete o[f]; touch('cases', o); });   // 날짜는 자동으로 안 채움(수주 122)
   var sv = v; if ((f === 'suRepAt' || f === 'suSentAt') && v) sv = sudRepAtShow(v); if ((f === 'suFix0' || f === 'suFix1') && v) { var tv2 = sudFixT(v); if (tv2 != null) sv = pohWd(tv2); }   // 칸엔 보이는 모양(요일까지)
   showSaved('[data-fk="' + fk + '"]', sv); return true;
@@ -206,19 +206,36 @@ CHG.sudCrewSet = function (el) {
   var v = keepLine(el.value).trim(), wasOwn = ui.pohOwn === fk && el.tagName !== 'SELECT'; if (wasOwn) { ui.pohOwn = ''; if (v) pohOwnRec('suTeam', v); }   // 직접 적은 팀 = 판의 지원 팀과 같은 기억 목록
   var C = sudCrewW(o); if (!C[k]) { if (wasOwn) render(); return false; }
   if (String(C[k][f] || '') === v) { if (wasOwn) render(); showSaved('[data-fk="' + fk + '"]', v); return false; }
-  ui.focus = ui.focus || fk;
   change(function () { C[k] = Object.assign({}, C[k]); if (v) C[k][f] = v; else delete C[k][f]; o.suCrew = C; touch('cases', o); });
   showSaved('[data-fk="' + fk + '"]', v); return true;
 };
 CHG.sudPlanSet = function (el) {
-  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), fk = el.getAttribute('data-fk'); if (!o || o.closed || !/^(t|ok)$/.test(f) || isNaN(k)) return false;
+  var o = IX.cs[el.getAttribute('data-id')], f = el.getAttribute('data-f'), k = parseInt(el.getAttribute('data-k'), 10), fk = el.getAttribute('data-fk'), more = sudMore === fk; sudMore = ''; if (!o || o.closed || !/^(t|ok)$/.test(f) || isNaN(k)) return false;
   var P = sudPlan(o).map(function (x) { return Object.assign({}, x); }); if (!P[k]) return false;
   var v = f === 'ok' ? (el.checked ? '1' : '') : keepText(String(el.value || '')).trim();
   if (String(P[k][f] || '') === v) { showSaved('[data-fk="' + fk + '"]', v); return false; }
-  if (f !== 'ok') ui.focus = ui.focus || fk;
-  change(function () { if (v) P[k][f] = v; else delete P[k][f]; o.suPlan = P; touch('cases', o); });
+  change(function () { if (v) P[k][f] = v; else delete P[k][f]; if (more) { P.push(P[k].lv ? { t: '', lv: 1 } : { t: '' }); sudAuto = o.id; } o.suPlan = P; touch('cases', o); });
   showSaved('[data-fk="' + fk + '"]', v); return true;
 };
+/* 비어 있던 계획 맨 아랫줄에 쓰고 Enter · Tab = 저장하고 바로 밑에 같은 단계의 새 줄(규칙 "맨 아래 입력줄 Enter = 저장하고 그 자리 연달아"). 이미 글이 있던 줄을 고친 것이면 저장만.
+ * 전엔 갈 칸이 없어 그 칸을 고른 채 남아서, 이어 친 글이 방금 쓴 줄을 덮었음(수주 202). 이렇게 생긴 줄은 비운 채 나가면 사라짐("+ 줄 추가"로 만든 줄은 그대로) */
+var sudMore = '', sudAuto = '';
+function sudMoreFk(el) {
+  var o = IX.cs[el.getAttribute('data-id')], k = parseInt(el.getAttribute('data-k'), 10), P = o ? sudPlan(o) : [], v = keepText(el.value).trim(); sudMore = '';
+  if (!o || o.closed || el.getAttribute('data-c') !== 'sudPlanSet' || el.getAttribute('data-f') !== 't' || k !== P.length - 1 || !v || String(P[k].t || '').trim()) return '';
+  sudMore = el.getAttribute('data-fk'); return 'sup-' + o.id + '-' + (k + 1) + '-t';
+}
+function sudAutoDrop(id, end) {
+  var o = IX.cs[id], P = o ? sudPlan(o) : [], k = P.length - 1, a = document.activeElement; if (sudAuto !== id || (!end && a && a.getAttribute && a.getAttribute('data-fk') === 'sup-' + id + '-' + k + '-t')) return;   // 다시 그려졌을 뿐 그 칸에 그대로
+  sudAuto = ''; if (k < 0 || o.closed || String(P[k].t || '').trim() || P[k].ok) return;
+  o.suPlan = P.slice(0, k); touch('cases', o); reindex(); persist(); if (!end) render();   // 새 되돌리기 걸음은 안 만듦(글을 쓴 걸음 하나로 되돌아감)
+}
+if (SJ && typeof document !== 'undefined') document.addEventListener('focusout', function (e) {
+  var id = sudAuto, r = e.target && e.target.closest && e.target.closest('.sudet .sudplan .sudr'); if (!id || !r || e.target.getAttribute('data-id') !== id || document.hidden || !document.hasFocus()) return;   // 다른 앱 · 다른 창에 갔다 오는 것 = 나간 것이 아님
+  if (ptrDown && ptrEl && r.contains(ptrEl)) { sudAuto = ''; return; }   // 그 줄의 체크 · 단추를 누르는 중 = 쓰는 줄
+  setTimeout(function () { sudAutoDrop(id); }, 0);
+});
+if (SJ && typeof window !== 'undefined') window.addEventListener('pagehide', function () { if (sudAuto) sudAutoDrop(sudAuto, 1); });   // 커서를 둔 채 탭을 닫아도 빈 줄이 안 남게
 function sudArr(o, g) { return g === 'crew' ? sudCrewW(o) : sudPlan(o).map(function (x) { return Object.assign({}, x); }); }
 function sudPut(o, g, A) { if (g === 'crew') o.suCrew = A; else o.suPlan = A; touch('cases', o); }
 function sudFocusNew(o, g, k) { ui.focus = (g === 'crew' ? 'suc-' : 'sup-') + o.id + '-' + k + '-t'; }
