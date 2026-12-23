@@ -66,13 +66,17 @@ var ICO_CAL = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="c
  * "5월 초"처럼 대략 쓴 값도 그대로(늦음은 가장 이른 날로 따짐). 빈 칸 = 빨간 "미확인". 약속일보다 늦으면 빨강 + 며칠, 14일 안이면 D-n */
 var TRK_F = ['date', 'pjShip', 'pjEta', 'pjAcc'];
 var TRK_LAB = { date: 'P\u004f 약속일', pjShip: '공장(GST) 예상 출하일', pjEta: '도착', pjAcc: '30% 승인' };
-/* 연도 없이 쓴 날짜("1/5")의 해 = 짝이 되는 날짜를 보고 고름(수주 190). 오늘만 보면 출하 2027.12.20 뒤 도착 "1/20" 이 2027.1.20(출하보다 11달 앞)으로 저장됐음.
- * after = 이 날 뒤에 올 날(출하 → 도착, 시작 → 끝), before = 이 날 앞에 올 날(도착 → 출하). 짝보다 90일까지 앞서거나 늦은 것은 "늦음"으로 보고 그 해 그대로. 연도를 쓴 글 · 날짜가 아닌 글은 친 그대로 돌려줌 */
+/* 연도 없이 쓴 날짜("1/5")의 해 = 오늘과 짝 날짜에 가장 어울리는 해(수주 190 · 193). 오늘만 보면 출하 2027.12.20 뒤 도착 "1/20" 이 2027.1.20(출하보다 11달 앞)으로, 짝만 보면 도착 2027.3.10 인 출하 "7/1" 이 지난여름으로 감.
+ * 해마다 "어긋난 날 수"를 더해 가장 작은 해: 오늘 석 달 앞 ~ 아홉 달 뒤, after(이 날 뒤에 올 날: 출하 → 도착, 시작 → 끝) 여섯 달 안, before(이 날 앞에 올 날: 도착 → 출하) 여섯 달 안. 짝을 조금 어긴 날(출하 2027.1.5, 도착 "12/28")은 그 해 그대로 = 경고로 보임(검사 F339).
+ * 연도를 쓴 글 · 날짜가 아닌 글은 친 그대로 돌려줌 */
 function dayNear(v, after, before) {
-  var x = String(v || '').replace(TRK_WD_RE, '$1').trim(), s = parseDateIn(x, now()); if (!s || s === parseDateIn(x, now() + 1500 * DAY)) return v;
-  if (after) return parseDateIn(x, Math.max(now(), after)) || s;
-  while (before) { var n = (+s.slice(0, 4) + 1) + s.slice(4), r = parseDateIn(n, now()) && parseRdd(n); if (!r || r.month || r.t > before + 90 * DAY) break; s = n; }
-  return s;
+  var x = String(v || '').replace(TRK_WD_RE, '$1').trim(), N = now(), s = parseDateIn(x, N); if (!s || s === parseDateIn(x, N + 1500 * DAY)) return v; if (!after && !before) return s;
+  var out = function (t, a, b) { return t < a ? a - t : t > b ? t - b : 0; }, Y = [N, after || N, before || N].map(function (t) { return new Date(t).getFullYear(); }), best = s, min = Infinity;
+  for (var y = Math.min.apply(null, Y) - 1; y <= Math.max.apply(null, Y) + 1; y++) {
+    var n = parseDateIn(y + s.slice(4), N), r = n && parseRdd(n); if (!r || r.month) continue;
+    var c = out(r.t, N - 90 * DAY, N + 275 * DAY) + (after ? out(r.t, after, after + 180 * DAY) : 0) + (before ? out(r.t, before - 180 * DAY, before) : 0); if (c < min) { min = c; best = n; }
+  }
+  return best;
 }
 /* 항차 날짜 칸의 짝: 도착 = 출하 뒤, 승인 = 도착 뒤, 출하 = 도착 앞. "1월"처럼 달만 써도 같은 해 */
 function trkNear(c, f, v) {
@@ -92,7 +96,7 @@ function trkLoose(v) {
   m = /(?:(\d{4})\s*년\s*)?(\d{1,2})\s*월\s*(초순|초|중순|중|하순|말|내|안|경)?/.exec(v);
   if (!m || +m[2] < 1 || +m[2] > 12) return null;
   var mo = +m[2], y = m[1] ? +m[1] : new Date(now()).getFullYear();
-  if (!m[1] && new Date(y, mo, 0).getTime() < now() - 90 * DAY) y++;   // 앞으로 올 날 규칙(10-model parseDateIn과 같음)
+  if (!m[1]) { if (new Date(y, mo, 0).getTime() < now() - 90 * DAY) y++; else if (new Date(y - 1, mo, 0).getTime() >= now() - 90 * DAY) y--; }   // 오늘 석 달 앞 ~ 아홉 달 뒤(10-model parseDateIn과 같음). 1월에 보는 "12월 말" = 지난달
   var d = /^중/.test(m[3] || '') ? 11 : /^(말|하순)$/.test(m[3] || '') ? 21 : 1;
   return { t: new Date(y, mo - 1, d).getTime(), ap: true };
 }

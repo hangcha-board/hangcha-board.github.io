@@ -25,11 +25,13 @@ function stWho(h) {
   if (k.length > 1 && companies().some(function (c) { return String(c.name || '').replace(/\s+/g, '').toLowerCase().indexOf(k) === 0; })) return 1;
   return ST_TAG.test(h) ? -1 : ST_IN.test(h) ? 1 : 0;
 }
+/* "누구: 말"의 누구. 시각의 ":"("고객 미팅 1/7 14:00")과 주소("https:")는 말머리가 아님(수주 193, 검사 F344) */
+function stSay(s) { var m = /^\s*([^\s\d:：][^:：\n]{0,11}?)\s*[:：]\s*\S/.exec(String(s || '')); return m && !/https?$/i.test(m[1]) && !(/\d$/.test(m[1]) && /[:：]\d$/.test(m[0])) ? m[1] : ''; }
 /* 하위로 적은 "일어난 일": "개발: 현실적으로 어려움" · "사양서 발송 완료". 헷갈리면 할 일로 봄(할 일이 상황 칸에 숨는 것이 더 나쁨, 검사 F314 "도면 받아야함" · "긴급: 견적서 재발송") */
 function stIsLog(t) {
   var s = stBare(t); if (!s || ST_OPEN.test(s)) return false;
-  var m = /^([^\s\d:：][^:：\n]{0,11}?)\s*[:：]\s*\S/.exec(s);
-  if (m && !/https?$/i.test(m[1])) { var w = stWho(m[1]); if (w > 0 || !w && !ST_ACT.test(s)) return true; }
+  var m = stSay(s);
+  if (m) { var w = stWho(m); if (w > 0 || !w && !ST_ACT.test(s)) return true; }
   return /(완료(함|됨)?|받음|왔음|보냄|보냈음|했음|됐음|[가-힣]\s?(함|됨|옴))$/.test(s);
 }
 /* 글 속 기한: "12/24까지" · "(기한 12/24)" · "24일까지" · "다음 주 월요일까지" · "이번 주 중으로". 상대 날짜는 적은 날(base) 기준. 여러 개면 안 지난 것 중 가장 이른 것 */
@@ -77,8 +79,8 @@ function stWaits(t) {
 var ST_US = /^(나|저|본인|우리|당사|영업팀?|해외\s?마케팅\S*|해마\S*|마케팅\S*)$/;
 var ST_IN = /내부|팀|개발|설계|생산|품질|물류|자재|구매|기술|재무|법무|품의|연구소|공장|차장|부장|과장|대리(?!점)|주임|상무|전무|실장|본부장/;
 function stTurnTxt(t) {
-  var s = String(t || ''), m = /^\s*([^\s\d:：][^:：\n]{0,11}?)\s*[:：]\s*\S/.exec(s);
-  if (m && !/https?$/i.test(m[1])) { if (ST_US.test(m[1])) return 'me'; return ST_IN.test(m[1]) ? 'in' : stWaits(s) || /고객/.test(m[1]) ? 'cu' : ''; }
+  var s = String(t || ''), m = stSay(s);
+  if (m) { if (ST_US.test(m)) return 'me'; return ST_IN.test(m) ? 'in' : stWaits(s) || /고객/.test(m) ? 'cu' : ''; }
   if (!stWaits(s)) return '';
   var a = s.search(ST_IN), b = s.search(/고객/); return a >= 0 && (b < 0 || a < b) ? 'in' : 'cu';
 }

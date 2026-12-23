@@ -638,7 +638,7 @@ body{letter-spacing:-.005em}
 .rail .rco .ri .n{margin-left:auto}
 .rail .rco .ri .radd{flex:none;display:inline-grid;place-items:center;width:15px;height:15px;margin-left:-4px;border-radius:3px;color:var(--accent);visibility:hidden;cursor:pointer}
 .rail .rco .ri .radd svg{width:10px;height:10px}
-.rail .rco .ri:hover .radd,.rail .rco .ri:focus-visible .radd{visibility:visible}
+.rail .rco .ri:hover .radd,.rail .rco .ri:focus-visible .radd{visibility:visible}.rail .rco .ri:hover .radd{transition:visibility 0s .15s!important}
 .rail .rco .ri .radd:hover{background:rgba(20,23,28,.08)}
 .rail .rin::placeholder{color:#8B8D98;font-weight:400}
 .rail .rin,.rail .rin:focus{border:0;border-bottom:2px solid var(--accent);border-radius:0;background:transparent;box-shadow:none;outline:0;caret-color:var(--accent)}
@@ -660,7 +660,7 @@ body{letter-spacing:-.005em}
 .rail .ri:has(.radd) .radd+.n{margin-left:auto}
 .rail .ri.k .radd{flex:none;display:inline-grid;place-items:center;width:15px;height:15px;margin-left:-4px;border-radius:3px;color:var(--accent);visibility:hidden;cursor:pointer}
 .rail .ri.k .radd svg{width:9px;height:9px}
-.rail .ri.k:hover .radd,.rail .ri.k:focus-visible .radd{visibility:visible}
+.rail .ri.k:hover .radd,.rail .ri.k:focus-visible .radd{visibility:visible}.rail .ri.k:hover .radd{transition:visibility 0s .15s!important}
 .rail .ri.k .radd:hover{background:rgba(20,23,28,.08)}
 .rail .ri.par,.rail .ri.par:hover{background:transparent;box-shadow:none}
 .rail .ri.par .tx{color:#1C2024}
@@ -729,7 +729,7 @@ body{letter-spacing:-.005em}
 .rail .ri.k .rdot.ud.inh[data-a]:is(.u-r,.u-y,.u-g):hover{box-shadow:inset 0 0 0 2.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
 .rfold>.ud[data-a]{position:absolute}
 .rfold>.ud.u-0{background:#fff}
-.rail .ri:hover .rfold>.ud.u-0,.rail .ri:focus-visible .rfold>.ud.u-0{visibility:visible}
+.rail .ri:hover .rfold>.ud.u-0,.rail .ri:focus-visible .rfold>.ud.u-0{visibility:visible}.rail .ri:hover .rfold>.ud.u-0{transition:visibility 0s .15s!important}
 /* 폭 맞추기 잴 때만(railFitW): 줄 안 칸 안 줄이고 오른쪽 몰기 풂 */
 .rail.rmeas .ri>*,.rail.rmeas .rsech>*,.rail.rmeas .rhd>*{flex:none!important;max-width:none!important;margin:0 0 0 4px!important}
 .rail.rmeas .ri .tx,.rail.rmeas .rsech .tx{overflow:visible!important;text-overflow:clip!important;width:auto!important;flex:none!important}
@@ -765,7 +765,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .bin:placeholder-shown{opacity:0}
 .bhead:hover .bin:placeholder-shown,.bin:focus:placeholder-shown{opacity:1}
 .bfull:placeholder-shown+.bdot{visibility:hidden}
-.bhead:hover .bdot{visibility:visible}
+.bhead:hover .bdot{visibility:visible}.bhead:hover .bdot{transition:visibility 0s .15s!important}
 .big .bttl{display:block;max-width:100%;min-width:3em;margin-left:-5px;padding:0 5px;border-radius:var(--r2);font:inherit;letter-spacing:inherit;line-height:28px;color:var(--c-text)}
 .mwrap{position:relative;display:flex;flex:1;min-width:0}
 .bmemo{flex:1;min-width:0;min-height:44px;max-height:135px;padding:7px 9px;border:0;border-radius:var(--r3);background:#fff;box-shadow:var(--e-card);font:inherit;font-size:var(--f-md);line-height:1.5;color:var(--c-text);resize:none}
@@ -779,7 +779,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .bmemo:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
 .mwrap>.mx{position:absolute;top:5px;right:5px;display:inline-grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--c-danger);visibility:hidden;cursor:pointer}
 .mwrap>.mx svg{width:9px;height:9px}
-.mwrap:hover>.bmemo:not(:placeholder-shown)+.mx{visibility:visible}
+.mwrap:hover>.bmemo:not(:placeholder-shown)+.mx{visibility:visible}.mwrap:hover>.bmemo:not(:placeholder-shown)+.mx{transition:visibility 0s .15s!important}
 .comemoin{display:flex;margin:2px 0 9px}
 .comemoin .mwrap{max-width:634px}
 
@@ -821,7 +821,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .comemo{position:relative}
 .comemo .nd{width:4px;height:4px;margin-left:3px;border-radius:50%;background:var(--c-accent)}
 .cohr>.coadd,.cohr>.comemo:not(.has),.cohr>.xdel{visibility:hidden}
-.cohr:hover>.coadd,.cohr:hover>.comemo,.cohr:hover>.xdel,.cohr:focus-within>.coadd,.cohr:focus-within>.comemo,.cohr:focus-within>.xdel{visibility:visible}
+.cohr:hover>.coadd,.cohr:hover>.comemo,.cohr:hover>.xdel,.cohr:focus-within>.coadd,.cohr:focus-within>.comemo,.cohr:focus-within>.xdel{visibility:visible}.cohr:hover>.coadd,.cohr:hover>.comemo,.cohr:hover>.xdel{transition:visibility 0s .15s!important}
 .cohr>.coadd{margin-left:auto}
 .cohr>.coadd,.cohr>.comemo{flex:none}
 .cohr>.coadd,.cohr>.comemo,.cohr>.xdel{order:2}      /* 접힌 업체: 이름 · 접힘 · 요약 다음에 도구 */
@@ -866,7 +866,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .c1 .foldtag{margin-left:5px}
 .ctools{display:inline-flex;align-items:center;gap:0;flex:none;margin-left:auto;padding-left:6px;visibility:hidden}
 .ctools.on{visibility:visible}
-.crow:hover>.cs .ctools,.cs:focus-within .ctools,.crow:hover>.cs .xdel,.cs:focus-within .xdel,.crow:hover>.cs .ltools>*,.cs:focus-within .ltools>*{visibility:visible}
+.crow:hover>.cs .ctools,.cs:focus-within .ctools,.crow:hover>.cs .xdel,.cs:focus-within .xdel,.crow:hover>.cs .ltools>*,.cs:focus-within .ltools>*{visibility:visible}.crow:hover>.cs .ctools,.crow:hover>.cs .xdel,.crow:hover>.cs .ltools>*{transition:visibility 0s .15s!important}
 .ctool.ic{width:var(--cT);height:18px;padding:0;justify-content:center;color:var(--s10)}
 .ctool.ic svg{width:11px;height:11px}
 .cedit{flex:1;min-width:0;margin:0 0 0 -5px;padding:2px 5px;border:0;border-radius:var(--r1);background:#fff;box-shadow:var(--e-focus);font:inherit;font-size:var(--f-lg);font-weight:600;letter-spacing:-.012em;line-height:20px;color:var(--c-text);resize:none;outline:0}
@@ -942,7 +942,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .fki:focus,.fvi:focus{outline:0;background:#fff;box-shadow:var(--e-focus)}
 .fdel{display:inline-grid;place-items:center;flex:none;width:17px;height:17px;padding:0;border:0;border-radius:3px;background:transparent;color:var(--red9);visibility:hidden;cursor:pointer}
 .fdel svg{width:9px;height:9px}
-.fr:hover .fdel,.fr:focus-within .fdel{visibility:visible}
+.fr:hover .fdel,.fr:focus-within .fdel{visibility:visible}.fr:hover .fdel{transition:visibility 0s .15s!important}
 .fed .qline{flex:none;height:21px;margin-top:2px;padding:0 3px;margin-left:-3px;border-radius:3px;box-shadow:inset 0 -1px 0 var(--s7)}
 .fed .qline::placeholder{color:var(--c-text3)}
 .fed .qline:focus{background:#fff;box-shadow:var(--e-focus)}
@@ -977,7 +977,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ud[data-a]:hover{box-shadow:0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
 .ud.inh[data-a]:hover{box-shadow:inset 0 0 0 2.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px color-mix(in srgb,var(--uc) 32%,transparent)}
 .ud.u-0[data-a]:hover{--uc:#80838D;box-shadow:inset 0 0 0 1.5px var(--uc),0 0 0 2px #fff,0 0 0 4.5px rgba(128,131,141,.22)}
-.crow:hover>.cs .ud.u-0,.cs:focus-within .ud.u-0,.cohr:hover .ud.u-0,.cohr:focus-within .ud.u-0,.btitle:hover .ud.u-0,.btitle:focus-within .ud.u-0{visibility:visible}
+.crow:hover>.cs .ud.u-0,.cs:focus-within .ud.u-0,.cohr:hover .ud.u-0,.cohr:focus-within .ud.u-0,.btitle:hover .ud.u-0,.btitle:focus-within .ud.u-0{visibility:visible}.crow:hover>.cs .ud.u-0,.cohr:hover .ud.u-0,.btitle:hover .ud.u-0{transition:visibility 0s .15s!important}
 @media (hover:hover) and (hover:none){.bd .ud.u-0{visibility:visible}}      /* 손가락 화면: 올릴 수가 없으니 판의 빈 원은 늘 보임 */
 
 /* ═════════ 줄: 세 칸 · 칸 홈 · 흐름 묶음 · 줄 타일 · 꼬리 단추 · 딱지 · 새 줄 칸 ═════════
@@ -1070,7 +1070,7 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ln.done .pw button{background:transparent;box-shadow:inset 0 0 0 1px var(--s5);color:var(--s10)}
 .pw .whow{position:relative;display:inline-flex;max-width:100%}
 .pw .whow button.wx{position:absolute;right:0;top:0;bottom:0;z-index:1;width:18px;height:auto;padding:0 5px 0 6px;border-radius:0 var(--r1) var(--r1) 0;background:linear-gradient(90deg,transparent,var(--s5) 8px);color:var(--red9);font-size:10px;justify-content:flex-end;visibility:hidden}
-.pw .whow:hover button.wx{visibility:visible}
+.pw .whow:hover button.wx{visibility:visible}.pw .whow:hover button.wx{transition:visibility 0s .15s!important}
 .pw .whow:hover .who.on{background:var(--s5);color:var(--s12)}
 
 /* 꼬리 단추: 줄 오른쪽 끝, 줄 안에 겹쳐 뜸(자리를 안 먹음).  [담당자 · 방식 · 하위] ┆ [넘기기] ┆ [✕]
@@ -1080,9 +1080,9 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .ln>.tail{position:absolute;top:3px;right:3px;z-index:2;display:flex;align-items:center;gap:1px;height:21px;padding:0 24px 0 11px;border-radius:var(--r1);background:transparent;pointer-events:none}
 .ln>.tail>*{visibility:hidden}
 .ln>.tail::after{content:'';position:absolute;right:0;top:1px;width:20px;height:20px;border-radius:var(--r1);background:radial-gradient(circle at 8px 13px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 13px 13px,var(--s9) 1.3px,transparent 1.7px),radial-gradient(circle at 18px 13px,var(--s9) 1.3px,transparent 1.7px),var(--lnbg);box-shadow:none;pointer-events:auto;visibility:hidden}
-.ln:hover>.tail::after{visibility:visible}
+.ln:hover>.tail::after{visibility:visible}{transition:visibility 0s .15s!important}
 .ln>.tail:hover{pointer-events:auto;background:linear-gradient(90deg,transparent,var(--lnbg) 14px)}
-.ln>.tail:hover>*{visibility:visible}
+.ln>.tail:hover>*{visibility:visible}.ln>.tail:hover>*{transition:visibility 0s .15s!important}
 .ln>.tail:hover::after{background:radial-gradient(circle at 8px 13px,var(--s8) 1.3px,transparent 1.7px),radial-gradient(circle at 13px 13px,var(--s8) 1.3px,transparent 1.7px),radial-gradient(circle at 18px 13px,var(--s8) 1.3px,transparent 1.7px),var(--s3);box-shadow:none}
 .tail .tg{display:inline-flex;align-items:center;gap:0}
 .tail button{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none;min-width:18px;height:20px;padding:0 3px;border:0;border-radius:var(--r1);background:transparent;color:var(--s11);font:inherit;font-size:11.5px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
@@ -1113,8 +1113,8 @@ svg.links{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:
 .popt span{font-size:var(--f-sm);color:var(--c-text2)}
 .popt:hover,.popt.top{background:var(--s3)}
 .popt.on{background:var(--a3)}
-.pdx{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:18px;height:18px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--red9);font-size:11px;line-height:18px;cursor:pointer;opacity:0}
-.popw:hover .pdx,.pdx:focus-visible{opacity:1}
+.pdx{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:18px;height:18px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--red9);font-size:11px;line-height:18px;cursor:pointer;visibility:hidden}
+.popw:hover .pdx,.popw:focus-within .pdx{visibility:visible}.popw:hover .pdx{transition:visibility 0s .15s!important}
 .pnone{padding:3px 6px;font-size:var(--f-sm);color:var(--c-text2)}
 .prow{display:flex;align-items:center;gap:5px}
 .prow .hint{font-size:var(--f-xs);color:var(--c-text2)}
@@ -1209,7 +1209,7 @@ textarea.qline,textarea.subin{display:block;height:auto;min-height:23px;padding:
 .sjinf .ifc[data-f="model"]{max-width:150px}
 .sjhd .ctools{position:absolute;right:23px;top:2px;z-index:2;padding-left:6px;background:#fff;border-radius:var(--r1)}   /* 올릴 때만 뜨는 단추: 자리를 비워 두지 않고 겹쳐서 (4절) */
 .sjhd>.xdel{margin-left:auto}
-.sjhd:hover .ctools,.sjhd:focus-within .ctools,.sjhd:hover>.xdel,.sjhd:focus-within>.xdel{visibility:visible}
+.sjhd:hover .ctools,.sjhd:focus-within .ctools,.sjhd:hover>.xdel,.sjhd:focus-within>.xdel{visibility:visible}.sjhd:hover .ctools,.sjhd:hover>.xdel{transition:visibility 0s .15s!important}
 .sjhd>.ctools+.xdel{position:relative;margin-left:auto}
 .sjhd>.ctools+.xdel::before{content:'';position:absolute;left:-6px;top:4px;bottom:4px;width:1px;background:var(--s6)}
 .sjhd .ctool:hover,.sjhd .pm:hover{background:var(--s3)}
@@ -1302,7 +1302,7 @@ textarea.qline,textarea.subin{display:block;height:auto;min-height:23px;padding:
 .sjok{font-size:var(--f-sm);font-weight:500;color:var(--grass11)}
 .sjst0{font-size:var(--f-sm);color:var(--c-text2)}
 .sjih>.xdel{flex:none}
-.sjih:hover>.xdel,.sjih:focus-within>.xdel{visibility:visible}
+.sjih:hover>.xdel,.sjih:focus-within>.xdel{visibility:visible}.sjih:hover>.xdel{transition:visibility 0s .15s!important}
 
 /* 줄 타일 (수주 앱에서 더 붙는 것) */
 .sjw{flex:none;min-width:35px;height:15px;margin:2px 2px 0 0;padding:0 5px;text-align:center;border:0;border-radius:4px;font:inherit;font-size:var(--f-xs);font-weight:600;letter-spacing:-.01em;line-height:15px;white-space:nowrap;cursor:pointer}
@@ -1352,7 +1352,7 @@ button.sjw:hover{filter:brightness(.95)}
 .main.sj .sjsl.sjnew{background:#fff;box-shadow:0 0 0 1px var(--s5)}
 .main.sj .sjsl::placeholder{color:var(--c-faint)}
 .main.sj .sjsr .sjx{position:absolute;top:3px;right:3px;width:18px;height:18px;visibility:hidden;color:var(--red9);font-size:12px;line-height:18px}
-.main.sj .sjsr:hover .sjx{visibility:visible}
+.main.sj .sjsr:hover .sjx{visibility:visible}.main.sj .sjsr:hover .sjx{transition:visibility 0s .15s!important}
 .main.sj .sjsr:has(textarea:focus) .sjx{visibility:hidden}
 .main.sj .sjsr.delmark{outline-offset:0}
 .sjmore{align-self:flex-start;height:17px;padding:0 5px;margin-left:-5px;border:0;border-radius:var(--r1);background:transparent;font:inherit;font-size:11.5px;font-weight:500;color:var(--a11);cursor:pointer}
@@ -1546,7 +1546,7 @@ html.sj .rail .ri:is(.on,.k.cur) .pjktag{background:var(--k-nav-on-sel)!importan
 .main.sj .pjty.t-contact{background:var(--u-y-soft);color:#8a6100}
 .main.sj .pjfx{font-size:11px;color:var(--a9,#3730aa);white-space:nowrap}
 .main.sj .pjx{position:absolute;right:0;top:1px;width:17px;height:17px;padding:3px;border:0;border-radius:3px;background:transparent;color:var(--u-r);cursor:pointer;visibility:hidden}
-.main.sj .pjr:hover .pjx{visibility:visible}
+.main.sj .pjr:hover .pjx{visibility:visible}.main.sj .pjr:hover .pjx{transition:visibility 0s .15s!important}
 .main.sj .pjr:has(.pjx:hover){box-shadow:0 0 0 1.5px var(--u-r);border-radius:3px}
 .main.sj .pjx svg{width:12px;height:12px}
 .main.sj .pjsg{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 3px 45px}
@@ -1662,7 +1662,7 @@ html.sj .rail .ri:is(.on,.k.cur) .pjktag{background:var(--k-nav-on-sel)!importan
 .pjktag.k-parts{background:#ebf2e8;color:#3f5e38}
 /* 연결하기(사용자 12/17 "연결 버튼 어딨냐"): ⋯까지 안 가도 줄에 올리면 ⋯ 바로 왼쪽에 보임. 글 위에 겹쳐 뜸(자리 안 먹음). ⋯를 펼치면 펼친 줄 안에 같은 단추 */
 .main.sj .ln>.sjlkw{display:flex;position:absolute;top:3px;right:24px;z-index:3;visibility:hidden}
-.main.sj .ln:hover>.sjlkw{visibility:visible}
+.main.sj .ln:hover>.sjlkw{visibility:visible}.main.sj .ln:hover>.sjlkw{transition:visibility 0s .15s!important}
 .main.sj .ln:has(>.tail:hover)>.sjlkw,.main.sj .ln.editing>.sjlkw,.main.sj .linking .ln>.sjlkw{visibility:hidden}
 .main.sj .sjlkw :is(.sjlk,.tsame){display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 5px;border:0;border-radius:var(--r1);background:var(--lnbg,#fff);box-shadow:none;color:var(--c-accent-t);font:inherit;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer}
 .main.sj .sjlkw :is(.sjlk,.tsame):hover{background:var(--a3)}
@@ -1671,7 +1671,7 @@ html.sj .rail .ri:is(.on,.k.cur) .pjktag{background:var(--k-nav-on-sel)!importan
 .main.sj .linkbar{position:fixed;left:50%;bottom:17px;transform:translateX(-50%);z-index:60;margin:0;max-width:min(669px,calc(100vw - 24px));box-shadow:0 8px 24px rgba(20,20,32,.18),0 0 0 1px var(--a6)}
 /* ◆ 이슈 머리줄도 같은 연결하기(올리면 ✕ 옆에 보임) */
 .main.sj .sjih>.sjlk{flex:none;display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 5px;border:0;border-radius:var(--r1);background:transparent;color:var(--c-accent-t);font:inherit;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;visibility:hidden}
-.main.sj .sjih:hover>.sjlk,.main.sj .sjih:focus-within>.sjlk{visibility:visible}
+.main.sj .sjih:hover>.sjlk,.main.sj .sjih:focus-within>.sjlk{visibility:visible}.main.sj .sjih:hover>.sjlk{transition:visibility 0s .15s!important}
 .main.sj .sjih>.sjlk:hover{background:var(--a3)}
 .main.sj .sjih>.sjlk .ti svg{display:block;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* 좁은 줄(하위 줄 등)에선 연결 단추를 고리 그림만(글 누를 자리를 덜 가림). 이름은 마우스 올리면 */
@@ -1727,7 +1727,7 @@ html:has(.main.sj) .rail .ri.k{position:relative;gap:4px;padding-left:6px}   /* 
 html:has(.main.sj) .rail .ri.k .pjktag{margin-right:0}
 html:has(.main.sj) .rail .ri.k>.ud{position:absolute;left:-6px;top:50%;margin-top:-3px}   /* 급한 점 = 가지 선 끝 위(자리 안 차지), 표시 없으면 올렸을 때만 */
 html:has(.main.sj) .rail .ri.k>.ud.u-0{visibility:hidden}
-html:has(.main.sj) .rail .ri.k:hover>.ud.u-0,html:has(.main.sj) .rail .ri.k:focus-visible>.ud.u-0{visibility:visible}   /* 항차 줄: 가지 선 바로 뒤 작은 회색 "1항차" → CHI → 모델 */
+html:has(.main.sj) .rail .ri.k:hover>.ud.u-0,html:has(.main.sj) .rail .ri.k:focus-visible>.ud.u-0{visibility:visible}html:has(.main.sj) .rail .ri.k:hover>.ud.u-0{transition:visibility 0s .15s!important}   /* 항차 줄: 가지 선 바로 뒤 작은 회색 "1항차" → CHI → 모델 */
 .rail .ri.k.cur .rlotn{color:#60646c}
 .rail .ri.k .rlotn.one{padding:0 3px;border:1px solid #c9cbd3;border-radius:3px;line-height:14px}   /* \ud56d\ucc28 하나 = 테 두른 "단일"(사용자 12/19) */
 .rail .ri.k .tx.need{color:#ab6400;font-weight:600}   /* P\u004f 번호 비면 "확인 필요"(눈에 띄는 색) */
@@ -1770,7 +1770,7 @@ html:has(.main.sj){--rail-w:256px}
 .main.sj .sjcob .sjbody{margin-top:0}
 .main.sj .sjcob .sjbl{font-weight:600;color:var(--c-text)}
 /* 급한 점: 수주 카드 머리에 올리면 빈 점이 보임(원래 앱 .cs와 같은 규칙) */
-.main.sj .crow:hover>.sjhd .ud.u-0,.main.sj .crow:focus-within>.sjhd .ud.u-0{visibility:visible}
+.main.sj .crow:hover>.sjhd .ud.u-0,.main.sj .crow:focus-within>.sjhd .ud.u-0{visibility:visible}.main.sj .crow:hover>.sjhd .ud.u-0{transition:visibility 0s .15s!important}
 /* 12/18 사무용: 출하일 · 도착 희망일 묶음과 P/O · 장비 · 현장 묶음을 자리가 있으면 한 줄에(좁으면 저절로 다음 줄) */
 .main.sj .crow>.pjdates{display:inline-flex;vertical-align:top;margin-right:4px}
 .main.sj .crow>.pjtiles:not(.pjsub){display:inline-flex;vertical-align:top;max-width:100%}
@@ -2130,7 +2130,7 @@ html.sj.pres .bscroll .apic0{display:none!important}
 .main.sj .sjsr .sjsdt{position:absolute;top:3px;right:21px;display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;border-radius:3px;background:transparent;color:var(--s10);visibility:hidden;cursor:pointer}
 .main.sj .sjsr .sjsdt svg{width:11px;height:11px}
 .main.sj .sjsr .sjsdt:hover{background:var(--s4);color:var(--s12)}
-.main.sj .sjsr:hover .sjsdt{visibility:visible}
+.main.sj .sjsr:hover .sjsdt{visibility:visible}.main.sj .sjsr:hover .sjsdt{transition:visibility 0s .15s!important}
 .main.sj .sjsr:has(textarea:focus) .sjsdt{visibility:hidden}
 
 /* ───────── 항차 날짜 칸 (P/O 머리 선적 띠 · 65-pohead.css) ─────────
@@ -2195,7 +2195,7 @@ input[aria-invalid="true"]{box-shadow:0 0 0 2px var(--red9)!important;background
 .tplb:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--a8)}
 .tplb kbd{height:14px;line-height:14px;min-width:13px}
 .mq .tplb{right:10px}
-.apqw:hover>.tplb,.apqw:focus-within>.tplb,.qlw:hover>.tplb,.qlw:focus-within>.tplb,.mq:hover>.tplb,.mq:focus-within>.tplb{visibility:visible}
+.apqw:hover>.tplb,.apqw:focus-within>.tplb,.qlw:hover>.tplb,.qlw:focus-within>.tplb,.mq:hover>.tplb,.mq:focus-within>.tplb{visibility:visible}.apqw:hover>.tplb,.qlw:hover>.tplb,.mq:hover>.tplb{transition:visibility 0s .15s!important}
 .apqw:has(textarea:not(:placeholder-shown))>.tplb,.qlw:has(textarea:not(:placeholder-shown))>.tplb,.mq:has(textarea:not(:placeholder-shown))>.tplb{visibility:hidden}
 .linking .tplb,.dragging .tplb{display:none}
 @media (hover:hover) and (hover:none){.apqw:focus-within>.tplb,.qlw:focus-within>.tplb,.mq:focus-within>.tplb{visibility:visible}}
@@ -2385,7 +2385,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 /* 모델 빼기: 올리면 그 줄에 빨간 테(지울 범위 미리 보기) */
 .poh .pohx{flex:none;align-self:start;display:inline-grid;place-items:center;visibility:hidden;width:20px;height:20px;margin:31px 0 0 2px;padding:0;border:0;border-radius:4px;background:none;color:var(--sj-ink4);cursor:pointer}
 .poh .pohx svg{width:10px;height:10px}
-.poh .pomc:hover>.pohx,.poh .pomc:focus-within>.pohx{visibility:visible}
+.poh .pomc:hover>.pohx,.poh .pomc:focus-within>.pohx{visibility:visible}.poh .pomc:hover>.pohx{transition:visibility 0s .15s!important}
 .poh .pohx:hover{background:var(--sj-bad-bg);color:var(--sj-bad)}
 .poh .pomc:has(.pohx:hover){outline:1.5px solid var(--sj-bad);outline-offset:-1px;border-radius:6px}
 @supports not (grid-template-columns:subgrid){ .poh .pombx{display:block} .poh .pomhd{display:flex;gap:78px} .poh .pomc{display:flex} }
@@ -2563,7 +2563,7 @@ select.pgsel{appearance:none;-webkit-appearance:none;cursor:pointer}
 .remlist :is(.remdel,.remspec){flex:none;font-size:11px;white-space:nowrap}
 .remlist .remspec{color:var(--sj-ink3,#6b7280)}
 .remlist .remdel{visibility:hidden;color:var(--sj-bad,#b42318)}
-.remlist .remr:hover .remdel{visibility:visible}
+.remlist .remr:hover .remdel{visibility:visible}.remlist .remr:hover .remdel{transition:visibility 0s .15s!important}
 @media (hover:hover) and (hover:none),(pointer:coarse){.remlist .remr{padding:8px 10px}.remlist .remr .remdel{visibility:visible;padding:6px 0 6px 10px;margin:-6px 0}}   /* 손가락 = 올릴 수 없으니 늘 보임 */
 /* 우클릭 메뉴 = 머리글(업체 · PO · 줄 이름) 없이 항목만(12/19 밤 사용자 "누가 업체명 넣으래?") */
 html:has(.main.sj) .pop:is(.ipop,.blkpop,.sjpop)>.ph{display:none}
@@ -3483,6 +3483,7 @@ span.stw{display:block;cursor:default}
 .poh .sudfixed .podone{margin:0}
 .poh .posuc .sudfixed[data-a]{cursor:pointer}.poh .posuc .sudfixed[data-a]:hover{box-shadow:inset 0 0 0 1px #8cc7a0}
 .poh .sudfixed b{font-size:11.5px;font-weight:600}
+.poh .sudfixed.rev,.sudpop .sudfixed.rev{background:none;color:var(--red11)}.sudfixed .sudrev{white-space:nowrap}   /* 끝이 시작보다 앞(수주 193) */
 .poh .posudc{gap:6px}
 .poh .posud{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 2px;border:0;background:none;font:inherit;font-size:12px;font-weight:500;color:var(--k-link,#0a5cff);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--k-link-ul,rgba(10,92,255,.35));white-space:nowrap;cursor:pointer}
 .poh .posud:hover{text-decoration-color:var(--k-link,#0a5cff)}
@@ -3545,7 +3546,7 @@ html.sj .sudpop .sudr.sub textarea.pgi.pota{min-height:24px;padding:2px 7px;font
 .sudpop .sudplan .sudr.ok textarea.pgi{color:var(--sj-ink3);text-decoration:line-through;text-decoration-color:rgba(104,112,128,.5)}
 /* 줄 단추: 마우스를 올린 줄에만, × 위 = 지워질 줄에 빨간 테 */
 .sudpop .sudact{display:flex;align-items:center;justify-content:flex-end;gap:2px;min-height:26px;visibility:hidden}
-.sudpop .sudr:hover .sudact,.sudpop .sudr:focus-within .sudact{visibility:visible}
+.sudpop .sudr:hover .sudact,.sudpop .sudr:focus-within .sudact{visibility:visible}.sudpop .sudr:hover .sudact{transition:visibility 0s .15s!important}
 .sudpop .sudsb{height:22px;padding:0 6px;border:0;border-radius:4px;background:none;font:inherit;font-size:12px;color:var(--sj-ink3);white-space:nowrap;cursor:pointer}
 .sudpop .sudsb:hover{background:var(--sj-hover);color:var(--sj-ink)}
 .sudpop .sudx{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;padding:0;border:0;border-radius:4px;background:none;color:var(--sj-ink3);cursor:pointer}
@@ -3680,7 +3681,7 @@ html.pres .ln.blankln{display:none!important}
 .tkp .ln>.tail{position:relative;top:0;right:0;order:1;flex:none;width:0;height:20px;margin:-2px 0 -2px -5px;padding:0;justify-content:flex-end;background:none!important}
 .tkp .ln>.tail>*{flex:none}
 .tkp .ln:hover>.tail{pointer-events:auto}
-.tkp .ln:hover>.tail>*{visibility:visible;background:var(--sj-fill)}
+.tkp .ln:hover>.tail>*{visibility:visible;background:var(--sj-fill)}.tkp .ln:hover>.tail>*{transition:visibility 0s .15s!important}
 .tkp .ln:hover>.tail>:first-child{box-shadow:-8px 0 6px -2px var(--sj-fill)}
 .tkp .ln>.tail .tt{display:none!important}
 .tkp .ln>.tail .ti{display:inline-grid!important}
@@ -3706,7 +3707,7 @@ html.sj .main.sj .mapl .ln:is(.subl,.sjif)::after{left:-12px;width:11px}
 .mapl .ln.ln>.tail{position:relative;top:0;right:0;z-index:5;order:1;flex:none;width:0;height:20px;margin:-2px 0 -2px -6px;padding:0;gap:0;justify-content:flex-end;background:none}
 .mapl .ln>.tail>*{flex:none}
 .mapl .ln:hover>.tail{pointer-events:auto}
-.mapl .ln:hover>.tail>*{visibility:visible;background:var(--lnbg)}
+.mapl .ln:hover>.tail>*{visibility:visible;background:var(--lnbg)}.mapl .ln:hover>.tail>*{transition:visibility 0s .15s!important}
 .mapl .ln.ln>.tail button{min-width:17px;width:17px;padding:0}
 .mapl .ln>.apdts{order:2}
 /* 모듈 틀 카드: 날짜 자리(68)를 늘 비워 두고, 올리면 날짜 대신 그 자리에 단추 → 글도 안 가리고 줄도 안 움직임(틀의 날짜는 눌러 고치는 값이 아님) */
@@ -4044,7 +4045,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .pbpop .pbt:focus{background:#fff;box-shadow:var(--e-focus)}
 .pbpop .pbto{flex:none;height:21px;padding:0 5px;font-size:10.5px;visibility:hidden}
 .pbpop .pbx{flex:none;width:18px;height:21px;visibility:hidden;color:var(--red9,#e5484d)}
-.pbpop .pbr:hover .pbto,.pbpop .pbr:hover .pbx{visibility:visible}
+.pbpop .pbr:hover .pbto,.pbpop .pbr:hover .pbx{visibility:visible}.pbpop .pbr:hover .pbto,.pbpop .pbr:hover .pbx{transition:visibility 0s .15s!important}
 .pbpop .pbq{margin-top:3px}
 .pbpop .pbq::placeholder{color:var(--c-faint)}
 .pbpop .pbq:focus{background:#fff;box-shadow:var(--e-focus)}
@@ -4228,10 +4229,10 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 .mnm:hover{background:var(--c-hover);color:var(--ink)}
 .mhd .cedit.mnmin,.bd .mhd textarea.inp.cedit{flex:1;min-width:0;height:auto;min-height:23px;margin:-2px 0 -2px -5px;padding:3px 5px;border:0;border-radius:var(--r1);background:#fff;box-shadow:var(--e-focus);font:inherit;font-size:var(--f-lg);font-weight:600;line-height:20px;resize:none;outline:0}
 .mhd .ud.nmd{flex:none;margin:0 -2px}
-.mcard:hover .ud.u-0,.mhd:focus-within .ud.u-0{visibility:visible}
+.mcard:hover .ud.u-0,.mhd:focus-within .ud.u-0{visibility:visible}.mcard:hover .ud.u-0{transition:visibility 0s .15s!important}
 .mco{flex:0 1 auto;min-width:0;align-self:center;min-height:17px;padding:0 5px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--s7);color:var(--s11);font-size:var(--f-xs);font-weight:500;line-height:17px;text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .mhd>.xdel{margin-left:auto;visibility:hidden}
-.mcard:hover .mhd>.xdel,.mhd:focus-within>.xdel{visibility:visible}
+.mcard:hover .mhd>.xdel,.mhd:focus-within>.xdel{visibility:visible}.mcard:hover .mhd>.xdel{transition:visibility 0s .15s!important}
 
 .mkbody{flex:1;display:flex;flex-direction:column;gap:1px;padding:6px 6px 2px}
 .bd .mcard .cell{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:0;border-radius:0;background:transparent}
@@ -4330,7 +4331,7 @@ html.dragging,html.dragging *{cursor:grabbing !important;user-select:none !impor
 /* 간단 버전 목록 + (업체 줄 +와 같은 모양 · 올렸을 때만) · 맨 아래 "+ 새 카드" · 업체 고르기 */
 .rail .rsech .radd,.rail .rmini .radd{flex:none;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:3px;color:var(--accent);visibility:hidden;cursor:pointer}
 .rail .rsech .radd svg,.rail .rmini .radd svg{width:10px;height:10px}
-.rail .rsech:hover .radd,.rail .rsech:focus-visible .radd,.rail .rmini:hover .radd,.rail .rmini:focus-visible .radd{visibility:visible}
+.rail .rsech:hover .radd,.rail .rsech:focus-visible .radd,.rail .rmini:hover .radd,.rail .rmini:focus-visible .radd{visibility:visible}.rail .rsech:hover .radd,.rail .rmini:hover .radd{transition:visibility 0s .15s!important}
 .rail .rsech .radd:hover,.rail .rmini .radd:hover{background:rgba(20,23,28,.08)}
 /* 12/18 촘촘해진 뒤: +가 머리 한가운데 오면 접으려고 누를 때 새 카드가 생김 → +는 오른쪽 숫자 바로 앞(글 칸이 남는 폭을 다 씀) */
 .rail .rsech .tx{flex:1 1 auto}
@@ -5026,7 +5027,7 @@ html.sj.rd :is(.rail .ri .n,.pono,.pobn,.spno,.tkpn,.rail .ri .rno){user-select:
 /* 펼친(겹쳐 뜬) 목록의 손잡이는 닫는 쪽 화살표(검사 F091) */
 html.sj.rd.railpeek .rgrip svg{transform:scaleX(-1)}
 /* PO 머리 줄에서도 급한 정도를 처음 매길 수 있게: 올리면 빈 동그라미(검사 F133) */
-@media (hover:hover){ html.sj.rd .poh .pohd:hover .ud.u-0[data-a],html.sj.rd .poh .pohd .ud.u-0[data-a]:focus-visible{visibility:visible;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)} }
+@media (hover:hover){ html.sj.rd .poh .pohd:hover .ud.u-0[data-a],html.sj.rd .poh .pohd .ud.u-0[data-a]:focus-visible{visibility:visible;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}html.sj.rd .poh .pohd:hover .ud.u-0[data-a]{transition:visibility 0s .15s!important} }
 @media (max-width:700px),(pointer:coarse){ html.sj.rd:has(.pop) .udbar{display:none} }   /* 폰: 메뉴가 떠 있는 동안 "뒤로 | 앞으로" 띠가 맨 아래 "삭제하기" 를 덮지 않게(검사 F173) */
 
 /* ───────── P/O 한 줄(.apr.rdb) = [정보 표 | 그 P/O 할 일] (66-tkp.js rdRowHtml) ─────────
@@ -5287,8 +5288,8 @@ html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-he
 .main.rdon .poh .pomc .poprcq::before{content:'?';font-size:11px;font-weight:700;line-height:16px}
 .main.rdon .poh .pomc .poprcq:hover{border-color:var(--rd-ink);color:var(--rd-ink)}
 /* 모델 빼기 = 줄 번호 옆, 올렸을 때만 */
-.main.rdon .poh .pomc>.pohx{position:absolute;left:36px;right:auto;top:5px;z-index:2;width:18px;height:18px;margin:0;opacity:0}
-.main.rdon .poh .pomc:hover>.pohx,.main.rdon .poh .pomc>.pohx:focus-visible{opacity:1}
+.main.rdon .poh .pomc>.pohx{position:absolute;left:36px;right:auto;top:5px;z-index:2;width:18px;height:18px;margin:0;visibility:hidden}
+.main.rdon .poh .pomc:hover>.pohx{visibility:visible}.main.rdon .poh .pomc:hover>.pohx{transition:visibility 0s .15s!important}
 /* 2줄: 사양 · 3줄: PLM Code.
  *   칠러: 채널 표(채널별 위치 · 온도 · 제어 · Switching) = 우리 장비 쪽. 칸 폭을 윗줄 격자와 같게(모델명 = 채널 n + 위치 / 채널 수 + 수량 = 온도 / 단가 = 제어 / 금액 = Switching) → 세로 줄이 맞음
  *         연결(채널이 어디에 물리는지) · 확인 필요 메모 = Main Tool 쪽(장비명 아래)
@@ -5582,9 +5583,9 @@ html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-he
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomhd{display:flex;padding-left:74px}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomhd>.pomgt.t{display:none}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomc>.pohx{left:auto;right:5px;top:4px}
-.main.rdon .poh .pomc:focus-within>.pohx{opacity:1}
+.main.rdon .poh .pomc:focus-within>.pohx{visibility:visible}
 /* 손가락 화면: 줄 ✕ 는 그 모델 칸에 들어가 있을 때만 보이고, 보일 때만 눌림. 안 보이는 ✕ 가 탭을 받아 모델이 지워졌음(190, 검사 F240) */
-@media (pointer:coarse){.main.rdon .poh .pomc:not(:focus-within)>.pohx{opacity:0;pointer-events:none}}   /* (hover:none) 은 수주 묶음에서 꺼짐(build.js) */
+@media (pointer:coarse){.main.rdon .poh .pomc:not(:focus-within)>.pohx{visibility:hidden;pointer-events:none}}   /* (hover:none) 은 수주 묶음에서 꺼짐(build.js) */
 /* 비고 = 윗줄 바로 아래 한 줄(이름표 | 글) */
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomg .pomhl>.poc.pomxc{grid-column:m / end;grid-row:2;display:flex;flex-direction:row;align-items:flex-start;padding:0 8px 2px 0}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomc .poc.pomxc>.pok{display:block;flex:none;height:auto;margin:0;padding:0 5px 0 9px;font-size:11.5px;font-weight:500;line-height:26px;color:var(--rd-ink3);white-space:nowrap}
@@ -5896,7 +5897,8 @@ html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-he
   /* 글 한 줄 + 딱지 한 줄로 놓인 줄(40-tasks.css): 딱지의 눌리는 자리가 윗줄 글을 덮지 않게 위로는 안 넓힘(r23, 검사 F177) */
   html.rd .main .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc)) :is(.apcd,.apdd,.who,.sjdate,.sjw,.appic,.tdate)::after{inset:0 -3px -7px}
   html.sj.rd .main .ln.ln>input[type=checkbox]{position:relative}
-  html.sj.rd .main .ln.ln>input[type=checkbox]::after{content:"";position:absolute;inset:-8px -4px -8px -10px}   /* 할 일 체크 칸 13×13 → 눌리는 자리 27×29(r20, 검사 F138: 살짝 빗나가면 체크 대신 글 고치기가 열렸음) */
+  html.sj.rd .main .ln.ln>input[type=checkbox]::after{content:"";position:absolute;inset:-8px 0 -8px -10px}   /* 할 일 체크 칸 13×13 → 눌리는 자리 23×29. 오른쪽(글 첫 글자 쪽)으로는 안 넓힘 = 글을 누르면 글 고치기(수주 193, 검사 F335. r20, 검사 F138: 살짝 빗나가면 체크 대신 글 고치기가 열렸음) */
+  html.sj.rd .main .ln.ln>.tx:active{--tap:1}   /* 크롬은 손가락 자리 가까이의 "누를 수 있는 것"으로 누름을 당겨 줌. 글은 누를 수 있는 것으로 안 쳐서 글 첫 글자를 눌러도 체크로 갔음 → :active 규칙이 있으면 글도 누를 수 있는 것으로 침(값은 아무 데도 안 씀). 수주 193, 검사 F335 */
   html.rd .main .poprcq::after{left:0}   /* 왼쪽에 붙은 "공정 ▾" 칸의 끝을 안 가로챔(r19, 검사 F235) */
   html.rd .main .ud[data-a]::before{content:"";position:absolute;inset:-12px -12px -12px 0}
   html.rd .main.rdon:is(.rdn,.rdv) .poh .pohend>.ud[data-a]{margin-left:9px}

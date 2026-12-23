@@ -313,6 +313,7 @@ function parseDateIn(v, today, past) {
   var at = new Date(y, +m[1] - 1, +m[2]).getTime();
   if (past) { if (at > t0 + 7 * 864e5) r = mk(y - 1, +m[1], +m[2]); }
   else if (at < t0 - 90 * 864e5) r = mk(y + 1, +m[1], +m[2]);
+  else if (new Date(y - 1, +m[1] - 1, +m[2]).getTime() >= t0 - 90 * 864e5) r = mk(y - 1, +m[1], +m[2]) || r;   // 1월에 적은 "12/28" = 지난주(수주 193, 검사 F342. 전에는 열한 달 뒤로 갔음)
   return r;
 }
 /* 글 맨 앞 날짜(10/12 · 10.12 · 26.10.12 · 2026-10-12, 뒤가 띄어쓰기나 끝)를 연도까지 2026.10.12로. 날짜가 아니면 그대로 */

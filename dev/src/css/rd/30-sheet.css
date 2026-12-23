@@ -120,8 +120,8 @@
 .main.rdon .poh .pomc .poprcq::before{content:'?';font-size:11px;font-weight:700;line-height:16px}
 .main.rdon .poh .pomc .poprcq:hover{border-color:var(--rd-ink);color:var(--rd-ink)}
 /* 모델 빼기 = 줄 번호 옆, 올렸을 때만 */
-.main.rdon .poh .pomc>.pohx{position:absolute;left:36px;right:auto;top:5px;z-index:2;width:18px;height:18px;margin:0;opacity:0}
-.main.rdon .poh .pomc:hover>.pohx,.main.rdon .poh .pomc>.pohx:focus-visible{opacity:1}
+.main.rdon .poh .pomc>.pohx{position:absolute;left:36px;right:auto;top:5px;z-index:2;width:18px;height:18px;margin:0;visibility:hidden}
+.main.rdon .poh .pomc:hover>.pohx{visibility:visible}
 /* 2줄: 사양 · 3줄: PLM Code.
  *   칠러: 채널 표(채널별 위치 · 온도 · 제어 · Switching) = 우리 장비 쪽. 칸 폭을 윗줄 격자와 같게(모델명 = 채널 n + 위치 / 채널 수 + 수량 = 온도 / 단가 = 제어 / 금액 = Switching) → 세로 줄이 맞음
  *         연결(채널이 어디에 물리는지) · 확인 필요 메모 = Main Tool 쪽(장비명 아래)
