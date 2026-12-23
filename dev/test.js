@@ -6895,6 +6895,34 @@ T['수주 201: 찾기 날짜는 보이는 꼴로 — ◆ 줄은 2026.12.18, 찾�
   assert.ok(await p.evaluate(() => { const b = document.querySelector('.sudet'); return b.scrollHeight > b.clientHeight + 100; }), '창이 굴러야 하는 만큼 긺'); assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 202: 상세일정 창 — 고치고 바로 다른 칸을 누르면 그 칸에 써짐 · 창 자리 그대로(F459) · Enter 는 체크 칸을 건너뜀(F460) · 맨 아랫줄에 쓰고 Enter = 새 줄, 비운 채 나가면 사라짐'] = async () => {
+  for (const o of [{ viewport: { width: 1504, height: 700 } }, { viewport: { width: 1194, height: 834 }, touch: true }]) {
+    const d = seed195(), l = d.cases.find(c => c.id === 'a2l0'), W = '.sudpop '; l.suCrew = [{ t: '가팀', n: '2', nm: '이름가' }, { t: '나팀', n: '1', nm: '이름나' }]; l.suPlan = Array.from({ length: 14 }, (_, i) => ({ t: '계획 ' + (i + 1) }));
+    const h = await open195(Object.assign({ doc: d }, o)), p = h.page, hit = async (fk) => { const b = await h.fk(fk).boundingBox(); if (o.touch) await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await h.Z(150); };
+    const at = () => p.evaluate(() => document.activeElement.getAttribute('data-fk') || document.activeElement.tagName), top = () => p.evaluate(() => Math.round(document.querySelector('.sudet').scrollTop)), plan = async () => (await h.kase('a2l0')).suPlan.map(x => (x.ok ? '✓' : '') + x.t), P = (i) => 'sup-a2l0-' + i + '-t';
+    await p.locator('.posud[data-id="a2l0"]').first().click(); await h.Z(400);
+    /* 이어 친 글 = 누른 칸, 창은 굴려 둔 자리 */
+    await p.evaluate(() => { document.querySelector('.sudet').scrollTop = 120; }); await h.Z(80); const t0 = await top(); assert.ok(t0 > 60, '창이 굴러야 함 ' + t0);
+    await hit(P(6)); await p.keyboard.press('End'); await p.keyboard.type('Q'); await hit(P(9)); assert.equal(await at(), P(9)); assert.equal(await top(), t0, '창 자리'); await p.keyboard.press('End'); await p.keyboard.type('Z'); await hit(P(7)); let L = await plan(); assert.deepEqual([L[6], L[9]], ['계획 7Q', '계획 10Z']); await p.keyboard.press('Escape');
+    await p.evaluate(() => { document.querySelector('.sudet').scrollTop = 0; }); await h.Z(80); await hit('suc-a2l0-0-nm'); await p.keyboard.press('End'); await p.keyboard.type('1'); await hit('suc-a2l0-1-nm'); assert.equal(await at(), 'suc-a2l0-1-nm'); await p.keyboard.press('End'); await p.keyboard.type('2'); await p.keyboard.press('Escape');
+    const own = await h.fk('suc-a2l0-0-t').evaluate(e => [...e.options].find(x => /직접 입력/.test(x.text)).value); await h.fk('suc-a2l0-0-t').selectOption(own); await h.Z(200); await p.keyboard.type('다른팀'); await hit('suc-a2l0-1-nm'); assert.equal(await at(), 'suc-a2l0-1-nm', '팀 직접 입력 뒤'); await p.keyboard.press('Escape');
+    let c = await h.kase('a2l0'); assert.deepEqual([c.suCrew[0].t, c.suCrew[0].nm, c.suCrew[1].nm], ['다른팀', '이름가1', '이름나']);
+    /* Enter = 아랫줄 글 칸, Tab 은 체크 칸도 */
+    await hit(P(0)); await p.keyboard.press('Control+a'); await p.keyboard.type('첫 줄'); await p.keyboard.press('Enter'); await h.Z(150); assert.equal(await at(), P(1)); await p.keyboard.type('현장 도착'); await p.keyboard.press('Enter'); await h.Z(150); assert.equal(await at(), P(2)); L = await plan(); assert.deepEqual(L.slice(0, 3), ['첫 줄', '현장 도착', '계획 3']); await p.keyboard.press('Tab'); await h.Z(120); assert.equal(await at(), 'sup-a2l0-3-ok');
+    /* 글이 있던 맨 아랫줄 = 저장만 하고 나옴(이어 친 글이 안 덮음) */
+    await h.fk(P(13)).scrollIntoViewIfNeeded(); await hit(P(13)); await p.keyboard.press('End'); await p.keyboard.type('끝'); await p.keyboard.press('Enter'); await h.Z(150); await p.keyboard.type('가나'); await h.Z(100); L = await plan(); assert.equal(L.length, 14); assert.equal(L[13], '계획 14끝');
+    /* "+ 줄 추가" → 쓰고 Enter → 이어 씀 */
+    await p.locator(W + '[data-a="sudAdd"][data-g="plan"]').click(); await h.Z(200); assert.equal(await at(), P(14)); await p.keyboard.type('새 하나'); await p.keyboard.press('Enter'); await h.Z(150); assert.equal(await at(), P(15)); await p.keyboard.type('새 둘'); await p.keyboard.press('Enter'); await h.Z(150); assert.equal(await at(), P(16)); assert.deepEqual((await plan()).slice(14), ['새 하나', '새 둘', '']);
+    assert.ok(await p.evaluate(() => { const e = document.activeElement.getBoundingClientRect(), b = document.querySelector('.sudet').getBoundingClientRect(); return e.top >= b.top - 1 && e.bottom <= b.bottom + 1; }), '새 줄이 창 안에'); await hit(P(13)); assert.equal(await at(), P(13)); assert.deepEqual((await plan()).slice(14), ['새 하나', '새 둘'], '비운 채 나간 새 줄은 사라짐'); await p.keyboard.press('Escape'); await h.Z(100);
+    await p.keyboard.press('Control+z'); await h.Z(200); assert.deepEqual((await plan()).slice(14), ['새 하나', ''], '되돌리기 한 번 = 글 한 줄'); await p.keyboard.press('Control+y'); await h.Z(200); assert.deepEqual((await plan()).slice(14), ['새 하나', '새 둘']);
+    /* 하위 줄도 같은 단계로, 직접 누른 "+ 줄 추가" 줄은 비워도 남음 */
+    await h.fk(P(15)).hover(); await h.Z(500); await p.locator(W + '.sudplan .sudr[data-k="15"] .sudsb').click(); await h.Z(200); await p.keyboard.type('하위 하나'); await p.keyboard.press('Enter'); await h.Z(150); assert.equal(await at(), P(17)); assert.equal((await h.kase('a2l0')).suPlan[17].lv, 1); await p.keyboard.press('Enter'); await h.Z(150); c = await h.kase('a2l0'); assert.deepEqual(c.suPlan.slice(15).map(x => [x.t, x.lv || 0]), [['새 둘', 0], ['하위 하나', 1]]);
+    await p.locator(W + '[data-a="sudAdd"][data-g="plan"]').click(); await h.Z(200); await hit(P(16)); assert.equal((await plan()).length, 18, '직접 더한 줄은 남음'); assert.deepEqual(h.errors, []); await h.close();
+  }
+  /* 정보 표도: Enter 는 "세정 가스 포함" 같은 체크 칸에 안 섬 */
+  const d2 = seed195(), a1 = d2.cases.find(c => c.id === 'a1'); a1.pjKind = 'scr'; a1.pjMods.forEach(m => { m.mt = 'T1'; }); d2.cases.filter(c => c.parent === 'a1').forEach(c => { c.pjKind = 'scr'; }); const h = await open195({ doc: d2 }), p = h.page, id = await p.evaluate(() => { const e = document.querySelector('.apr.rdb .pochk .pgchk'); return e ? e.getAttribute('data-id') : ''; }); assert.ok(id, '체크 칸이 있는 PO'); const S = []; await p.evaluate(id => { const e = [...document.querySelectorAll('.apr[data-id="' + id + '"] input.pgi, .apr[data-id="' + id + '"] textarea.pgi')].find(x => x.offsetParent && !x.readOnly); e.scrollIntoView({ block: 'center' }); e.focus(); }, id);
+  for (let i = 0; i < 40; i++) { await p.keyboard.press('Enter'); await h.Z(40); const r = await p.evaluate(() => document.activeElement.type + ' ' + (document.activeElement.getAttribute('data-fk') || '')); S.push(r); if (/^undefined|apq-/.test(r)) break; } assert.ok(S.length > 8 && !S.some(x => /^checkbox/.test(x)), 'Enter 로 선 칸: ' + S.join(', ')); await h.close();
+};
 
 
 (async () => {
