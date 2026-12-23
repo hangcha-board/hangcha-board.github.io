@@ -136,6 +136,21 @@ function pohChKeep(R) {
     c.pjMods = c.pjMods.map(function (x, i) { var o = Object.assign({}, x); Object.keys(POH_SPECF).forEach(function (k) { o[k] = String(h.M[i][k] || ''); }); return o; }); c.pjMv = 1; touch('cases', c);
   });
 }
+/* 마지막 항차가 빠져도(삭제하기 · 항차 수 줄이기 · 다른 P/O 로 옮기기) ① 기본의 모델명 · 판매 수량 · 채널 수 · 제품은 보이던 그대로 P/O 에 남김. 지운 것은 항차뿐(수주 186, 검사 F265).
+ * change() 가 앞(pohLotHold) · 뒤(pohLotKeep)에 부름 */
+function pohLotHold() {
+  if (!SJ) return []; var by = {};
+  doc.cases.forEach(function (l) { if (!l.del && l.parent && isLot(l)) (by[l.parent] = by[l.parent] || []).push(l); });
+  return Object.keys(by).map(function (id) { var c = IX.cs[id]; if (!c || c.del || isLot(c)) return null; var L = pohLots(c); return L.length ? { id: id, M: pohMods(c, L), kind: pohKindCur(c, L) } : null; }).filter(Boolean);
+}
+function pohLotKeep(R) {
+  R.forEach(function (h) {
+    var c = IX.cs[h.id]; if (!c || c.del || isLot(c) || pohLots(c).length) return;
+    if (h.M.some(function (x) { return x.m || x.q; })) pohModsPut(c, [], h.M);
+    if (h.kind && h.kind !== 'mix') c.pjKind = h.kind;
+    touch('cases', c);
+  });
+}
 function pohMods0(c, lots) {
   var P = Array.isArray(c.pjMods) ? c.pjMods : null, cp = function (x) { return Object.assign({ m: '', q: '' }, x); };
   if (lots.length) {
@@ -149,7 +164,9 @@ function pohMods0(c, lots) {
     return M.map(function (x) { return { m: x.m, q: x.ok && x.n ? String(x.n) : '', auto: 1 }; });
   }
   if (P && P.length > 1) return P.map(cp);
-  return [Object.assign({}, P && P[0] || {}, { m: String(c.model || '').trim(), q: qtyBare(c.qty) })];
+  /* 모델 줄(pjMods)이 주인. 항차가 있는 동안 고친 이름 · 수량은 여기에만 있음 → 항차를 다 지운 뒤 c.model · c.qty 를 읽으면 옛 값이나 빈 칸이 됐음(수주 186, 검사 F265) */
+  var p0 = P && P[0] || {};
+  return [Object.assign({}, p0, { m: String(p0.m || c.model || '').trim(), q: qtyBare(p0.q || c.qty) })];
 }
 function pohModsPut(c, lots, M) {
   M = M.map(function (x) { var o = Object.assign({}, x); delete o.auto; o.m = keepLine(o.m || '').trim(); o.q = qtyBare(o.q || ''); if (lots.length || M.length > 1) Object.keys(POH_SPECF).forEach(function (k) { if (!(k in o)) o[k] = ''; }); return o; });   // 안 적은 채널 · 인렛 수도 '빈 값'으로 적어 둠 = 다음에 항차 것을 끌어오지 않게
@@ -1355,9 +1372,10 @@ if (SJ) document.addEventListener('keydown', function (e) {
   e.preventDefault(); e.stopPropagation();
   if (go && row) { var L = row.classList.contains('apr') && typeof apNavAll === 'function' ? apNavAll(row) : pohNavList(row), nx = L[L.indexOf(el) + go]; to = nx ? pohKeyOf(nx) : ''; } else if (to) to = '[data-fk="' + to + '"]';
   var fk = to && /^\[data-fk="([^"]+)"\]$/.exec(to), fn = CHG[el.getAttribute('data-c')];
+  if (el === pohEd) pohEd = null;   // Enter · Tab = 다 쓴 칸. 갈 칸이 없어 제자리에 남아도 '고른 칸'으로(30-core render 의 aEd 가 '고치는 중'으로 잇지 않게, 검사 F266)
   ui.focus = fk ? fk[1] : ''; try { if (fn) fn(el); } finally { ui.focus = ''; }
   var q = to && document.querySelector(to);
-  if (q && q !== el) { focusQuiet(q); try { if (q.tagName === 'INPUT') q.select(); else { var n = q.value.length; q.setSelectionRange(n, n); } } catch (x) {} }
+  if (q && q !== el) { focusQuiet(q); pohSelAll(q); }
   else if (!q && document.activeElement === el) el.blur();
 }, true);
 
@@ -1439,6 +1457,8 @@ function pohGeo(el, d) {
   }
   return best;
 }
+/* 옮겨 간 칸 = 곧바로 글 전체 고름. 뒤(setTimeout)로 미루면 느린 PC 에서 바로 이어 친 글자가 옛 글 뒤에 붙음(수주 186) */
+function pohSelAll(q) { try { if (q.tagName !== 'SELECT') q.select(); } catch (x) {} }
 function pohNavTo(q) {
   if (!q) return; focusQuiet(q); q.classList.add('pnav');
   try { if (q.tagName !== 'SELECT') q.select(); } catch (x) {}
@@ -1472,6 +1492,10 @@ if (SJ && typeof window !== 'undefined') {
     var d = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' }[e.key]; if (!d) return;
     e.preventDefault(); e.stopPropagation();
     var v = (d === 'u' || d === 'd') && el.classList.contains('pgi') ? pohVert(el, d === 'u' ? -1 : 1) : '', vq = v && document.querySelector('[data-fk="' + v + '"]');   // 모델 줄 · Main Tool 카드 = 같은 칸 위 · 아래 줄(전과 같음)
+    if (!vq && (d === 'u' || d === 'd') && el.classList.contains('trkin')) {   // 선적 항차 줄: ↑ ↓ = 위 · 아래 항차의 같은 칸(지금 앱에서 출하일 칸이 5px 낮아 2항차 출하일 ↑ 가 "몇 [n] 항차"로 튀었음)
+      var tr = el.closest('.trkr'), tb = el.closest('.trk'), TR = tr && tb ? [].filter.call(tb.querySelectorAll('.trkr[data-id]'), function (x) { return !x.classList.contains('powb'); }) : [], tn = TR[TR.indexOf(tr) + (d === 'u' ? -1 : 1)];
+      vq = tn && [].filter.call(tn.querySelectorAll('input.trkin[data-f="' + el.getAttribute('data-f') + '"]'), function (x) { return x.offsetParent !== null && !x.readOnly && !x.disabled; })[0] || null;
+    }
     pohNavTo(vq || pohGeo(el, d));
   }, true);
 }

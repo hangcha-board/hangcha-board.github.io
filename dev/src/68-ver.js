@@ -31,7 +31,7 @@ function verLines(L) { return '<ol>' + L.map(function (t) { return '<li>' + esc(
 function verVs(N, from, to, A) {   // 건너뛴 버전까지 버전별로, 새 것 위
   return Object.keys(N || {}).map(Number).filter(function (n) { return n > from && n <= to && Array.isArray(N[n]); }).sort(function (x, y) { return y - x; }).map(function (n) {
     var L = N[n].filter(function (t) { return !(SJ ? /^수주 \d+ ?[과와] 같은 고침/ : /화면은? 그대로/).test(t); });   // 원래 앱: "이 앱 화면은 그대로" 뿐인 판 · 새 디자인: "수주 n 과 같은 고침"(바로 밑에 그 내역이 있음)은 알릴 것이 없음
-    return L.length ? '<div class="updv"><b>' + (A ? n + (A[n] ? '<small class="updat">' + esc(chlogAtTx(A[n])) + '</small>' : '') : '새 디자인 ' + n) + '</b>' + verLines(L) + '</div>' : ''; }).join('');
+    return L.length ? '<div class="updv"><b>' + (A ? '버전 ' + n + (A[n] ? '<small class="updat">' + esc(chlogAtTx(A[n])) + '</small>' : '') : '새 디자인 ' + n) + '</b>' + verLines(L) + '</div>' : ''; }).join('');
 }
 function verBox(html, once) {
   var d = document.createElement('div'); d.id = 'upd'; if (once) d.className = 'once'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.innerHTML = '<div class="bx">' + html + '</div>';
@@ -62,7 +62,7 @@ function verGate() {
     var o = document.getElementById('upd'); if (o && !o.classList.contains('once')) return; if (o) o.remove();
     var H = (RD ? verVs(v.rdNotes, CFG.rd, v.rd || 0) : '') + verVs(v.notes, CFG.build, v.build || 0, v.notesAt || {});
     try { leaveSave(); persist(); } catch (e) {}
-    var d = verBox('<strong>새 버전으로 바꿔야 해</strong><span>이번에는 자료를 담는 모양이 바뀌어서, 바꿔야 이어서 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + (H ? '<div class="updn" aria-label="바뀐 내역">' + H + '</div>' : '') + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">지금 ' + CFG.build + ' → 새 ' + VN.build + '</span>'), btn = d.querySelector('button'), app = document.getElementById('app');
+    var d = verBox('<strong>새 버전으로 바꿔야 해</strong><span>이번에는 자료를 담는 모양이 바뀌어서, 바꿔야 이어서 쓸 수 있어. 써 둔 내용은 그대로 남아.</span>' + (H ? '<div class="updn" aria-label="바뀐 내역">' + H + '</div>' : '') + '<button class="btn pri" type="button">업데이트</button><span class="mut s14">지금 ' + CFG.build + (RD ? 'r' + CFG.rd : '') + ' → 새 ' + verTag() + '</span>'), btn = d.querySelector('button'), app = document.getElementById('app');
     if (app) { app.setAttribute('inert', ''); app.setAttribute('aria-hidden', 'true'); }
     window.__hcLocked = true;
     document.addEventListener('keydown', function (e) { if (!d.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); btn.focus(); } }, true);

@@ -69,6 +69,7 @@ if (typeof document !== 'undefined') {
 }
 /* 빈 칸 빼기(사용자 "정보 없는 불필요한 칸들은 다 빼고" · "컴팩트하고 불필요한 건 제외"): 값이 없는 칸은 이름표까지 통째로 숨김.
  * 선적 줄 칸은 열을 맞추려고 자리만 비움. 칸이 다 빈 묶음 · 줄 · Task 칸도 숨김 */
+var PRES_RDH = { m: '[data-f="m"]', w: '[data-f="w"]', sp: '[data-f="ch"],[data-f="in"]', q: '[data-f="q"]', up: '[data-f="up"]', amt: '.posub', x: '[data-f="x"]', mt: '[data-f="mt"]', chm: '[data-f="chm"]', p: '[data-f="p"]', s: '[data-f="s"]' };   // 모델 표 머리 칸 → 그 칸의 값
 var PRES_F = 'input, textarea, select', PRES_CELL = '.poc, .pomdp, .pof, .pomhl, .pomdt, .pobrr, .pomc, .pob, .apgr, .aptk';
 /* 보이는 글이 있나 = innerText 와 같은 답, 더 빠르게(12/20 "1초 안으로"): innerText 는 큰 칸(선적 판 등)의 글을 다 모아 만듦 →
  * 글 조각을 차례로 보며 처음 보이는 글에서 멈춤. 입력 칸 안 글은 셈에서 뺌(innerText 처럼). checkVisibility 없는 옛 브라우저는 innerText */
@@ -127,6 +128,16 @@ function presTrim(root) {
   /* 수주 128: 빈 칸을 뺀 자리에 남던 조각도 같이 뺌 — 채널 온도가 비면 "~ ℃"(모든 채널이 비면 머리 "온도"까지), 운송 · 인코텀즈 한쪽이 비면 사이 "·". 자리(열 폭)는 그대로 */
   [].forEach.call(sc.querySelectorAll('.pocht'), function (t) { if (![].some.call(t.querySelectorAll(PRES_F), function (y) { return !presEmpty(y); })) t.classList.add('presv'); });
   [].forEach.call(sc.querySelectorAll('.pochs'), function (g) { var T = g.querySelectorAll('.pocht'), hd = g.querySelector('.pochh'); if (T.length && hd && hd.children[2] && ![].some.call(T, function (t) { return !t.classList.contains('presv'); })) hd.children[2].classList.add('presv'); });
+  /* 새 디자인의 모델 표는 칸 이름이 머리 줄(.rdmh)에 한 번만 있음 → 값이 하나도 없는 칸은 그 이름도 뺌(자리는 그대로), 합계의 "—" 도. 다 비면 ① 기본째(검사 F256, 12/20 사용자 "정보 없는 불필요한 칸들은 다 빼고") */
+  if (RDM) [].forEach.call(sc.querySelectorAll('.pomods'), function (g) {
+    var hd = g.querySelector('.rdmh'), sum = g.querySelector('.posum'), R = [].slice.call(g.querySelectorAll('.pomc')), any = false; if (!hd) return;
+    [].forEach.call(hd.children, function (x) {
+      var q = PRES_RDH[(/\bh-(\w+)/.exec(x.className) || [])[1]]; if (!q) return;
+      var on = R.some(function (r) { return [].some.call(r.querySelectorAll(q), function (y) { return y.matches(PRES_F) ? !presEmpty(y) : true; }); }); if (on) any = true; else x.classList.add('presv');
+    });
+    if (sum) { var T = sum.querySelector('.potot'), A = sum.querySelector('.poamt'), tz = T && T.classList.contains('z'), az = A && A.classList.contains('z'); if (tz && az) hide(sum); else { if (tz) T.classList.add('presv'); if (az) A.classList.add('presv'); } }
+    if (!any) hide(g.closest('.pob'));
+  });
   [].forEach.call(sc.querySelectorAll('.trkc.pomode'), function (m) { var sep = m.querySelector('.pomsep'); if (sep && [].some.call(m.querySelectorAll('select'), presEmpty)) sep.classList.add('presv'); });
 }
 /* 슬라이드 노트(12/20 사용자 "프레젠테이션에서만 슬라이드 노트 하나 넣어 줘 · 아래에다가"): 종이 아래 칸 하나, 여기만 쓸 수 있음.

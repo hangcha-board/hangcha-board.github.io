@@ -173,6 +173,7 @@ function wkDiff(P) {
       if (r.del) return;
       if (cn === 'cases' && r.pjMv && !o.pjMv && Array.isArray(o.pjMods)) { var L0 = (P.cases || []).filter(function (l) { return l.parent === o.id && isLot(l) && !l.del; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.c || 0) - (b.c || 0); }); o.pjMods = o.pjMods.map(function (x) { return Object.assign({}, x); }); pohChRead(o, L0, o.pjMods); }   // 옛 자료를 처음 적을 때 모델 줄에 옮겨 적힌 채널 수(화면은 그대로)는 바뀐 게 아님
       var F = wkFields(cn, o, r);
+      if (cn === 'cases' && !isLot(r) && !pohLots(r).length && (P.cases || []).some(function (l) { return l.parent === r.id && isLot(l) && !l.del; })) F = F.filter(function (f) { return !/^(pjMods|model$|qty$|pjKind$)/.test(f.p); });   // 마지막 항차가 빠질 때 P/O 에 옮겨 적은 모델 · 수량 · 제품(55-pohead pohLotKeep, 화면은 그대로)은 바뀐 게 아님
       if (cn === 'cases' && !isLot(r) && F.some(function (f) { return /^pjMods/.test(f.p); })) poMod[r.id] = 1;
       F.forEach(function (f) { E.push(Object.assign({ k: cn, r: r.id, p: f.p, l: f.l, a: f.a, b: f.b, ev: f.ev || '' }, w)); });
     });

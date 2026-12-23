@@ -2099,6 +2099,8 @@ html.sj.pres .bscroll .apic0{display:none!important}
 @media print{.main.sj.ap .ctabs{display:none!important}}   /* 종이에는 탭 줄 없이(제목과 겹쳐 찍혔음) */
 /* 한 쪽보다 긴 P/O 만 쪽을 나눔(66-tkp.js prTall). 나눌 때도 모델 한 묶음 · 항차 한 줄 · 이름표와 값 · 할 일 한 줄은 안 갈림(검사 F160) */
 @media print{.main.sj.ap .apr.prtall{break-inside:auto}.main.sj.ap .apr.prtall :is(.pohd,.pogoal,.pomc,.poln,.posale,.posite,.trkr,.ln,.approb){break-inside:avoid}.main.sj.ap .apr.prtall :is(.pohd,.rdsec,.apl0,.rdth){break-after:avoid}}
+/* 쪽이 나뉘면 줄이 통째로 넘어가며 카드가 조금 길어짐 → 아래를 자르지 않게. 할 일 머리는 첫 줄과 같이 넘어감 */
+@media print{.main.sj.ap .apr.prtall>:is(.poh,.apg.tk4){overflow:visible}.main.sj.ap .apr.prtall>.apg.tk4,.main.sj.ap .apr.prtall>.apg.tk4>.aptk{display:block}.main.sj.ap .apr.prtall>.apg.tk4>.aptk>.aptl{break-after:avoid}.main.sj.ap .apr.prtall .pobsu{break-inside:avoid}.main.sj.ap .apr.prtall :is(.poh0,.pobnd){break-after:avoid}}
 /* "만약" 줄 = 윗줄에 딸린 하위 → 하위 줄과 같게 들여 쓰고 └ 가지(12/20 사용자 "모든 게 들여쓰기가 없어서") */
 .main.sj .apl .ln.sjif{margin-left:min(55px,45%)}
 .main.sj .apl .ln.sjif::after{content:'';position:absolute;left:-23px;top:-3px;width:19px;height:16px;border-left:1.5px solid var(--s7);border-bottom:1.5px solid var(--s7);border-bottom-left-radius:4px;pointer-events:none}
@@ -3518,6 +3520,9 @@ html.pres .ln.blankln{display:none!important}
 .tkp .ln>.tail .tt{display:none!important}
 .tkp .ln>.tail .ti{display:inline-grid!important}
 .tkp .ln>.tail button{min-width:20px;padding:0 3px}
+.tkp .ln.tltight>.tail{gap:0}
+.tkp .ln.tltight>.tail button{min-width:17px;width:17px;padding:0}
+.tkp .ln.tltight:has(>.appic.on)>.tail [data-a="pPick"]{display:none!important}
 /* 단추 묶음이 글을 덮는 줄(66-tkp.js .tlov): 마우스가 글 오른쪽으로 갔을 때(.tlon)만 보임. 글 위에 있는 동안은 글이 끝까지 읽히고, 글을 눌러도 단추가 안 눌림(검사 F074 · F221) */
 html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail>*{visibility:hidden}
 html.sj .main .ln.ln.tlov:not(.tlon):hover>.tail{pointer-events:none}
@@ -4816,6 +4821,7 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.rd .udbar button:disabled{opacity:1!important;color:rgba(255,255,255,.5)!important}
   /* 171r7 (검사 F099): 좁은 폭에서 탭 줄이 옆으로 밀려도 설정(톱니) 단추는 늘 오른쪽 끝에 붙어 보임. 남는 자리는 업데이트 내역 왼쪽에만(181r18: 둘 다 auto 라 업데이트 내역이 줄 가운데 떠 있었음) */
   html.sj.rd .ctabs>.btn.cgear{position:sticky!important;right:0;z-index:2;margin-left:2px!important;margin-right:0!important;background:var(--rd-floor)!important;box-shadow:-5px 0 3px -1px var(--rd-floor),8px 0 0 var(--rd-floor)!important}
+  html.sj.rd .ctabs>.btn.cgear::before{content:'';position:absolute;inset:-4px -8px -4px 0;z-index:-1}   /* 톱니 오른쪽 틈: 밑에 깔린 탭이 대신 눌리지 않게(r23, 검사 F174) */
   /* 펼친 폴드(752): 탭 여덟 + 업데이트 내역 + 설정이 한 줄에 다 들어오게 탭 양옆만 좁힘(181r18. 전에는 업데이트 내역이 설정 단추 밑에 깔렸음) */
   @media (min-width:701px) and (max-width:830px){ html.sj.rd .ctabs .ctab:not(.ctabed){padding:0 7px!important} html.sj.rd .ctabs{gap:1px!important} }
 }
@@ -4967,6 +4973,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 }
 /* 172r8 (검사 F146): 옆 배치에서 키 큰 PO 를 굴려 내려가도 그 PO 의 할 일이 머리 밑에 붙어 따라옴. 할 일이 화면보다 길면 할 일만 따로 굴림 */
 .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{position:sticky;top:calc(var(--rd-st,0px) + var(--rd-hh));z-index:1;max-height:calc(var(--rd-vh,100vh) - var(--rd-st,0px) - var(--rd-hh) - 10px);overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin}
+/* 프레젠테이션은 판 안의 것이 휠 · 손가락을 안 받음(69-pres.css 읽기 전용) → 할 일을 따로 굴리지 않고 끝까지 펼침. 판만 굴리면 다 보임(검사 F263: 화면보다 긴 할 일의 아래쪽을 볼 길이 없었음) */
+html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-height:none;overflow:visible}
 /* 173r9 (검사 F096): 옆 배치의 업체 · PO 머리 줄 = 오른쪽에 떠 있는 프레젠테이션 · 찾기 자리를 비워 둠 */
 .main.rdon.rds .bstick>.bhead:has(>.btop){flex-wrap:wrap;gap:2px 8px;align-items:flex-start;padding-right:var(--rd-pjw,0px)}
 /* 176r12 (검사 F180 · F096 나머지): 업체 이름이 길어도 이름 · 급한 정도 점 · + PO 추가 · 업체 메모가 서로 안 덮음. 한 줄에 다 안 들어갈 때만 메모부터 아랫줄로 */
@@ -5262,9 +5270,12 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon .poh .popty .posrow>.poc:has(select.poeu){min-width:112px}   /* 고객사 이름이 길어도 "고객사와 동일"은 한 줄(검사 F161) */
 
 /* ════ 3 Set-up ════ */
-.main.rdon .poh .posu{display:grid;grid-template-columns:var(--c0) 168px 104px 100px 260px minmax(0,1fr);align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+/* 다섯째 칸 = "회신 받음 · 확정 일정 [시작] ~ [끝]" 이 다 들어가는 폭(검사 F267: 260 이라 시작 날짜를 적으면 끝 칸이 옆 칸 '상세일정' 단추 밑으로 들어가 못 눌렀음). 모든 PO 에서 같은 폭이라 단추 자리도 같음.
+   첫째 칸(시기) = "✓ 확정 2027.12.13(월) ~ 12.19(일)" 이 다 들어가는 폭(검사 F268: 168 이라 옆 인원 글을 덮었음) */
+.main.rdon .poh .posu{display:grid;grid-template-columns:var(--c0) 256px 104px 100px minmax(260px,364px) minmax(112px,1fr);align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
 .main.rdon .poh .posur{display:contents}
 .main.rdon .poh .posuh>span{min-width:0;height:26px;padding:0 8px;box-sizing:border-box;line-height:26px;background:var(--rd-th2);border-bottom:1px solid var(--rd-grid);overflow:hidden}
+.main.rdon .poh .posuc>.sudfixed{height:auto;min-height:24px;min-width:0;flex-wrap:wrap;gap:0 6px;white-space:normal}   /* 칸보다 길면(해가 넘어가는 기간 · 좁은 폭) 날짜가 아랫줄로. 옆 칸 인원을 안 덮음(검사 F268) */
 .main.rdon .poh .posur:not(.posuh)>*{display:flex;align-items:center;min-width:0;min-height:28px;margin:0;padding:1px;box-sizing:border-box;border-bottom:1px solid var(--rd-grid)}
 .main.rdon .poh .posur>.posun{padding:0 0 0 10px;font-size:12.5px;font-weight:700;line-height:18px;color:var(--rd-ink2);white-space:nowrap}
 .main.rdon .poh .posur>.posuc>:is(.pgi,textarea){flex:1 1 auto;width:100%;min-width:0;max-width:none}
@@ -5331,6 +5342,14 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon .rdtk .apl .ln .apdts{margin-left:0}   /* 날짜를 오른쪽 끝으로 미는 일은 글(.tx 가 남는 폭을 다 씀)과 위 justify-content 가 함 → 내려간 줄에서 딱지와 날짜가 떨어지지 않음 */
 .main.rdon .rdtk .apl .ln>.tx{min-width:min(7em,100%)}   /* 딱지(만약 · 내부 · n일째)가 많은 깊은 줄: 글 자리가 7자 밑으로 줄면 뒤 딱지 · 날짜가 다음 줄 오른쪽 끝으로 내려감(폰에서 글이 두어 자 폭으로 세로로 서던 것) */
 .main.rdon .rdtk .apl .ln>.tedit{min-width:min(7em + 10px,100%)}   /* 고칠 때도 딱지 줄바꿈이 그대로(검사 F222: 고치면 딱지가 한 줄로 서면서 글 칸이 한 단어 폭이 됐음). 10px = 고치는 칸 안쪽 여백 */
+/* 딱지가 줄 하나를 거의 다 쓰는 줄 = 글은 첫 줄에 통째로, 딱지 · 날짜는 아랫줄에 모두(r23, 검사 F109 F177: 글이 두 줄로 꺾이고 날짜만 셋째 층으로 혼자 떨어졌음).
+ * 좁은 칸(400 밑 = 폰, 펼친 폴드에서 두 칸으로 나뉜 할 일): 차례 딱지에 기한 날짜나 "그것도 안 되면"이 더 있는 줄 / 넓은 칸: 셋이 다 있는 줄만 */
+.main.rdon:is(.rdv,.rdp) .rdtk .apl{container:rdl / inline-size}
+@container rdl (max-width:400px){
+  .main.rdon .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc)){row-gap:3px}
+  .main.rdon .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc))>:is(.tx,.tedit){flex:1 0 calc(100% - 19px);max-width:calc(100% - 18px)}
+}
+.main.rdon .rdtk .apl .ln:has(>.sjw):has(>.apwh.dt):has(>.sjifc)>:is(.tx,.tedit){flex:1 0 calc(100% - 19px);max-width:calc(100% - 18px)}
 .main.rdon .rdtk .apu{border-bottom:1px solid var(--rd-grid)}
 .main.rdon .rdtk .apu :is(.ln.subl,.ln.sjif){min-height:24px;margin-left:calc(22px * var(--sd,1));padding-top:3px;padding-bottom:3px}
 .main.rdon .rdtk .apqw{margin:0;padding:0}
@@ -5620,6 +5639,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 }
 /* Set-up 메일 발송 칸: 좁은 폭에서는 "확정 일정" 묶음이 칸 안 아랫줄로(옆 칸 "상세일정"을 덮지 않게) */
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .posur>.posurep{flex-wrap:wrap;row-gap:0;min-width:0}
+.main.rdon:is(.rdv,.rdn) .poh .posuc>.sudfixed{padding-left:3px;padding-right:0}
+.main.rdon:is(.rdv,.rdn) .poh .posur>.posurep>.sudfix{flex:0 1 auto;min-width:0;flex-wrap:wrap;row-gap:0}   /* 창 900 ~ 1000 처럼 칸이 200 보다 좁으면 끝 날짜가 아랫줄로(전에는 옆 칸 단추 밑으로 들어감, 검사 F267) */
 /* ── 171r7 (검사 F082 · F096): 좁은 폭(폰 · 폴드 · 아이패드 세로)의 업체 · PO 머리 줄 = 겹치지 않게 줄을 나눔
    길잡이 한 줄 / 업체 이름 · 급한 정도 · + PO 추가 한 줄 / 업체 메모 한 줄 / 찾기 한 줄. 전에는 한 줄에 다 넣어 이름이 화면 밖으로 잘리고 메모가 세로로 찌그러졌고, 찾기 칸이 메모 위를 덮었음 */
 .main.rdon:is(.rdv,.rdp) .bhead:has(>.bcrumb){flex-wrap:wrap;gap:2px 8px}
@@ -5683,6 +5704,8 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.apfold,.sjdate,.sjw,.appic,.tdate,.pm,.comemo,.poprcq,.posud,.poadd,.rtw,.coplus,.rmnew){position:relative}
   html.rd .main :is(.apcd,.apdd,.who,.tsub,.sjdate,.sjw,.appic,.tdate,.comemo,.posud,.poadd,.coplus,.rmnew)::after{content:"";position:absolute;inset:-7px -3px}
   html.rd .main :is(.apfold,.pm,.poprcq,.rtw)::after{content:"";position:absolute;inset:-7px}
+  /* 글 한 줄 + 딱지 한 줄로 놓인 줄(40-tasks.css): 딱지의 눌리는 자리가 윗줄 글을 덮지 않게 위로는 안 넓힘(r23, 검사 F177) */
+  html.rd .main .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc)) :is(.apcd,.apdd,.who,.sjdate,.sjw,.appic,.tdate)::after{inset:0 -3px -7px}
   html.sj.rd .main .ln.ln>input[type=checkbox]{position:relative}
   html.sj.rd .main .ln.ln>input[type=checkbox]::after{content:"";position:absolute;inset:-8px -4px -8px -10px}   /* 할 일 체크 칸 13×13 → 눌리는 자리 27×29(r20, 검사 F138: 살짝 빗나가면 체크 대신 글 고치기가 열렸음) */
   html.rd .main .poprcq::after{left:0}   /* 왼쪽에 붙은 "공정 ▾" 칸의 끝을 안 가로챔(r19, 검사 F235) */
@@ -5707,6 +5730,11 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon.rdp .poh .popty .posite .posrow{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px}
 /* 제품 스펙의 제품 칸: "확인 필요" · "칠러 | 스크러버" 가 ▾ 에 잘리던 것(검사 F175) */
 @media (min-width:701px) and (max-width:960px){ html.rd .main .spect{grid-template-columns:40px 124px minmax(112px,1fr) 104px 104px 126px} }
+/* 판 끝 빈 자리: 좁은 폭에서는 화면 반이 아니라 손가락 한 뼘만(r23, 검사 F104) */
+html.rd .main.board:is(.rdv,.rdp) .bend{height:96px}
+/* 위 알림 줄(구글 연결 끊김 · 저장 못 함 · 자료 못 읽음): 굵은 제목은 한 줄로, 폰에서는 제목 줄 · 설명과 단추 줄로 나눔. 전에는 제목이 두어 자 폭으로 네 줄 */
+html.rd .bar>strong{flex:none}
+@media (max-width:700px){ html.rd .bar{flex-wrap:wrap;gap:3px 8px} html.rd .bar>strong{flex:1 1 100%} html.rd .bar>span{flex:1 1 160px;min-width:0} }
 
 /* ───────── 헤딩 계층(177r12 → 177r13) ─────────
  * 12/23 사용자 "계층별로 헤딩들이 더 잘 보여야 돼. 높은 계층이 디폴트로 많이 진하고 점점 낮추는 거 그라데이션으로".

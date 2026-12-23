@@ -10,9 +10,16 @@ var SY = { state: 'off', at: 0, msg: '' };  // 화면에 보이는 저장 상태
 var saveFail = false;
 function who() { return mode === 'google' && auth.sub ? auth.sub : 'local'; }
 function docKey() { return 'hc_doc:' + who(); }
+/* 저장된 자료가 깨져 있으면(수주 186, 검사 F120): 전에는 안내 없이 빈 판으로 열리고, 뭔가 적는 순간 빈 자료로 덮어썼음.
+ * → 원본 글자를 따로 남기고(…:bad) 위에 알림 줄. 구글을 쓰면 드라이브 것을 꼭 다시 읽음(rev 를 지움. 안 지우면 "드라이브와 같음"으로 보고 빈 자료를 올렸음) */
+var docBad = '';
 function loadLocal() {
-  doc = normDoc(lsGet(docKey(), null));
+  var k = docKey(), raw = null, v = null, bad = false; try { raw = localStorage.getItem(k); } catch (e) {}
+  if (raw != null) { try { v = JSON.parse(raw); } catch (e) { bad = true; } if (!bad && !(v && (Array.isArray(v.companies) || Array.isArray(v.cases)))) { bad = String(raw).length > 4; v = null; } }
+  docBad = ''; if (bad) { docBad = k + ':bad'; try { localStorage.setItem(docBad, raw); } catch (e) { try { localStorage.removeItem(k); localStorage.setItem(docBad, raw); } catch (x) {} } }   // 자리가 모자라면 원래 칸을 비우고 옮김
+  doc = normDoc(v);
   syncInfo = mode === 'google' && auth.sub ? (lsGet('hc_sync:' + auth.sub, {}) || {}) : {};
+  if (!v && syncInfo.rev) syncInfo.rev = -1;   // 이 PC 자료가 없거나 깨짐 → 드라이브 것을 다시 받음
   reindex();
 }
 function saveSyncInfo() { if (mode === 'google' && auth.sub) lsSet('hc_sync:' + auth.sub, syncInfo); }
@@ -84,9 +91,9 @@ function restoreDoc(s) {
 /* 자료를 바꾸는 모든 일은 여기로: change(function(){...}, '되돌릴 때 보일 말') */
 function change(fn, label) {
   snapshot(); if (typeof plmMove === 'function' && plmMove()) reindex();   // 옛 자리 PLM Code 옮기기(55-pohead)
-  var hold = typeof pohChHold === 'function' ? pohChHold() : [];
+  var hold = typeof pohChHold === 'function' ? pohChHold() : [], lotHold = typeof pohLotHold === 'function' ? pohLotHold() : [];
   fn();
-  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex(); if (hold.length) pohChKeep(hold);
+  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex(); if (hold.length) pohChKeep(hold); if (lotHold.length) pohLotKeep(lotHold);
   if (typeof wkLogAfter === 'function') wkLogAfter(undoStack[undoStack.length - 1]);   // 금주 변경사항(63-wk.js): 바뀌기 전 자료와 견줘 바뀐 칸을 기록(같은 되돌리기 한 번)
   persist();   // 선적 항차 모델 · 수량 자동(55-pohead.js), 같은 되돌리기 한 번에
   if (label) toast(label, true);
@@ -291,10 +298,12 @@ function exportFile() {
   var d = new Date(now());
   var name = 'hangcha-' + ymd(now()).replace(/-/g, '') + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json';
   var m = meta(); m.lastExport = now(); touch('meta', m); persist();
-  var blob = new Blob([JSON.stringify({ app: 'hangcha', exportedAt: now(), doc: doc }, null, 1)], { type: 'application/json' });
-  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  fileDown(name, JSON.stringify({ app: 'hangcha', exportedAt: now(), doc: doc }, null, 1));
   toast('파일로 내보냈어: ' + name); render();
+}
+function fileDown(name, text) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function readImport(file, cb) {
   if (!file) return;

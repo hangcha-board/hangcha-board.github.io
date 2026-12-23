@@ -14,6 +14,7 @@ function spellMsg(w) { return /[a-z]/.test(w) && w === w.toLowerCase() ? "'" + w
 var spellCv = null;
 function spellWarnFor(el) {   // 빨간 칸에 이유 글, 늘 보임. 쓰는 중 = 칸 바로 밑(12/19 밤 사용자 "경고 문구를 바로 아래에"), 나온 뒤 = 자리가 있으면 칸 안 오른쪽 끝(검사 F062: 표에서 아랫줄 글을 덮었음)
   var n = el.nextElementSibling; if (n && n.classList.contains('spwarn')) n.remove();
+  spellGap(el, 0);
   var w = el.classList.contains('spbad') && el.getAttribute('data-spw'); if (!w || !document.contains(el)) return;
   if (el.classList.contains('tx') && el.closest('.rail')) return;   // 왼쪽 목록 = 물결 밑줄 + 올리면 글(딱지를 띄우면 바로 밑 PO No. 를 덮음)
   var s = document.createElement('span'); s.className = 'spwarn'; s.setAttribute('role', 'note'); s.textContent = spellMsg(w);
@@ -25,14 +26,16 @@ function spellWarnFor(el) {   // 빨간 칸에 이유 글, 늘 보임. 쓰는 �
     var room = function () { return tw + (parseFloat(cs.paddingLeft) || 0) + s.offsetWidth + 14 < el.offsetWidth; };
     if (!room()) { s.textContent = '→ ' + w; if (!room()) s.textContent = spellMsg(w); }   // 좁은 칸 = 바른 표기만 짧게
     if (room()) { L += el.offsetWidth - s.offsetWidth - 4; T = el.offsetTop + Math.max(0, (Math.min(el.offsetHeight, 32) - s.offsetHeight) / 2); }
+    else if (el.tagName === 'TEXTAREA' && !el.closest('.poh, .ln, .pop, .modal, .mcard')) spellGap(el, s.offsetHeight + 4);   // 두 줄로 꽉 찬 칸(다른 탭의 표): 칸 밑에 자리를 내서 아랫줄 글을 안 덮음(수주 186, 검사 F062)
   }
   s.style.left = L + 'px'; s.style.top = T + 'px';
 }
+function spellGap(el, h) { if (h) { el.style.marginBottom = h + 'px'; el.setAttribute('data-spg', '1'); } else if (el.getAttribute('data-spg')) { el.style.marginBottom = ''; el.removeAttribute('data-spg'); } }
 function spellMark(el, R) {
   var v = el.tagName === 'SELECT' ? (el.options[el.selectedIndex] || {}).text : el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el.value : el.textContent;
   var w = el.classList.contains('spin') ? '' : spellHit(v, R);
   if (w) { el.classList.add('spbad'); el.setAttribute('data-spw', w); if (!el.title || el.getAttribute('data-sptitle')) { el.title = spellMsg(w); el.setAttribute('data-sptitle', '1'); } }
-  else if (el.classList.contains('spbad')) { el.classList.remove('spbad'); el.removeAttribute('data-spw'); if (el.getAttribute('data-sptitle')) { el.removeAttribute('title'); el.removeAttribute('data-sptitle'); } }
+  else if (el.classList.contains('spbad')) { el.classList.remove('spbad'); spellGap(el, 0); el.removeAttribute('data-spw'); if (el.getAttribute('data-sptitle')) { el.removeAttribute('title'); el.removeAttribute('data-sptitle'); } }
   return w;
 }
 /* 그릴 때마다: 글 칸 · 고르는 칸 · 목록 이름 */

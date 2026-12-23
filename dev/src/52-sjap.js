@@ -364,7 +364,7 @@ ENT.apFEnter = function (el) {
   apSave(el);
   if (nf) return;
   var q = nfk && document.querySelector('[data-fk="' + nfk + '"]');
-  if (q) { focusQuiet(q); var n = q.value.length; try { q.setSelectionRange(n, n); } catch (x) {} }
+  if (q) { focusQuiet(q); if (pohCellOf(q)) pohSelAll(q); else { var n = q.value.length; try { q.setSelectionRange(n, n); } catch (x) {} } }
   else { var a = document.activeElement; if (a && a.blur) a.blur(); }
 };
 function apNavAll(row) { var id = row.getAttribute('data-id'), L = []; [].forEach.call(id ? document.querySelectorAll('.apr[data-id="' + id + '"]') : [row], function (r) { L = L.concat(pohNavList(r)); }); return L; }   // 수주 132: P\u004f 카드 칸 → 오른쪽 할 일 판 그 P\u004f 상자 칸(66-tkp.js) 순서로
@@ -374,11 +374,12 @@ function apTab(el, dir) {
   var keyOf = function (x) { return x.getAttribute('data-fk') ? '[data-fk="' + x.getAttribute('data-fk') + '"]' : sjFxKey(x); }, me = keyOf(el);
   window.__noFocus = true; try { if (el.tagName === 'TEXTAREA') apSave(el); } finally { window.__noFocus = false; }
   var a = document.activeElement; if (a && a.blur) a.blur();
-  setTimeout(function () {
+  var go = function () {
     var r2 = document.querySelector('.apr[data-id="' + rid + '"]'); if (!r2) return;
     var L = apNavAll(r2), cur = L.filter(function (x) { return x.matches(me); })[0], n = L[L.indexOf(cur) + dir]; if (!n) return;   // 수주 132: 같은 P\u004f 상자가 둘(왼쪽 카드 · 오른쪽 할 일 판) → 이어서 한 줄로
-    focusQuiet(n); if (n.tagName === 'INPUT') { try { n.select(); } catch (er) {} } else { var q = n.value.length; try { n.setSelectionRange(q, q); } catch (er) {} }
-  }, 0);
+    focusQuiet(n); if (n.tagName === 'INPUT' || pohCellOf(n)) { try { n.select(); } catch (er) {} } else { var q = n.value.length; try { n.setSelectionRange(q, q); } catch (er) {} }
+  };
+  if (el.tagName === 'TEXTAREA') go(); else setTimeout(go, 0);   // 글 칸은 위에서 이미 저장함 → 바로 옮김(미루면 느린 PC 에서 이어 친 첫 글자가 사라졌음, 수주 186)
 }
 if (SJ) document.addEventListener('keydown', function (e) {
   var el = e.target; if (!el.classList || !el.closest || !el.closest('.apr')) return;
@@ -521,7 +522,7 @@ var CQ_TH = /*CQ_TH*/null, apbRO = null, apbEl = null;
 function apbQ() {
   var b = document.querySelector('.main.sj.ap .bscroll'), de = document.documentElement; if (!b || !CQ_TH) return;
   if (typeof ResizeObserver === 'function' && apbEl !== b) { if (!apbRO) apbRO = new ResizeObserver(function () { if (apbQ()) apFitHead(); }); if (apbEl) apbRO.unobserve(apbEl); apbRO.observe(b); apbEl = b; }
-  var cs = getComputedStyle(b), w = TKPM || RDM ? TKP_LW : (b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)), ch = false;   // 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭으로 배치(66-tkp.js TKP_LW)   // 카드 쪽을 줄여 그리면(66-tkp.js) 안쪽 폭은 그만큼 넓음
+  var cs = getComputedStyle(b), w = TKPM || RDM ? TKP_LW : tkpPrint ? PR_W : (b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)), ch = false;   // 수주 136: 할 일 판이 있으면 가운데 칸은 늘 같은 폭으로 배치(66-tkp.js TKP_LW)   // 카드 쪽을 줄여 그리면(66-tkp.js) 안쪽 폭은 그만큼 넓음
   CQ_TH.ge.forEach(function (n) { var on = w >= n; if (de.classList.contains('q-ge' + n) !== on) { de.classList.toggle('q-ge' + n, on); ch = true; } });
   CQ_TH.le.forEach(function (n) { var on = w <= n; if (de.classList.contains('q-le' + n) !== on) { de.classList.toggle('q-le' + n, on); ch = true; } });
   return ch;

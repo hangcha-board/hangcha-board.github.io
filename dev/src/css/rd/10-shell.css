@@ -43,6 +43,7 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.rd .udbar button:disabled{opacity:1!important;color:rgba(255,255,255,.5)!important}
   /* 171r7 (검사 F099): 좁은 폭에서 탭 줄이 옆으로 밀려도 설정(톱니) 단추는 늘 오른쪽 끝에 붙어 보임. 남는 자리는 업데이트 내역 왼쪽에만(181r18: 둘 다 auto 라 업데이트 내역이 줄 가운데 떠 있었음) */
   html.sj.rd .ctabs>.btn.cgear{position:sticky!important;right:0;z-index:2;margin-left:2px!important;margin-right:0!important;background:var(--rd-floor)!important;box-shadow:-5px 0 3px -1px var(--rd-floor),8px 0 0 var(--rd-floor)!important}
+  html.sj.rd .ctabs>.btn.cgear::before{content:'';position:absolute;inset:-4px -8px -4px 0;z-index:-1}   /* 톱니 오른쪽 틈: 밑에 깔린 탭이 대신 눌리지 않게(r23, 검사 F174) */
   /* 펼친 폴드(752): 탭 여덟 + 업데이트 내역 + 설정이 한 줄에 다 들어오게 탭 양옆만 좁힘(181r18. 전에는 업데이트 내역이 설정 단추 밑에 깔렸음) */
   @media (min-width:701px) and (max-width:830px){ html.sj.rd .ctabs .ctab:not(.ctabed){padding:0 7px!important} html.sj.rd .ctabs{gap:1px!important} }
 }
