@@ -29,9 +29,9 @@ async function run(seed, vp, quiet) {
       const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
       /* 줄의 ✕는 꼬리 안: 사람처럼 줄 → 오른쪽 끝 "⋯" → ✕ 순서로 감 */
       const lnBox = await loc.evaluate(el => { const l = el.closest('.ln'); if (!l || !el.closest('.tail')) return null; const r = l.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width }; });
-      if (lnBox) { await p.mouse.move(lnBox.x + lnBox.w / 2, lnBox.y + 14); await p.mouse.move(lnBox.x + lnBox.w - 17, lnBox.y + 17); await p.waitForTimeout(40); }
+      if (lnBox) { await p.mouse.move(lnBox.x + lnBox.w / 2, lnBox.y + 14); await p.mouse.move(lnBox.x + lnBox.w - 17, lnBox.y + 17); await p.waitForTimeout(100); }
       else await p.mouse.move(cx - 40, cy);
-      await p.mouse.move(cx, cy); await p.waitForTimeout(60);
+      await p.mouse.move(cx, cy); await p.waitForTimeout(430);
       const st = await p.evaluate(([sel, x, y]) => { const el = document.querySelector(sel), top = document.elementFromPoint(x, y), cs = el && getComputedStyle(el); return { vis: cs && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.3, hit: !!(top && el && (top === el || el.contains(top))), top: top ? top.tagName + '.' + String(top.className.baseVal != null ? top.className.baseVal : top.className).slice(0, 40) : '' }; }, [sel, cx, cy]);
       if (!st.vis) bad.push(where + ': 마우스를 올려도 ✕ 안 보임');
       if (!st.hit) bad.push(where + ': ✕ 자리를 다른 것이 가림 → ' + st.top);

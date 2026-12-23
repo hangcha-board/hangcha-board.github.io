@@ -12,9 +12,9 @@
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomhd{display:flex;padding-left:74px}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomhd>.pomgt.t{display:none}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomc>.pohx{left:auto;right:5px;top:4px}
-.main.rdon .poh .pomc:focus-within>.pohx{opacity:1}
+.main.rdon .poh .pomc:focus-within>.pohx{visibility:visible}
 /* 손가락 화면: 줄 ✕ 는 그 모델 칸에 들어가 있을 때만 보이고, 보일 때만 눌림. 안 보이는 ✕ 가 탭을 받아 모델이 지워졌음(190, 검사 F240) */
-@media (pointer:coarse){.main.rdon .poh .pomc:not(:focus-within)>.pohx{opacity:0;pointer-events:none}}   /* (hover:none) 은 수주 묶음에서 꺼짐(build.js) */
+@media (pointer:coarse){.main.rdon .poh .pomc:not(:focus-within)>.pohx{visibility:hidden;pointer-events:none}}   /* (hover:none) 은 수주 묶음에서 꺼짐(build.js) */
 /* 비고 = 윗줄 바로 아래 한 줄(이름표 | 글) */
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomg .pomhl>.poc.pomxc{grid-column:m / end;grid-row:2;display:flex;flex-direction:row;align-items:flex-start;padding:0 8px 2px 0}
 .main.rdon:is(.rdv,.rdn,.rdp) .poh .pomc .poc.pomxc>.pok{display:block;flex:none;height:auto;margin:0;padding:0 5px 0 9px;font-size:11.5px;font-weight:500;line-height:26px;color:var(--rd-ink3);white-space:nowrap}
@@ -326,7 +326,8 @@
   /* 글 한 줄 + 딱지 한 줄로 놓인 줄(40-tasks.css): 딱지의 눌리는 자리가 윗줄 글을 덮지 않게 위로는 안 넓힘(r23, 검사 F177) */
   html.rd .main .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc)) :is(.apcd,.apdd,.who,.sjdate,.sjw,.appic,.tdate)::after{inset:0 -3px -7px}
   html.sj.rd .main .ln.ln>input[type=checkbox]{position:relative}
-  html.sj.rd .main .ln.ln>input[type=checkbox]::after{content:"";position:absolute;inset:-8px -4px -8px -10px}   /* 할 일 체크 칸 13×13 → 눌리는 자리 27×29(r20, 검사 F138: 살짝 빗나가면 체크 대신 글 고치기가 열렸음) */
+  html.sj.rd .main .ln.ln>input[type=checkbox]::after{content:"";position:absolute;inset:-8px 0 -8px -10px}   /* 할 일 체크 칸 13×13 → 눌리는 자리 23×29. 오른쪽(글 첫 글자 쪽)으로는 안 넓힘 = 글을 누르면 글 고치기(수주 193, 검사 F335. r20, 검사 F138: 살짝 빗나가면 체크 대신 글 고치기가 열렸음) */
+  html.sj.rd .main .ln.ln>.tx:active{--tap:1}   /* 크롬은 손가락 자리 가까이의 "누를 수 있는 것"으로 누름을 당겨 줌. 글은 누를 수 있는 것으로 안 쳐서 글 첫 글자를 눌러도 체크로 갔음 → :active 규칙이 있으면 글도 누를 수 있는 것으로 침(값은 아무 데도 안 씀). 수주 193, 검사 F335 */
   html.rd .main .poprcq::after{left:0}   /* 왼쪽에 붙은 "공정 ▾" 칸의 끝을 안 가로챔(r19, 검사 F235) */
   html.rd .main .ud[data-a]::before{content:"";position:absolute;inset:-12px -12px -12px 0}
   html.rd .main.rdon:is(.rdn,.rdv) .poh .pohend>.ud[data-a]{margin-left:9px}

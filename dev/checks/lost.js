@@ -6,9 +6,9 @@ async function run(quiet) {
   const h = await H.open({ seed: 'board', now: '2026-12-14T14:50:00+09:00', viewport: { width: 1920, height: 1080 } }), p = h.page;
   const cases = async () => (await h.doc()).cases.filter(c => !c.del).length, items = async () => (await h.doc()).items.filter(c => !c.del).length;
   const out = [];
-  const tailOn = async (l) => { await l.evaluate(el => el.scrollIntoView({ block: 'center' })); const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 14); await p.mouse.move(b.x + b.width - 17, b.y + 17); await p.waitForTimeout(40); };
+  const tailOn = async (l) => { await l.evaluate(el => el.scrollIntoView({ block: 'center' })); const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 14); await p.mouse.move(b.x + b.width - 17, b.y + 17); await p.waitForTimeout(430); };
   const clickXY = async (sel) => { await p.locator(sel).first().evaluate(el => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(60); const lb = await p.locator(sel).first().evaluate(el => { const l = el.closest('.tail') && el.closest('.ln'); if (!l) return null; const r = l.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width }; }); if (lb) { await p.mouse.move(lb.x + lb.w / 2, lb.y + 14); await p.mouse.move(lb.x + lb.w - 17, lb.y + 17); await p.waitForTimeout(60); }   /* 줄의 꼬리 단추: 사람처럼 줄 → 오른쪽 끝 "⋯" → 단추 */
-    const bb = await p.locator(sel).first().boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(80); await p.mouse.down(); await p.waitForTimeout(40); await p.mouse.up(); await p.waitForTimeout(200); };
+    const bb = await p.locator(sel).first().boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(430); await p.mouse.down(); await p.waitForTimeout(40); await p.mouse.up(); await p.waitForTimeout(200); };
   const typeIn = async (sel, v) => { await p.locator(sel).first().click(); await p.keyboard.type(v); };
   // 1) 정보 칸(코드)에 쓰고 → 다른 PO ✕
   let n = await cases(); await typeIn('.bd .crow[data-id="b2"] input[data-f="pn"]', '123'); await p.locator('.bd .crow[data-id="c9"] .cs').hover(); await clickXY('.bd .xdel[data-a="caseDelQuick"][data-id="c9"]'); out.push(['정보 칸 쓰고 바로 다른 PO ✕', n - await cases()]);

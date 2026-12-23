@@ -57,8 +57,16 @@ function cqFlat(t) {
   return out.replace('.main.sj.ap .bscroll{container:apb / inline-size}', '');
 }
 /* 수주(12/21 사용자 "그냥 뭐든 똑같이 보이게 하라고"): 손가락 기기(hover:none)만 다르게 그리던 규칙을 수주 묶음에선 끔 → PC · 아이패드 · 폰 같은 모양(폭에 따라 축소만) */
-const cssF = SUJU ? cqFlat(css).replace(/\(\s*hover\s*:\s*none\s*\)/g, '(hover:hover) and (hover:none)') : cqFlat(css);
-W('app.css', SUJU ? sjPaths(cssF) : cssF);
+/* 올려야 뜨는 단추(:hover 에서 visibility:visible)는 0.15초 뒤에야 보이고 눌림(수주 193, 검사 F330 ~ F334 F337 F338): 마우스가 막 온 자리 · 손가락이 닿은 자리의 누름을 그 순간 나타난 ✕ 가 가로채 줄 · 모델이 지워졌음.
+ * 소스에는 그냥 visibility:visible 로 쓰면 되고, 여기서 모든 규칙에 한꺼번에 붙음 → 새 단추도 저절로. 올려야 뜨는 단추를 opacity 로 숨기지 말 것(안 보여도 눌림. 검사 test.js '안 보이는 단추') */
+const HOV_WAIT = '.15s';
+function hovWait(t) {
+  const split = (s) => { const o = []; let d = 0, st = 0; for (let j = 0; j < s.length; j++) { const c = s[j]; if (c === '(' || c === '[') d++; else if (c === ')' || c === ']') d--; else if (c === ',' && !d) { o.push(s.slice(st, j)); st = j + 1; } } o.push(s.slice(st)); return o; };
+  let n = 0; const out = t.replace(/((?:^|[{}]|\*\/)\s*)([^{}@;]*:hover[^{}@;]*)\{([^{}]*visibility:visible[^{}]*)\}/g, (m, pre, sel, dec) => { const H = split(sel.replace(/\/\*[\s\S]*?\*\//g, '')).map(x => x.trim()).filter(x => /:hover/.test(x) && !/::/.test(x)); n++; return m + H.join(',') + '{transition:visibility 0s ' + HOV_WAIT + '!important}'; });
+  if (n < 5 && t.length > 200000) throw new Error('hovWait: 올려야 뜨는 단추 규칙을 못 찾음'); return out;
+}
+const cssF = SUJU ? cqFlat(css).replace(/\(\s*hover\s*:\s*none\s*\)/g, '(hover:hover) and (hover:none)') : cqFlat(css), cssH = hovWait(cssF);
+W('app.css', SUJU ? sjPaths(cssH) : cssH);
 { const AJ = path.join(OUT, 'app.js'), A = fs.readFileSync(AJ, 'utf8'), Q = JSON.stringify({ ge: [...CQ.ge].sort((a, b) => a - b), le: [...CQ.le].sort((a, b) => a - b) }); if (A.indexOf('/*CQ_TH*/null') < 0) throw new Error('app.js 에 /*CQ_TH*/null 없음'); fs.writeFileSync(AJ, A.replace('/*CQ_TH*/null', Q)); }   // 판 폭 조건 값 → 52-sjap.js apbQ
 const T = (t) => { t = t.replace(/__BUILD__/g, cfg.build); return SUJU ? sjPaths(sjWords(t)).replace(/hc-shell-/g, 'sj-shell-') : t; };
 W('index.html', T(R('index.html')));
@@ -90,8 +98,8 @@ if (SUJU) {
     const a2 = A.replace(c0, 'window.HC_CONFIG = ' + JSON.stringify(Object.assign({}, cfg, { rd: rdB, rdNotes: RN })) + ';'); W2('app.js', sub ? a2.replace(/src="prc\//g, 'src="../prc/') : a2);
     /* 옛 스타일의 "좁은 화면" 갈림(900 · 700 이하 = 원래 앱의 옛 폰 배치: 목록이 위 가로 띠 · 화면 통째로 굴림)은 새 디자인에서 끔 → 어느 폭에서나 같은 틀(왼쪽 목록 | 탭 줄 | 판).
      * 좁은 화면 배치는 css/rd/ 가 따로 정함(.rdv 아래 · .rdp 폰) */
-    const baseCss = up(sjPaths(cssF)).replace(/@media\s*\(max-width:\s*(?:900|700)px\)\s*\{/g, '@media not all{');
-    W2('app.css', '@layer rdtop, base;\n@layer base{\n' + baseCss + '\n}\n' + rdCss);
+    const baseCss = up(sjPaths(cssH)).replace(/@media\s*\(max-width:\s*(?:900|700)px\)\s*\{/g, '@media not all{');
+    W2('app.css', '@layer rdtop, base;\n@layer base{\n' + baseCss + '\n}\n' + hovWait(rdCss));
     const sh = sub ? 'sjn-shell-' : 'sj-shell-', T2 = (t) => up(T(t)).replace(new RegExp('\\?v=' + cfg.build + '\\b', 'g'), '?v=' + tag).replace(/sj-shell-v[0-9]+/g, sh + 'v' + tag);
     W2('index.html', T2(R('index.html')));
     /* 저장분(오프라인용) 이름은 주소마다 따로(sj- · sjn-) → 두 일꾼이 서로 안 지움. suju/ 는 옛 앱들의 저장분도 치움 */

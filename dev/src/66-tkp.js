@@ -329,11 +329,10 @@ function rdRowHtml(c, open, live, fp, ft) {   // 어느 폭에서나 같은 뼈�
 }
 /* 할 일 줄에 올리면 뜨는 단추 묶음(.tail: 담당자 · 하위 · 연결 · ✕)이 글을 덮거나, 글을 누른 손에 대신 눌리는 것 막기(수주 179, 두 앱. 검사 F074 · F221)
  *   ① 글을 덮는 줄(.tlov): 글 위에 있는 동안은 안 뜨고, 글이 끝난 자리나 그 오른쪽(날짜 · 담당자)으로 가면 뜸(.tlon). 뜬 뒤에는 단추까지 가는 동안 그대로
- *   ② 글을 덮는 줄에서 단추가 마우스 밑에 막 떴을 때(0.25초 안) 바로 그 단추를 누른 것 = 단추를 보고 누른 게 아니라 그 자리의 글을 누른 것 → 글 고치기(글을 안 덮는 줄은 빨리 눌러도 단추가 눌림 = 수주 183, 검사 F244). 전에는 ✕ 가 눌려 줄이 지워졌음
+ *   ② 막 뜬 단추가 글을 누르던 손에 대신 눌리는 것은 여기서 안 막음 = 모든 단추에 똑같이 거는 28-press.js · build.js hovWait 가 맡음(수주 193)
  *   덮는지는 줄에 올라올 때 한 번만 재고, 그 뒤는 마우스 자리만 봄 */
 if (SJ && typeof document !== 'undefined') (function () {
-  var cur = null, id = '', m = null, on = false, at = 0, under = '', hit = null, was = null, X = 0, Y = 0;
-  function btnAt(ln, x) { var k = ''; [].forEach.call(ln.querySelectorAll(':scope>.tail button'), function (q) { var r = q.getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right) k = q.getAttribute('data-a'); }); return k; }
+  var cur = null, id = '', m = null, on = false, was = null, X = 0, Y = 0;
   function measure(ln) {
     var t = ln.querySelector(':scope>.tail'), x = ln.querySelector(':scope>.tx'); if (!t || !x || t.getBoundingClientRect().width > 2) return null;   // 폭 0 자리에서 왼쪽으로 뻗는 묶음만(좁은 화면은 늘 제자리에 보임)
     var l, r, a, b, end = -Infinity, box = ln.closest('.tkp'), z = window.ZM || 1;
@@ -354,19 +353,9 @@ if (SJ && typeof document !== 'undefined') (function () {
     }
     X = e.clientX; Y = e.clientY;
     var want = !!m && (!m.cov || X >= (on ? m.l - 8 : m.from));
-    if (want && !on) { at = Date.now(); under = btnAt(ln, X); }
     on = want; if (ln && m && m.cov) ln.classList.toggle('tlon', on);
   }
   ['mousemove', 'mouseover'].forEach(function (k) { document.addEventListener(k, function (e) { if (e.target.closest) see(e.target.closest('.ln'), e); }, { passive: true }); });
-  document.addEventListener('mousedown', function (e) {
-    hit = null; var t = e.button === 0 && e.target.closest && e.target.closest('.ln>.tail'), b = t && e.target.closest('button'); if (!b) return;
-    see(t.parentNode, e); if (m && (!on || m.cov && under === b.getAttribute('data-a') && Date.now() - at < 250)) hit = t.parentNode;
-  }, true);
-  document.addEventListener('click', function (e) {
-    var h = hit; hit = null; if (!h || !e.isTrusted || !e.target.closest || !e.target.closest('.ln>.tail') || !document.contains(h)) return;
-    e.preventDefault(); e.stopPropagation();
-    h.querySelector(':scope>.tx').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY }));
-  }, true);
 })();
 
 /* 그린 뒤: 업체 화면의 붙박이 머리 높이(--rd-st) = 정보 표 · 할 일 머리가 그 밑에 붙음 */

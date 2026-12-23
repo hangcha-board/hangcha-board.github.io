@@ -77,8 +77,9 @@ function sudFixTxt(l) {
   if (b == null || b === a) return pohWd(a);
   var A = new Date(a), B = new Date(b); return pohWd(a) + ' ~ ' + (A.getFullYear() === B.getFullYear() ? (B.getMonth() + 1) + '.' + B.getDate() + '(' + WD[B.getDay()] + ')' : pohWd(b));
 }
-function sudFixDone(l) { return sudFixed(l) && /^\d{4}-\d{2}-\d{2}$/.test(l.suFix1 || ''); }   // 시작 · 끝 다 적음 = 판에선 확정 칸 숨김(시기 칸이 보여 줌)
-function sudFixShow(l, board) { return '<span class="sudfixed"' + (board ? ' data-a="suOpen" data-id="' + l.id + '" role="button"' : '') + ' title="고객 회신으로 확정된 Set-up 일정' + (String(l.suWhen || '').trim() ? ' (처음 적은 시기: ' + esc(l.suWhen) + ')' : '') + (board ? ' · 누르면 상세일정에서 고침' : '') + '"><span class="podone"><i aria-hidden="true">✓</i>확정</span>' + esc(sudFixTxt(l)) + '</span>'; }
+function sudFixRev(l) { var a = sudFixT(l.suFix0), b = sudFixT(l.suFix1); return a != null && b != null && b < a; }   // 끝이 시작보다 앞(수주 193, 검사 F340): 초록 "확정" 대신 빨간 글, 판의 날짜 칸도 남겨 그 자리에서 고침
+function sudFixDone(l) { return sudFixed(l) && /^\d{4}-\d{2}-\d{2}$/.test(l.suFix1 || '') && !sudFixRev(l); }   // 시작 · 끝 다 적음 = 판에선 확정 칸 숨김(시기 칸이 보여 줌)
+function sudFixShow(l, board) { var rv = sudFixRev(l); return '<span class="sudfixed' + (rv ? ' rev' : '') + '"' + (board ? ' data-a="suOpen" data-id="' + l.id + '" role="button"' : '') + ' title="고객 회신으로 확정된 Set-up 일정' + (String(l.suWhen || '').trim() ? ' (처음 적은 시기: ' + esc(l.suWhen) + ')' : '') + (board ? ' · 누르면 상세일정에서 고침' : '') + '">' + (rv ? '<b class="sudrev">끝이 시작보다 앞</b>' : '<span class="podone"><i aria-hidden="true">✓</i>확정</span>') + esc(sudFixTxt(l)) + '</span>'; }
 /* 수주 130(12/20 23:58 사용자 "기입하는 형식을 알려줘야지 예: 1/1"): 날짜를 직접 적는 칸(확정 일정 · 보낸 날 · 받은 날)은 빈 칸 흐린 글 = 적는 꼴(.fmtph). 드롭다운 목록 안 "예:"는 여전히 금지 */
 function sudFixIn(l, live, pre, L) {
   if (sudRepV(l) !== 'got' || (pre === 'posu' && sudFixDone(l))) return '';

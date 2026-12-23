@@ -13,6 +13,7 @@
 .poh .sudfixed .podone{margin:0}
 .poh .posuc .sudfixed[data-a]{cursor:pointer}.poh .posuc .sudfixed[data-a]:hover{box-shadow:inset 0 0 0 1px #8cc7a0}
 .poh .sudfixed b{font-size:11.5px;font-weight:600}
+.poh .sudfixed.rev,.sudpop .sudfixed.rev{background:none;color:var(--red11)}.sudfixed .sudrev{white-space:nowrap}   /* 끝이 시작보다 앞(수주 193) */
 .poh .posudc{gap:6px}
 .poh .posud{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 2px;border:0;background:none;font:inherit;font-size:12px;font-weight:500;color:var(--k-link,#0a5cff);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--k-link-ul,rgba(10,92,255,.35));white-space:nowrap;cursor:pointer}
 .poh .posud:hover{text-decoration-color:var(--k-link,#0a5cff)}

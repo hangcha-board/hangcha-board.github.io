@@ -94,7 +94,10 @@ async function open(o) {
   if (o.seen !== false) await ctx.addInitScript(P => { try { if (!localStorage.getItem(P + 'seen')) localStorage.setItem(P + 'seen', '{"b":99999,"r":99999,"d":""}'); } catch (e) {} }, P);   // 수주 185: 열 때 한 번 뜨는 "새 버전으로 바뀌었어" 창은 그 검사(seen: false)에서만
   if (o.tn) await ctx.addInitScript(() => { window.__tnOn = 1; });   // 수주 143: 위 두 줄 탭은 꺼짐이 기본, 검사에서만 켬   // 수주 138: 위 두 줄 탭(67-topnav.js) 끔 = 예전 왼쪽 목록. 두 줄 탭 검사는 tn: true   // 수주 132: 오른쪽 할 일 판(66-tkp.js) 끔 = 예전 배치(카드 밑 Task 카드). 기존 검사는 이 배치 기준, 할 일 판 검사는 tkp: true
   if (o.fullMenu !== false) await ctx.addInitScript(() => { window.__fullMenu = 1; });   // 수주 130: 우클릭 메뉴에서 뺀 항목(종류 · 결과 · 플랜 B · 끝 · 지금 할 일 …)의 기능 검사용. 실제 메뉴는 검사 '수주 130'   // 관리표 P\u004f 줄 맞추기를 그리기 때 다 바로(화면 밖 줄 나중에 맞추기는 o.lazy 로 따로 검사)
-  const page = await ctx.newPage(), errors = []; if (process.env.HC_TO) page.setDefaultTimeout(+process.env.HC_TO);
+  const page = await ctx.newPage(), errors = [];
+  /* 수주 193: 올려야 뜨는 단추는 0.15초 뒤에 보이고, 지우는 단추는 거기서 0.25초 더 지나야 눌림(build.js hovWait · 28-press.js) → 검사도 사람처럼 "올리고 · 보고 · 누름" */
+  { const LP = Object.getPrototypeOf(page.locator('body')); if (!LP.__hovWait) { LP.__hovWait = 1; const f = LP.hover; LP.hover = async function (...a) { await f.apply(this, a); await this.page().waitForTimeout(430); }; const PP = Object.getPrototypeOf(page), g = PP.hover; PP.hover = async function (...a) { await g.apply(this, a); await this.waitForTimeout(430); }; } }
+  if (process.env.HC_TO) page.setDefaultTimeout(+process.env.HC_TO);
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   if (o.now) await page.clock.install({ time: new Date(o.now) });
