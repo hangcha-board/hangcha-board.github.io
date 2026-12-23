@@ -145,7 +145,7 @@
 .main.rdon .poh .pomch.pomsc{display:flex;flex-wrap:wrap;gap:0 14px}
 .main.rdon .poh .pochs{display:grid;grid-template-columns:46px calc(118px + var(--rd-mx,0px)) 136px 96px 104px;gap:0;margin:0;padding:0;border:0}
 .main.rdon .poh :is(.pochh,.pochr){display:contents}
-.main.rdon .poh .pochh>span{min-width:0;margin:0;padding:0 9px;font-size:11px;font-weight:500;line-height:18px;color:var(--rd-ink4);white-space:nowrap}
+.main.rdon .poh .pochh>span{min-width:0;margin:0;padding:0 9px;font-size:11px;font-weight:500;line-height:18px;color:var(--rd-ink3);white-space:nowrap}
 .main.rdon .poh .pochr>.pochl{display:block;min-width:0;margin:0;padding:0 0 0 9px;font-size:11.5px;font-weight:500;line-height:26px;color:var(--rd-ink3);white-space:nowrap}
 .main.rdon .poh .pochr>.pgi{width:calc(100% - 2px);min-width:0;max-width:none;margin:0 1px}
 .main.rdon .poh .pocht{display:flex;align-items:center;gap:1px;min-width:0;margin:0;padding:0 1px}
@@ -154,7 +154,7 @@
 .main.rdon .poh .pocht>.pou{flex:none;padding:0 0 0 2px}
 .main.rdon .poh .poplmp>.poplmc{gap:0 2px}
 .main.rdon .poh .poplmu{display:flex;align-items:center;gap:0;margin:0}
-.main.rdon .poh .poplmn{flex:none;min-width:14px;font-size:11px;line-height:26px;text-align:right;color:var(--rd-ink4);font-variant-numeric:tabular-nums}
+.main.rdon .poh .poplmn{flex:none;min-width:14px;font-size:11px;line-height:26px;text-align:right;color:var(--rd-ink3);font-variant-numeric:tabular-nums}
 .main.rdon .poh .pomdt textarea.poplmi{width:var(--rd-pw,96px);min-width:0}
 /* 이름이 긴 PO(.rdx = 55-pohead.js rdFit): 비고를 모델마다 맨 아래 한 줄(PLM Code 줄 아래)로 내림 → 윗줄의 비고 자리를 모델명 · 장비명 칸이 씀. 칸 이름 "비고"는 그 줄 앞에 */
 .main.rdon .poh.rdx .rdmh>.h-x{visibility:hidden}
@@ -185,7 +185,7 @@
 .main.rdon .poh .poln{position:relative;display:grid;grid-template-columns:var(--gl);align-items:center;min-height:28px;margin:0;padding:0;border:0;border-bottom:1px solid var(--rd-grid);border-radius:0;background:transparent;box-shadow:none}
 .main.rdon .poh .poln.poh0{min-height:26px;background:var(--rd-th2)}
 .main.rdon .poh .poh0>span{min-width:0;margin:0;padding:0 8px;line-height:26px;overflow:hidden}
-.main.rdon .poh .poh0 small{font-size:11px;font-weight:400;color:var(--rd-ink4)}
+.main.rdon .poh .poh0 small{font-size:11px;font-weight:400;color:var(--rd-ink3)}
 /* 몇 항차 = 머리 줄 오른쪽 끝 */
 .main.rdon .poh .pon{position:absolute;right:10px;top:0;z-index:1;display:flex;align-items:center;gap:4px;height:26px;margin:0;padding:0;font-size:11.5px;color:var(--rd-ink3)}
 .main.rdon .poh .pon::before{content:'몇';}
@@ -209,12 +209,12 @@
 .main.rdon .poh .poln>.trkc[data-f="date"]>.trkb{flex:none;white-space:nowrap}
 .main.rdon .poh .poln>.powc{grid-column:mq / end;min-width:0}
 .main.rdon .poh .poln>.powc:empty{display:none}
-.main.rdon .poh .poln>.trkc.pomq{display:flex}
+.main.rdon .poh .poln>.trkc.pomq{display:flex;flex-wrap:wrap}
 .main.rdon .poh .poln>.trkc.pomq>select.pgi{flex:none;width:calc(114px + var(--rd-lx,0px));min-width:0;font-weight:600}
-.main.rdon .poh .poln>.trkc.pomq>input.trkin{flex:none;width:34px;text-align:right;padding:0 4px}
+.main.rdon .poh .poln>.trkc.pomq>input.trkin{flex:none;width:42px;text-align:right;padding:0 4px}
 .main.rdon .poh .poln>.pomq>.pomro{flex:none;min-width:0;padding:0 2px 0 8px;font-size:13px;font-weight:600;line-height:26px;color:var(--rd-ink);white-space:nowrap}
 .main.rdon .poh .poln>.pomq>.pou{flex:none;padding-right:4px}
-.main.rdon .poh .poln>.pomq>.pomtt{flex:1 1 0;display:block;min-width:0;margin:0;padding:0 4px 0 0;font-size:12px;line-height:14px;color:var(--rd-ink3);white-space:normal;overflow-wrap:anywhere}   /* 긴 장비명 = 말줄임 말고 칸 안 줄바꿈(값 자르지 말기) */
+.main.rdon .poh .poln>.pomq>.pomtt{flex:1 1 auto;max-width:100%;box-sizing:border-box;display:block;min-width:0;margin:0;padding:0 4px 0 0;font-size:12px;line-height:14px;color:var(--rd-ink3);white-space:normal;overflow-wrap:anywhere}   /* 긴 장비명 = 말줄임 말고 통째로 아랫줄(값 자르지 말기). 전에는 대수 옆 79px 에 다섯 줄로 쌓였음(r21, 검사 F164) */
 .main.rdon .poh .poln>.pomq>.pomtt>.pjarr{margin-right:3px}
 .main.rdon .poh .poln>.pomq.ro{padding:0 8px;font-size:13px;line-height:18px;flex-wrap:wrap}
 .main.rdon .poh .poln>.trkc::before,.main.rdon .poh .poln>.trkc::after{display:none}
@@ -228,10 +228,14 @@
 .main.rdon .poh .poln>.trkc>.trkin.podn{width:120px}   /* 출하 완료 날짜 = 앞에 ✓ 자리(15)가 더 있어 112 로는 요일 괄호가 잘렸음(168r5) */
 .main.rdon .poh .poln>.trkc>:is(.powu,.dwarn){flex:1 1 0;display:block;min-width:0;max-width:none;margin:0;padding:0 4px;font-size:11.5px;line-height:13px}
 .main.rdon .poh .poln>.trkc>.powu>.pown{display:block;max-width:none;width:auto}
+/* 출하일 경고가 둘 이상이거나 딱지(+n일)까지 있으면 = 날짜 밑 한 줄에 나란히(r21, 검사 F254: 날짜 옆 40px 에 여섯 줄로 쌓여 줄 높이가 73 ~ 97 이었음) */
+.main.rdon .poh .poln>.trkc[data-f="pjShip"]:is(:has(.pown+.pown),:has(>.trkb):has(.pown)){flex-wrap:wrap;row-gap:0;align-content:center}
+.main.rdon .poh .poln>.trkc[data-f="pjShip"]:is(:has(.pown+.pown),:has(>.trkb):has(.pown))>.powu{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:0 10px;padding:0 4px 4px 8px}
 .main.rdon .poh .poln>.podays{flex-direction:row;justify-content:center;gap:4px;width:auto;margin:0;font-size:11.5px;color:var(--rd-ink3)}
 .main.rdon .poh .poln>.podays>.poarl{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .main.rdon .poh .poln>.podays>.poarw{display:none}
 .main.rdon .poh .poln>.trkc.podays::after{display:inline;content:"→";font-size:14px;line-height:1;color:var(--rd-ink4);opacity:.75}   /* 예상 = 점선 화살표, 출하 완료 = 실선(수주 120 규칙). 전에는 위 ::after 숨김 규칙에 져서 안 보였음 */
+.main.rdon .poh .poln>.trkc.podays:has(.pomdq)::after{display:none}   /* 운송을 아직 안 고름 = 화살표 없이 글만(글이 칸을 다 써서 화살촉이 옆 느낌표 밑에 깔렸음, 검사 F148) */
 .main.rdon .poh .poln>.trkc.podays.dn::after{color:var(--rd-ink2);opacity:1}
 .main.rdon .poh .podest .trkro{font-size:13px;line-height:18px;color:var(--rd-ink2)}
 /* 항차 밑 딸린 줄(PLM Code · 운송장 · 나눠 싣기) */
@@ -255,7 +259,7 @@
 .main.rdon .poh .popty>.pof+.pof{border-left:1px solid var(--rd-rule)}
 .main.rdon .poh .popty .pobnd{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;width:var(--c0);height:auto;margin:0;padding:0 0 0 10px;box-sizing:border-box;border:0;border-radius:0;background:var(--rd-th2)}
 .main.rdon .poh .popty .pobnd b{font-size:12px;font-weight:700;line-height:1.1;color:var(--rd-ink);white-space:nowrap}
-.main.rdon .poh .popty .pobnd small{font-size:11px;font-weight:500;line-height:1.1;color:var(--rd-ink3);white-space:nowrap}
+.main.rdon .poh .popty .pobnd small{font-size:11px;font-weight:500;line-height:1.1;color:var(--rd-ink3);white-space:normal;word-break:keep-all}   /* "GST가 누구에게 파는지"가 칸 끝에서 잘렸음(검사 F145) */
 .main.rdon .poh .popty .posite .pobnd small{display:none}
 .main.rdon .poh .popty .posrow{flex:1 1 auto;display:flex;flex-wrap:nowrap;align-items:stretch;gap:0;min-width:0;margin:0;padding:0;background:linear-gradient(var(--rd-th),var(--rd-th)) 0 0 / 100% 22px no-repeat}
 .main.rdon .poh .popty .posrow>.poc{flex:0 1 auto;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;margin:0;padding:0}
@@ -275,7 +279,7 @@
 .main.rdon .poh .popty .posrow>.poc:has(select.poeu){min-width:112px}   /* 고객사 이름이 길어도 "고객사와 동일"은 한 줄(검사 F161) */
 
 /* ════ 3 Set-up ════ */
-.main.rdon .poh .posu{display:grid;grid-template-columns:var(--c0) 168px 104px 100px minmax(236px,max-content) minmax(0,1fr);align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.main.rdon .poh .posu{display:grid;grid-template-columns:var(--c0) 168px 104px 100px 260px minmax(0,1fr);align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
 .main.rdon .poh .posur{display:contents}
 .main.rdon .poh .posuh>span{min-width:0;height:26px;padding:0 8px;box-sizing:border-box;line-height:26px;background:var(--rd-th2);border-bottom:1px solid var(--rd-grid);overflow:hidden}
 .main.rdon .poh .posur:not(.posuh)>*{display:flex;align-items:center;min-width:0;min-height:28px;margin:0;padding:1px;box-sizing:border-box;border-bottom:1px solid var(--rd-grid)}

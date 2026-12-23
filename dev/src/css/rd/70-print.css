@@ -23,3 +23,10 @@ html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall{display:flex;align-items:stretch;ov
 html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.pono{position:absolute;left:0;top:0}
 html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.poh{flex:none}
 html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.rdtk{flex:none;width:var(--rd-tw)}
+/* 다른 탭 종이(r21, 검사 F252 F253): 흰 바탕 · 먹색 제목. 화면에서만 쓰는 새 줄 · 안내 글 · 단추는 안 찍음 */
+@media print{
+  html.sj.sj.rd .main .bscroll::before{color:var(--rd-ink)}
+  html.sj.sj.rd .main.board :is(textarea,input)::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}
+  html.sj.sj.rd .main.board :is(.wkcopy,.wkb,.wkthis,.dutynew,.specnew,.spnew,.memonew){display:none!important}
+}
+@layer rdtop{ @media print{ html.sj.sj.rd:is(html),html.sj.sj.rd body,html.sj.sj.rd .main.board,html.sj.sj.rd .main.board :is(.bpane,.bscroll,.bd){background:#fff!important} } }

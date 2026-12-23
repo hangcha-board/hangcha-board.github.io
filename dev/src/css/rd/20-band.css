@@ -126,7 +126,7 @@ html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(
 .main.rdon.rds .btop>.bname{flex:0 1 auto;min-width:0;max-width:100%}
 .main.rdon.rds .btop .btitle{min-width:0}
 .main.rdon.rds .btop .btitle>h2.big{flex:0 1 auto;min-width:0}
-.main.rdon.rds .btop .btitle .bttl{max-width:min(100%,560px)}
+.main.rdon.rds .btop .btitle .bttl{max-width:100%}   /* 긴 업체 이름도 자리가 있는 만큼 다(검사 F202: 560 에서 잘리고 먹색 면만 더 길었음) */
 .main.rdon.rds .btop>.mwrap{flex:1 1 260px;min-width:0;contain:inline-size}   /* 메모 글 길이가 줄을 나눌지 정하는 데 안 끼게(이름이 들어가면 길잡이와 한 줄) */
 /* 찾은 게 없을 때(검사 F021): 줄이 없어도 업체 줄 · 안내 글 폭은 평소 판 폭 그대로 */
 .main.rdon.rds .apw:has(.apnf){width:calc(var(--rd-lw) * var(--rd-z) + var(--rd-tw) + 2px);max-width:100%;margin-left:auto;margin-right:auto}

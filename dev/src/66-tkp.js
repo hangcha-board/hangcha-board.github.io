@@ -75,6 +75,13 @@ if (SJ) {
   });
 }
 var prTop = 0, prKeep = null;
+/* 종이 맨 위 제목(검사 F251 F252): Dashboard = 사용자 양식 이름 + 고른 업체 · PO, 다른 탭 = 그 탭 이름. 전에는 어느 탭이든 "프로젝트 관리표 · Action Plan" 이었음 */
+if (SJ) window.addEventListener('beforeprint', function () {
+  var t = document.querySelector('.ctabs .ctab[aria-selected="true"]'), k = t && t.getAttribute('data-tab'), s = '프로젝트 관리표 · Action Plan';
+  if (k && k !== 'board') s = tabLab(k);
+  else { var co = IX.company[ui.co], o = ui.only && IX.cs[ui.only]; if (co) s += ' · ' + co.name + (o ? ' · ' + caseTitle(o) : ''); }
+  document.documentElement.style.setProperty('--pr-t', JSON.stringify(s));
+});
 var tkpFixN = 0;
 function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;
@@ -82,7 +89,30 @@ function tkpFix() {
   if (++tkpFixN > 2) { tkpFixN = 0; return; }   // 폭이 경계에서 오락가락해도 끝없이 돌지 않게
   if (composing || typing() && !RD && !untouched(document.activeElement)) pendingRender = true; else keepRender();   // 새 디자인: 칸을 고치던 중에 폴드를 접거나 화면을 돌려도 바로 새 배치로(검사 F107: 할 일 판이 화면 밖에 남았음). 한글 조합 중이면 끝난 뒤에
 }
-if (SJ) window.addEventListener('resize', function () { clearTimeout(tkpFix.t); tkpFix.t = setTimeout(tkpFix, 80); });
+if (SJ) window.addEventListener('resize', function () { clearTimeout(tkpFix.t); tkpFix.t = setTimeout(function () { tkpFix(); if (RD) rdTopBack(); }, 80); });
+/* 새 디자인: 폴드를 접거나 펴고 아이패드를 돌려도 보던 자리 그대로(r21, 검사 F140: 굴린 px 만 남아서, 짧은 배치에서 보던 2번 PO 가 긴 배치에서는 1번 PO 한가운데였음).
+ * 굴릴 때마다 맨 위에 보이던 PO · 구역 · 그 안에서의 비율을 적어 두고, 폭이 바뀐 뒤 그 자리로. 폭이 바뀌는 동안 저절로 굴러간 것은 안 적음 */
+var rdTop = null, rdTopW = 0;
+function rdTopEls(sc) { return ['.pob', '.rdtk', '.pohd'].reduce(function (L, k) { return L.concat([].filter.call(sc.querySelectorAll(k === '.rdtk' ? '.apr.rdb>.rdtk' : '.apr.rdb>.poh>' + k), function (e) { return e.offsetParent !== null; })); }, []); }   // PO 머리 줄은 위에 붙어 있어서 맨 나중에 봄
+function rdTopY(sc) { var st = sc.querySelector('.bstick'), y = sc.getBoundingClientRect().top; return st && getComputedStyle(st).position === 'sticky' ? st.getBoundingClientRect().bottom : y; }
+function rdTopKey(e) { var r = e.closest('.apr'); return [r.getAttribute('data-id'), (e.className.match(/\b(pob\w+|pohd|rdtk)\b/) || [''])[0]]; }
+function rdTopSee() {
+  var sc = document.querySelector('.main.rdon .bscroll'); if (!sc || tkpPrint) return; if (rdTopW && rdTopW !== winW()) return;
+  rdTopW = winW(); if (sc.scrollTop < 4) { rdTop = null; return; }
+  var y = rdTopY(sc) + 2, L = rdTopEls(sc), b = null; L.some(function (e) { var r = e.getBoundingClientRect(); if (r.bottom > y && r.top <= y && !b) b = { k: rdTopKey(e), f: (y - r.top) / Math.max(1, r.height) }; return !!b; });
+  if (!b) L.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top > y && (!b || r.top < b.t)) b = { k: rdTopKey(e), f: 0, t: r.top }; });
+  rdTop = b;
+}
+function rdTopBack() {
+  var sc = document.querySelector('.main.rdon .bscroll'), was = rdTopW; if (!sc || !was || was === winW()) return;
+  var t = rdTop, n = 0; if (!t) { rdTopW = winW(); return; }
+  (function go() {
+    var c = sc.querySelector('.apr.rdb[data-id="' + t.k[0] + '"]'), e = c && ([].filter.call(c.querySelectorAll('.' + (t.k[1] || 'pohd')), function (x) { return x.offsetParent !== null; })[0] || c);
+    if (e) { var r = e.getBoundingClientRect(), f = Math.min(t.f, .98); sc.scrollTop += (r.top + r.height * f - rdTopY(sc) - 2) / (window.ZM || 1); }
+    if (++n < 3) setTimeout(go, 60); else { rdTopW = winW(); var a = document.activeElement; if (e && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && sc.contains(a)) a.scrollIntoView({ block: 'nearest' }); }   // 화면 밖이라 아직 안 잰 PO 는 그려지며 높이가 바뀜 → 두 번 더 맞춤
+  })();
+}
+if (RD && typeof document !== 'undefined') document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('bscroll')) { clearTimeout(rdTopSee.t); rdTopSee.t = setTimeout(rdTopSee, 60); } }, true);
 
 function tkpPos(co, full) {   // 왼쪽 판(apBodyHtml)과 같은 P\u004f, 같은 순서
   var t = apTops(co, false); if (ui.only) t = t.filter(function (c) { return c.id === ui.only; }); else t = t.filter(function (c) { return !isMini(c); });
@@ -98,7 +128,7 @@ function tkpBlockHtml(c) {
   var inner = '<div class="tkpoh">' + apFoldBtn(c, 'tk', '할 일') +
     '<button type="button" class="tkpgo" data-a="tkpGo" data-id="' + c.id + '" title="' + (TKPM === 'd' ? '위' : '왼쪽') + ' 화면을 이 P\u004f로 옮기기">' + (TKPM === 'd' && !tkpFull && IX.company[c.companyId] ? '<span class="tkpco">' + esc(IX.company[c.companyId].name) + '</span>' : '') + '<span class="tkpno ' + poNoK(poNo(c)) + '">' + poNo(c) + '</span>' + sjRailKinds(c) +
     (rfqIs(c) ? '<b>RFQ</b>' : '<span class="tkpk">P\u004f No.</span>' + (num ? '<b>' + esc(num) + '</b>' : '<b class="need' + (bangIsOff(c, 'apf-pjPo') ? ' nb' : ' bang') + '">확인 필요</b>')) + '<span class="tkpsum">' + tkpSum(c) + '</span></button>' +
-    '<span class="tkpn' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">남은 ' + n + '</span></div>' +
+    '<span class="tkpn' + (n ? '' : ' z') + '" title="지금 할 줄 ' + n + '개 (하위 · 만약 · 차례가 안 온 줄은 안 셈)">남은 ' + n + '</span></div>' +
     (fold ? '' : '<div class="apg tk4 tkst"><div class="aptk">' + apC4(c, lots, false, live) + '</div></div>');   // 수주 157: PO 하나 = 목록 하나(옆 판 · 아래 판 같게)
   return '<section data-hh="' + strHash(inner) + '" class="apr tkpo' + (c.closed ? ' closed' : '') + (fold ? ' ft' : '') + '" data-id="' + c.id + '">' + inner + '</section>';
 }
@@ -282,7 +312,7 @@ function rdC4(c, lots, live, fp) { RDSUM = !!fp; try { return apC4(c, lots, fals
 function rdRowHtml(c, open, live, fp, ft) {   // 어느 폭에서나 같은 뼈대: 번호 딱지 · 정보 표 · (접었으면 요약 한 줄) · 할 일. 옆으로 놓을지 아래로 쌓을지는 CSS(.rds · .rdv · .rdp)
   var lots = apLots(c), n = tkpLeft(c);
   var tk = '<div class="rdtk tkp">' + (RDM === 's' ? '<div class="rdrw" title="끌어서 할 일 폭 조절 · 두 번 누르면 처음 폭" aria-hidden="true"></div>' : '') +
-    '<div class="tkpoh rdth">' + apFoldBtn(c, 'tk', '할 일') + '<b class="rdtt">할 일</b><span class="tkpn' + (n ? '' : ' z') + '" title="체크 안 된 줄 ' + n + '개">남은 ' + n + '</span></div>' +
+    '<div class="tkpoh rdth">' + apFoldBtn(c, 'tk', '할 일') + '<b class="rdtt">할 일</b><span class="tkpn' + (n ? '' : ' z') + '" title="지금 할 줄 ' + n + '개 (하위 · 만약 · 차례가 안 온 줄은 안 셈)">남은 ' + n + '</span></div>' +
     (ft ? rdNext(c, n) : '<div class="apg tk4 tkst"><div class="aptk">' + rdC4(c, lots, live, fp) + '</div></div>') + '</div>';
   return '<div class="apr rdb' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + (fp ? rdDigest(c) : '') + tk + '</div>';
 }

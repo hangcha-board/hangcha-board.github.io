@@ -247,7 +247,7 @@ span.apwh{cursor:inherit}
   .main.sj.ap,.main.sj.ap .bpane,.main.sj.ap .bscroll{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important;margin:0 !important;background:#fff}
   .main.sj.ap .bstick{position:static;margin:0;padding:0;background:#fff}
   .main.sj.ap .colh.aph0{position:static;width:auto !important;margin:0;border-radius:0;box-shadow:none;grid-template-columns:96px 1fr !important}   /* 화면에서 맞춘 칸 폭(apFitHead) 대신 종이 폭 비율 */
-  .main.sj.ap .bscroll::before{content:'프로젝트 관리표 · Action Plan';display:block;margin:0 0 5px;font-size:14px;font-weight:700;color:#16115e}
+  .main.sj.ap .bscroll::before{content:var(--pr-t,'프로젝트 관리표 · Action Plan');display:block;margin:0 0 5px;font-size:14px;font-weight:700;color:#16115e}
   .main.sj.ap textarea.autoh{field-sizing:content;height:auto !important;overflow:visible}   /* 종이 폭에서 줄이 더 접혀도 글이 잘리지 않게 */
   .main.sj.ap .apl .sjw.w-me,.main.sj.ap .apl .appic:not(.on),.main.sj.ap .apcobg:not(:has(.sjsr)){display:none}   /* 종이엔 '내 차례'는 빼고 내부 · 고객 대기만 */
   .main.sj.ap .apr{break-inside:avoid}

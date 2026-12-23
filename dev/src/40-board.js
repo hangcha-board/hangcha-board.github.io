@@ -1548,7 +1548,9 @@ ACT.newCaseOpen = function (el, e) {
 function dropNewCase(c) {
   var nw = ui.newCase; ui.newCase = '';
   if (!c || c.id !== nw) return false;
+  var top = undoStack[undoStack.length - 1], just = SJ && top && top.indexOf('"' + c.id + '"') < 0;   // 만든 것이 바로 앞 한 걸음
   change(function () { c.del = 1; touch('cases', c); if (ui.sel === c.id) ui.sel = ''; });
+  if (just) { undoStack.pop(); undoStack.pop(); if (typeof udHide === 'function') udHide(); }   // 만들고 바로 버린 것은 되돌리기에 안 남김(검사 F059: Ctrl+Z 마다 "이름 없음" 빈 틀이 되살아났음)
   return true;
 }
 CHG.caseRename = function (el) {

@@ -39,6 +39,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       if (typeof udSync === 'function') udSync(); return;
     }
     escDel = null;
+    if (SJ && (ui.menu || ui.pop) && el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !el.closest('.pop, .menu, .factin, .comemoin')) {   // ⑦ 칸에서 우클릭해 뜬 메뉴 · 창(느낌표 · 날짜 · 고객사 관리): 초점이 그 칸에 남아 첫 Esc 를 칸이 먹었음 → 같은 Esc 로 메뉴도 닫음(검사 F009 F045 F046)
+      closeFloat(); setTimeout(keepRender, 0);
+    }
     if (!escText(el) || el.value === el.defaultValue) return;
     if (escOwn(el)) { if (typeof remHide === 'function') remHide(); return; }   // 예전에 적은 값 목록이 떠 있어도 Esc 한 번에
     if (escRevert(el)) { escAt = Date.now(); pendingCommit = null; e.preventDefault(); e.stopImmediatePropagation(); }

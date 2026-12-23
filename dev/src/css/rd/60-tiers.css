@@ -52,7 +52,9 @@ html.rd .rail .ri.k.k2{padding-left:9px}
 html.rd .rail .rkids.d2{gap:0;margin:0 1px 0 8px;padding-top:4px;padding-bottom:5px}
 /* 항차 줄도 모델명이 길면 "…" 대신 줄을 바꿔 끝까지(12/17 "값 자르지 말기") */
 html.rd .rail .ri.k.k2{height:auto;min-height:20px}
-html.rd .rail .ri.k.k2 .tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:16px;padding:2px 0}
+html.rd .rail .ri.k .rlpo1{flex-wrap:nowrap;align-items:flex-start}   /* 이름이 여러 줄이면 RFQ 딱지는 첫 줄에 */
+html.rd .rail .ri.k .rlpo1>:not(.tx){flex:none}
+html.rd .rail .ri.k .rlpo1>.tx,html.rd .rail .ri.k.k2 .tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:16px;padding:2px 0}
 html.rd .rail .rminis i.rdot:not(.ud){display:none}   /* 손가락 기기에서 이름 앞에 뜨던 뜻 없는 점 */
 /* 접는 손잡이: 줄 오른쪽 끝을 덮지 않게 목록 오른쪽 여백(8px) 안에만. 누르는 자리(::before)는 그대로 넓음 */
 html.rd .rail .rgrip,html.sj.rd.railoff.railpeek:not(.pres) .main.board>.rail .rgrip{width:8px;border-radius:4px 0 0 4px}
