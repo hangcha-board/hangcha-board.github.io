@@ -96,8 +96,10 @@ function hidDone() {   // 그 칸에서 나감: 돌아와서 더 안 고쳤으�
 function hidEsc(H, t) {   // 아직 다른 기기 것을 못 받았으면 조금 기다렸다가(최대 3초) 되돌림
   if (!H.top || undoStack[undoStack.length - 1] !== H.top) return;
   if (mode === 'google' && lastPull < H.at && t < 10 && tokenOk() && navigator.onLine !== false) { if (!syncBusy) syncNow(); setTimeout(function () { hidEsc(H, t + 1); }, 300); return; }
-  for (var i = 0; i < H.n; i++) undo(true); if (typeof udHide === 'function') udHide(); render();
+  undoLow = 1; try { for (var i = 0; i < H.n; i++) undo(true); } finally { undoLow = 0; }   // 고친 때 = 나가며 저장한 것 바로 뒤. "지금"으로 적으면 인터넷이 느리거나 끊겨 아직 못 받은 PC 의 고침을 통째로 이김(수주 199)
+  if (typeof udHide === 'function') udHide(); render();
 }
+var undoLow = 0;
 
 /* 화면을 통째로 다시 놓는 동안(폴드를 접음 · 아이패드를 돌림, 30-core.js keepRender) 빠졌다 다시 생기는 칸의 신호를 앱에 안 보냄 = 저장 · 닫기가 저절로 일어나지 않게. 가장 먼저 걸어 둠 */
 var evHold = false;
@@ -127,8 +129,8 @@ function restoreDoc(s) {
   COLLS.forEach(function (c) {
     var pm = {}; prev[c].forEach(function (r) { pm[r.id] = r; });
     var cm = {}; doc[c].forEach(function (r) { cm[r.id] = r; });
-    var out = prev[c].map(function (r) { var cur = cm[r.id]; if (!cur || JSON.stringify(cur) !== JSON.stringify(r)) { r.u = uNext(cur, r); if (!/^wk:/.test(r.id)) hit = true; } return r; });
-    doc[c].forEach(function (r) { if (!pm[r.id]) { if (!r.del && !/^wk:/.test(r.id)) hit = true; r.del = 1; r.u = uNext(r); out.push(r); } });
+    var out = prev[c].map(function (r) { var cur = cm[r.id]; if (!cur || JSON.stringify(cur) !== JSON.stringify(r)) { r.u = undoLow ? Math.max(cur && cur.u || 0, r.u || 0) + 1 : uNext(cur, r); if (!/^wk:/.test(r.id)) hit = true; } return r; });
+    doc[c].forEach(function (r) { if (!pm[r.id]) { if (!r.del && !/^wk:/.test(r.id)) hit = true; r.del = 1; r.u = undoLow ? (r.u || 0) + 1 : uNext(r); out.push(r); } });
     doc[c] = out;
   });
   reindex(); held(); persist(); if (typeof stFree !== 'undefined') stFree = 1; return hit;

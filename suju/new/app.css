@@ -3465,7 +3465,7 @@ html.sj .ln.flash{outline-offset:-2px;animation:stnew 1.4s ease-out}
   .str{grid-template-columns:26px minmax(0,1.15fr) minmax(0,1.3fr) 112px 134px;grid-template-areas:"n w s g d" "n w x g a";padding:2px 0}
   .str:has(>.sts.z){grid-template-areas:"n w x g d" "n w z g a"}
   .str>.stw{padding:4px 8px 3px 4px}
-  .stw1>b{min-height:0;max-width:100%}
+  .stw1>b,.str:has(>.std>.stdue:placeholder-shown) .stw1>b{min-height:0;max-width:100%}   /* 기한이 제 칸에 있어 이름 옆을 비울 까닭이 없음(검사 F421) */
   .stpo{flex:0 1 auto;max-width:100%}
   .str>.std{grid-area:d;justify-self:stretch;justify-content:flex-end;margin:2px 6px 0 0}
   .str>.sts{padding:0}
@@ -5145,7 +5145,11 @@ html.sj.rd .ctabs>*{flex:none}
 .main.rdon.rdp .pjbar .bpres{height:28px;margin:0;padding:0 10px;font-size:12.5px}
 .main.rdon.rdp .pjbar .pjfind{flex:1 1 140px;min-width:0}
 .main.rdon.rdp .pjbar .pjfind input{min-width:0;width:100%}
-html.sj .main.rdon.rdp .apco{height:auto;min-height:34px;flex-wrap:wrap;padding-top:2px;padding-bottom:2px}   /* 업체 이름이 길면 띠가 두 줄로 커짐(수주 196, 검사 F397: 10-shell 의 높이 34px 이 이겨서 이름 · 메모가 띠 밖으로 떨어졌음) */
+html.sj .main.rdon.rdp .apco{height:auto;min-height:34px;padding-top:2px;padding-bottom:2px}
+html.sj .main.rdon.rdp .apco>.apcon{flex:0 1 auto;min-width:0;text-align:left}
+html.sj .main.rdon.rdp .apco>.apcon strong{min-width:0;line-height:21px;overflow-wrap:anywhere}
+html.sj .main.rdon.rdp .apco>:not(.apcon),html.sj .main.rdon.rdp .apco .apcoc{flex:none;white-space:nowrap}   /* 긴 이름은 이름만 줄을 바꾸고 ▾ · 급한 점 · 메모는 제자리(검사 F419) */
+   /* 업체 이름이 길면 띠가 두 줄로 커짐(수주 196, 검사 F397: 10-shell 의 높이 34px 이 이겨서 이름 · 메모가 띠 밖으로 떨어졌음) */
 html.sj.rd .pcvbar.rdpcv{display:flex;justify-content:center;margin:14px 0 0;padding:0}
 html.sj.rd .pcvbar.rdpcv button{height:2.4em;padding:0 1em;border:1px solid var(--k-btn-bd);border-radius:var(--rd-r);background:var(--rd-paper);font:inherit;font-size:1em;font-weight:600;color:var(--rd-ink2)}
 @media (max-width:700px){
@@ -5377,7 +5381,7 @@ html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-he
 .main.rdon .poh .poln>.potr{grid-column:no;display:flex;align-items:center;min-width:0;margin:0;padding:0 0 0 10px}
 .main.rdon .poh .poln::before,.main.rdon .poh .poln::after,.main.rdon .poh .poln>.powbc::before,.main.rdon .poh .poln>.powbc::after,.main.rdon .poh .poln>.potr::before,.main.rdon .poh .poln>.potr::after,.main.rdon .poh .poln .trkn::before,.main.rdon .poh .poln .trkn::after{display:none}
 .main.rdon .poh .poln .trkn{height:22px;margin:0;padding:0;border:0;border-radius:3px;background:transparent;font-size:12.5px;font-weight:700;line-height:22px;color:var(--rd-ink2);white-space:nowrap}
-.main.rdon .poh .poln .trkn.one{padding:0 6px;border:1px solid var(--rd-rule);font-size:11.5px;font-weight:600;line-height:18px;height:20px;color:var(--rd-ink3)}
+.main.rdon .poh .poln .trkn.one{margin:0;padding:0;border:0;border-radius:3px;font-size:12.5px;font-weight:600;line-height:22px;height:22px;color:var(--rd-ink)}   /* "단일" = "1항차"와 같은 모양, ③ Set-up 과도 같게(검사 F373) */
 .main.rdon .poh .poln .trkn:hover{color:var(--rd-ink);text-decoration:underline;text-underline-offset:3px}
 .main.rdon .poh .poln>.trkc{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;min-width:0;min-height:26px;margin:0;padding:0 1px}
 .main.rdon .poh .poln>.trkc.pomq{grid-column:mq}
@@ -5545,8 +5549,10 @@ html.sj.rd.pres .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{max-he
 @container rdl (max-width:400px){
   .main.rdon .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc)){row-gap:3px}
   .main.rdon .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc))>:is(.tx,.tedit){flex:1 0 calc(100% - 19px);max-width:calc(100% - 18px)}
+  .main.rdon .rdtk .apl .ln:has(>.sjw):is(:has(>.apwh.dt),:has(>.sjifc))>.tedit{flex-basis:calc(100% - 9px);max-width:calc(100% - 8px)}   /* 고치는 칸은 양옆 여백 5px 만큼 더 넓음 → 글 · 체크 칸이 안 밀림(수주 199, 검사 F075) */
 }
 .main.rdon .rdtk .apl .ln:has(>.sjw):has(>.apwh.dt):has(>.sjifc)>:is(.tx,.tedit){flex:1 0 calc(100% - 19px);max-width:calc(100% - 18px)}
+.main.rdon .rdtk .apl .ln:has(>.sjw):has(>.apwh.dt):has(>.sjifc)>.tedit{flex-basis:calc(100% - 9px);max-width:calc(100% - 8px)}
 html.sj.sj .main.rdon .rdtk .apu{border-bottom:1px solid var(--rd-grid);box-shadow:none}   /* 선은 한 겹(수주 196, 검사 F372: 옛 안쪽 그림자까지 2px 이었음) */
 /* 번호 동그라미 테 = 회색(지금 할 일만 주황, 검사 F383 F379) */
 html.sj.rd .main.sj .apnum:not(.n){--tkb:#c4c2bd}
@@ -5727,11 +5733,12 @@ html.sj.sj .main.rdon .rdtk .apu:has(+ .apu.apif){border-bottom:0}
 .main.rdon.rdp .poh .pomg .pomdt.pombr.poplmb{grid-row:7}
 .main.rdon.rdp .poh .pomods .pomc>.poar{grid-row:8;margin:3px 0 0;padding-left:8px}
 .main.rdon.rdp .poh .pomods .pomc>.poar::after{content:''}
-.main.rdon.rdp .poh .pomods .pomc>.pomt{grid-row:9;margin:0;padding:0;border-top:0}
+.main.rdon.rdp .poh .pomods .pomc>.pomt{grid-row:9;margin:0 -4px 0 0;padding:0;border-top:0}
 .main.rdon.rdp .poh .pomods .pomc>.poar{border-top:1px solid var(--rd-grid);justify-self:stretch;height:25px}
 .main.rdon.rdp .poh .pomc .pomt .poc,.main.rdon.rdp .poh .pomt>.pomdt.pombr{flex:0 0 100%}
 .main.rdon.rdp .poh .pomc .pomt .poc.pomtqs>.pocv>select.pgi{width:176px}
 .main.rdon.rdp .poh .pomods.chi .pomch>.pomdl{grid-row:10;padding:0 0 2px}
+.main.rdon.rdp .poh .pomods.chi .pomch>.pomdl>.pomdp>.pomcv{margin-left:2px}   /* 연결 값을 위 세 값과 같은 세로줄에(검사 F401) */
 .main.rdon.rdp .poh .pomods.chi .pomch>.pomdl>.pomdp{flex:1 1 100%}
 .main.rdon.rdp .poh .pomods.chi .pomch>.pomdl>.pomdp>.pomck{min-width:62px;box-sizing:border-box;padding:0 5px 0 8px}
 /* 채널 표: 한 채널 = 두 줄(위치 · 온도 / 제어 · Switching). 둘째 줄 칸은 앞에 이름표(.rdcl) */
@@ -6155,7 +6162,7 @@ html.rd .rail :is(.ri,.rall,.rmini,.rk):focus-visible{outline:2px solid var(--rd
 /* 좁은 짜임에서 Set-up 상태의 "확인 필요" 끝 글자(검사 F238) */
 .main.rdon.rdn .poh select.posus.need.bang{padding-left:23px;padding-right:12px}
 @layer rdtop{
-  html.sj.sj .main.rdon .rdtk .ln.sjhx>.tedit{margin-left:-5px!important;max-width:none!important;min-height:20px!important}   /* 글을 눌러도 ◆ 줄 글이 옆으로 안 밀림(검사 F075 F223) */
+  html.sj.sj .main.rdon .rdtk .ln.sjhx>.tedit{margin-left:-5px!important;max-width:none!important;min-height:20px!important;line-height:20px!important}   /* 글을 눌러도 ◆ 줄 글이 옆으로 안 밀림(검사 F075 F223) */
   html.sj.sj .main.rdon .rdtk .ln.sjhx.editing{min-height:30px!important}
   html.sj.sj .main.sj.rdon .rdtk .aphd>.ln.ln.delmark{outline:0!important;box-shadow:none!important}
   html.sj.sj .main.sj.rdon .rdtk .aphd>.ln.ln.ctxmark{outline:0!important}
@@ -6191,19 +6198,20 @@ html.rd .main .mpj .mpjh .mpjin{padding-top:7px!important;padding-bottom:7px!imp
 html.rd .main .bhead.tplh{padding:10px 0 0}
 html.rd .main .bhead.tplh .big{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:28px}
 html.rd .main .mpjsc>.bhead.tplh{padding-bottom:2px}
-@media (min-width:2200px) and (max-width:2989.98px){ html.sj.rd .main.sj.tplv:not(.stv) .bscroll.bd{--rdl:max(14px,calc((100% - 1746px) / 2));padding-left:var(--rdl);padding-right:max(14px,calc(100% - var(--rdl) - 1640px))} }
-@media (min-width:2990px){
-  html.sj.rd .main.sj.tplv .bscroll.bd{--rdl:max(14px,calc((100% - 2890px) / 2));padding-left:var(--rdl);padding-right:var(--rdl)}
+@media (min-width:1200px) and (max-width:2199.98px){ html.sj.rd .main.sj.tplv .bscroll.bd{padding-left:max(14px,calc((100% - var(--rd-bw,1746px)) / 2));padding-right:max(14px,calc((100% - var(--rd-bw,1746px)) / 2))} }   /* 제목 · 표 왼쪽 끝이 Dashboard 와 11px 어긋났음(검사 F379) */
+/* --rd-bw = 지금 배율 · 할 일 폭에서 Dashboard 카드의 폭(66-tkp.js rdTabL) */
+@media (min-width:2200px){
+  html.sj.rd .main.sj.tplv .bscroll.bd{--rdl:max(14px,calc((100% - var(--rd-bw,1746px)) / 2));padding-left:var(--rdl);padding-right:var(--rdl)}
   html.sj.rd .main.sj.tplv:not(.stv) .bscroll.bd{padding-right:max(14px,calc(100% - var(--rdl) - 1640px))}
+  html.sj.rd .main.sj.stv .bscroll.bd{padding-right:max(14px,min(var(--rdl),calc(100% - var(--rdl) - 2280px)))}   /* 현황판은 두 단이라 폭이 많이 듦: 왼쪽 선만 맞추고 오른쪽으로는 끝까지 */
 }
 
 /* Set-up 상세일정 창: 더하기 단추 = 다른 곳과 같은 실선, 합계 숫자 = 인원 숫자와 같은 세로줄(검사 F378) */
 html.rd .sudpop .sudab{border-style:solid}
-html.rd .sudpop .sudcrew .sudtot>.sudtv{width:53px;padding:0;white-space:nowrap}
-html.rd .sudpop .sudcrew .sudtot .sudtu{display:inline-block;width:0;text-indent:2px}
-@media (max-width:700px){html.rd .sudpop .sudcrew .sudc .sudnum{box-sizing:border-box;width:50px;min-width:0}html.rd .sudpop .sudcrew .sudtot>.sudtv{width:42px}}
+html.rd .sudpop .sudcrew .sudtot>.sudtv{box-sizing:border-box;width:61px;padding:0 8px 0 0;text-align:right;white-space:nowrap}
+@media (max-width:700px){html.rd .sudpop .sudcrew .sudc .sudnum{box-sizing:border-box;width:50px;min-width:0}html.rd .sudpop .sudcrew .sudtot>.sudtv{width:50px}}
 /* 넓은 화면: 정보 표가 할 일 판보다 짧으면 표 아래 끝에도 테 한 줄(검사 F376) */
-@media (min-width:1200px){html.rd .main.rdon .apr>.poh{box-shadow:0 1px 0 var(--rd-edge)}}
+@layer rdtop{@media (min-width:1200px){html.sj.sj.rd .main.rdon .apr.rdb>.poh{box-shadow:0 1px 0 var(--rd-edge)!important}}}
 html.rd .main .wkgone{flex:none;white-space:nowrap}
 html.rd .main .empty0{word-break:keep-all}
 html.rd .pop>.ph+.pdel{margin-top:0}
@@ -6215,7 +6223,12 @@ html.rd .agmgr>:last-child{margin-bottom:10px}
 html.rd .main :is(.wkt,.wkn,.wkar,.memod){color:var(--rd-ink3)}   /* 언제 바꿨는지가 흐려서 안 읽혔음(검사 F069) */
 html.rd .main .spechint{color:var(--rd-ink3)}
 @layer rdtop{ html.sj.sj.rd .main .bscroll .qhit.qhit.qhit{background-color:#fff1a8!important;color:var(--rd-ink)!important;-webkit-text-fill-color:var(--rd-ink)!important} }   /* 찾은 글이 든 칸 */
+@layer rdtop{ html.sj.sj.rd .main.rdon .poh .pohd select.pgsel.pgi.qhit:not(.bang):not(.rfqchk){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none' stroke='%2324231f' stroke-opacity='.75' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l3 3 3-3'/%3E%3C/svg%3E")!important} }   /* 먹색 머리 줄의 흰 ▾ 가 노란 면에 묻혔음(검사 F433) */
 html.rd .pjq::-webkit-search-cancel-button{filter:grayscale(1) brightness(.55)}   /* 크롬이 그리는 ✕ 의 파랑 빼기 */
+@layer rdtop{   /* Set-up 줄도 왼쪽 · 오른쪽 변까지(검사 F434) */
+  html.sj.sj .main.rdon:not(.rdp) .poh .posur>.delmark:first-child{box-shadow:inset 0 2px var(--red9),inset 0 -2px var(--red9),inset 2px 0 var(--red9),inset 0 0 0 999px rgba(229,72,77,.07)!important}
+  html.sj.sj .main.rdon:not(.rdp) .poh .posur>.delmark:last-child{box-shadow:inset 0 2px var(--red9),inset 0 -2px var(--red9),inset -2px 0 var(--red9),inset 0 0 0 999px rgba(229,72,77,.07)!important}
+}
 .main.rdon .poh .poln.delmark{outline-offset:-2px!important}   /* 지울 항차 줄 테가 끊기거나 다음 줄을 긋지 않게(검사 F406) */
 .main.rdon .rdth .rdtp{display:none;min-width:0;font-size:12px;font-weight:600;color:var(--k-hd-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .main.rdon:is(.rdp,.rdv) .rdth .rdtp{display:block}
@@ -6224,6 +6237,16 @@ html.rd .rail .rsech{container-type:inline-size}
 html.rd .rail .rsech .rx{font-style:normal}
 html.rd .rail .rsech .rsecn{white-space:nowrap}
 @container (max-width:176px){html.rd .rail .rsech .rcoadd .rx{display:none}}
+/* 정보 표를 굴리는 동안 위에 남는 얇은 줄(55-pohead rdPin). 처음엔 머리 줄(z 3) 뒤에 숨어 있음 */
+.main.rdon:is(.rdp,.rdv) .apr.rdb>.poh>.pohd{position:relative;z-index:3}
+.main.rdon .poh>.rdpin{position:sticky;top:var(--rd-st,0px);z-index:2;display:flex;align-items:center;gap:7px;height:28px;margin:0 0 -28px;padding:0 10px 0 7px;box-sizing:border-box;background:var(--k-hd);font-size:12px;line-height:16px;white-space:nowrap}
+.main.rdon .poh>.rdpin>b{flex:none;min-width:18px;height:18px;padding:0 3px;box-sizing:border-box;border-radius:4px;background:var(--pn);color:var(--k-pn-tx);font-weight:600;line-height:18px;text-align:center}
+.main.rdon .poh>.rdpin>.rdpn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--k-hd-tx);font-variant-numeric:tabular-nums}
+.main.rdon .poh>.rdpin>.rdpc{flex:0 99 auto;min-width:0;margin-left:auto;overflow:hidden;text-overflow:ellipsis;color:var(--k-hd-tx2)}
+html.rd.prn .main.rdon .poh>.rdpin,html.sj.rd.pres.preszm .main.rdon .poh>.rdpin{display:none}
+/* 선적 수량 칸의 굵은 테가 옆 "대"를 안 덮게(검사 F010) */
+.main.rdon .poh .poln>.trkc.pomq>input.trkin{width:39px;margin-right:3px}
+.main.rdon:is(.rdp,.rdv) .apr.rdb :is(textarea,input,select){scroll-margin-top:calc(var(--rd-st,0px) + 34px)}   /* 윗칸으로 갈 때 그 칸이 위에 붙은 줄 밑에 숨지 않게 */
 
 /* ───────── 종이(178r16) — 화면과 같은 옆 배치를 A3 가로에 ─────────
  * html.prn = 인쇄하는 동안만(66-tkp.js beforeprint). @media print 가 아니라 이 이름으로 거는 까닭: 인쇄 직전에 화면에서 줄 높이를 재서 한 쪽보다 긴 P/O 를 고르는데, 그때도 종이와 같은 모양이어야 함.
@@ -6263,3 +6286,4 @@ html.rd.prn .prrepw>.prrep{display:table-header-group;break-inside:avoid;font-si
 /* RFQ 안내 글은 종이에 안 나옴(검사 F253) */
 html.rd.prn .main.rdon .porfqn{display:none!important}
 html.rd.prn .main.rdon .pogswait{visibility:hidden}
+@layer rdtop{ html.sj.sj.rd.prn .main .bscroll .qhit.qhit.qhit.qhit{background-color:transparent!important} }   /* 찾기의 노란 칸은 화면에서만(검사 F436) */

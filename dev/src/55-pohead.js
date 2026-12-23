@@ -161,6 +161,7 @@ function pohMods0(c, lots) {
       if (!by[k]) { by[k] = { m: m, n: 0, ok: true, auto: 1 }; M.push(by[k]); }
       if (/^\d+$/.test(q)) by[k].n += +q; else by[k].ok = false;
     });
+    if (!M.length && SJ) return [{ m: '', q: '', auto: 1 }];   // 모델을 적기 전에 항차부터 늘려도 빈 모델 줄 하나는 그대로(수주 199, 검사 F417: 줄이 통째로 사라져 모델명을 적을 칸이 없었음)
     return M.map(function (x) { return { m: x.m, q: x.ok && x.n ? String(x.n) : '', auto: 1 }; });
   }
   if (P && P.length > 1) return P.map(cp);
@@ -388,8 +389,8 @@ function pohLotBusy(l) {
 }
 /* "몇 [2] 항차" = 한두 자리 개수라 누르면 숫자가 통째로 골라짐: 2 를 눌러 3 을 치면 3(전에는 커서만 놓여 23항차가 되며 빈 줄이 스물한 개 생겼음, 수주 196, 검사 F370) */
 if (SJ && typeof document !== 'undefined') (function () {
-  var dn = null; document.addEventListener('mousedown', function (e) { var q = e.target; dn = q && q.classList && q.classList.contains('ponin') && document.activeElement !== q ? q : null; }, true);
-  document.addEventListener('click', function (e) { var q = dn; dn = null; if (q && e.target === q && !q.readOnly && q.selectionStart === q.selectionEnd) q.select(); });
+  var dn = null; document.addEventListener('mousedown', function (e) { var q = e.target; dn = q && q.classList && q.classList.contains('ponin') && (document.activeElement !== q || q.classList.contains('pnav')) ? q : null; if (dn && document.activeElement === dn) e.preventDefault(); }, true);   // 이미 고른 칸을 누르면 브라우저가 누름이 끝난 뒤에 커서만 놓음 → 그것만 막음(수주 199)
+  document.addEventListener('click', function (e) { var q = dn; dn = null; if (q && e.target === q && !q.readOnly) q.select(); });
 })();
 CHG.pohLotN = function (el) {
   var c = IX.cs[el.getAttribute('data-id')]; if (!c || c.closed || isLot(c)) return false;
@@ -1302,10 +1303,15 @@ function pohToolsHtml(c, live) {
   });
   return h + (live ? '<button type="button" class="poadd" data-a="pohToolAdd" data-id="' + c.id + '" title="Main Tool 하나 더" aria-label="Main Tool 더하기">+</button>' : '') + pohChk(c, 'pjTools') + '</div></div></div>';
 }
+/* 폰 · 폴드: 정보 표(1,200 ~ 2,000px)를 굴리는 동안 어느 P\u004f 것인지 위에 얇은 줄로 남음(수주 199, 검사 F094). 머리 줄 밑에 숨어 있다가 머리 줄이 지나가면 보임. PC 는 머리 줄이 통째로 붙어 있음 */
+function rdPin(c) {
+  if (!RDM || RDM === 's') return ''; var n = poNo(c), co = IX.company[c.companyId];
+  return '<div class="rdpin" aria-hidden="true">' + (n ? '<b class="' + poNoK(n) + '">' + n + '</b>' : '') + '<span class="rdpn">' + esc(caseTitle(c)) + '</span>' + (co && !ui.co ? '<span class="rdpc">' + esc(co.name) + '</span>' : '') + '</div>';
+}
 function pohHtml(c, open, live) {
   var lots = pohLots(c);
   var f = RDM ? rdFit(c, lots) : null, st = f ? rdFitCss(f) : '';
-  return '<div class="poh' + (f && f.x ? ' rdx' : '') + (f && f.ml ? ' rdml' : '') + (f && f.ux + f.ax ? ' rdul' : '') + '" data-id="' + c.id + '"' + (st ? ' style="' + st + '"' : '') + '>' + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
+  return '<div class="poh' + (f && f.x ? ' rdx' : '') + (f && f.ml ? ' rdml' : '') + (f && f.ux + f.ax ? ' rdul' : '') + '" data-id="' + c.id + '"' + (st ? ' style="' + st + '"' : '') + '>' + rdPin(c) + pohTop(c, lots, open, live) + pohShipHtml(c, lots, live) + '</div>';   // Main Tool 띠 없앰(12/19 밤 사용자 "메인툴 내용 위에 다 쓰는데 이거 밑에 왜 있는 거지?") → Process · 공정은 기본 띠 [물리는 Main Tool] 테두리 안
 }
 
 /* ── 키: 머리 안 칸(.pgi) = Enter · Tab 다음 칸, Shift = 앞 칸, ↑↓ = 같은 표 위 · 아래 줄, Esc = 원래 값. 순서 = 머리 → 줄 칸(textarea.apf)과 이어짐 ── */
@@ -1384,6 +1390,9 @@ if (SJ) document.addEventListener('keydown', function (e) {
   if (el === pohEd) pohEd = null;   // Enter · Tab = 다 쓴 칸. 갈 칸이 없어 제자리에 남아도 '고른 칸'으로(30-core render 의 aEd 가 '고치는 중'으로 잇지 않게, 검사 F266)
   ui.focus = fk ? fk[1] : ''; try { if (fn) fn(el); } finally { ui.focus = ''; }
   var q = to && document.querySelector(to);
+  if (!q && fk && go && document.activeElement === document.body && row.getAttribute('data-id')) {   // 갈 칸이 저장하면서 다른 칸으로 바뀜(새 PO 의 "몇 항차" = 단일 줄이 항차 줄들로) → 새로 그린 데서 이 칸 다음 칸(수주 199, 검사 F381)
+    var r2 = document.querySelector('.apr[data-id="' + row.getAttribute('data-id') + '"]'), L2 = r2 ? apNavAll(r2) : [], me = pohKeyOf(el), i2 = L2.findIndex(function (x) { return x.matches(me); }); q = i2 >= 0 ? L2[i2 + go] : null;
+  }
   if (q && q !== el) { focusQuiet(q); pohSelAll(q); }
   else if (!q && document.activeElement === el) el.blur();
 }, true);

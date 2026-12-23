@@ -21,6 +21,7 @@ function typing() {
   if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.type === 'checkbox') return false;
   return composing || Date.now() - lastKey < 20000;
 }
+if (typeof document !== 'undefined') document.addEventListener('mousedown', function (e) { if (SJ && e.target && e.target.tagName === 'SELECT') lastKey = Date.now(); }, true);   // 막 펼친 ▾ = 치는 중(수주 199, 검사 F437: 다른 기기 것이 들어오면 펼친 목록이 닫혔음)
 function svgIco(d, sz, sw) { return '<svg class="ico" width="' + (sz || 16) + '" height="' + (sz || 16) + '" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.5) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
 /* 들어가 있기만 하고 아직 안 친 글 칸. 이런 칸의 글은 화면에 그릴 때 값일 뿐 사람이 쓴 것이 아님 → 저장 · 되살리기에 쓰지 않음.
  * (수주 179, 검사 F211: 창 두 개를 열면, 한 창에서 골라만 둔 칸이 다른 창에서 고친 값을 옛 값으로 덮었음) */

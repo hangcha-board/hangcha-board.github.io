@@ -241,7 +241,7 @@ function allCases(closed) { var out = []; companies().forEach(function (co) { ou
 function itemsOf(caseId) { return IX.itemsBy[caseId] || []; }
 function logsOf(caseId) { return IX.logsBy[caseId] || []; }
 /* 고친 때 = 지금. 단 받은 줄의 고친 때가 이 기기 시계보다 뒤면(다른 기기 시계가 빠르거나 이 기기가 느림) 그보다 1 뒤 = 나중에 고친 것이 늘 이김(수주 196, 검사 F392: 시계가 5분 느린 기기에서 고친 것이 다른 기기에 안 가고 나중에 사라졌음) */
-function uNext() { var t = now(); for (var i = 0; i < arguments.length; i++) t = Math.max(t, (arguments[i] && arguments[i].u || 0) + 1); return t; }
+function uNext() { var t = now(); for (var i = 0; i < arguments.length; i++) t = Math.max(t, (arguments[i] && arguments[i].u || 0) + 1); return t - now() > 1000 ? t + Math.floor(Math.random() * 900) : t; }   // 시계가 빠른 기기가 앞서 고친 줄: 두 기기가 똑같이 "그것 + 1"을 적으면 때는 같은데 내용이 달라 영영 안 맞춰졌음 → 조금씩 다르게(수주 199, 검사 F424)
 function put(coll, rec) {
   var arr = doc[coll];
   for (var i = 0; i < arr.length; i++) if (arr[i].id === rec.id) { rec.u = uNext(rec, arr[i]); arr[i] = rec; return rec; }

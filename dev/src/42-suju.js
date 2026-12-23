@@ -548,7 +548,7 @@ function sjArrows() {
     var y1 = A.top + Math.min(A.height / 2, 16 * z) - R.top, y2 = B.top + Math.min(B.height / 2, 16 * z) - R.top;
     if (use[e.ka.replace('>', '<')]) y1 += 5 * z;   // 그 가장자리로 들어오는 선도 있음: 나가는 선은 조금 아래
     if (use[e.kb.replace('<', '>')]) y2 -= 5 * z;   // 그 가장자리에서 나가는 선도 있음: 들어오는 선은 조금 위
-    var lft = e.same && RDM ? [by[e.pid], by[e.id]].map(function (el) { var u = el.closest('.apu.aphd'), q = u ? u.querySelector('.sjdm') : el.querySelector('input[type="checkbox"]'), r = q && q.getBoundingClientRect(); return r && r.width ? { x: r.left - R.left - 1.5 * z, y: r.top + r.height / 2 - R.top } : null; }) : null; if (lft && !(lft[0] && lft[1])) lft = null;
+    var lft = RDM && (e.same || A.left < B.right - 20 && B.left < A.right - 20) ? [by[e.pid], by[e.id]].map(function (el) { var u = el.closest('.apu.aphd'), q = u ? u.querySelector('.sjdm') : el.querySelector('input[type="checkbox"]'), r = q && q.getBoundingClientRect(); return r && r.width ? { x: r.left - R.left - 1.5 * z, y: r.top + r.height / 2 - R.top } : null; }) : null; if (lft && !(lft[0] && lft[1])) lft = null;   // 같은 단이면 하위 · 만약 줄도 왼쪽 틈으로(수주 199, 검사 F414: 오른쪽 끝에서 나와 담당자 · 날짜 · 글 위를 그었음)
     if (lft) { x1 = lft[0].x; x2 = lft[1].x; y1 = lft[0].y + (use[e.ka.replace('>', '<')] ? 4 * z : 0); y2 = lft[1].y - (use[e.kb.replace('<', '>')] ? 4 * z : 0); }
     var dy = y2 - y1, s = dy > 0 ? 1 : -1, a6 = 6.5 * z, C = RDM ? '#44433f' : '#3730aa';
     if (lft) {   // 새 디자인: 할 일 줄이 카드 폭을 꽉 채워 오른쪽 바깥에 그리면 카드가 잘랐음(수주 196, 검사 F374) → 체크 칸 왼쪽 빈 틈으로 내려가 받는 줄 체크 칸을 가리킴

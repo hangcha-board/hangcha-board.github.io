@@ -508,8 +508,17 @@ ACT.railAdd = function (el, e) {
     ui.railOpen = ui.railOpen || {}; ui.railOpen[co.id] = 1; if (ui.coFold) delete ui.coFold[co.id];
     saveUi();
   });
-  newShow(x);
+  newShow(x); newCell(x);
 };
+function ttlFit(t) {   // 폰에서 긴 업체 이름이 끝에서 잘리지 않게 글씨만 줄임(검사 F404)
+  if (!RD || winW() > 620) return ''; var w = stTxtW(t) * 18 / 13 * 1.08, room = winW() - 66; return w > room ? ' style="font-size:' + Math.max(11, Math.floor(180 * room / w) / 10) + 'px"' : '';
+}
+/* 새 P\u004f 를 만들면 커서가 아무 데도 없었음 → 그 P\u004f 의 No. 칸을 고른 칸으로(수주 199, 검사 F381). 화면 밖이면 화면을 안 옮기고 그대로 둠. 폰 · 아이패드는 자판이 떠서 안 함 */
+function newCell(x) {
+  if (!RD || !x || pcvTouch() || window.__noFocus) return; var a = document.activeElement; if (a && a !== document.body) return;
+  var q = document.querySelector('.main .apr[data-id="' + x.id + '"] .pohd [data-fk="apf-' + x.id + '-pjPo"]'), r = q && q.getBoundingClientRect(); if (!r || !r.width || r.top < 90 || r.bottom > winH() - 8) return;
+  focusQuiet(q); pohSelAll(q);
+}
 /* 빌드 64 (사용자: "새 폴더, 새 폴더(1)처럼 바로, 연속으로 눌러도"): 업체 + = 바로 "새 PO", 있으면 "새 PO (1)" … 이름은 두 번 눌러 고치기 */
 function newOrderName(co) {
   var have = {}; casesOf(co.id, false).concat(casesOf(co.id, true)).forEach(function (c) { have[(c.name || '').trim()] = 1; });
@@ -689,7 +698,7 @@ function boardHtml() {
     var co = IX.company[ui.co], ONLY = ui.only && IX.cs[ui.only];
     head = '<div class="bhead">' + (TNAV ? '<div class="bcrumb" hidden>' : '<div class="bcrumb">') + '<button type="button" class="lnk" data-a="goCo" data-id="">전체</button><span aria-hidden="true">›</span>' + (ONLY ? '<button type="button" class="lnk" data-a="goCo" data-id="' + co.id + '">' + esc(co.name) + '</button><span aria-hidden="true">›</span><span>' + esc(ONLY.name) + '</span>' : '<span class="bcur">' + esc(co.name) + '</span>') + '</div>' +
       (ONLY && !SJ ? '<div class="btitle"><h2 class="big"><input class="bin bttl" data-c="nameSet" data-k="case" data-id="' + ONLY.id + '" value="' + esc(ONLY.name) + '" aria-label="PO 이름"></h2></div></div>' :
-      '<div class="btop"><div class="bname"><div class="btitle"><h2 class="big"><input class="bin bttl" data-c="nameSet" data-k="co" data-id="' + co.id + '" value="' + esc(co.name) + '" aria-label="업체 이름"></h2>' + urgDot(urgOfCo(co), 'cod', 'co', co.id) + coAddBtn(co) + '</div>' + (SJ ? '' :   // 수주 142(사용자 "담당자 필요없어 · 칸이나 아껴"): 정식 이름 · 담당자 줄 없앰(저장 값 그대로)
+      '<div class="btop"><div class="bname"><div class="btitle"><h2 class="big"><input class="bin bttl"' + ttlFit(co.name) + ' data-c="nameSet" data-k="co" data-id="' + co.id + '" value="' + esc(co.name) + '" aria-label="업체 이름"></h2>' + urgDot(urgOfCo(co), 'cod', 'co', co.id) + coAddBtn(co) + '</div>' + (SJ ? '' :   // 수주 142(사용자 "담당자 필요없어 · 칸이나 아껴"): 정식 이름 · 담당자 줄 없앰(저장 값 그대로)
       '<div class="bsub"><input class="bin bfull" data-c="coFieldSet" data-f="full" data-id="' + co.id + '" value="' + esc(co.full || '') + '" placeholder="정식 이름" aria-label="정식 이름" size="' + Math.max(6, (co.full || '').length + 2) + '"><span class="bdot" aria-hidden="true">·</span>' +
       '<input class="bin bcon" data-c="coFieldSet" data-f="contact" data-id="' + co.id + '" value="' + esc((co.contact || '').split('\n').filter(Boolean).join('  ·  ')) + '" placeholder="담당자" aria-label="담당자"></div>') + '</div>' +
       '<span class="mwrap"><textarea class="bmemo autoh" rows="1" data-i="coMemoIn" data-id="' + co.id + '" placeholder="업체 메모" aria-label="업체 메모">' + esc(co.memo || '') + '</textarea>' + '<button type="button" class="mx" data-a="coMemoClr" data-id="' + co.id + '" title="삭제하기 (Ctrl+Z로 되돌리기)" aria-label="삭제하기">' + ICO.x + '</button>' + '</span></div></div>');

@@ -187,6 +187,7 @@ function wkDiff(P) {
     var c = IX.cs[e.r]; if (!c) return true;
     if (!isLot(c) && poMod[c.id] && /^(model|qty|pjItem|pjTool|pjProc|pjCh|pjInlet)$/.test(e.p)) return false;
     if (!isLot(c) && /^(pjTool|pjProc)$/.test(e.p) && Array.isArray(c.pjTools)) return false;
+    if (/^(pjItem|pjNm)$/.test(e.p) && poNo[e.r] && !e.a && PC[e.r] && e.b === String(PC[e.r].name || '').trim()) return false;   // PO No. 를 적으며 이름이 "이름" 칸으로 옮겨진 것 = 바뀐 게 아님(검사 F371)
     if (e.p === 'name' && (poNo[e.r] || isLot(c) && E.some(function (x) { return x.r === e.r && x.p !== 'name'; }) || isLot(c) && poMod[c.parent])) return false;
     if (isLot(c) && poMod[c.parent] && /^(model|qty|pjCh|pjInlet|pjKind|name)$/.test(e.p)) return false;
     if (isLot(c) && E.some(function (x) { return x.r === c.parent && x.p === e.p && x.b === e.b; })) return false;   // PO에서 고른 값이 항차로 따라감(제품 등) = PO 한 줄만
@@ -201,6 +202,10 @@ function wkDiff(P) {
 }
 function wkRecs() { return doc.meta.filter(function (r) { return !r.del && typeof r.id === 'string' && r.id.indexOf('wk:') === 0 && r.at; }); }
 function wkPut(e, t) {
+  if (!e.ev && e.k === 'items' && e.p === 'text') for (var j = doc.meta.length - 1; j >= 0; j--) {   // 막 만든 줄을 30초 안에 이어 씀(다른 앱에 갔다 와서 마저 침) = "줄 추가" 한 줄로
+    var y = doc.meta[j]; if (!y || y.del || typeof y.id !== 'string' || y.id.indexOf('wk:') !== 0) continue; if (t - y.at > WK_MERGE) break;
+    if (y.r === e.r && y.ev === 'add' && !y.a && oneLine(String(e.a || '')) === y.b) { y.b = oneLine(String(e.b || '')); y.at = t; touch('meta', y); return; }
+  }
   if (!e.ev && e.p) {   // 같은 칸을 30초 안에 또 고침(오타 고침) = 한 줄로
     for (var i = doc.meta.length - 1; i >= 0; i--) {
       var x = doc.meta[i]; if (!x || x.del || typeof x.id !== 'string' || x.id.indexOf('wk:') !== 0) continue;
