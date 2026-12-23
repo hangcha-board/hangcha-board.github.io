@@ -2,7 +2,8 @@
 const fs = require('fs'), path = require('path');
 /* node build.js --suju [빌드번호] : 같은 소스를 수주 앱 '수주 보드'(../suju/, 12/20 전 이름 '신규 수주 관리')로 묶음. 저장 키 · 드라이브 파일 · 앱 이름만 바꿈 */
 const SUJU = process.argv.includes('--suju'); if (SUJU) process.argv.splice(process.argv.indexOf('--suju'), 1);
-const SRC = path.join(__dirname, 'src'), OUT = SUJU ? path.join(__dirname, '..', 'suju') : path.join(__dirname, '..');
+const SRC = path.join(__dirname, 'src'), OUT = SUJU ? path.join(__dirname, '..', '.suju-old') : path.join(__dirname, '..');
+/* 수주 앱(12/23 사용자 "그냥 옛날 주소 없애 아예"): 배포되는 ../suju/ 와 ../suju/new/ 는 둘 다 새 디자인. 옛 디자인 묶음은 ../.suju-old/ 로 따로 나와 자동 검사(test.js)만 씀 = 저장소 · 실제 주소에 안 올라감(.gitignore) */
 function sjWords(t) {   // 12/19 밤 사용자 용어 = 업체 · PO · 항차(두 앱 같음). 예전 PO → 건 · 항차 → 장비 바꿈은 뺌("+ 건 추가" 같은 말이 남던 원인)
   return t.replace(/승훈스 진행사항/g, '수주 보드');   // 12/20 사용자 "앱 이름이랑 아이콘은 좀 예쁘게 다시" → 수주 보드
 }
@@ -72,34 +73,33 @@ W('version.json', JSON.stringify({ build: need, notes: upTo(notes, need), notesA
 W('sw.js', SUJU ? T(R('sw.js')).replace("k.indexOf('sj-shell-') === 0", "(k.indexOf('sj-shell-') === 0 || k.indexOf('suju-shell-') === 0)") : T(R('sw.js')));   // suju: 예전(따로 만든) 앱의 저장분도 치움
 for (const f of ['manifest.webmanifest', 'privacy.html', 'terms.html']) W(f, SUJU ? T(R(f)) : R(f));
 console.log(SUJU ? 'suju build' : 'build', cfg.build, 'app.js', fs.statSync(path.join(OUT, 'app.js')).size);
-/* 새 디자인(12/22 사용자 "디자인과 레이아웃은 완전히 처음부터 다시 · 컴포넌트는 전부 유지") = 수주 묶음을 한 벌 더 → ../suju/new/ (지금 주소는 그대로 두고 따로 열어 보는 주소).
+/* 새 디자인(12/22 사용자 "디자인과 레이아웃은 완전히 처음부터 다시 · 컴포넌트는 전부 유지") = 수주 앱의 하나뿐인 화면(12/23 부터). ../suju/ 와 ../suju/new/ 에 같은 것을 한 벌씩:
+ * 넘기기(redirect)로 하지 않은 까닭 = 설치한 앱 · 홈 화면 아이콘은 제 주소 범위 밖으로 나가면 브라우저 창으로 튀어나감. 둘 다 진짜 화면이면 즐겨찾기 · 아이콘 · 열어 둔 창이 그대로 됨. 저장 키 · 구글 파일이 같아 어느 쪽에서 봐도 같은 자료.
  * 같은 app.js 에 HC_CONFIG.rd 만 켬(10-model.js RD). 스타일 = 옛 것 전부를 @layer base 에 넣고 src/css/rd/*.css 를 그 뒤에(층 밖 규칙이 층 안 규칙을 늘 이김 → 선택자 길이 싸움 없음.
- * 옛 !important 는 층 안에서 더 세지므로 그것만 @layer rdtop 에서 !important 로 이김). 저장 키 · 구글 파일은 수주 앱과 같음(같은 자료를 봄).
- * 번호: 앱 빌드 = 수주 빌드 그대로(수주가 올라가면 여기도 업데이트 창). 새 디자인만 고친 배포는 changes-rd.json 에 다음 번호 줄을 적음(가장 큰 번호 = 새 디자인 번호 → 파일 주소 ?v=168r3 · version.json rd).
- *       config.json · changes.json 은 안 건드림(다른 스레드가 배포마다 고치는 파일이라 겹침) */
+ * 옛 !important 는 층 안에서 더 세지므로 그것만 @layer rdtop 에서 !important 로 이김).
+ * 번호: 앱 빌드 = 수주 빌드 그대로. 화면만 고친 배포는 changes-rd.json 에 다음 번호 줄을 적음(가장 큰 번호 = 새 디자인 번호 → 파일 주소 ?v=168r3 · version.json rd) */
 if (SUJU) {
   const RN = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'changes-rd.json'), 'utf8')); } catch (e) { console.warn('changes-rd.json 못 읽음', e.message); return {}; } })();
-  const OUT2 = path.join(OUT, 'new'), RDD = path.join(CSSD, 'rd'), rdB = Math.max(1, ...Object.keys(RN).map(Number).filter(n => n > 0)), tag = cfg.build + 'r' + rdB;
-  fs.mkdirSync(OUT2, { recursive: true });
-  const W2 = (f, t) => fs.writeFileSync(path.join(OUT2, f), t);
-  const up = (t) => t.replace(/\.\.\/fonts\/PretendardVariable/g, '../../fonts/PretendardVariable').replace(/(["'(])icon-(192|512)\.png/g, '$1../icon-$2.png');   // suju/ 기준 경로 → suju/new/ 기준
+  const PUB = path.join(__dirname, '..', 'suju'), RDD = path.join(CSSD, 'rd'), rdB = Math.max(1, ...Object.keys(RN).map(Number).filter(n => n > 0)), tag = cfg.build + 'r' + rdB, needRd = Math.min(cfgAll.sujuNeedRd || 0, rdB);
   const A = fs.readFileSync(path.join(OUT, 'app.js'), 'utf8'), c0 = 'window.HC_CONFIG = ' + JSON.stringify(cfg) + ';';
   if (A.indexOf(c0) < 0) throw new Error('rd: app.js 에 HC_CONFIG 줄 없음');
-  W2('app.js', A.replace(c0, 'window.HC_CONFIG = ' + JSON.stringify(Object.assign({}, cfg, { rd: rdB, rdNotes: RN })) + ';').replace(/src="prc\//g, 'src="../prc/'));
   const rdCss = fs.existsSync(RDD) ? fs.readdirSync(RDD).filter(f => /^\d\d-.*\.css$/.test(f)).sort().map(f => fs.readFileSync(path.join(RDD, f), 'utf8')).join('\n') : '';
-  /* 옛 스타일의 "좁은 화면" 갈림(900 · 700 이하 = 원래 앱의 옛 폰 배치: 목록이 위 가로 띠 · 화면 통째로 굴림)은 새 디자인에서 끔 → 어느 폭에서나 같은 틀(왼쪽 목록 | 탭 줄 | 판).
-   * 좁은 화면 배치는 css/rd/ 가 따로 정함(.rdv 아래 · .rdp 폰) */
-  const baseCss = up(sjPaths(cssF)).replace(/@media\s*\(max-width:\s*(?:900|700)px\)\s*\{/g, '@media not all{');
-  W2('app.css', '@layer rdtop, base;\n@layer base{\n' + baseCss + '\n}\n' + rdCss);
-  const T2 = (t) => up(T(t)).replace(new RegExp('\\?v=' + cfg.build + '\\b', 'g'), '?v=' + tag).replace(/sj-shell-v[0-9]+/g, 'sjn-shell-v' + tag);
-  /* manifest 는 제 것(168r4): 수주 앱 것을 같이 쓰면 아이패드 · 폰에서 "홈 화면에 추가"한 아이콘이 수주 앱 주소(start_url ../)로 열려 옛 화면이 나옴(12/22 사용자 "아이패드 앱으로 받는데 왜이럼?") */
-  W2('index.html', T2(R('index.html')).replace('</title>', ' · 새 디자인</title>'));
-  W2('sw.js', T2(R('sw.js')).replace("k.indexOf('sj-shell-') === 0", "k.indexOf('sjn-shell-') === 0"));   // 저장분 이름을 따로(sjn-) → 수주 앱 일꾼과 서로 안 지움
-  { const mf = JSON.parse(up(T(R('manifest.webmanifest')))); mf.name = mf.name + ' 새 디자인'; mf.short_name = '수주 새 디자인'; mf.background_color = mf.theme_color = '#e5e4e1'; W2('manifest.webmanifest', JSON.stringify(mf, null, 2) + '\n'); }
-  const needRd = Math.min(cfgAll.sujuNeedRd || 0, rdB);
-  W2('ver.json', JSON.stringify({ build: cfg.build, rd: rdB, need }) + '\n');
-  W2('version.json', JSON.stringify({ build: need, notes: upTo(notes, need), notesAt: upTo(notesAt, need), rd: needRd, rdNotes: upTo(RN, needRd) }) + '\n');
-  for (const f of ['privacy.html', 'terms.html']) W2(f, up(T(R(f))));
-  console.log('suju/new (새 디자인) build', tag, 'app.css', fs.statSync(path.join(OUT2, 'app.css')).size);
+  for (const sub of ['', 'new']) {
+    const OUT2 = path.join(PUB, sub), W2 = (f, t) => fs.writeFileSync(path.join(OUT2, f), t); fs.mkdirSync(OUT2, { recursive: true });
+    const up = sub ? (t) => t.replace(/\.\.\/fonts\/PretendardVariable/g, '../../fonts/PretendardVariable').replace(/(["'(])icon-(192|512)\.png/g, '$1../icon-$2.png') : (t) => t;   // suju/ 기준 경로 → suju/new/ 기준
+    const a2 = A.replace(c0, 'window.HC_CONFIG = ' + JSON.stringify(Object.assign({}, cfg, { rd: rdB, rdNotes: RN })) + ';'); W2('app.js', sub ? a2.replace(/src="prc\//g, 'src="../prc/') : a2);
+    /* 옛 스타일의 "좁은 화면" 갈림(900 · 700 이하 = 원래 앱의 옛 폰 배치: 목록이 위 가로 띠 · 화면 통째로 굴림)은 새 디자인에서 끔 → 어느 폭에서나 같은 틀(왼쪽 목록 | 탭 줄 | 판).
+     * 좁은 화면 배치는 css/rd/ 가 따로 정함(.rdv 아래 · .rdp 폰) */
+    const baseCss = up(sjPaths(cssF)).replace(/@media\s*\(max-width:\s*(?:900|700)px\)\s*\{/g, '@media not all{');
+    W2('app.css', '@layer rdtop, base;\n@layer base{\n' + baseCss + '\n}\n' + rdCss);
+    const sh = sub ? 'sjn-shell-' : 'sj-shell-', T2 = (t) => up(T(t)).replace(new RegExp('\\?v=' + cfg.build + '\\b', 'g'), '?v=' + tag).replace(/sj-shell-v[0-9]+/g, sh + 'v' + tag);
+    W2('index.html', T2(R('index.html')));
+    /* 저장분(오프라인용) 이름은 주소마다 따로(sj- · sjn-) → 두 일꾼이 서로 안 지움. suju/ 는 옛 앱들의 저장분도 치움 */
+    W2('sw.js', T2(R('sw.js')).replace("k.indexOf('sj-shell-') === 0", sub ? "k.indexOf('sjn-shell-') === 0" : "(k.indexOf('sj-shell-') === 0 || k.indexOf('suju-shell-') === 0)"));
+    { const mf = JSON.parse(up(T(R('manifest.webmanifest')))); mf.background_color = mf.theme_color = '#e5e4e1'; W2('manifest.webmanifest', JSON.stringify(mf, null, 2) + '\n'); }   // 시작 주소는 저마다 제 주소(168r4)
+    W2('ver.json', JSON.stringify({ build: cfg.build, rd: rdB, need }) + '\n');
+    W2('version.json', JSON.stringify({ build: need, notes: upTo(notes, need), notesAt: upTo(notesAt, need), rd: needRd, rdNotes: upTo(RN, needRd) }) + '\n');
+    for (const f of ['privacy.html', 'terms.html']) W2(f, up(T(R(f))));
+    console.log('suju/' + sub + ' (새 디자인) build', tag, 'app.css', fs.statSync(path.join(OUT2, 'app.css')).size);
+  }
 }
-

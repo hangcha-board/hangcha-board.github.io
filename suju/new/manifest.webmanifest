@@ -1,6 +1,6 @@
 {
-  "name": "수주 보드 새 디자인",
-  "short_name": "수주 새 디자인",
+  "name": "수주 보드",
+  "short_name": "수주 보드",
   "description": "업체별 PO마다 내 차례와 답 기다림을 한 화면에서 챙기는 판",
   "id": "./",
   "start_url": "./",

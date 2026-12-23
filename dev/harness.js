@@ -24,7 +24,7 @@ function serve() {
       let p = decodeURIComponent(req.url.split('?')[0]).replace(/^\/hangcha/, '');
       if (p === '/__outer') { rsp.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); rsp.end('<iframe id="f" src="http://127.0.0.1:' + req.socket.localPort + '/hangcha/" style="width:900px;height:600px"></iframe>'); return; }
       if (p.endsWith('/') || p === '') p += (p ? '' : '/') + 'index.html';
-      const f = path.join(ROOT, p);
+      let f = path.join(ROOT, p); if (p.startsWith('/.suju-old/') && !fs.existsSync(f)) f = path.join(ROOT, p.replace('/.suju-old/', '/suju/'));   // 옛 디자인 묶음(검사용)의 그림 · 아이콘은 suju/ 것
       if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); rsp.end('nf'); return; }
       rsp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
       fs.createReadStream(f).pipe(rsp);
@@ -82,7 +82,7 @@ function fakeGoogle() {
 }
 async function open(o) {
   o = o || {};
-  const srv = o.server || await serve(), port = srv.address().port, base = 'http://127.0.0.1:' + port + '/hangcha/' + (o.rd ? 'suju/new/' : o.suju ? 'suju/' : ''),   // rd: 새 디자인(../suju/new/, 수주와 같은 자료 · 저장 키). rd 를 주면 suju 도 같이 줄 것
+  const srv = o.server || await serve(), port = srv.address().port, base = 'http://127.0.0.1:' + port + '/hangcha/' + (o.rd ? 'suju/' : o.suju ? '.suju-old/' : ''),   // rd: 새 디자인(../suju/ = 배포되는 것, suju/new/ 도 같은 묶음). suju: 옛 디자인(../.suju-old/, 검사에만 남음 · 배포 안 됨). ( 수주와 같은 자료 · 저장 키). rd 를 주면 suju 도 같이 줄 것
     P = o.suju ? 'sj_' : 'hc_';   // suju: 신규 수주 앱(../suju/, 저장 키 sj_)
   const browser = o.browser || await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: o.viewport || { width: 1920, height: 1080 }, deviceScaleFactor: o.dsf || 1, hasTouch: !!o.touch, isMobile: !!o.touch, locale: 'ko-KR', timezoneId: 'Asia/Seoul', acceptDownloads: true });   // dsf: 사람에게 보여 줄 캡처는 2
