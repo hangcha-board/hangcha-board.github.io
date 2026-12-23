@@ -58,6 +58,11 @@ if (typeof document !== 'undefined') document.addEventListener('keydown', functi
   var el = e.target; if (!SJ || !el || el.tagName !== 'SELECT' || !/^Arrow/.test(e.key) || e.altKey || e.defaultPrevented || !el.hasAttribute('data-c') || el.matches('.pgi, .specin, [data-c="dsel"]') || el.closest('.dlg')) return;
   e.preventDefault();
 });
+/* 닫힌 고르는 칸에서 글자 · 숫자를 눌러도 값이 안 바뀜(검사 F272: "s" 한 번에 SC-20 → 다른 모델로 바로 저장됐음). 대신 목록을 열어 줌 = 이어서 고르면 됨. "직접 입력"이 있는 칸은 글 칸이 열리므로(55-pohead) 여기 안 옴. 목록이 열려 있을 땐 키가 앱에 안 와서 이어 치는 글자로 찾아가는 것은 그대로 */
+if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) {
+  var el = e.target; if (!SJ || !el || el.tagName !== 'SELECT' || !e.key || e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || el.disabled || !(el.hasAttribute('data-c') || el.matches('.pgi, .specin')) || el.closest('.dlg')) return;
+  e.preventDefault(); try { el.showPicker(); } catch (x) {}
+});
 /* ⑥ 목록이 열려 있는 동안 키는 브라우저 것이라 앱엔 안 옴: Esc 로 닫히면 'change'(옮겨 간 값) 다음에 keyup Escape 만 옴 → 누른 적(keydown) 없는 keyup Escape 바로 앞에 바뀐 것이면 그 한 번을 되돌림.
  * 값을 고른 것(누름 · Enter)은 그 뒤에 누름 · 키가 와서 여기 안 걸림 */
 var escSel = null, escKd = 0;

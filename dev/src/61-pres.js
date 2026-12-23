@@ -7,7 +7,9 @@
 function presTab() { return ''; }
 /* 새 디자인 r19: 프레젠테이션도 그 폭의 Dashboard 배치라(r18) 폴드 · 세로 아이패드에서도 읽힘 → 단추를 어느 폭에서나 보임(전에는 PC 화면을 0.23배로 줄인 꼴이라 숨겼음, 검사 F083 F098).
  * 좁은 화면(1000 밑)에서는 왼쪽 목록이 접힌 채 시작하고, 펴면 종이 위에 겹쳐 뜸 */
-function presNarrow() { return RD && presOn() && winW() / curZoom() < 1000; }
+function presNarrow() { return RD && presOn() && winW() / curZoom() < RD_RAILW; }   // 평소 화면이 목록을 띠로 접는 폭(66-tkp.js)과 같게: 전에는 1000 이라, 아이패드 가로에서 켜면 목록이 자리를 차지해 표 글씨가 평소보다 작아졌음(13 → 9px, 검사 F255)
+/* 화면을 돌리거나 폭이 바뀌면 배치를 재기 전에 먼저 맞춤. 나중에(presPaint) 맞추면 목록이 없던 때의 폭으로 표를 그린 뒤 목록이 살아나 할 일이 화면 밖으로 밀렸음(검사 F261) */
+function presNwSync() { if (!RD || !presOn()) return; document.documentElement.classList.toggle('presnw', presNarrow()); applyRailOff(); var b = document.querySelector('.presbar .presrl'); if (b) b.outerHTML = presRailBtn(); }
 function presHeadBtn() { return SJ ? '<button type="button" class="ctpres bpres" data-a="presOn" title="발표용: 한눈에 보는 읽기 전용 화면 (Esc로 닫기)"><span class="bpresi" aria-hidden="true"></span>프레젠테이션</button>' : ''; }
 function presBar() {
   return '<div class="presbar" role="banner"><span class="presttl">프레젠테이션</span><span class="presro">읽기 전용 · 고칠 수 없음</span>' +

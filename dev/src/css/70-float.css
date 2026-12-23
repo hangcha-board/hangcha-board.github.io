@@ -31,6 +31,11 @@
 .ctxmark{outline:2px solid var(--s9);outline-offset:2px}
 .delmark,.ctxmark.delmark{outline:2px solid var(--red9);outline-offset:2px;box-shadow:inset 0 0 0 999px rgba(229,72,77,.07) !important}
 .main.sj .ln.ln.delmark{outline:2px solid var(--red9)!important;outline-offset:-2px!important}   /* 테를 줄 안쪽에: 판 끝에서 오른쪽 변이 잘리고, 만약 줄은 제 점선 테에 밀려 안 보였음(검사 F079) */
+.aplot.delmark,.aplot.ctxmark{position:relative;outline:0}
+.aplot.ctxmark::after,.aplot.delmark::after{content:"";position:absolute;inset:0;border:2px solid var(--s9);pointer-events:none;z-index:6}
+.aplot.delmark::after{border-color:var(--red9);background:rgba(229,72,77,.05)}   /* 항차 할 일 묶음: 굴러가는 판 끝에서 테가 안 잘리게 안쪽 */
+.posur>.ctxmark{outline:0;box-shadow:inset 0 2px var(--s9),inset 0 -2px var(--s9)}
+.posur>.delmark,.posur>.ctxmark.delmark{outline:0;box-shadow:inset 0 2px var(--red9),inset 0 -2px var(--red9),inset 0 0 0 999px rgba(229,72,77,.07)!important}   /* Set-up 줄은 칸으로 나뉨 → 칸마다 네모 말고 위 · 아래 선만 이어서 한 줄로 */
 .ln.delmark,.ln.ctxmark,.band.delmark,.band.ctxmark{outline-offset:1px}
 .cog.delmark,.cog.ctxmark{outline-offset:6px;border-radius:var(--r4)}
 .cog.delmark>.cohr,.cog.ctxmark>.cohr{background:transparent}
