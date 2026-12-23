@@ -29,6 +29,11 @@ if (typeof window !== 'undefined') ['beforeunload', 'pagehide'].forEach(function
 /* ───────── 되돌리기 ───────── */
 var undoStack = [], redoStack = [];
 function snapshot() { undoStack.push(JSON.stringify(doc)); if (undoStack.length > 30) undoStack.shift(); redoStack = []; }
+/* 치는 순간 저장하는 칸(업체 메모 · 메모 글 · 프레젠테이션 노트)도 되돌리기에 넣음(수주 179, 검사 F215): 칸에 들어와 친 것 전부 = 한 걸음.
+ * 전에는 기록이 없어서, 메모를 적고 Ctrl+Z 하면 앞서 한 다른 고침과 메모가 한꺼번에 사라졌음. k = 칸 이름, same = 결국 안 바뀐 채 나감 */
+var liveK = '', liveS = null;
+function liveSnap(k) { if (liveK === k && liveS && undoStack[undoStack.length - 1] === liveS) return; snapshot(); liveK = k; liveS = undoStack[undoStack.length - 1]; }
+function liveEnd(k, same) { if (liveK !== k) return; if (same && liveS && undoStack[undoStack.length - 1] === liveS) undoStack.pop(); liveK = ''; liveS = null; }
 function undo() {
   var s = undoStack.pop(); if (!s) return false;
   redoStack.push(JSON.stringify(doc)); restoreDoc(s); return true;
@@ -222,7 +227,7 @@ function syncNow() {
     if (seq === mutSeq) syncInfo.dirty = false;
     saveSyncInfo(); lastPull = now(); backoff = 0;
     syncBusy = false; setSY('ok');
-    if (redraw) { if (typing()) pendingRender = true; else render(); }
+    if (redraw) laterNew();
     if (syncAgain || syncInfo.dirty) syncSoon(800);
     if (lsGet('hc_adopt', 0)) offerAdopt();
   }).catch(function (e) {

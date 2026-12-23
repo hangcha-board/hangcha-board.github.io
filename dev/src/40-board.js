@@ -321,6 +321,7 @@ ACT.noteIn = function (el) {
   var c = IX.cs[el.getAttribute('data-case')]; if (!c) return;
   var sid = el.getAttribute('data-step') || '', id = c.id + '|' + sid, k = el.getAttribute('data-k') === 'cu' ? 'cu' : 'us';
   var n = IX.note[id] || { id: id, caseId: c.id, stepId: sid, us: '', cu: '' };
+  if ((n[k] || '') === el.value) return; liveSnap('note-' + id + k);
   n[k] = el.value; put('notes', n); IX.note[id] = n; persist();
 };
 ACT.notePick = function (el) { if (ui.pop && ui.pop.type === 'ef') { ui.pop.step = el.getAttribute('data-id') || ''; ui.focus = 'nt-p-us'; render(); } };
@@ -604,7 +605,7 @@ CHG.itemRename = function (el) {
   var it = IX.item[el.getAttribute('data-id')], v = lineText(el.value);
   if (it && !v && !it.text && it.bl) { render(); return; }   // "같은 계층 줄" 단추로 만든 빈 줄은 남김
   if (it && !v && !it.text) { change(function () { removeLine(it, true); }); return; }   // 빈 채로 두고 나가면 그 빈 줄만 없앰
-  if (!it || !v || v === it.text) { render(); return; }
+  if (!it || !v || v === it.text || el.value === el.defaultValue) { render(); return; }   // 안 친 줄은 저장하지 않음(다른 창에서 고친 글을 옛 글로 덮지 않게)
   change(function () { var blank = !it.text; it.text = v; delete it.bl; if (SJ && blank && apOn()) { apFillNew(it); el.value = it.text; } touch('items', it); });   // 수주 관리표: 새로 넣은 행도 "부서 할 일 (언제)"를 알아들음
 };
 CHG.itemAfter = function (el) { var it = IX.item[el.getAttribute('data-id')]; if (it) change(function () { it.after = el.value.trim() || 'custom'; touch('items', it); }); };
@@ -1622,7 +1623,7 @@ function coMemoPopHtml(p) {
 /* 수주 174(검사 F158): 업체 메모는 치는 순간 저장이라 Esc 가 버린 글을 못 되돌렸음 → 칸에 들어올 때 글을 기억했다가 Esc 면 그 글로 되돌려 저장("모든 글 칸 Esc = 원상복구") */
 if (typeof document !== 'undefined') {
   document.addEventListener('focusin', function (e) { var t = e.target; if (t && t.matches && t.matches('[data-i="coMemoIn"]') && t.__v0 == null) t.__v0 = t.value; });
-  document.addEventListener('focusout', function (e) { var t = e.target; if (t && t.matches && t.matches('[data-i="coMemoIn"]')) t.__v0 = null; });
+  document.addEventListener('focusout', function (e) { var t = e.target; if (t && t.matches && t.matches('[data-i="coMemoIn"]')) { liveEnd('memo-' + t.getAttribute('data-id'), t.value === t.__v0); t.__v0 = null; } });
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (e.key !== 'Escape' || !t || !t.matches || !t.matches('[data-i="coMemoIn"]') || t.__v0 == null || t.value === t.__v0) return;
     t.value = t.__v0; ACT.coMemoIn(t);
@@ -1630,6 +1631,7 @@ if (typeof document !== 'undefined') {
 }
 ACT.coMemoIn = function (el) {
   var co = IX.company[el.getAttribute('data-id')]; if (!co) return;
+  if ((co.memo || '') === el.value) return; liveSnap('memo-' + co.id);
   co.memo = el.value; touch('companies', co); persist();
   var s = document.getElementById('cmSaved'); if (s) s.textContent = '저장됨';
   var b = document.querySelector('.comemo[data-id="' + co.id + '"]'); if (b) { var has = !!el.value.trim(); b.classList.toggle('has', has); if (has && !b.querySelector('.nd')) b.insertAdjacentHTML('beforeend', '<i class="nd"></i>'); if (!has) { var d = b.querySelector('.nd'); if (d) d.remove(); } }

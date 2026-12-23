@@ -11,6 +11,11 @@ function typing() {
   return composing || Date.now() - lastKey < 20000;
 }
 function svgIco(d, sz, sw) { return '<svg class="ico" width="' + (sz || 16) + '" height="' + (sz || 16) + '" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.5) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+/* 들어가 있기만 하고 아직 안 친 글 칸. 이런 칸의 글은 화면에 그릴 때 값일 뿐 사람이 쓴 것이 아님 → 저장 · 되살리기에 쓰지 않음.
+ * (수주 179, 검사 F211: 창 두 개를 열면, 한 창에서 골라만 둔 칸이 다른 창에서 고친 값을 옛 값으로 덮었음) */
+function untouched(a) { return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'radio') && !composing && a.value === a.defaultValue; }
+/* 다른 창 · 다른 기기에서 고친 것이 들어왔을 때: 안 친 칸이면 바로 새 값으로 다시 그림(초점 · 커서는 그대로), 치는 중이면 나간 뒤에 */
+function laterNew() { if (typing() && !untouched(document.activeElement)) pendingRender = true; else render(); }
 var CLOCK = svgIco('<circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.5V8l2.25 1.5"></path>');
 var ICO = {
   plus: svgIco('<path d="M8 3.5v9M3.5 8h9"></path>', 14, 1.7),
@@ -72,7 +77,7 @@ function render() {
   var a = document.activeElement, fk = a && a.getAttribute && a.getAttribute('data-fk'), val, s0, s1;
   var fsel = !fk && a && root.contains(a) ? focusSel(a) : '';
   var aSel = !!a && a.tagName === 'SELECT';   // 수주 128("rown" 네 번째 = 뿌리): 고르는 칸에 초점이 있는 채 다시 그리면 그 칸 값("직접 입력" 표시 글 \u0001own)이 같은 자리 새 글 칸으로 옮겨 붙었음 → 고르는 칸 값은 글 칸으로 안 옮김
-  if ((fk || fsel) && !noKeep && !(a.classList && a.classList.contains('pnav'))) { val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }   // 고른 상태(pnav, 글 안 치는 중) 칸은 옛 글을 되살리지 않음 = 되돌리기 · 다시 하기 뒤 화면이 자료와 같게(12/20 사용자 "삭제하고 컨트롤지 하는데 복원이 안 되냐")
+  if ((fk || fsel) && !noKeep && !(a.classList && a.classList.contains('pnav'))) { if (!untouched(a)) val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }   // 고른 상태(pnav, 글 안 치는 중) 칸은 옛 글을 되살리지 않음 = 되돌리기 · 다시 하기 뒤 화면이 자료와 같게(12/20 사용자 "삭제하고 컨트롤지 하는데 복원이 안 되냐")
   var sc = {};
   [].forEach.call(root.querySelectorAll('[data-sc]'), function (el) { sc[el.getAttribute('data-sc')] = el.scrollTop; if (el.scrollLeft) sc['<' + el.getAttribute('data-sc')] = el.scrollLeft; });
   if (ui.sel && !IX.cs[ui.sel]) ui.sel = '';
@@ -363,6 +368,7 @@ function commitPending() {
   if (document.contains(el) && document.activeElement === el) return;   // 다시 그 칸으로 돌아옴
   var en = el.getAttribute('data-e'), m = el.getAttribute('data-m'); if (!ENT[en]) return;
   if (m) setPath(m, el.value);
+  if (en === 'apFEnter' && untouched(el) && !ui.pohOwn) { if (pendingRender) render(); return; }   // 안 친 칸은 저장하지 않음
   window.__noFocus = true; try { ENT[en](el); } finally { window.__noFocus = false; ui.focus = ''; }
 }
 var imeEnter = null, imeTimer = 0, imeFire = 0, compEndAt = 0, entAt = 0;

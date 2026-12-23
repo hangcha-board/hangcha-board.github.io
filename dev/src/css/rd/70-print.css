@@ -1,0 +1,25 @@
+/* ───────── 종이(178r16) — 화면과 같은 옆 배치를 A3 가로에 ─────────
+ * html.prn = 인쇄하는 동안만(66-tkp.js beforeprint). @media print 가 아니라 이 이름으로 거는 까닭: 인쇄 직전에 화면에서 줄 높이를 재서 한 쪽보다 긴 P/O 를 고르는데, 그때도 종이와 같은 모양이어야 함.
+ * 흰 종이에 먹색 머리 · 회색 구역 줄만. 붙박이(sticky) · 따로 굴리는 할 일 칸은 품. */
+html.sj.sj.rd.prn{--k-bg:#fff;--rd-floor:#fff}
+html.rd.prn{zoom:1!important}
+html.rd.prn .main.rdon .apw{width:auto;margin:0;padding:0}
+html.rd.prn .main.rdon .apr.rdb{contain:none;content-visibility:visible;margin:10px 0 0}
+html.rd.prn .main.rdon .apr.rdb>.pono,html.rd.prn .main.rdon .apr.rdb>.poh,html.rd.prn .main.rdon .apr.rdb>.poh>.pohd,html.rd.prn .main.rdon .apr.rdb>.rdtk,html.rd.prn .main.rdon .apr.rdb>.rdtk>.rdth{position:relative;top:0}
+html.rd.prn .main.rdon.rds .apr.rdb:not(.fp):not(.ft)>.rdtk>.apg.tkst{position:static;max-height:none;overflow:visible}
+html.rd.prn .main.rdon :is(.rdrw,.pcvbar,.bhead,.bstick,.pjtop){display:none}
+/* 종이에서 못 누르는 것: 접는 ▾ · 고르는 칸의 ▾ · 공정 설명 ? 는 안 찍음(느낌표가 있는 칸은 느낌표째 그대로) */
+html.sj.sj.rd.prn .main.rdon :is(.apfold,.poprcq){visibility:hidden}
+html.sj.sj.rd.prn .main.rdon .poh select.pgsel.pgi.pgi:not(.bang):not(.rfqchk){background-image:none}
+@layer rdtop{
+@media print{html.sj.rd.prn .main.sj.ap .rdtk .ln>input[type=checkbox]{display:block!important}}   /* 새 디자인 줄에는 번호가 없어 체크 칸이 곧 "했나 · 안 했나" */
+}
+@media print{
+  html.sj.rd .main.rdon .bscroll::before{margin:0 0 6px;color:var(--rd-ink)}
+  html.sj.rd .main.rdon :is(.apco,.pohd,.rdth,.apr){-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* 한 쪽보다 긴 P/O: 쪽마다 줄이 통째로 넘어가며 조금씩 길어짐 → 아래를 자르지 않게(옆 배치 격자 대신 나란한 두 상자) */
+html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall{display:flex;align-items:stretch;overflow:visible}
+html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.pono{position:absolute;left:0;top:0}
+html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.poh{flex:none}
+html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.rdtk{flex:none;width:var(--rd-tw)}

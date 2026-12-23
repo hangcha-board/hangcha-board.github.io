@@ -50,7 +50,25 @@ function tkpSet() { var k = tkpCalc(); TKPM = k.m; TKP = k.w; TKPZ = k.z; TKPH =
 function tkpStyle() { return (TKPM === 'd' ? '--tkp-h:' + TKPH + 'px' : '--tkp-w:' + TKP + 'px') + ';--tkp-z:' + TKPZ + ';--tkp-lw:' + TKP_LW + 'px'; }
 /* 그린 뒤: 실제 판 폭으로 다시 따져 달라졌으면 한 번 더 그림(목록 접기 · 목록 폭 끌기 · 프레젠테이션 나오기) */
 var tkpPrint = 0;   // 인쇄(Ctrl+P)하는 동안 = 예전 배치(P\u004f 카드 밑 Task 카드)로 종이에
-if (SJ) { window.addEventListener('beforeprint', function () { if (TKPM || RD && RDM) { tkpPrint = 1; render(); } });   /* 새 디자인도 종이에는 옛 배치(정보 표 밑 할 일): 옆 배치 그대로는 종이 폭을 넘어 할 일 오른쪽이 잘렸음 */ window.addEventListener('afterprint', function () { if (tkpPrint) { tkpPrint = 0; render(); } }); }
+/* 종이(178r16 · 수주 179, 검사 F160 · F016 · F019):
+ *   새 디자인 = 화면과 같은 옆 배치(정보 표 | 할 일)를 A3 가로 폭에 딱 맞춰(rdCalc0 의 tkpPrint) — P\u004f 하나가 한 쪽 안에. 전에는 옛 배치(정보 표 밑에 할 일)라 P\u004f 하나가 두세 쪽이었음
+ *   프레젠테이션에서 인쇄 = 어두운 틀 없이 보던 업체 · P\u004f 그대로(presOn 이 인쇄하는 동안만 꺼짐)
+ *   한 쪽보다 긴 P\u004f 만 쪽을 나눔(.prtall). 안 그러면 통째로 다음 쪽으로 밀려 첫 쪽이 빈 쪽이 됐음 */
+var PR_H = 980;   // A3 가로 한 쪽 안쪽 높이 1062 에서 제목 · 업체 줄 뺀 것
+function prTall() { [].forEach.call(document.querySelectorAll('.aptb .apr'), function (c) { c.classList.toggle('prtall', c.getBoundingClientRect().height / (window.ZM || 1) > PR_H); }); }
+if (SJ) {
+  window.addEventListener('beforeprint', function () {
+    if (tkpPrint || !document.querySelector('.main.sj.ap .aptb')) return;
+    var sync = window.__apSync, b = document.querySelector('.bscroll'), top = b ? b.scrollTop : 0;
+    tkpPrint = 1; document.documentElement.classList.add('prn'); window.__apSync = 1; try { render(); } finally { window.__apSync = sync; }
+    prTop = top; prTall();
+  });
+  window.addEventListener('afterprint', function () {
+    if (!tkpPrint) return; tkpPrint = 0; document.documentElement.classList.remove('prn'); render();
+    var b = document.querySelector('.bscroll'); if (b) b.scrollTop = prTop;
+  });
+}
+var prTop = 0;
 var tkpFixN = 0;
 function tkpFix() {
   if (!SJ || !mode || ui.tab !== 'board') return;
@@ -179,14 +197,15 @@ if (SJ && typeof document !== 'undefined') {
  *   ③ 모자라면 할 일을 300까지 먼저 줄이고, 그다음 정보 표만 통째 축소(--rd-z) — 12/21 사용자 "할 일 폭부터 줄이고 그다음 가운데 축소 · 아래로 내리지 마"
  *   ③-1 창 폭 1500 밑(아이패드 가로 · 작은 노트북, 178r15): 통째 축소하면 글씨가 7 ~ 9px 이 됨(검사 F137) → 줄이지 않고 정보 표 칸을 폭에 맞춰 다시 놓음(.rdn = 50-narrow.css 의 .rdv 표 그대로), 할 일은 그대로 옆. 표 폭 · 칸 배치는 창 폭으로만 정하고, 목록 · 할 일 폭을 끌면 그 표를 통째로만 줄임(12/21 사용자 "양옆 폭 때문에 절대 안 바뀜")
  *   ④ 그보다 좁으면(폰 · 폴드 · 태블릿 세로) 아래로 쌓음(.rdv · .rdp): 정보 표 칸을 폭에 맞춰 다시 흘림(글씨 크기 그대로)
- * 프레젠테이션 · 인쇄 · 간단히 보기 · 검사(__tkpOff) = 예전 줄(P\u004f 카드 밑 Task 카드) 그대로 */
+ *   종이(인쇄) = ② 를 A3 가로 폭에 맞춘 것
+ * 프레젠테이션 · 간단히 보기 · 검사(__tkpOff) = 예전 줄(P\u004f 카드 밑 Task 카드) 그대로 */
 var RDM = '', RDW = 0, RDZ = 1, RDSUM = false, RDC = 1, RDN = 0;   // RDN = 옆 배치인데 정보 표를 줄이지 않고 다시 놓은 폭(0 = 모니터 배치) · RDM 's' 옆(모니터) | 'v' 넓은 폰(폴드 펼침 · 태블릿 세로 · 좁은 창) | 'p' 폰 | '' 예전 줄(프레젠테이션 · 인쇄 · 검사). RDC = 정보 표 단 수(1 | 2)
-var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TCAP2 = 600, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_PW = 620, RD_LW2 = 1144, RD_NW = 1500, RD_NLW = 760, RD_NMIN = 640, RD_NSD = 348;   // RD_NW 창 폭이 이보다 좁으면 표를 다시 놓음(.rdn). 그 표 폭 = 창 폭 - 348(목록 띠 18 + 여백 30 + 할 일 300), 640 ~ 760. 남는 자리는 할 일 460 까지 → 그다음 양옆
+var RD_NO = 34, RD_PAD = 30, RD_TMIN = 300, RD_TDEF = 400, RD_TCAP = 460, RD_TCAP2 = 600, RD_TMAX = 760, RD_ZSOFT = 0.9, RD_TWMIN = 240, RD_PW = 620, RD_LW2 = 1144, RD_NW = 1500, RD_NLW = 760, RD_NMIN = 640, RD_NSD = 348, RD_PRW = 1526;   // RD_NW 창 폭이 이보다 좁으면 표를 다시 놓음(.rdn). 그 표 폭 = 창 폭 - 348(목록 띠 18 + 여백 30 + 할 일 300), 640 ~ 760. 남는 자리는 할 일 460 까지 → 그다음 양옆
 function rdPref() { var v = +lsGet('hc_rdtw', 0); return v ? Math.max(RD_TWMIN, Math.min(RD_TMAX, v)) : 0; }
 function rdFl(z) { return Math.floor(z * 1000) / 1000; }
 function rdLw(c) { return c === 2 ? TKP_LW + RD_LW2 : TKP_LW; }   // 정보 표 배치 폭(두 단 = 기본 TKP_LW + 선적 · Set-up RD_LW2, 사이 선은 오른쪽 단 안쪽)
 function rdCalc() {
-  var k = rdCalc0();
+  var k = rdCalc0(); if (tkpPrint) return k;
   if (!RD || winW() / curZoom() < RD_RAILW || lsGet('hc_railoff', 0)) { if (rdSq) { rdSq = false; applyRailOff(); k = rdCalc0(); } return k; }
   if (!rdSq) { if (k.m === 'v') { rdSq = true; applyRailOff(); k = rdCalc0(); } return k; }
   if (!k.m) return k;   // 다른 탭 · 프레젠테이션: 그대로 둠
@@ -197,7 +216,8 @@ function rdCalc() {
 function rdCalc0() {
   var off = { m: '', w: 0, z: 1, c: 1 };
   if (typeof rdPcvSync === 'function') rdPcvSync();
-  if (!RD || window.__tkpOff || tkpPrint || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
+  if (!RD || window.__tkpOff || !apOn() || ui.miniView || ui.tplView || ui.tab !== 'board' || (typeof presOn === 'function' && presOn())) return off;
+  if (tkpPrint) return { m: 's', w: RD_PRW - TKP_LW - 2, z: 1, c: 1 };   // 종이: 정보 표 1배 + 할 일 = A3 가로 안쪽 폭(404mm = 1526)
   var a = tkpAvail() - RD_PAD, pref = rdPref(), room = a, w, z, L2 = rdLw(2);
   if (a + RD_PAD < RD_PW) return { m: 'p', w: 0, z: 1, c: 1 };
   if (room - L2 >= Math.max(RD_TDEF, pref)) return { m: 's', w: pref || Math.min(RD_TCAP2, Math.floor(room - L2)), z: 1, c: 2 };   // 두 단: 줄이지 않고 들어갈 때만
@@ -259,6 +279,45 @@ function rdRowHtml(c, open, live, fp, ft) {   // 어느 폭에서나 같은 뼈�
     (ft ? rdNext(c, n) : '<div class="apg tk4 tkst"><div class="aptk">' + rdC4(c, lots, live, fp) + '</div></div>') + '</div>';
   return '<div class="apr rdb' + (c.closed ? ' closed' : '') + (fp ? ' fp' : '') + (ft ? ' ft' : '') + '" data-id="' + c.id + '">' + poNoHtml(c) + pohHtml(c, open, live) + (fp ? rdDigest(c) : '') + tk + '</div>';
 }
+/* 할 일 줄에 올리면 뜨는 단추 묶음(.tail: 담당자 · 하위 · 연결 · ✕)이 글을 덮거나, 글을 누른 손에 대신 눌리는 것 막기(수주 179, 두 앱. 검사 F074 · F221)
+ *   ① 글을 덮는 줄(.tlov): 글 위에 있는 동안은 안 뜨고, 글이 끝난 자리나 그 오른쪽(날짜 · 담당자)으로 가면 뜸(.tlon). 뜬 뒤에는 단추까지 가는 동안 그대로
+ *   ② 단추가 마우스 밑에 막 떴을 때(0.25초 안) 바로 그 단추를 누른 것 = 단추를 보고 누른 게 아니라 그 자리의 글을 누른 것 → 글 고치기. 전에는 ✕ 가 눌려 줄이 지워졌음
+ *   덮는지는 줄에 올라올 때 한 번만 재고, 그 뒤는 마우스 자리만 봄 */
+if (SJ && typeof document !== 'undefined') (function () {
+  var cur = null, id = '', m = null, on = false, at = 0, under = '', hit = null, was = null, X = 0, Y = 0;
+  function btnAt(ln, x) { var k = ''; [].forEach.call(ln.querySelectorAll(':scope>.tail button'), function (q) { var r = q.getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right) k = q.getAttribute('data-a'); }); return k; }
+  function measure(ln) {
+    var t = ln.querySelector(':scope>.tail'), x = ln.querySelector(':scope>.tx'); if (!t || !x || t.getBoundingClientRect().width > 2) return null;   // 폭 0 자리에서 왼쪽으로 뻗는 묶음만(좁은 화면은 늘 제자리에 보임)
+    var l = Infinity, r = -Infinity, a = Infinity, b = -Infinity, end = -Infinity;
+    [].forEach.call(t.querySelectorAll('button'), function (q) { var k = q.getBoundingClientRect(); if (!k.width) return; l = Math.min(l, k.left); r = Math.max(r, k.right); a = Math.min(a, k.top); b = Math.max(b, k.bottom); });
+    if (l === Infinity) return null;
+    var g = document.createRange(); g.selectNodeContents(x);
+    [].forEach.call(g.getClientRects(), function (k) { if (k.width > 1 && k.right > l + 1 && k.left < r - 1 && k.bottom > a + 3 && k.top < b - 3) end = Math.max(end, k.right); });
+    return { l: l, r: r, a: a, b: b, cov: end > -Infinity, from: end + 4 < r - 10 ? end + 4 : ln.getBoundingClientRect().right - r > 14 ? r : r - 12 };
+  }
+  function see(ln, e) {
+    if (ln !== cur) {   // 다시 그려져 같은 줄이 새로 생긴 것이면(마우스는 그 자리) 뜬 채로 이어 감
+      var k = ln ? ln.getAttribute('data-id') || '' : '', same = !!k && (k === id || !!was && was.id === k && Math.abs(e.clientX - was.x) < 3 && Math.abs(e.clientY - was.y) < 3);
+      if (id && !same) was = { id: id, x: X, y: Y, on: on };
+      on = same ? k === id ? on : was.on : false; cur = ln; id = k; m = ln ? measure(ln) : null; if (ln) ln.classList.toggle('tlov', !!(m && m.cov));
+    }
+    X = e.clientX; Y = e.clientY;
+    var want = !!m && (!m.cov || X >= (on ? m.l - 8 : m.from));
+    if (want && !on) { at = Date.now(); under = btnAt(ln, X); }
+    on = want; if (ln && m && m.cov) ln.classList.toggle('tlon', on);
+  }
+  ['mousemove', 'mouseover'].forEach(function (k) { document.addEventListener(k, function (e) { if (e.target.closest) see(e.target.closest('.ln'), e); }, { passive: true }); });
+  document.addEventListener('mousedown', function (e) {
+    hit = null; var t = e.button === 0 && e.target.closest && e.target.closest('.ln>.tail'), b = t && e.target.closest('button'); if (!b) return;
+    see(t.parentNode, e); if (m && (!on || under === b.getAttribute('data-a') && Date.now() - at < 250)) hit = t.parentNode;
+  }, true);
+  document.addEventListener('click', function (e) {
+    var h = hit; hit = null; if (!h || !e.isTrusted || !e.target.closest || !e.target.closest('.ln>.tail') || !document.contains(h)) return;
+    e.preventDefault(); e.stopPropagation();
+    h.querySelector(':scope>.tx').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY }));
+  }, true);
+})();
+
 /* 그린 뒤: 업체 화면의 붙박이 머리 높이(--rd-st) = 정보 표 · 할 일 머리가 그 밑에 붙음 */
 function rdAfter() {
   var m = document.querySelector('.main.board.rdon'); if (!m) return;

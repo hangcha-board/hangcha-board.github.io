@@ -69,7 +69,7 @@ function init() {
   window.addEventListener('online', function () { if (mode === 'google') { backoff = 0; syncNow(); } });
   window.addEventListener('storage', function (e) {
     if (e.key === 'hc_auth' || e.key === 'hc_mode') { location.reload(); return; }
-    if (e.key === docKey() && e.newValue) { try { doc = normDoc(JSON.parse(e.newValue)); reindex(); undoStack = []; redoStack = []; later(); } catch (x) {} }
+    if (e.key === docKey() && e.newValue) { try { doc = normDoc(JSON.parse(e.newValue)); reindex(); undoStack = []; redoStack = []; laterNew(); } catch (x) {} }
   });
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   // 새 빌드 확인: 깃허브가 옛 index.html 을 몇 분 붙잡아 두므로, 주소 뒤에 ?v=빌드 를 붙여 새 파일로 다시 엶

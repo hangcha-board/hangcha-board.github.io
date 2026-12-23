@@ -3431,6 +3431,20 @@ T['수주 관리표: PIC(담당자) = 무채색 딱지 — 누르면 옆에 작�
   assert.deepEqual(h.errors, []); await h.close();
 };
 
+T['수주 179: 인쇄 — 한 쪽보다 긴 PO 만 쪽을 나눔(첫 쪽이 안 빔) · 탭 줄 안 찍힘 · 프레젠테이션에서 인쇄하면 틀 없이 전부, 끝나면 프레젠테이션 그대로'] = async () => {
+  const h = await H.open({ suju: true, seed: 'sj', ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page; await p.waitForTimeout(700);
+  const pr = async (on) => { await p.evaluate(t => window.dispatchEvent(new Event(t)), on ? 'beforeprint' : 'afterprint'); await p.emulateMedia({ media: on ? 'print' : 'screen' }); await p.waitForTimeout(400); };
+  const st = () => p.evaluate(() => { const A = [...document.querySelectorAll('.aptb .apr')], v = (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; }; return { pres: document.documentElement.classList.contains('pres'), prn: document.documentElement.classList.contains('prn'), tkp: v('.tkp'), tabs: v('.ctabs'), bar: v('.presbar'), rows: A.length, fit: A.every(e => e.classList.contains('apfit')), tall: A.map(e => [Math.round(e.getBoundingClientRect().height), e.classList.contains('prtall'), getComputedStyle(e).breakInside]) }; });
+  const a = await st(); assert.ok(a.rows > 0 && a.tkp && a.tabs && !a.prn, JSON.stringify(a));
+  await pr(1); let b = await st();
+  assert.ok(b.prn && !b.tkp && !b.tabs && b.fit && b.rows === a.rows, '인쇄 배치 ' + JSON.stringify(b)); b.tall.forEach(x => assert.equal(x[2], x[1] ? 'auto' : 'avoid', JSON.stringify(b.tall)));
+  await pr(0); b = await st(); assert.ok(!b.prn && b.tkp && b.tabs, '끝나면 화면 그대로 ' + JSON.stringify(b));
+  await p.locator('button:has-text("프레젠테이션")').first().click(); await p.waitForTimeout(600); b = await st(); assert.ok(b.pres && b.bar, '프레젠테이션 켬');
+  await pr(1); b = await st(); assert.ok(!b.pres && !b.bar && b.fit && b.rows === a.rows, '프레젠테이션 인쇄 = 틀 없이 전부 ' + JSON.stringify(b));
+  await pr(0); b = await st(); assert.ok(b.pres && b.bar, '끝나면 프레젠테이션 그대로 ' + JSON.stringify(b));
+  assert.deepEqual(h.errors, []); await h.close();
+};
+
 T['수주 관리표: 끝낸 줄은 연하게 — 글 · 체크 · 딱지 회색, ✓ 끝낸 날은 그대로, 올리면 조금 진해짐, 취소선 없음'] = async () => {
   const doc = apDoc(); const n1 = doc.items.find(x => x.id === 'n1'); n1.side = 'done'; n1.doneAt = new Date('2026-12-10T10:00:00+09:00').getTime();
   const h = await sjOpen({ doc, ap: true, viewport: { width: 1920, height: 1600 } }), p = h.page; await p.waitForTimeout(300);
@@ -5708,6 +5722,42 @@ T['수주 178: 이름을 잘못 적었다 고쳐도 채널 수 안 섞임 · 예
   /* 손가락: 삭제하기가 보임 · 줄을 누르면 고르기 (F189) */
   const h2 = await sjOpen({ doc: D, ap: true, tkp: true, touch: true, viewport: { width: 1194, height: 834 } }), p2 = h2.page; await p2.waitForTimeout(700); const m2 = p2.locator('[data-fk="' + fk(0, 'm') + '"]').first(); await m2.scrollIntoViewIfNeeded(); await m2.tap(); await p2.keyboard.press('Control+a'); await p2.keyboard.press('Delete'); await p2.waitForTimeout(250);
   assert.equal(await p2.locator('.remlist .remdel').first().isVisible(), true, '손가락 = 삭제하기가 늘 보임'); await p2.locator('.remlist .remr', { hasText: 'TX-2' }).locator('.remv').tap(); await p2.waitForTimeout(300); assert.equal((await h2.doc()).cases.find(c => c.id === po.id).pjMods[0].m, 'TX-2', '누르면 고르기'); assert.deepEqual(h2.errors, []); await h2.close();
+};
+T['수주 179: 값이 조용히 바뀌거나 사라지던 것(독립 검사, 두 앱) — 할 일 글을 누르면 늘 글 고치기 · 모델을 지워도 항차 그대로 · 창 두 개 · 업체 메모 Ctrl+Z · 항차 점 색'] = async () => {
+  for (const rd of [false, true]) {
+    const N = rd ? '새 디자인 ' : '지금 앱 ', D = apDoc(), po = D.cases.find(c => c.id === 'a2'), lots = D.cases.filter(l => l.parent === 'a2').slice(0, 2), base = D.cases.find(l => l.parent && !l.del);
+    while (lots.length < 2) { const l = Object.assign({}, base, { id: 'xl' + lots.length, parent: 'a2' }); D.cases.push(l); lots.push(l); }
+    po.pjKind = 'chi'; po.pjMods = [{ m: 'TM-1', q: '4' }, { m: 'TM-2', q: '2' }]; D.cases.filter(l => l.parent === 'a2' && !lots.includes(l)).forEach(l => { l.del = 1; }); lots.forEach((l, i) => { l.model = 'TM-' + (i + 1); l.qty = i ? '2' : '4'; delete l.pjQm; delete l.closed; delete l.del; });
+    const n1 = D.items.find(x => x.id === 'n2'); n1.text = '변경된 사양을 정리해서 기술팀과 설치팀에 같이 전달하고 회신이 오는 대로 고객에게도 알리기';
+    const h = await H.open({ suju: true, rd, doc: D, ap: true, tkp: true, fullMenu: false, now: '2026-12-17T10:00:00+09:00', viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 250); await Z(800);
+    const cs = async (id) => (await h.doc()).cases.find(c => c.id === id), it = async (id) => (await h.doc()).items.find(x => x.id === id && !x.del), q = (fk) => p.locator('[data-fk="' + fk + '"]').first(), esc = async (n) => { for (let i = 0; i < n; i++) { await p.keyboard.press('Escape'); await Z(80); } };
+    /* F221: 글의 어디를 바로 눌러도(마우스가 막 닿은 순간) 글 고치기, 줄은 그대로. 글 오른쪽으로 가면 ✕ 가 뜨고 눌림 */
+    const ln = p.locator('.tkp .ln[data-id="' + n1.id + '"]').first(); await ln.scrollIntoViewIfNeeded();
+    for (const f of [0.2, 0.6, 0.8, 0.9, 0.97]) {
+      const g = await ln.evaluate((e, f) => { const r = document.createRange(); r.selectNodeContents(e.querySelector('.tx')); const k = r.getClientRects()[0]; return [k.left + k.width * f, (k.top + k.bottom) / 2]; }, f);
+      await p.mouse.move(3, 3); await p.mouse.move(g[0], g[1]); await p.mouse.down(); await p.mouse.up(); await Z(80);
+      assert.ok(await it(n1.id), N + '글의 ' + f + ' 자리를 눌렀는데 줄이 지워짐'); assert.equal(await p.evaluate(() => (document.activeElement.getAttribute('data-fk') || '') + document.querySelectorAll('.menu,.pop,.linking').length), 'tedit0', N + '글 고치기만 ' + f); await esc(1); await Z(60);
+    }
+    const b = await ln.evaluate(e => { const x = e.querySelector('.tail .xdel').getBoundingClientRect(), l = e.getBoundingClientRect(); return [Math.min(l.right - 3, x.right + 6), x.left + 9, (x.top + x.bottom) / 2]; });
+    await p.mouse.move(3, 3); await p.mouse.move(b[0], b[2]); await p.mouse.move(b[1], b[2], { steps: 4 }); await Z(320); await p.mouse.down(); await p.mouse.up(); await Z(); assert.ok(!(await it(n1.id)), N + '오른쪽에서 뜬 ✕ 는 눌림'); await p.keyboard.press('Control+z'); await Z(); assert.ok(await it(n1.id), N + 'Ctrl+Z'); await p.mouse.move(3, 3);
+    /* F220: 모델 하나를 지워도 항차에 적은 모델 · 대수는 그대로 + 빨간 불일치 글. 하나 남은 모델 이름을 고치면 그 이름 항차만 따라감 */
+    const lot = async (i) => { const l = await cs(lots[i].id); return l.model + ' ' + l.qty; };
+    await p.locator('.apr[data-id="a2"] .poh [data-a="pohModDel"][data-k="1"]').first().evaluate(e => e.click()); await Z(); assert.equal((await cs('a2')).pjMods.length, 1); assert.deepEqual([await lot(0), await lot(1)], ['TM-1 4', 'TM-2 2'], N + '모델을 지워도 항차 그대로');
+    assert.ok(await p.evaluate(() => /모델명 불일치[^\n]*TM-2/.test(document.querySelector('.apr[data-id="a2"]').innerText)), N + '불일치를 알려 줌');
+    await q('pohm-a2-0-m').click(); await p.keyboard.press('Control+a'); await p.keyboard.type('TM-7'); await p.keyboard.press('Enter'); await Z(); await esc(2); assert.deepEqual([await lot(0), await lot(1)], ['TM-7 4', 'TM-2 2'], N + '이름을 고치면 그 모델 항차만'); await p.keyboard.press('Control+z'); await Z(150); await p.keyboard.press('Control+z'); await Z(); assert.equal((await cs('a2')).pjMods.length, 2, N + '두 번 되돌리면 처음');
+    /* F215: 메모를 적고 Ctrl+Z = 메모만 되돌아감. 앞서 고친 것은 그대로 */
+    const goal = 'apf-a2-pjGoal', co = (await cs('a2')).companyId || (await cs('a2')).coId, memo = async () => (await h.doc()).companies.map(c => c.memo || '').join('|'), m0 = await memo(), F = (await q(goal).count()) ? goal : 'apf-a2-pjPlant', f = F.split('-')[2], v0 = (await cs('a2'))[f] || '';
+    await q(F).click(); await p.keyboard.press('Control+a'); await p.keyboard.type('고친 값'); await p.keyboard.press('Enter'); await Z(); await esc(2); assert.equal((await cs('a2'))[f], '고친 값');
+    await p.locator('.main .comemo').first().click(); await Z(); await p.keyboard.type('중요한 메모'); await Z(80); await p.keyboard.press('Control+Enter'); await Z(); await esc(2); await p.mouse.click(1000, 4); await Z(); assert.ok(/중요한 메모/.test(await memo()), N + '메모 저장'); await p.keyboard.press('Control+z'); await Z(); assert.equal(await memo(), m0, N + '메모가 되돌아감'); assert.equal((await cs('a2'))[f], '고친 값', N + '앞서 고친 것은 그대로'); await p.keyboard.press('Control+y'); await Z(); assert.ok(/중요한 메모/.test(await memo()), N + 'Ctrl+Y = 메모 돌아옴');
+    /* F211: 이 창에서 골라만 둔 칸 · 열어만 둔 할 일 줄이, 다른 창에서 고친 값을 안 덮음(다른 곳 누름 · 새로 고침) */
+    await q(F).click(); await Z(120); await esc(1); const p2 = await p.context().newPage(); await p2.goto(p.url()); await p2.waitForTimeout(900); const q2 = p2.locator('[data-fk="' + F + '"]').first(); await q2.click(); await p2.keyboard.press('Control+a'); await p2.keyboard.type('다른 창 값'); await p2.keyboard.press('Enter'); await p2.waitForTimeout(400);
+    assert.equal(await q(F).inputValue(), '다른 창 값', N + '골라만 둔 칸도 바로 새 값'); await p.mouse.click(1000, 4); await Z(); assert.equal((await cs('a2'))[f], '다른 창 값', N + '다른 곳을 눌러도 안 덮음');
+    await ln.locator('.tx').click({ position: { x: 8, y: 8 } }); await Z(150); const l2 = p2.locator('.tkp .ln[data-id="' + n1.id + '"] .tx').first(); await l2.click({ position: { x: 8, y: 8 } }); await p2.waitForTimeout(200); await p2.keyboard.press('Control+a'); await p2.keyboard.type('다른 창에서 고친 줄'); await p2.keyboard.press('Enter'); await p2.waitForTimeout(400);
+    await p.reload(); await Z(900); assert.equal((await it(n1.id)).text, '다른 창에서 고친 줄', N + '열어만 둔 줄을 새로 고쳐도 안 덮음'); assert.equal((await cs('a2'))[f], '다른 창 값'); await p2.close();
+    /* F197: 목록 항차 줄의 점 = 빨강 · 노랑 · 초록이 서로 다른 색 */
+    await railOpenAll(p); const dot = () => p.evaluate(() => { const e = document.querySelector('.rail .ri.k.k2:not(.cur) .rdot'); if (!e) return ''; e.click(); return e.closest('.ri').getAttribute('data-id'); }), id = await dot(); assert.ok(id, N + '항차 점'); const C = []; for (let i = 0; i < 3; i++) { await Z(150); C.push(await p.evaluate((id) => getComputedStyle(document.querySelector('.rail .ri.k.k2[data-id="' + id + '"] .rdot')).backgroundColor, id)); await dot(); } assert.ok(new Set(C).size === 3 && !C.some(c => /^rgba\(.*, 0\)$|transparent/.test(c)), N + '점 색 셋 ' + C);
+    assert.deepEqual(h.errors, [], N); await h.close();
+  }
 };
 T['수주 177: 키보드와 마우스로 끝까지(독립 검사) — 고치다 Tab = 저장하고 아랫줄 · 우클릭 메뉴는 ↑ ↓ Enter 로 · 판을 굴리면 메뉴 닫힘 · End-user 직접 입력에서 Esc = 고객사와 동일 그대로 · 없는 글 찾기 = 안내 글 · 치던 글은 새로 고침해도 남음 · Major PJT 빈 자리 누르기'] = async () => {
   const d = apDoc(); const a2 = d.cases.find(c => c.id === 'a2'); a2.pjAgent = '가나 회사'; a2.pjEuSame = '1'; a2.pjEndU = '';

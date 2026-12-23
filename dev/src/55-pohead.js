@@ -199,6 +199,7 @@ CHG.pohModSet = function (el) {
   change(function () {
     /* 모델명을 고치면(오타 수정) 그 이름으로 나가던 항차도 새 이름으로. 같은 이름 모델 줄이 또 있으면 그대로 둠. 새 이름이 이미 다른 모델 줄의 이름일 때도 안 옮김(수주 174 검사 F156: 잘못 적었다 되돌리면 항차가 그 다른 모델 것으로 남고 채널 수까지 섞였음) */
     if (f === 'm' && v && oldM && pohKey(oldM) !== pohKey(v) && !M.some(function (m, j) { return j !== i && (pohKey(m.m) === pohKey(oldM) || pohKey(m.m) === pohKey(v)); })) lots.forEach(function (l) { if (!l.closed && pohKey(l.model) === pohKey(oldM)) { l.model = v; touch('cases', l); } });
+    if (f === 'm' && v && !oldM && M.length === 1) lots.forEach(function (l) { if (!l.closed && pohKey(l.model) !== pohKey(v)) { l.model = v; touch('cases', l); } });   // 하나뿐인 모델 이름을 비웠다가 새로 적은 것 = 항차도 그 이름으로
     M[i][f] = v; pohModsPut(c, lots, M); touch('cases', c);
     if (POH_SPECF[f]) pohSpecSrc(c, lots, M, i).forEach(function (l) { if (l.closed && l !== c) return; l[POH_SPECF[f]] = v; touch('cases', l); });
     if ((f === 'ch' || f === 'in') && M[i].mt) { var T1 = pohTools(c), t1 = String(M[i].mt).trim(); T1.forEach(function (x, j) { if (String(x.t || '').trim() === t1) { if (f === 'ch') { x.ch = v; if (j === 0 && pohKindOf(c) === 'chi') c.pjCh = v; } else x.inl = v; } }); pohToolsPut(c, T1); }   // 물린 Main Tool 카드도 같은 수(카드는 따라만 감)
@@ -970,14 +971,14 @@ CHG.pohPoD = function (el) {
 };
 
 /* 선적 항차의 모델 · 수량 = 위 모델 줄에서(12/20 사용자 "위에서 정한 값은 아래에서 다시 치게 하지 마 · 고르게만", "반드시 기억해")
- * 모델: 모델 줄 모델 중에서만 고름. 모델이 하나뿐이면 그 모델이 들어감.
+ * 모델: 모델 줄 모델 중에서만 고름. 모델이 하나뿐이면 빈 항차에 그 모델이 들어감.
  * 수량: 그 모델의 항차가 하나면 판매 수량 그대로, 여럿이면 마지막 항차 = 판매 수량 − 앞 항차 합(앞을 바꾸면 따라 바뀜).
  *       사용자가 그 칸을 직접 고치면(l.pjQm) 그 값을 그대로 둠, 합이 안 맞으면 아래 빨간 경고. 저장은 change 끝에(pohAutoFill → 되돌리기 한 번에 같이) */
 function pohLotEff(o) {
   var R = {}; if (!o || isLot(o) || !Array.isArray(o.pjMods)) return R;
   var L = lotsOfOrder(o); if (!L.length) return R;
   var M = [], by = {}; o.pjMods.forEach(function (x) { var m = String(x && x.m || '').trim(), k = pohKey(m); if (!k) return; if (!by[k]) { by[k] = { m: m, q: 0, ok: true }; M.push(k); } var q = qtyBare(x.q); if (/^\d+$/.test(q)) by[k].q += +q; else by[k].ok = false; });
-  L.forEach(function (l) { var k = pohKey(l.model); R[l.id] = { m: by[k] ? by[k].m : M.length === 1 && o.pjMods.length === 1 ? by[M[0]].m : String(l.model || '').trim(),   /* 모델 줄이 하나뿐일 때만 항차가 그 모델을 따라감. 여러 줄 중 하나의 이름을 잠깐 비웠다고 그 항차가 남은 모델로 옮겨 가지 않게 */ q: qtyBare(l.qty) }; });
+  L.forEach(function (l) { var k = pohKey(l.model); R[l.id] = { m: by[k] ? by[k].m : !k && M.length === 1 && o.pjMods.length === 1 ? by[M[0]].m : String(l.model || '').trim(),   /* 모델 줄이 하나뿐이면 모델이 빈 항차에 그 모델이 들어감. 이미 모델이 적힌 항차는 안 바꿈(수주 179, 검사 F220: 모델 둘 중 하나를 지우면 그 모델로 나가던 항차가 남은 모델 0대로 조용히 바뀌고 "맞음"이 떴음) → 아래 빨간 "모델명 불일치" */ q: qtyBare(l.qty) }; });
   M.forEach(function (k) {
     var G = L.filter(function (l) { return pohKey(R[l.id].m) === k; }), x = by[k]; if (!G.length || !x.ok) return;
     var last = G[G.length - 1]; if (last.pjQm || last.closed) return;
@@ -1281,6 +1282,7 @@ function pohVal(el) {
   return el.defaultValue;
 }
 function pohVert(el, d) {
+  if (RDM && (RDM !== 's' || RDN)) return '';   // 새 디자인에서 칸을 다시 놓은 폭(아이패드 · 작은 노트북 · 폰): 적힌 차례와 화면 차례가 다름 → 늘 화면에서 바로 위 · 아래 칸(pohGeo). 검사 F216: ↑ 를 눌렀는데 86px 아래 칸으로 갔음
   var card = el.closest('.potl') || el.closest('.pomch'), f = el.getAttribute('data-f');
   if (card && RDM === 's' && rdNavSide(el)) return '';   // 새 디자인 옆 배치(검사 F003): 연결 · 확인 필요가 오른쪽 Main Tool 쪽으로 갔으니 적힌 차례 말고 화면에서 바로 위 · 아래 칸(pohGeo, 같은 쪽끼리)으로
   if (card) {   // Main Tool 카드: 카드 안 위 · 아래 줄(같은 칸이 있으면 그 칸, 없으면 그 줄 첫 칸)
@@ -1296,7 +1298,7 @@ if (SJ) document.addEventListener('keydown', function (e) {
   var k = e.key;
   var isSel = el.tagName === 'SELECT';
   if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); el.value = pohVal(el); el.classList.remove('bad'); el.blur(); return; }
-  if (isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.altKey && !pohVert(el, k === 'ArrowUp' ? -1 : 1)) { e.preventDefault(); return; }   // 끝 줄에서 값이 몰래 바뀌지 않게
+  if (isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.altKey && !pohVert(el, k === 'ArrowUp' ? -1 : 1)) { e.preventDefault(); if (RDM) pohNavTo(pohGeo(el, k === 'ArrowUp' ? 'u' : 'd')); return; }   // 끝 줄에서 값이 몰래 바뀌지 않게
   if (!isSel && (k === 'ArrowUp' || k === 'ArrowDown') && !e.ctrlKey && !e.metaKey && !e.altKey) { txtArrow(el, e); e.stopPropagation(); return; }   // 고치는 중 ↑ ↓ = 글 안에서만(맨 앞 · 맨 끝, 수주 105 사용자 "HOME버튼처럼"). 칸 이동은 고른 칸 상태(위 window 처리)에서만
   if (k === 'F2') { if (isSel) return; e.preventDefault(); var n0 = el.value.length; try { el.setSelectionRange(n0, n0); } catch (x) {} return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1367,7 +1369,7 @@ function pohEdit(el) { pohEd = el; if (el && el.classList) el.classList.remove('
 function pohGeo(el, d) {
   var box = el.closest('.poh'); if (!box) return null;
   var L = [].filter.call(box.querySelectorAll('textarea.apf, input.pgi, textarea.pgi, select.pgi, input.trkin'), function (x) { return x !== el && x.offsetParent !== null && !x.readOnly && !x.disabled; });
-  var r = el.getBoundingClientRect(), best = null, bs = Infinity, sd = RDM ? rdNavSide(el) : '', sx;
+  var r = el.getBoundingClientRect(), best = null, bs = Infinity, sd = RDM ? rdNavSide(el) : '', sx, bx = RDM ? el.closest('.pob') : null, bl = bx ? bx.getBoundingClientRect().left : 0;
   L.forEach(function (x) {
     var b = x.getBoundingClientRect(), s;
     if (d === 'l' || d === 'r') {
@@ -1377,6 +1379,7 @@ function pohGeo(el, d) {
       if (x.classList.contains('ponin') && el.closest('.poplm')) return;   // PLM Code 칸에서 ↑ ↓ = 항차 줄 사이(왼쪽 가운데 [n] 항차 칸으로 안 샘)
       if (RDM && x.classList.contains('ponin') && Math.abs(b.left - r.left) > 240) return;   // 새 디자인: "몇 [n] 항차" 칸은 선적 머리 줄 오른쪽 끝 → 왼쪽 칸에서 ↑ ↓ 로 거기까지 건너뛰지 않게
       if (RDM && sd && (sx = rdNavSide(x)) && sx !== sd) return;   // 새 디자인: 모델 표 안에서 ↑ ↓ 는 같은 쪽(우리 장비 | Main Tool)끼리 — 옆쪽 칸이 세로로 더 가깝다고 그리로 건너뛰지 않게
+      if (bx && (sx = x.closest('.pob')) && sx !== bx && Math.abs(sx.getBoundingClientRect().left - bl) > 40) return;   // 새 디자인 세 단(와이드): ↑ ↓ 는 같은 단 안에서만(검사 F214: ① 모델명에서 ↓ 하면 오른쪽 ② 선적으로 튀었음)
       var dy = d === 'd' ? b.top - r.bottom : r.top - b.bottom; if (dy < -2) return;
       s = Math.round(dy / 8) * 100000 + Math.abs(b.left - r.left);   // 가장 가까운 줄 → 그 줄에서 왼쪽 끝이 가장 가까운 칸(같은 칸 줄)
     }
