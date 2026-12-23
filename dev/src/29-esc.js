@@ -50,6 +50,11 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 if (typeof window !== 'undefined') window.addEventListener('keydown', function (e) {
   var el = e.target; if (e.key === 'Escape' && el && el.tagName === 'TEXTAREA' && el.classList.contains('autoh')) setTimeout(function () { if (document.contains(el)) autoH(el); }, 0);
 }, true);
+/* 닫힌 고르는 칸에서 방향키를 눌러도 값이 몰래 바뀌어 저장되지 않게(검사 F002 · F228, 수주). P\u004f 칸(.pgi) · 제품 스펙(.specin)은 제 처리(옆 칸으로)가 있고, 나머지(모듈 틀 순서 번호 …)는 값만 지킴. 고르려면 눌러서 열거나 Space · Alt+↓ */
+if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) {
+  var el = e.target; if (!SJ || !el || el.tagName !== 'SELECT' || !/^Arrow/.test(e.key) || e.altKey || e.defaultPrevented || !el.hasAttribute('data-c') || el.matches('.pgi, .specin, [data-c="dsel"]') || el.closest('.dlg')) return;
+  e.preventDefault();
+});
 /* ⑥ 목록이 열려 있는 동안 키는 브라우저 것이라 앱엔 안 옴: Esc 로 닫히면 'change'(옮겨 간 값) 다음에 keyup Escape 만 옴 → 누른 적(keydown) 없는 keyup Escape 바로 앞에 바뀐 것이면 그 한 번을 되돌림.
  * 값을 고른 것(누름 · Enter)은 그 뒤에 누름 · 키가 와서 여기 안 걸림 */
 var escSel = null, escKd = 0;

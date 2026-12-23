@@ -23,8 +23,13 @@ function persist() {
   if (mode === 'google') { syncInfo.dirty = true; saveSyncInfo(); syncSoon(1500); }
 }
 
-/* 글을 치던 중에 새로 고침 · 뒤로 가기 · 탭 닫기(검사 F115) = 다른 곳을 누른 것과 같이 저장하고 나감 */
-if (typeof window !== 'undefined') ['beforeunload', 'pagehide'].forEach(function (k) { window.addEventListener(k, function () { var a = document.activeElement; if (mode && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|file|radio)$/.test(a.type) && a.id !== 'pjq') try { a.blur(); } catch (x) {} }); });
+/* 글을 치던 중에 새로 고침 · 뒤로 가기 · 탭 닫기(검사 F115) = 다른 곳을 누른 것과 같이 저장하고 나감.
+ * 단, 덜 친 채 나가서 뭔가 지워지는 칸(항차 수를 줄이는 중 · 줄 글을 비우는 중)은 치기 전으로 되돌리고 나감(검사 F212: 새로 고치면 되돌리기 기록이 비어 못 살렸음) */
+function leaveSafe(a) {
+  var c = a.getAttribute('data-c'), v = String(a.value || '').trim(), o = a.defaultValue;
+  if (c === 'pohLotN' ? (parseInt(v.replace(/[^\d]/g, ''), 10) || 0) < (parseInt(o, 10) || 1) : /^(memoSet|spellSet)$/.test(c || '') && !v && o) a.value = o;
+}
+if (typeof window !== 'undefined') ['beforeunload', 'pagehide'].forEach(function (k) { window.addEventListener(k, function () { var a = document.activeElement; if (a && a.getAttribute && a.hasAttribute('data-c')) leaveSafe(a); if (mode && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|file|radio)$/.test(a.type) && a.id !== 'pjq') try { a.blur(); } catch (x) {} }); });
 
 /* ───────── 되돌리기 ───────── */
 var undoStack = [], redoStack = [];
@@ -56,8 +61,9 @@ function restoreDoc(s) {
 /* 자료를 바꾸는 모든 일은 여기로: change(function(){...}, '되돌릴 때 보일 말') */
 function change(fn, label) {
   snapshot(); if (typeof plmMove === 'function' && plmMove()) reindex();   // 옛 자리 PLM Code 옮기기(55-pohead)
+  var hold = typeof pohChHold === 'function' ? pohChHold() : [];
   fn();
-  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex();
+  reindex(); if (typeof pohAutoFill === 'function' && pohAutoFill()) reindex(); if (hold.length) pohChKeep(hold);
   if (typeof wkLogAfter === 'function') wkLogAfter(undoStack[undoStack.length - 1]);   // 금주 변경사항(63-wk.js): 바뀌기 전 자료와 견줘 바뀐 칸을 기록(같은 되돌리기 한 번)
   persist();   // 선적 항차 모델 · 수량 자동(55-pohead.js), 같은 되돌리기 한 번에
   if (label) toast(label, true);

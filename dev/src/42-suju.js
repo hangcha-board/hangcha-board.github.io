@@ -56,7 +56,7 @@ function sjItemPop(it) {
   } else if (k === 'ev') h += '<button data-a="sjDateOpen" data-id="' + id + '">날짜 고치기</button>';
   if (k !== 'ev') h += (r !== 'sub' && !lean ? planbBtn(it) : '') + '<button data-a="addSub" data-id="' + id + '">하위 항목 추가</button>';
   if (pcvTouch()) h += '<button data-a="sjMove" data-id="' + id + '" data-v="-1">위로 옮기기</button><button data-a="sjMove" data-id="' + id + '" data-v="1">아래로 옮기기</button>';   // 손가락 기기에만(마우스는 끌기 · Alt+↑ ↓). 누른 뒤 메뉴가 그대로 떠 있어 이어서 누를 수 있음(검사 F139)
-  if (r === 'seq' && k !== 'ev' && sjParOk(it)) h += '<button data-a="sjPar" data-id="' + id + '" aria-pressed="' + !!it.par + '">' + (it.par ? '✓ ' : '') + '윗줄과 동시에</button>';
+  if (r === 'seq' && k !== 'ev' && (sjParOk(it) || pcvTouch())) h += '<button data-a="sjPar" data-id="' + id + '" aria-pressed="' + !!it.par + '"' + (sjParOk(it) ? '' : ' disabled title="바로 위에 할 일이 없어"') + '>' + (it.par ? '✓ ' : '') + '윗줄과 동시에</button>';   // 손가락 기기에선 안 되는 줄에도 흐리게 둠: 옮기는 동안 메뉴 높이가 바뀌면 같은 자리에 다른 항목이 옴(검사 F218)
   return h + (lean ? '' : '<button data-a="itEnd" data-id="' + id + '">끝 (끝난 것으로 치우기)</button>') + del;
 }
 /* 만약으로 바꿀 때 붙을 줄: 순서 줄 · 이슈 없는 줄은 바로 위 할 일, 하위 줄은 지금 윗줄 */

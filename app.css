@@ -3206,6 +3206,7 @@ html.sj.pres .bscroll .need{color:var(--sj-ink3)!important;background:transparen
 html.sj .main:not(.rdon) .poh :not(.pomode)>select.pgi:not(.need){height:auto;min-height:0;padding-top:3px;padding-bottom:3px;line-height:18px;white-space:normal;overflow-wrap:anywhere}   /* 위아래 여백 = 한 줄일 때 원래 칸 높이(26 · 30 · 24) 그대로 */
 html.sj .main:not(.rdon) .poh :not(.pomode)>select.pgi:is(.pommt,.potp,.pots,.posn,.pomwsel,.pochms):not(.need){padding-top:5px;padding-bottom:5px}
 html.sj .main:not(.rdon) .poh :not(.pomode)>select.pgi:is(.pochcn,.pochchL,.pochchM,.pochchW,.potkc):not(.need){padding-top:2px;padding-bottom:2px}
+html.sj .main:not(.rdon) .poh select.pgi.pochchL:not(.need){padding-right:18px}   /* "Bottom(ESC)" 가 0.05px 모자라 닫는 괄호만 둘째 줄로 떨어졌음(검사 F233) */
 html.sj.pres .poh .poln .pomq .pomtt{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
 html.sj.pres .bscroll .bang::before{display:none}
 html.sj.pres .bscroll :is(.qline,.sjnew,.spnewin,.specnewin,.poadd,.pohx,.xdel,.radd,.tsub,.lnew,.sjmore,.bend,.pcvbar,.apnew,.powaitp){display:none!important}

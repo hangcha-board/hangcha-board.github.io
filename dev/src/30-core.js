@@ -129,8 +129,9 @@ function render() {
 }
 /* 떠 있는 메뉴가 화면 아래 · 오른쪽으로 넘치면 안으로. 줄 메뉴(data-ay = 그 줄 윗변)는 아래에 자리가 없으면 줄 위쪽에 띄움(대상 줄을 안 가림) */
 function popFit() {
-  var z = window.ZM || 1;
+  var z = window.ZM || 1, at = ui.pop && ui.pop.at;
   [].forEach.call(document.querySelectorAll('.pop'), function (p) {
+    if (at) { p.style.left = at[0] + 'px'; p.style.top = at[1] + 'px'; }
     var r = p.getBoundingClientRect(), ay = parseFloat(p.getAttribute('data-ay'));
     if (r.bottom > winH() - 8) p.style.top = Math.max(8, ay >= 0 && ay - r.height - 4 >= 8 ? ay - r.height - 4 : winH() - 8 - r.height) / z + 'px';
     if (r.right > winW() - 8) p.style.left = Math.max(8, winW() - 8 - r.width) / z + 'px';

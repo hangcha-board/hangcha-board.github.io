@@ -5723,6 +5723,61 @@ T['수주 178: 이름을 잘못 적었다 고쳐도 채널 수 안 섞임 · 예
   const h2 = await sjOpen({ doc: D, ap: true, tkp: true, touch: true, viewport: { width: 1194, height: 834 } }), p2 = h2.page; await p2.waitForTimeout(700); const m2 = p2.locator('[data-fk="' + fk(0, 'm') + '"]').first(); await m2.scrollIntoViewIfNeeded(); await m2.tap(); await p2.keyboard.press('Control+a'); await p2.keyboard.press('Delete'); await p2.waitForTimeout(250);
   assert.equal(await p2.locator('.remlist .remdel').first().isVisible(), true, '손가락 = 삭제하기가 늘 보임'); await p2.locator('.remlist .remr', { hasText: 'TX-2' }).locator('.remv').tap(); await p2.waitForTimeout(300); assert.equal((await h2.doc()).cases.find(c => c.id === po.id).pjMods[0].m, 'TX-2', '누르면 고르기'); assert.deepEqual(h2.errors, []); await h2.close();
 };
+T['수주 180: 전에 쓰던 자료의 채널 수 = 늘 보던 값 · 고르는 칸은 방향키로 안 바뀜(독립 검사 F227 F228, 두 앱)'] = async () => {
+  for (const rd of [false, true]) {
+    const d = apDoc(), a2 = d.cases.find(c => c.id === 'a2'), AT = Date.UTC(2026, 11, 23, 2);
+    /* 177 까지: 화면은 항차 값(pjCh)을 보여 주고 모델 줄 속 값은 어긋난 채 남을 수 있었음. 178 이 모델 줄을 주인으로 삼으면서 어긋난 값이 드러남 */
+    a2.pjMods = [{ m: 'M-10', q: '2', ch: '2', in: '' }, { m: 'M-30', q: '1', ch: '1', in: '' }];
+    d.cases.find(c => c.id === 'a2l0').pjCh = '1';
+    [['a2l1', 'M-30', '2']].forEach((x, i) => d.cases.push({ id: x[0], u: 1, companyId: 'ca', kind: 'lot', tplId: 'tpl-lot', parent: 'a2', name: '2차 ' + x[1] + ' 1대', model: x[1], qty: '1', pjShip: '2027-02-10', pjKind: 'chi', pjCh: x[2], pjInlet: '', date: '', desc: '', ref: '', order: 4, closed: false, steps: [] }));
+    const mt = d.meta || (d.meta = []); let m0 = mt.find(m => m.id === 'meta'); if (!m0) mt.push(m0 = { id: 'meta', u: 1 });
+    m0.spec = [{ k: 'chi', m: 'AA-1', w: '', n: '2', cap: '', x: '' }, { k: 'scr', m: 'BB-2', w: 'Plasma-Wet', n: '4', cap: '900', x: '' }];
+    d.companies.push({ id: 'modtpl', u: 1, name: '모듈 틀', hid: 1, order: 0 });
+    ['가', '나'].forEach((n, i) => { d.cases.push({ id: 't' + i, u: 1, companyId: 'modtpl', kind: 'misc', tplId: '', name: '틀 ' + n, order: i - 3, closed: false, steps: [] }); });
+    const open = (doc) => sjOpen({ doc, rd, now: '2026-12-23T11:30:00+09:00', ap: true, tkp: true, viewport: { width: 1920, height: 1000 } });
+    const CH = (p) => p.evaluate(() => [0, 1].map(i => document.querySelector('[data-fk="pohm-a2-' + i + '-ch"]').value).join());
+    /* 178 뒤로 그 줄을 직접 고친 적이 있으면 모델 줄 값이 맞음 */
+    for (const [w, exp] of [[null, '1,2'], [{ id: 'wk:1', u: 1, at: AT, k: 'cases', r: 'a2', p: 'pjMods.1.ch', l: 'x', a: 'a', b: 'b' }, '1,1'], [{ id: 'wk:1', u: 1, at: AT - 864e5, k: 'cases', r: 'a2', p: 'pjMods.1.ch', l: 'x', a: 'a', b: 'b' }, '1,2']]) {
+      const e = JSON.parse(JSON.stringify(d)); if (w) e.meta.push(w); const g = await open(e); await g.page.waitForTimeout(600); assert.equal(await CH(g.page), exp, (rd ? '새 ' : '지금 ') + '기록 ' + (w ? w.p + (w.at < AT ? ' 앞' : ' 뒤') : '없음')); await g.close();
+    }
+    const h = await open(d), p = h.page, Z = (n) => p.waitForTimeout(n || 300), C2 = async () => (await h.doc()).cases.find(c => c.id === 'a2'); await Z(600);
+    await p.locator('[data-fk="pohm-a2-1-x"]').click(); await p.keyboard.type('비고'); await p.keyboard.press('Enter'); await Z();
+    assert.equal((await C2()).pjMods.map(x => x.ch).join(), '1,2', '다른 칸을 고치면 보이던 값이 모델 줄에 적힘'); assert.equal(await CH(p), '1,2');
+    assert.ok(!(await h.doc()).meta.some(w => /^wk:/.test(w.id) && /\.ch$/.test(w.p || '')), '금주 변경사항에 안 고친 채널 수가 안 남음');
+    await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.keyboard.press('Control+z'); await Z(); assert.equal(await CH(p), '1,2', 'Ctrl+Z 뒤에도');
+    /* 고르는 칸: 닫힌 채 방향키 = 옆 칸으로, 값 그대로 */
+    await p.locator('.ctab.spectab').click(); await Z(); const V = () => p.$$eval('.specsel', a => a.map(e => e.value).join()), act = () => p.evaluate(() => document.activeElement.getAttribute('data-fk')), v0 = await V();
+    await p.locator('[data-fk="spec-0-k"]').click(); await p.keyboard.press('Escape'); await Z(150);
+    for (const [k, to] of [['ArrowDown', 'spec-1-k'], ['ArrowUp', 'spec-0-k'], ['ArrowRight', 'spec-0-m']]) { await p.keyboard.press(k); await Z(80); assert.equal(await act(), to, k); }
+    await p.locator('[data-fk="spec-1-w"]').focus(); await p.keyboard.press('ArrowRight'); await Z(80); assert.equal(await act(), 'spec-1-n'); assert.equal(await V(), v0, '제품 · 방식 값 그대로');
+    await p.click('.ctab[data-tab="tpl"]'); await Z(); const N = () => p.$$eval('.tcard', a => a.map(e => e.getAttribute('data-id') + e.querySelector('.tno').value).join()), n0 = await N();
+    await p.locator('.tcard[data-id="t0"] .tno').focus(); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowRight'); await Z(); assert.equal(await N(), n0, '틀 순서 번호 그대로');
+    assert.deepEqual(h.errors, []); await h.close();
+  }
+};
+T['수주 180: 항차 수를 치다 새로 고쳐도 항차가 안 빠짐 · 위로 옮기기를 같은 자리에서 이어 누르기 · 예전 값 삭제하기 바로 뒤 Ctrl+Z(독립 검사 F212 F218 F229)'] = async () => {
+  const d = apDoc(); d.cases.push({ id: 'a2l1', u: 1, companyId: 'ca', kind: 'lot', tplId: 'tpl-lot', parent: 'a2', name: '2차 M-10 1대', model: 'M-10', qty: '1', pjShip: '2027-02-10', pjKind: 'chi', date: '', desc: '', ref: '', order: 4, closed: false, steps: [] });
+  const h = await sjOpen({ doc: d, ap: true, tkp: true, viewport: { width: 1920, height: 1000 } }), p = h.page, Z = (n) => p.waitForTimeout(n || 300); await Z(600);
+  const L = async () => (await h.doc()).cases.filter(c => c.parent === 'a2' && !c.del).length, N = p.locator('[data-fk="pohn-a2"]'), put = async (v) => { await N.click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); };
+  await put('1'); await p.reload(); await Z(800); assert.equal(await L(), 2, '덜 친 숫자로 항차가 안 빠짐');
+  await put('3'); await p.reload(); await Z(800); assert.equal(await L(), 3, '늘리는 숫자는 남음(F115 그대로)');
+  await put('2'); await p.keyboard.press('Enter'); await Z(); assert.equal(await L(), 2, 'Enter 로 줄이기');
+  /* 예전에 적은 값 */
+  const M = '[data-fk="pohm-a2-0-m"]', R = () => p.$$eval('.remr .remv', a => a.map(e => e.textContent).join());
+  for (const v of ['ZZ-1', 'ZZ-2']) { await p.locator(M).click(); await p.keyboard.press('Control+a'); await p.keyboard.type(v); await p.keyboard.press('Enter'); await Z(); }
+  await p.locator(M).click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await Z(); const r0 = await R();
+  for (let i = 0; i < 2; i++) { const r = p.locator('.remr:has(.remdel)').first(); await r.hover(); await r.locator('.remdel').click(); await Z(120); } assert.notEqual(await R(), r0);
+  await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); await Z(150); assert.equal(await R(), r0, '두 번 지우고 Ctrl+Z 두 번 = 둘 다 돌아옴');
+  assert.deepEqual(h.errors, []); await h.close();
+  const g = await sjOpen({ doc: apDoc(), ap: true, tkp: true, touch: true, viewport: { width: 752, height: 760 } }), q = g.page; await q.waitForTimeout(600);
+  for (const [id, v] of [['n3', '-1'], ['n1', '1']]) {
+    await q.evaluate((id) => { const e = document.querySelector('.ln[data-id="' + id + '"] .tx'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 6 })); }, id); await q.waitForTimeout(200);
+    const b = await q.locator('.pop [data-a="sjMove"][data-v="' + v + '"]').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+    for (let i = 0; i < 4; i++) { await q.touchscreen.tap(x, y); await q.waitForTimeout(120); assert.equal(await q.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y).closest('button'); return e && e.getAttribute('data-a') + e.getAttribute('data-v'); }, [x, y]), 'sjMove' + v, id + ' ' + (i + 1) + '번 눌러도 그 자리는 옮기기'); }
+    await q.keyboard.press('Escape'); await q.waitForTimeout(120);
+  }
+  assert.ok(!(await g.doc()).items.some(x => x.par), '동시에 묶인 줄 없음'); assert.deepEqual(g.errors, []); await g.close();
+};
 T['수주 179: 값이 조용히 바뀌거나 사라지던 것(독립 검사, 두 앱) — 할 일 글을 누르면 늘 글 고치기 · 모델을 지워도 항차 그대로 · 창 두 개 · 업체 메모 Ctrl+Z · 항차 점 색'] = async () => {
   for (const rd of [false, true]) {
     const N = rd ? '새 디자인 ' : '지금 앱 ', D = apDoc(), po = D.cases.find(c => c.id === 'a2'), lots = D.cases.filter(l => l.parent === 'a2').slice(0, 2), base = D.cases.find(l => l.parent && !l.del);
