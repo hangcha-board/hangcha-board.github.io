@@ -3170,6 +3170,15 @@ html.sj.sj .poh .pomdt.poplmb textarea.pgi.poplmi.bang{padding-left:25px!importa
 .agmgr[data-win] .agl{flex:1 1 auto;min-height:0}
 .agmgr[data-win][style*="height"] .agl{max-height:none}
 .prcpop[data-max] .prcfig img{height:min(42vh,420px)}
+/* 새 버전 표시(수주 185): 쓰는 중엔 창 대신 이 작은 표시만. 넓으면 글, 좁으면 점(탭 줄이 넘치지 않게) */
+.hd .btn.hasnew,html.sj.sj .ctabs .ctab.chlogtab.hasnew{position:relative}
+.hd .btn.hasnew::after,html.sj.sj .ctabs .ctab.chlogtab.hasnew::after{content:'';display:block!important;position:absolute;left:auto;right:-3px;top:-3px;bottom:auto;width:8px;height:8px;border:1.5px solid #fff;border-radius:50%;background:#18794e;opacity:1;transform:none}
+@media (min-width:1200px){html.sj.sj .ctabs .ctab.chlogtab.hasnew::after{content:'새 버전';position:static;width:auto;height:16px;margin-left:6px;padding:0 5px;border:0;border-radius:3px;font-size:11px;font-weight:600;line-height:16px;color:#fff}}
+.chlognew{align-items:center}
+.chlogup{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px}
+.chlogup .btn{height:28px;padding:0 12px}
+#upd.once .bx:has(.updn){width:460px}
+#upd.once .updn{max-height:56vh}
 
 /* 수주 149: 맨 위 띠 없앰 → 설정(톱니바퀴) = 탭 줄 오른쪽 끝, 저장 상태 · 배율은 설정 메뉴 맨 위 */
 html.sj .ctabs .cgear{align-self:center;flex:none;position:relative;width:30px;height:28px;margin:0 8px 0 2px;padding:0;border:0;border-radius:6px;background:transparent;color:#4a5470;display:inline-flex;align-items:center;justify-content:center}

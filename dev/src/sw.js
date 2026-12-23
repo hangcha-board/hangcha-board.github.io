@@ -15,7 +15,7 @@ self.addEventListener('fetch', function (e) {
   if (u.pathname.indexOf(sc + 'new/') === 0 || u.pathname.indexOf(sc + 'suju/') === 0) return;
   var page = e.request.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname);
   e.respondWith(fetch(page ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : e.request).then(function (r) {
-    if (r && r.ok) { var cp = r.clone(); caches.open(C).then(function (c) { c.put(/\/version\.json$/.test(u.pathname) ? u.origin + u.pathname : e.request, cp); }); }
+    if (r && r.ok) { var cp = r.clone(); caches.open(C).then(function (c) { c.put(/\/ver(sion)?\.json$/.test(u.pathname) ? u.origin + u.pathname : e.request, cp); }); }
     return r;
-  }).catch(function () { return caches.open(C).then(function (c) { return c.match(e.request, { ignoreSearch: page || /\/version\.json$/.test(u.pathname) }).then(function (m) { return m || c.match('index.html'); }); }); }));   // 제 저장분에서만 찾음(전체에서 찾으면 다른 앱 일꾼이 넣어 둔 옛 파일이 먼저 잡힘)
+  }).catch(function () { return caches.open(C).then(function (c) { return c.match(e.request, { ignoreSearch: page || /\/ver(sion)?\.json$/.test(u.pathname) }).then(function (m) { return m || c.match('index.html'); }); }); }));   // 제 저장분에서만 찾음(전체에서 찾으면 다른 앱 일꾼이 넣어 둔 옛 파일이 먼저 잡힘)
 });

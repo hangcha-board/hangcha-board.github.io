@@ -2512,14 +2512,69 @@ T['수주 159: 줄에 올리면 "같은 계층" 단추 — 누를 때마다 같�
   const L = await B.locator('.apl .ln[data-id]').evaluateAll(a => a.map(e => e.getAttribute('data-id'))); assert.equal(L.indexOf(x.id), L.indexOf('q3') + 1, '바로 아래');
   assert.deepEqual(h.errors, []); await h.close();
 };
-T['수주: 업데이트 창 = 바뀐 내역(건너뛴 버전까지 버전별로, 12/19 밤 사용자 "뭐가 바뀌었는지 명시해")'] = async () => {
-  const h = await H.open({ suju: true, mode: 'local' }), p = h.page; await p.waitForTimeout(500);
-  const b = await p.evaluate(() => HC_CONFIG.build);
-  await p.route(/version\.json/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ build: b + 2, notes: { [b + 2]: ['둘째 바뀜'], [b + 1]: ['첫째 바뀜', '또 하나'], [b]: ['지금 것'] } }) }));
-  await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await p.waitForSelector('#upd .updn');
-  assert.deepEqual(await p.locator('#upd .updv b').allInnerTexts(), [String(b + 2), String(b + 1)], '건너뛴 버전 둘 다, 새 것 위');
-  assert.deepEqual(await p.locator('#upd .updv li').allInnerTexts(), ['둘째 바뀜', '첫째 바뀜', '또 하나']);
-  assert.deepEqual(h.errors, []); await h.close();
+/* 12/23 사용자 "추가로 뭘 시킨 게 없는데 왜 자꾸 업데이트창이 뜨냐? 한번 뜨면 되지?" (68-ver.js). ver.json = 앱이 보는 것 · version.json = 184 까지의 옛 화면이 보는 것 */
+const verFix = async (p, v, note) => {
+  await p.route(/\/ver\.json/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(v) }));
+  if (note) await p.route(/\/version\.json/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(note) }));
+};
+T['새 버전: 쓰는 중엔 창이 안 뜨고 표시만 · 치던 글 그대로 · 누르면 지금 바꾸기 · 오래 비웠다 돌아오면 저절로, 보던 자리로 (세 앱)'] = async () => {
+  for (const a of ['root', 'suju', 'rd']) {
+    const h = a === 'root' ? await H.open({ mode: 'local', seed: true }) : await sjOpen({ doc: apDoc(), rd: a === 'rd', ap: true, tkp: true }), p = h.page, Z = (n) => p.waitForTimeout(n || 250); await Z(500);
+    const c = await p.evaluate(() => ({ b: HC_CONFIG.build, r: HC_CONFIG.rd || 0 })), nv = { build: c.b + 1, need: c.b, rd: c.r ? c.r + 1 : undefined }, tag = (c.b + 1) + (c.r ? 'r' + (c.r + 1) : '');
+    const mk = a === 'root' ? '.hd .btn[data-a="menu"]' : '.ctab.chlogtab';
+    assert.equal(await p.locator(mk + '.hasnew').count(), 0, a + ': 새 것 없으면 표시 없음');
+    await verFix(p, nv);
+    const f = p.locator('.main textarea:visible, .main input[type="text"]:visible').first(); await f.click(); await p.keyboard.type('치던 글');
+    const v0 = await p.evaluate(() => document.activeElement.value);
+    for (let k = 0; k < 3; k++) { await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await Z(200); }
+    assert.equal(await p.locator('#upd').count(), 0, a + ': 쓰는 중엔 창 없음'); assert.equal(await p.evaluate(() => document.activeElement.value), v0, a + ': 치던 글 그대로');
+    assert.equal(await p.locator(mk + '.hasnew').count(), 1, a + ': 작은 표시');
+    await p.keyboard.press('Escape'); await Z(); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await Z();
+    if (a !== 'root') { await p.locator('.rail .rco>.ri .tx').first().click(); await Z(); }
+    const at = await p.evaluate(() => { const e = document.querySelector('.rail .cur, .rail .rco>.ri.on, .rail .rall.on'); return e && e.getAttribute('data-id'); });
+    /* 두 시간 가려져 있다 돌아옴 → 저절로 새 주소, 보던 업체 그대로 */
+    await p.evaluate(() => { const D0 = Date.now; let off = 0; Date.now = () => D0() + off; Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hid }); window.__hid = true; document.dispatchEvent(new Event('visibilitychange')); off = 2 * 3600e3; window.__hid = false; document.dispatchEvent(new Event('visibilitychange')); });
+    await p.waitForURL(u => String(u).includes('?v=' + tag), { timeout: 5000 }); await Z(600);
+    assert.equal(await p.evaluate(() => { const e = document.querySelector('.rail .cur, .rail .rco>.ri.on, .rail .rall.on'); return e && e.getAttribute('data-id'); }), at, a + ': 보던 자리');
+    /* 짧게 비웠다 오면 그대로, 표시를 누르면 지금 바꾸기 */
+    await p.evaluate(() => { window.__same = 1; document.dispatchEvent(new Event('visibilitychange')); }); await Z(500); assert.equal(await p.evaluate(() => window.__same), 1, a + ': 잠깐 비운 것으론 안 바뀜');
+    await p.click(mk); await Z(); assert.equal(await p.locator('[data-a="verGo"]:visible').count(), 1, a + ': 지금 바꾸기 하나'); await p.click('[data-a="verGo"]:visible'); await p.waitForFunction(() => !window.__same, null, { timeout: 5000 });
+    assert.deepEqual(h.errors, [], a); await h.close();
+  }
+};
+T['새 버전: 바뀐 내역은 열 때 한 번, 하루에 한 번까지(못 본 것은 다음 날 모아서) · 처음 쓰는 사람에겐 안 뜸 · 두 주소가 같이 기억'] = async () => {
+  for (const rd of [false, true]) {
+    const h = await sjOpen({ doc: apDoc(), rd, ap: true, tkp: true, seen: false }), p = h.page, Z = (n) => p.waitForTimeout(n || 300); await Z(500);
+    const c = await p.evaluate(() => ({ b: HC_CONFIG.build, r: HC_CONFIG.rd || 0 })), ups = () => p.$$eval('#upd .updv > b', a => a.map(e => e.childNodes[0].textContent));
+    const re = async (s) => { await p.evaluate(s => localStorage.setItem('sj_seen', JSON.stringify(s)), s); await p.reload(); await Z(500); };
+    assert.equal(await p.locator('#upd.once').count(), 1, '처음 = 이번 것만 한 번'); const same = /^수주 \d+ ?[과와] 같은 고침/, RN = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'changes-rd.json'), 'utf8')), rv = n => rd ? n.filter(k => RN[k].some(t => !same.test(t))).map(k => '새 디자인 ' + k) : [];
+    assert.deepEqual(await ups(), rv([c.r]).concat([String(c.b)]), '"수주 n 과 같은 고침"뿐인 새 디자인 판은 두 번 안 적음');
+    await p.click('#upd.once button'); await Z(); assert.equal(await p.locator('#upd').count(), 0, '확인 = 닫힘');
+    await p.reload(); await Z(500); assert.equal(await p.locator('#upd').count(), 0, '다시 열어도 안 뜸');
+    const day = await p.evaluate(() => JSON.parse(localStorage.getItem('sj_seen')).d); assert.ok(day);
+    await re({ b: c.b - 2, r: Math.max(1, c.r - 2), d: day }); assert.equal(await p.locator('#upd').count(), 0, '같은 날 또 올려도 안 뜸');
+    await re({ b: c.b - 2, r: Math.max(1, c.r - 2), d: '2020-1-1' }); assert.deepEqual(await ups(), rv([c.r, c.r - 1]).concat([String(c.b), String(c.b - 1)]), '다음 날 못 본 것 모아서, 새 것 위');
+    await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator('#upd').count(), 0, 'Esc = 닫힘'); await p.reload(); await Z(500); assert.equal(await p.locator('#upd').count(), 0);
+    if (rd) { await p.goto(h.base.replace('suju/new/', 'suju/')); await Z(500); assert.equal(await p.locator('#upd').count(), 0, '새 디자인에서 봤으면 지금 앱에서 또 안 뜸'); }
+    assert.deepEqual(h.errors, []); await h.close();
+    const e = await H.open({ suju: true, rd, mode: 'local', seen: false }); await e.page.waitForTimeout(500); assert.equal(await e.page.locator('#upd').count(), 0, '빈 화면 = 안 뜸'); await e.close();
+  }
+};
+T['새 버전: 꼭 바꿔야 할 때(need)만 막음 · 바뀐 내역은 버전별로, 새 것 위 · 치는 중이면 손을 멈춘 뒤 · 옛 화면이 보는 version.json 은 need 까지만'] = async () => {
+  const R = f => JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8')), cfg = R('dev/config.json');
+  for (const [d, n, b] of [['', cfg.need, cfg.build], ['suju/', cfg.sujuNeed, cfg.sujuBuild], ['suju/new/', cfg.sujuNeed, cfg.sujuBuild]]) { const v = R(d + 'ver.json'), o = R(d + 'version.json'); assert.deepEqual([v.build, v.need, o.build], [b, n, n], d); assert.ok(Object.keys(o.notes).every(k => +k <= n), d + ' 내역도 need 까지만'); if (d === 'suju/new/') assert.equal(o.rd, cfg.sujuNeedRd); }
+  for (const rd of [false, true]) {
+    const h = await sjOpen({ doc: apDoc(), rd, ap: true, tkp: true }), p = h.page, Z = (n) => p.waitForTimeout(n || 300); await Z(400);
+    const c = await p.evaluate(() => ({ b: HC_CONFIG.build, r: HC_CONFIG.rd || 0 }));
+    await verFix(p, { build: c.b + 2, rd: rd ? c.r + 1 : undefined, need: c.b + 2 }, { build: c.b + 2, notes: { [c.b + 2]: ['둘째 바뀜'], [c.b + 1]: ['첫째 바뀜', '또 하나'], [c.b]: ['지금 것'] }, rd: rd ? c.r + 1 : undefined, rdNotes: rd ? { [c.r + 1]: ['새 판 바뀜'], [c.r]: ['지금 판'] } : undefined });
+    const f = p.locator('.main textarea:visible').first(); await f.click(); await p.keyboard.type('치던 글'); await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await Z(500);
+    assert.equal(await p.locator('#upd').count(), 0, '치는 중엔 기다림'); await p.keyboard.press('Escape'); await Z(); await p.evaluate(() => { document.activeElement.blur(); window.dispatchEvent(new Event('focus')); }); await p.waitForSelector('#upd .updn');
+    assert.deepEqual(await p.locator('#upd .updv b').allInnerTexts(), (rd ? ['새 디자인 ' + (c.r + 1)] : []).concat([String(c.b + 2), String(c.b + 1)]), '건너뛴 버전 둘 다, 새 것 위');
+    assert.deepEqual(await p.locator('#upd .updv li').allInnerTexts(), (rd ? ['새 판 바뀜'] : []).concat(['둘째 바뀜', '첫째 바뀜', '또 하나']));
+    assert.equal(await p.locator('#app[inert]').count(), 1, '막힘'); await p.keyboard.press('Escape'); await Z(); assert.equal(await p.locator('#upd').count(), 1, 'Esc 로 안 닫힘');
+    await p.click('#upd button'); await p.waitForURL(u => String(u).includes('?v=' + (c.b + 2)), { timeout: 5000 });
+    assert.deepEqual(h.errors, []); await h.close();
+  }
 };
 T['수주: 목록 오른쪽 경계 누르면 글이 안 잘리는 가장 좁은 폭(12/19 밤 사용자 "딱 안 겹치는 최소 크기로")'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1600, height: 1000 } }), p = h.page; await p.waitForTimeout(300);
@@ -3623,7 +3678,7 @@ T['간단히 보기: 우클릭으로 작은 카드 · 한 행 6개(좁으면 줄
   /* ① 전체: 간단히 보기 PO는 큰 카드에서 빠지고 아래 격자에 */
   assert.equal(await p.locator('.bd .crow[data-id="c4"]').count(), 0, '큰 카드에서 빠짐');
   assert.equal(await card('c4').count(), 1, '격자에 있음');
-  assert.deepEqual(await p.$$eval('.rail .rsech', a => a.map(e => e.getAttribute('data-k'))), ['mini', 'main'], '목록 두 구역: 간단 버전 위 · 본 버전 아래');
+  assert.deepEqual(await p.$$eval('.rail .rsech', a => a.map(e => e.getAttribute('data-k'))), ['main', 'mini'], '목록 두 구역: 본 버전 위 · 간단 버전 아래(12/23 사용자 "제일 아래로 내려줘")');
   assert.equal(await p.locator('.rail .rminis .ri[data-id="c4"]').count(), 1, '간단 버전 목록에 그 PO'); assert.equal(await p.locator('.rail .rsecb[data-k="main"] .ri[data-id="c4"]').count(), 0, '본 버전 목록에선 빠짐');
   /* ② 우클릭 "간단히 보기" → 작은 카드로 */
   await p.locator('.bd .crow[data-id="c3"] .c1').click({ button: 'right' }); await Z();
@@ -3709,7 +3764,7 @@ T['간단히 보기: 우클릭으로 작은 카드 · 한 행 6개(좁으면 줄
 T['간단히 보기 · 수주: 관리표 P\u004f 우클릭 → 작은 카드(할 일 목록 그대로) · 목록 두 구역(간단 버전 / 본 버전, 둘 다 접힘) · 카드 안 Enter · 방향키 · 끌기 · 되돌리기'] = async () => {
   const h = await sjOpen({ doc: apDoc(), ap: true, viewport: { width: 1920, height: 1200 } }), p = h.page, Z = () => p.waitForTimeout(250); await p.waitForTimeout(300);
   const secs = () => p.$$eval('.rail .rsech', a => a.map(e => e.getAttribute('data-k') + ':' + e.querySelector('.rsecn').textContent));
-  assert.deepEqual(await secs(), ['mini:0개', 'main:1곳'], '목록 맨 위 = 간단 버전 목록, 그 밑 = 본 버전 목록');
+  assert.deepEqual(await secs(), ['main:1곳', 'mini:0개'], '본 버전 목록 먼저, 간단 버전 목록은 그 아래(12/23 사용자 "제일 아래로 내려줘")');
   /* 관리표 P\u004f 칸 우클릭 → 간단히 보기 */
   await p.locator('.apr[data-id="a1"] .aptn').click({ button: 'right' }); await Z();
   assert.equal(await p.locator('.blkpop [data-a="blkDel"]').count(), 0, '판에선 지우기 없음(수주 규칙)');
@@ -3718,7 +3773,7 @@ T['간단히 보기 · 수주: 관리표 P\u004f 우클릭 → 작은 카드(할
   assert.deepEqual(await p.$$eval('.apr[data-id]', a => a.map(e => e.getAttribute('data-id'))), ['a2'], '관리표 줄에서 빠짐');
   const card = p.locator('.bd .mcard[data-id="a1"]'); assert.equal(await card.count(), 1, '아래 작은 카드');
   assert.deepEqual(await card.locator('.apcol .apnum').allInnerTexts(), ['1', '2', '3'], '번호 그대로');
-  assert.deepEqual(await secs(), ['mini:1개', 'main:1곳']); assert.equal(await p.locator('.rail .rminis .ri[data-id="a1"]').count(), 1, '간단 버전 목록에 보임');
+  assert.deepEqual(await secs(), ['main:1곳', 'mini:1개']); assert.equal(await p.locator('.rail .rminis .ri[data-id="a1"]').count(), 1, '간단 버전 목록에 보임');
   assert.equal(await p.locator('.rail .rsecb[data-k="main"] .ri[data-id="a1"]').count(), 0, '본 버전 목록에선 빠짐');
   /* 카드 안 쓰는 줄 Enter = 그 카드에 할 일 */
   await card.locator('textarea.apq').click(); await p.keyboard.type('카드에서 쓴 일'); await p.keyboard.press('Enter'); await Z();
@@ -4226,7 +4281,7 @@ T['수주: 업데이트 내역 탭(12/20 사용자 "탭 하나 만들어서 업�
   assert.deepEqual(tabs.slice(-1), ['업데이트 내역'], '업데이트 내역 = 늘 맨 오른쪽(12/20 사용자 "항상 제일 오른쪽 탭으로 고정") ' + tabs); assert.equal(await p.locator('.chlogtab[data-tab]').count(), 0, '끄는 탭 아님');
   const col = await p.$$eval('.ctabs > .ctab', a => a.map(e => getComputedStyle(e).backgroundColor)); assert.ok(col[col.length - 1] !== col[1] && col[col.length - 1] !== 'rgba(0, 0, 0, 0)', '다른 색 ' + col);
   const rr = await p.evaluate(() => { const L = [...document.querySelectorAll('.ctabs > .ctab')], b = document.querySelector('.ctabs').getBoundingClientRect(); return b.right - L[L.length - 1].getBoundingClientRect().right; }); assert.ok(rr >= 0 && rr <= 50, '탭 줄 오른쪽 끝(그 뒤 설정 톱니만, 수주 149) ' + rr);
-  const ch = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'changes.json'), 'utf8')).suju, cur = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'suju', 'version.json'), 'utf8')).build;
+  const ch = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'changes.json'), 'utf8')).suju, cur = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'suju', 'ver.json'), 'utf8')).build;
   const d0 = JSON.stringify(await h.doc());
   await p.click('.ctab.chlogtab'); await Z();
   assert.equal(await p.locator('.ctab[aria-selected="true"]').textContent(), '업데이트 내역'); assert.deepEqual((await p.$$eval('.ctabs > .ctab', a => a.map(e => e.textContent.trim()))).slice(-1), ['업데이트 내역'], '골라도 맨 오른쪽');

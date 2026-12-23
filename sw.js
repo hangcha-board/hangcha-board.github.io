@@ -1,6 +1,6 @@
 // 앱 껍데기(화면 파일·글꼴·아이콘)만 저장해 두는 작은 일꾼. 자료는 여기 안 거쳐.
-var C = 'hc-shell-v242';
-var FILES = ['./', 'index.html', 'app.js?v=242', 'app.css?v=242', 'manifest.webmanifest', 'fonts/PretendardVariable.woff2', 'icons/icon-192.png', 'icons/icon-512.png'];
+var C = 'hc-shell-v243';
+var FILES = ['./', 'index.html', 'app.js?v=243', 'app.css?v=243', 'manifest.webmanifest', 'fonts/PretendardVariable.woff2', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   // 같은 주소를 쓰는 다른 앱의 저장분은 건드리지 않고, 이 앱의 옛 것만 지움
@@ -15,7 +15,7 @@ self.addEventListener('fetch', function (e) {
   if (u.pathname.indexOf(sc + 'new/') === 0 || u.pathname.indexOf(sc + 'suju/') === 0) return;
   var page = e.request.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname);
   e.respondWith(fetch(page ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : e.request).then(function (r) {
-    if (r && r.ok) { var cp = r.clone(); caches.open(C).then(function (c) { c.put(/\/version\.json$/.test(u.pathname) ? u.origin + u.pathname : e.request, cp); }); }
+    if (r && r.ok) { var cp = r.clone(); caches.open(C).then(function (c) { c.put(/\/ver(sion)?\.json$/.test(u.pathname) ? u.origin + u.pathname : e.request, cp); }); }
     return r;
-  }).catch(function () { return caches.open(C).then(function (c) { return c.match(e.request, { ignoreSearch: page || /\/version\.json$/.test(u.pathname) }).then(function (m) { return m || c.match('index.html'); }); }); }));   // 제 저장분에서만 찾음(전체에서 찾으면 다른 앱 일꾼이 넣어 둔 옛 파일이 먼저 잡힘)
+  }).catch(function () { return caches.open(C).then(function (c) { return c.match(e.request, { ignoreSearch: page || /\/ver(sion)?\.json$/.test(u.pathname) }).then(function (m) { return m || c.match('index.html'); }); }); }));   // 제 저장분에서만 찾음(전체에서 찾으면 다른 앱 일꾼이 넣어 둔 옛 파일이 먼저 잡힘)
 });

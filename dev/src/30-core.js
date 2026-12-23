@@ -283,7 +283,7 @@ function headerHtml() {
   var n = new Date(now());
   return '<header class="hd"><button class="home" data-a="home" title="처음 화면으로" aria-label="승훈스 진행사항, 처음 화면으로">' + LOGO + '<h1>승훈스 진행사항</h1></button>' + (SJ ? railTogHtml() : '') +
     '<div class="hr"><span id="sync">' + syncHtml() + '</span>' +
-    zoomCtl() + '<button class="btn" data-a="menu" aria-label="더보기" title="더보기">더보기</button></div></header>';
+    zoomCtl() + '<button class="btn' + (verNew() ? ' hasnew' : '') + '" data-a="menu" aria-label="더보기" title="더보기">더보기</button></div></header>';
 }
 function barsHtml() {
   var h = '';
@@ -295,7 +295,7 @@ function barsHtml() {
 }
 function menuHtml() {
   var ex = meta().lastExport;
-  return '<div class="menu' + (SJ ? ' sjmenu' : '') + '" data-stop="1">' + (SJ ? '<div class="mi mtop"><span id="sync">' + syncHtml() + '</span>' + zoomCtl() + '</div><hr>' : '') +
+  return '<div class="menu' + (SJ ? ' sjmenu' : '') + '" data-stop="1">' + (SJ ? '<div class="mi mtop"><span id="sync">' + syncHtml() + '</span>' + zoomCtl() + '</div><hr>' : '') + (verNew() ? '<button data-a="verGo">새 버전으로 바꾸기</button><hr>' : '') +
     (mode === 'google' ? '<div class="mi">' + esc(auth.email || '') + ' 로 로그인함</div>' : '<div class="mi">로그인 없이 이 PC에만 저장 중</div>') +
     (mode === 'local' ? '<button data-a="login">구글로 로그인해서 드라이브에도 저장</button>' : '') +
     '<hr>' +

@@ -100,7 +100,7 @@ ACT.miniNew = function (el, e) {
   var coId = el.getAttribute('data-co') || '', pk = el.closest && el.closest('.mpick'), where = pk ? pk.getAttribute('data-w') : el.closest && el.closest('.rail') ? 'r' : 'g';
   closeFloat(); ui.editItem = ''; ui.editCase = '';
   if (where === 'r') { var o = lsGet('hc_railsec', null) || {}; if (o.mini) { delete o.mini; lsSet('hc_railsec', o); } }   // 목록 간단 버전이 접혀 있으면 펴서 보이게
-  if (!IX.company[coId]) { ui.miniPick = where; render(); return; }
+  if (!IX.company[coId]) { ui.miniPick = where; render(); if (where === 'r') { var mp = document.querySelector('.rail .mpick'); if (mp && mp.scrollIntoView) mp.scrollIntoView({ block: 'nearest' }); } return; }   // 수주 185: 이 구역이 목록 맨 아래라 업체가 많으면 고르는 칸이 화면 밑에 열렸음
   ui.miniPick = 0;
   change(function () { miniMake(coId, where); }, '카드를 만들었어 · ' + IX.company[coId].name);
   miniAfter(where);
@@ -148,6 +148,7 @@ function miniMenuBtn(c) {
   return c.mini ? '<button data-a="miniSet" data-id="' + c.id + '" data-v="0">자세히 보기로 되돌리기</button>' : '<button data-a="miniSet" data-id="' + c.id + '" data-v="1">간단히 보기 (작은 카드로)</button>';
 }
 /* 왼쪽 목록(12/18 사용자 "리스트 제일 위쪽에 간단 버전 목록, 본 버전 목록 두 섹션으로 나누고 둘 다 접을 수 있게"):
+ * 12/23 사용자 "제일 아래로 내려줘" → 차례는 전체 → 본 버전 목록 → 간단 버전 목록 → 삭제한 것 (가운데 화면도 업체 표 아래에 작은 카드).
  * 간단 버전 목록 = "카드로 모아 보기"(격자 화면) + 그 밑에 간단히 보기 PO들(업체 딱지), 본 버전 목록 = 원래 업체 폴더 트리(간단 버전 PO는 빠짐). 접힘은 이 기기에 기억 */
 ACT.goMini = function (el, e) {
   if (e) e.stopPropagation();
