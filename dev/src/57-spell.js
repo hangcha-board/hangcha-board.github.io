@@ -16,17 +16,19 @@ function spellWarnFor(el) {   // 빨간 칸에 이유 글, 늘 보임. 쓰는 �
   var n = el.nextElementSibling; if (n && n.classList.contains('spwarn')) n.remove();
   spellGap(el, 0);
   var w = el.classList.contains('spbad') && el.getAttribute('data-spw'); if (!w || !document.contains(el)) return;
+  if (RD && (tkpPrint || presOn())) return;   // 경고 글은 쓰는 사람용: 발표 · 종이에서는 뺌(192)
   if (el.classList.contains('tx') && el.closest('.rail')) return;   // 왼쪽 목록 = 물결 밑줄 + 올리면 글(딱지를 띄우면 바로 밑 PO No. 를 덮음)
   var s = document.createElement('span'); s.className = 'spwarn'; s.setAttribute('role', 'note'); s.textContent = spellMsg(w);
   el.insertAdjacentElement('afterend', s);
   var L = el.offsetLeft, T = el.offsetTop + el.offsetHeight + 2;
-  if (/^(INPUT|TEXTAREA)$/.test(el.tagName) && document.activeElement !== el) {
+  var pick = RD && el.tagName === 'SELECT' && !!el.closest('.poh'), arrow = pick ? 18 : 0;   // 고르는 칸도 같은 규칙(192, 검사 F062: 폰에서 고객사 경고가 밑의 End-user 글을 덮었음). 오른쪽 끝 ▾ 자리는 비움
+  if ((pick || /^(INPUT|TEXTAREA)$/.test(el.tagName)) && document.activeElement !== el) {
     var cs = getComputedStyle(el), cx = spellCv = spellCv || document.createElement('canvas').getContext('2d'), tw = 0; cx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    String(el.value).split('\n').forEach(function (x) { tw = Math.max(tw, cx.measureText(x).width); });
-    var room = function () { return tw + (parseFloat(cs.paddingLeft) || 0) + s.offsetWidth + 14 < el.offsetWidth; };
+    String(pick ? (el.options[el.selectedIndex] || {}).text || '' : el.value).split('\n').forEach(function (x) { tw = Math.max(tw, cx.measureText(x).width); });
+    var room = function () { return tw + (parseFloat(cs.paddingLeft) || 0) + s.offsetWidth + 14 + arrow < el.offsetWidth; };
     if (!room()) { s.textContent = '→ ' + w; if (!room()) s.textContent = spellMsg(w); }   // 좁은 칸 = 바른 표기만 짧게
-    if (room()) { L += el.offsetWidth - s.offsetWidth - 4; T = el.offsetTop + Math.max(0, (Math.min(el.offsetHeight, 32) - s.offsetHeight) / 2); }
-    else if (el.tagName === 'TEXTAREA' && !el.closest('.poh, .ln, .pop, .modal, .mcard')) spellGap(el, s.offsetHeight + 4);   // 두 줄로 꽉 찬 칸(다른 탭의 표): 칸 밑에 자리를 내서 아랫줄 글을 안 덮음(수주 186, 검사 F062)
+    if (room()) { L += el.offsetWidth - s.offsetWidth - 4 - arrow; T = el.offsetTop + Math.max(0, (Math.min(el.offsetHeight, 32) - s.offsetHeight) / 2); }
+    else if (RD && el.closest('.poh') && !el.closest('.pohd') || el.tagName === 'TEXTAREA' && !el.closest('.poh, .ln, .pop, .modal, .mcard')) spellGap(el, s.offsetHeight + 4);   // 두 줄로 꽉 찬 칸(다른 탭의 표): 칸 밑에 자리를 내서 아랫줄 글을 안 덮음(수주 186, 검사 F062)
   }
   s.style.left = L + 'px'; s.style.top = T + 'px';
 }

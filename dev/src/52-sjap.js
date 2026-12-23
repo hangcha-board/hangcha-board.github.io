@@ -550,6 +550,7 @@ function apFitCards(cards) {   // 이 줄들만 맞춤: 빈 칸 숨기기 → �
   var H = L.map(function (el) { return el.scrollHeight; }); L.forEach(function (el, i) { el.style.height = H[i] + 2 + 'px'; });   // = 30-core autoHAll
   pohBrFit(cards); if (typeof pohModeFit === 'function') pohModeFit(cards); if (typeof pohDaysFit === 'function') pohDaysFit(cards); if (typeof pohBrLineFit === 'function') pohBrLineFit(cards);
   rdHeadH(cards);
+  if (RD) apQA(cards, '.spbad').forEach(spellWarnFor);   // 표기 경고: 줄 높이가 정해진 뒤 자리를 다시 잡음(전에는 위 칸이 줄면 경고만 남아 아랫글을 덮었음, 192)
   cards.forEach(function (c) { c.classList.add('apfit'); });
   /* 맞춘 높이 기억 · 자리 높이로. 화면 위쪽 밖 줄이 커지면 그만큼 스크롤을 내려 보던 자리 그대로(크롬은 스스로 함 = overflow-anchor) */
   var fz = RDM ? fitZ() / RDZ : fitZ(), sc = document.querySelector('[data-sc="board"]'), top = sc ? sc.getBoundingClientRect().top : 0, anc = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'), dy = 0;   // 새 디자인: 줄(.apr) 자체는 안 줄이고 그 안 정보 표(.poh)만 줄임

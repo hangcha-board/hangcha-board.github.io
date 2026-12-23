@@ -4996,7 +4996,7 @@ html.sj .main.board>.rail{box-shadow:inset -1px 0 0 var(--rd-rule)}
   html.rd .udbar button:disabled{opacity:1!important;color:rgba(255,255,255,.5)!important}
   /* 171r7 (검사 F099): 좁은 폭에서 탭 줄이 옆으로 밀려도 설정(톱니) 단추는 늘 오른쪽 끝에 붙어 보임. 남는 자리는 업데이트 내역 왼쪽에만(181r18: 둘 다 auto 라 업데이트 내역이 줄 가운데 떠 있었음) */
   html.sj.rd .ctabs>.btn.cgear{position:sticky!important;right:0;z-index:2;margin-left:2px!important;margin-right:0!important;background:var(--rd-floor)!important;box-shadow:-5px 0 3px -1px var(--rd-floor),8px 0 0 var(--rd-floor)!important}
-  html.sj.rd .ctabs>.btn.cgear::before{content:'';position:absolute;inset:-4px -8px -4px 0;z-index:-1}   /* 톱니 오른쪽 틈: 밑에 깔린 탭이 대신 눌리지 않게(r23, 검사 F174) */
+  html.sj.rd .ctabs>.btn.cgear::before{content:'';position:absolute;inset:-5px -8px -5px 0;z-index:-1;background:var(--rd-floor)}   /* 톱니 오른쪽 틈: 밑에 깔린 탭이 대신 눌리거나(r23) 위아래로 빨간 조각이 비치지 않게(192, 검사 F174) */
   /* 펼친 폴드(752): 탭 아홉(189 현황판) + 업데이트 내역 + 설정이 한 줄에 다 들어오게 탭 양옆만 좁힘(181r18. 전에는 업데이트 내역이 설정 단추 밑에 깔렸음) */
   @media (min-width:701px) and (max-width:830px){ html.sj.rd .ctabs .ctab:not(.ctabed){padding:0 5px!important} html.sj.rd .ctabs .ctab.scraptab{margin-left:5px!important;padding:0 7px!important} html.sj.rd .ctabs{gap:1px!important} }
   @media (min-width:831px) and (max-width:899px){ html.sj.rd .ctabs .ctab:not(.ctabed){padding:0 6px!important} html.sj.rd .ctabs .ctab.scraptab{margin-left:5px!important} }   /* 190: 아이패드 세로(834)에서 탭이 아홉이 되며 "업데이트 내역" 이 ⚙ 밑으로 잘렸음 */
@@ -5943,6 +5943,11 @@ html.rd .bar>strong{flex:none}
   html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjbar .pjfind{flex:1 1 140px;min-width:0}
   html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjbar .pjfind input{min-width:0;width:100%}
 }
+/* 프레젠테이션(192, 검사 F256): 좁은 폭은 이름표가 칸마다 있음 → 빈 칸은 자리째 뺌(전에는 빈 줄이 세 줄씩 남았음). 폰: 방식이 비면 인렛 수를 왼쪽부터 */
+html.sj.rd.pres .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc.presv{display:none}
+html.sj.rd.pres .main.rdon:is(.rdv,.rdn) .poh .poln:has(>.pomode.presv):has(>[data-f="pjShip"].presv):has(>[data-f="date"].presv)>.trkc.podest{grid-row:1}   /* 날짜가 아직 없으면 도착지를 윗줄로 */
+html.sj.rd.pres .main.rdon.rdp .poh .posur:not(.posuh)>.posuc.presv{display:none}
+html.sj.rd.pres .main.rdon.rdp .poh .pomods.scr .pomg .pomhl:has(>.pomwc.presh)>.poc.posp{grid-column:m / end}
 
 /* ───────── 헤딩 계층(177r12 → 177r13) ─────────
  * 12/23 사용자 "계층별로 헤딩들이 더 잘 보여야 돼. 높은 계층이 디폴트로 많이 진하고 점점 낮추는 거 그라데이션으로".
@@ -6044,6 +6049,7 @@ html.rd .main .mcard:not(.tcard){--k-hd:var(--rd-l2)}   /* 간단히 보기의 �
 /* ── 프레젠테이션(r18부터 Dashboard 와 같은 배치 · 같은 계층, 읽기 전용) ── 빈 칸을 뺀 자리에 남는 조각만 정리 */
 html.sj.rd.pres .main.rdon .poh .posur>.presv{visibility:visible}   /* 빈 칸은 글만 숨기고 줄 사이 선은 끝까지 */
 html.sj.rd.pres .main.rdon .poh .posur>.presv>*{visibility:hidden}
+html.sj.rd.pres .main.rdon .poh .posuh>.presv{color:transparent}   /* 모든 항차에서 빈 칸의 머리 이름(면은 끝까지, 192) */
 html.sj.rd.pres .main.rdon .poh .poprcq{display:none}   /* 누를 수 없는 "?" */
 @layer rdtop{html.sj.sj.rd.pres .main.rdon .poh .pon>.ponin{background:transparent!important;border-color:transparent!important;box-shadow:none!important}}   /* "몇 2 항차" 숫자 칸의 상자 */
 html.sj.rd.pres .main.rdon .poh .pow{display:none}   /* 합이 맞음(✓) · 안 맞음 글은 프레젠테이션에서 둘 다 숨음 → 줄째 뺌(빈 줄이 남았음, 검사 F257) */
@@ -6078,7 +6084,15 @@ html.sj.rd.presnw .presnote{margin-top:8px;height:96px}
 /* PC 화면을 줄여 보는 동안(폰 · 폴드에서 "PC 화면으로 보기"): 위쪽 줄은 손가락으로 누를 크기 */
 html.sj.rd.pres .presbar{zoom:var(--pcvk,1)}
 html.sj.rd.pres:not(.presnw) .main{padding-top:calc(44px * var(--pcvk,1))}
+/* 노트북 폭(표가 폭에 맞춰 줄어드는 곳): 양옆 어두운 테가 표 자리를 뺏어 발표 글씨가 평소보다 작았음 → 테 없이 끝까지, 위 띠와 아래 노트만 어둡게(192, 검사 F255) */
+@media (max-width:1880px){
+  html.sj.rd.pres:not(.presnw) .main{padding-left:0;padding-right:0;padding-bottom:0;gap:0}
+  html.sj.rd.pres:not(.presnw) :is(.bscroll,.presnote),html.sj.rd.pres:not(.presnw) .main>.rail{border-radius:0;box-shadow:none}
+  html.sj.rd.pres:not(.presnw) .main>.rail{border-right:1px solid var(--rd-edge)}
+  html.sj.rd.pres:not(.presnw) .presnote{margin-top:0;border-width:1px 0 0}
+}
 html.sj.rd.pres .rail .coplus{display:none!important}
+@layer rdtop{html.sj.sj.rd.pres .spbad{box-shadow:none!important;text-decoration:none!important}}   /* 표기 경고 테도 쓰는 사람용(192) */
 /* ── r19 자잘한 것 ── */
 /* 떠 있는 창(Set-up 상세일정 · 공정이란?)의 머리도 진하게(검사 F201). 창 테 안쪽 끝까지 */
 @layer rdtop{
@@ -6166,3 +6180,6 @@ html.sj.sj.rd.prn .main.rdon .apr.rdb.prtall>.rdtk{flex:none;width:var(--rd-tw)}
   html.sj.sj.rd .main.board :is(.wkcopy,.wkb,.wkthis,.dutynew,.specnew,.spnew,.memonew){display:none!important}
 }
 @layer rdtop{ @media print{ html.sj.sj.rd:is(html),html.sj.sj.rd body,html.sj.sj.rd .main.board,html.sj.sj.rd .main.board :is(.bpane,.bscroll,.bd){background:#fff!important} } }
+/* 여러 쪽에 걸친 PO: 쪽마다 맨 위에 업체 · PO 번호(66-tkp.js prRep, 192) */
+html.rd.prn .prrepw{display:table;width:100%;table-layout:fixed}
+html.rd.prn .prrepw>.prrep{display:table-header-group;break-inside:avoid;font-size:11.5px;font-weight:600;line-height:20px;color:var(--rd-ink)}

@@ -373,3 +373,8 @@ html.rd .bar>strong{flex:none}
   html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjbar .pjfind{flex:1 1 140px;min-width:0}
   html.sj.sj.rd .main.sj.ap:not(.rdon):not(.ph) .pjbar .pjfind input{min-width:0;width:100%}
 }
+/* 프레젠테이션(192, 검사 F256): 좁은 폭은 이름표가 칸마다 있음 → 빈 칸은 자리째 뺌(전에는 빈 줄이 세 줄씩 남았음). 폰: 방식이 비면 인렛 수를 왼쪽부터 */
+html.sj.rd.pres .main.rdon:is(.rdv,.rdn,.rdp) .poh .poln:not(.poh0)>.trkc.presv{display:none}
+html.sj.rd.pres .main.rdon:is(.rdv,.rdn) .poh .poln:has(>.pomode.presv):has(>[data-f="pjShip"].presv):has(>[data-f="date"].presv)>.trkc.podest{grid-row:1}   /* 날짜가 아직 없으면 도착지를 윗줄로 */
+html.sj.rd.pres .main.rdon.rdp .poh .posur:not(.posuh)>.posuc.presv{display:none}
+html.sj.rd.pres .main.rdon.rdp .poh .pomods.scr .pomg .pomhl:has(>.pomwc.presh)>.poc.posp{grid-column:m / end}
