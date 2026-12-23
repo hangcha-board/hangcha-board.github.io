@@ -2674,6 +2674,7 @@ html.sj.pres .poh .pogoal:has(>.pogli:placeholder-shown){display:none}
 .spin{display:block;width:100%;box-sizing:border-box;min-height:32px;margin:0;padding:6px 12px;line-height:20px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--c-text);outline:0}
 .spin:focus{box-shadow:inset 0 0 0 2px var(--a9)}
 .spin.spnewin{font-weight:400;border-bottom:1px solid var(--s8);background-clip:content-box}
+.spin.spnewin:focus{background-clip:border-box}   /* 누르면 칸 끝까지 같은 색(위 줄들과 같게, 검사 F292) */
 .spin.spnewin::placeholder{color:var(--s9)}
 /* 틀린 표기: 칸 빨간 테 · 목록 이름은 빨간 물결 밑줄, 쓰는 중엔 칸 아래 빨간 글 */
 input.spbad,textarea.spbad,select.spbad{box-shadow:0 0 0 2px var(--red9)!important}
@@ -3417,8 +3418,7 @@ span.stw{display:block;cursor:default}
   .sthd+.sth+.str{border-top:0}
   .str>.stn{grid-area:n;padding-top:4px}
   .str>.stw{grid-area:w;padding:4px 8px 1px 4px}
-  .stw1>b{min-height:27px;max-width:calc(100% - 146px)}   /* 기한 상자(28px)가 같은 줄 오른쪽에 있음: 그 높이만큼은 비워야 아랫줄 PO · 모델을 안 덮음(검사 F324) */
-  .str:has(>.std.y2) .stw1>b{min-height:46px}
+  .stw1>b{min-height:calc(8px + 19px*var(--dl,1));max-width:calc(100% - 146px)}   /* 기한 상자가 같은 줄 오른쪽에 있음: 그 줄 수(--dl, 69-stat.js)만큼은 비워야 아랫줄 PO · 모델을 안 덮음(검사 F324) */
   .stpo{flex:1 0 100%}
   .str>.std{grid-area:w;justify-self:end;margin:2px 6px 0 0;border-radius:3px}
   .str>.sts{grid-area:s}
@@ -3449,10 +3449,10 @@ span.stw{display:block;cursor:default}
 }
 /* 펼친 폴드 · 태블릿 세로: 업체 · 이슈 | 상황 위 · 다음 할 일 아래 | 차례 | 기한 위 · 며칠째 아래(상황이 없는 줄은 다음 할 일이 위) */
 @media screen and (min-width:560px) and (max-width:899px){
-  .str{grid-template-columns:26px minmax(0,1fr) minmax(0,1.45fr) 112px 134px;grid-template-areas:"n w s g d" "n w x g a";padding:2px 0}
+  .str{grid-template-columns:26px minmax(0,1.15fr) minmax(0,1.3fr) 112px 134px;grid-template-areas:"n w s g d" "n w x g a";padding:2px 0}
   .str:has(>.sts.z){grid-template-areas:"n w x g d" "n w z g a"}
   .str>.stw{padding:4px 8px 3px 4px}
-  .stw1>b,.str:has(>.std.y2) .stw1>b{min-height:0;max-width:100%}
+  .stw1>b{min-height:0;max-width:100%}
   .stpo{flex:0 1 auto;max-width:100%}
   .str>.std{grid-area:d;justify-self:stretch;justify-content:flex-end;margin:2px 6px 0 0}
   .str>.sts{padding:0}

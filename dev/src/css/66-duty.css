@@ -36,6 +36,7 @@
 .spin{display:block;width:100%;box-sizing:border-box;min-height:32px;margin:0;padding:6px 12px;line-height:20px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--c-text);outline:0}
 .spin:focus{box-shadow:inset 0 0 0 2px var(--a9)}
 .spin.spnewin{font-weight:400;border-bottom:1px solid var(--s8);background-clip:content-box}
+.spin.spnewin:focus{background-clip:border-box}   /* 누르면 칸 끝까지 같은 색(위 줄들과 같게, 검사 F292) */
 .spin.spnewin::placeholder{color:var(--s9)}
 /* 틀린 표기: 칸 빨간 테 · 목록 이름은 빨간 물결 밑줄, 쓰는 중엔 칸 아래 빨간 글 */
 input.spbad,textarea.spbad,select.spbad{box-shadow:0 0 0 2px var(--red9)!important}
