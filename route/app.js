@@ -20,9 +20,14 @@ const signed=()=>!!A.sub;
 const tokOK=()=>!!A.token&&Date.now()<(A.exp||0)-60000;
 const setSt=m=>{SY=m;const e=document.getElementById('sv');if(!e)return;e.dataset.m=m;
  e.textContent={ok:'저장됨 · 구글 드라이브',busy:'저장 중…',wait:'저장 대기 · 아무 곳이나 누르면 다시 연결',err:'드라이브 저장 실패 · 이 PC엔 저장됨',local:'로그인 안 함 · 이 PC 브라우저에만 저장',none:'저장 안 됨 · 이 창 닫으면 사라짐',auth:'구글 연결 끊김 · 다시 로그인 필요'}[m]||'';paintAcct()};
-function paintAcct(){const e=document.getElementById('acct');if(!e)return;
- e.innerHTML=signed()?`<span class="em">${esc(A.email||'')}</span>${SY==='auth'?'<button class="lg2" data-acc="relogin">다시 로그인</button>':''}<button class="lo" data-acc="logout">로그아웃</button>`:'<button class="lg2" data-acc="login">구글 로그인</button>';
- e.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout})[b.dataset.acc]())}
+function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.classList.toggle('bad',/^(err|auth|none)$/.test(SY));
+ const m=document.getElementById('gmenu');if(!m)return;
+ m.innerHTML=`<div class="gst ${/^(err|auth|none)$/.test(SY)?'bad':''}">${esc(document.getElementById('sv')?document.getElementById('sv').textContent:'')}</div>`+
+  (signed()?`<div class="gem">${esc(A.email||'')}</div>${SY==='auth'?'<button class="gi strong" data-acc="relogin">다시 로그인</button>':''}`:'<button class="gi strong" data-acc="login">구글 로그인</button><div class="gnote">로그인하면 내 구글 드라이브에 저장돼서 다른 PC에서도 보여</div>')+
+  '<div class="gsep"></div><button class="gi" data-acc="imp">가져오기 (파일)</button><button class="gi" data-acc="exp">내보내기 (파일로 저장)</button>'+
+  (signed()?'<div class="gsep"></div><button class="gi" data-acc="logout">로그아웃</button>':'');
+ m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport()})[k]()})}
+function closeGear(){const m=document.getElementById('gmenu');if(m)m.classList.remove('on')}
 const save=()=>{if(dirty){S.at=Date.now();dirty=false;pend=true;LS.set('sr_pend:'+(A.sub||''),true);if(signed()){clearTimeout(wt);wt=setTimeout(syncNow,1200)}}
  lsOK=LS.set(dk(),S);if(!signed())setSt(lsOK?'local':'none')};
 const snap=()=>{dirty=true;undo.push(JSON.stringify(S));if(undo.length>80)undo.shift()};
@@ -154,7 +159,7 @@ function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
   const lab=me?(dd?dueTxt(dd):'기한 없음'):(k==='w:in'?'사내 답 기다리는 것':'고객사·미국법인 답 기다리는 것');
   return `<div class="grp"><div class="gh"><span class="tg ${me?'me':''}">${me?'내 차례':(k==='w:in'?'사내':'고객')}</span><span style="${me&&urgent(dd)?'color:var(--me)':''}">${lab}</span><span class="c">${g[k].length}개</span></div>`+
   g[k].map(t=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t">${esc(t.t)}</div><div class="cn">${esc(c.n)} · ${N(t.st)} ${ST[t.st][0]}</div></div><div class="w">${me?'':esc(t.due?dueTxt(t.due):'')}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
-function mapR(){const m=$('#map');if(!S.cases.length){m.innerHTML='<div class="note">건이 없어. 건 화면 왼쪽 아래 + 칸에 건 이름을 적고 Enter</div>';return}
+function mapR(){const m=$('#map');if(!S.cases.length){m.innerHTML='<div class="note">건이 없어. 위 탭 \'건 화면\' → 왼쪽 아래 + 칸에 건 이름을 적고 Enter. 여러 PC에서 같이 보려면 오른쪽 위 톱니바퀴에서 구글 로그인</div>';return}
  let h='<div class="mrow mhead"><div class="mn">건</div>'+ST.map((s,i)=>`<div class="ms"><b>${N(i)} ${s[0]}</b></div>`).join('')+'<div class="mr">남은 일</div></div>';
  S.cases.forEach(c=>{const op=open(c.id);const ah=new Set(op.filter(t=>t.st>c.cur).map(t=>t.st));
   const nd=d=>{const ds=op.filter(t=>t.w==='me'&&t.due).map(t=>dv(t.due)).filter(Boolean).sort((a,b)=>a-b)[0];return ds};
@@ -228,10 +233,12 @@ document.addEventListener('keydown',ev=>{const tag=document.activeElement.tagNam
  if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&tag!=='INPUT'&&!ce){ev.preventDefault();$('#qa').focus()}});
 pg=C()&&C().cur<5?0:1;render();
 setSt(signed()?(tokOK()?'busy':'wait'):(lsOK?'local':'none'));gisLoad();if(signed()&&tokOK())syncNow();
-$('#exp').onclick=()=>{const d=new Date(),n=d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
+const doExport=()=>{const d=new Date(),n=d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
  const b=new Blob([JSON.stringify({app:'suju-route',v:1,cases:S.cases,tasks:S.tasks},null,1)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='할일노선도_'+n+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
-$('#imp').onclick=()=>$('#impf').click();
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='route-todo_'+n+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('#gear').onclick=ev=>{ev.stopPropagation();paintAcct();$('#gmenu').classList.toggle('on')};
+document.addEventListener('pointerdown',ev=>{const m=$('#gmenu');if(m&&m.classList.contains('on')&&!ev.target.closest('#gmenu,#gear'))closeGear()});
+addEventListener('keydown',ev=>{if(ev.key==='Escape')closeGear()});
 $('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const r=new FileReader();
  r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){toastMsg('파일을 못 읽었어');return}
   if(!okDoc(d)){toastMsg('이 앱에서 내보낸 파일이 아니야');return}
