@@ -4,18 +4,18 @@
 <meta name="robots" content="noindex">
 <title>할 일 노선도</title>
 <link rel="icon" href="../icons/icon-192.png">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 </head><body>
 <div class="top">
   <div class="ttl">수주 보드 · 할 일 노선도</div>
   <div class="tabs"><button data-view="all">전체 노선도</button><button data-view="case">건 화면</button></div>
   <label class="qa"><span class="k">N</span><input id="qa" placeholder="할 일 적고 Enter — 고른 건의 지금 역에 들어가"><span class="to" id="qato"></span></label>
-  <span class="sv" id="sv"></span><span class="acct" id="acct"></span>
+  <span class="sv" id="sv" hidden></span><div class="gwrap"><button class="gear" id="gear" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="gmenu" id="gmenu"></div></div>
 </div>
 <div class="wrap">
   <aside class="side"><h3>건</h3><div id="cases"></div>
     <label class="add addc">+<input id="newcase" placeholder="건 이름 적고 Enter"></label>
-    <div class="io"><button id="imp">가져오기</button><button id="exp">내보내기</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
+    <input type="file" id="impf" accept=".json,application/json" hidden>
     <div class="note">작은 노선 = RFQ→검수 9개 역 · 빨간 점 = 지금 역 · 점선 = 앞서 도는 역</div></aside>
   <main class="main"><div class="map" id="map"></div><div class="hd" id="hd"></div><div class="board" id="board"></div>
     <div class="note" id="help">건 누르기 → 맨 위 칸에 바로 커서(단축키 N) · 글을 누르면 바로 고치기(Enter 저장 · 상세는 Shift+Enter 줄바꿈 · Esc 취소) · 딱지 누르면 내 차례 → 사내 → 고객 · ≡ 손잡이를 잡고 끌어 순서·역 옮기기 · 카드 · 건 오른쪽 위 ✕ 지우기 · Ctrl+Z 되돌리기 · 역 이름 오른쪽 '여기를 지금 역으로' · 이 브라우저에 자동 저장</div></main>
@@ -23,5 +23,5 @@
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body></html>
