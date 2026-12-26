@@ -145,7 +145,7 @@ function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 �
   b+=`<label class="add">+<input data-a="${i}" placeholder="여기에 적고 Enter"></label>`;
   h+=`<div class="col ${k}" data-st="${i}">${b}</div>`});
  $('#board').innerHTML=h;
- $('#qato').innerHTML=`→ <b>${esc(c.n.replace(/^Intel /,''))}</b> · ${N(c.cur)} ${ST[c.cur][0]}`}
+ $('#qato').innerHTML=`→ <b>${esc(c.n)}</b> · ${N(c.cur)} ${ST[c.cur][0]}`}
 function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
  const g={},ord=[];const key=t=>t.w==='me'?(t.due?'d:'+(iso(dv(t.due))||t.due):'d:') :(t.w==='in'?'w:in':'w:cu');
  L.forEach(t=>{const k=key(t);(g[k]=g[k]||[]).push(t)});
@@ -153,7 +153,7 @@ function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
  $('#rp').innerHTML=Object.keys(g).sort((a,b)=>rank(a)-rank(b)).map(k=>{const me=k.startsWith('d:');const dd=k.slice(2);
   const lab=me?(dd?dueTxt(dd):'기한 없음'):(k==='w:in'?'사내 답 기다리는 것':'고객사·미국법인 답 기다리는 것');
   return `<div class="grp"><div class="gh"><span class="tg ${me?'me':''}">${me?'내 차례':(k==='w:in'?'사내':'고객')}</span><span style="${me&&urgent(dd)?'color:var(--me)':''}">${lab}</span><span class="c">${g[k].length}개</span></div>`+
-  g[k].map(t=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t">${esc(t.t)}</div><div class="cn">${esc(c.n.replace(/^Intel /,''))} · ${N(t.st)} ${ST[t.st][0]}</div></div><div class="w">${me?'':esc(t.due?dueTxt(t.due):'')}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
+  g[k].map(t=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t">${esc(t.t)}</div><div class="cn">${esc(c.n)} · ${N(t.st)} ${ST[t.st][0]}</div></div><div class="w">${me?'':esc(t.due?dueTxt(t.due):'')}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
 function mapR(){const m=$('#map');if(!S.cases.length){m.innerHTML='<div class="note">건이 없어. 건 화면 왼쪽 아래 + 칸에 건 이름을 적고 Enter</div>';return}
  let h='<div class="mrow mhead"><div class="mn">건</div>'+ST.map((s,i)=>`<div class="ms"><b>${N(i)} ${s[0]}</b></div>`).join('')+'<div class="mr">남은 일</div></div>';
  S.cases.forEach(c=>{const op=open(c.id);const ah=new Set(op.filter(t=>t.st>c.cur).map(t=>t.st));
