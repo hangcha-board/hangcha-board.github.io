@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>할 일 노선도</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="app.css?v=1">
+</head><body>
+<div class="top">
+  <div class="ttl">수주 보드 · 할 일 노선도</div>
+  <div class="tabs"><button data-view="all">전체 노선도</button><button data-view="case">건 화면</button></div>
+  <label class="qa"><span class="k">N</span><input id="qa" placeholder="할 일 적고 Enter — 고른 건의 지금 역에 들어가"><span class="to" id="qato"></span></label>
+  <span class="sv" id="sv"></span><span class="acct" id="acct"></span>
+</div>
+<div class="wrap">
+  <aside class="side"><h3>건</h3><div id="cases"></div>
+    <label class="add addc">+<input id="newcase" placeholder="건 이름 적고 Enter"></label>
+    <div class="io"><button id="imp">가져오기</button><button id="exp">내보내기</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
+    <div class="note">작은 노선 = RFQ→검수 9개 역 · 빨간 점 = 지금 역 · 점선 = 앞서 도는 역</div></aside>
+  <main class="main"><div class="map" id="map"></div><div class="hd" id="hd"></div><div class="board" id="board"></div>
+    <div class="note" id="help">건 누르기 → 맨 위 칸에 바로 커서(단축키 N) · 글을 누르면 바로 고치기(Enter 저장 · 상세는 Shift+Enter 줄바꿈 · Esc 취소) · 딱지 누르면 내 차례 → 사내 → 고객 · ≡ 손잡이를 잡고 끌어 순서·역 옮기기 · 카드 · 건 오른쪽 위 ✕ 지우기 · Ctrl+Z 되돌리기 · 역 이름 오른쪽 '여기를 지금 역으로' · 이 브라우저에 자동 저장</div></main>
+  <aside class="rp"><h3>모든 건 · 아직 안 끝난 일 전부</h3><div class="lg lgr"><span><i style="background:#1f1f1f"></i>검은 테 = 내 차례</span><span><i style="background:#b5b5b0"></i>회색 테 = 남 답 기다림</span><span><i style="background:var(--me)"></i>빨강 = 지금 역 · 내 차례 중 다음 근무일까지</span></div><div id="rp"></div></aside>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js?v=1"></script>
+</body></html>
