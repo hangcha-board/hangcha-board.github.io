@@ -136,8 +136,8 @@ function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 �
  const kind=i=>i<c.cur?'f':(i===c.cur?'c':(ah.has(i)?'a':'t'));
  const PG=[[0,1,2,3,4],[5,6,7,8]],vis=PG[pg];
  const hid=open(c.id).filter(t=>!vis.includes(t.st));
- const btn=(p,l)=>`<button class="pgb ${pg===p?'on':''}" data-pg="${p}">${l}${pg!==p&&hid.length?` <span class="pgc">${chips(hid)}</span>`:''}</button>`;
- $('#hd').innerHTML=`<span class="n">${esc(c.n)}</span><span class="s">${esc(c.s||'')}</span><span class="st">지금 ${N(c.cur)} ${ST[c.cur][0]}</span><span class="pgs">${btn(0,'◀ 1~5')}${btn(1,'6~9 ▶')}</span>`;
+ const btn=(p,l)=>`<button class="pgb ${pg===p?'on':''}" data-pg="${p}">${l}</button>`;
+ $('#hd').innerHTML=`<span class="n">${esc(c.n)}</span><span class="s">${esc(c.s||'')}</span><span class="st">지금 ${N(c.cur)} ${ST[c.cur][0]}</span><span class="pgs">${btn(0,'◀ 1~5')}${btn(1,'6~9 ▶')}<span class="pgh" title="안 보이는 쪽에 남은 할 일">${hid.length?`<span class="pgl">${pg?'1~5':'6~9'}에</span><span class="pgc">${chips(hid)}</span>`:''}</span></span>`;
  $('#board').style.gridTemplateColumns=vis.map(i=>'minmax(0,'+({f:'.75fr',c:'1.5fr',a:'1.5fr',t:'1fr'})[kind(i)]+')').join(' ');
  let h='';vis.forEach(i=>{h+=`<div class="nd ${kind(i)} ${i===0?'first':''} ${i===8?'last':''}"><i>${i+1}</i></div>`});
  vis.forEach(i=>{const k=kind(i),s=ST[i];
