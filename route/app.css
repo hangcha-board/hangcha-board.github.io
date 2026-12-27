@@ -263,14 +263,14 @@ body{--lh:142px;--no:40px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.6fr) minm
 .bh>div{display:grid;grid-template-columns:var(--cols);border-left:2px solid #b9b9b3}
 .bh b{font-size:12px;font-weight:600;line-height:23px;color:#1f1f1f;text-align:center;white-space:nowrap}.bh>div>b+b{border-left:1px solid #cdcdc8}
 /* 역 탭 = 공책 구분 탭: 고른 탭만 색이 차고 더 튀어나와 오른쪽 종이(.pane)와 한 몸. 글자 자리는 고르기 전후가 같음 */
-.lane{--tab:#1f6f7b;display:grid;grid-template-columns:calc(var(--lh) - 19px) minmax(0,1fr)}
-.pane{min-width:0;border-left:3px solid var(--tab);background:#edf3f3;padding:7px 0 10px 16px}
+.lane{--tab:var(--ink);display:grid;grid-template-columns:calc(var(--lh) - 19px) minmax(0,1fr)}
+.pane{min-width:0;border-left:3px solid var(--tab);background:#fff;padding:7px 0 10px 16px}
 .tbs{position:sticky;top:61px;align-self:start;padding:7px 0 10px}
-.tb{display:grid;grid-template-columns:18px minmax(0,1fr);gap:3px 5px;align-items:start;justify-items:start;margin:0 0 5px 7px;padding:6px 3px 6px 6px;border:1px solid #a5c6ca;border-right:0;border-radius:7px 0 0 7px;background:linear-gradient(#e6f1f2,#d6e7e9);cursor:pointer;user-select:none}
-.tb:hover{background:#c9dfe2}
+.tb{display:grid;grid-template-columns:18px minmax(0,1fr);gap:3px 5px;align-items:start;justify-items:start;margin:0 0 5px 7px;padding:6px 3px 6px 6px;border:1px solid #a8a8a3;border-right:0;border-radius:7px 0 0 7px;background:#ececea;cursor:pointer;user-select:none}
+.tb:hover{background:#dededa}
 .tb:focus-visible{outline:2px solid #1f1f1f;outline-offset:1px}
-.tb.no0{background:#ededea;border-color:#cfcfca}.tb.no0 b{color:#6b6b6b}.tb.no0:hover{background:#e2e2de}
-.tb.on,.tb.on:hover{margin-left:0;padding-left:13px;background:linear-gradient(#2b8492,var(--tab) 45%);border-color:var(--tab);cursor:default;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.tb.no0{background:#f7f7f5;border-color:#d8d8d4}.tb.no0 b{color:#6b6b6b}.tb.no0:hover{background:#ececea}
+.tb.on,.tb.on:hover{margin-left:0;padding-left:13px;background:var(--tab);border-color:var(--tab);cursor:default;box-shadow:0 1px 3px rgba(0,0,0,.22)}
 .tb.on b{color:#fff}
 .tb i{width:18px;height:18px;border-radius:50%;border:1.5px solid #b5b5b0;background:#fff;color:#6b6b6b;font-style:normal;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
 .tb b{font-size:12.5px;font-weight:600;line-height:18px;word-break:keep-all}
