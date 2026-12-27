@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=17;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=18;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -18,7 +18,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  14:['왼쪽 목록에서 지금 단계와 남은 일 수를 적은 줄을 없앴습니다'],
  15:['기한 앞의 다이아몬드 표시를 없앴습니다. 날짜만 보입니다','내 차례는 빨간 테두리로 표시됩니다. 빨갛게 채워진 날짜는 내 차례 중 다음 근무일까지 끝낼 일입니다'],
  16:['할 일 적는 칸이 역마다 맨 위에 있습니다. 새로 적은 할 일은 그 칸 바로 아래에 들어갑니다','체크해서 끝낸 할 일은 역 칸 맨 아래로 내려갑니다. 체크를 풀면 다시 위쪽으로 돌아옵니다'],
- 17:['회색으로 보이는 지난 기록을 역 칸 맨 아래로 내렸습니다. 지금 할 일이 먼저 보입니다']};
+ 17:['회색으로 보이는 지난 기록을 역 칸 맨 아래로 내렸습니다. 지금 할 일이 먼저 보입니다'],
+ 18:['할 일 적는 칸의 높이를 모든 역에서 똑같이 맞췄습니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -216,6 +217,9 @@ function cdTxt(v){const d=dv(v);return d?(d.getMonth()+1)+'/'+d.getDate():''}
 const hf=(f,v,ph,cls)=>`<span class="hf${v?'':' ph2'}${cls?' '+cls:''}" data-hf="${f}" title="누르면 고치기">${esc(v||ph)}</span>`;
 function hdT(c){const p=SL.parts(c),co=hf('co',p.co,'업체 적기'),m=hf('n',SL.qty(p.rest),'모델 · 수량 적기'),x=p.x?` <span>${esc(p.x)}</span>`:'',po=p.rfq?hf('s','RFQ','','rfq')+x:hf('s',p.po?'PO '+p.po:p.s,'PO 번호 적기')+(p.po?x:'');
  return p.rest||!p.s||p.rfq?`<span class="n">${co} · ${m}</span><span class="s">${po}</span>`:`<span class="n">${co} · ${po}</span><span class="s">${m}</span>`}
+/* 역 이름 칸 높이를 가장 큰 것에 맞춤 = 적는 칸이 모든 역에서 같은 높이 (좁은 역은 설명이 두 줄로 접힘) */
+function chFit(){const a=[...document.querySelectorAll('#board .ch')];a.forEach(e=>e.style.minHeight='');const m=Math.max(0,...a.map(e=>e.getBoundingClientRect().height));if(m)a.forEach(e=>e.style.minHeight=m+'px')}
+addEventListener('resize',chFit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(chFit);
 function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 위 + 업체 추가하기를 눌러 업체와 PO를 적으면 노선도가 열립니다</span>';$('#board').innerHTML='';$('#qato').innerHTML='';return}
  const ah=new Set(open(c.id).filter(t=>t.st>c.cur).map(t=>t.st));
  const kind=i=>i<c.cur?'f':(i===c.cur?'c':(ah.has(i)?'a':'t'));
@@ -234,7 +238,7 @@ function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 �
   b+=notes.map((n,j)=>edit&&edit.id==='n'+i+'_'+j?`<div class="fact ein" contenteditable="true" spellcheck="false" data-ph="기록 적기" data-note="${i}_${j}">${esc(n)}</div>`:`<div class="fact ec" data-note="${i}_${j}">${esc(n)}</div>`).join('');
   b+=`<button class="addn" data-addn="${i}">+ 기록</button>`;
   h+=`<div class="col ${k}" data-st="${i}">${b}</div>`});
- $('#board').innerHTML=h;
+ $('#board').innerHTML=h;chFit();
  $('#qato').innerHTML=`→ <b>${esc(nm(c))}</b> · ${N(c.cur)} ${ST[c.cur][0]}`}
 function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
  const g={},ord=[];const key=t=>t.w==='me'?(t.due?'d:'+(iso(dv(t.due))||t.due):'d:') :(t.w==='in'?'w:in':'w:cu');
