@@ -1,13 +1,14 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=6;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=7;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
  4:['1~5 / 6~9 버튼이 눌러도 · 건을 바꿔도 제자리. 숨은 쪽 숫자는 버튼 오른쪽 칸에'],
  5:['카드마다 오른쪽 아래 구석에 작성일(처음 적은 날). 고쳐도 안 바뀜, 누르면 기준일 바꾸기','새 버전 알림: 쓰는 중엔 창 없이 톱니에 작은 점, 다음에 열 때 저절로 바뀜, 바뀐 내역은 하루 한 번만','톱니 맨 아래에 버전 번호 · 업데이트 내역'],
- 6:['작성일을 카드 오른쪽 위로. 제목 첫 줄과 나란히, 글씨도 읽히게','카드 지우기 ✕ 는 카드 모서리에 뜸(작성일을 안 가리게)']};
+ 6:['앱 안의 안내 · 알림 · 업데이트 창 문구를 모두 존댓말로'],
+ 7:['작성일을 카드 오른쪽 위로(제목 첫 줄과 나란히), 글씨도 읽히게','카드 지우기 ✕ 는 카드 모서리에 떠서 작성일을 안 가림']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -30,7 +31,7 @@ const setSt=m=>{SY=m;const e=document.getElementById('sv');if(!e)return;e.datase
 function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.classList.toggle('bad',/^(err|auth|none)$/.test(SY));g.classList.toggle('new',vNew()&&!/^(err|auth|none)$/.test(SY));
  const m=document.getElementById('gmenu');if(!m)return;
  m.innerHTML=`<div class="gst ${/^(err|auth|none)$/.test(SY)?'bad':''}">${esc(document.getElementById('sv')?document.getElementById('sv').textContent:'')}</div>`+
-  (signed()?`<div class="gem">${esc(A.email||'')}</div>${SY==='auth'?'<button class="gi strong" data-acc="relogin">다시 로그인</button>':''}`:'<button class="gi strong" data-acc="login">구글 로그인</button><div class="gnote">로그인하면 내 구글 드라이브에 저장돼서 다른 PC에서도 보여</div>')+
+  (signed()?`<div class="gem">${esc(A.email||'')}</div>${SY==='auth'?'<button class="gi strong" data-acc="relogin">다시 로그인</button>':''}`:'<button class="gi strong" data-acc="login">구글 로그인</button><div class="gnote">로그인하면 내 구글 드라이브에 저장되어 다른 PC에서도 볼 수 있습니다</div>')+
   '<div class="gsep"></div><button class="gi" data-acc="imp">가져오기 (파일)</button><button class="gi" data-acc="exp">내보내기 (파일로 저장)</button>'+
   (signed()?'<div class="gsep"></div><button class="gi" data-acc="logout">로그아웃</button>':'')+
   '<div class="gsep"></div><button class="gi" data-acc="vlog">업데이트 내역</button>'+(vNew()?`<button class="gi strong" data-acc="vgo">새 버전 ${VN.build} · 지금 바꾸기</button>`:'')+`<div class="gver">버전 ${BUILD}</div>`;
@@ -84,16 +85,16 @@ const gisReady=()=>!!(window.google&&google.accounts&&google.accounts.oauth2);
 function gisLoad(cb){if(gisReady()){cb&&cb(true);return}let s=document.querySelector('script[data-gis]');
  if(!s){s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.dataset.gis='1';document.head.appendChild(s)}
  if(cb){s.addEventListener('load',()=>cb(gisReady()));s.addEventListener('error',()=>cb(false))}}
-function authGo(prompt,mark){const go=ok=>{if(!ok){if(mark==='login')toastMsg('구글 연결이 안 돼. 인터넷을 확인해 줘');return}
+function authGo(prompt,mark){const go=ok=>{if(!ok){if(mark==='login')toastMsg('구글에 연결되지 않습니다. 인터넷 연결을 확인해 주세요');return}
   const o={client_id:CID,scope:SCOPES,include_granted_scopes:true,prompt:prompt||'',
-   callback:r=>{if(r&&r.access_token&&google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.appdata'))gotToken(r);else{if(mark==='login')toastMsg(r&&r.access_token?'드라이브 저장 허용에 체크해 줘':'로그인이 안 됐어');if(r&&r.access_token&&mark!=='login'){}}},
-   error_callback:e=>{if(mark==='login')toastMsg(e&&e.type==='popup_failed_to_open'?'팝업이 막혔어. 주소창 오른쪽에서 팝업 허용':'로그인 창이 닫혔어');else if(signed()){A.fail=1;LS.set('sr_auth',A);setSt('auth')}}};
+   callback:r=>{if(r&&r.access_token&&google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.appdata'))gotToken(r);else{if(mark==='login')toastMsg(r&&r.access_token?'드라이브 저장 허용에 체크해 주세요':'로그인되지 않았습니다');if(r&&r.access_token&&mark!=='login'){}}},
+   error_callback:e=>{if(mark==='login')toastMsg(e&&e.type==='popup_failed_to_open'?'팝업이 차단되었습니다. 주소창 오른쪽에서 팝업을 허용해 주세요':'로그인 창이 닫혔습니다');else if(signed()){A.fail=1;LS.set('sr_auth',A);setSt('auth')}}};
   if(A.email&&mark!=='login')o.login_hint=A.email;
   try{google.accounts.oauth2.initTokenClient(o).requestAccessToken()}catch(x){}};
  gisReady()?go(true):gisLoad(go)}
 function gotToken(r){const tok=r.access_token,exp=Date.now()+(+r.expires_in||3600)*1000;
  fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}}).then(x=>x.json()).then(u=>{
-  if(!u||!u.sub){toastMsg('계정 정보를 못 받았어');return}
+  if(!u||!u.sub){toastMsg('계정 정보를 받지 못했습니다');return}
   const was=A.sub;
   if(was&&was!==u.sub){A={}}
   if(!was||was!==u.sub){const outDoc=LS.get('sr_doc:',null),acc=LS.get('sr_doc:'+u.sub,null);
@@ -104,13 +105,13 @@ function gotToken(r){const tok=r.access_token,exp=Date.now()+(+r.expires_in||360
    if(!S.cases.some(c=>c.id===S.sel))S.sel=S.cases[0]?S.cases[0].id:'';
    LS.set(dk(),S);undo=[];edit=null;render()}
   else{A.token=tok;A.exp=exp;A.fail=0;A.email=u.email||A.email;LS.set('sr_auth',A)}
-  setSt('busy');syncNow()}).catch(()=>toastMsg('구글 연결이 안 돼'))}
+  setSt('busy');syncNow()}).catch(()=>toastMsg('구글에 연결되지 않습니다'))}
 function logout(){if(pend&&!confirmLeave())return;const t=A.token,sub=A.sub;
  LS.del('sr_doc:'+sub);LS.del('sr_base:'+sub);LS.del('sr_fid:'+sub);LS.del('sr_pend:'+sub);
  A={};LS.set('sr_auth',A);
  if(t){try{fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'}}).catch(()=>{})}catch(e){}}
  S=LS.get(dk(),null);if(!okDoc(S))S=JSON.parse(JSON.stringify(SEED));pend=false;undo=[];edit=null;render();setSt(lsOK?'local':'none')}
-let leaveAsk=0;function confirmLeave(){if(Date.now()-leaveAsk<4000)return true;leaveAsk=Date.now();toastMsg('아직 드라이브에 못 올린 내용이 있어. 지우려면 로그아웃을 한 번 더 눌러');return false}
+let leaveAsk=0;function confirmLeave(){if(Date.now()-leaveAsk<4000)return true;leaveAsk=Date.now();toastMsg('아직 드라이브에 올리지 못한 내용이 있습니다. 그래도 로그아웃하려면 한 번 더 눌러 주세요');return false}
 /* 토큰은 1시간마다 끝남: 누름 없이 창을 못 여니, 다음 클릭 때 조용히 다시 받음 */
 document.addEventListener('pointerdown',e=>{if(!signed()||tokOK()||A.fail||!gisReady()||e.button>0)return;
  const t=e.target;if(t&&t.closest&&t.closest('input,textarea,[contenteditable],[data-acc]'))return;
@@ -169,7 +170,7 @@ function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
   const lab=me?(dd?dueTxt(dd):'기한 없음'):(k==='w:in'?'사내 답 기다리는 것':'고객사·미국법인 답 기다리는 것');
   return `<div class="grp"><div class="gh"><span class="tg ${me?'me':''}">${me?'내 차례':(k==='w:in'?'사내':'고객')}</span><span style="${me&&urgent(dd)?'color:var(--me)':''}">${lab}</span><span class="c">${g[k].length}개</span></div>`+
   g[k].map(t=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t">${esc(t.t)}</div><div class="cn">${esc(c.n)} · ${N(t.st)} ${ST[t.st][0]}</div></div><div class="w">${me?'':esc(t.due?dueTxt(t.due):'')}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
-function mapR(){const m=$('#map');if(!S.cases.length){m.innerHTML='<div class="note">건이 없어. 위 탭 \'건 화면\' → 왼쪽 아래 + 칸에 건 이름을 적고 Enter. 여러 PC에서 같이 보려면 오른쪽 위 톱니바퀴에서 구글 로그인</div>';return}
+function mapR(){const m=$('#map');if(!S.cases.length){m.innerHTML='<div class="note">건이 없습니다. 위 탭 \'건 화면\' → 왼쪽 아래 + 칸에 건 이름을 적고 Enter를 누르세요. 여러 PC에서 같이 보려면 오른쪽 위 톱니바퀴에서 구글 로그인을 하세요</div>';return}
  let h='<div class="mrow mhead"><div class="mn">건</div>'+ST.map((s,i)=>`<div class="ms"><b>${N(i)} ${s[0]}</b></div>`).join('')+'<div class="mr">남은 일</div></div>';
  S.cases.forEach(c=>{const op=open(c.id);const ah=new Set(op.filter(t=>t.st>c.cur).map(t=>t.st));
   const nd=d=>{const ds=op.filter(t=>t.w==='me'&&t.due).map(t=>dv(t.due)).filter(Boolean).sort((a,b)=>a-b)[0];return ds};
@@ -252,11 +253,11 @@ $('#gear').onclick=ev=>{ev.stopPropagation();paintAcct();$('#gmenu').classList.t
 document.addEventListener('pointerdown',ev=>{const m=$('#gmenu');if(m&&m.classList.contains('on')&&!ev.target.closest('#gmenu,#gear'))closeGear()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeGear()});
 $('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const r=new FileReader();
- r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){toastMsg('파일을 못 읽었어');return}
-  if(!okDoc(d)){toastMsg('이 앱에서 내보낸 파일이 아니야');return}
+ r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){toastMsg('파일을 읽지 못했습니다');return}
+  if(!okDoc(d)){toastMsg('이 앱에서 내보낸 파일이 아닙니다');return}
   const nc=d.cases.filter(c=>c&&c.id&&!S.cases.some(x=>x.id===c.id)),nt=d.tasks.filter(t=>t&&t.id!=null&&!S.tasks.some(x=>String(x.id)===String(t.id)));nt.forEach(t=>{if(!t.cd)t.cd=iso(new Date())});
-  if(!nc.length&&!nt.length){toastMsg('새로 넣을 건 · 할 일이 없어(이미 다 있음)');return}
-  snap();S.cases=S.cases.concat(nc);S.tasks=S.tasks.concat(nt);if(nc[0]){S.sel=nc[0].id;pg=nc[0].cur<5?0:1}render();toastMsg('건 '+nc.length+'개 · 할 일 '+nt.length+'개 가져왔어')};
+  if(!nc.length&&!nt.length){toastMsg('새로 넣을 건 · 할 일이 없습니다(이미 모두 있음)');return}
+  snap();S.cases=S.cases.concat(nc);S.tasks=S.tasks.concat(nt);if(nc[0]){S.sel=nc[0].id;pg=nc[0].cur<5?0:1}render();toastMsg('건 '+nc.length+'개 · 할 일 '+nt.length+'개를 가져왔습니다')};
  r.readAsText(f)};
 
 let DP=null;
@@ -318,9 +319,9 @@ function vOnce(){const t=iso(new Date()),has=S.cases.length>0||S.tasks.length>0;
  if(!s||typeof s!=='object')s={b:has?BUILD-1:BUILD,d:''};
  if(has&&s.d===t)return;
  const H=has?vList(s.b||0,BUILD):'';LS.set('sr_seen',{b:Math.max(s.b||0,BUILD),d:H?t:(s.d||'')});if(!H)return;
- vBox('새 버전으로 바뀌었어','바뀐 것은 한 번만 보여 줄게. 지난 것은 톱니 > 업데이트 내역에 있어.',H,'확인')}
+ vBox('새 버전으로 바뀌었습니다','바뀐 내용은 한 번만 보여 드립니다. 지난 내역은 톱니 > 업데이트 내역에서 볼 수 있습니다.',H,'확인')}
 function vGate(){if(document.getElementById('vbox'))return;try{save()}catch(e){}
- vBox('새 버전으로 바꿔야 해','이번에는 자료 모양이 바뀌어서, 바꿔야 이어서 쓸 수 있어. 써 둔 내용은 그대로 남아.','','업데이트',true,b=>{b.disabled=true;b.textContent='여는 중…';LS.set('sr_seen',{b:VN.build,d:iso(new Date())});vGo()})}
+ vBox('새 버전으로 바꿔야 합니다','이번 버전은 자료 형식이 바뀌어 업데이트해야 계속 쓸 수 있습니다. 작성한 내용은 그대로 남습니다.','','업데이트',true,b=>{b.disabled=true;b.textContent='여는 중…';LS.set('sr_seen',{b:VN.build,d:iso(new Date())});vGo()})}
 function vAuto(){if(!vNew()||vDirty()||(signed()&&pend))return;const t=Date.now(),gone=vHid?t-vHid:vHand?0:vAway;if(gone>=60*60000||t-vAct>=180*60000)vGo()}
 function checkVer(){if(location.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
  fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(!v||!(v.build>0))return;const was=vNew();VN=v;
