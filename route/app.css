@@ -352,10 +352,13 @@ body[data-v=all] .wrap{grid-template-columns:minmax(0,1fr) 300px}
 .pgh{width:268px;flex:none;display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap}
 .pgl{font-size:12px;color:var(--sub)}
 
-/* 작성일: 카드 오른쪽 아래 구석, 티 안 나게. 누르면 기준일 바꾸기 */
-.tk{position:relative}
-.ft .cd{position:absolute;right:12px;bottom:2px;font-size:10px;line-height:1;padding:1px 2px;color:#cfcfca;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ft .cd:hover{color:#6b6b66;text-decoration:underline}
+/* 작성일: 카드 오른쪽 위, 제목 첫 줄과 나란히. 누르면 기준일 바꾸기. 지우기 ✕ 는 카드 모서리에 걸쳐서 작성일을 안 가림 */
+.tk .th{display:flex;align-items:baseline;gap:8px}
+.tk .th .t{flex:1;min-width:0;padding-right:0}
+.tk .cd{flex:none;font-size:11px;line-height:1.45;color:#8a8a85;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk .cd:hover{color:#1f1f1f;text-decoration:underline}
+.tk .del{right:-8px;top:-8px;background:#fff;color:#6b6b6b;box-shadow:0 0 0 1px #d0d0cc}
+.tk .del:hover{box-shadow:none}
 
 /* 새 버전: 톱니에 작은 점(저장 문제 빨간 점과 구분해 먹색), 메뉴 맨 아래 버전 */
 .gear.new:after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#1f1f1f;border:2px solid #fff}

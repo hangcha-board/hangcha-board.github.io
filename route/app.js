@@ -1,13 +1,14 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=6;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=7;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
  4:['1~5 / 6~9 버튼이 눌러도 · 건을 바꿔도 제자리. 숨은 쪽 숫자는 버튼 오른쪽 칸에'],
  5:['카드마다 오른쪽 아래 구석에 작성일(처음 적은 날). 고쳐도 안 바뀜, 누르면 기준일 바꾸기','새 버전 알림: 쓰는 중엔 창 없이 톱니에 작은 점, 다음에 열 때 저절로 바뀜, 바뀐 내역은 하루 한 번만','톱니 맨 아래에 버전 번호 · 업데이트 내역'],
- 6:['앱 안의 안내 · 알림 · 업데이트 창 문구를 모두 존댓말로']};
+ 6:['앱 안의 안내 · 알림 · 업데이트 창 문구를 모두 존댓말로'],
+ 7:['작성일을 카드 오른쪽 위로(제목 첫 줄과 나란히), 글씨도 읽히게','카드 지우기 ✕ 는 카드 모서리에 떠서 작성일을 안 가림']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -137,8 +138,8 @@ function sideR(){$('#cases').innerHTML=S.cases.map(c=>{const ah=new Set(open(c.i
 const ed=(id,f,v,cls,ph)=>edit&&edit.id===id&&edit.f===f?`<div class="${cls} ein" contenteditable="true" data-ef="${f}" data-eid="${id}">${esc(v)}</div>`:`<div class="${cls} ec" data-ef="${f}" data-eid="${id}">${v?esc(v):`<span class="ph2">${ph}</span>`}</div>`;
 function tk(t){const ur=!t.dn&&t.w==='me'&&urgent(t.due);const c=t.dn?'#d0d0cc':(t.w==='me'?'#1f1f1f':'#b5b5b0');
  return `<div data-tk="${t.id}" class="tk ${t.dn?'dn':''} ${t.id===flash?'new':''}" style="border-left-color:${c}"><button class="del" data-del="${t.id}" title="지우기">✕</button><div class="lc"><div class="cb" data-d="${t.id}">${t.dn?'✓':''}</div><div class="hdl" data-h="${t.id}" title="끌어서 옮기기">≡</div></div><div>
- ${ed(t.id,'t',t.t,'t','제목')}${ed(t.id,'x',t.x,'x','상세 적기')}${ed(t.id,'nx',t.nx,'nx','→ 다음 행동')}
- <div class="ft"><span class="who ${t.w==='me'&&!t.dn?'me':''}" data-w="${t.id}">${t.dn?'끝':LAB[t.w]}</span>${(t.due?`<span class="due ${t.fx?'fx':''} ${ur?'ur':''}" data-du="${t.id}">${t.fx?'◆':'◇'} ${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`))}<span class="src">${esc(t.src||'')}</span><span class="cd" data-cd="${t.id}" title="작성일 · 누르면 기준일 바꾸기">${esc(cdTxt(t.cd))}</span></div></div></div>`}
+ <div class="th">${ed(t.id,'t',t.t,'t','제목')}<span class="cd" data-cd="${t.id}" title="작성일 · 누르면 기준일 바꾸기">${esc(cdTxt(t.cd))}</span></div>${ed(t.id,'x',t.x,'x','상세 적기')}${ed(t.id,'nx',t.nx,'nx','→ 다음 행동')}
+ <div class="ft"><span class="who ${t.w==='me'&&!t.dn?'me':''}" data-w="${t.id}">${t.dn?'끝':LAB[t.w]}</span>${(t.due?`<span class="due ${t.fx?'fx':''} ${ur?'ur':''}" data-du="${t.id}">${t.fx?'◆':'◇'} ${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`))}<span class="src">${esc(t.src||'')}</span></div></div></div>`}
 function cdOf(t){const n=Number(t.id);return iso(n>1e14&&n<1e16?new Date(n/100):new Date())}
 function cdTxt(v){const d=dv(v);return d?(d.getMonth()+1)+'/'+d.getDate():''}
 function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 아래 + 칸에 건 이름을 적고 Enter</span>';$('#board').innerHTML='';$('#qato').innerHTML='';return}
