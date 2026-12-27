@@ -92,3 +92,4 @@
 .sloff .sl{overflow:visible}.sloff .sl-sc,.sloff .sl-rz{display:none}
 .sloff .sl-gp{right:auto;left:0;width:17px;border:1px solid #cbc9c5;border-left:0;border-radius:0 4px 4px 0}.sloff .sl-gp svg{transform:scaleX(-1)}
 body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
+.sl-pn{flex:none;padding:2px 0;font-size:11px;font-weight:500;line-height:16px;color:#5a5956;font-variant-numeric:tabular-nums}
