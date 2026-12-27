@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=21;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=22;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -22,7 +22,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  18:['할 일 적는 칸의 높이를 모든 역에서 똑같이 맞췄습니다'],
  19:['할 일, 끝난 일, 지난 기록 모두 최근에 쓴 것이 위로 올라옵니다'],
  20:['노선도 창을 여러 개 열어 두어도 다른 창에서 작성한 내용이 지워지지 않고 바로 함께 보입니다'],
- 21:['할 일을 마우스 오른쪽 버튼으로 누르면 딸린 질문을 달 수 있습니다. 딸린 질문은 그 할 일 바로 아래에 들여 써서 보입니다','딸린 질문을 다시 따로 빼거나, 있던 할 일을 바로 위 할 일 안으로 넣을 수도 있습니다','맨 위 줄 · 역 이름 줄 · 왼쪽 목록 머리를 얇은 한 줄로 줄여 할 일이 더 많이 보입니다']};
+ 21:['할 일을 마우스 오른쪽 버튼으로 누르면 딸린 질문을 달 수 있습니다. 딸린 질문은 그 할 일 바로 아래에 들여 써서 보입니다','딸린 질문을 다시 따로 빼거나, 있던 할 일을 바로 위 할 일 안으로 넣을 수도 있습니다','맨 위 줄 · 역 이름 줄 · 왼쪽 목록 머리를 얇은 한 줄로 줄여 할 일이 더 많이 보입니다'],
+ 22:['PO 화면이 역마다 가로 한 줄로 바뀌었습니다. 왼쪽에 역 이름, 오른쪽에 제목 · 내용 · 할 일이 나옵니다','첫 화면에는 지금 할 일이 걸린 역만 나옵니다. 나머지 역은 1~3, 4~6, 7~9 버튼을 눌러 보실 수 있습니다','할 일을 끌어 쪽 버튼 위에 잠시 두시면 그 쪽이 열려 다른 역으로 옮기실 수 있습니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -180,7 +181,7 @@ function sideR(){const c=view==='case'?C():null,WK={me:'나',in:'사내',cu:'고
  $('#cases').innerHTML=SL.html(S.cases,{all:view==='all'&&selCo===null,co:view==='all'?selCo:null,cur:c?c.id:'',fold:slFd,sec:slSec,add:slAdd,
   st:x=>{const L=open(x.id);return {n:N(x.cur)+' '+ST[x.cur][0],w:['me','in','cu'].map(k=>[k,L.filter(t=>t.w===k).length]).filter(e=>e[1]).map(([k,v])=>WK[k]+' '+v).join(' · '),k:L.length,u:L.some(t=>t.w==='me'&&urgent(t.due))}}})}
 /* 목록 누르기 */
-function goCase(id){S.sel=id;const c=C();if(c)delete slFd[SL.key(SL.parts(c).co)];view='case';pg=c&&c.cur>4?1:0;edit=null;render();$('#qa').focus({preventScroll:true})}
+function goCase(id){S.sel=id;const c=C();if(c)delete slFd[SL.key(SL.parts(c).co)];view='case';pg=0;edit=null;render();$('#qa').focus({preventScroll:true})}
 function slFold(){const d=document.documentElement,on=d.classList.toggle('sloff');LS.set('sr_sloff',on?1:0)}
 const foldCo=k=>{if(slFd[k])delete slFd[k];else slFd[k]=1;LS.set('sr_fold',slFd);sideR()};
 /* 그 자리에서 고치기: Enter 저장 · Esc 취소 · 다른 곳을 누르면 저장. 다시 그리기 전에는 inlEnd 로 먼저 저장 */
@@ -241,35 +242,37 @@ const kids=t=>S.tasks.filter(x=>x!==t&&par(x)===t);
 /* 역 한 칸의 순서: 큰 할 일 바로 아래 딸린 것. 묶음 안에 안 끝난 것이 하나라도 있으면 위쪽 */
 function grpR(L){const G=L.filter(t=>!par(t)).map(t=>[t,kids(t)]),live=g=>!g[0].dn||g[1].some(k=>!k.dn);
  return [...G.filter(live),...G.filter(g=>!live(g))].map(([t,K])=>tk(t)+(edit&&edit.f==='kid'&&edit.id===t.id?`<label class="add kidadd">+<input data-kid="${t.id}" placeholder="딸린 질문을 적고 Enter"></label>`:'')+[...K.filter(k=>!k.dn),...K.filter(k=>k.dn)].map(tk).join('')).join('')}
+/* 할 일 한 줄 (12/27 승훈 "제목, 내용, 할일 셋 다, 대신 최대한 얇은 줄로"): 제목 | 내용(근거) | 할 일 | 차례 · 기한 | 작성일 */
 function tk(t){const ur=!t.dn&&t.w==='me'&&urgent(t.due);const c=t.dn?'#d0d0cc':(t.w==='me'?'var(--me)':'#b5b5b0');
- return `<div data-tk="${t.id}" class="tk ${par(t)?'kid':''} ${t.dn?'dn':''} ${t.id===flash?'new':''}" style="border-left-color:${c}"><button class="del" data-del="${t.id}" title="지우기">✕</button><div class="lc"><div class="cb" data-d="${t.id}">${t.dn?'✓':''}</div><div class="hdl" data-h="${t.id}" title="끌어서 옮기기">≡</div></div><div>
- <div class="th">${ed(t.id,'t',t.t,'t','제목')}<span class="cd" data-cd="${t.id}" title="작성일 · 누르면 기준일 바꾸기">${esc(cdTxt(t.cd))}</span></div>${ed(t.id,'x',t.x,'x','상세 적기')}${ed(t.id,'nx',t.nx,'nx','→ 다음 행동')}
- <div class="ft"><span class="who ${t.w==='me'&&!t.dn?'me':''}" data-w="${t.id}">${t.dn?'끝':LAB[t.w]}</span>${(t.due?`<span class="due ${ur?'ur':''}" data-du="${t.id}">${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`))}<span class="src">${esc(t.src||'')}</span></div></div></div>`}
+ return `<div data-tk="${t.id}" class="tk ${par(t)?'kid':''} ${t.dn?'dn':''} ${t.id===flash?'new':''}" style="border-left-color:${c}">`+
+ `<div class="c1"><div class="hdl" data-h="${t.id}" title="끌어서 옮기기">≡</div><div class="cb" data-d="${t.id}">${t.dn?'✓':''}</div>${ed(t.id,'t',t.t,'t','제목')}</div>`+
+ `<div class="xc">${ed(t.id,'x',t.x,'x','내용 적기')}${t.src?` <span class="src">${esc(t.src)}</span>`:''}</div>${ed(t.id,'nx',t.nx,'nx','할 일 적기')}`+
+ `<div class="ft"><span class="who ${t.w==='me'&&!t.dn?'me':''}" data-w="${t.id}">${t.dn?'끝':LAB[t.w]}</span>${t.due?`<span class="due ${ur?'ur':''}" data-du="${t.id}">${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`)}</div>`+
+ `<span class="cd" data-cd="${t.id}" title="작성일 · 누르면 기준일 바꾸기">${esc(cdTxt(t.cd))}</span><button class="del" data-del="${t.id}" title="지우기">✕</button></div>`}
 function cdOf(t){const n=Number(t.id);return iso(n>1e14&&n<1e16?new Date(n/100):new Date())}
 function cdTxt(v){const d=dv(v);return d?(d.getMonth()+1)+'/'+d.getDate():''}
 /* 이름 글: 누르면 그 자리에서 고침 */
 const hf=(f,v,ph,cls)=>`<span class="hf${v?'':' ph2'}${cls?' '+cls:''}" data-hf="${f}" title="누르면 고치기">${esc(v||ph)}</span>`;
 function hdT(c){const p=SL.parts(c),co=hf('co',p.co,'업체 적기'),m=hf('n',SL.qty(p.rest),'모델 · 수량 적기'),x=p.x?` <span>${esc(p.x)}</span>`:'',po=p.rfq?hf('s','RFQ','','rfq')+x:hf('s',p.po?'PO '+p.po:p.s,'PO 번호 적기')+(p.po?x:'');
  return p.rest||!p.s||p.rfq?`<span class="n">${co} · ${m}</span><span class="s">${po}</span>`:`<span class="n">${co} · ${po}</span><span class="s">${m}</span>`}
-/* 역 이름 칸 높이를 가장 큰 것에 맞춤 = 적는 칸이 모든 역에서 같은 높이 (좁은 역은 설명이 두 줄로 접힘) */
-function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 위 + 업체 추가하기를 눌러 업체와 PO를 적으면 노선도가 열립니다</span>';$('#board').innerHTML='';$('#qato').innerHTML='';return}
+/* 쪽 (12/27 승훈 "두 단계만 걸쳐 있으면 두 단계만, 네 단계면 네 단계만 나오고 나머지는 아예 페이지를 다르게"): 0 = 지금 할 일이 걸린 역만, 1 · 2 · 3 = 역 1~3 · 4~6 · 7~9 */
+const PGN=['지금 할 일','1~3','4~6','7~9'];
+const liveSt=c=>{const a=[...new Set(open(c.id).map(t=>t.st))].sort((x,y)=>x-y);return a.length?a:[c.cur]};
+const pgOf=(id,st)=>{const c=S.cases.find(x=>x.id===id);return c&&liveSt(c).includes(+st)?0:1+Math.floor(st/3)};
+let LV={k:'',s:[]};   // 보고 있는 동안에는 마지막 할 일을 끝내도 그 역이 갑자기 사라지지 않음. 다른 화면에 다녀오면 빠짐
+function visSt(c){if(pg)return [0,1,2].map(i=>(pg-1)*3+i);const k=c.id+'|'+view;if(LV.k!==k)LV={k,s:[]};LV.s=[...new Set([...LV.s,...liveSt(c)])].sort((a,b)=>a-b);return LV.s}
+function mainR(){const c=C();if(pg||!c)LV.k='';if(!c){$('#hd').innerHTML='<span class="s">왼쪽 위 + 업체 추가하기를 눌러 업체와 PO를 적으면 노선도가 열립니다</span>';$('#board').innerHTML='';$('#qato').innerHTML='';return}
  const ah=new Set(open(c.id).filter(t=>t.st>c.cur).map(t=>t.st));
  const kind=i=>i<c.cur?'f':(i===c.cur?'c':(ah.has(i)?'a':'t'));
- const PG=[[0,1,2,3,4],[5,6,7,8]],vis=PG[pg];
- const hid=open(c.id).filter(t=>!vis.includes(t.st));
- const btn=(p,l)=>`<button class="pgb ${pg===p?'on':''}" data-pg="${p}" aria-pressed="${pg===p}">${l}</button>`;
- $('#hd').innerHTML=`${hdT(c)}<span class="st">지금 ${N(c.cur)} ${ST[c.cur][0]}</span><span class="pgs">${btn(0,'◀ 1~5')}${btn(1,'6~9 ▶')}<span class="pgh" title="안 보이는 쪽에 남은 할 일">${hid.length?`<span class="pgl">${pg?'1~5':'6~9'}에</span><span class="pgc">${chips(hid)}</span>`:''}</span></span>`;
- $('#board').style.gridTemplateColumns=vis.map(i=>'minmax(0,'+({f:'.75fr',c:'1.5fr',a:'1.5fr',t:'1fr'})[kind(i)]+')').join(' ');
- let h='';
- vis.forEach(i=>{const k=kind(i),s=ST[i];
-  /* 역 머리 = 얇은 한 줄: 동그라미 번호 · 이름 · (지금 여기) · 다음 역으로 가는 선. 설명은 마우스를 올리면 */
-  let b=`<div class="sh" title="${N(i)} ${s[0]} · ${s[1]}${k==='f'?' · 끝':k==='a'?' · 앞서 도는 일':''}"><i>${i+1}</i><b>${s[0]}</b>${k==='c'?'<span class="bd c">지금 여기</span>':`<button class="mk" data-cur="${i}">지금 역으로</button>`}${i===8?'':'<u></u>'}</div>`;
-  b+=`<label class="add">+<input data-a="${i}" placeholder="여기에 적고 Enter"></label>`;
-  const L=S.tasks.filter(t=>t.c===c.id&&t.st===i);b+=grpR(L);   // 할 일 → 끝난 일 → 지난 기록
+ $('#hd').innerHTML=`${hdT(c)}<span class="st">지금 ${N(c.cur)} ${ST[c.cur][0]}</span><span class="pgs">${PGN.map((l,p)=>`<button class="pgb ${pg===p?'on':''}" data-pg="${p}" aria-pressed="${pg===p}">${l}</button>`).join('')}</span>`;
+ let h='<div class="bh"><span></span><div><b>제목</b><b>내용</b><b>할 일</b></div></div>';
+ visSt(c).forEach(i=>{const k=kind(i),s=ST[i];
+  /* 왼쪽 = 역 이름, 오른쪽 = 적는 칸 → 할 일 → 끝난 일 → 지난 기록 */
+  let b=`<label class="add"><span>+</span><input data-a="${i}" placeholder="여기에 적고 Enter"><button class="addn" data-addn="${i}">+ 기록</button></label>`;
+  b+=grpR(S.tasks.filter(t=>t.c===c.id&&t.st===i));
   const notes=(c.notes&&c.notes[i])||[];
-  b+=`<button class="addn" data-addn="${i}">+ 기록</button>`;
   b+=notes.map((n,j)=>edit&&edit.id==='n'+i+'_'+j?`<div class="fact ein" contenteditable="true" spellcheck="false" data-ph="기록 적기" data-note="${i}_${j}">${esc(n)}</div>`:`<div class="fact ec" data-note="${i}_${j}">${esc(n)}</div>`).reverse().join('');   // 최근 기록이 위
-  h+=`<div class="col ${k}" data-st="${i}">${b}</div>`});
+  h+=`<div class="lane ${k}"><div class="sh" title="${N(i)} ${s[0]} · ${s[1]}${k==='f'?' · 끝':k==='a'?' · 앞서 도는 일':''}"><i>${i+1}</i><b>${s[0]}</b>${k==='c'?'<span class="bd c">지금 여기</span>':`<button class="mk" data-cur="${i}">지금 역으로</button>`}</div><div class="col ${k}" data-st="${i}">${b}</div></div>`});
  $('#board').innerHTML=h;
  $('#qato').innerHTML=`→ <b>${esc(nm(c))}</b> · ${N(c.cur)} ${ST[c.cur][0]}`}
 function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
@@ -336,8 +339,8 @@ function bind(){
  document.querySelectorAll('[data-pg]').forEach(e=>e.onclick=()=>{pg=+e.dataset.pg;render()});
  document.querySelectorAll('[data-cur]').forEach(e=>e.onclick=()=>{snap();C().cur=+e.dataset.cur;render()});
  document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>{view=e.dataset.view;selCo=null;render()});
- document.querySelectorAll('[data-mgo]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();S.sel=e.dataset.mgo;pg=+e.dataset.mst<5?0:1;view='case';edit=null;render()});
- document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.go;pg=+e.dataset.gst<5?0:1;view='case';render()});
+ document.querySelectorAll('[data-mgo]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();S.sel=e.dataset.mgo;pg=pgOf(S.sel,e.dataset.mst);view='case';edit=null;render()});
+ document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.go;pg=pgOf(S.sel,e.dataset.gst);view='case';render()});
  document.querySelectorAll('#board .hdl').forEach(h=>{h.onpointerdown=armDrag;h.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})});
  document.querySelectorAll('[data-du]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.du,e)});
  document.querySelectorAll('[data-cd]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.cd,e,'cd')});
@@ -347,11 +350,12 @@ function bind(){
  document.querySelectorAll('.ein[data-eid]').forEach(e=>{let done=false;const sv=()=>{if(done)return;done=true;const t=T(e.dataset.eid),f=e.dataset.ef,v=e.innerText.replace(/\n+$/,'').trim();
    if(f==='t'&&!v){edit=null;render();return}if(t[f]!==v){snap();t[f]=v}edit=null;render()};
   e.onkeydown=ev=>{if(ev.key==='Enter'&&!(ev.shiftKey&&e.dataset.ef!=='t')){ev.preventDefault();sv()}if(ev.key==='Escape'){done=true;edit=null;render()}};e.onblur=sv});
+ document.querySelectorAll('.xc').forEach(e=>e.onclick=ev=>{const x=e.querySelector('.ec');if(x&&(ev.target===e||ev.target.classList.contains('src')))x.click()});
  document.querySelectorAll('.fact.ec').forEach(e=>e.onclick=ev=>{caretAt(ev,e);edit={id:'n'+e.dataset.note};render()});
  document.querySelectorAll('.fact.ein').forEach(e=>{let done=false;const [i,j]=e.dataset.note.split('_').map(Number);const sv=()=>{if(done)return;done=true;const c=C();const v=e.innerText.trim();if(v&&v===c.notes[i][j]){edit=null;render();return}snap();
    if(!v)c.notes[i].splice(j,1);else c.notes[i][j]=v;edit=null;render()};
   e.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();sv()}if(ev.key==='Escape'){done=true;edit=null;render()}};e.onblur=sv});
- document.querySelectorAll('[data-addn]').forEach(e=>e.onclick=()=>{const c=C(),i=+e.dataset.addn;c.notes=c.notes||{};c.notes[i]=c.notes[i]||[];c.notes[i].push('');edit={id:'n'+i+'_'+(c.notes[i].length-1)};render()});
+ document.querySelectorAll('[data-addn]').forEach(e=>e.onclick=ev=>{ev.preventDefault();const c=C(),i=+e.dataset.addn;c.notes=c.notes||{};c.notes[i]=c.notes[i]||[];c.notes[i].push('');edit={id:'n'+i+'_'+(c.notes[i].length-1)};render()});
  document.querySelectorAll('[data-a]').forEach(e=>e.onkeydown=ev=>{if(ev.key==='Enter'&&e.value.trim()){add(e.value,+e.dataset.a);const st=e.dataset.a;render();document.querySelector(`[data-a="${st}"]`).focus()}});
  {const e=document.querySelector('[data-kid]');if(e){let done=false;const sv=more=>{if(done)return;done=true;const m=T(e.dataset.kid);if(m&&e.value.trim())addKid(m,e.value);else more=0;edit=more?{id:m.id,f:'kid'}:null;render()};
   e.onkeydown=ev=>{if(ev.isComposing)return;if(ev.key==='Enter'){ev.preventDefault();sv(1)}if(ev.key==='Escape'){done=true;edit=null;render()}};e.onblur=()=>sv(0);e.focus()}}
@@ -372,21 +376,27 @@ function add(txt,st){if(!C())return;snap();const c=C();if(st===undefined)st=c.cu
 let justDragged=0,dragging=false;
 function armDrag(ev){if(ev.button>0)return;ev.preventDefault();const card=ev.currentTarget.closest('.tk');startDrag(+card.dataset.tk,card,ev)}
 function startDrag(id,card,ev){const r=card.getBoundingClientRect();
- const bd=$('#board');bd.style.gridTemplateColumns=[...bd.querySelectorAll('.col')].map(c=>c.getBoundingClientRect().width+'px').join(' ');
+ const bd=$('#board'),mn=$('.main');
  const g=card.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
  const ph=document.createElement('div');ph.className='ph';ph.style.height=r.height+'px';const K0=kids(T(id)).map(k=>k.id),P0=(par(T(id))||{}).id;K0.forEach(k=>{const e=bd.querySelector(`[data-tk="${k}"]`);if(e)e.remove()});if(P0!=null)ph.classList.add('kid');card.replaceWith(ph);document.body.classList.add('drag');dragging=true;
  const dx=ev.clientX-r.left,dy=ev.clientY-r.top;
  const noScroll=e=>e.preventDefault();addEventListener('touchmove',noScroll,{passive:false});
- const mv=e=>{g.style.left=(e.clientX-dx)+'px';g.style.top=(e.clientY-dy)+'px';
-  const col=[...document.querySelectorAll('#board .col')].find(c=>{const b=c.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right});
+ const colAt=e=>{const L=[...bd.querySelectorAll('.lane')],B=bd.getBoundingClientRect();if(e.clientX<B.left||e.clientX>B.right||!L.length)return null;
+  const l=L.find(x=>{const b=x.getBoundingClientRect();return e.clientY>=b.top&&e.clientY<b.bottom})||(e.clientY>=B.bottom&&e.clientY<B.bottom+60?L[L.length-1]:null);return l&&l.querySelector('.col')};
+ let last=ev,hov=null,hovT=0;const hide=()=>[id,...K0].forEach(k=>{const e=bd.querySelector(`[data-tk="${k}"]`);if(e)e.remove()});
+ const tick=setInterval(()=>{const b=mn.getBoundingClientRect(),y=last.clientY,d=y<b.top+36&&y>b.top-4?-10:y>b.bottom-36?10:0;if(d&&!hov){const o=mn.scrollTop;mn.scrollTop+=d;if(mn.scrollTop!==o)mv(last)}},16);
+ const mv=e=>{last=e;g.style.left=(e.clientX-dx)+'px';g.style.top=(e.clientY-dy)+'px';
+  const pb=(document.elementFromPoint(e.clientX,e.clientY)||document.body).closest('[data-pg]'),pn=pb?+pb.dataset.pg:null;
+  if(pn!==hov){hov=pn;clearTimeout(hovT);if(pn!==null&&pn!==pg)hovT=setTimeout(()=>{pg=pn;mainR();hide();mv(last)},300)}
+  const col=colAt(e);
   document.querySelectorAll('.col.dz').forEach(c=>c.classList.remove('dz'));if(!col)return;col.classList.add('dz');
   const cards=[...col.querySelectorAll('.tk')];const before=cards.find(c=>{const b=c.getBoundingClientRect();return e.clientY<b.top+b.height/2});
-  const tgt=before||col.querySelector('.fact,.addn');
+  const tgt=before||col.querySelector('.fact');
   if(ph.nextElementSibling===tgt&&ph.parentElement===col)return;
   const first=new Map(cards.map(c=>[c,c.getBoundingClientRect().top]));
   col.insertBefore(ph,tgt);
   cards.forEach(c=>{const dy2=first.get(c)-c.getBoundingClientRect().top;if(dy2){c.style.transition='none';c.style.transform=`translateY(${dy2}px)`;requestAnimationFrame(()=>{c.style.transition='transform .15s ease';c.style.transform=''})}})};
- const up=e=>{const overCol=e&&e.clientX!==undefined&&[...document.querySelectorAll('#board .col')].some(c=>{const b=c.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top-60&&e.clientY<=Math.max(bd.getBoundingClientRect().bottom,b.top+400)});removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('touchmove',noScroll);g.remove();document.body.classList.remove('drag');dragging=false;
+ const up=e=>{const overCol=e&&e.clientX!==undefined&&!!colAt(e);clearInterval(tick);clearTimeout(hovT);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('touchmove',noScroll);g.remove();document.body.classList.remove('drag');dragging=false;
   justDragged=Date.now();const col=ph.parentElement;const t=T(id);
   if(overCol&&col&&col.classList.contains('col')){snap();t.st=+col.dataset.st;K0.forEach(k=>{const x=T(k);if(x)x.st=t.st});
    /* 딸린 것 사이에 놓으면 그 묶음에 속하고, 자기 묶음 밖에 놓으면 따로 뺌. 큰 할 일은 딸린 것을 데리고 다님 */
@@ -395,12 +405,12 @@ function startDrag(id,card,ev){const r=card.getBoundingClientRect();
    const ids=[...col.children].map(x=>x===ph?id:x.classList.contains('tk')?+x.dataset.tk:null).filter(x=>x!==null),V=ids.map(T),at=S.tasks.map((x,i)=>ids.includes(x.id)?i:-1).filter(i=>i>=0);at.forEach((p,k)=>S.tasks[p]=V[k])}
   flash=id;render()};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);mv(ev)}
-$('#qa').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.value.trim()){add(ev.target.value);ev.target.value='';render()}};
+$('#qa').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.value.trim()){add(ev.target.value);ev.target.value='';if(pg&&pgOf(S.sel,C()?C().cur:0)===0&&1+Math.floor(C().cur/3)!==pg)pg=0;render()}};
 document.addEventListener('keydown',ev=>{const tag=document.activeElement.tagName,ce=document.activeElement.isContentEditable;
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!(tag==='INPUT'&&document.activeElement.value)&&!ce){ev.preventDefault();const u=undo.pop();if(u){S=JSON.parse(u);dirty=true;edit=null;render()}return}
  if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&tag!=='INPUT'&&!ce){ev.preventDefault();$('#qa').focus()}});
-pg=C()&&C().cur<5?0:1;let vBack=null;try{vBack=JSON.parse(sessionStorage.getItem('sr_back')||'null');sessionStorage.removeItem('sr_back')}catch(e){}
-if(vBack&&Date.now()-vBack.at<120000&&(vBack.pg===0||vBack.pg===1))pg=vBack.pg;render();if(vBack&&vBack.y)setTimeout(()=>scrollTo(0,vBack.y),50);
+pg=0;let vBack=null;try{vBack=JSON.parse(sessionStorage.getItem('sr_back2')||'null');sessionStorage.removeItem('sr_back2')}catch(e){}
+if(vBack&&Date.now()-vBack.at<120000&&[0,1,2,3].includes(vBack.pg))pg=vBack.pg;render();if(vBack&&vBack.y)setTimeout(()=>scrollTo(0,vBack.y),50);
 setSt(signed()?(tokOK()?'busy':'wait'):(lsOK?'local':'none'));gisLoad();if(signed()&&tokOK())syncNow();
 const doExport=()=>{const d=new Date(),n=d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
  const b=new Blob([JSON.stringify({app:'suju-route',v:1,cases:S.cases,tasks:S.tasks},null,1)],{type:'application/json'});
@@ -415,7 +425,7 @@ $('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)ret
   /* 이미 있는 할 일은 글을 안 건드리고, 파일에 적힌 큰 할 일 밑으로 넣기만 함 */
   const all=S.tasks.concat(nt),lk=d.tasks.filter(t=>t&&t.p!=null).map(t=>[S.tasks.find(x=>String(x.id)===String(t.id)),all.find(x=>String(x.id)===String(t.p))]).filter(([a,b])=>a&&b&&a!==b&&a.p==null&&b.p==null&&a.c===b.c&&a.st===b.st&&!all.some(x=>String(x.p)===String(a.id)));
   if(!nc.length&&!nt.length&&!lk.length){toastMsg('새로 넣을 노선도 · 할 일이 없습니다(이미 모두 있음)');return}
-  snap();S.cases=S.cases.concat(nc);S.tasks=nt.concat(S.tasks);lk.forEach(([a,b])=>{a.p=b.id});if(nc[0]){S.sel=nc[0].id;pg=nc[0].cur<5?0:1}render();toastMsg('노선도 '+nc.length+'개 · 할 일 '+nt.length+'개를 가져왔습니다'+(lk.length?' · '+lk.length+'개는 큰 할 일 안으로 넣었습니다':''))};
+  snap();S.cases=S.cases.concat(nc);S.tasks=nt.concat(S.tasks);lk.forEach(([a,b])=>{a.p=b.id});if(nc[0]){S.sel=nc[0].id;pg=0}render();toastMsg('노선도 '+nc.length+'개 · 할 일 '+nt.length+'개를 가져왔습니다'+(lk.length?' · '+lk.length+'개는 큰 할 일 안으로 넣었습니다':''))};
  r.readAsText(f)};
 
 const CHEV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
@@ -463,7 +473,7 @@ var VN=null,vHid=document.hidden?Date.now():0,vAway=0,vAct=Date.now(),vHand=0;
 function vNew(){return !!VN&&VN.build>BUILD}
 function vDirty(){if(edit||document.getElementById('cm')||inlEnd||(DP&&DP.el.classList.contains('on'))||document.getElementById('vbox'))return true;const m=document.getElementById('gmenu');if(m&&m.classList.contains('on'))return true;
  const a=document.activeElement;return !!a&&(a.isContentEditable||(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='file'&&String(a.value||'').trim()!==''))}
-function vGo(){try{save()}catch(e){}window.__vgo=1;try{sessionStorage.setItem('sr_back',JSON.stringify({at:Date.now(),pg,y:scrollY}))}catch(e){}
+function vGo(){try{save()}catch(e){}window.__vgo=1;try{sessionStorage.setItem('sr_back2',JSON.stringify({at:Date.now(),pg,y:scrollY}))}catch(e){}
  setTimeout(()=>location.replace(location.pathname+'?v='+(VN?VN.build:BUILD)),80)}
 function vList(from,to){let h='';for(let n=to;n>from;n--)if(NOTES[n])h+=`<div class="vv"><b>버전 ${n}</b><ol>${NOTES[n].map(t=>'<li>'+esc(t)+'</li>').join('')}</ol></div>`;return h}
 function vBox(title,sub,html,btn,lock,onBtn){const d=document.createElement('div');d.id='vbox';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
