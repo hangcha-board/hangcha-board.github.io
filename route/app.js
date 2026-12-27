@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=10;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=11;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -11,7 +11,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  7:['작성일을 카드 오른쪽 위로(제목 첫 줄과 나란히), 글씨도 읽히게','카드 지우기 ✕ 는 카드 모서리에 떠서 작성일을 안 가림'],
  8:['작성일을 조금 더 위로: 글자 윗선을 체크 칸 윗선에 맞춤'],
  9:['왼쪽 목록을 수주 보드 왼쪽 목록 모양으로'],
- 10:['왼쪽 목록에서 수주 보드 업체를 모두 뺐습니다. 노선도에 직접 만든 것만 업체 > PO 형식으로 보입니다','굵은 제목은 PO 번호 대신 모델 (n대), PO 번호는 아랫줄입니다','+ 업체 추가하기 · + PO 로 목록에서 바로 추가하고, 두 번 누르면 이름을 고칩니다','"간단 버전 목록"과 "PO에 안 이은 노선도"를 없앴습니다']};
+ 10:['왼쪽 목록에서 수주 보드 업체를 모두 뺐습니다. 노선도에 직접 만든 것만 업체 > PO 형식으로 보입니다','굵은 제목은 PO 번호 대신 모델 (n대), PO 번호는 아랫줄입니다','+ 업체 추가하기 · + PO 로 목록에서 바로 추가하고, 두 번 누르면 이름을 고칩니다','"간단 버전 목록"과 "PO에 안 이은 노선도"를 없앴습니다'],
+ 11:['접어 둔 왼쪽 목록은 손잡이를 눌러야만 펼쳐집니다. 마우스를 올려도 저절로 나타나지 않습니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -145,7 +146,7 @@ function sideR(){const c=view==='case'?C():null,WK={me:'나',in:'사내',cu:'고
   st:x=>{const L=open(x.id);return {n:N(x.cur)+' '+ST[x.cur][0],w:['me','in','cu'].map(k=>[k,L.filter(t=>t.w===k).length]).filter(e=>e[1]).map(([k,v])=>WK[k]+' '+v).join(' · '),k:L.length,u:L.some(t=>t.w==='me'&&urgent(t.due))}}})}
 /* 목록 누르기 */
 function goCase(id){S.sel=id;const c=C();if(c)delete slFd[SL.key(SL.parts(c).co)];view='case';pg=c&&c.cur>4?1:0;edit=null;render();$('#qa').focus({preventScroll:true})}
-function slFold(){const d=document.documentElement,on=d.classList.toggle('sloff');d.classList.remove('slpk');LS.set('sr_sloff',on?1:0);slHold=on&&$('.sl').matches(':hover')}
+function slFold(){const d=document.documentElement,on=d.classList.toggle('sloff');LS.set('sr_sloff',on?1:0)}
 const foldCo=k=>{if(slFd[k])delete slFd[k];else slFd[k]=1;LS.set('sr_fold',slFd);sideR()};
 /* 그 자리에서 고치기: Enter 저장 · Esc 취소 · 다른 곳을 누르면 저장. 다시 그리기 전에는 inlEnd 로 먼저 저장 */
 let inlEnd=null;
@@ -165,7 +166,7 @@ function edCo(host,k){const R=SL.tree(S.cases).find(x=>x.k===k);if(!R)return;inl
 function newPo(co){snap();const id='c'+uid().toString(36),k=SL.key(co),c={id,co,n:'',s:'',cur:0,notes:{}};let at=-1;S.cases.forEach((x,i)=>{if(SL.key(SL.parts(x).co)===k)at=i});if(at<0)S.cases.push(c);else S.cases.splice(at+1,0,c);
  S.sel=id;view='case';pg=0;edit=null;delete slFd[k];slSec=0;render();edRow(id,'n',1)}
 function addCo(){slSec=0;slAdd=1;sideR();const h=$('#sl-newco');h.scrollIntoView({block:'nearest'});inl(h,'',FPH.co+' 적고 Enter',(v,next)=>{slAdd=0;if(v)newPo(v);else render()})}
-let slHold=false,slT=0,slKey=false;
+let slKey=false;
 $('.sl').addEventListener('click',ev=>{const q=a=>ev.target.closest('['+a+']'),v=(e,a)=>e.getAttribute(a);let e;
  if(q('data-side')||ev.target.closest('.sl-gp')){slFold();return}
  if(q('data-addco')){addCo();return}
@@ -192,10 +193,8 @@ addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shi
  else if(ev.key==='ArrowRight'){if(co!==undefined){if(slFd[co])foldCo(co);else go(R[i+1])}}
  else if(co!==undefined){if(!slFd[co])foldCo(co)}
  else go(R.slice(0,i).reverse().find(x=>x.classList.contains('sl-cb')))});
-/* 접은 목록: 왼쪽 띠에 마우스를 올리면 겹쳐 뜸. 오른쪽 끝을 끌면 폭, 두 번 누르면 처음 폭 */
+/* 접은 목록: 손잡이(또는 Ctrl+\)를 눌러야만 펼침. 마우스를 올렸다고 겹쳐 띄우지 말 것(12/27 승훈). 오른쪽 끝을 끌면 폭, 두 번 누르면 처음 폭 */
 {const d=document.documentElement,el=$('.sl');const w=LS.get('sr_slw',0);if(w)d.style.setProperty('--slw',w+'px');if(LS.get('sr_sloff',0))d.classList.add('sloff');
- el.addEventListener('mouseenter',()=>{clearTimeout(slT);if(!d.classList.contains('sloff')||slHold)return;slT=setTimeout(()=>d.classList.add('slpk'),120)});
- el.addEventListener('mouseleave',()=>{slHold=false;clearTimeout(slT);slT=setTimeout(()=>d.classList.remove('slpk'),220)});
  const rz=$('.sl-rz');rz.addEventListener('dblclick',()=>{d.style.removeProperty('--slw');LS.del('sr_slw')});
  rz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const x=e.clientX,w0=el.offsetWidth;let n=0;rz.setPointerCapture(e.pointerId);document.body.classList.add('slrz');
   const mv=v=>{n=Math.round(Math.max(180,Math.min(480,w0+v.clientX-x)));d.style.setProperty('--slw',n+'px')},up=()=>{rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);rz.removeEventListener('pointercancel',up);document.body.classList.remove('slrz');if(n)LS.set('sr_slw',n)};
