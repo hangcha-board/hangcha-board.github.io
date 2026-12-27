@@ -351,3 +351,22 @@ body[data-v=all] .wrap{grid-template-columns:minmax(0,1fr) 300px}
 .pgb{width:76px;justify-content:center}
 .pgh{width:268px;flex:none;display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap}
 .pgl{font-size:12px;color:var(--sub)}
+
+/* 작성일: 카드 오른쪽 아래 구석, 티 안 나게. 누르면 기준일 바꾸기 */
+.tk{position:relative}
+.ft .cd{position:absolute;right:12px;bottom:2px;font-size:10px;line-height:1;padding:1px 2px;color:#cfcfca;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ft .cd:hover{color:#6b6b66;text-decoration:underline}
+
+/* 새 버전: 톱니에 작은 점(저장 문제 빨간 점과 구분해 먹색), 메뉴 맨 아래 버전 */
+.gear.new:after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#1f1f1f;border:2px solid #fff}
+.gver{font-size:11px;color:#a5a5a0;padding:6px 10px 2px;font-variant-numeric:tabular-nums}
+#vbox{position:fixed;inset:0;background:rgba(20,20,20,.28);z-index:80;display:flex;align-items:center;justify-content:center}
+#vbox .vb{width:440px;max-width:calc(100vw - 32px);max-height:72vh;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.18);padding:20px 22px 16px}
+#vbox strong{font-size:16px;font-weight:600;color:#1f1f1f}
+#vbox .vb>span{font-size:12.5px;color:#6b6b66;margin-top:6px;line-height:1.5}
+#vbox .vn{overflow:auto;margin:12px 0 14px;border-top:1px solid #efefec}
+#vbox .vv{padding:10px 0;border-bottom:1px solid #efefec}
+#vbox .vv b{font-size:13px;font-weight:600}
+#vbox .vv ol{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.6;color:#333}
+#vbox .vok{align-self:flex-end;background:#1f1f1f;color:#fff;font-weight:600;font-size:13px;border-radius:6px;padding:8px 18px}
+#vbox .vok:disabled{opacity:.6}

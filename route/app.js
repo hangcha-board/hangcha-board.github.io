@@ -1,6 +1,12 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
+const BUILD=5;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
+ 2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
+ 3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
+ 4:['1~5 / 6~9 버튼이 눌러도 · 건을 바꿔도 제자리. 숨은 쪽 숫자는 버튼 오른쪽 칸에'],
+ 5:['카드마다 오른쪽 아래 구석에 작성일(처음 적은 날). 고쳐도 안 바뀜, 누르면 기준일 바꾸기','새 버전 알림: 쓰는 중엔 창 없이 톱니에 작은 점, 다음에 열 때 저절로 바뀜, 바뀐 내역은 하루 한 번만','톱니 맨 아래에 버전 번호 · 업데이트 내역']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -20,13 +26,14 @@ const signed=()=>!!A.sub;
 const tokOK=()=>!!A.token&&Date.now()<(A.exp||0)-60000;
 const setSt=m=>{SY=m;const e=document.getElementById('sv');if(!e)return;e.dataset.m=m;
  e.textContent={ok:'저장됨 · 구글 드라이브',busy:'저장 중…',wait:'저장 대기 · 아무 곳이나 누르면 다시 연결',err:'드라이브 저장 실패 · 이 PC엔 저장됨',local:'로그인 안 함 · 이 PC 브라우저에만 저장',none:'저장 안 됨 · 이 창 닫으면 사라짐',auth:'구글 연결 끊김 · 다시 로그인 필요'}[m]||'';paintAcct()};
-function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.classList.toggle('bad',/^(err|auth|none)$/.test(SY));
+function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.classList.toggle('bad',/^(err|auth|none)$/.test(SY));g.classList.toggle('new',vNew()&&!/^(err|auth|none)$/.test(SY));
  const m=document.getElementById('gmenu');if(!m)return;
  m.innerHTML=`<div class="gst ${/^(err|auth|none)$/.test(SY)?'bad':''}">${esc(document.getElementById('sv')?document.getElementById('sv').textContent:'')}</div>`+
   (signed()?`<div class="gem">${esc(A.email||'')}</div>${SY==='auth'?'<button class="gi strong" data-acc="relogin">다시 로그인</button>':''}`:'<button class="gi strong" data-acc="login">구글 로그인</button><div class="gnote">로그인하면 내 구글 드라이브에 저장돼서 다른 PC에서도 보여</div>')+
   '<div class="gsep"></div><button class="gi" data-acc="imp">가져오기 (파일)</button><button class="gi" data-acc="exp">내보내기 (파일로 저장)</button>'+
-  (signed()?'<div class="gsep"></div><button class="gi" data-acc="logout">로그아웃</button>':'');
- m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport()})[k]()})}
+  (signed()?'<div class="gsep"></div><button class="gi" data-acc="logout">로그아웃</button>':'')+
+  '<div class="gsep"></div><button class="gi" data-acc="vlog">업데이트 내역</button>'+(vNew()?`<button class="gi strong" data-acc="vgo">새 버전 ${VN.build} · 지금 바꾸기</button>`:'')+`<div class="gver">버전 ${BUILD}</div>`;
+ m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport(),vlog:()=>vLog(),vgo:()=>vGo()})[k]()})}
 function closeGear(){const m=document.getElementById('gmenu');if(m)m.classList.remove('on')}
 const save=()=>{if(dirty){S.at=Date.now();dirty=false;pend=true;LS.set('sr_pend:'+(A.sub||''),true);if(signed()){clearTimeout(wt);wt=setTimeout(syncNow,1200)}}
  lsOK=LS.set(dk(),S);if(!signed())setSt(lsOK?'local':'none')};
@@ -109,7 +116,7 @@ document.addEventListener('pointerdown',e=>{if(!signed()||tokOK()||A.fail||!gisR
  if(Date.now()-(LS.get('sr_silent',0))<60000)return;LS.set('sr_silent',Date.now());authGo('none','none')},true);
 addEventListener('focus',()=>{if(signed()&&tokOK())syncNow()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&signed()&&tokOK())syncNow()});
-addEventListener('beforeunload',e=>{if(signed()&&pend){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(signed()&&pend&&!window.__vgo){e.preventDefault();e.returnValue=''}});
 let toastT=0;function toastMsg(m){let e=document.getElementById('toast');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3500)}
 const $=q=>document.querySelector(q);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,7 +137,9 @@ const ed=(id,f,v,cls,ph)=>edit&&edit.id===id&&edit.f===f?`<div class="${cls} ein
 function tk(t){const ur=!t.dn&&t.w==='me'&&urgent(t.due);const c=t.dn?'#d0d0cc':(t.w==='me'?'#1f1f1f':'#b5b5b0');
  return `<div data-tk="${t.id}" class="tk ${t.dn?'dn':''} ${t.id===flash?'new':''}" style="border-left-color:${c}"><button class="del" data-del="${t.id}" title="지우기">✕</button><div class="lc"><div class="cb" data-d="${t.id}">${t.dn?'✓':''}</div><div class="hdl" data-h="${t.id}" title="끌어서 옮기기">≡</div></div><div>
  ${ed(t.id,'t',t.t,'t','제목')}${ed(t.id,'x',t.x,'x','상세 적기')}${ed(t.id,'nx',t.nx,'nx','→ 다음 행동')}
- <div class="ft"><span class="who ${t.w==='me'&&!t.dn?'me':''}" data-w="${t.id}">${t.dn?'끝':LAB[t.w]}</span>${(t.due?`<span class="due ${t.fx?'fx':''} ${ur?'ur':''}" data-du="${t.id}">${t.fx?'◆':'◇'} ${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`))}<span class="src">${esc(t.src||'')}</span></div></div></div>`}
+ <div class="ft"><span class="who ${t.w==='me'&&!t.dn?'me':''}" data-w="${t.id}">${t.dn?'끝':LAB[t.w]}</span>${(t.due?`<span class="due ${t.fx?'fx':''} ${ur?'ur':''}" data-du="${t.id}">${t.fx?'◆':'◇'} ${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`))}<span class="src">${esc(t.src||'')}</span><span class="cd" data-cd="${t.id}" title="작성일 · 누르면 기준일 바꾸기">${esc(cdTxt(t.cd))}</span></div></div></div>`}
+function cdOf(t){const n=Number(t.id);return iso(n>1e14&&n<1e16?new Date(n/100):new Date())}
+function cdTxt(v){const d=dv(v);return d?(d.getMonth()+1)+'/'+d.getDate():''}
 function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 아래 + 칸에 건 이름을 적고 Enter</span>';$('#board').innerHTML='';$('#qato').innerHTML='';return}
  const ah=new Set(open(c.id).filter(t=>t.st>c.cur).map(t=>t.st));
  const kind=i=>i<c.cur?'f':(i===c.cur?'c':(ah.has(i)?'a':'t'));
@@ -171,7 +180,7 @@ function mapR(){const m=$('#map');if(!S.cases.length){m.innerHTML='<div class="n
   h+=`<div class="mr"><div class="cnt">${chips(op)||'<span class="tg">없음</span>'}</div>${nx?`<div class="nx2 ${urgent(iso(nx))?'ur':''}">가장 빠른 기한 ${dueTxt(iso(nx))}</div>`:''}</div></div>`});
  m.innerHTML=h}
 function viewR(){document.body.dataset.v=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));try{localStorage.setItem('sr_view',view)}catch(e){}}
-function render(){save();viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();
+function render(){S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});save();viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();
  const e=document.querySelector('.ein');if(e){e.focus();const r=document.createRange();r.selectNodeContents(e);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
  const di=document.querySelector('[data-due]');if(di){di.focus();di.select()}}
 const T=id=>S.tasks.find(x=>x.id==id);
@@ -189,6 +198,7 @@ function bind(){
  document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.go;pg=+e.dataset.gst<5?0:1;view='case';render()});
  document.querySelectorAll('#board .hdl').forEach(h=>{h.onpointerdown=armDrag;h.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})});
  document.querySelectorAll('[data-du]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.du,e)});
+ document.querySelectorAll('[data-cd]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.cd,e,'cd')});
  document.querySelectorAll('[data-due]').forEach(e=>{let done=false;const sv=()=>{if(done)return;done=true;const t=T(e.dataset.due);if(t.due!==e.value.trim()){snap();t.due=e.value.trim();t.fx=0}edit=null;render()};
   e.onkeydown=ev=>{if(ev.key==='Enter')sv();if(ev.key==='Escape'){done=true;edit=null;render()}};e.onblur=sv});
  document.querySelectorAll('.ec[data-eid]').forEach(e=>e.onclick=()=>{if(Date.now()-justDragged<300)return;edit={id:+e.dataset.eid,f:e.dataset.ef};render()});
@@ -202,7 +212,7 @@ function bind(){
  document.querySelectorAll('[data-addn]').forEach(e=>e.onclick=()=>{const c=C(),i=+e.dataset.addn;c.notes=c.notes||{};c.notes[i]=c.notes[i]||[];c.notes[i].push('');edit={id:'n'+i+'_'+(c.notes[i].length-1)};render()});
  document.querySelectorAll('[data-a]').forEach(e=>e.onkeydown=ev=>{if(ev.key==='Enter'&&e.value.trim()){add(e.value,+e.dataset.a);const st=e.dataset.a;render();document.querySelector(`[data-a="${st}"]`).focus()}});
 }
-function add(txt,st){const c=C();if(!c)return;snap();if(st===undefined)st=c.cur;const t={id:uid(),c:c.id,st,w:'me',t:txt.trim(),x:'',nx:'',due:'',fx:0,src:'',dn:false};S.tasks.push(t);flash=t.id}
+function add(txt,st){const c=C();if(!c)return;snap();if(st===undefined)st=c.cur;const t={id:uid(),c:c.id,st,w:'me',t:txt.trim(),x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())};S.tasks.push(t);flash=t.id}
 let justDragged=0;
 function armDrag(ev){if(ev.button>0)return;ev.preventDefault();const card=ev.currentTarget.closest('.tk');startDrag(+card.dataset.tk,card,ev)}
 function startDrag(id,card,ev){const r=card.getBoundingClientRect();
@@ -231,7 +241,8 @@ $('#newcase').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.value.trim()){snap()
 document.addEventListener('keydown',ev=>{const tag=document.activeElement.tagName,ce=document.activeElement.isContentEditable;
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!(tag==='INPUT'&&document.activeElement.value)&&!ce){ev.preventDefault();const u=undo.pop();if(u){S=JSON.parse(u);dirty=true;edit=null;render()}return}
  if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&tag!=='INPUT'&&!ce){ev.preventDefault();$('#qa').focus()}});
-pg=C()&&C().cur<5?0:1;render();
+pg=C()&&C().cur<5?0:1;let vBack=null;try{vBack=JSON.parse(sessionStorage.getItem('sr_back')||'null');sessionStorage.removeItem('sr_back')}catch(e){}
+if(vBack&&Date.now()-vBack.at<120000&&(vBack.pg===0||vBack.pg===1))pg=vBack.pg;render();if(vBack&&vBack.y)setTimeout(()=>scrollTo(0,vBack.y),50);
 setSt(signed()?(tokOK()?'busy':'wait'):(lsOK?'local':'none'));gisLoad();if(signed()&&tokOK())syncNow();
 const doExport=()=>{const d=new Date(),n=d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
  const b=new Blob([JSON.stringify({app:'suju-route',v:1,cases:S.cases,tasks:S.tasks},null,1)],{type:'application/json'});
@@ -242,14 +253,14 @@ addEventListener('keydown',ev=>{if(ev.key==='Escape')closeGear()});
 $('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const r=new FileReader();
  r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){toastMsg('파일을 못 읽었어');return}
   if(!okDoc(d)){toastMsg('이 앱에서 내보낸 파일이 아니야');return}
-  const nc=d.cases.filter(c=>c&&c.id&&!S.cases.some(x=>x.id===c.id)),nt=d.tasks.filter(t=>t&&t.id!=null&&!S.tasks.some(x=>String(x.id)===String(t.id)));
+  const nc=d.cases.filter(c=>c&&c.id&&!S.cases.some(x=>x.id===c.id)),nt=d.tasks.filter(t=>t&&t.id!=null&&!S.tasks.some(x=>String(x.id)===String(t.id)));nt.forEach(t=>{if(!t.cd)t.cd=iso(new Date())});
   if(!nc.length&&!nt.length){toastMsg('새로 넣을 건 · 할 일이 없어(이미 다 있음)');return}
   snap();S.cases=S.cases.concat(nc);S.tasks=S.tasks.concat(nt);if(nc[0]){S.sel=nc[0].id;pg=nc[0].cur<5?0:1}render();toastMsg('건 '+nc.length+'개 · 할 일 '+nt.length+'개 가져왔어')};
  r.readAsText(f)};
 
 let DP=null;
 const CHEV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
-function openDP(id,anchor){const t=T(id);if(!t)return;
+function openDP(id,anchor,f){const t=T(id);if(!t)return;f=f||'due';
  if(!DP){const bk=document.createElement('div');bk.className='dpback';const el=document.createElement('div');el.className='dp';el.setAttribute('role','dialog');
   el.innerHTML='<div class="dph"><div class="dps"><button type="button" class="nav" data-m="-12" aria-label="1년 전">'+CHEV('M12.5 5l-7 7 7 7M19 5l-7 7 7 7')+'</button><button type="button" class="nav" data-m="-1" aria-label="이전 달">'+CHEV('M15 5l-7 7 7 7')+'</button></div>'+
    '<div style="text-align:center"><div class="dpl"></div><div class="dpt"></div></div>'+
@@ -261,16 +272,16 @@ function openDP(id,anchor){const t=T(id);if(!t)return;
   el.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{const k=DP.y*12+DP.m+Number(b.dataset.m);DP.y=Math.floor(k/12);DP.m=k-DP.y*12;drawDP()});
   el.querySelector('[data-a="close"]').onclick=()=>closeDP();
   el.querySelector('[data-a="today"]').onclick=()=>{const n=new Date();DP.y=n.getFullYear();DP.m=n.getMonth();drawDP()};
-  el.querySelector('[data-a="clear"]').onclick=()=>{const t=T(DP.id);if(t&&t.due){snap();t.due='';t.fx=0}closeDP();render()};
+  el.querySelector('[data-a="clear"]').onclick=()=>{const t=T(DP.id);if(DP.f==='due'&&t&&t.due){snap();t.due='';t.fx=0}closeDP();render()};
  }
- const d=dv(t.due),n=new Date();DP.id=id;DP.y=d?d.getFullYear():n.getFullYear();DP.m=d?d.getMonth():n.getMonth();
- DP.el.querySelector('.dpl').textContent=t.t;DP.el.querySelector('[data-a="clear"]').style.display=t.due?'':'none';
+ const d=dv(t[f]),n=new Date();DP.id=id;DP.f=f;DP.y=d?d.getFullYear():n.getFullYear();DP.m=d?d.getMonth():n.getMonth();
+ DP.el.querySelector('.dpl').textContent=(f==='cd'?'작성일 · ':'')+t.t;DP.el.querySelector('[data-a="clear"]').style.display=f==='due'&&t.due?'':'none';
  drawDP();DP.bk.classList.add('on');DP.el.classList.add('on');placeDP(anchor)}
 function placeDP(a){const el=DP.el;if(!a){el.style.left=(innerWidth-el.offsetWidth)/2+'px';el.style.top='120px';return}
  const r=a.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;let x=r.left,y=r.bottom+6;
  if(x+w>innerWidth-8)x=innerWidth-8-w;if(x<8)x=8;if(y+h>innerHeight-8)y=Math.max(8,r.top-6-h);
  el.style.left=x+'px';el.style.top=y+'px'}
-function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t.due)):'',todayS=iso(new Date());
+function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t[DP.f])):'',todayS=iso(new Date());
  DP.el.querySelector('.dpt').textContent=y+'년 '+(m+1)+'월';
  const n0=new Date();DP.el.querySelector('[data-a="today"]').classList.toggle('away',y!==n0.getFullYear()||m!==n0.getMonth());
  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();let h='';
@@ -278,8 +289,43 @@ function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t.due)):'',todayS=
  for(let d=1;d<=n;d++){const ds=y+'-'+p2(m+1)+'-'+p2(d),w=(first+d-1)%7;h+=`<button type="button" data-d="${d}" class="${w===0?'sun':w===6?'sat':''}${ds===todayS?' today':''}${ds===cur?' on':''}">${d}</button>`}
  for(let k=first+n;k<42;k++)h+='<span></span>';
  const g=DP.el.querySelector('.dpg');g.innerHTML=h;
- g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=T(DP.id);const v=DP.y+'-'+p2(DP.m+1)+'-'+p2(+b.dataset.d);if(t&&iso(dv(t.due))!==v){snap();t.due=v;t.fx=0}closeDP();render()})}
+ g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=T(DP.id);const v=DP.y+'-'+p2(DP.m+1)+'-'+p2(+b.dataset.d);if(t&&iso(dv(t[DP.f]))!==v){snap();t[DP.f]=v;if(DP.f==='due')t.fx=0}closeDP();render()})}
 function closeDP(){if(!DP)return;DP.bk.classList.remove('on');DP.el.classList.remove('on')}
 document.addEventListener('scroll',()=>{if(DP&&DP.el.classList.contains('on'))closeDP()},true);addEventListener('resize',()=>{if(DP)closeDP()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DP&&DP.el.classList.contains('on')){ev.stopPropagation();closeDP()}},true);
+
+/* ───────── 새 버전 처리 (수주 보드와 같은 규칙, 12/23 승훈 "뭘 시킨 게 없는데 왜 자꾸 업데이트창이 뜨냐, 한 번 뜨면 되지") ─────────
+ ① 쓰는 중에 새 버전이 나오면 창 없이 톱니에 작은 점 + 메뉴에 [지금 바꾸기]
+ ② 다음에 열 때 저절로: 새로 고침 · 1시간 넘게 안 보다 돌아옴 · 3시간 손 안 댐. 치던 글 · 열린 창 · 못 올린 자료가 있으면 안 바꿈
+ ③ 바뀐 내역은 한 창으로 한 번, 하루 한 번까지(못 본 건 다음 날 모아서). 지난 건 톱니 > 업데이트 내역
+ ④ ver.json need 가 지금 버전보다 높을 때만 화면을 막고 [업데이트]
+ ⑤ 바꿔도 보던 건 · 탭 · 쪽 · 굴린 자리 그대로 */
+var VN=null,vHid=document.hidden?Date.now():0,vAway=0,vAct=Date.now(),vHand=0;
+function vNew(){return !!VN&&VN.build>BUILD}
+function vDirty(){if(edit||(DP&&DP.el.classList.contains('on'))||document.getElementById('vbox'))return true;const m=document.getElementById('gmenu');if(m&&m.classList.contains('on'))return true;
+ const a=document.activeElement;return !!a&&(a.isContentEditable||(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='file'&&String(a.value||'').trim()!==''))}
+function vGo(){try{save()}catch(e){}window.__vgo=1;try{sessionStorage.setItem('sr_back',JSON.stringify({at:Date.now(),pg,y:scrollY}))}catch(e){}
+ setTimeout(()=>location.replace(location.pathname+'?v='+(VN?VN.build:BUILD)),80)}
+function vList(from,to){let h='';for(let n=to;n>from;n--)if(NOTES[n])h+=`<div class="vv"><b>버전 ${n}</b><ol>${NOTES[n].map(t=>'<li>'+esc(t)+'</li>').join('')}</ol></div>`;return h}
+function vBox(title,sub,html,btn,lock,onBtn){const d=document.createElement('div');d.id='vbox';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML=`<div class="vb"><strong>${esc(title)}</strong>${sub?`<span>${esc(sub)}</span>`:''}<div class="vn">${html}</div><button type="button" class="vok">${esc(btn)}</button></div>`;document.body.appendChild(d);
+ const b=d.querySelector('.vok');const off=()=>{document.removeEventListener('keydown',key,true);d.remove()};
+ const key=e=>{if(lock){if(!d.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();b.focus()}return}if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();off()}};
+ document.addEventListener('keydown',key,true);d.addEventListener('click',e=>{if(lock&&e.target!==b)return;if(e.target===d||e.target===b){if(onBtn)onBtn(b);else off()}});b.focus();return d}
+function vLog(){vBox('업데이트 내역','지금 버전 '+BUILD+(vNew()?' · 새 버전 '+VN.build+' 있음':''),vList(0,BUILD),'닫기')}
+function vOnce(){const t=iso(new Date()),has=S.cases.length>0||S.tasks.length>0;let s=LS.get('sr_seen',null);
+ if(!s||typeof s!=='object')s={b:has?BUILD-1:BUILD,d:''};
+ if(has&&s.d===t)return;
+ const H=has?vList(s.b||0,BUILD):'';LS.set('sr_seen',{b:Math.max(s.b||0,BUILD),d:H?t:(s.d||'')});if(!H)return;
+ vBox('새 버전으로 바뀌었어','바뀐 것은 한 번만 보여 줄게. 지난 것은 톱니 > 업데이트 내역에 있어.',H,'확인')}
+function vGate(){if(document.getElementById('vbox'))return;try{save()}catch(e){}
+ vBox('새 버전으로 바꿔야 해','이번에는 자료 모양이 바뀌어서, 바꿔야 이어서 쓸 수 있어. 써 둔 내용은 그대로 남아.','','업데이트',true,b=>{b.disabled=true;b.textContent='여는 중…';LS.set('sr_seen',{b:VN.build,d:iso(new Date())});vGo()})}
+function vAuto(){if(!vNew()||vDirty()||(signed()&&pend))return;const t=Date.now(),gone=vHid?t-vHid:vHand?0:vAway;if(gone>=60*60000||t-vAct>=180*60000)vGo()}
+function checkVer(){if(location.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
+ fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(!v||!(v.build>0))return;const was=vNew();VN=v;
+  if((v.need||0)>BUILD){vGate();return}if(vNew()!==was)paintAcct();vAuto()}).catch(()=>{})}
+['pointerdown','keydown','wheel','touchstart'].forEach(k=>addEventListener(k,()=>{vAct=Date.now();vHand=1},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)vHid=Date.now();else{vAway=vHid?Date.now()-vHid:0;vHid=0;vHand=0;checkVer()}});
+setInterval(checkVer,120000);addEventListener('focus',checkVer);
+vOnce();checkVer();
 }
