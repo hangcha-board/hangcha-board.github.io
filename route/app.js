@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=11;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=12;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -12,7 +12,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  8:['작성일을 조금 더 위로: 글자 윗선을 체크 칸 윗선에 맞춤'],
  9:['왼쪽 목록을 수주 보드 왼쪽 목록 모양으로'],
  10:['왼쪽 목록에서 수주 보드 업체를 모두 뺐습니다. 노선도에 직접 만든 것만 업체 > PO 형식으로 보입니다','굵은 제목은 PO 번호 대신 모델 (n대), PO 번호는 아랫줄입니다','+ 업체 추가하기 · + PO 로 목록에서 바로 추가하고, 두 번 누르면 이름을 고칩니다','"간단 버전 목록"과 "PO에 안 이은 노선도"를 없앴습니다'],
- 11:['접어 둔 왼쪽 목록은 손잡이를 눌러야만 펼쳐집니다. 마우스를 올려도 저절로 나타나지 않습니다']};
+ 11:['접어 둔 왼쪽 목록은 손잡이를 눌러야만 펼쳐집니다. 마우스를 올려도 저절로 나타나지 않습니다'],
+ 12:['브라우저의 뒤로 가기를 누르면 바로 전 화면으로 돌아갑니다. 열어 둔 창(달력 · 설정 · 업데이트 내역)은 뒤로 가기로 닫힙니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -40,7 +41,7 @@ function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.clas
   (signed()?'<div class="gsep"></div><button class="gi" data-acc="logout">로그아웃</button>':'')+
   '<div class="gsep"></div><button class="gi" data-acc="vlog">업데이트 내역</button>'+(vNew()?`<button class="gi strong" data-acc="vgo">새 버전 ${VN.build} · 지금 바꾸기</button>`:'')+`<div class="gver">버전 ${BUILD}</div>`;
  m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport(),vlog:()=>vLog(),vgo:()=>vGo()})[k]()})}
-function closeGear(){const m=document.getElementById('gmenu');if(m)m.classList.remove('on')}
+function closeGear(){const m=document.getElementById('gmenu');if(m&&m.classList.contains('on')){m.classList.remove('on');hist()}}
 const save=()=>{if(dirty){S.at=Date.now();dirty=false;pend=true;LS.set('sr_pend:'+(A.sub||''),true);if(signed()){clearTimeout(wt);wt=setTimeout(syncNow,1200)}}
  lsOK=LS.set(dk(),S);if(!signed())setSt(lsOK?'local':'none')};
 const snap=()=>{dirty=true;undo.push(JSON.stringify(S));if(undo.length>80)undo.shift()};
@@ -166,7 +167,7 @@ function edCo(host,k){const R=SL.tree(S.cases).find(x=>x.k===k);if(!R)return;inl
 function newPo(co){snap();const id='c'+uid().toString(36),k=SL.key(co),c={id,co,n:'',s:'',cur:0,notes:{}};let at=-1;S.cases.forEach((x,i)=>{if(SL.key(SL.parts(x).co)===k)at=i});if(at<0)S.cases.push(c);else S.cases.splice(at+1,0,c);
  S.sel=id;view='case';pg=0;edit=null;delete slFd[k];slSec=0;render();edRow(id,'n',1)}
 function addCo(){slSec=0;slAdd=1;sideR();const h=$('#sl-newco');h.scrollIntoView({block:'nearest'});inl(h,'',FPH.co+' 적고 Enter',(v,next)=>{slAdd=0;if(v)newPo(v);else render()})}
-let slKey=false;
+let slKey=false,slGo=0;
 $('.sl').addEventListener('click',ev=>{const q=a=>ev.target.closest('['+a+']'),v=(e,a)=>e.getAttribute(a);let e;
  if(q('data-side')||ev.target.closest('.sl-gp')){slFold();return}
  if(q('data-addco')){addCo();return}
@@ -188,7 +189,7 @@ addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shi
  if(!/^Arrow(Up|Down|Left|Right)$/.test(ev.key)||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.isComposing)return;
  if(inp&&!(a.id==='qa'&&!a.value))return;if(!slKey&&!(a&&a.closest&&a.closest('.sl')))return;if(document.getElementById('vbox')||(DP&&DP.el.classList.contains('on')))return;
  const R=[...document.querySelectorAll('.sl [data-nav]')],cu=R.find(x=>x.classList.contains('cur'))||R.find(x=>x.classList.contains('on'))||R[0],i=R.indexOf(cu);if(!cu)return;ev.preventDefault();
- const go=x=>{if(!x||x===cu)return;x.click();const n=$('.sl :is(.cur,.on)');if(n)n.scrollIntoView({block:'nearest'})},co=cu.dataset.co;
+ const go=x=>{if(!x||x===cu)return;const t=Date.now();hKey=t-slGo<1500?1:0;slGo=t;x.click();hKey=0;const n=$('.sl :is(.cur,.on)');if(n)n.scrollIntoView({block:'nearest'})},co=cu.dataset.co;
  if(ev.key==='ArrowDown')go(R[i+1]);else if(ev.key==='ArrowUp')go(R[i-1]);
  else if(ev.key==='ArrowRight'){if(co!==undefined){if(slFd[co])foldCo(co);else go(R[i+1])}}
  else if(co!==undefined){if(!slFd[co])foldCo(co)}
@@ -251,7 +252,28 @@ function mapR(){const m=$('#map');let R=SL.tree(S.cases),co=selCo===null?null:R.
   h+=`<div class="mr"><div class="cnt">${chips(op)||'<span class="tg">없음</span>'}</div>${nx?`<div class="nx2 ${urgent(iso(nx))?'ur':''}">가장 빠른 기한 ${dueTxt(iso(nx))}</div>`:''}</div></div>`});
  m.innerHTML=h}
 function viewR(){document.body.dataset.v=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));try{localStorage.setItem('sr_view',view)}catch(e){}}
-function render(){if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});save();viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();
+/* ───────── 뒤로 가기 = 바로 전 화면 (12/27 승훈 "어떤 창을 켜든 뭐하든 바로 전화면으로 돌아오게") ─────────
+ * 화면(보기 · 업체 · 노선도 · 쪽)이 바뀌거나 창(톱니 · 달력 · 내역)이 뜰 때마다 브라우저 방문 기록에 한 칸. 주소는 안 바뀜.
+ * 창을 ✕ · Esc 로 닫으면 그 칸은 빈 칸(dup) → 다음 화면이 그 자리를 쓰고, 뒤로 가기 때는 건너뜀. 지워진 노선도도 건너뜀 */
+let HC=null,hOff=1,hKey=0,DP=null;
+const scr=()=>JSON.stringify(view==='all'?['all',selCo]:['case',(C()||{}).id||'',pg]);
+const popNow=()=>{const b=document.getElementById('vbox');if(b)return b.dataset.lock?'':'box';if(DP&&DP.el.classList.contains('on'))return 'dp';const m=document.getElementById('gmenu');return m&&m.classList.contains('on')?'gear':''};
+const scY=()=>['.main','.sl-sc'].map(q=>{const e=$(q);return e?e.scrollTop:0}).concat(scrollY);
+const toY=y=>{if(!y)return;['.main','.sl-sc'].forEach((q,i)=>{const e=$(q);if(e)e.scrollTop=y[i]});scrollTo(0,y[2])};
+function hSet(o,push){HC=Object.assign({sr:1,p:'',dup:0},o);try{history[push?'pushState':'replaceState'](HC,'')}catch(e){}}
+function hist(y){if(hOff)return;const k=scr(),p=popNow();if(k===HC.k&&p===HC.p)return;
+ if(k===HC.k){if(p&&!HC.p&&!HC.dup)hSet({i:HC.i+1,k,p},1);else hSet({i:HC.i,k,p,dup:p?0:1});return}
+ if(HC.p||HC.dup||hKey)hSet({i:HC.i,k,p});else{hSet(Object.assign({},HC,{y:y||scY()}));hSet({i:HC.i+1,k,p},1)}}
+function hGo(t){let a;try{a=JSON.parse(t.k)}catch(e){return false}
+ if(a[0]==='all'){if(a[1]!==null&&!SL.tree(S.cases).some(x=>x.k===a[1]))return false;view='all';selCo=a[1]}
+ else{if(a[1]&&!S.cases.some(c=>c.id===a[1]))return false;view='case';if(a[1])S.sel=a[1];pg=a[2]}
+ edit=null;render();toY(t.y);return true}
+addEventListener('popstate',e=>{const t=e.state;if(!t||!t.sr||!HC)return;const was=HC,had=popNow(),d=t.i<was.i?-1:1;hOff=1;
+ closeGear();closeDP();{const b=document.getElementById('vbox');if(b&&!b.dataset.lock&&b.off)b.off()}
+ let ok=true;const same=t.k===scr();if(same){if(inlEnd||edit){edit=null;render()}ok=!!had&&!t.p}else ok=hGo(t);
+ HC=t;hOff=0;if(!ok)history.go(d)});
+function hInit(){try{history.scrollRestoration='manual'}catch(e){}const t=history.state,n=(performance.getEntriesByType('navigation')[0]||{}).type;hOff=1;if(t&&t.sr&&n==='back_forward')hGo(t);hOff=0;hSet({i:t&&t.sr?t.i:0,k:scr()})}
+function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});save();viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
  const e=document.querySelector('.ein');if(e){e.focus();const r=document.createRange();r.selectNodeContents(e);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
  const di=document.querySelector('[data-due]');if(di){di.focus();di.select()}}
 const T=id=>S.tasks.find(x=>x.id==id);
@@ -317,7 +339,7 @@ setSt(signed()?(tokOK()?'busy':'wait'):(lsOK?'local':'none'));gisLoad();if(signe
 const doExport=()=>{const d=new Date(),n=d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
  const b=new Blob([JSON.stringify({app:'suju-route',v:1,cases:S.cases,tasks:S.tasks},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='route-todo_'+n+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
-$('#gear').onclick=ev=>{ev.stopPropagation();paintAcct();$('#gmenu').classList.toggle('on')};
+$('#gear').onclick=ev=>{ev.stopPropagation();paintAcct();$('#gmenu').classList.toggle('on');hist()};
 document.addEventListener('pointerdown',ev=>{const m=$('#gmenu');if(m&&m.classList.contains('on')&&!ev.target.closest('#gmenu,#gear'))closeGear()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeGear()});
 $('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const r=new FileReader();
@@ -328,7 +350,6 @@ $('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)ret
   snap();S.cases=S.cases.concat(nc);S.tasks=S.tasks.concat(nt);if(nc[0]){S.sel=nc[0].id;pg=nc[0].cur<5?0:1}render();toastMsg('노선도 '+nc.length+'개 · 할 일 '+nt.length+'개를 가져왔습니다')};
  r.readAsText(f)};
 
-let DP=null;
 const CHEV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
 function openDP(id,anchor,f){const t=T(id);if(!t)return;f=f||'due';
  if(!DP){const bk=document.createElement('div');bk.className='dpback';const el=document.createElement('div');el.className='dp';el.setAttribute('role','dialog');
@@ -346,7 +367,7 @@ function openDP(id,anchor,f){const t=T(id);if(!t)return;f=f||'due';
  }
  const d=dv(t[f]),n=new Date();DP.id=id;DP.f=f;DP.y=d?d.getFullYear():n.getFullYear();DP.m=d?d.getMonth():n.getMonth();
  DP.el.querySelector('.dpl').textContent=(f==='cd'?'작성일 · ':'')+t.t;DP.el.querySelector('[data-a="clear"]').style.display=f==='due'&&t.due?'':'none';
- drawDP();DP.bk.classList.add('on');DP.el.classList.add('on');placeDP(anchor)}
+ drawDP();DP.bk.classList.add('on');DP.el.classList.add('on');placeDP(anchor);hist()}
 function placeDP(a){const el=DP.el;if(!a){el.style.left=(innerWidth-el.offsetWidth)/2+'px';el.style.top='120px';return}
  const r=a.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;let x=r.left,y=r.bottom+6;
  if(x+w>innerWidth-8)x=innerWidth-8-w;if(x<8)x=8;if(y+h>innerHeight-8)y=Math.max(8,r.top-6-h);
@@ -360,7 +381,7 @@ function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t[DP.f])):'',today
  for(let k=first+n;k<42;k++)h+='<span></span>';
  const g=DP.el.querySelector('.dpg');g.innerHTML=h;
  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=T(DP.id);const v=DP.y+'-'+p2(DP.m+1)+'-'+p2(+b.dataset.d);if(t&&iso(dv(t[DP.f]))!==v){snap();t[DP.f]=v;if(DP.f==='due')t.fx=0}closeDP();render()})}
-function closeDP(){if(!DP)return;DP.bk.classList.remove('on');DP.el.classList.remove('on')}
+function closeDP(){if(!DP||!DP.el.classList.contains('on'))return;DP.bk.classList.remove('on');DP.el.classList.remove('on');hist()}
 document.addEventListener('scroll',()=>{if(DP&&DP.el.classList.contains('on'))closeDP()},true);addEventListener('resize',()=>{if(DP)closeDP()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DP&&DP.el.classList.contains('on')){ev.stopPropagation();closeDP()}},true);
 
@@ -379,9 +400,9 @@ function vGo(){try{save()}catch(e){}window.__vgo=1;try{sessionStorage.setItem('s
 function vList(from,to){let h='';for(let n=to;n>from;n--)if(NOTES[n])h+=`<div class="vv"><b>버전 ${n}</b><ol>${NOTES[n].map(t=>'<li>'+esc(t)+'</li>').join('')}</ol></div>`;return h}
 function vBox(title,sub,html,btn,lock,onBtn){const d=document.createElement('div');d.id='vbox';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  d.innerHTML=`<div class="vb"><strong>${esc(title)}</strong>${sub?`<span>${esc(sub)}</span>`:''}<div class="vn">${html}</div><button type="button" class="vok">${esc(btn)}</button></div>`;document.body.appendChild(d);
- const b=d.querySelector('.vok');const off=()=>{document.removeEventListener('keydown',key,true);d.remove()};
+ const b=d.querySelector('.vok');const off=()=>{document.removeEventListener('keydown',key,true);d.remove();hist()};d.off=off;if(lock)d.dataset.lock=1;
  const key=e=>{if(lock){if(!d.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();b.focus()}return}if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();off()}};
- document.addEventListener('keydown',key,true);d.addEventListener('click',e=>{if(lock&&e.target!==b)return;if(e.target===d||e.target===b){if(onBtn)onBtn(b);else off()}});b.focus();return d}
+ document.addEventListener('keydown',key,true);d.addEventListener('click',e=>{if(lock&&e.target!==b)return;if(e.target===d||e.target===b){if(onBtn)onBtn(b);else off()}});b.focus();hist();return d}
 function vLog(){vBox('업데이트 내역','지금 버전 '+BUILD+(vNew()?' · 새 버전 '+VN.build+' 있음':''),vList(0,BUILD),'닫기')}
 function vOnce(){const t=iso(new Date()),has=S.cases.length>0||S.tasks.length>0;let s=LS.get('sr_seen',null);
  if(!s||typeof s!=='object')s={b:has?BUILD-1:BUILD,d:''};
@@ -397,5 +418,5 @@ function checkVer(){if(location.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)
 ['pointerdown','keydown','wheel','touchstart'].forEach(k=>addEventListener(k,()=>{vAct=Date.now();vHand=1},{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)vHid=Date.now();else{vAway=vHid?Date.now()-vHid:0;vHid=0;vHand=0;checkVer()}});
 setInterval(checkVer,120000);addEventListener('focus',checkVer);
-vOnce();checkVer();
+hInit();vOnce();checkVer();
 }
