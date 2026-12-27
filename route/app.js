@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=18;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=19;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -19,7 +19,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  15:['기한 앞의 다이아몬드 표시를 없앴습니다. 날짜만 보입니다','내 차례는 빨간 테두리로 표시됩니다. 빨갛게 채워진 날짜는 내 차례 중 다음 근무일까지 끝낼 일입니다'],
  16:['할 일 적는 칸이 역마다 맨 위에 있습니다. 새로 적은 할 일은 그 칸 바로 아래에 들어갑니다','체크해서 끝낸 할 일은 역 칸 맨 아래로 내려갑니다. 체크를 풀면 다시 위쪽으로 돌아옵니다'],
  17:['회색으로 보이는 지난 기록을 역 칸 맨 아래로 내렸습니다. 지금 할 일이 먼저 보입니다'],
- 18:['할 일 적는 칸의 높이를 모든 역에서 똑같이 맞췄습니다']};
+ 18:['할 일 적는 칸의 높이를 모든 역에서 똑같이 맞췄습니다'],
+ 19:['할 일, 끝난 일, 지난 기록 모두 최근에 쓴 것이 위로 올라옵니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -235,8 +236,8 @@ function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 �
   b+=`<label class="add">+<input data-a="${i}" placeholder="여기에 적고 Enter"></label>`;
   const L=S.tasks.filter(t=>t.c===c.id&&t.st===i);b+=[...L.filter(t=>!t.dn),...L.filter(t=>t.dn)].map(tk).join('');   // 할 일 → 끝난 일 → 지난 기록
   const notes=(c.notes&&c.notes[i])||[];
-  b+=notes.map((n,j)=>edit&&edit.id==='n'+i+'_'+j?`<div class="fact ein" contenteditable="true" spellcheck="false" data-ph="기록 적기" data-note="${i}_${j}">${esc(n)}</div>`:`<div class="fact ec" data-note="${i}_${j}">${esc(n)}</div>`).join('');
   b+=`<button class="addn" data-addn="${i}">+ 기록</button>`;
+  b+=notes.map((n,j)=>edit&&edit.id==='n'+i+'_'+j?`<div class="fact ein" contenteditable="true" spellcheck="false" data-ph="기록 적기" data-note="${i}_${j}">${esc(n)}</div>`:`<div class="fact ec" data-note="${i}_${j}">${esc(n)}</div>`).reverse().join('');   // 최근 기록이 위
   h+=`<div class="col ${k}" data-st="${i}">${b}</div>`});
  $('#board').innerHTML=h;chFit();
  $('#qato').innerHTML=`→ <b>${esc(nm(c))}</b> · ${N(c.cur)} ${ST[c.cur][0]}`}
@@ -247,7 +248,7 @@ function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
  $('#rp').innerHTML=Object.keys(g).sort((a,b)=>rank(a)-rank(b)).map(k=>{const me=k.startsWith('d:');const dd=k.slice(2);
   const lab=me?(dd?dueTxt(dd):'기한 없음'):(k==='w:in'?'사내 답 기다리는 것':'고객사·미국법인 답 기다리는 것');
   return `<div class="grp"><div class="gh"><span class="tg ${me?'me':''}">${me?'내 차례':(k==='w:in'?'사내':'고객')}</span><span style="${me&&urgent(dd)?'color:var(--me)':''}">${lab}</span><span class="c">${g[k].length}개</span></div>`+
-  g[k].map(t=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t">${esc(t.t)}</div><div class="cn">${esc(nm(c))} · ${N(t.st)} ${ST[t.st][0]}</div></div><div class="w">${me?'':esc(t.due?dueTxt(t.due):'')}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
+  g[k].sort(newer).map(t=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t">${esc(t.t)}</div><div class="cn">${esc(nm(c))} · ${N(t.st)} ${ST[t.st][0]}</div></div><div class="w">${me?'':esc(t.due?dueTxt(t.due):'')}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
 function mapR(){const m=$('#map');let R=SL.tree(S.cases),co=selCo===null?null:R.find(x=>x.k===selCo);if(!co)selCo=null;const L=co?co.L:R.flatMap(x=>x.L);
  if(!L.length){m.innerHTML='<div class="note">아직 없습니다. 왼쪽 위 + 업체 추가하기를 눌러 업체와 PO를 적어 주세요. 여러 PC에서 같이 보려면 오른쪽 위 톱니바퀴에서 구글 로그인을 하세요.</div>';return}
  let h='<div class="mrow mhead"><div class="mn">'+(co?`<span class="hf" data-hco="1" title="누르면 고치기">${esc(co.n||'업체 확인 필요')}</span>`:'PO')+'</div>'+ST.map((s,i)=>`<div class="ms"><b>${N(i)} ${s[0]}</b></div>`).join('')+'<div class="mr">남은 일</div></div>';
@@ -282,7 +283,11 @@ addEventListener('popstate',e=>{const t=e.state;if(!t||!t.sr||!HC)return;const w
  let ok=true;const same=t.k===scr();if(same){if(inlEnd||edit){edit=null;render()}ok=!!had&&!t.p}else ok=hGo(t);
  HC=t;hOff=0;if(!ok)history.go(d)});
 function hInit(){try{history.scrollRestoration='manual'}catch(e){}const t=history.state,n=(performance.getEntriesByType('navigation')[0]||{}).type;hOff=1;if(t&&t.sr&&n==='back_forward')hGo(t);hOff=0;hSet({i:t&&t.sr?t.i:0,k:scr()})}
-function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});save();viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
+/* 최근에 쓴 것이 위 (12/27 승훈): 작성일 → 쓴 시각 순. 가져온 일은 쓴 시각이 없어 같은 날 안에서는 원래 순서대로 뒤에 */
+const wAt=t=>{const n=Number(t.id);return n>1e14&&n<1e16?n:0},newer=(a,b)=>(b.cd||'').localeCompare(a.cd||'')||wAt(b)-wAt(a);
+/* 버전 18 까지 아래로 쌓인 할 일을 한 번만 최근 순으로 바꿈. 그 뒤로는 새 일이 맨 위에 들어가고, 끌어서 바꾼 순서는 그대로 둠 */
+function ordOnce(){if(LS.get('sr_newest',0))return;LS.set('sr_newest',1);const b=S.tasks.map(t=>t.id).join();S.tasks.sort(newer);if(S.tasks.map(t=>t.id).join()!==b)dirty=true}
+function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});ordOnce();save();viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
  const e=document.querySelector('.ein');if(e){e.focus({preventScroll:cAt>=0});const r=document.createRange(),n=e.firstChild;r.selectNodeContents(e);if(cAt>=0&&n&&n.nodeType===3){r.setStart(n,Math.min(cAt,n.length));r.collapse(true)}else r.collapse(false);cAt=-1;const s=getSelection();s.removeAllRanges();s.addRange(r)}
  const di=document.querySelector('[data-due]');if(di){di.focus();di.select()}}
 const T=id=>S.tasks.find(x=>x.id==id);
