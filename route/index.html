@@ -4,24 +4,26 @@
 <meta name="robots" content="noindex">
 <title>할 일 노선도</title>
 <link rel="icon" href="../icons/icon-192.png">
-<link rel="stylesheet" href="app.css?v=8">
+<link rel="stylesheet" href="app.css?v=9">
+<link rel="stylesheet" href="rail.css?v=9">
 </head><body>
 <div class="top">
   <div class="ttl">수주 보드 · 할 일 노선도</div>
-  <div class="tabs"><button data-view="all">전체 노선도</button><button data-view="case">건 화면</button></div>
-  <label class="qa"><span class="k">N</span><input id="qa" placeholder="할 일을 적고 Enter — 고른 건의 지금 역에 들어갑니다"><span class="to" id="qato"></span></label>
+  <div class="tabs"><button data-view="all">전체 노선도</button><button data-view="case">PO 화면</button></div>
+  <label class="qa"><span class="k">N</span><input id="qa" placeholder="할 일을 적고 Enter — 고른 PO의 지금 역에 들어갑니다"><span class="to" id="qato"></span></label>
   <span class="sv" id="sv" hidden></span><div class="gwrap"><button class="gear" id="gear" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="gmenu" id="gmenu"></div></div>
 </div>
 <div class="wrap">
-  <aside class="side"><h3>건</h3><div id="cases"></div>
-    <label class="add addc">+<input id="newcase" placeholder="건 이름 적고 Enter"></label>
-    <input type="file" id="impf" accept=".json,application/json" hidden>
-    <div class="note">작은 노선 = RFQ→검수 9개 역 · 빨간 점 = 지금 역 · 점선 = 앞서 도는 역</div></aside>
+  <aside class="sl" aria-label="업체 · PO 목록"><div class="sl-sc"><div id="cases"></div>
+    <label class="sl-new">+<input id="newcase" placeholder="PO 없는 노선도: 이름 적고 Enter"></label></div>
+    <div class="sl-rz" title="끌어서 폭 조절 · 두 번 누르면 처음 폭"></div><button type="button" class="sl-gp" title="목록 접기 · 펼치기 (Ctrl+\)" aria-label="왼쪽 목록 접기 · 펼치기"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M5.5 2L2 6l3.5 4"/></svg></button>
+    <input type="file" id="impf" accept=".json,application/json" hidden></aside>
   <main class="main"><div class="map" id="map"></div><div class="hd" id="hd"></div><div class="board" id="board"></div>
-    <div class="note" id="help">건 누르기 → 맨 위 칸에 바로 커서(단축키 N) · 글을 누르면 바로 고치기(Enter 저장 · 상세는 Shift+Enter 줄바꿈 · Esc 취소) · 딱지 누르면 내 차례 → 사내 → 고객 · ≡ 손잡이를 잡고 끌어 순서·역 옮기기 · 카드 · 건 오른쪽 위 ✕ 지우기 · Ctrl+Z 되돌리기 · 역 이름 오른쪽 '여기를 지금 역으로' · 이 브라우저에 자동 저장</div></main>
-  <aside class="rp"><h3>모든 건 · 아직 안 끝난 일 전부</h3><div class="lg lgr"><span><i style="background:#1f1f1f"></i>검은 테 = 내 차례</span><span><i style="background:#b5b5b0"></i>회색 테 = 남 답 기다림</span><span><i style="background:var(--me)"></i>빨강 = 지금 역 · 내 차례 중 다음 근무일까지</span></div><div id="rp"></div></aside>
+    <div class="note" id="help">왼쪽에서 PO 누르기 → 맨 위 칸에 바로 커서(단축키 N) · 글을 누르면 바로 고치기(Enter 저장 · 상세는 Shift+Enter 줄바꿈 · Esc 취소) · 딱지 누르면 내 차례 → 사내 → 고객 · ≡ 손잡이를 잡고 끌어 순서·역 옮기기 · 카드 오른쪽 위 ✕ 지우기 · Ctrl+Z 되돌리기 · 역 이름 오른쪽 '여기를 지금 역으로' · 이 브라우저에 자동 저장</div></main>
+  <aside class="rp"><h3>모든 PO · 아직 안 끝난 일 전부</h3><div class="lg lgr"><span><i style="background:#1f1f1f"></i>검은 테 = 내 차례</span><span><i style="background:#b5b5b0"></i>회색 테 = 남 답 기다림</span><span><i style="background:var(--me)"></i>빨강 = 지금 역 · 내 차례 중 다음 근무일까지</span></div><div id="rp"></div></aside>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=8"></script>
+<script src="rail.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body></html>
