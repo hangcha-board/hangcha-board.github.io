@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=16;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=17;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -17,7 +17,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  13:['1~5 / 6~9 버튼과 맨 위 탭에서 지금 보고 있는 쪽은 검게 채워지고, 다른 쪽은 누를 수 있는 버튼으로 또렷하게 보입니다','카드 글이나 기록을 눌러 고칠 때 글자 자리 · 크기 · 줄바꿈이 누르기 전과 똑같습니다. 누른 글자 자리에 커서가 놓입니다'],
  14:['왼쪽 목록에서 지금 단계와 남은 일 수를 적은 줄을 없앴습니다'],
  15:['기한 앞의 다이아몬드 표시를 없앴습니다. 날짜만 보입니다','내 차례는 빨간 테두리로 표시됩니다. 빨갛게 채워진 날짜는 내 차례 중 다음 근무일까지 끝낼 일입니다'],
- 16:['할 일 적는 칸이 역마다 맨 위에 있습니다. 새로 적은 할 일은 그 칸 바로 아래에 들어갑니다','체크해서 끝낸 할 일은 역 칸 맨 아래로 내려갑니다. 체크를 풀면 다시 위쪽으로 돌아옵니다']};
+ 16:['할 일 적는 칸이 역마다 맨 위에 있습니다. 새로 적은 할 일은 그 칸 바로 아래에 들어갑니다','체크해서 끝낸 할 일은 역 칸 맨 아래로 내려갑니다. 체크를 풀면 다시 위쪽으로 돌아옵니다'],
+ 17:['회색으로 보이는 지난 기록을 역 칸 맨 아래로 내렸습니다. 지금 할 일이 먼저 보입니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -225,13 +226,13 @@ function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 �
  $('#board').style.gridTemplateColumns=vis.map(i=>'minmax(0,'+({f:'.75fr',c:'1.5fr',a:'1.5fr',t:'1fr'})[kind(i)]+')').join(' ');
  let h='';vis.forEach(i=>{h+=`<div class="nd ${kind(i)} ${i===0?'first':''} ${i===8?'last':''}"><i>${i+1}</i></div>`});
  vis.forEach(i=>{const k=kind(i),s=ST[i];
-  const bd=k==='f'?'<span class="bd f">끝</span>':k==='c'?'<span class="bd c">지금 여기</span>':k==='a'?'<span class="bd a">앞서 도는 일</span>':'';
+  const bd=k==='f'?'<span class="bd f">끝</span>':k==='c'?'<span class="bd c">지금 여기</span>':k==='a'?'<span class="bd a">앞서 도는 일</span>':'<span class="bd a" style="visibility:hidden" aria-hidden="true">·</span>';   // 딱지 없는 역도 한 줄 비워 적는 칸 높이를 맞춤
   let b=`<div class="ch"><b>${N(i)} ${s[0]}</b><span>${s[1]}</span>${bd}${k!=='c'?`<button class="mk" data-cur="${i}">여기를 지금 역으로</button>`:'<button class="mk" style="visibility:hidden" tabindex="-1" aria-hidden="true">·</button>'}</div>`;
   b+=`<label class="add">+<input data-a="${i}" placeholder="여기에 적고 Enter"></label>`;
+  const L=S.tasks.filter(t=>t.c===c.id&&t.st===i);b+=[...L.filter(t=>!t.dn),...L.filter(t=>t.dn)].map(tk).join('');   // 할 일 → 끝난 일 → 지난 기록
   const notes=(c.notes&&c.notes[i])||[];
   b+=notes.map((n,j)=>edit&&edit.id==='n'+i+'_'+j?`<div class="fact ein" contenteditable="true" spellcheck="false" data-ph="기록 적기" data-note="${i}_${j}">${esc(n)}</div>`:`<div class="fact ec" data-note="${i}_${j}">${esc(n)}</div>`).join('');
   b+=`<button class="addn" data-addn="${i}">+ 기록</button>`;
-  const L=S.tasks.filter(t=>t.c===c.id&&t.st===i);b+=[...L.filter(t=>!t.dn),...L.filter(t=>t.dn)].map(tk).join('');   // 끝난 일은 맨 아래
   h+=`<div class="col ${k}" data-st="${i}">${b}</div>`});
  $('#board').innerHTML=h;
  $('#qato').innerHTML=`→ <b>${esc(nm(c))}</b> · ${N(c.cur)} ${ST[c.cur][0]}`}
@@ -326,7 +327,7 @@ function startDrag(id,card,ev){const r=card.getBoundingClientRect();
   const col=[...document.querySelectorAll('#board .col')].find(c=>{const b=c.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right});
   document.querySelectorAll('.col.dz').forEach(c=>c.classList.remove('dz'));if(!col)return;col.classList.add('dz');
   const cards=[...col.querySelectorAll('.tk')];const before=cards.find(c=>{const b=c.getBoundingClientRect();return e.clientY<b.top+b.height/2});
-  const tgt=before||null;
+  const tgt=before||col.querySelector('.fact,.addn');
   if(ph.nextElementSibling===tgt&&ph.parentElement===col)return;
   const first=new Map(cards.map(c=>[c,c.getBoundingClientRect().top]));
   col.insertBefore(ph,tgt);
