@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=15;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=16;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -16,7 +16,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  12:['브라우저의 뒤로 가기를 누르면 바로 전 화면으로 돌아갑니다. 열어 둔 창(달력 · 설정 · 업데이트 내역)은 뒤로 가기로 닫힙니다'],
  13:['1~5 / 6~9 버튼과 맨 위 탭에서 지금 보고 있는 쪽은 검게 채워지고, 다른 쪽은 누를 수 있는 버튼으로 또렷하게 보입니다','카드 글이나 기록을 눌러 고칠 때 글자 자리 · 크기 · 줄바꿈이 누르기 전과 똑같습니다. 누른 글자 자리에 커서가 놓입니다'],
  14:['왼쪽 목록에서 지금 단계와 남은 일 수를 적은 줄을 없앴습니다'],
- 15:['기한 앞의 다이아몬드 표시를 없앴습니다. 날짜만 보입니다','내 차례는 빨간 테두리로 표시됩니다. 빨갛게 채워진 날짜는 내 차례 중 다음 근무일까지 끝낼 일입니다']};
+ 15:['기한 앞의 다이아몬드 표시를 없앴습니다. 날짜만 보입니다','내 차례는 빨간 테두리로 표시됩니다. 빨갛게 채워진 날짜는 내 차례 중 다음 근무일까지 끝낼 일입니다'],
+ 16:['할 일 적는 칸이 역마다 맨 위에 있습니다. 새로 적은 할 일은 그 칸 바로 아래에 들어갑니다','체크해서 끝낸 할 일은 역 칸 맨 아래로 내려갑니다. 체크를 풀면 다시 위쪽으로 돌아옵니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -58,7 +59,7 @@ function mergeList(B,L,R){const m=a=>new Map((a||[]).map(x=>[String(x.id),x])),b
  const ids=a=>(a||[]).map(x=>String(x.id)).filter(k=>out.has(k)),bo=ids(B),lo=ids(L),ro=ids(R);
  const lOrd=lo.filter(k=>bm.has(k)).join(),bOrd=bo.filter(k=>lm.has(k)).join();
  const first=lOrd!==bOrd?lo:ro,second=lOrd!==bOrd?ro:lo,order=[...first];
- second.forEach((k,i)=>{if(order.includes(k))return;const prev=second.slice(0,i).reverse().find(p=>order.includes(p));order.splice(prev?order.indexOf(prev)+1:order.length,0,k)});
+ second.forEach((k,i)=>{if(order.includes(k))return;const prev=second.slice(0,i).reverse().find(p=>order.includes(p)),next=prev?'':second.slice(i+1).find(p=>order.includes(p));order.splice(prev?order.indexOf(prev)+1:next?order.indexOf(next):order.length,0,k)});
  out.forEach((v,k)=>{if(!order.includes(k))order.push(k)});
  return order.map(k=>out.get(k))}
 function merge3(B,L,R){if(!okDoc(R))return L;if(!okDoc(B))B={cases:[],tasks:[]};
@@ -226,11 +227,11 @@ function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 �
  vis.forEach(i=>{const k=kind(i),s=ST[i];
   const bd=k==='f'?'<span class="bd f">끝</span>':k==='c'?'<span class="bd c">지금 여기</span>':k==='a'?'<span class="bd a">앞서 도는 일</span>':'';
   let b=`<div class="ch"><b>${N(i)} ${s[0]}</b><span>${s[1]}</span>${bd}${k!=='c'?`<button class="mk" data-cur="${i}">여기를 지금 역으로</button>`:'<button class="mk" style="visibility:hidden" tabindex="-1" aria-hidden="true">·</button>'}</div>`;
+  b+=`<label class="add">+<input data-a="${i}" placeholder="여기에 적고 Enter"></label>`;
   const notes=(c.notes&&c.notes[i])||[];
   b+=notes.map((n,j)=>edit&&edit.id==='n'+i+'_'+j?`<div class="fact ein" contenteditable="true" spellcheck="false" data-ph="기록 적기" data-note="${i}_${j}">${esc(n)}</div>`:`<div class="fact ec" data-note="${i}_${j}">${esc(n)}</div>`).join('');
   b+=`<button class="addn" data-addn="${i}">+ 기록</button>`;
-  b+=S.tasks.filter(t=>t.c===c.id&&t.st===i).map(tk).join('');
-  b+=`<label class="add">+<input data-a="${i}" placeholder="여기에 적고 Enter"></label>`;
+  const L=S.tasks.filter(t=>t.c===c.id&&t.st===i);b+=[...L.filter(t=>!t.dn),...L.filter(t=>t.dn)].map(tk).join('');   // 끝난 일은 맨 아래
   h+=`<div class="col ${k}" data-st="${i}">${b}</div>`});
  $('#board').innerHTML=h;
  $('#qato').innerHTML=`→ <b>${esc(nm(c))}</b> · ${N(c.cur)} ${ST[c.cur][0]}`}
@@ -312,7 +313,7 @@ function bind(){
  document.querySelectorAll('[data-addn]').forEach(e=>e.onclick=()=>{const c=C(),i=+e.dataset.addn;c.notes=c.notes||{};c.notes[i]=c.notes[i]||[];c.notes[i].push('');edit={id:'n'+i+'_'+(c.notes[i].length-1)};render()});
  document.querySelectorAll('[data-a]').forEach(e=>e.onkeydown=ev=>{if(ev.key==='Enter'&&e.value.trim()){add(e.value,+e.dataset.a);const st=e.dataset.a;render();document.querySelector(`[data-a="${st}"]`).focus()}});
 }
-function add(txt,st){if(!C())return;snap();const c=C();if(st===undefined)st=c.cur;const t={id:uid(),c:c.id,st,w:'me',t:txt.trim(),x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())};S.tasks.push(t);flash=t.id}
+function add(txt,st){if(!C())return;snap();const c=C();if(st===undefined)st=c.cur;const t={id:uid(),c:c.id,st,w:'me',t:txt.trim(),x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())};const k=S.tasks.findIndex(x=>x.c===c.id&&x.st===st);S.tasks.splice(k<0?S.tasks.length:k,0,t);flash=t.id}
 let justDragged=0,dragging=false;
 function armDrag(ev){if(ev.button>0)return;ev.preventDefault();const card=ev.currentTarget.closest('.tk');startDrag(+card.dataset.tk,card,ev)}
 function startDrag(id,card,ev){const r=card.getBoundingClientRect();
@@ -325,15 +326,16 @@ function startDrag(id,card,ev){const r=card.getBoundingClientRect();
   const col=[...document.querySelectorAll('#board .col')].find(c=>{const b=c.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right});
   document.querySelectorAll('.col.dz').forEach(c=>c.classList.remove('dz'));if(!col)return;col.classList.add('dz');
   const cards=[...col.querySelectorAll('.tk')];const before=cards.find(c=>{const b=c.getBoundingClientRect();return e.clientY<b.top+b.height/2});
-  const add=col.querySelector('.add');const tgt=before||add;
+  const tgt=before||null;
   if(ph.nextElementSibling===tgt&&ph.parentElement===col)return;
   const first=new Map(cards.map(c=>[c,c.getBoundingClientRect().top]));
-  if(tgt)col.insertBefore(ph,tgt);else col.appendChild(ph);
+  col.insertBefore(ph,tgt);
   cards.forEach(c=>{const dy2=first.get(c)-c.getBoundingClientRect().top;if(dy2){c.style.transition='none';c.style.transform=`translateY(${dy2}px)`;requestAnimationFrame(()=>{c.style.transition='transform .15s ease';c.style.transform=''})}})};
  const up=e=>{const overCol=e&&e.clientX!==undefined&&[...document.querySelectorAll('#board .col')].some(c=>{const b=c.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top-60&&e.clientY<=Math.max(b.bottom,b.top+400)});removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('touchmove',noScroll);g.remove();document.body.classList.remove('drag');dragging=false;
   justDragged=Date.now();const col=ph.parentElement;const t=T(id);
-  if(overCol&&col&&col.classList.contains('col')){snap();t.st=+col.dataset.st;const nx=ph.nextElementSibling;const nid=nx&&nx.dataset&&nx.dataset.tk!==undefined?+nx.dataset.tk:null;
-   S.tasks.splice(S.tasks.indexOf(t),1);if(nid!==null)S.tasks.splice(S.tasks.findIndex(x=>x.id===nid),0,t);else{const li=S.tasks.reduce((a,x,i)=>x.c===t.c&&x.st===t.st?i:a,-1);S.tasks.splice(li+1,0,t)}}
+  if(overCol&&col&&col.classList.contains('col')){snap();t.st=+col.dataset.st;
+   /* 놓은 뒤 화면에 보이는 순서 그대로 저장 (끝난 일이 아래로 내려가 있어 저장된 순서와 다를 수 있음) */
+   const ids=[...col.children].map(x=>x===ph?id:x.classList.contains('tk')?+x.dataset.tk:null).filter(x=>x!==null),V=ids.map(T),at=S.tasks.map((x,i)=>ids.includes(x.id)?i:-1).filter(i=>i>=0);at.forEach((p,k)=>S.tasks[p]=V[k])}
   flash=id;render()};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);mv(ev)}
 $('#qa').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.value.trim()){add(ev.target.value);ev.target.value='';render()}};
