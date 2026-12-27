@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=19;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=20;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -20,7 +20,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  16:['할 일 적는 칸이 역마다 맨 위에 있습니다. 새로 적은 할 일은 그 칸 바로 아래에 들어갑니다','체크해서 끝낸 할 일은 역 칸 맨 아래로 내려갑니다. 체크를 풀면 다시 위쪽으로 돌아옵니다'],
  17:['회색으로 보이는 지난 기록을 역 칸 맨 아래로 내렸습니다. 지금 할 일이 먼저 보입니다'],
  18:['할 일 적는 칸의 높이를 모든 역에서 똑같이 맞췄습니다'],
- 19:['할 일, 끝난 일, 지난 기록 모두 최근에 쓴 것이 위로 올라옵니다']};
+ 19:['할 일, 끝난 일, 지난 기록 모두 최근에 쓴 것이 위로 올라옵니다'],
+ 20:['노선도 창을 여러 개 열어 두어도 다른 창에서 작성한 내용이 지워지지 않고 바로 함께 보입니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -32,9 +33,16 @@ const CID='834578695151-gafmlsms6nje66428kmftb45q2pvcpno.apps.googleusercontent.
 const SCOPES='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
 const FN='suju-route.json',DRIVE='https://www.googleapis.com/drive/v3/files',UPLOAD='https://www.googleapis.com/upload/drive/v3/files';
 let A=LS.get('sr_auth',{})||{};
-const dk=()=>'sr_doc:'+(A.sub||''),bk=()=>'sr_base:'+(A.sub||''),fk=()=>'sr_fid:'+(A.sub||'');
+const dk=()=>'sr_doc2:'+(A.sub||''),bk=()=>'sr_base2:'+(A.sub||''),fk=()=>'sr_fid:'+(A.sub||'');
 const okDoc=d=>d&&Array.isArray(d.cases)&&Array.isArray(d.tasks);
-S=LS.get(dk(),null);if(!okDoc(S))S=JSON.parse(JSON.stringify(SEED));
+/* 창 여러 개 (12/27 승훈 "다른 창이 다른 창 글 지우는 건 잘못됐다"): 저장본은 이 브라우저의 모든 창이 같이 씀.
+   seen = 이 창이 마지막으로 읽거나 쓴 저장본. 지금 저장본이 이와 다르면 다른 창이 바꾼 것이니, 덮어쓰기 전에 먼저 받아서 합침 */
+const rdDoc=()=>{try{return localStorage.getItem(dk())}catch(e){return null}},wrDoc=()=>{const ok=LS.set(dk(),S);seen=rdDoc();return ok};
+let seen=rdDoc();
+S=LS.get(dk(),null);
+/* 버전 19 까지의 저장본을 한 번 옮겨 옴. 저장 이름을 바꾼 까닭: 아직 안 바뀐 예전 버전 창이 새 저장본을 덮어쓰지 못하게. 예전 것은 sr_old 로 남겨 둠 */
+{const k='sr_doc:'+(A.sub||''),o=LS.get(k,null);if(okDoc(o)){S=okDoc(S)?merge3(null,S,o):o;if(LS.set('sr_old:'+(A.sub||''),o)&&LS.set(dk(),S)){LS.del(k);LS.del('sr_base:'+(A.sub||''))}seen=rdDoc()}}
+if(!okDoc(S))S=JSON.parse(JSON.stringify(SEED));
 let dirty=false,pend=LS.get('sr_pend:'+(A.sub||''),false),busy=false,again=false,wt=0,SY='',lsOK=true;
 const signed=()=>!!A.sub;
 const tokOK=()=>!!A.token&&Date.now()<(A.exp||0)-60000;
@@ -49,14 +57,20 @@ function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.clas
   '<div class="gsep"></div><button class="gi" data-acc="vlog">업데이트 내역</button>'+(vNew()?`<button class="gi strong" data-acc="vgo">새 버전 ${VN.build} · 지금 바꾸기</button>`:'')+`<div class="gver">버전 ${BUILD}</div>`;
  m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport(),vlog:()=>vLog(),vgo:()=>vGo()})[k]()})}
 function closeGear(){const m=document.getElementById('gmenu');if(m&&m.classList.contains('on')){m.classList.remove('on');hist()}}
-const save=()=>{if(dirty){S.at=Date.now();dirty=false;pend=true;LS.set('sr_pend:'+(A.sub||''),true);if(signed()){clearTimeout(wt);wt=setTimeout(syncNow,1200)}}
- lsOK=LS.set(dk(),S);if(!signed())setSt(lsOK?'local':'none')};
+const save=()=>{absorb();if(dirty){S.at=Date.now();dirty=false;pend=true;LS.set('sr_pend:'+(A.sub||''),true);if(signed()){clearTimeout(wt);wt=setTimeout(syncNow,1200)}}
+ lsOK=wrDoc();if(!signed())setSt(lsOK?'local':'none')};
 const snap=()=>{dirty=true;undo.push(JSON.stringify(S));if(undo.length>80)undo.shift()};
-/* 세 갈래 합치기: 마지막으로 맞춘 판(B) 기준으로 이 PC(L)와 드라이브(R)에서 바뀐 것만 모음. 둘 다 바꾼 건 이 PC 쪽 */
+/* 세 갈래 합치기: 마지막으로 맞춘 판(B) 기준으로 이쪽(L)과 저쪽(R)에서 바뀐 것만 모음. 같은 것을 둘 다 고쳤으면 칸별로 합치고, 같은 칸이면 이쪽 */
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function mergeNotes(b,l,r){b=b||{};l=l||{};r=r||{};const o=Array.isArray(l)?[]:{};
+ new Set([...Object.keys(r),...Object.keys(l)]).forEach(i=>{const x=b[i]||[],y=l[i]||[],z=r[i]||[];
+  o[i]=same(y,x)?z:same(z,x)?y:y.filter(n=>!(x.includes(n)&&!z.includes(n))).concat(z.filter(n=>!x.includes(n)&&!y.includes(n)))});
+ return o}
+function mergeOne(b,l,r){const o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=k==='notes'?mergeNotes(b[k],l[k],r[k]):same(l[k],b[k])?r[k]:l[k];if(v!==undefined)o[k]=v});return o}
 function mergeList(B,L,R){const m=a=>new Map((a||[]).map(x=>[String(x.id),x])),bm=m(B),lm=m(L),rm=m(R),J=JSON.stringify,out=new Map();
  new Set([...lm.keys(),...rm.keys(),...bm.keys()]).forEach(k=>{const b=bm.get(k),l=lm.get(k),r=rm.get(k);let v;
   if(b){const lc=!l||J(l)!==J(b),rc=!r||J(r)!==J(b);
-   if(!l&&!r)v=null;else if(!l)v=rc?r:null;else if(!r)v=lc?l:null;else v=lc?l:r}
+   if(!l&&!r)v=null;else if(!l)v=rc?r:null;else if(!r)v=lc?l:null;else v=lc&&rc?mergeOne(b,l,r):lc?l:r}
   else v=l||r;
   if(v)out.set(k,v)});
  const ids=a=>(a||[]).map(x=>String(x.id)).filter(k=>out.has(k)),bo=ids(B),lo=ids(L),ro=ids(R);
@@ -68,6 +82,17 @@ function mergeList(B,L,R){const m=a=>new Map((a||[]).map(x=>[String(x.id),x])),b
 function merge3(B,L,R){if(!okDoc(R))return L;if(!okDoc(B))B={cases:[],tasks:[]};
  return {v:1,sel:L.sel,at:Math.max(L.at||0,R.at||0),cases:mergeList(B.cases,L.cases,R.cases),tasks:mergeList(B.tasks,L.tasks,R.tasks)}}
 const pure=d=>JSON.stringify({cases:d.cases,tasks:d.tasks});
+/* 다른 창 · 다른 PC 에서 바뀐 것(B → R)을 지금 자료와 되돌리기 목록에 얹음. 되돌리기에도 얹어야 Ctrl+Z 가 남의 글을 지우지 않음 */
+function take(B,R){const m=L=>JSON.parse(JSON.stringify(merge3(B,L,R)));S=m(S);undo=undo.map(u=>JSON.stringify(m(JSON.parse(u))));if(!S.cases.some(c=>c.id===S.sel)&&S.cases[0])S.sel=S.cases[0].id}
+function absorb(){const raw=rdDoc();if(raw===null||raw===seen)return false;let D,B=null;try{D=JSON.parse(raw);B=JSON.parse(seen)}catch(e){}
+ if(!okDoc(D))return false;const b=pure(S);take(B,D);seen=raw;return pure(S)!==b}
+/* 저절로 다시 그리기: 치는 중 · 끄는 중이면 자료만 받아 두고 끝난 뒤에 그림 */
+let needR=0,ptr=0;
+function softR(){if(ptr||dragging||vDirty()){needR=1;return}const a=document.activeElement,k=a&&a.dataset?a.dataset.a:undefined;edit=null;render();if(k!==undefined){const e=document.querySelector(`[data-a="${k}"]`);if(e)e.focus({preventScroll:true})}}
+addEventListener('storage',e=>{if(e.key===dk()&&absorb())softR();
+ if(e.key==='sr_auth'&&((LS.get('sr_auth',{})||{}).sub||'')!==(A.sub||'')&&!vDirty())location.reload()});   // 다른 창에서 로그인 · 로그아웃
+addEventListener('pointerdown',()=>{ptr=1},true);['pointerup','pointercancel','blur'].forEach(k=>addEventListener(k,()=>setTimeout(()=>{ptr=0},50),true));
+setInterval(()=>{if(needR)softR()},700);
 function gapi(url,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+A.token},opt.headers||{});
  return fetch(url,opt).then(r=>{if(r.ok)return r.status===204?null:r.json();throw {status:r.status}},e=>{throw e&&e.status?e:{net:true}})}
 function mp(meta,body){const b='sr'+uid();return {type:'multipart/related; boundary='+b,body:'--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+b+'--'}}
@@ -77,21 +102,22 @@ function findFile(){const fid=LS.get(fk(),'');
 function syncNow(){if(!signed())return;if(busy){again=true;return}
  if(!tokOK()){setSt(A.fail?'auth':'wait');return}
  busy=true;again=false;if(pend)setSt('busy');
- const sub=A.sub,sent=JSON.stringify(S);
- findFile().then(fid=>{if(A.sub!==sub)throw {stale:true};
+ const sub=A.sub,lock=f=>navigator.locks?navigator.locks.request('sr_sync',f):Promise.resolve().then(f);   // 창이 여러 개여도 한 번에 한 창만 드라이브에 씀
+ lock(()=>{if(A.sub!==sub)throw {stale:true};if(absorb())softR();const sent=JSON.stringify(S);
+ return findFile().then(fid=>{if(A.sub!==sub)throw {stale:true};
   return (fid?gapi(DRIVE+'/'+fid+'?alt=media').then(R=>[fid,R]):Promise.resolve(['',null]))})
  .then(([fid,R])=>{if(A.sub!==sub)throw {stale:true};
   const B=LS.get(bk(),null),L=JSON.parse(sent),M=merge3(B,L,R);
-  if(okDoc(R)&&pure(M)!==pure(S)&&JSON.stringify(S)===sent){const sel=S.sel;S=JSON.parse(JSON.stringify(M));S.sel=sel;/* 사본: 그리면서 고치던 글이 저장돼도 받은 것(M · R)은 그대로여야 올릴 것이 보임 */if(!S.cases.some(c=>c.id===S.sel)&&S.cases[0])S.sel=S.cases[0].id;LS.set(dk(),S);edit=null;render()}
+  if(okDoc(R)&&pure(M)!==pure(L)){absorb();take(L,M);wrDoc();softR()}   // 주고받는 사이에 쓴 글도 그대로 두고 얹음
   const need=!okDoc(R)||pure(M)!==pure(R);
-  const done=()=>{LS.set(bk(),{cases:M.cases,tasks:M.tasks});LS.set(fk(),fid);if(JSON.stringify(S)===sent||pure(S)===pure(M)){pend=false;LS.set('sr_pend:'+sub,false)}setSt('ok')};
+  const done=()=>{LS.set(bk(),{cases:M.cases,tasks:M.tasks});LS.set(fk(),fid);if(pure(S)===pure(M)){pend=false;LS.set('sr_pend:'+sub,false)}setSt('ok')};
   if(!need){done();return}
   const body=JSON.stringify({app:'suju-route',v:1,at:M.at||Date.now(),cases:M.cases,tasks:M.tasks});
   if(fid){const m=mp({},body);return gapi(UPLOAD+'/'+fid+'?uploadType=multipart&fields=id',{method:'PATCH',headers:{'Content-Type':m.type},body:m.body}).then(done)}
   const m=mp({name:FN,parents:['appDataFolder']},body);
-  return gapi(UPLOAD+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':m.type},body:m.body}).then(f=>{fid=f.id;done()})})
+  return gapi(UPLOAD+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':m.type},body:m.body}).then(f=>{fid=f.id;done()})})})
  .catch(e=>{if(e&&e.stale)return;if(e&&(e.status===401||e.status===403)){A.token='';LS.set('sr_auth',A);setSt('wait')}else setSt('err');setTimeout(()=>{if(pend)syncNow()},30000)})
- .finally(()=>{busy=false;if(again||(pend&&SY==='ok'&&JSON.stringify(S)!==sent))setTimeout(syncNow,300)})}
+ .finally(()=>{busy=false;if(again||(pend&&SY==='ok'))setTimeout(syncNow,300)})}
 /* 구글 로그인: 수주 보드와 같은 팝업 방식(Google Identity Services 토큰 창) */
 const gisReady=()=>!!(window.google&&google.accounts&&google.accounts.oauth2);
 function gisLoad(cb){if(gisReady()){cb&&cb(true);return}let s=document.querySelector('script[data-gis]');
@@ -109,20 +135,20 @@ function gotToken(r){const tok=r.access_token,exp=Date.now()+(+r.expires_in||360
   if(!u||!u.sub){toastMsg('계정 정보를 받지 못했습니다');return}
   const was=A.sub;
   if(was&&was!==u.sub){A={}}
-  if(!was||was!==u.sub){const outDoc=LS.get('sr_doc:',null),acc=LS.get('sr_doc:'+u.sub,null);
+  if(!was||was!==u.sub){const outDoc=LS.get('sr_doc2:',null),acc=LS.get('sr_doc2:'+u.sub,null);
    A={sub:u.sub,email:u.email||'',token:tok,exp};LS.set('sr_auth',A);
    S=okDoc(acc)?acc:JSON.parse(JSON.stringify(SEED));
-   if(okDoc(outDoc)&&(outDoc.cases.length||outDoc.tasks.length)){S.cases=S.cases.concat(outDoc.cases.filter(c=>!S.cases.some(x=>x.id===c.id)));S.tasks=S.tasks.concat(outDoc.tasks.filter(t=>!S.tasks.some(x=>String(x.id)===String(t.id))));LS.del('sr_doc:');LS.del('sr_pend:');pend=true;LS.set('sr_pend:'+u.sub,true)}
+   if(okDoc(outDoc)&&(outDoc.cases.length||outDoc.tasks.length)){S.cases=S.cases.concat(outDoc.cases.filter(c=>!S.cases.some(x=>x.id===c.id)));S.tasks=S.tasks.concat(outDoc.tasks.filter(t=>!S.tasks.some(x=>String(x.id)===String(t.id))));LS.del('sr_doc2:');LS.del('sr_pend:');pend=true;LS.set('sr_pend:'+u.sub,true)}
    else pend=LS.get('sr_pend:'+u.sub,false);
    if(!S.cases.some(c=>c.id===S.sel))S.sel=S.cases[0]?S.cases[0].id:'';
-   LS.set(dk(),S);undo=[];edit=null;render()}
+   undo=[];wrDoc();edit=null;render()}
   else{A.token=tok;A.exp=exp;A.fail=0;A.email=u.email||A.email;LS.set('sr_auth',A)}
   setSt('busy');syncNow()}).catch(()=>toastMsg('구글에 연결되지 않습니다'))}
 function logout(){if(pend&&!confirmLeave())return;const t=A.token,sub=A.sub;
- LS.del('sr_doc:'+sub);LS.del('sr_base:'+sub);LS.del('sr_fid:'+sub);LS.del('sr_pend:'+sub);
+ ['doc2','base2','old','doc','base'].forEach(k=>LS.del('sr_'+k+':'+sub));LS.del('sr_fid:'+sub);LS.del('sr_pend:'+sub);
  A={};LS.set('sr_auth',A);
  if(t){try{fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'}}).catch(()=>{})}catch(e){}}
- S=LS.get(dk(),null);if(!okDoc(S))S=JSON.parse(JSON.stringify(SEED));pend=false;undo=[];edit=null;render();setSt(lsOK?'local':'none')}
+ seen=rdDoc();S=LS.get(dk(),null);if(!okDoc(S))S=JSON.parse(JSON.stringify(SEED));pend=false;undo=[];edit=null;render();setSt(lsOK?'local':'none')}
 let leaveAsk=0;function confirmLeave(){if(Date.now()-leaveAsk<4000)return true;leaveAsk=Date.now();toastMsg('아직 드라이브에 올리지 못한 내용이 있습니다. 그래도 로그아웃하려면 한 번 더 눌러 주세요');return false}
 /* 토큰은 1시간마다 끝남: 누름 없이 창을 못 여니, 다음 클릭 때 조용히 다시 받음 */
 document.addEventListener('pointerdown',e=>{if(!signed()||tokOK()||A.fail||!gisReady()||e.button>0)return;
@@ -287,7 +313,7 @@ function hInit(){try{history.scrollRestoration='manual'}catch(e){}const t=histor
 const wAt=t=>{const n=Number(t.id);return n>1e14&&n<1e16?n:0},newer=(a,b)=>(b.cd||'').localeCompare(a.cd||'')||wAt(b)-wAt(a);
 /* 버전 18 까지 아래로 쌓인 할 일을 한 번만 최근 순으로 바꿈. 그 뒤로는 새 일이 맨 위에 들어가고, 끌어서 바꾼 순서는 그대로 둠 */
 function ordOnce(){if(LS.get('sr_newest',0))return;LS.set('sr_newest',1);const b=S.tasks.map(t=>t.id).join();S.tasks.sort(newer);if(S.tasks.map(t=>t.id).join()!==b)dirty=true}
-function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});ordOnce();save();viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
+function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});ordOnce();save();needR=0;viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
  const e=document.querySelector('.ein');if(e){e.focus({preventScroll:cAt>=0});const r=document.createRange(),n=e.firstChild;r.selectNodeContents(e);if(cAt>=0&&n&&n.nodeType===3){r.setStart(n,Math.min(cAt,n.length));r.collapse(true)}else r.collapse(false);cAt=-1;const s=getSelection();s.removeAllRanges();s.addRange(r)}
  const di=document.querySelector('[data-due]');if(di){di.focus();di.select()}}
 const T=id=>S.tasks.find(x=>x.id==id);
