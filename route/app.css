@@ -258,22 +258,30 @@ html.sloff .wrap{grid-template-columns:18px minmax(0,1fr) var(--rpw)}
 /* ───────── PO 화면 = 역마다 가로 줄 (12/27 승훈) ───────── 왼쪽 역 이름, 오른쪽 제목 | 내용 | 할 일 | 차례 · 기한 | 작성일. 줄은 얇게 */
 .pgb{width:46px;justify-content:center}.pgb[data-pg="0"]{width:86px}
 .board{min-width:0}
-body{--lh:128px;--no:40px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.6fr) minmax(0,1.15fr) 72px 78px 50px 22px}
+body{--lh:142px;--no:40px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.6fr) minmax(0,1.15fr) 72px 78px 50px 22px}
 .bh{display:grid;grid-template-columns:var(--lh) minmax(0,1fr);height:25px;background:#e8e8e4;border:solid #b9b9b3;border-width:1px 0}
 .bh>div{display:grid;grid-template-columns:var(--cols);border-left:2px solid #b9b9b3}
 .bh b{font-size:12px;font-weight:600;line-height:23px;color:#1f1f1f;text-align:center;white-space:nowrap}.bh>div>b+b{border-left:1px solid #cdcdc8}
-.lane{display:grid;grid-template-columns:var(--lh) minmax(0,1fr);border-top:1px solid #cfcfca;padding:6px 0 7px}.bh+.lane{border-top:0}
-.lane:last-child{border-bottom:1px solid #cfcfca}
-.sh{display:grid;grid-template-columns:18px minmax(0,1fr);gap:3px 6px;align-content:start;justify-items:start;padding:4px 20px 0 0}
-.sh i{width:18px;height:18px;border-radius:50%;border:1.5px solid #cfcfca;background:#fff;color:#8a8a85;font-style:normal;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
-.sh b{font-size:13px;font-weight:600;line-height:18px}
-.sh .bd,.sh .mk{grid-column:2}
-.lane.f .sh i{background:var(--ink);border-color:var(--ink);color:#fff}
-.lane.c .sh i{background:var(--me);border-color:var(--me);color:#fff}
-.lane.a .sh i{border:1.5px dashed #9b9b9b;color:#6b6b6b}
-.lane.t .sh b{color:#8a8a85}
+/* 역 탭 = 공책 구분 탭: 고른 탭만 색이 차고 더 튀어나와 오른쪽 종이(.pane)와 한 몸. 글자 자리는 고르기 전후가 같음 */
+.lane{--tab:#1f6f7b;display:grid;grid-template-columns:calc(var(--lh) - 19px) minmax(0,1fr)}
+.pane{min-width:0;border-left:3px solid var(--tab);background:#edf3f3;padding:7px 0 10px 16px}
+.tbs{position:sticky;top:61px;align-self:start;padding:7px 0 10px}
+.tb{display:grid;grid-template-columns:18px minmax(0,1fr);gap:3px 5px;align-items:start;justify-items:start;margin:0 0 5px 7px;padding:6px 3px 6px 6px;border:1px solid #a5c6ca;border-right:0;border-radius:7px 0 0 7px;background:linear-gradient(#e6f1f2,#d6e7e9);cursor:pointer;user-select:none}
+.tb:hover{background:#c9dfe2}
+.tb:focus-visible{outline:2px solid #1f1f1f;outline-offset:1px}
+.tb.no0{background:#ededea;border-color:#cfcfca}.tb.no0 b{color:#6b6b6b}.tb.no0:hover{background:#e2e2de}
+.tb.on,.tb.on:hover{margin-left:0;padding-left:13px;background:linear-gradient(#2b8492,var(--tab) 45%);border-color:var(--tab);cursor:default;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.tb.on b{color:#fff}
+.tb i{width:18px;height:18px;border-radius:50%;border:1.5px solid #b5b5b0;background:#fff;color:#6b6b6b;font-style:normal;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.tb b{font-size:12.5px;font-weight:600;line-height:18px;word-break:keep-all}
+.tb .bd{grid-column:2}
+.tb.f i{background:var(--ink);border-color:var(--ink);color:#fff}
+.tb.c i{background:var(--me);border-color:var(--me);color:#fff}
+.tb.a i{border:1.5px dashed #8a8a85}
+.tb.on i{border-color:#fff;border-style:solid}
+.tb.on .bd.c{box-shadow:0 0 0 1px #fff}
 .bd.c{border-radius:2px;padding:0 5px;line-height:16px;background:var(--me);color:#fff}
-.mk{visibility:hidden;padding:0 5px;border:1px solid #c8c8c4;border-radius:3px;background:#fff;font-size:11px;line-height:16px;color:#1f1f1f}
+.mk{visibility:hidden;flex:none;margin-right:10px;padding:0 5px;border:1px solid #c8c8c4;border-radius:3px;background:#fff;font-size:11px;line-height:16px;color:#1f1f1f}
 .lane:hover .mk{visibility:visible}.mk:hover{border-color:#1f1f1f}
 .col{min-width:0}
 .col.dz{outline:1.5px solid #1f1f1f;outline-offset:2px;border-radius:3px}
@@ -288,7 +296,7 @@ body{--lh:128px;--no:40px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.6fr) minm
 .add+.tk{border-top:1px solid #e6e6e2}
 .tk:hover{background:#fbfbf9}
 .tk .c1{display:grid;grid-template-columns:13px minmax(0,1fr);column-gap:6px;align-items:start}
-.hdl{position:absolute;left:-20px;top:3px;width:17px;height:20px;padding:0!important;display:flex;align-items:center;justify-content:center;cursor:grab;color:#6b6b6b;font-size:15px;line-height:1;user-select:none;touch-action:none}
+.hdl{position:absolute;left:-17px;top:3px;width:15px;height:20px;padding:0!important;display:flex;align-items:center;justify-content:center;cursor:grab;color:#6b6b6b;font-size:15px;line-height:1;user-select:none;touch-action:none}
 .hdl:hover{color:#1f1f1f}
 .tk .cb{width:13px;height:13px;margin-top:3px;border:1.2px solid #8a8a8a;border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
 .tk .t{font-size:13px;line-height:18px;letter-spacing:-.005em}
@@ -316,7 +324,7 @@ body{--lh:128px;--no:40px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.6fr) minm
 .tk.kid:has(+.tk.kid) .c1::after{content:"";position:absolute;left:12px;top:-1px;bottom:-1px;border-left:1.5px solid #b5b5b0;pointer-events:none}
 .tk.kid.ghost .c1::before,.tk.kid.ghost .c1::after{display:none}
 .kidadd{margin:3px 0 3px calc(var(--no) + 2px);padding-left:12px;gap:8px}
-@media (max-width:1450px){body{--lh:104px;--no:34px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.7fr) minmax(0,1.1fr) 66px 72px 44px 18px}.tk>*{padding-left:5px!important;padding-right:5px!important}.tk .del{padding:0!important}.tk.kid .c1{padding-left:27px!important}}
+@media (max-width:1450px){body{--lh:120px;--no:34px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.7fr) minmax(0,1.1fr) 66px 72px 44px 18px}.tk>*{padding-left:5px!important;padding-right:5px!important}.tk .del{padding:0!important}.tk.kid .c1{padding-left:27px!important}}
 /* 편집 · 저장: 같은 자리 · 같은 폭. 손잡이는 줄 왼쪽 바깥 여백에 떠서 글자가 안 밀림 */
 .main{padding-top:0;scroll-padding-top:66px}body[data-v=all] .main{padding-top:7px}
 .hd{position:sticky;top:0;z-index:6;margin:0;height:36px;min-height:36px;padding:7px 0 5px;background:#f7f7f5}
