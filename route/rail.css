@@ -70,10 +70,10 @@
 .sl-ln.one{padding:0 3px;border:1px solid rgba(27,26,23,.1);border-radius:3px;line-height:14px}
 .sl-l .sl-x{flex:0 0 auto;max-width:100%;padding:2px 0;line-height:16px;overflow-wrap:anywhere}
 .sl-ds{flex:1 1 0;min-width:0;font-size:11px;color:#6b6a66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sl-dl{position:absolute;right:-7px;top:-7px;z-index:3;width:17px;height:17px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px #c7c5c1;color:#6b6a66;font-size:11px;line-height:17px;text-align:center;opacity:0}
+.sl-dl{position:absolute;right:-7px;top:-7px;z-index:3;width:17px;height:17px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px #c7c5c1;color:#6b6a66;font-size:11px;line-height:17px;text-align:center;visibility:hidden}
 .sl-wait{padding:4px 8px;font-size:12px;line-height:1.6;color:#5a5956}
 .sl :is(.sl-cb,.sl-p,.sl-l,.sl-h){cursor:pointer}.sl-md:empty{display:none}
-.sl :is(.sl-p,.sl-l):hover>.sl-dl,.sl-dl:focus-visible{opacity:1}.sl-dl:hover{background:#d92d20;color:#fff;box-shadow:none}
+.sl :is(.sl-p,.sl-l):hover>.sl-dl{visibility:visible}.sl-dl:hover{background:#d92d20;color:#fff;box-shadow:none}
 .sl-c1>.sl-k:has(>.sl-p>.sl-dl:hover),.sl-c2>.sl-k:has(>.sl-l>.sl-dl:hover){outline:2px solid #d92d20;outline-offset:-1px;z-index:2}
 .sl-ap{flex:none;margin-left:auto;padding:0 5px;border-radius:3px;font-size:11px;font-weight:600;line-height:16px;color:rgba(255,255,255,.76);white-space:nowrap}.sl-ap+.sl-n{margin-left:0}
 .sl-ap:hover{background:#fff;color:#1b1a17}.sl-cb.on .sl-ap{color:#1b1a17}.sl-cb.on .sl-ap:hover{background:#1b1a17;color:#fff}
@@ -96,6 +96,4 @@
 .sl-gp:hover{color:#1b1a17;border-color:#979591}
 .sloff .sl{overflow:visible}.sloff .sl-sc,.sloff .sl-rz{display:none}
 .sloff .sl-gp{right:auto;left:0;width:17px;border:1px solid #cbc9c5;border-left:0;border-radius:0 4px 4px 0}.sloff .sl-gp svg{transform:scaleX(-1)}
-.sloff.slpk .sl-sc{display:flex;position:absolute;left:0;top:0;bottom:0;width:var(--slw,256px);z-index:30;background:#f0efed;border-right:1px solid #cbc9c5;box-shadow:6px 0 18px rgba(27,26,23,.14)}
-.sloff.slpk .sl-gp{display:none}
 body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
