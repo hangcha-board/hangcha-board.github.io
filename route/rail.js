@@ -32,12 +32,13 @@ const SIDE='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="2.75" 
 
 const dot=(u,c)=>u?`<i class="sl-u u-r${c?' '+c:''}" title="급한 일이 있음(내 차례 · 다음 근무일까지)"></i>`:'';
 const del=(id,t)=>`<button type="button" class="sl-dl" data-cdel="${esc(id)}" title="${esc(t)} 삭제하기 (Ctrl+Z로 되살림)">✕</button>`;
-/* o = {all, co 고른 업체, cur 고른 노선도, fold{접은 업체}, sec 구역 접음, add 업체 적는 중, st(노선도) → {n 역, w 누구 몇 개, k 남은 수, u 급함}} */
+/* o = {all, co 고른 업체, cur 고른 노선도, fold{접은 업체}, sec 구역 접음, add 업체 적는 중, st(노선도) → {k 남은 수, u 급함}} */
 function html(cases,o){const R=tree(cases);
- const row=(c,p,ln,one)=>{const s=o.st(c);return `<div class="sl-k"><div class="sl-l${one?'':o.cur===c.id?' cur':''}" data-own="${esc(c.id)}"${one?'':' data-nav="1" role="button" tabindex="0"'} title="${esc(title(p))} 노선도 열기">${one?'':dot(s.u,'d')}<span class="sl-ln${one?' one':''}">${esc(ln)}</span><span class="sl-x">${esc(s.n)}</span>${s.w?`<span class="sl-ds">${esc(s.w)}</span>`:''}${one?'':del(c.id,ln)}</div></div>`};
+ /* 한 PO 에 항차가 여럿일 때만 항차 이름 줄. 지금 역 · 남은 일 수는 목록에 적지 않음(승훈 12/27) */
+ const row=(c,p,ln)=>`<div class="sl-k"><div class="sl-l${o.cur===c.id?' cur':''}" data-own="${esc(c.id)}" data-nav="1" role="button" tabindex="0" title="${esc(title(p))} 노선도 열기">${dot(o.st(c).u,'d')}<span class="sl-x">${esc(ln)}</span>${del(c.id,ln)}</div></div>`;
  const group=G=>{const {c,p}=G[0],one=G.length===1,u=G.some(x=>o.st(x.c).u),t=one?p.t:[...new Set(G.map(x=>qty(noLot(x.p.rest))).filter(Boolean))].join(' · ')||'PO '+p.po,sub=one?p.sub:t==='PO '+p.po?'':'PO '+p.po;
   return `<div class="sl-k"><div class="sl-p${one&&o.cur===c.id?' cur':''}" data-own="${esc(c.id)}"${one?' data-nav="1"':''} role="button" tabindex="0" title="${esc(title(p))} 노선도 열기 · 두 번 누르면 고치기">${dot(u,'d')}<span class="sl-pb"><span class="sl-pt">${p.rfq?'<span class="sl-rfq" title="견적 요청(RFQ) 단계 · PO 전">RFQ</span>':''}<span class="sl-x${t?'':' need'}" data-le="${p.rest||!p.s||p.rfq?'n':'s'}">${esc(t||'모델 확인 필요')}</span></span><span class="sl-md" data-le="${p.rest||!p.s||p.rfq?'s':'n'}">${esc(sub)}</span></span>${one?del(c.id,title(p)):''}</div>`+
-   `<div class="sl-c2">${G.map(x=>row(x.c,x.p,one?'지금':lot(x.p),one)).join('')}</div></div>`};
+   (one?'':`<div class="sl-c2">${G.map(x=>row(x.c,x.p,lot(x.p))).join('')}</div>`)+'</div>'};
  let h=`<button type="button" class="sl-all${o.all?' on':''}" data-all="1" data-nav="1"><span class="sl-bd">${ALL}</span><span class="sl-x">전체</span><span class="sl-tg" role="button" data-side="1" title="왼쪽 목록 접기 (Ctrl+\\)">${SIDE}<span>목록 접기</span></span></button><div class="sl-sep"></div>`;
  h+=`<section class="sl-s"><div class="sl-h${o.sec?' off':''}" data-sec="main" role="button" tabindex="0" aria-expanded="${!o.sec}" title="업체 목록 ${o.sec?'펼치기':'접기'}">${CHV}<span class="sl-x">업체 목록</span><button type="button" class="sl-add" data-addco="1">+ 업체 추가하기</button><span class="sl-hn">${R.length}곳</span></div>`;
  if(!o.sec)R.forEach((co,i)=>{const op=!o.fold[co.k],on=o.co===co.k,n=co.L.reduce((a,c)=>a+o.st(c).k,0);
