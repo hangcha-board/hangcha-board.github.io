@@ -4,8 +4,8 @@
 <meta name="robots" content="noindex">
 <title>할 일 노선도</title>
 <link rel="icon" href="../icons/icon-192.png">
-<link rel="stylesheet" href="app.css?v=14">
-<link rel="stylesheet" href="rail.css?v=14">
+<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="rail.css?v=15">
 </head><body>
 <div class="top">
   <div class="ttl">수주 보드 · 할 일 노선도</div>
@@ -19,10 +19,10 @@
     <input type="file" id="impf" accept=".json,application/json" hidden></aside>
   <main class="main"><div class="map" id="map"></div><div class="hd" id="hd"></div><div class="board" id="board"></div>
     <div class="note" id="help">왼쪽에서 PO 누르기 → 맨 위 칸에 바로 커서(단축키 N) · 위의 업체 · PO · 모델은 누르면 고치기 · 글을 누르면 바로 고치기(Enter 저장 · 상세는 Shift+Enter 줄바꿈 · Esc 취소) · 딱지 누르면 내 차례 → 사내 → 고객 · ≡ 손잡이를 잡고 끌어 순서·역 옮기기 · 카드 오른쪽 위 ✕ 지우기 · Ctrl+Z 되돌리기 · 역 이름 오른쪽 '여기를 지금 역으로' · 이 브라우저에 자동 저장</div></main>
-  <aside class="rp"><h3>모든 PO · 아직 안 끝난 일 전부</h3><div class="lg lgr"><span><i style="background:#1f1f1f"></i>검은 테 = 내 차례</span><span><i style="background:#b5b5b0"></i>회색 테 = 남 답 기다림</span><span><i style="background:var(--me)"></i>빨강 = 지금 역 · 내 차례 중 다음 근무일까지</span></div><div id="rp"></div></aside>
+  <aside class="rp"><h3>모든 PO · 아직 안 끝난 일 전부</h3><div class="lg lgr"><span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px var(--me)"></i>빨간 테 = 내 차례</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px #b5b5b0"></i>회색 테 = 남 답 기다림</span><span><i style="background:var(--me)"></i>빨강 채움 = 지금 역 · 급한 내 차례</span></div><div id="rp"></div></aside>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="rail.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="rail.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body></html>
