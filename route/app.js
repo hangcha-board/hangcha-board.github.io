@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=9;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=10;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -10,7 +10,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  6:['앱 안의 안내 · 알림 · 업데이트 창 문구를 모두 존댓말로'],
  7:['작성일을 카드 오른쪽 위로(제목 첫 줄과 나란히), 글씨도 읽히게','카드 지우기 ✕ 는 카드 모서리에 떠서 작성일을 안 가림'],
  8:['작성일을 조금 더 위로: 글자 윗선을 체크 칸 윗선에 맞춤'],
- 9:['왼쪽 목록을 수주 보드 왼쪽 목록과 똑같이: 업체 > PO > 항차, 접기 · 폭 끌기 · 방향키까지. 수주 보드에 있는 업체와 PO가 그대로 뜸','업체를 누르면 그 업체 PO들의 노선도, PO를 누르면 그 PO의 노선도','전에 만든 노선도는 목록 맨 위에 있음. PO에 잇기를 누르고 PO를 고르면 그 PO 노선도가 됨(PO 번호가 적혀 있으면 저절로 이어짐)']};
+ 9:['왼쪽 목록을 수주 보드 왼쪽 목록 모양으로'],
+ 10:['왼쪽 목록에서 수주 보드 업체를 모두 뺐습니다. 노선도에 직접 만든 것만 업체 > PO 형식으로 보입니다','굵은 제목은 PO 번호 대신 모델 (n대), PO 번호는 아랫줄입니다','+ 업체 추가하기 · + PO 로 목록에서 바로 추가하고, 두 번 누르면 이름을 고칩니다','"간단 버전 목록"과 "PO에 안 이은 노선도"를 없앴습니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -28,7 +29,7 @@ S=LS.get(dk(),null);if(!okDoc(S))S=JSON.parse(JSON.stringify(SEED));
 let dirty=false,pend=LS.get('sr_pend:'+(A.sub||''),false),busy=false,again=false,wt=0,SY='',lsOK=true;
 const signed=()=>!!A.sub;
 const tokOK=()=>!!A.token&&Date.now()<(A.exp||0)-60000;
-const setSt=m=>{SY=m;const e=document.getElementById('sv');if(!e)return;e.dataset.m=m;if(m==='ok')railPull();
+const setSt=m=>{SY=m;const e=document.getElementById('sv');if(!e)return;e.dataset.m=m;
  e.textContent={ok:'저장됨 · 구글 드라이브',busy:'저장 중…',wait:'저장 대기 · 아무 곳이나 누르면 다시 연결',err:'드라이브 저장 실패 · 이 PC엔 저장됨',local:'로그인 안 함 · 이 PC 브라우저에만 저장',none:'저장 안 됨 · 이 창 닫으면 사라짐',auth:'구글 연결 끊김 · 다시 로그인 필요'}[m]||'';paintAcct()};
 function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.classList.toggle('bad',/^(err|auth|none)$/.test(SY));g.classList.toggle('new',vNew()&&!/^(err|auth|none)$/.test(SY));
  const m=document.getElementById('gmenu');if(!m)return;
@@ -72,7 +73,7 @@ function syncNow(){if(!signed())return;if(busy){again=true;return}
   return (fid?gapi(DRIVE+'/'+fid+'?alt=media').then(R=>[fid,R]):Promise.resolve(['',null]))})
  .then(([fid,R])=>{if(A.sub!==sub)throw {stale:true};
   const B=LS.get(bk(),null),L=JSON.parse(sent),M=merge3(B,L,R);
-  if(okDoc(R)&&pure(M)!==pure(S)&&JSON.stringify(S)===sent){const sel=S.sel;S=M;S.sel=sel;if(!S.cases.some(c=>c.id===S.sel)&&S.cases[0])S.sel=S.cases[0].id;LS.set(dk(),S);edit=null;render()}
+  if(okDoc(R)&&pure(M)!==pure(S)&&JSON.stringify(S)===sent){const sel=S.sel;S=JSON.parse(JSON.stringify(M));S.sel=sel;/* 사본: 그리면서 고치던 글이 저장돼도 받은 것(M · R)은 그대로여야 올릴 것이 보임 */if(!S.cases.some(c=>c.id===S.sel)&&S.cases[0])S.sel=S.cases[0].id;LS.set(dk(),S);edit=null;render()}
   const need=!okDoc(R)||pure(M)!==pure(R);
   const done=()=>{LS.set(bk(),{cases:M.cases,tasks:M.tasks});LS.set(fk(),fid);if(JSON.stringify(S)===sent||pure(S)===pure(M)){pend=false;LS.set('sr_pend:'+sub,false)}setSt('ok')};
   if(!need){done();return}
@@ -109,7 +110,7 @@ function gotToken(r){const tok=r.access_token,exp=Date.now()+(+r.expires_in||360
   else{A.token=tok;A.exp=exp;A.fail=0;A.email=u.email||A.email;LS.set('sr_auth',A)}
   setSt('busy');syncNow()}).catch(()=>toastMsg('구글에 연결되지 않습니다'))}
 function logout(){if(pend&&!confirmLeave())return;const t=A.token,sub=A.sub;
- LS.del('sr_doc:'+sub);LS.del('sr_base:'+sub);LS.del('sr_fid:'+sub);LS.del('sr_pend:'+sub);LS.del('sr_rail:'+sub);
+ LS.del('sr_doc:'+sub);LS.del('sr_base:'+sub);LS.del('sr_fid:'+sub);LS.del('sr_pend:'+sub);
  A={};LS.set('sr_auth',A);
  if(t){try{fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'}}).catch(()=>{})}catch(e){}}
  S=LS.get(dk(),null);if(!okDoc(S))S=JSON.parse(JSON.stringify(SEED));pend=false;undo=[];edit=null;render();setSt(lsOK?'local':'none')}
@@ -124,39 +125,12 @@ addEventListener('beforeunload',e=>{if(signed()&&pend&&!window.__vgo){e.preventD
 let toastT=0;function toastMsg(m){let e=document.getElementById('toast');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3500)}
 const $=q=>document.querySelector(q);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const C=()=>S.cases.find(c=>c.id===S.sel)||(/^sj:/.test(S.sel||'')?caseFor(S.sel.slice(3))||virt(S.sel.slice(3)):null)||S.cases[0];
-/* ───────── 왼쪽 목록 = 수주 보드 목록(rail.js). 자료는 읽기만 ─────────
- * PO 노선도 = cases 한 줄에 ref(수주 보드 PO id). PO 를 처음 쓸 때 id 'sj:'+ref 로 만듦 → 기기 둘이 따로 만들어도 같은 id 라 합쳐짐.
- * 전에 만든 것(ref 없음)은 'PO에 안 이은 노선도'에 두고, 사람이 PO 에 이음. 글에 그 PO 번호가 있으면 저절로 이음(풀면 nolink = 다시 안 이음) */
-let RL={cos:[]},PX=new Map(),RD=null,rlFor=null,selCo='',selLot='',pick='',rdAt=0,rdRev='';
-let slOpen=LS.get('sr_open',null)||(LS.get('sj_ui',null)||{}).railOpen||{},slSec=LS.get('sr_sec',null)||{};
-const sjKey=()=>{if(A.sub)return 'sj_doc:'+A.sub;const a=LS.get('sj_auth',{})||{};return LS.get('sj_mode','')==='google'&&a.sub?'sj_doc:'+a.sub:'sj_doc:local'};
-function railLoad(){rlFor=A.sub||'';const k='sr_rail:'+rlFor,was=LS.get(k,null);let R=null;
- try{const D=[LS.get(sjKey(),null),RD&&RD.sub===rlFor?RD.d:null].filter(d=>d&&Array.isArray(d.companies));if(D.length)R=SL.model(D)}catch(e){}
- if(R&&JSON.stringify(R)!==JSON.stringify(was))LS.set(k,R);
- RL=R||(was&&Array.isArray(was.cos)?was:{cos:[]});PX=new Map();RL.cos.forEach(co=>co.p.concat(co.s).forEach(p=>PX.set(p.id,{p,co})))}
-/* 다른 PC 에서 고친 수주 보드 자료: 같은 구글 앱 폴더의 suju-board.json 을 읽음(바뀌었을 때만 통째로) */
-function railPull(){if(!signed()||!tokOK()||Date.now()-rdAt<15000)return;rdAt=Date.now();const sub=A.sub;
- gapi(DRIVE+'?spaces=appDataFolder&pageSize=5&orderBy=createdTime&fields=files(id,modifiedTime)&q='+encodeURIComponent("name = 'suju-board.json' and trashed = false")).then(j=>{const f=(j.files||[])[0],r=f&&sub+f.id+f.modifiedTime;if(!f||r===rdRev)return;
-  return gapi(DRIVE+'/'+f.id+'?alt=media').then(d=>{if(A.sub!==sub)return;rdRev=r;RD={sub,d};railNew()})}).catch(()=>{})}
-function railNew(){const was=JSON.stringify(RL);railLoad();if(JSON.stringify(RL)===was)return;if(vDirty()||dragging)sideR();else render()}
-const refOf=c=>c&&c.ref?PX.get(c.ref):null;
-const caseFor=po=>S.cases.find(c=>c.ref===po);
-const virt=po=>{const r=PX.get(po);return r?{id:'sj:'+po,ref:po,n:r.co.n+' · '+SL.poT(r.p),s:SL.poS(r.p),cur:r.p.rfq?0:2,notes:{}}:null};
-const nm=c=>{const r=refOf(c);return r?r.co.n+' · '+SL.poT(r.p):c.n},sb=c=>{const r=refOf(c);return r?SL.poS(r.p):c.s||''};
+const C=()=>S.cases.find(c=>c.id===S.sel)||S.cases[0];
+/* ───────── 왼쪽 목록(rail.js): 모양만 수주 보드 목록, 내용은 노선도에 만든 것뿐 ───────── */
+let selCo=null,slFd=LS.get('sr_fold',null)||{},slSec=0,slAdd=0;   // selCo = 고른 업체(소문자), null 이면 전체
+try{Object.keys(localStorage).filter(k=>/^sr_rail:/.test(k)||k==='sr_open'||k==='sr_sec').forEach(k=>localStorage.removeItem(k))}catch(e){}   // 버전 9 가 남긴 수주 보드 목록 사본 지움
+const nm=c=>{const p=SL.parts(c);return [p.co,SL.title(p)].filter(Boolean).join(' · ')};
 const nb=t=>esc(t).split(' ').map(x=>/-/.test(x)?`<span class="nb">${x}</span>`:x).join(' ');   // MX-100 이 줄표에서 안 꺾이게
-const real=()=>{const c=C();if(c&&!S.cases.includes(c)){S.cases.push(c);S.sel=c.id}return c};
-/* 저절로 잇기: 글에 그 PO 번호가 있는 노선도가 딱 하나일 때만(둘이면 항차별로 나눠 쓴 것일 수 있어 그대로 두고 사람이 이음)
- * + 같은 PO 에 이은 것이 둘이면 하나로(할 일 · 기록은 모두 남김) */
-function tidy(){const K=v=>String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
- const hit={};S.cases.forEach(c=>{if(c.ref||c.nolink)return;const t=K(c.n+' '+(c.s||'')),L=[...PX.values()].filter(r=>!r.p.rfq&&K(r.p.t).length>5&&t.includes(K(r.p.t)));if(L.length===1)(hit[L[0].p.id]=hit[L[0].p.id]||[]).push(c)});
- Object.entries(hit).forEach(([po,L])=>{if(L.length===1&&!caseFor(po)){L[0].ref=po;dirty=true}});
- const by={};S.cases.forEach(c=>{if(c.ref)(by[c.ref]=by[c.ref]||[]).push(c)});
- Object.values(by).forEach(L=>{if(L.length<2)return;L.sort((a,b)=>/^sj:/.test(a.id)-/^sj:/.test(b.id)||(a.id<b.id?-1:1));const k=L[0];
-  L.slice(1).forEach(c=>{S.tasks.forEach(t=>{if(t.c===c.id)t.c=k.id});Object.entries(c.notes||{}).forEach(([i,a])=>{k.notes=k.notes||{};k.notes[i]=(k.notes[i]||[]).concat((a||[]).filter(x=>!(k.notes[i]||[]).includes(x)))});if(S.sel===c.id)S.sel=k.id});
-  S.cases=S.cases.filter(c=>c===k||!L.includes(c));dirty=true});
- S.tasks.forEach(t=>{if(!/^sj:/.test(t.c)||S.cases.some(c=>c.id===t.c))return;const po=t.c.slice(3),c=caseFor(po)||virt(po);if(!c)return;if(!S.cases.includes(c))S.cases.push(c);if(t.c!==c.id)t.c=c.id;dirty=true})}
-const poList=()=>RL.cos.flatMap(co=>co.p.concat(co.s));
 const now=new Date();const NEXTW=(()=>{const d=new Date(now);do{d.setDate(d.getDate()+1)}while(d.getDay()===0||d.getDay()===6);return d})();
 const dv=s=>{const q=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(q)return new Date(+q[1],+q[2]-1,+q[3]);const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})/);if(!m)return null;let y=now.getFullYear();const d=new Date(y,+m[1]-1,+m[2]);if(d-now<-1000*86400*120)d.setFullYear(y+1);return d};
 const p2=n=>String(n).padStart(2,'0');const iso=d=>d?d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()):'';
@@ -166,44 +140,58 @@ const urgent=s=>{const d=dv(s);return d&&d<=NEXTW};
 const open=id=>S.tasks.filter(t=>t.c===id&&!t.dn);
 function chips(list){const o={me:0,in:0,cu:0};list.forEach(t=>o[t.w]++);const u=list.filter(t=>t.w==='me'&&urgent(t.due)).length;
  return Object.entries(o).filter(e=>e[1]).map(([k,v])=>`<span class="tg ${k==='me'?'me':''}">${({me:'나',in:'사내',cu:'고객'})[k]} ${v}</span>`).join('')+(u?`<span class="tg ur">급함 ${u}</span>`:'')}
-function sideR(){const c=view==='case'?C():null,r=refOf(c);
- $('#cases').innerHTML=SL.html(RL,{all:view==='all'&&!selCo,co:view==='all'?selCo:r?r.co.id:'',po:r?c.ref:'',lot:r&&selLot&&r.p.l.some(l=>l.id===selLot)?selLot:'',cur:c&&!r?c.id:'',open:slOpen,sec:slSec,pick:pick&&S.cases.some(x=>x.id===pick)?S.cases.find(x=>x.id===pick).n:'',
-  cnt:po=>{const x=caseFor(po);return x?open(x.id).length:0},
-  own:S.cases.filter(x=>!refOf(x)).map(x=>({id:x.id,n:x.n,s:[x.s,x.ref&&RL.cos.length?'수주 보드 목록에 없음':''].filter(Boolean).join(' · '),c:open(x.id).length,link:RL.cos.length>0})),
-  wait:signed()?'수주 보드 목록을 불러오는 중입니다. 계속 안 뜨면 <a href="../suju/" target="suju">수주 보드</a>를 한 번 열어 주세요.':'오른쪽 위 톱니에서 구글 로그인을 하면 <a href="../suju/" target="suju">수주 보드</a>의 업체 · PO가 여기에 그대로 뜹니다.'})}
+function sideR(){const c=view==='case'?C():null,WK={me:'나',in:'사내',cu:'고객'};
+ $('#cases').innerHTML=SL.html(S.cases,{all:view==='all'&&selCo===null,co:view==='all'?selCo:null,cur:c?c.id:'',fold:slFd,sec:slSec,add:slAdd,
+  st:x=>{const L=open(x.id);return {n:N(x.cur)+' '+ST[x.cur][0],w:['me','in','cu'].map(k=>[k,L.filter(t=>t.w===k).length]).filter(e=>e[1]).map(([k,v])=>WK[k]+' '+v).join(' · '),k:L.length,u:L.some(t=>t.w==='me'&&urgent(t.due))}}})}
 /* 목록 누르기 */
-function goCase(id,lot){S.sel=id;selLot=lot||'';const c=C(),r=refOf(c);if(r)slOpen[r.co.id]=1;view='case';pg=c&&c.cur>4?1:0;edit=null;render();$('#qa').focus({preventScroll:true})}
-function slSave(){LS.set('sr_open',slOpen);LS.set('sr_sec',slSec)}
+function goCase(id){S.sel=id;const c=C();if(c)delete slFd[SL.key(SL.parts(c).co)];view='case';pg=c&&c.cur>4?1:0;edit=null;render();$('#qa').focus({preventScroll:true})}
 function slFold(){const d=document.documentElement,on=d.classList.toggle('sloff');d.classList.remove('slpk');LS.set('sr_sloff',on?1:0);slHold=on&&$('.sl').matches(':hover')}
+const foldCo=k=>{if(slFd[k])delete slFd[k];else slFd[k]=1;LS.set('sr_fold',slFd);sideR()};
+/* 그 자리에서 고치기: Enter 저장 · Esc 취소 · 다른 곳을 누르면 저장. 다시 그리기 전에는 inlEnd 로 먼저 저장 */
+let inlEnd=null;
+function inl(host,val,ph,ok){if(inlEnd)inlEnd(1);if(!host)return;const w=host.getBoundingClientRect().width,i=document.createElement('input');i.className='inl';i.value=val;i.placeholder=ph;i.setAttribute('aria-label',ph);
+ host.textContent='';host.append(i);if(!host.closest('.sl'))i.style.width=Math.round(Math.max(130,Math.min(420,w+28)))+'px';
+ let done=0;const end=(save,next)=>{if(done)return;done=1;inlEnd=null;ok(save?i.value.trim():null,next)};inlEnd=end;
+ i.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'||(e.key==='Tab'&&!e.shiftKey)){e.preventDefault();end(1,1)}else if(e.key==='Escape'){e.preventDefault();end(0)}});
+ ['click','dblclick','pointerdown'].forEach(k=>i.addEventListener(k,e=>e.stopPropagation()));i.addEventListener('blur',()=>end(1));i.focus();i.select()}
+const FPH={co:'업체 이름',s:'PO 번호 또는 RFQ',n:'모델 (n대)'};
+const fval=(p,f)=>f==='co'?p.co:f==='n'?p.rest:p.po?[p.po,p.x].filter(Boolean).join(' '):p.s;
+function setF(id,f,v){const c=S.cases.find(x=>x.id===id);if(!c||v===null)return false;const p=SL.parts(c);if(v===fval(p,f)||(f==='co'&&!v))return false;snap();
+ const fresh=!p.s&&!c.cur&&!Object.keys(c.notes||{}).length&&!S.tasks.some(t=>t.c===id);c.co=p.co;c.n=p.rest;c[f]=f==='s'?SL.poIn(v):v;if(f==='s'&&fresh&&SL.parts(c).po)c.cur=2;return true}
+/* 목록에서 고치기: 모델 칸 → Enter → PO 번호 칸 → Enter → 할 일 칸 */
+function edRow(id,f,flow){const e=[...document.querySelectorAll('.sl .sl-p')].find(x=>x.dataset.own===id),h=e&&e.querySelector(`[data-le="${f}"]`),c=S.cases.find(x=>x.id===id);if(!h||!c)return;e.scrollIntoView({block:'nearest'});
+ inl(h,fval(SL.parts(c),f),FPH[f],(v,next)=>{setF(id,f,v);render();if(next&&flow&&f==='n')edRow(id,'s',1);else if(next)$('#qa').focus({preventScroll:true})})}
+function edCo(host,k){const R=SL.tree(S.cases).find(x=>x.k===k);if(!R)return;inl(host,R.n,FPH.co,v=>{if(v&&v!==R.n){snap();R.L.forEach(x=>{const c=S.cases.find(y=>y.id===x.id);if(!c)return;const p=SL.parts(c);c.n=p.rest;c.co=v});const nk=SL.key(v);if(slFd[k]){delete slFd[k];slFd[nk]=1;LS.set('sr_fold',slFd)}if(selCo===k)selCo=nk}render()})}
+function newPo(co){snap();const id='c'+uid().toString(36),k=SL.key(co),c={id,co,n:'',s:'',cur:0,notes:{}};let at=-1;S.cases.forEach((x,i)=>{if(SL.key(SL.parts(x).co)===k)at=i});if(at<0)S.cases.push(c);else S.cases.splice(at+1,0,c);
+ S.sel=id;view='case';pg=0;edit=null;delete slFd[k];slSec=0;render();edRow(id,'n',1)}
+function addCo(){slSec=0;slAdd=1;sideR();const h=$('#sl-newco');h.scrollIntoView({block:'nearest'});inl(h,'',FPH.co+' 적고 Enter',(v,next)=>{slAdd=0;if(v)newPo(v);else render()})}
 let slHold=false,slT=0,slKey=false;
 $('.sl').addEventListener('click',ev=>{const q=a=>ev.target.closest('['+a+']'),v=(e,a)=>e.getAttribute(a);let e;
- if(ev.target.closest('a'))return;
  if(q('data-side')||ev.target.closest('.sl-gp')){slFold();return}
- if(q('data-unpick')){pick='';sideR();return}
- if(e=q('data-cdel')){snap();const id=v(e,'data-cdel');S.cases=S.cases.filter(c=>c.id!==id);S.tasks=S.tasks.filter(t=>t.c!==id);if(pick===id)pick='';if(S.sel===id)S.sel=S.cases[0]?S.cases[0].id:'';render();return}
- if(e=q('data-link')){pick=v(e,'data-link');RL.cos.forEach(co=>{slOpen[co.id]=1});slSec={};sideR();$('.sl-sc').scrollTop=0;return}
- if(e=q('data-sec')){const k=v(e,'data-sec');if(slSec[k])delete slSec[k];else slSec[k]=1;slSave();sideR();return}
- if(e=q('data-fold')){const k=v(e,'data-fold');if(slOpen[k])delete slOpen[k];else slOpen[k]=1;slSave();sideR();return}
- if(q('data-all')){view='all';selCo='';edit=null;render();return}
- if(e=q('data-co')){const k=v(e,'data-co');if(view==='all'&&selCo===k){if(slOpen[k])delete slOpen[k];else slOpen[k]=1;slSave();sideR();return}slOpen[k]=1;slSave();view='all';selCo=k;edit=null;render();return}
- if(e=q('data-po')){const po=v(e,'data-po');if(pick){snap();const c=S.cases.find(x=>x.id===pick);pick='';if(c){const had=caseFor(po);c.ref=po;delete c.nolink;tidy();goCase((caseFor(po)||c).id);toastMsg(nm(C())+(had?'에 있던 노선도와 하나로 합쳤습니다':'에 이었습니다')+'. 되돌리기 Ctrl+Z')}return}
-  goCase((caseFor(po)||virt(po)).id,v(e,'data-lot'));slSave();return}
+ if(q('data-addco')){addCo();return}
+ if(e=q('data-addpo')){const R=SL.tree(S.cases).find(x=>x.k===v(e,'data-addpo'));if(R)newPo(R.n);return}
+ if(e=q('data-cdel')){snap();const id=v(e,'data-cdel'),c=S.cases.find(x=>x.id===id),t=c?nm(c):'';S.cases=S.cases.filter(c=>c.id!==id);S.tasks=S.tasks.filter(t=>t.c!==id);if(S.sel===id)S.sel=S.cases[0]?S.cases[0].id:'';render();toastMsg(t+' 노선도를 삭제했습니다. 되돌리기 Ctrl+Z');return}
+ if(q('data-sec')){slSec=slSec?0:1;sideR();return}
+ if(e=q('data-fold')){foldCo(v(e,'data-fold'));return}
+ if(q('data-all')){view='all';selCo=null;edit=null;render();return}
+ if(ev.detail>1)return;
+ if(e=q('data-co')){const k=v(e,'data-co');if(view==='all'&&selCo===k){foldCo(k);return}view='all';selCo=k;edit=null;render();return}
  if(e=q('data-own'))goCase(v(e,'data-own'))});
+$('.sl').addEventListener('dblclick',ev=>{const c=ev.target.closest('.sl-cb'),p=ev.target.closest('.sl-p');if(ev.target.closest('button'))return;if(c){const k=c.dataset.co;if(slFd[k])foldCo(k);edCo([...document.querySelectorAll('.sl .sl-cb')].find(x=>x.dataset.co===k).querySelector('[data-lc]'),k)}
+ else if(p){const t=ev.target.closest('[data-le]');edRow(p.dataset.own,t?t.dataset.le:p.querySelector('[data-le]').dataset.le)}});
 /* 방향키(수주 보드와 같음): 목록을 누른 뒤 ↑ ↓ 위 · 아래 줄, → 펼치기, ← 접기 · 윗줄. 맨 위 입력 칸이 비어 있으면 커서가 거기 있어도 됨 */
 addEventListener('pointerdown',e=>{slKey=!!(e.target.closest&&e.target.closest('.sl'))},true);
 addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shiftKey&&(ev.code==='Backslash'||ev.key==='\\'||ev.key==='₩')){ev.preventDefault();slFold();return}
- if(ev.key==='Escape'&&pick){pick='';sideR();return}
  const a=document.activeElement,inp=a&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName));
- if((ev.key==='Enter'||ev.key===' ')&&a&&a.dataset&&a.dataset.own){ev.preventDefault();a.click();return}
+ if((ev.key==='Enter'||ev.key===' ')&&a&&a.dataset&&(a.dataset.own||a.dataset.co||a.dataset.sec)&&a.closest('.sl')){ev.preventDefault();a.click();return}
  if(!/^Arrow(Up|Down|Left|Right)$/.test(ev.key)||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.isComposing)return;
  if(inp&&!(a.id==='qa'&&!a.value))return;if(!slKey&&!(a&&a.closest&&a.closest('.sl')))return;if(document.getElementById('vbox')||(DP&&DP.el.classList.contains('on')))return;
- const R=[...document.querySelectorAll('.sl :is(.sl-all,.sl-cb,.sl-p,.sl-l)')],cu=R.find(x=>x.classList.contains('cur'))||R.find(x=>x.classList.contains('on'))||R[0],i=R.indexOf(cu);if(!cu)return;ev.preventDefault();
+ const R=[...document.querySelectorAll('.sl [data-nav]')],cu=R.find(x=>x.classList.contains('cur'))||R.find(x=>x.classList.contains('on'))||R[0],i=R.indexOf(cu);if(!cu)return;ev.preventDefault();
  const go=x=>{if(!x||x===cu)return;x.click();const n=$('.sl :is(.cur,.on)');if(n)n.scrollIntoView({block:'nearest'})},co=cu.dataset.co;
  if(ev.key==='ArrowDown')go(R[i+1]);else if(ev.key==='ArrowUp')go(R[i-1]);
- else if(ev.key==='ArrowRight'){if(co&&!slOpen[co]){slOpen[co]=1;slSave();sideR()}else if(R[i+1]&&(co?R[i+1].classList.contains('sl-p'):cu.classList.contains('sl-p')&&R[i+1].classList.contains('sl-l')))go(R[i+1])}
- else if(co){if(slOpen[co]){delete slOpen[co];slSave();sideR()}}
- else if(cu.classList.contains('sl-l'))go(R.slice(0,i).reverse().find(x=>x.classList.contains('sl-p')));
- else if(cu.dataset.po)go(R.slice(0,i).reverse().find(x=>x.classList.contains('sl-cb')))});
+ else if(ev.key==='ArrowRight'){if(co!==undefined){if(slFd[co])foldCo(co);else go(R[i+1])}}
+ else if(co!==undefined){if(!slFd[co])foldCo(co)}
+ else go(R.slice(0,i).reverse().find(x=>x.classList.contains('sl-cb')))});
 /* 접은 목록: 왼쪽 띠에 마우스를 올리면 겹쳐 뜸. 오른쪽 끝을 끌면 폭, 두 번 누르면 처음 폭 */
 {const d=document.documentElement,el=$('.sl');const w=LS.get('sr_slw',0);if(w)d.style.setProperty('--slw',w+'px');if(LS.get('sr_sloff',0))d.classList.add('sloff');
  el.addEventListener('mouseenter',()=>{clearTimeout(slT);if(!d.classList.contains('sloff')||slHold)return;slT=setTimeout(()=>d.classList.add('slpk'),120)});
@@ -212,8 +200,6 @@ addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shi
  rz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const x=e.clientX,w0=el.offsetWidth;let n=0;rz.setPointerCapture(e.pointerId);document.body.classList.add('slrz');
   const mv=v=>{n=Math.round(Math.max(180,Math.min(480,w0+v.clientX-x)));d.style.setProperty('--slw',n+'px')},up=()=>{rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);rz.removeEventListener('pointercancel',up);document.body.classList.remove('slrz');if(n)LS.set('sr_slw',n)};
   rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);rz.addEventListener('pointercancel',up)})}
-let rlT=0;addEventListener('storage',e=>{if(e.key===sjKey()){clearTimeout(rlT);rlT=setTimeout(railNew,300)}});
-setInterval(()=>{if(!document.hidden)railPull()},60000);
 const ed=(id,f,v,cls,ph)=>edit&&edit.id===id&&edit.f===f?`<div class="${cls} ein" contenteditable="true" data-ef="${f}" data-eid="${id}">${esc(v)}</div>`:`<div class="${cls} ec" data-ef="${f}" data-eid="${id}">${v?esc(v):`<span class="ph2">${ph}</span>`}</div>`;
 function tk(t){const ur=!t.dn&&t.w==='me'&&urgent(t.due);const c=t.dn?'#d0d0cc':(t.w==='me'?'#1f1f1f':'#b5b5b0');
  return `<div data-tk="${t.id}" class="tk ${t.dn?'dn':''} ${t.id===flash?'new':''}" style="border-left-color:${c}"><button class="del" data-del="${t.id}" title="지우기">✕</button><div class="lc"><div class="cb" data-d="${t.id}">${t.dn?'✓':''}</div><div class="hdl" data-h="${t.id}" title="끌어서 옮기기">≡</div></div><div>
@@ -221,14 +207,17 @@ function tk(t){const ur=!t.dn&&t.w==='me'&&urgent(t.due);const c=t.dn?'#d0d0cc':
  <div class="ft"><span class="who ${t.w==='me'&&!t.dn?'me':''}" data-w="${t.id}">${t.dn?'끝':LAB[t.w]}</span>${(t.due?`<span class="due ${t.fx?'fx':''} ${ur?'ur':''}" data-du="${t.id}">${t.fx?'◆':'◇'} ${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`))}<span class="src">${esc(t.src||'')}</span></div></div></div>`}
 function cdOf(t){const n=Number(t.id);return iso(n>1e14&&n<1e16?new Date(n/100):new Date())}
 function cdTxt(v){const d=dv(v);return d?(d.getMonth()+1)+'/'+d.getDate():''}
-const lotT=c=>{const r=refOf(c),l=r&&selLot&&r.p.l.find(x=>x.id===selLot);return l?l.n+' '+l.t+(l.d?' → '+l.d:'')+'  |  ':''};
-function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 목록에서 PO를 누르면 그 PO의 노선도가 열립니다</span>';$('#board').innerHTML='';$('#qato').innerHTML='';return}
+/* 이름 글: 누르면 그 자리에서 고침 */
+const hf=(f,v,ph,cls)=>`<span class="hf${v?'':' ph2'}${cls?' '+cls:''}" data-hf="${f}" title="누르면 고치기">${esc(v||ph)}</span>`;
+function hdT(c){const p=SL.parts(c),co=hf('co',p.co,'업체 적기'),m=hf('n',SL.qty(p.rest),'모델 · 수량 적기'),x=p.x?` <span>${esc(p.x)}</span>`:'',po=p.rfq?hf('s','RFQ','','rfq')+x:hf('s',p.po?'PO '+p.po:p.s,'PO 번호 적기')+(p.po?x:'');
+ return p.rest||!p.s||p.rfq?`<span class="n">${co} · ${m}</span><span class="s">${po}</span>`:`<span class="n">${co} · ${po}</span><span class="s">${m}</span>`}
+function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 위 + 업체 추가하기를 눌러 업체와 PO를 적으면 노선도가 열립니다</span>';$('#board').innerHTML='';$('#qato').innerHTML='';return}
  const ah=new Set(open(c.id).filter(t=>t.st>c.cur).map(t=>t.st));
  const kind=i=>i<c.cur?'f':(i===c.cur?'c':(ah.has(i)?'a':'t'));
  const PG=[[0,1,2,3,4],[5,6,7,8]],vis=PG[pg];
  const hid=open(c.id).filter(t=>!vis.includes(t.st));
  const btn=(p,l)=>`<button class="pgb ${pg===p?'on':''}" data-pg="${p}">${l}</button>`;
- $('#hd').innerHTML=`<span class="n">${esc(nm(c))}</span><span class="s">${esc(lotT(c)+sb(c))}</span>${c.ref&&!/^sj:/.test(c.id)?`<button class="unl" id="unl" title="원래 이름: ${esc(c.n)}">잇기 풀기</button>`:''}<span class="st">지금 ${N(c.cur)} ${ST[c.cur][0]}</span><span class="pgs">${btn(0,'◀ 1~5')}${btn(1,'6~9 ▶')}<span class="pgh" title="안 보이는 쪽에 남은 할 일">${hid.length?`<span class="pgl">${pg?'1~5':'6~9'}에</span><span class="pgc">${chips(hid)}</span>`:''}</span></span>`;
+ $('#hd').innerHTML=`${hdT(c)}<span class="st">지금 ${N(c.cur)} ${ST[c.cur][0]}</span><span class="pgs">${btn(0,'◀ 1~5')}${btn(1,'6~9 ▶')}<span class="pgh" title="안 보이는 쪽에 남은 할 일">${hid.length?`<span class="pgl">${pg?'1~5':'6~9'}에</span><span class="pgc">${chips(hid)}</span>`:''}</span></span>`;
  $('#board').style.gridTemplateColumns=vis.map(i=>'minmax(0,'+({f:'.75fr',c:'1.5fr',a:'1.5fr',t:'1fr'})[kind(i)]+')').join(' ');
  let h='';vis.forEach(i=>{h+=`<div class="nd ${kind(i)} ${i===0?'first':''} ${i===8?'last':''}"><i>${i+1}</i></div>`});
  vis.forEach(i=>{const k=kind(i),s=ST[i];
@@ -250,34 +239,35 @@ function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
   const lab=me?(dd?dueTxt(dd):'기한 없음'):(k==='w:in'?'사내 답 기다리는 것':'고객사·미국법인 답 기다리는 것');
   return `<div class="grp"><div class="gh"><span class="tg ${me?'me':''}">${me?'내 차례':(k==='w:in'?'사내':'고객')}</span><span style="${me&&urgent(dd)?'color:var(--me)':''}">${lab}</span><span class="c">${g[k].length}개</span></div>`+
   g[k].map(t=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t">${esc(t.t)}</div><div class="cn">${esc(nm(c))} · ${N(t.st)} ${ST[t.st][0]}</div></div><div class="w">${me?'':esc(t.due?dueTxt(t.due):'')}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
-function mapR(){const m=$('#map'),co=selCo&&RL.cos.find(x=>x.id===selCo),L=co?co.p.concat(co.s).map(p=>caseFor(p.id)||virt(p.id)):S.cases.filter(c=>!refOf(c)).concat(poList().map(p=>caseFor(p.id)).filter(Boolean));
- if(!L.length){m.innerHTML='<div class="note">'+(co?esc(co.n)+'에는 아직 PO가 없습니다.':RL.cos.length?'왼쪽 목록에서 PO를 누르고 할 일을 적으면 여기에 모입니다.':'오른쪽 위 톱니바퀴에서 구글 로그인을 하면 왼쪽에 수주 보드의 업체 · PO가 뜹니다. PO를 누르고 할 일을 적으면 여기에 모입니다.')+'</div>';return}
- let h='<div class="mrow mhead"><div class="mn">'+(co?esc(co.n):'PO')+'</div>'+ST.map((s,i)=>`<div class="ms"><b>${N(i)} ${s[0]}</b></div>`).join('')+'<div class="mr">남은 일</div></div>';
- L.forEach(c=>{const r=refOf(c),op=open(c.id);const ah=new Set(op.filter(t=>t.st>c.cur).map(t=>t.st));
+function mapR(){const m=$('#map');let R=SL.tree(S.cases),co=selCo===null?null:R.find(x=>x.k===selCo);if(!co)selCo=null;const L=co?co.L:R.flatMap(x=>x.L);
+ if(!L.length){m.innerHTML='<div class="note">아직 없습니다. 왼쪽 위 + 업체 추가하기를 눌러 업체와 PO를 적어 주세요. 여러 PC에서 같이 보려면 오른쪽 위 톱니바퀴에서 구글 로그인을 하세요.</div>';return}
+ let h='<div class="mrow mhead"><div class="mn">'+(co?`<span class="hf" data-hco="1" title="누르면 고치기">${esc(co.n||'업체 확인 필요')}</span>`:'PO')+'</div>'+ST.map((s,i)=>`<div class="ms"><b>${N(i)} ${s[0]}</b></div>`).join('')+'<div class="mr">남은 일</div></div>';
+ L.forEach(c=>{const p=SL.parts(c),op=open(c.id);const ah=new Set(op.filter(t=>t.st>c.cur).map(t=>t.st));
   const nd=d=>{const ds=op.filter(t=>t.w==='me'&&t.due).map(t=>dv(t.due)).filter(Boolean).sort((a,b)=>a-b)[0];return ds};
   const nx=nd();
-  h+=`<div class="mrow" data-mc="${c.id}"><div class="mn" data-mgo="${c.id}" data-mst="${c.cur}"><div class="n">${esc(r?SL.poT(r.p):c.n)}</div><div class="s">${nb((r&&!co?r.co.n+' · ':'')+sb(c))}</div><div class="now">지금 ${N(c.cur)} ${ST[c.cur][0]}</div></div>`;
+  h+=`<div class="mrow" data-mc="${c.id}"><div class="mn" data-mgo="${c.id}" data-mst="${c.cur}"><div class="n">${esc(SL.title(p))}</div><div class="s">${nb([co?'':p.co,p.rfq?'RFQ':'',p.sub].filter(Boolean).join(' · '))}</div><div class="now">지금 ${N(c.cur)} ${ST[c.cur][0]}</div></div>`;
   ST.forEach((s,i)=>{const k=i<c.cur?'f':(i===c.cur?'c':(ah.has(i)?'a':'t'));const L=op.filter(t=>t.st===i);
    const li=L.slice(0,4).map(t=>{const ur=t.w==='me'&&urgent(t.due);return `<div class="mt ${t.w==='me'?'me':''}">${esc(t.t)}${t.due?` <span class="md ${ur?'ur':''}">${esc(dueTxt(t.due))}</span>`:''}</div>`}).join('')+(L.length>4?`<div class="mt more">+${L.length-4}개 더</div>`:'');
    h+=`<div class="ms ${k} ${i===0?'first':''} ${i===8?'last':''}" data-mgo="${c.id}" data-mst="${i}"><div class="mline"><i>${i===c.cur?i+1:''}</i></div>${li}</div>`});
   h+=`<div class="mr"><div class="cnt">${chips(op)||'<span class="tg">없음</span>'}</div>${nx?`<div class="nx2 ${urgent(iso(nx))?'ur':''}">가장 빠른 기한 ${dueTxt(iso(nx))}</div>`:''}</div></div>`});
  m.innerHTML=h}
 function viewR(){document.body.dataset.v=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));try{localStorage.setItem('sr_view',view)}catch(e){}}
-function render(){if(rlFor!==(A.sub||''))railLoad();tidy();S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});save();viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();
+function render(){if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});save();viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();
  const e=document.querySelector('.ein');if(e){e.focus();const r=document.createRange();r.selectNodeContents(e);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
  const di=document.querySelector('[data-due]');if(di){di.focus();di.select()}}
 const T=id=>S.tasks.find(x=>x.id==id);
 function bind(){
  document.querySelectorAll('.ein').forEach(e=>e.addEventListener('paste',ev=>{ev.preventDefault();const t=(ev.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)}));
- {const e=$('#unl');if(e)e.onclick=()=>{snap();const c=C();delete c.ref;c.nolink=1;render();toastMsg('이은 것을 풀었습니다. 목록 맨 위에 있습니다')}}
+ document.querySelectorAll('#hd [data-hf]').forEach(e=>e.onclick=()=>{const c=C(),f=e.dataset.hf;inl(e,fval(SL.parts(c),f),FPH[f],v=>{setF(c.id,f,v);render()})});
+ {const e=document.querySelector('[data-hco]');if(e)e.onclick=()=>edCo(e,selCo)}
  document.querySelectorAll('[data-d]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();snap();const t=T(e.dataset.d);t.dn=!t.dn;render()});
  document.querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{const t=T(e.dataset.w);if(t.dn)return;snap();t.w={me:'in',in:'cu',cu:'me'}[t.w];render()});
  document.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{snap();S.tasks=S.tasks.filter(t=>t.id!=e.dataset.del);render()});
  document.querySelectorAll('[data-pg]').forEach(e=>e.onclick=()=>{pg=+e.dataset.pg;render()});
- document.querySelectorAll('[data-cur]').forEach(e=>e.onclick=()=>{snap();real().cur=+e.dataset.cur;render()});
- document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>{view=e.dataset.view;selCo='';render()});
- document.querySelectorAll('[data-mgo]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();S.sel=e.dataset.mgo;selLot='';pg=+e.dataset.mst<5?0:1;view='case';edit=null;render()});
- document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.go;selLot='';pg=+e.dataset.gst<5?0:1;view='case';render()});
+ document.querySelectorAll('[data-cur]').forEach(e=>e.onclick=()=>{snap();C().cur=+e.dataset.cur;render()});
+ document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>{view=e.dataset.view;selCo=null;render()});
+ document.querySelectorAll('[data-mgo]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();S.sel=e.dataset.mgo;pg=+e.dataset.mst<5?0:1;view='case';edit=null;render()});
+ document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.go;pg=+e.dataset.gst<5?0:1;view='case';render()});
  document.querySelectorAll('#board .hdl').forEach(h=>{h.onpointerdown=armDrag;h.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})});
  document.querySelectorAll('[data-du]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.du,e)});
  document.querySelectorAll('[data-cd]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.cd,e,'cd')});
@@ -291,10 +281,10 @@ function bind(){
  document.querySelectorAll('.fact.ein').forEach(e=>{let done=false;const [i,j]=e.dataset.note.split('_').map(Number);const sv=()=>{if(done)return;done=true;const c=C();const v=e.innerText.trim();snap();
    if(!v)c.notes[i].splice(j,1);else c.notes[i][j]=v;edit=null;render()};
   e.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();sv()}if(ev.key==='Escape'){done=true;edit=null;render()}};e.onblur=sv});
- document.querySelectorAll('[data-addn]').forEach(e=>e.onclick=()=>{const c=real(),i=+e.dataset.addn;c.notes=c.notes||{};c.notes[i]=c.notes[i]||[];c.notes[i].push('');edit={id:'n'+i+'_'+(c.notes[i].length-1)};render()});
+ document.querySelectorAll('[data-addn]').forEach(e=>e.onclick=()=>{const c=C(),i=+e.dataset.addn;c.notes=c.notes||{};c.notes[i]=c.notes[i]||[];c.notes[i].push('');edit={id:'n'+i+'_'+(c.notes[i].length-1)};render()});
  document.querySelectorAll('[data-a]').forEach(e=>e.onkeydown=ev=>{if(ev.key==='Enter'&&e.value.trim()){add(e.value,+e.dataset.a);const st=e.dataset.a;render();document.querySelector(`[data-a="${st}"]`).focus()}});
 }
-function add(txt,st){if(!C())return;snap();const c=real();if(st===undefined)st=c.cur;const t={id:uid(),c:c.id,st,w:'me',t:txt.trim(),x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())};S.tasks.push(t);flash=t.id}
+function add(txt,st){if(!C())return;snap();const c=C();if(st===undefined)st=c.cur;const t={id:uid(),c:c.id,st,w:'me',t:txt.trim(),x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())};S.tasks.push(t);flash=t.id}
 let justDragged=0,dragging=false;
 function armDrag(ev){if(ev.button>0)return;ev.preventDefault();const card=ev.currentTarget.closest('.tk');startDrag(+card.dataset.tk,card,ev)}
 function startDrag(id,card,ev){const r=card.getBoundingClientRect();
@@ -319,7 +309,6 @@ function startDrag(id,card,ev){const r=card.getBoundingClientRect();
   flash=id;render()};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);mv(ev)}
 $('#qa').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.value.trim()){add(ev.target.value);ev.target.value='';render()}};
-$('#newcase').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.value.trim()){snap();const id='c'+uid().toString(36);S.cases.push({id,n:ev.target.value.trim(),s:'',cur:0,notes:{}});S.sel=id;selLot='';view='case';pg=0;ev.target.value='';render();$('#qa').focus()}};
 document.addEventListener('keydown',ev=>{const tag=document.activeElement.tagName,ce=document.activeElement.isContentEditable;
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!(tag==='INPUT'&&document.activeElement.value)&&!ce){ev.preventDefault();const u=undo.pop();if(u){S=JSON.parse(u);dirty=true;edit=null;render()}return}
  if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&tag!=='INPUT'&&!ce){ev.preventDefault();$('#qa').focus()}});
@@ -384,7 +373,7 @@ addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DP&&DP.el.classList.contai
  ⑤ 바꿔도 보던 건 · 탭 · 쪽 · 굴린 자리 그대로 */
 var VN=null,vHid=document.hidden?Date.now():0,vAway=0,vAct=Date.now(),vHand=0;
 function vNew(){return !!VN&&VN.build>BUILD}
-function vDirty(){if(edit||(DP&&DP.el.classList.contains('on'))||document.getElementById('vbox'))return true;const m=document.getElementById('gmenu');if(m&&m.classList.contains('on'))return true;
+function vDirty(){if(edit||inlEnd||(DP&&DP.el.classList.contains('on'))||document.getElementById('vbox'))return true;const m=document.getElementById('gmenu');if(m&&m.classList.contains('on'))return true;
  const a=document.activeElement;return !!a&&(a.isContentEditable||(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='file'&&String(a.value||'').trim()!==''))}
 function vGo(){try{save()}catch(e){}window.__vgo=1;try{sessionStorage.setItem('sr_back',JSON.stringify({at:Date.now(),pg,y:scrollY}))}catch(e){}
  setTimeout(()=>location.replace(location.pathname+'?v='+(VN?VN.build:BUILD)),80)}
