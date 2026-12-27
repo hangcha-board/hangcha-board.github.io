@@ -188,7 +188,7 @@ function bind(){
  document.querySelectorAll('[data-mgo]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();S.sel=e.dataset.mgo;pg=+e.dataset.mst<5?0:1;view='case';edit=null;render()});
  document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.go;pg=+e.dataset.gst<5?0:1;view='case';render()});
  document.querySelectorAll('#board .hdl').forEach(h=>{h.onpointerdown=armDrag;h.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})});
- document.querySelectorAll('[data-du]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.du)});
+ document.querySelectorAll('[data-du]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.du,e)});
  document.querySelectorAll('[data-due]').forEach(e=>{let done=false;const sv=()=>{if(done)return;done=true;const t=T(e.dataset.due);if(t.due!==e.value.trim()){snap();t.due=e.value.trim();t.fx=0}edit=null;render()};
   e.onkeydown=ev=>{if(ev.key==='Enter')sv();if(ev.key==='Escape'){done=true;edit=null;render()}};e.onblur=sv});
  document.querySelectorAll('.ec[data-eid]').forEach(e=>e.onclick=()=>{if(Date.now()-justDragged<300)return;edit={id:+e.dataset.eid,f:e.dataset.ef};render()});
@@ -249,7 +249,7 @@ $('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)ret
 
 let DP=null;
 const CHEV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
-function openDP(id){const t=T(id);if(!t)return;
+function openDP(id,anchor){const t=T(id);if(!t)return;
  if(!DP){const bk=document.createElement('div');bk.className='dpback';const el=document.createElement('div');el.className='dp';el.setAttribute('role','dialog');
   el.innerHTML='<div class="dph"><div class="dps"><button type="button" class="nav" data-m="-12" aria-label="1년 전">'+CHEV('M12.5 5l-7 7 7 7M19 5l-7 7 7 7')+'</button><button type="button" class="nav" data-m="-1" aria-label="이전 달">'+CHEV('M15 5l-7 7 7 7')+'</button></div>'+
    '<div style="text-align:center"><div class="dpl"></div><div class="dpt"></div></div>'+
@@ -265,7 +265,11 @@ function openDP(id){const t=T(id);if(!t)return;
  }
  const d=dv(t.due),n=new Date();DP.id=id;DP.y=d?d.getFullYear():n.getFullYear();DP.m=d?d.getMonth():n.getMonth();
  DP.el.querySelector('.dpl').textContent=t.t;DP.el.querySelector('[data-a="clear"]').style.display=t.due?'':'none';
- drawDP();DP.bk.classList.add('on');DP.el.classList.add('on')}
+ drawDP();DP.bk.classList.add('on');DP.el.classList.add('on');placeDP(anchor)}
+function placeDP(a){const el=DP.el;if(!a){el.style.left=(innerWidth-el.offsetWidth)/2+'px';el.style.top='120px';return}
+ const r=a.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;let x=r.left,y=r.bottom+6;
+ if(x+w>innerWidth-8)x=innerWidth-8-w;if(x<8)x=8;if(y+h>innerHeight-8)y=Math.max(8,r.top-6-h);
+ el.style.left=x+'px';el.style.top=y+'px'}
 function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t.due)):'',todayS=iso(new Date());
  DP.el.querySelector('.dpt').textContent=y+'년 '+(m+1)+'월';
  const n0=new Date();DP.el.querySelector('[data-a="today"]').classList.toggle('away',y!==n0.getFullYear()||m!==n0.getMonth());
@@ -276,5 +280,6 @@ function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t.due)):'',todayS=
  const g=DP.el.querySelector('.dpg');g.innerHTML=h;
  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=T(DP.id);const v=DP.y+'-'+p2(DP.m+1)+'-'+p2(+b.dataset.d);if(t&&iso(dv(t.due))!==v){snap();t.due=v;t.fx=0}closeDP();render()})}
 function closeDP(){if(!DP)return;DP.bk.classList.remove('on');DP.el.classList.remove('on')}
+document.addEventListener('scroll',()=>{if(DP&&DP.el.classList.contains('on'))closeDP()},true);addEventListener('resize',()=>{if(DP)closeDP()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DP&&DP.el.classList.contains('on')){ev.stopPropagation();closeDP()}},true);
 }
