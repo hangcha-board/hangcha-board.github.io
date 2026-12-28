@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=34;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=35;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -35,13 +35,24 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  31:['[오늘 임시]의 적는 칸을 따로 한 줄로 크게 바꾸어 눈에 잘 띄게 했습니다'],
  32:['왼쪽 목록이 길 때 화면 전체가 아래로 밀리던 것을 고쳤습니다. 목록 안에서만 내려갑니다'],
  33:['자료를 요청해서 받는 일을 한 줄로 표시하실 수 있습니다. 차례 칸의 [내 차례]를 누르시면 [쪼으기]가 되고, 요청을 보내신 뒤 한 번 더 누르시면 [대기]로 바뀌면서 오늘 날짜가 들어갑니다. 이름은 그때 뜨는 작은 창에 적으시면 됩니다. 받으시면 체크해 주세요','역 안의 할 일, 딸린 할 일, [오늘 임시]에서 모두 됩니다. [오늘 임시]는 줄에 마우스를 올리시면 [쪼으기]가 나옵니다','[대기]를 누르시면 이름 · 보낸 날을 고치시거나 [쪼으기] · [내 차례]로 되돌리실 수 있습니다','날짜를 모두 12월 29일처럼 표시합니다'],
- 34:['[쪼으기]와 [대기]는 누르실 때마다 서로 바뀝니다. 창은 뜨지 않고, [대기]로 바뀌면 오늘 날짜가 들어갑니다','이름 · 보낸 날은 제목 아래 작은 줄(12월 29일 · 이름 적기)을 누르시면 적으실 수 있습니다. [내 차례]로 되돌리는 것도 그 창에 있습니다']};
-const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
+ 34:['[쪼으기]와 [대기]는 누르실 때마다 서로 바뀝니다. 창은 뜨지 않고, [대기]로 바뀌면 오늘 날짜가 들어갑니다','이름 · 보낸 날은 제목 아래 작은 줄(12월 29일 · 이름 적기)을 누르시면 적으실 수 있습니다. [내 차례]로 되돌리는 것도 그 창에 있습니다'],
+ 35:['[대기]로 바꾼 할 일 아래에 [보낸 날 12월 29일]과 [회신 대기 3일]이 색 있는 네모로 나옵니다. 회신 대기 날수는 보낸 날부터 저절로 셉니다','상대가 [고객사]인지 [내부]인지도 색 네모로 나옵니다. 네모를 누르시면 바로 바뀝니다. 아직 고르지 않은 줄은 점선으로 보입니다']};
+const LAB={me:'내 차례',in:'대기',cu:'대기'};
+/* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
+const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
 /* 요청해서 받는 일 (12/29 승훈 "자료 받기가 결국 메일로 쪼으기, 그리고 받기 두 단계"): 줄을 나누지 않고 차례 딱지 하나로.
-   내 차례 → 쪼으기(w=me, q=1) ↔ 대기(w=in|cu, ws=보낸 날, wn=상대) → 체크. 딱지는 왔다갔다만(12/29 08:38 승훈), 창은 아래 줄을 눌렀을 때만. wk = 쪼으기인 동안 기억하는 사내 · 고객. 예전 자료의 사내 · 고객 대기는 ws · wn 이 없을 뿐 그대로 */
+   내 차례 → 쪼으기(w=me, q=1) ↔ 대기(w=in|cu, ws=보낸 날, wn=상대) → 체크. 딱지는 왔다갔다만(12/29 08:38 승훈), 창은 아래 줄을 눌렀을 때만. wk = 쪼으기인 동안 기억하는 내부 · 고객사. 예전 자료의 사내 · 고객 대기는 ws · wn 이 없을 뿐 그대로 */
 const wLab=t=>t.w==='me'&&t.q?'쪼으기':LAB[t.w];
-const wSub=t=>{const s=t.w==='me'?(t.q?t.wn||'':''):[t.ws?cdTxt(t.ws):'',t.wn||(t.ws&&!t.dn?'이름 적기':'')].filter(Boolean).join(' · ');return s?`<div class="ws" data-ws="${t.id}" title="${t.w==='me'?'요청할 상대':'보낸 날 · 상대'+(t.dn?'':' · 누르면 고치기')}">${esc(s)}</div>`:''};
-const wTip=t=>{if(t.dn)return '';if(t.w==='me')return t.q?'누르면 대기 · 오늘 날짜가 들어갑니다':'요청해서 받을 일이면 누르기 · 쪼으기';const d=dv(t.ws),n=d?Math.round((new Date().setHours(0,0,0,0)-d)/864e5):0;return (n>0?'보낸 지 '+n+'일 · ':'')+'누르면 쪼으기'};
+/* 대기 며칠: 보낸 날부터 저절로 셈(보낸 날 당일 = 0) */
+const wDay=t=>{const d=dv(t.ws);return d?Math.round((new Date().setHours(0,0,0,0)-d)/864e5):-1};
+/* 제목 아래 작은 줄 (12/29 08:48 승훈 "무슨 날짜인지 모르겠어. 보낸 날 회신 대기 날 적어 줘. 약간 색깔 있는 네모로"): 날짜마다 이름을 붙인 색 네모 + 상대 이름 */
+const wSub=t=>{const me=t.w==='me',n=wDay(t),L=[];if(me&&!t.q)return '';
+ if(!me&&t.ws)L.push(`<span class="wk s">보낸 날 ${esc(cdTxt(t.ws))}</span>`);
+ if(!me&&!t.dn&&n>=0)L.push(`<span class="wk wt">회신 대기 ${n?n+'일':'오늘부터'}</span>`);
+ if(!me&&!(t.dn&&t.wu))L.push(`<span class="wk o ${wOrg(t)}"${t.dn?'':` data-wo="${t.id}" title="누르면 ${t.w==='cu'&&!t.wu?'내부':'고객사'}"`}>${t.wu?'내부 · 고객사?':ORG[t.w]}</span>`);
+ if(t.wn)L.push(`<span class="wn">${esc(t.wn)}</span>`);else if(!me&&!t.dn)L.push('<span class="wn e">이름 적기</span>');
+ return L.length?`<div class="ws" data-ws="${t.id}" title="${me?'요청할 상대':t.dn?'':'누르면 이름 · 보낸 날 고치기'}">${L.join(' ')}</div>`:''};
+const wTip=t=>t.dn?'':t.w!=='me'?'누르면 쪼으기':t.q?'누르면 대기 · 오늘 날짜가 들어갑니다':'요청해서 받을 일이면 누르기 · 쪼으기';
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
 let view='case';   // 열 때는 늘 PO 화면(12/28 승훈 "뭘 클릭하든 PO 화면이 먼저 뜨게"). 전체 노선도는 그 탭을 눌렀을 때만
@@ -110,12 +121,12 @@ function take(B,R){lost('me');const m=L=>JSON.parse(JSON.stringify(merge3(B,L,R)
 function absorb(){const raw=rdDoc();if(raw===null||raw===seen)return false;let D,B=null;try{D=JSON.parse(raw);B=JSON.parse(seen)}catch(e){}
  if(!okDoc(D))return false;const b=pure(S);take(B,D);seen=raw;return pure(S)!==b}
 /* 저절로 다시 그리기: 치는 중 · 끄는 중이면 자료만 받아 두고 끝난 뒤에 그림 */
-let needR=0,ptr=0;
+let needR=0,ptr=0,rDay=0;
 function softR(){if(ptr||dragging||vDirty()){needR=1;return}const a=document.activeElement,k=a&&a.dataset?a.dataset.a:undefined;edit=null;render();if(k!==undefined){const e=document.querySelector(`[data-a="${k}"]`);if(e)e.focus({preventScroll:true})}}
 addEventListener('storage',e=>{if(e.key===dk()&&absorb())softR();
  if(e.key==='sr_auth'&&((LS.get('sr_auth',{})||{}).sub||'')!==(A.sub||'')&&!vDirty())location.reload()});   // 다른 창에서 로그인 · 로그아웃
 addEventListener('pointerdown',()=>{ptr=1},true);['pointerup','pointercancel','blur'].forEach(k=>addEventListener(k,()=>setTimeout(()=>{ptr=0},50),true));
-setInterval(()=>{if(needR)softR()},700);
+setInterval(()=>{if(rDay&&rDay!==new Date().getDate())needR=1;if(needR)softR()},700);   // 켜 둔 채 날이 바뀌면 회신 대기 날수도 바뀌게
 function gapi(url,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+A.token},opt.headers||{});
  return fetch(url,opt).then(r=>{if(r.ok)return r.status===204?null:r.json();throw {status:r.status}},e=>{throw e&&e.status?e:{net:true}})}
 function mp(meta,body){const b='sr'+uid();return {type:'multipart/related; boundary='+b,body:'--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+b+'--'}}
@@ -202,10 +213,10 @@ const md=d=>(d.getMonth()+1)+'월 '+d.getDate()+'일';   // 날짜는 어디서�
 const dueTxt=s=>{const d=dv(s);return d?`${md(d)}(${wk(d)})`:s};
 const urgent=s=>{const d=dv(s);return d&&d<=NEXTW};
 const open=id=>S.tasks.filter(t=>t.c===id&&!t.dn);
-function chips(list){const o={me:0,in:0,cu:0};list.forEach(t=>o[t.w]++);const u=list.filter(t=>t.w==='me'&&urgent(t.due)).length;
- return Object.entries(o).filter(e=>e[1]).map(([k,v])=>`<span class="tg ${k==='me'?'me':''}">${({me:'나',in:'사내',cu:'고객'})[k]} ${v}</span>`).join('')+(u?`<span class="tg ur">급함 ${u}</span>`:'')}
+function chips(list){const o={me:0,un:0,in:0,cu:0};list.forEach(t=>o[wOrg(t)]++);const u=list.filter(t=>t.w==='me'&&urgent(t.due)).length;
+ return Object.entries(o).filter(e=>e[1]).map(([k,v])=>`<span class="tg ${k==='me'?'me':''}">${k==='un'?'대기':ORG[k]} ${v}</span>`).join('')+(u?`<span class="tg ur">급함 ${u}</span>`:'')}
 const coK=c=>SL.key(SL.parts(c).co),lastPo={};   // lastPo = 업체마다 마지막에 본 PO. 업체 이름을 누르면 그 PO(없으면 맨 위 PO)
-function sideR(){const c=view==='case'?C():null,WK={me:'나',in:'사내',cu:'고객'};
+function sideR(){const c=view==='case'?C():null,WK={me:'나',in:'내부',cu:'고객사'};
  if(c)lastPo[coK(c)]=c.id;
  $('#cases').innerHTML=SL.html(S.cases,{co:c&&slFd[coK(c)]?coK(c):null,cur:c?c.id:'',fold:slFd,sec:slSec,add:slAdd,
   st:x=>{const L=open(x.id);return {n:N(x.cur)+' '+ST[x.cur][0],w:['me','in','cu'].map(k=>[k,L.filter(t=>t.w===k).length]).filter(e=>e[1]).map(([k,v])=>WK[k]+' '+v).join(' · '),k:L.length,u:L.some(t=>t.w==='me'&&urgent(t.due))}}})}
@@ -372,12 +383,12 @@ function mainR(){const c=C();if(!c){$('#hd').innerHTML='<span class="s">왼쪽 �
  $('#board').innerHTML=h;
  $('#qato').innerHTML=`→ <b>${esc(nm(c))}</b> · ${N(c.cur)} ${ST[c.cur][0]}`}
 function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
- const g={},ord=[];const key=t=>t.w==='me'?(t.due?'d:'+(iso(dv(t.due))||t.due):'d:') :(t.w==='in'?'w:in':'w:cu');
+ const g={},ord=[];const key=t=>t.w==='me'?(t.due?'d:'+(iso(dv(t.due))||t.due):'d:') :'w:'+wOrg(t);
  L.forEach(t=>{const k=key(t);(g[k]=g[k]||[]).push(t)});
- const rank=k=>k==='w:in'?9.1e15:k==='w:cu'?9.2e15:k==='d:'?9e15:((dv(k.slice(2))||{getTime:()=>8.9e15}).getTime());
+ const rank=k=>k==='w:un'?9.05e15:k==='w:in'?9.1e15:k==='w:cu'?9.2e15:k==='d:'?9e15:((dv(k.slice(2))||{getTime:()=>8.9e15}).getTime());
  $('#rp').innerHTML=Object.keys(g).sort((a,b)=>rank(a)-rank(b)).map(k=>{const me=k.startsWith('d:');const dd=k.slice(2);
-  const lab=me?(dd?'기한 '+dueTxt(dd):'기한 없음'):(k==='w:in'?'사내 답 기다리는 것':'고객사·미국법인 답 기다리는 것');
-  return `<div class="grp"><div class="gh"><span class="tg ${me?'me':''}">${me?'내 차례':(k==='w:in'?'사내':'고객')}</span><span style="${me&&urgent(dd)?'color:var(--me)':''}">${lab}</span><span class="c">${g[k].length}개</span></div>`+
+  const lab=me?(dd?'기한 '+dueTxt(dd):'기한 없음'):({un:'답 기다리는 것 · 내부/고객사 안 고름',in:'내부 답 기다리는 것',cu:'고객사 답 기다리는 것'})[k.slice(2)];
+  return `<div class="grp"><div class="gh"><span class="tg ${me?'me':''}">${me?'내 차례':(k==='w:un'?'대기':ORG[k.slice(2)])}</span><span style="${me&&urgent(dd)?'color:var(--me)':''}">${lab}</span><span class="c">${g[k].length}개</span></div>`+
   g[k].sort(newer).map((t,n)=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t"><span class="rn">${n+1}.</span> ${esc(t.t)}</div>${par(t)?`<div class="cn">└ ${esc(par(t).t)}</div>`:''}<div class="cn">${esc(nm(c))} · ${N(t.st)} ${ST[t.st][0]}</div>${wSub(t)}${!me&&t.due?`<div class="cn">기한 ${esc(dueTxt(t.due))}</div>`:''}</div><div class="w">${me&&!t.q?'':`<span class="who ${me?'me':''}" data-w="${t.id}" title="${wTip(t)}">${me?'쪼으기':'대기'}</span>`}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
 function mapR(){const m=$('#map');let R=SL.tree(S.cases),co=selCo===null?null:R.find(x=>x.k===selCo);if(!co)selCo=null;const L=co?co.L:R.flatMap(x=>x.L),pno=new Map(R.flatMap((x,i)=>x.g.flatMap((G,j)=>G.map(({c},k)=>[c.id,(i+1)+'-'+(j+1)+(G.length>1?'-'+(k+1):'')]))));
  if(!L.length){m.innerHTML='<div class="note">아직 없습니다. 왼쪽 위 + 업체 추가하기를 눌러 업체와 PO를 적어 주세요. 여러 PC에서 같이 보려면 오른쪽 위 톱니바퀴에서 구글 로그인을 하세요.</div>';return}
@@ -417,7 +428,7 @@ function hInit(){try{history.scrollRestoration='manual'}catch(e){}const t=histor
 const wAt=t=>{const n=Number(t.id);return n>1e14&&n<1e16?n:0},newer=(a,b)=>(b.cd||'').localeCompare(a.cd||'')||wAt(b)-wAt(a);
 /* 버전 18 까지 아래로 쌓인 할 일을 한 번만 최근 순으로 바꿈. 그 뒤로는 새 일이 맨 위에 들어가고, 끌어서 바꾼 순서는 그대로 둠 */
 function ordOnce(){if(LS.get('sr_newest',0))return;LS.set('sr_newest',1);const b=S.tasks.map(t=>t.id).join();S.tasks.sort(newer);if(S.tasks.map(t=>t.id).join()!==b)dirty=true}
-function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});ordOnce();save();needR=0;viewR();todayR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
+function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});ordOnce();save();needR=0;rDay=new Date().getDate();viewR();todayR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
  const e=document.querySelector('.ein');if(e){e.focus({preventScroll:cAt>=0});const r=document.createRange(),n=e.firstChild;r.selectNodeContents(e);if(cAt>=0&&n&&n.nodeType===3){r.setStart(n,Math.min(cAt,n.length));r.collapse(true)}else r.collapse(false);cAt=-1;const s=getSelection();s.removeAllRanges();s.addRange(r)}
  const di=document.querySelector('[data-due]');if(di){di.focus();di.select()}}
 const T=id=>S.tasks.find(x=>x.id==id);
@@ -431,6 +442,7 @@ function bind(){
  {const e=document.querySelector('[data-hco]');if(e)e.onclick=()=>edCo(e,selCo)}
  document.querySelectorAll('[data-d]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();snap();const t=T(e.dataset.d);t.dn=!t.dn;render()});
  document.querySelectorAll('[data-w],[data-ws]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();wGo(e.dataset.w||e.dataset.ws,e,!e.dataset.w)});
+ document.querySelectorAll('[data-wo]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const t=T(e.dataset.wo);if(!t||t.dn||t.w==='me')return;snap();if(t.wu){t.w='cu';delete t.wu}else t.w=t.w==='cu'?'in':'cu';render()});
  document.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{snap();const k=T(e.dataset.del);kids(k).forEach(x=>delete x.p);S.tasks=S.tasks.filter(t=>t!==k);render()});
  document.querySelectorAll('[data-pg]').forEach(e=>e.onclick=()=>{pg=+e.dataset.pg;LV=null;tb=null;render()});
  document.querySelectorAll('[data-tb]').forEach(e=>{const go=()=>{const n=+e.dataset.tb;if(n===tb)return;tb=n;edit=null;render();$('.main').scrollTop=0};e.onclick=go;e.onkeydown=ev=>{if(ev.target===e&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go();const x=document.querySelector(`[data-tb="${tb}"]`);if(x)x.focus()}}});
@@ -461,22 +473,22 @@ function bind(){
 /* 차례 딱지 누르기: 내 차례 → 쪼으기 ↔ 대기(오늘 날짜). sub = 제목 아래 작은 줄: 이름 · 보낸 날 창 */
 let WB=null,wbOff=null;   // wbOff = 지금 누름으로 막 닫힌 창의 할 일(같은 딱지를 또 누르면 닫히기만)
 function wGo(id,e,sub){const t=T(id);if(!t||t.dn)return;if(sub){if(t.w!=='me'&&wbOff!=id)openWB(id,e.getBoundingClientRect());return}
- snap();if(t.w!=='me'){t.wk=t.w;t.w='me';t.q=1;delete t.ws}
- else if(!t.q)t.q=1;else{t.w=t.wk||wOf(t.wn,t)||LS.get('sr_ww','cu');delete t.wk;delete t.q;t.ws=iso(new Date())}render()}
-/* 같은 이름을 전에 사내 · 고객 어느 쪽으로 적었는지 */
-const wOf=(n,me)=>{const x=n&&S.tasks.filter(v=>v!==me&&v.wn===n&&v.w!=='me').sort((a,b)=>(b.ws||'').localeCompare(a.ws||''))[0];return x?x.w:''};
+ snap();if(t.w!=='me'){if(!t.wu)t.wk=t.w;delete t.wu;t.w='me';t.q=1;delete t.ws}
+ else if(!t.q)t.q=1;else{const k=t.wk||wOf(t.wn,t);t.w=k||'cu';if(!k)t.wu=1;delete t.wk;delete t.q;t.ws=iso(new Date())}render()}
+/* 같은 이름을 전에 내부 · 고객사 어느 쪽으로 골랐는지 */
+const wOf=(n,me)=>{const x=n&&S.tasks.filter(v=>v!==me&&v.wn===n&&v.w!=='me'&&!v.wu).sort((a,b)=>(b.ws||'').localeCompare(a.ws||''))[0];return x?x.w:''};
 /* rec = 이 창에서 되돌리기 한 칸을 이미 만들었는지. 창 하나에서 고친 것은 Ctrl+Z 한 번 */
 function openWB(id,r){closeWB(1);let rec=0;const t0=T(id);if(!t0)return;const el=document.createElement('div');el.id='wb';el.setAttribute('role','dialog');el.setAttribute('aria-label','대기');
- el.innerHTML=`<div class="wb-t"></div><label class="wb-r"><span>상대</span><input autocomplete="off" placeholder="이름을 적고 Enter"></label><div class="wb-r"><span>보낸 날</span><button type="button" data-x="date"></button><button type="button" data-x="now">오늘 다시 보냄</button></div><div class="wb-r"><span>답할 곳</span><button type="button" data-x="in">사내</button><button type="button" data-x="cu">고객사 · 법인</button></div><div class="wb-f"><button type="button" data-x="q">쪼으기로</button><button type="button" data-x="me">내 차례로</button><button type="button" data-x="ok">확인</button></div>`;
+ el.innerHTML=`<div class="wb-t"></div><label class="wb-r"><span>상대</span><input autocomplete="off" placeholder="이름을 적고 Enter"></label><div class="wb-r"><span>보낸 날</span><button type="button" data-x="date"></button><button type="button" data-x="now">오늘 다시 보냄</button></div><div class="wb-r"><span>답할 곳</span><button type="button" data-x="cu">고객사</button><button type="button" data-x="in">내부</button></div><div class="wb-f"><button type="button" data-x="q">쪼으기로</button><button type="button" data-x="me">내 차례로</button><button type="button" data-x="ok">확인</button></div>`;
  document.body.append(el);const I=el.querySelector('input'),B=k=>el.querySelector(`[data-x="${k}"]`);I.value=t0.wn||'';let hand=0;
- const paint=()=>{const t=T(id);if(!t||t.w==='me'){closeWB(0);return}el.querySelector('.wb-t').textContent=t.t;B('date').textContent=t.ws?dueTxt(t.ws):'날짜 넣기';B('now').style.visibility=t.ws===iso(new Date())?'hidden':'';['in','cu'].forEach(k=>{B(k).classList.toggle('on',t.w===k);B(k).setAttribute('aria-pressed',t.w===k)})};
+ const paint=()=>{const t=T(id);if(!t||t.w==='me'){closeWB(0);return}el.querySelector('.wb-t').textContent=t.t;B('date').textContent=t.ws?dueTxt(t.ws):'날짜 넣기';B('now').style.visibility=t.ws===iso(new Date())?'hidden':'';['in','cu'].forEach(k=>{B(k).classList.toggle('on',wOrg(t)===k);B(k).setAttribute('aria-pressed',wOrg(t)===k)})};
  const set=(f,late)=>{const t=T(id),v=I.value.replace(/\s+/g,' ').trim();if(!t)return;if(!f&&v===(t.wn||''))return;if(rec)dirty=true;else{snap();rec=1}
-  if(v!==(t.wn||'')){if(v)t.wn=v;else delete t.wn;const w=!hand&&wOf(v,t);if(w)t.w=w}if(f)f(t);if(late){save();needR=1}else render()};
+  if(v!==(t.wn||'')){if(v)t.wn=v;else delete t.wn;const w=!hand&&wOf(v,t);if(w){t.w=w;delete t.wu}}if(f)f(t);if(late){save();needR=1}else render()};
  WB={el,id,paint,set};
  el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const k=b.dataset.x;
   if(k==='ok'){closeWB(1)}else if(k==='date'){set();paint();openDP(id,b,'ws')}else if(k==='now'){set(t=>{t.ws=iso(new Date())});paint()}
-  else if(k==='in'||k==='cu'){hand=1;LS.set('sr_ww',k);set(t=>{t.w=k});paint()}
-  else{set(t=>{if(k==='q')t.wk=t.w;t.w='me';delete t.ws;if(k==='q')t.q=1;else delete t.q});closeWB(0)}});
+  else if(k==='in'||k==='cu'){hand=1;set(t=>{t.w=k;delete t.wu});paint()}
+  else{set(t=>{if(k==='q'&&!t.wu)t.wk=t.w;delete t.wu;t.w='me';delete t.ws;if(k==='q')t.q=1;else delete t.q});closeWB(0)}});
  I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();closeWB(1)}});
  paint();const w=el.offsetWidth,h=el.offsetHeight;el.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';el.style.top=(r.bottom+5+h>innerHeight-8?Math.max(8,r.top-5-h):r.bottom+5)+'px';
  I.focus({preventScroll:true});I.select();hist()}

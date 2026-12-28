@@ -128,4 +128,4 @@ body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
 /* 오늘 임시의 쪼으기 · 대기 딱지: 첫 줄 오른쪽 제자리. 아직 안 정한 줄은 자리만 비워 두고 마우스를 올리면 보임 */
 .td-b{min-width:0}.td-w{float:right;height:18px;margin:4px 0 0 4px;padding:0 5px;border-radius:2px;background:#fff;line-height:16px;letter-spacing:-.02em}
 .td-w.add0{visibility:hidden;border-style:dashed;border-color:#8a8a85;color:#5a5956}.td-r:hover .td-w.add0,.td-w.add0:focus-visible{visibility:visible}.td-w:hover{border-color:#1b1a17}
-.td-r.dn .td-w{visibility:hidden}.td-b .ws{padding:0 2px 4px;margin-top:-3px}.td-r.dn .ws{opacity:.5}.td-g .td-w.add0{visibility:hidden}
+.td-r.dn .td-w{visibility:hidden}.td-b .ws{padding:0 2px 5px;margin-top:-2px}.td-r.dn .ws{opacity:.5}.td-g .td-w.add0{visibility:hidden}
