@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=26;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=27;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -27,7 +27,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  23:['열마다 머리글(번호 · 제목 · 내용 · 할 일 · 차례 · 기한 · 작성일)이 생겼고, 아래로 내려도 위에 고정됩니다','할 일에 번호가 붙습니다. 큰 할 일은 1, 2, 3이고 딸린 것은 1-1, 1-2입니다','위쪽 버튼이 할 일이 걸린 역을 기준으로 앞, 현재, 뒤로 나뉩니다. 예: 1 / 2~3(현재) / 4~9','할 일을 체크해도 그 자리에 그대로 있습니다','순서를 바꾸는 손잡이는 위쪽 [편집]을 누르시면 나오고, [저장]을 누르시면 사라집니다','되돌린 것을 Ctrl+Y로 다시 하실 수 있습니다'],
  24:['PO 화면 왼쪽의 역 이름이 공책 구분 탭처럼 바뀌었습니다. 탭을 누르시면 그 역의 할 일만 바로 보입니다','아래로 내려도 탭은 제자리에 있습니다. [편집]을 누르고 할 일을 탭 위에 끌어다 놓으시면 그 역으로 옮겨집니다'],
  25:['PO 화면의 역 탭과 종이 색을 흰색 · 회색 · 검은색으로 맞췄습니다. 모양과 쓰는 방법은 그대로입니다'],
- 26:['달력에서 [오늘]을 누르시면 오늘 날짜가 바로 들어가고 달력이 닫힙니다']};
+ 26:['달력에서 [오늘]을 누르시면 오늘 날짜가 바로 들어가고 달력이 닫힙니다'],
+ 27:['왼쪽 목록 맨 위에 [오늘 임시] 칸이 생겼습니다. 업체와 상관없이 적고 Enter를 누르시면 쌓이고, ✕를 누르시면 바로 지워집니다','목록을 내려도 늘 맨 위에 있고, 지우기 전까지는 다음 날에도 남아 있습니다. 잘못 지우셨으면 Ctrl+Z로 되돌리시면 됩니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -184,6 +185,20 @@ function chips(list){const o={me:0,in:0,cu:0};list.forEach(t=>o[t.w]++);const u=
 function sideR(){const c=view==='case'?C():null,WK={me:'나',in:'사내',cu:'고객'};
  $('#cases').innerHTML=SL.html(S.cases,{all:view==='all'&&selCo===null,co:view==='all'?selCo:null,cur:c?c.id:'',fold:slFd,sec:slSec,add:slAdd,
   st:x=>{const L=open(x.id);return {n:N(x.cur)+' '+ST[x.cur][0],w:['me','in','cu'].map(k=>[k,L.filter(t=>t.w===k).length]).filter(e=>e[1]).map(([k,v])=>WK[k]+' '+v).join(' · '),k:L.length,u:L.some(t=>t.w==='me'&&urgent(t.due))}}})}
+/* ───────── 오늘 임시 (12/28 승훈 "리스트 제일 위에 오늘까지 임시로 해야 되는 거 하나 고정으로. 그냥 막 적고 막 지우게") ─────────
+ * 업체 · 역 · 기한 없음. 할 일(S.tasks)에 c = TD 로 넣어 저장 · 동기화 · 되돌리기를 같이 씀. 없는 노선도의 일이라 다른 목록 · 개수에는 안 나옴(예전 버전 창에서도 안 지워짐).
+ * 날이 바뀌어도 저절로 지우지 않음. 글은 누르면 그 자리에서 고치고, 다 지우면 줄도 없어짐 */
+const TD='~today';
+function todayR(){$('#tdl').innerHTML=S.tasks.filter(t=>t.c===TD).map((t,i)=>`<div class="td-r" data-td="${t.id}"><span class="td-n">${i+1}.</span><div class="td-t" contenteditable="true" spellcheck="false">${esc(t.t)}</div><button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button></div>`).join('')}
+{const L=$('#tdl'),I=$('#tdi'),idOf=e=>e.closest('[data-td]').dataset.td,line=v=>String(v).replace(/\s+/g,' ').trim();
+ I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.value='';I.blur();return}const v=line(I.value);if(e.key!=='Enter'||!v)return;e.preventDefault();
+  snap();const k=S.tasks.findIndex(t=>t.c===TD);S.tasks.splice(k<0?S.tasks.length:k,0,{id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())});I.value='';L.scrollTop=0;render()});
+ L.addEventListener('click',e=>{const x=e.target.closest('.td-x');if(!x)return;const id=idOf(x);snap();S.tasks=S.tasks.filter(t=>String(t.id)!==id);render()});
+ L.addEventListener('keydown',e=>{const x=e.target.closest('.td-t');if(!x||e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();x.blur()}else if(e.key==='Escape'){const t=T(idOf(x));if(t)x.textContent=t.t;x.blur()}});
+ L.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,line(e.clipboardData.getData('text/plain')))});
+ /* 여기서 바로 다시 그리면 옆 줄 ✕ 를 누르던 클릭이 사라지므로, 저장만 하고 그리기는 잠시 뒤에(needR) */
+ L.addEventListener('focusout',e=>{const x=e.target.closest('.td-t');if(!x||!x.isConnected)return;const t=T(idOf(x)),v=line(x.textContent);if(!t||v===t.t){if(t)x.textContent=t.t;return}
+  snap();if(v){t.t=v;x.textContent=v}else S.tasks=S.tasks.filter(y=>y!==t);save();needR=1})}
 /* 목록 누르기 */
 function goCase(id){S.sel=id;LV=null;tb=null;const c=C();if(c)delete slFd[SL.key(SL.parts(c).co)];view='case';pg=0;edit=null;render();$('#qa').focus({preventScroll:true})}
 function slFold(){const d=document.documentElement,on=d.classList.toggle('sloff');LS.set('sr_sloff',on?1:0)}
@@ -340,7 +355,7 @@ function hInit(){try{history.scrollRestoration='manual'}catch(e){}const t=histor
 const wAt=t=>{const n=Number(t.id);return n>1e14&&n<1e16?n:0},newer=(a,b)=>(b.cd||'').localeCompare(a.cd||'')||wAt(b)-wAt(a);
 /* 버전 18 까지 아래로 쌓인 할 일을 한 번만 최근 순으로 바꿈. 그 뒤로는 새 일이 맨 위에 들어가고, 끌어서 바꾼 순서는 그대로 둠 */
 function ordOnce(){if(LS.get('sr_newest',0))return;LS.set('sr_newest',1);const b=S.tasks.map(t=>t.id).join();S.tasks.sort(newer);if(S.tasks.map(t=>t.id).join()!==b)dirty=true}
-function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});ordOnce();save();needR=0;viewR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
+function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});ordOnce();save();needR=0;viewR();todayR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
  const e=document.querySelector('.ein');if(e){e.focus({preventScroll:cAt>=0});const r=document.createRange(),n=e.firstChild;r.selectNodeContents(e);if(cAt>=0&&n&&n.nodeType===3){r.setStart(n,Math.min(cAt,n.length));r.collapse(true)}else r.collapse(false);cAt=-1;const s=getSelection();s.removeAllRanges();s.addRange(r)}
  const di=document.querySelector('[data-due]');if(di){di.focus();di.select()}}
 const T=id=>S.tasks.find(x=>x.id==id);
