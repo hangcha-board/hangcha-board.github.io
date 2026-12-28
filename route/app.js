@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=28;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=29;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -29,7 +29,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  25:['PO 화면의 역 탭과 종이 색을 흰색 · 회색 · 검은색으로 맞췄습니다. 모양과 쓰는 방법은 그대로입니다'],
  26:['달력에서 [오늘]을 누르시면 오늘 날짜가 바로 들어가고 달력이 닫힙니다'],
  27:['왼쪽 목록 맨 위에 [오늘 임시] 칸이 생겼습니다. 업체와 상관없이 적고 Enter를 누르시면 쌓이고, ✕를 누르시면 바로 지워집니다','목록을 내려도 늘 맨 위에 있고, 지우기 전까지는 다음 날에도 남아 있습니다. 잘못 지우셨으면 Ctrl+Z로 되돌리시면 됩니다'],
- 28:['[오늘 임시]에 체크 칸이 생겼습니다','[오늘 임시]의 줄을 마우스 오른쪽 버튼으로 누르시면 업체 → PO → 역 순서로 골라 그 일을 넣으실 수 있습니다. PO를 바로 누르시면 그 PO의 지금 역에 들어갑니다. 체크한 일도 넣으실 수 있습니다']};
+ 28:['[오늘 임시]에 체크 칸이 생겼습니다','[오늘 임시]의 줄을 마우스 오른쪽 버튼으로 누르시면 업체 → PO → 역 순서로 골라 그 일을 넣으실 수 있습니다. PO를 바로 누르시면 그 PO의 지금 역에 들어갑니다. 체크한 일도 넣으실 수 있습니다'],
+ 29:['톱니에 [지워진 할 일 찾기]가 생겼습니다. 지워진 할 일을 최근 것부터 보시고 [되살리기]로 되돌리실 수 있습니다','[오늘 임시]에 적다가 Enter를 누르지 않은 글도 새로 고침하거나 새 버전으로 바뀔 때 남아 있습니다','PC 두 대에서 거의 동시에 저장할 때 한쪽에서 쓴 글이 사라질 수 있던 문제를 고쳤습니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -60,12 +61,16 @@ function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.clas
  const m=document.getElementById('gmenu');if(!m)return;
  m.innerHTML=`<div class="gst ${/^(err|auth|none)$/.test(SY)?'bad':''}">${esc(document.getElementById('sv')?document.getElementById('sv').textContent:'')}</div>`+
   (signed()?`<div class="gem">${esc(A.email||'')}</div>${SY==='auth'?'<button class="gi strong" data-acc="relogin">다시 로그인</button>':''}`:'<button class="gi strong" data-acc="login">구글 로그인</button><div class="gnote">로그인하면 내 구글 드라이브에 저장되어 다른 PC에서도 볼 수 있습니다</div>')+
-  '<div class="gsep"></div><button class="gi" data-acc="imp">가져오기 (파일)</button><button class="gi" data-acc="exp">내보내기 (파일로 저장)</button>'+
+  '<div class="gsep"></div><button class="gi" data-acc="find">지워진 할 일 찾기</button><button class="gi" data-acc="imp">가져오기 (파일)</button><button class="gi" data-acc="exp">내보내기 (파일로 저장)</button>'+
   (signed()?'<div class="gsep"></div><button class="gi" data-acc="logout">로그아웃</button>':'')+
   '<div class="gsep"></div><button class="gi" data-acc="vlog">업데이트 내역</button>'+(vNew()?`<button class="gi strong" data-acc="vgo">새 버전 ${VN.build} · 지금 바꾸기</button>`:'')+`<div class="gver">버전 ${BUILD}</div>`;
- m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport(),vlog:()=>vLog(),vgo:()=>vGo()})[k]()})}
+ m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport(),find:()=>fBox(),vlog:()=>vLog(),vgo:()=>vGo()})[k]()})}
 function closeGear(){const m=document.getElementById('gmenu');if(m&&m.classList.contains('on')){m.classList.remove('on');hist()}}
-const save=()=>{absorb();if(dirty){S.at=Date.now();dirty=false;pend=true;LS.set('sr_pend:'+(A.sub||''),true);if(signed()){clearTimeout(wt);wt=setTimeout(syncNow,1200)}}
+/* 없어진 할 일 기록(12/28 승훈 "아까 적어둔 거 왜 사라졌지"): 어떤 까닭으로든 할 일이 자료에서 빠지면 남겨 둠. by = me(이 창에서 지움) · sync(다른 창 · PC 에서 받아 옴) */
+const tk0=()=>'sr_trash:'+(A.sub||''),mapT=()=>new Map(S.tasks.map(t=>[String(t.id),Object.assign({},t)]));let known=mapT();
+function lost(by){const h=new Set(S.tasks.map(t=>String(t.id))),g=[...known.values()].filter(t=>!h.has(String(t.id)));known=mapT();
+ if(g.length)LS.set(tk0(),g.map(t=>({at:Date.now(),by,t})).concat(LS.get(tk0(),[])||[]).slice(0,300))}
+const save=()=>{absorb();lost('me');if(dirty){S.at=Date.now();dirty=false;pend=true;LS.set('sr_pend:'+(A.sub||''),true);if(signed()){clearTimeout(wt);wt=setTimeout(syncNow,1200)}}
  lsOK=wrDoc();if(!signed())setSt(lsOK?'local':'none')};
 const snap=()=>{dirty=true;redo=[];undo.push(JSON.stringify(S));if(undo.length>80)undo.shift()};
 /* 세 갈래 합치기: 마지막으로 맞춘 판(B) 기준으로 이쪽(L)과 저쪽(R)에서 바뀐 것만 모음. 같은 것을 둘 다 고쳤으면 칸별로 합치고, 같은 칸이면 이쪽 */
@@ -91,7 +96,7 @@ function merge3(B,L,R){if(!okDoc(R))return L;if(!okDoc(B))B={cases:[],tasks:[]};
  return {v:1,sel:L.sel,at:Math.max(L.at||0,R.at||0),cases:mergeList(B.cases,L.cases,R.cases),tasks:mergeList(B.tasks,L.tasks,R.tasks)}}
 const pure=d=>JSON.stringify({cases:d.cases,tasks:d.tasks});
 /* 다른 창 · 다른 PC 에서 바뀐 것(B → R)을 지금 자료와 되돌리기 목록에 얹음. 되돌리기에도 얹어야 Ctrl+Z 가 남의 글을 지우지 않음 */
-function take(B,R){const m=L=>JSON.parse(JSON.stringify(merge3(B,L,R)));S=m(S);const h=u=>JSON.stringify(m(JSON.parse(u)));undo=undo.map(h);redo=redo.map(h);if(!S.cases.some(c=>c.id===S.sel)&&S.cases[0])S.sel=S.cases[0].id}
+function take(B,R){lost('me');const m=L=>JSON.parse(JSON.stringify(merge3(B,L,R)));S=m(S);const h=u=>JSON.stringify(m(JSON.parse(u)));undo=undo.map(h);redo=redo.map(h);if(!S.cases.some(c=>c.id===S.sel)&&S.cases[0])S.sel=S.cases[0].id;lost('sync')}
 function absorb(){const raw=rdDoc();if(raw===null||raw===seen)return false;let D,B=null;try{D=JSON.parse(raw);B=JSON.parse(seen)}catch(e){}
  if(!okDoc(D))return false;const b=pure(S);take(B,D);seen=raw;return pure(S)!==b}
 /* 저절로 다시 그리기: 치는 중 · 끄는 중이면 자료만 받아 두고 끝난 뒤에 그림 */
@@ -105,23 +110,28 @@ function gapi(url,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bea
  return fetch(url,opt).then(r=>{if(r.ok)return r.status===204?null:r.json();throw {status:r.status}},e=>{throw e&&e.status?e:{net:true}})}
 function mp(meta,body){const b='sr'+uid();return {type:'multipart/related; boundary='+b,body:'--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+b+'--'}}
 function findFile(){const fid=LS.get(fk(),'');
- const list=()=>gapi(DRIVE+'?spaces=appDataFolder&pageSize=10&orderBy=createdTime&fields=files(id)&q='+encodeURIComponent("name = '"+FN+"' and trashed = false")).then(j=>{const f=(j.files||[])[0];return f?f.id:''});
- if(!fid)return list();return gapi(DRIVE+'/'+fid+'?fields=id,trashed').then(m=>m.trashed?list():m.id,e=>{if(e.status===404)return list();throw e})}
+ const list=()=>gapi(DRIVE+'?spaces=appDataFolder&pageSize=10&orderBy=createdTime&fields=files(id,headRevisionId)&q='+encodeURIComponent("name = '"+FN+"' and trashed = false")).then(j=>{const f=(j.files||[])[0];return f?[f.id,f.headRevisionId]:['','']});
+ if(!fid)return list();return gapi(DRIVE+'/'+fid+'?fields=id,trashed,headRevisionId').then(m=>m.trashed?list():[m.id,m.headRevisionId],e=>{if(e.status===404)return list();throw e})}
+/* 읽고 올리는 사이에 다른 PC 가 먼저 올렸으면 그 판이 덮여 그쪽 글이 사라짐 → 올린 뒤 판 목록에서 사이에 낀 판을 찾아 합치고 다시 올림 */
+const revs=fid=>gapi(DRIVE+'/'+fid+'/revisions?pageSize=1000&fields=revisions(id,modifiedTime)').then(j=>(j.revisions||[]).sort((a,b)=>a.modifiedTime<b.modifiedTime?-1:a.modifiedTime>b.modifiedTime?1:0)),revDoc=(fid,r)=>gapi(DRIVE+'/'+fid+'/revisions/'+r+'?alt=media');
+function between(fid,from,mine,R,M){if(!from||!mine)return Promise.resolve(M);
+ return revs(fid).then(L=>{const I=L.map(r=>r.id),i=I.indexOf(from),j=I.indexOf(mine);return i<0||j<=i+1?[]:Promise.all(I.slice(i+1,j).map(r=>revDoc(fid,r)))}).then(D=>D.reduce((X,d)=>merge3(R,X,d),M)).catch(()=>M)}
 function syncNow(){if(!signed())return;if(busy){again=true;return}
  if(!tokOK()){setSt(A.fail?'auth':'wait');return}
  busy=true;again=false;if(pend)setSt('busy');
  const sub=A.sub,lock=f=>navigator.locks?navigator.locks.request('sr_sync',f):Promise.resolve().then(f);   // 창이 여러 개여도 한 번에 한 창만 드라이브에 씀
  lock(()=>{if(A.sub!==sub)throw {stale:true};if(absorb())softR();const sent=JSON.stringify(S);
- return findFile().then(fid=>{if(A.sub!==sub)throw {stale:true};
-  return (fid?gapi(DRIVE+'/'+fid+'?alt=media').then(R=>[fid,R]):Promise.resolve(['',null]))})
- .then(([fid,R])=>{if(A.sub!==sub)throw {stale:true};
+ return findFile().then(([fid,rev])=>{if(A.sub!==sub)throw {stale:true};
+  return (fid?gapi(DRIVE+'/'+fid+'?alt=media').then(R=>[fid,R,rev]):Promise.resolve(['',null]))})
+ .then(([fid,R,rev])=>{if(A.sub!==sub)throw {stale:true};
   const B=LS.get(bk(),null),L=JSON.parse(sent),M=merge3(B,L,R);
   if(okDoc(R)&&pure(M)!==pure(L)){absorb();take(L,M);wrDoc();softR()}   // 주고받는 사이에 쓴 글도 그대로 두고 얹음
   const need=!okDoc(R)||pure(M)!==pure(R);
   const done=()=>{LS.set(bk(),{cases:M.cases,tasks:M.tasks});LS.set(fk(),fid);if(pure(S)===pure(M)){pend=false;LS.set('sr_pend:'+sub,false)}setSt('ok')};
   if(!need){done();return}
   const body=JSON.stringify({app:'suju-route',v:1,at:M.at||Date.now(),cases:M.cases,tasks:M.tasks});
-  if(fid){const m=mp({},body);return gapi(UPLOAD+'/'+fid+'?uploadType=multipart&fields=id',{method:'PATCH',headers:{'Content-Type':m.type},body:m.body}).then(done)}
+  if(fid){const m=mp({},body);return gapi(UPLOAD+'/'+fid+'?uploadType=multipart&fields=id,headRevisionId',{method:'PATCH',headers:{'Content-Type':m.type},body:m.body}).then(f=>between(fid,rev,f&&f.headRevisionId,R,M)).then(X=>{if(A.sub!==sub)throw {stale:true};
+   if(pure(X)!==pure(M)){absorb();take(M,X);wrDoc();pend=true;LS.set('sr_pend:'+sub,true);softR()}done()})}
   const m=mp({name:FN,parents:['appDataFolder']},body);
   return gapi(UPLOAD+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':m.type},body:m.body}).then(f=>{fid=f.id;done()})})})
  .catch(e=>{if(e&&e.stale)return;if(e&&(e.status===401||e.status===403)){A.token='';LS.set('sr_auth',A);setSt('wait')}else setSt('err');setTimeout(()=>{if(pend)syncNow()},30000)})
@@ -149,14 +159,14 @@ function gotToken(r){const tok=r.access_token,exp=Date.now()+(+r.expires_in||360
    if(okDoc(outDoc)&&(outDoc.cases.length||outDoc.tasks.length)){S.cases=S.cases.concat(outDoc.cases.filter(c=>!S.cases.some(x=>x.id===c.id)));S.tasks=S.tasks.concat(outDoc.tasks.filter(t=>!S.tasks.some(x=>String(x.id)===String(t.id))));LS.del('sr_doc2:');LS.del('sr_pend:');pend=true;LS.set('sr_pend:'+u.sub,true)}
    else pend=LS.get('sr_pend:'+u.sub,false);
    if(!S.cases.some(c=>c.id===S.sel))S.sel=S.cases[0]?S.cases[0].id:'';
-   undo=[];redo=[];wrDoc();edit=null;render()}
+   known=mapT();undo=[];redo=[];wrDoc();edit=null;render()}
   else{A.token=tok;A.exp=exp;A.fail=0;A.email=u.email||A.email;LS.set('sr_auth',A)}
   setSt('busy');syncNow()}).catch(()=>toastMsg('구글에 연결되지 않습니다'))}
 function logout(){if(pend&&!confirmLeave())return;const t=A.token,sub=A.sub;
- ['doc2','base2','old','doc','base'].forEach(k=>LS.del('sr_'+k+':'+sub));LS.del('sr_fid:'+sub);LS.del('sr_pend:'+sub);
+ ['doc2','base2','old','doc','base','trash'].forEach(k=>LS.del('sr_'+k+':'+sub));LS.del('sr_fid:'+sub);LS.del('sr_pend:'+sub);
  A={};LS.set('sr_auth',A);
  if(t){try{fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'}}).catch(()=>{})}catch(e){}}
- seen=rdDoc();S=LS.get(dk(),null);if(!okDoc(S))S=JSON.parse(JSON.stringify(SEED));pend=false;undo=[];redo=[];edit=null;render();setSt(lsOK?'local':'none')}
+ seen=rdDoc();S=LS.get(dk(),null);if(!okDoc(S))S=JSON.parse(JSON.stringify(SEED));known=mapT();pend=false;undo=[];redo=[];edit=null;render();setSt(lsOK?'local':'none')}
 let leaveAsk=0;function confirmLeave(){if(Date.now()-leaveAsk<4000)return true;leaveAsk=Date.now();toastMsg('아직 드라이브에 올리지 못한 내용이 있습니다. 그래도 로그아웃하려면 한 번 더 눌러 주세요');return false}
 /* 토큰은 1시간마다 끝남: 누름 없이 창을 못 여니, 다음 클릭 때 조용히 다시 받음 */
 document.addEventListener('pointerdown',e=>{if(!signed()||tokOK()||A.fail||!gisReady()||e.button>0)return;
@@ -192,8 +202,10 @@ function sideR(){const c=view==='case'?C():null,WK={me:'나',in:'사내',cu:'고
 const TD='~today';
 function todayR(){$('#tdl').innerHTML=S.tasks.filter(t=>t.c===TD).map((t,i)=>`<div class="td-r${t.dn?' dn':''}" data-td="${t.id}"><span class="td-n">${i+1}.</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-t" contenteditable="true" spellcheck="false">${esc(t.t)}</div><button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button></div>`).join('')}
 {const L=$('#tdl'),I=$('#tdi'),idOf=e=>e.closest('[data-td]').dataset.td,line=v=>String(v).replace(/\s+/g,' ').trim();
- I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.value='';I.blur();return}const v=line(I.value);if(e.key!=='Enter'||!v)return;e.preventDefault();
-  snap();const k=S.tasks.findIndex(t=>t.c===TD);S.tasks.splice(k<0?S.tasks.length:k,0,{id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())});I.value='';L.scrollTop=0;render()});
+ I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.blur();return}const v=line(I.value);if(e.key!=='Enter'||!v)return;e.preventDefault();
+  snap();const k=S.tasks.findIndex(t=>t.c===TD);S.tasks.splice(k<0?S.tasks.length:k,0,{id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())});I.value='';LS.del('sr_tdraft');L.scrollTop=0;render()});
+ /* Enter 안 누른 글도 새로 고침 · 새 버전 때 남게 */
+ I.value=LS.get('sr_tdraft','')||'';I.addEventListener('input',()=>{if(I.value)LS.set('sr_tdraft',I.value);else LS.del('sr_tdraft')});
  L.addEventListener('click',e=>{const x=e.target.closest('.td-x');if(!x)return;const id=idOf(x);snap();S.tasks=S.tasks.filter(t=>String(t.id)!==id);render()});
  L.addEventListener('keydown',e=>{const x=e.target.closest('.td-t');if(!x||e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();x.blur()}else if(e.key==='Escape'){const t=T(idOf(x));if(t)x.textContent=t.t;x.blur()}});
  L.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,line(e.clipboardData.getData('text/plain')))});
@@ -551,6 +563,21 @@ function vBox(title,sub,html,btn,lock,onBtn){const d=document.createElement('div
  const key=e=>{if(lock){if(!d.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();b.focus()}return}if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();off()}};
  document.addEventListener('keydown',key,true);d.addEventListener('click',e=>{if(lock&&e.target!==b)return;if(e.target===d||e.target===b){if(onBtn)onBtn(b);else off()}});b.focus();hist();return d}
 function vLog(){vBox('업데이트 내역','지금 버전 '+BUILD+(vNew()?' · 새 버전 '+VN.build+' 있음':''),vList(0,BUILD),'닫기')}
+/* 지워진 할 일 찾기: 이 브라우저의 기록(sr_trash) + 드라이브의 예전 판들(구글이 30일까지 둠). 지금 없는 할 일만, 최근 것부터 */
+function fBox(){const F=new Map(),box=vBox('지워진 할 일 찾기','지금은 없는 할 일을 최근 것부터 보여 드립니다. [되살리기]를 누르시면 있던 곳으로 돌아갑니다.','<div class="fb-s"></div><div class="fb-l"></div>','닫기');box.classList.add('fb');
+ const say=(h)=>{const e=box.querySelector('.fb-s');if(e)e.innerHTML=h},cn=(D,c)=>{const x=D.find(v=>v.id===c)||S.cases.find(v=>v.id===c);return x?nm(x):'지워진 PO'},where=(D,t)=>t.c===TD?'오늘 임시':cn(D,t.c)+' · '+N(t.st)+' '+(ST[t.st]||[''])[0];
+ const put=(t,at,w)=>{if(!t||t.id==null||!T(t.t))return;const k=String(t.id),o=F.get(k);if(!o||at>o.at)F.set(k,{t,at,w,td:(o&&o.td)||t.c===TD});else if(t.c===TD)o.td=true},when=a=>{const d=new Date(a);return `${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+ const T=v=>String(v==null?'':v).trim();
+ const draw=()=>{const e=box.querySelector('.fb-l');if(!e)return;const L=[...F.values()].map(o=>({o,now:S.tasks.find(x=>String(x.id)===String(o.t.id))})).filter(({o,now})=>!now||(o.td&&now.c!==TD)).sort((a,b)=>b.o.at-a.o.at);
+  e.innerHTML=L.length?`<div class="fb-r fb-h"><span>번호</span><span>할 일</span><span>있던 곳</span><span>마지막 저장</span><span></span></div>`+L.map(({o,now},i)=>`<div class="fb-r"><span class="no">${i+1}</span><span>${esc(o.t.t)}${o.t.x?`<small>${esc(o.t.x)}</small>`:''}</span><span>${esc(now?'오늘 임시':o.w)}</span><span>${when(o.at)}</span>${now?`<span>지금은 ${esc(where([],now))}에 있습니다</span>`:`<button type="button" data-fb="${esc(o.t.id)}">되살리기</button>`}</div>`).join(''):'<div class="fb-e">찾은 것이 없습니다.</div>'};
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(b){const o=F.get(b.dataset.fb);if(!o||S.tasks.some(x=>String(x.id)===b.dataset.fb))return;snap();const t=Object.assign({},o.t);if(t.c!==TD&&!S.cases.some(c=>c.id===t.c)){t.c=TD;t.st=0}if(t.p!=null&&!S.tasks.some(x=>String(x.id)===String(t.p)))delete t.p;
+   const k=S.tasks.findIndex(x=>x.c===t.c&&x.st===t.st);S.tasks.splice(k<0?S.tasks.length:k,0,t);render();draw();toastMsg(where([],t)+'에 되살렸습니다')}
+  if(e.target.closest('[data-fbl]')){authGo('','login');wait(60)}});
+ (LS.get(tk0(),[])||[]).forEach(r=>put(r.t,r.at,where([],r.t)));draw();
+ const read=()=>{say('구글 드라이브의 예전 저장본을 확인하고 있습니다…');let n=0;findFile().then(([fid])=>fid?revs(fid).then(R=>{R=R.reverse();const one=()=>{const r=R[n++];if(!r||!box.isConnected)return;return revDoc(fid,r.id).then(D=>{if(okDoc(D))D.tasks.forEach(t=>put(t,Date.parse(r.modifiedTime)||0,where(D.cases,t)))},()=>{bad++}).then(()=>{say(`구글 드라이브의 예전 저장본을 확인하고 있습니다… ${Math.min(n,R.length)} / ${R.length}`);return one()})};let bad=0;
+   return Promise.all([1,2,3,4,5,6].map(one)).then(()=>{draw();say(`예전 저장본 ${R.length}개를 확인했습니다${R.length?`(${when(Date.parse(R[R.length-1].modifiedTime))}부터)`:''}.${bad?` ${bad}개는 읽지 못했습니다.`:''}`)})}):say('구글 드라이브에 저장본이 없습니다.')).catch(()=>say('구글 드라이브를 읽지 못했습니다. 인터넷 연결을 확인하시고 다시 열어 주세요.'))};
+ const wait=k=>{if(!box.isConnected)return;if(tokOK()){read();return}if(k>0){say('구글에 연결하고 있습니다…');setTimeout(()=>wait(k-1),500);return}say('구글 연결이 끊겨 예전 저장본을 아직 못 봤습니다. <button type="button" data-fbl="1">구글 다시 연결</button>')};
+ if(signed())wait(8);else say('구글 로그인을 하지 않으셔서 이 브라우저에 남은 기록만 보여 드립니다.')}
 function vOnce(){const t=iso(new Date()),has=S.cases.length>0||S.tasks.length>0;let s=LS.get('sr_seen',null);
  if(!s||typeof s!=='object')s={b:has?BUILD-1:BUILD,d:''};
  if(has&&s.d===t)return;
