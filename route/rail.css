@@ -93,3 +93,15 @@
 .sloff .sl-gp{right:auto;left:0;width:17px;border:1px solid #cbc9c5;border-left:0;border-radius:0 4px 4px 0}.sloff .sl-gp svg{transform:scaleX(-1)}
 body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
 .sl-pn{flex:none;padding:2px 0;font-size:11px;font-weight:500;line-height:16px;color:#5a5956;font-variant-numeric:tabular-nums}
+/* 오늘 임시: 목록 맨 위 고정(아래 목록만 스크롤). 많이 쌓이면 이 칸 안에서 따로 스크롤 */
+.sl{display:flex;flex-direction:column}.sl-sc{flex:1;height:auto;min-height:0}
+.td{flex:none;display:flex;flex-direction:column;max-height:45%;margin:7px 8px 3px;border:1px solid #1b1a17;border-radius:5px;background:#fff;font-size:12.5px;line-height:18px;overflow:hidden}
+.td-h{flex:none;display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;cursor:text}.td-h b{flex:none;font-size:12.5px;font-weight:700}
+.td-h input{flex:1;min-width:0;height:26px;border:0;outline:0;background:none;font-size:12.5px;letter-spacing:inherit}
+.td:focus-within{box-shadow:0 0 0 2px #dddcd9}
+.td-l{overflow:auto;scrollbar-width:thin;scrollbar-color:#c9c7c3 transparent}
+.td-r{display:grid;grid-template-columns:auto minmax(0,1fr) 24px;align-items:start;border-top:1px solid #e4e3e0;padding-left:8px}
+.td-n{padding:4px 4px 4px 0;font-size:11px;font-weight:500;color:#5a5956;font-variant-numeric:tabular-nums}
+.td-t{padding:4px 2px;outline:0;cursor:text;overflow-wrap:anywhere;font-weight:500}.td-t:focus{background:#f3f3f0}
+.td-x{align-self:stretch;min-height:26px;color:#6b6a66;font-size:11px}.td-x:hover{background:#d92d20;color:#fff}
+.sloff .td{display:none}
