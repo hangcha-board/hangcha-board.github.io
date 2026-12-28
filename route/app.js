@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=33;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=34;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -34,13 +34,14 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  30:['[오늘 임시] 오른쪽 위의 [편집]을 누르시면 줄마다 손잡이가 나와 끌어서 순서를 바꾸실 수 있습니다. 다 바꾸시면 [저장]을 눌러 주세요','[PO 화면] 탭이 맨 앞으로 왔고, 앱을 열거나 업체 이름을 누르셔도 PO 화면이 먼저 나옵니다. 전체 노선도는 [전체 노선도] 탭을 누르셨을 때만 나옵니다'],
  31:['[오늘 임시]의 적는 칸을 따로 한 줄로 크게 바꾸어 눈에 잘 띄게 했습니다'],
  32:['왼쪽 목록이 길 때 화면 전체가 아래로 밀리던 것을 고쳤습니다. 목록 안에서만 내려갑니다'],
- 33:['자료를 요청해서 받는 일을 한 줄로 표시하실 수 있습니다. 차례 칸의 [내 차례]를 누르시면 [쪼으기]가 되고, 요청을 보내신 뒤 한 번 더 누르시면 [대기]로 바뀌면서 오늘 날짜가 들어갑니다. 이름은 그때 뜨는 작은 창에 적으시면 됩니다. 받으시면 체크해 주세요','역 안의 할 일, 딸린 할 일, [오늘 임시]에서 모두 됩니다. [오늘 임시]는 줄에 마우스를 올리시면 [쪼으기]가 나옵니다','[대기]를 누르시면 이름 · 보낸 날을 고치시거나 [쪼으기] · [내 차례]로 되돌리실 수 있습니다','날짜를 모두 12월 29일처럼 표시합니다']};
+ 33:['자료를 요청해서 받는 일을 한 줄로 표시하실 수 있습니다. 차례 칸의 [내 차례]를 누르시면 [쪼으기]가 되고, 요청을 보내신 뒤 한 번 더 누르시면 [대기]로 바뀌면서 오늘 날짜가 들어갑니다. 이름은 그때 뜨는 작은 창에 적으시면 됩니다. 받으시면 체크해 주세요','역 안의 할 일, 딸린 할 일, [오늘 임시]에서 모두 됩니다. [오늘 임시]는 줄에 마우스를 올리시면 [쪼으기]가 나옵니다','[대기]를 누르시면 이름 · 보낸 날을 고치시거나 [쪼으기] · [내 차례]로 되돌리실 수 있습니다','날짜를 모두 12월 29일처럼 표시합니다'],
+ 34:['[쪼으기]와 [대기]는 누르실 때마다 서로 바뀝니다. 창은 뜨지 않고, [대기]로 바뀌면 오늘 날짜가 들어갑니다','이름 · 보낸 날은 제목 아래 작은 줄(12월 29일 · 이름 적기)을 누르시면 적으실 수 있습니다. [내 차례]로 되돌리는 것도 그 창에 있습니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 /* 요청해서 받는 일 (12/29 승훈 "자료 받기가 결국 메일로 쪼으기, 그리고 받기 두 단계"): 줄을 나누지 않고 차례 딱지 하나로.
-   내 차례 → 쪼으기(w=me, q=1) → 대기(w=in|cu, ws=보낸 날, wn=상대) → 체크. 예전 자료의 사내 · 고객 대기는 ws · wn 이 없을 뿐 그대로 */
+   내 차례 → 쪼으기(w=me, q=1) ↔ 대기(w=in|cu, ws=보낸 날, wn=상대) → 체크. 딱지는 왔다갔다만(12/29 08:38 승훈), 창은 아래 줄을 눌렀을 때만. wk = 쪼으기인 동안 기억하는 사내 · 고객. 예전 자료의 사내 · 고객 대기는 ws · wn 이 없을 뿐 그대로 */
 const wLab=t=>t.w==='me'&&t.q?'쪼으기':LAB[t.w];
-const wSub=t=>{const s=t.w==='me'?(t.q?t.wn||'':''):[t.ws?cdTxt(t.ws):'',t.wn].filter(Boolean).join(' · ');return s?`<div class="ws" data-ws="${t.id}" title="${t.w==='me'?'요청할 상대':'보낸 날 · 상대'}">${esc(s)}</div>`:''};
-const wTip=t=>{if(t.dn)return '';if(t.w==='me')return t.q?'요청을 보냈으면 누르기 · 대기로 바뀌고 오늘 날짜가 들어갑니다':'요청해서 받을 일이면 누르기 · 쪼으기로 바뀝니다';const d=dv(t.ws),n=d?Math.round((new Date().setHours(0,0,0,0)-d)/864e5):0;return (n>0?'보낸 지 '+n+'일 · ':'')+'누르면 이름 · 보낸 날 고치기'};
+const wSub=t=>{const s=t.w==='me'?(t.q?t.wn||'':''):[t.ws?cdTxt(t.ws):'',t.wn||(t.ws&&!t.dn?'이름 적기':'')].filter(Boolean).join(' · ');return s?`<div class="ws" data-ws="${t.id}" title="${t.w==='me'?'요청할 상대':'보낸 날 · 상대'+(t.dn?'':' · 누르면 고치기')}">${esc(s)}</div>`:''};
+const wTip=t=>{if(t.dn)return '';if(t.w==='me')return t.q?'누르면 대기 · 오늘 날짜가 들어갑니다':'요청해서 받을 일이면 누르기 · 쪼으기';const d=dv(t.ws),n=d?Math.round((new Date().setHours(0,0,0,0)-d)/864e5):0;return (n>0?'보낸 지 '+n+'일 · ':'')+'누르면 쪼으기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
 let view='case';   // 열 때는 늘 PO 화면(12/28 승훈 "뭘 클릭하든 PO 화면이 먼저 뜨게"). 전체 노선도는 그 탭을 눌렀을 때만
@@ -457,16 +458,15 @@ function bind(){
  {const e=document.querySelector('[data-kid]');if(e){let done=false;const sv=more=>{if(done)return;done=true;const m=T(e.dataset.kid);if(m&&e.value.trim())addKid(m,e.value);else more=0;edit=more?{id:m.id,f:'kid'}:null;render()};
   e.onkeydown=ev=>{if(ev.isComposing)return;if(ev.key==='Enter'){ev.preventDefault();sv(1)}if(ev.key==='Escape'){done=true;edit=null;render()}};e.onblur=()=>sv(0);e.focus()}}
 }
-/* 차례 딱지 누르기: 내 차례 → 쪼으기 → 대기(오늘 날짜, 작은 창에서 이름). 대기는 누르면 그 창이 다시 열림 */
+/* 차례 딱지 누르기: 내 차례 → 쪼으기 ↔ 대기(오늘 날짜). sub = 제목 아래 작은 줄: 이름 · 보낸 날 창 */
 let WB=null,wbOff=null;   // wbOff = 지금 누름으로 막 닫힌 창의 할 일(같은 딱지를 또 누르면 닫히기만)
-function wGo(id,e,sub){const t=T(id);if(!t||t.dn||wbOff==id)return;const r=e.getBoundingClientRect();
- if(t.w!=='me'||sub){if(t.w!=='me')openWB(id,r,0);return}
- snap();if(!t.q){t.q=1;render();return}
- delete t.q;t.w=wOf(t.wn,t)||LS.get('sr_ww','cu');t.ws=iso(new Date());render();openWB(id,r,1)}
+function wGo(id,e,sub){const t=T(id);if(!t||t.dn)return;if(sub){if(t.w!=='me'&&wbOff!=id)openWB(id,e.getBoundingClientRect());return}
+ snap();if(t.w!=='me'){t.wk=t.w;t.w='me';t.q=1;delete t.ws}
+ else if(!t.q)t.q=1;else{t.w=t.wk||wOf(t.wn,t)||LS.get('sr_ww','cu');delete t.wk;delete t.q;t.ws=iso(new Date())}render()}
 /* 같은 이름을 전에 사내 · 고객 어느 쪽으로 적었는지 */
 const wOf=(n,me)=>{const x=n&&S.tasks.filter(v=>v!==me&&v.wn===n&&v.w!=='me').sort((a,b)=>(b.ws||'').localeCompare(a.ws||''))[0];return x?x.w:''};
 /* rec = 이 창에서 되돌리기 한 칸을 이미 만들었는지. 창 하나에서 고친 것은 Ctrl+Z 한 번 */
-function openWB(id,r,rec){closeWB(1);const t0=T(id);if(!t0)return;const el=document.createElement('div');el.id='wb';el.setAttribute('role','dialog');el.setAttribute('aria-label','대기');
+function openWB(id,r){closeWB(1);let rec=0;const t0=T(id);if(!t0)return;const el=document.createElement('div');el.id='wb';el.setAttribute('role','dialog');el.setAttribute('aria-label','대기');
  el.innerHTML=`<div class="wb-t"></div><label class="wb-r"><span>상대</span><input autocomplete="off" placeholder="이름을 적고 Enter"></label><div class="wb-r"><span>보낸 날</span><button type="button" data-x="date"></button><button type="button" data-x="now">오늘 다시 보냄</button></div><div class="wb-r"><span>답할 곳</span><button type="button" data-x="in">사내</button><button type="button" data-x="cu">고객사 · 법인</button></div><div class="wb-f"><button type="button" data-x="q">쪼으기로</button><button type="button" data-x="me">내 차례로</button><button type="button" data-x="ok">확인</button></div>`;
  document.body.append(el);const I=el.querySelector('input'),B=k=>el.querySelector(`[data-x="${k}"]`);I.value=t0.wn||'';let hand=0;
  const paint=()=>{const t=T(id);if(!t||t.w==='me'){closeWB(0);return}el.querySelector('.wb-t').textContent=t.t;B('date').textContent=t.ws?dueTxt(t.ws):'날짜 넣기';B('now').style.visibility=t.ws===iso(new Date())?'hidden':'';['in','cu'].forEach(k=>{B(k).classList.toggle('on',t.w===k);B(k).setAttribute('aria-pressed',t.w===k)})};
@@ -476,7 +476,7 @@ function openWB(id,r,rec){closeWB(1);const t0=T(id);if(!t0)return;const el=docum
  el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const k=b.dataset.x;
   if(k==='ok'){closeWB(1)}else if(k==='date'){set();paint();openDP(id,b,'ws')}else if(k==='now'){set(t=>{t.ws=iso(new Date())});paint()}
   else if(k==='in'||k==='cu'){hand=1;LS.set('sr_ww',k);set(t=>{t.w=k});paint()}
-  else{set(t=>{t.w='me';delete t.ws;if(k==='q')t.q=1;else delete t.q});closeWB(0)}});
+  else{set(t=>{if(k==='q')t.wk=t.w;t.w='me';delete t.ws;if(k==='q')t.q=1;else delete t.q});closeWB(0)}});
  I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();closeWB(1)}});
  paint();const w=el.offsetWidth,h=el.offsetHeight;el.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';el.style.top=(r.bottom+5+h>innerHeight-8?Math.max(8,r.top-5-h):r.bottom+5)+'px';
  I.focus({preventScroll:true});I.select();hist()}
