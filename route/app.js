@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=25;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=26;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -26,7 +26,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  22:['PO 화면이 역마다 가로 한 줄로 바뀌었습니다. 왼쪽에 역 이름, 오른쪽에 제목 · 내용 · 할 일이 나옵니다','첫 화면에는 지금 할 일이 걸린 역만 나옵니다. 나머지 역은 1~3, 4~6, 7~9 버튼을 눌러 보실 수 있습니다','할 일을 끌어 쪽 버튼 위에 잠시 두시면 그 쪽이 열려 다른 역으로 옮기실 수 있습니다'],
  23:['열마다 머리글(번호 · 제목 · 내용 · 할 일 · 차례 · 기한 · 작성일)이 생겼고, 아래로 내려도 위에 고정됩니다','할 일에 번호가 붙습니다. 큰 할 일은 1, 2, 3이고 딸린 것은 1-1, 1-2입니다','위쪽 버튼이 할 일이 걸린 역을 기준으로 앞, 현재, 뒤로 나뉩니다. 예: 1 / 2~3(현재) / 4~9','할 일을 체크해도 그 자리에 그대로 있습니다','순서를 바꾸는 손잡이는 위쪽 [편집]을 누르시면 나오고, [저장]을 누르시면 사라집니다','되돌린 것을 Ctrl+Y로 다시 하실 수 있습니다'],
  24:['PO 화면 왼쪽의 역 이름이 공책 구분 탭처럼 바뀌었습니다. 탭을 누르시면 그 역의 할 일만 바로 보입니다','아래로 내려도 탭은 제자리에 있습니다. [편집]을 누르고 할 일을 탭 위에 끌어다 놓으시면 그 역으로 옮겨집니다'],
- 25:['PO 화면의 역 탭과 종이 색을 흰색 · 회색 · 검은색으로 맞췄습니다. 모양과 쓰는 방법은 그대로입니다']};
+ 25:['PO 화면의 역 탭과 종이 색을 흰색 · 회색 · 검은색으로 맞췄습니다. 모양과 쓰는 방법은 그대로입니다'],
+ 26:['달력에서 [오늘]을 누르시면 오늘 날짜가 바로 들어가고 달력이 닫힙니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -470,7 +471,7 @@ function openDP(id,anchor,f){const t=T(id);if(!t)return;f=f||'due';
   bk.onclick=()=>closeDP();
   el.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{const k=DP.y*12+DP.m+Number(b.dataset.m);DP.y=Math.floor(k/12);DP.m=k-DP.y*12;drawDP()});
   el.querySelector('[data-a="close"]').onclick=()=>closeDP();
-  el.querySelector('[data-a="today"]').onclick=()=>{const n=new Date();DP.y=n.getFullYear();DP.m=n.getMonth();drawDP()};
+  el.querySelector('[data-a="today"]').onclick=()=>setDP(iso(new Date()));
   el.querySelector('[data-a="clear"]').onclick=()=>{const t=T(DP.id);if(DP.f==='due'&&t&&t.due){snap();t.due='';t.fx=0}closeDP();render()};
  }
  const d=dv(t[f]),n=new Date();DP.id=id;DP.f=f;DP.y=d?d.getFullYear():n.getFullYear();DP.m=d?d.getMonth():n.getMonth();
@@ -488,7 +489,9 @@ function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t[DP.f])):'',today
  for(let d=1;d<=n;d++){const ds=y+'-'+p2(m+1)+'-'+p2(d),w=(first+d-1)%7;h+=`<button type="button" data-d="${d}" class="${w===0?'sun':w===6?'sat':''}${ds===todayS?' today':''}${ds===cur?' on':''}">${d}</button>`}
  for(let k=first+n;k<42;k++)h+='<span></span>';
  const g=DP.el.querySelector('.dpg');g.innerHTML=h;
- g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=T(DP.id);const v=DP.y+'-'+p2(DP.m+1)+'-'+p2(+b.dataset.d);if(t&&iso(dv(t[DP.f]))!==v){snap();t[DP.f]=v;if(DP.f==='due')t.fx=0}closeDP();render()})}
+ g.querySelectorAll('button').forEach(b=>b.onclick=()=>setDP(DP.y+'-'+p2(DP.m+1)+'-'+p2(+b.dataset.d)))}
+/* 날짜 칸 · [오늘] 공통: 그 날짜를 넣고 닫기 */
+function setDP(v){const t=T(DP.id);if(t&&iso(dv(t[DP.f]))!==v){snap();t[DP.f]=v;if(DP.f==='due')t.fx=0}closeDP();render()}
 function closeDP(){if(!DP||!DP.el.classList.contains('on'))return;DP.bk.classList.remove('on');DP.el.classList.remove('on');hist()}
 document.addEventListener('scroll',()=>{if(DP&&DP.el.classList.contains('on'))closeDP()},true);addEventListener('resize',()=>{if(DP)closeDP()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DP&&DP.el.classList.contains('on')){ev.stopPropagation();closeDP()}},true);
