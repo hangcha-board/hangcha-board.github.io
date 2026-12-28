@@ -46,5 +46,5 @@ function html(cases,o){const R=tree(cases);
  if(o.add)h+=`<div class="sl-co op"><span class="sl-tw"></span><div class="sl-cb"><span class="sl-fd">${FOLD}</span><span class="sl-no">${R.length+1}.</span><span class="sl-x" id="sl-newco"></span></div></div>`;
  else if(!R.length)h+='<div class="sl-wait">아직 없습니다. 위의 <b>+ 업체 추가하기</b>를 눌러 업체와 PO를 적으면 여기에 쌓입니다.</div>';
  return h+'</section>'}
-window.SL={qty,parts,title,tree,html,key,poIn};
+window.SL={FOLD,CHV,qty,parts,title,tree,html,key,poIn};
 })();

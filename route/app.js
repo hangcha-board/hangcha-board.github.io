@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=27;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=28;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -28,7 +28,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  24:['PO 화면 왼쪽의 역 이름이 공책 구분 탭처럼 바뀌었습니다. 탭을 누르시면 그 역의 할 일만 바로 보입니다','아래로 내려도 탭은 제자리에 있습니다. [편집]을 누르고 할 일을 탭 위에 끌어다 놓으시면 그 역으로 옮겨집니다'],
  25:['PO 화면의 역 탭과 종이 색을 흰색 · 회색 · 검은색으로 맞췄습니다. 모양과 쓰는 방법은 그대로입니다'],
  26:['달력에서 [오늘]을 누르시면 오늘 날짜가 바로 들어가고 달력이 닫힙니다'],
- 27:['왼쪽 목록 맨 위에 [오늘 임시] 칸이 생겼습니다. 업체와 상관없이 적고 Enter를 누르시면 쌓이고, ✕를 누르시면 바로 지워집니다','목록을 내려도 늘 맨 위에 있고, 지우기 전까지는 다음 날에도 남아 있습니다. 잘못 지우셨으면 Ctrl+Z로 되돌리시면 됩니다']};
+ 27:['왼쪽 목록 맨 위에 [오늘 임시] 칸이 생겼습니다. 업체와 상관없이 적고 Enter를 누르시면 쌓이고, ✕를 누르시면 바로 지워집니다','목록을 내려도 늘 맨 위에 있고, 지우기 전까지는 다음 날에도 남아 있습니다. 잘못 지우셨으면 Ctrl+Z로 되돌리시면 됩니다'],
+ 28:['[오늘 임시]에 체크 칸이 생겼습니다','[오늘 임시]의 줄을 마우스 오른쪽 버튼으로 누르시면 업체 → PO → 역 순서로 골라 그 일을 넣으실 수 있습니다. PO를 바로 누르시면 그 PO의 지금 역에 들어갑니다. 체크한 일도 넣으실 수 있습니다']};
 const LAB={me:'내 차례',in:'사내 대기',cu:'고객 대기'};
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -189,7 +190,7 @@ function sideR(){const c=view==='case'?C():null,WK={me:'나',in:'사내',cu:'고
  * 업체 · 역 · 기한 없음. 할 일(S.tasks)에 c = TD 로 넣어 저장 · 동기화 · 되돌리기를 같이 씀. 없는 노선도의 일이라 다른 목록 · 개수에는 안 나옴(예전 버전 창에서도 안 지워짐).
  * 날이 바뀌어도 저절로 지우지 않음. 글은 누르면 그 자리에서 고치고, 다 지우면 줄도 없어짐 */
 const TD='~today';
-function todayR(){$('#tdl').innerHTML=S.tasks.filter(t=>t.c===TD).map((t,i)=>`<div class="td-r" data-td="${t.id}"><span class="td-n">${i+1}.</span><div class="td-t" contenteditable="true" spellcheck="false">${esc(t.t)}</div><button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button></div>`).join('')}
+function todayR(){$('#tdl').innerHTML=S.tasks.filter(t=>t.c===TD).map((t,i)=>`<div class="td-r${t.dn?' dn':''}" data-td="${t.id}"><span class="td-n">${i+1}.</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-t" contenteditable="true" spellcheck="false">${esc(t.t)}</div><button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button></div>`).join('')}
 {const L=$('#tdl'),I=$('#tdi'),idOf=e=>e.closest('[data-td]').dataset.td,line=v=>String(v).replace(/\s+/g,' ').trim();
  I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.value='';I.blur();return}const v=line(I.value);if(e.key!=='Enter'||!v)return;e.preventDefault();
   snap();const k=S.tasks.findIndex(t=>t.c===TD);S.tasks.splice(k<0?S.tasks.length:k,0,{id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())});I.value='';L.scrollTop=0;render()});
@@ -198,7 +199,27 @@ function todayR(){$('#tdl').innerHTML=S.tasks.filter(t=>t.c===TD).map((t,i)=>`<d
  L.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,line(e.clipboardData.getData('text/plain')))});
  /* 여기서 바로 다시 그리면 옆 줄 ✕ 를 누르던 클릭이 사라지므로, 저장만 하고 그리기는 잠시 뒤에(needR) */
  L.addEventListener('focusout',e=>{const x=e.target.closest('.td-t');if(!x||!x.isConnected)return;const t=T(idOf(x)),v=line(x.textContent);if(!t||v===t.t){if(t)x.textContent=t.t;return}
-  snap();if(v){t.t=v;x.textContent=v}else S.tasks=S.tasks.filter(y=>y!==t);save();needR=1})}
+  snap();if(v){t.t=v;x.textContent=v}else S.tasks=S.tasks.filter(y=>y!==t);save();needR=1});
+ L.addEventListener('mousedown',e=>{if(e.button===2)e.preventDefault()});
+ L.addEventListener('contextmenu',e=>{const r=e.target.closest('.td-r');if(!r)return;e.preventDefault();e.stopPropagation();if(L.contains(document.activeElement))document.activeElement.blur();if(T(idOf(r)))tdMenu(r,e.clientX,e.clientY)})}
+/* 오늘 임시 줄 오른쪽 클릭 (12/28 승훈 "우클릭하면 리스트 있는 거 그대로 뜨고 폴더처럼 타고타고 들어가서 넣을 수 있게"): 업체 → PO → 역.
+ * 순서 · 번호는 왼쪽 목록과 같음. PO 를 바로 누르면 그 PO 의 지금 역. 체크 · 작성일은 그대로 따라감 */
+function tdMenu(r,x,y){closeCM();const id=r.dataset.td,R=SL.tree(S.cases),m=document.createElement('div');m.id='cm';m.className='tmw';document.body.appendChild(m);r.classList.add('sel');
+ let tm=0;const cut=n=>{[...m.children].slice(n).forEach(c=>c.remove());if(m.children[n-1])m.children[n-1].querySelectorAll('.on').forEach(e=>e.classList.remove('on'))};
+ const col=(n,head,h,at)=>{cut(n);const d=document.createElement('div');d.className='tm';d.innerHTML=`<div class="tm-h">${head}</div>`+h;m.appendChild(d);
+  let l=x,t=y;if(at){const a=at.getBoundingClientRect(),b=at.closest('.tm').getBoundingClientRect();l=b.right-1;if(l+d.offsetWidth>innerWidth-8)l=b.left-d.offsetWidth+1;t=a.top-d.querySelector('.tm-h').offsetHeight-5}
+  d.style.left=Math.max(8,Math.min(l,innerWidth-d.offsetWidth-8))+'px';d.style.top=Math.max(8,Math.min(t,innerHeight-d.offsetHeight-8))+'px';if(at)at.classList.add('on')};
+ const arr=`<span class="tm-a">${SL.CHV}</span>`;
+ col(0,'넣을 업체',R.map((o,i)=>`<button type="button" class="tm-i" data-i="${i}"><span class="tm-f">${SL.FOLD}</span><span class="tm-n">${i+1}.</span><span class="tm-t"><b>${esc(o.n||'업체 확인 필요')}</b></span>${arr}</button>`).join('')||'<div class="tm-e">아직 업체가 없습니다. [+ 업체 추가하기]로 먼저 만들어 주세요.</div>');
+ const pos=(i,at)=>col(1,'PO · 바로 누르면 지금 역에 넣기',R[i].g.flatMap((G,j)=>G.map(({c,p},k)=>`<button type="button" class="tm-i" data-c="${esc(c.id)}"><span class="tm-n">${i+1}-${j+1}${G.length>1?'-'+(k+1):''}.</span><span class="tm-t"><b>${esc(SL.title(p))}</b>${p.sub?`<small>${esc(p.sub)}</small>`:''}</span>${arr}</button>`)).join(''),at);
+ const sts=(cid,at)=>{const c=S.cases.find(v=>v.id===cid);if(c)col(2,'역',ST.map((s,i)=>`<button type="button" class="tm-i" data-c="${esc(cid)}" data-s="${i}"><span class="tm-n">${N(i)}</span><span class="tm-t"><b>${s[0]}</b></span>${i===c.cur?'<span class="bd c">지금 여기</span>':''}</button>`).join(''),at)};
+ const sub=b=>{if(b.classList.contains('on')||!b.isConnected)return;if(b.dataset.i!==undefined)pos(+b.dataset.i,b);else if(b.dataset.s===undefined)sts(b.dataset.c,b)};
+ m.addEventListener('pointerover',e=>{const b=e.target.closest('.tm-i');clearTimeout(tm);if(b)tm=setTimeout(()=>sub(b),130)});
+ m.addEventListener('contextmenu',e=>e.preventDefault());
+ m.addEventListener('click',e=>{const b=e.target.closest('.tm-i');if(!b)return;clearTimeout(tm);if(b.dataset.i!==undefined){sub(b);return}
+  const t=T(id),c=S.cases.find(v=>v.id===b.dataset.c);closeCM();if(!t||!c)return;const st=b.dataset.s===undefined?c.cur:+b.dataset.s;
+  snap();S.tasks=S.tasks.filter(v=>v!==t);t.c=c.id;t.st=st;const k=S.tasks.findIndex(v=>v.c===c.id&&v.st===st);S.tasks.splice(k<0?S.tasks.length:k,0,t);flash=t.id;render();
+  toastMsg(nm(c)+' · '+N(st)+' '+ST[st][0]+'에 넣었습니다. 되돌리기 Ctrl+Z')})}
 /* 목록 누르기 */
 function goCase(id){S.sel=id;LV=null;tb=null;const c=C();if(c)delete slFd[SL.key(SL.parts(c).co)];view='case';pg=0;edit=null;render();$('#qa').focus({preventScroll:true})}
 function slFold(){const d=document.documentElement,on=d.classList.toggle('sloff');LS.set('sr_sloff',on?1:0)}
@@ -241,7 +262,7 @@ addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shi
  const a=document.activeElement,inp=a&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName));
  if((ev.key==='Enter'||ev.key===' ')&&a&&a.dataset&&(a.dataset.own||a.dataset.co||a.dataset.sec)&&a.closest('.sl')){ev.preventDefault();a.click();return}
  if(!/^Arrow(Up|Down|Left|Right)$/.test(ev.key)||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.isComposing)return;
- if(inp&&!(a.id==='qa'&&!a.value))return;if(!slKey&&!(a&&a.closest&&a.closest('.sl')))return;if(document.getElementById('vbox')||(DP&&DP.el.classList.contains('on')))return;
+ if(inp&&!(a.id==='qa'&&!a.value))return;if(!slKey&&!(a&&a.closest&&a.closest('.sl')))return;if(document.getElementById('vbox')||document.getElementById('cm')||(DP&&DP.el.classList.contains('on')))return;
  const R=[...document.querySelectorAll('.sl [data-nav]')],cu=R.find(x=>x.classList.contains('cur'))||R.find(x=>x.classList.contains('on'))||R[0],i=R.indexOf(cu);if(!cu)return;ev.preventDefault();
  const go=x=>{if(!x||x===cu)return;const t=Date.now();hKey=t-slGo<1500?1:0;slGo=t;x.click();hKey=0;const n=$('.sl :is(.cur,.on)');if(n)n.scrollIntoView({block:'nearest'})},co=cu.dataset.co;
  if(ev.key==='ArrowDown')go(R[i+1]);else if(ev.key==='ArrowUp')go(R[i-1]);
@@ -398,7 +419,7 @@ function bind(){
 }
 function addKid(m,txt){snap();const t={id:uid(),c:m.c,st:m.st,w:'me',t:txt.trim(),x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date()),p:m.id};S.tasks.splice(S.tasks.indexOf(m)+1,0,t);flash=t.id}
 /* 카드 오른쪽 클릭 메뉴 */
-function closeCM(){const m=document.getElementById('cm');if(m)m.remove()}
+function closeCM(){const m=document.getElementById('cm');if(m)m.remove();document.querySelectorAll('.td-r.sel').forEach(e=>e.classList.remove('sel'))}
 document.addEventListener('contextmenu',ev=>{closeCM();const e=ev.target.closest&&ev.target.closest('#board .tk');if(!e||ev.target.closest('.ein'))return;const t=T(e.dataset.tk);if(!t)return;ev.preventDefault();
  const P=par(t),K=kids(t),top=S.tasks.filter(x=>x.c===t.c&&x.st===t.st&&!par(x)),ids=[...e.parentElement.querySelectorAll('.tk:not(.kid)')].map(x=>x.dataset.tk),up=!P&&!K.length?T(ids[ids.indexOf(String(t.id))-1]):null;
  const m=document.createElement('div');m.id='cm';m.className='gmenu on';
@@ -406,7 +427,7 @@ document.addEventListener('contextmenu',ev=>{closeCM();const e=ev.target.closest
  document.body.appendChild(m);m.style.left=Math.max(8,Math.min(ev.clientX,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(ev.clientY,innerHeight-m.offsetHeight-8))+'px';
  const id=t.id,uid2=up&&up.id;m.onclick=x=>{const k=x.target.dataset.k,t=T(id),up=T(uid2);if(!k)return;closeCM();if(!t||(k==='in'&&!up))return;
   if(k==='add')edit={id:t.id,f:'kid'};else{snap();if(k==='in')t.p=up.id;else delete t.p;flash=t.id}render()}});
-document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('#cm'))closeCM()},true);document.addEventListener('scroll',closeCM,true);addEventListener('resize',closeCM);addEventListener('popstate',closeCM);
+document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('#cm'))closeCM()},true);document.addEventListener('scroll',e=>{if(!(e.target.closest&&e.target.closest('#cm')))closeCM()},true);addEventListener('resize',closeCM);addEventListener('popstate',closeCM);
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeCM()});
 function add(txt,st){if(!C())return;snap();const c=C();if(st===undefined)st=c.cur;const t={id:uid(),c:c.id,st,w:'me',t:txt.trim(),x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())};const k=S.tasks.findIndex(x=>x.c===c.id&&x.st===st);S.tasks.splice(k<0?S.tasks.length:k,0,t);flash=t.id}
 let justDragged=0,dragging=false;

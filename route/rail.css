@@ -100,8 +100,22 @@ body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
 .td-h input{flex:1;min-width:0;height:26px;border:0;outline:0;background:none;font-size:12.5px;letter-spacing:inherit}
 .td:focus-within{box-shadow:0 0 0 2px #dddcd9}
 .td-l{overflow:auto;scrollbar-width:thin;scrollbar-color:#c9c7c3 transparent}
-.td-r{display:grid;grid-template-columns:auto minmax(0,1fr) 24px;align-items:start;border-top:1px solid #e4e3e0;padding-left:8px}
+.td-r{display:grid;grid-template-columns:auto 17px minmax(0,1fr) 24px;align-items:start;border-top:1px solid #e4e3e0;padding-left:8px}
 .td-n{padding:4px 4px 4px 0;font-size:11px;font-weight:500;color:#5a5956;font-variant-numeric:tabular-nums}
 .td-t{padding:4px 2px;outline:0;cursor:text;overflow-wrap:anywhere;font-weight:500}.td-t:focus{background:#f3f3f0}
 .td-x{align-self:stretch;min-height:26px;color:#6b6a66;font-size:11px}.td-x:hover{background:#d92d20;color:#fff}
+.td-r .cb{width:13px;height:13px;margin-top:6.5px;border:1.2px solid #8a8a8a;border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#fff}.td-r .cb:hover{border-color:#1b1a17}
+.td-r.dn .cb{background:#a3a3a3;border-color:#a3a3a3}.td-r.dn :is(.td-n,.td-t){opacity:.5}.td-r.sel{background:#ecebe9}
 .sloff .td{display:none}
+/* 오늘 임시 오른쪽 클릭: 업체 → PO → 역. 칸이 옆으로 이어서 열림 */
+#cm.tmw{position:static;width:auto;padding:0}
+.tm{position:fixed;z-index:60;min-width:150px;max-width:270px;max-height:calc(100vh - 16px);overflow:auto;padding:4px;border:1px solid #b0aea9;border-radius:6px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.16);font-size:12.5px;line-height:18px;color:#1b1a17}
+.tm-h{padding:2px 8px 4px;font-size:11px;font-weight:500;color:#5a5956;white-space:nowrap}
+.tm-i{display:flex;align-items:flex-start;gap:5px;width:100%;padding:4px 6px 4px 8px;border-radius:4px;text-align:left}
+.tm-i:hover,.tm-i:focus-visible{background:#ecebe9;outline:0}.tm-i.on{background:#24231f;color:#fff}
+.tm-t{flex:1;min-width:0;overflow-wrap:anywhere}.tm-t b{font-weight:600}.tm-t small{display:block;font-size:11px;line-height:15px;color:#5a5956}
+.tm-n{flex:none;font-size:11px;font-weight:500;color:#5a5956;font-variant-numeric:tabular-nums}
+.tm-i.on :is(.tm-n,small){color:rgba(255,255,255,.76)}
+.tm-f svg{display:block;width:16px;height:18px}.tm-f .fb{fill:#8f8d88}.tm-f .ff{fill:#5a5956}.tm-i.on .fb{fill:rgba(255,255,255,.45)}.tm-i.on .ff{fill:rgba(255,255,255,.82)}
+.tm-a{flex:none}.tm-a svg{display:block;width:9px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tm .bd.c{flex:none;font-size:11px}.tm-e{max-width:220px;padding:4px 8px 6px;color:#5a5956}
