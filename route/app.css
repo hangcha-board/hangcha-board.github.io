@@ -149,7 +149,7 @@ html.sloff .wrap{grid-template-columns:18px minmax(0,1fr) var(--rpw)}
 .mt{font-size:11.5px;line-height:1.4;color:#9b9b9b;padding:3px 0 3px 6px;border-left:2px solid #dcdcd8;margin-bottom:4px;overflow-wrap:anywhere}
 .mt.me{color:#1f1f1f;border-left-color:var(--me)}
 .mt.more{border:0;padding-left:0;color:#9b9b9b}
-.md{white-space:nowrap;color:#6b6b6b}.md.ur{color:var(--me);font-weight:600}
+.md{color:#6b6b6b}.md.ur{color:var(--me);font-weight:600}
 .mr{padding:14px 12px;border-left:1px solid #efefec}
 .mr .cnt{display:flex;flex-wrap:wrap;gap:4px}
 .nx2{font-size:11.5px;color:#6b6b6b;margin-top:8px}.nx2.ur{color:var(--me);font-weight:600}
@@ -258,7 +258,7 @@ html.sloff .wrap{grid-template-columns:18px minmax(0,1fr) var(--rpw)}
 /* ───────── PO 화면 = 역마다 가로 줄 (12/27 승훈) ───────── 왼쪽 역 이름, 오른쪽 제목 | 내용 | 할 일 | 차례 · 기한 | 작성일. 줄은 얇게 */
 .pgb{width:46px;justify-content:center}.pgb[data-pg="0"]{width:86px}
 .board{min-width:0}
-body{--lh:142px;--no:40px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.6fr) minmax(0,1.15fr) 72px 78px 50px 22px}
+body{--lh:142px;--no:40px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.6fr) minmax(0,1.15fr) 72px 100px 68px 22px}
 .bh{display:grid;grid-template-columns:var(--lh) minmax(0,1fr);height:25px;background:#e8e8e4;border:solid #b9b9b3;border-width:1px 0}
 .bh>div{display:grid;grid-template-columns:var(--cols);border-left:2px solid #b9b9b3}
 .bh b{font-size:12px;font-weight:600;line-height:23px;color:#1f1f1f;text-align:center;white-space:nowrap}.bh>div>b+b{border-left:1px solid #cdcdc8}
@@ -324,7 +324,7 @@ body{--lh:142px;--no:40px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.6fr) minm
 .tk.kid:has(+.tk.kid) .c1::after{content:"";position:absolute;left:12px;top:-1px;bottom:-1px;border-left:1.5px solid #b5b5b0;pointer-events:none}
 .tk.kid.ghost .c1::before,.tk.kid.ghost .c1::after{display:none}
 .kidadd{margin:3px 0 3px calc(var(--no) + 2px);padding-left:12px;gap:8px}
-@media (max-width:1450px){body{--lh:120px;--no:34px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.7fr) minmax(0,1.1fr) 66px 72px 44px 18px}.tk>*{padding-left:5px!important;padding-right:5px!important}.tk .del{padding:0!important}.tk.kid .c1{padding-left:27px!important}}
+@media (max-width:1450px){body{--lh:120px;--no:34px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.7fr) minmax(0,1.1fr) 66px 93px 62px 18px}.tk>*{padding-left:5px!important;padding-right:5px!important}.tk .del{padding:0!important}.tk.kid .c1{padding-left:27px!important}}
 /* 편집 · 저장: 같은 자리 · 같은 폭. 손잡이는 줄 왼쪽 바깥 여백에 떠서 글자가 안 밀림 */
 .main{padding-top:0;scroll-padding-top:66px}body[data-v=all] .main{padding-top:7px}
 .hd{position:sticky;top:0;z-index:6;margin:0;height:36px;min-height:36px;padding:7px 0 5px;background:#f7f7f5}
@@ -333,6 +333,16 @@ body{--lh:142px;--no:40px;--cols:var(--no) minmax(0,1.15fr) minmax(0,1.6fr) minm
 .rn{font-weight:500;color:#6b6b6b;font-variant-numeric:tabular-nums}
 /* 지워진 할 일 찾기 */
 #vbox.fb .vb{width:760px}.fb-s{padding:8px 0;font-size:12.5px;color:#6b6b66}.fb-e{padding:10px 0;font-size:13px}
-.fb-r{display:grid;grid-template-columns:36px minmax(0,1fr) 190px 84px 96px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #efefec;font-size:12.5px;line-height:18px}
+.fb-r{display:grid;grid-template-columns:36px minmax(0,1fr) 180px 112px 96px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #efefec;font-size:12.5px;line-height:18px}
 .fb-h{font-weight:600;background:#e8e8e4}.fb-h span,.fb-r .no{text-align:center}.fb-r small{display:block;font-size:11.5px;color:#6b6b6b}
 .fb-r button,.fb-s button{padding:3px 10px;border:1px solid #1f1f1f;border-radius:4px;font-size:12.5px;font-weight:600}.fb-r button:hover,.fb-s button:hover{background:#1f1f1f;color:#fff}
+/* 쪼으기 → 대기: 제목 아래 작은 한 줄 = 상대 · 보낸 날 */
+.ws{font-size:11.5px;line-height:16px;color:#5a5956;cursor:pointer;overflow-wrap:anywhere}.ws:hover{text-decoration:underline}.tk .c1>.ws{grid-column:2}.dn .ws{cursor:default;text-decoration:none}
+.tk .who{display:inline-block;width:55px;padding:1px 0;text-align:center}.ri .w .who{white-space:nowrap}.ri:hover .ws{text-decoration:none}
+#wb{position:fixed;z-index:45;width:252px;padding:10px 12px;border:1px solid #1f1f1f;border-radius:8px;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:12.5px;line-height:18px}
+.wb-t{margin-bottom:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-r{display:flex;align-items:center;gap:5px;height:32px}.wb-r>span{flex:none;width:46px;color:#5a5956}
+.wb-r input{flex:1;min-width:0;height:27px;padding:0 8px;border:1.5px solid #1f1f1f;border-radius:4px;outline:0;font-size:13px}.wb-r input:focus{box-shadow:0 0 0 2px #e4e4e0}
+#wb button{height:25px;padding:0 8px;border:1px solid #8f8f8a;border-radius:4px;background:#fff;white-space:nowrap}#wb button:hover{border-color:#1f1f1f;background:#f3f3f0}
+#wb button:is(.on,[data-x=ok]){border-color:#1f1f1f;background:#1f1f1f;color:#fff;font-weight:600}
+.wb-f{display:flex;gap:5px;margin-top:6px;padding-top:8px;border-top:1px solid #e6e6e2}.wb-f [data-x=ok]{margin-left:auto}

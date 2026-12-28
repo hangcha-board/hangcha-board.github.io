@@ -125,3 +125,7 @@ body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
 .tm-f svg{display:block;width:16px;height:18px}.tm-f .fb{fill:#8f8d88}.tm-f .ff{fill:#5a5956}.tm-i.on .fb{fill:rgba(255,255,255,.45)}.tm-i.on .ff{fill:rgba(255,255,255,.82)}
 .tm-a{flex:none}.tm-a svg{display:block;width:9px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tm .bd.c{flex:none;font-size:11px}.tm-e{max-width:220px;padding:4px 8px 6px;color:#5a5956}
+/* 오늘 임시의 쪼으기 · 대기 딱지: 첫 줄 오른쪽 제자리. 아직 안 정한 줄은 자리만 비워 두고 마우스를 올리면 보임 */
+.td-b{min-width:0}.td-w{float:right;height:18px;margin:4px 0 0 4px;padding:0 5px;border-radius:2px;background:#fff;line-height:16px;letter-spacing:-.02em}
+.td-w.add0{visibility:hidden;border-style:dashed;border-color:#8a8a85;color:#5a5956}.td-r:hover .td-w.add0,.td-w.add0:focus-visible{visibility:visible}.td-w:hover{border-color:#1b1a17}
+.td-r.dn .td-w{visibility:hidden}.td-b .ws{padding:0 2px 4px;margin-top:-3px}.td-r.dn .ws{opacity:.5}.td-g .td-w.add0{visibility:hidden}
