@@ -4,17 +4,17 @@
 <meta name="robots" content="noindex">
 <title>할 일 노선도</title>
 <link rel="icon" href="../icons/icon-192.png">
-<link rel="stylesheet" href="app.css?v=29">
-<link rel="stylesheet" href="rail.css?v=29">
+<link rel="stylesheet" href="app.css?v=30">
+<link rel="stylesheet" href="rail.css?v=30">
 </head><body>
 <div class="top">
   <div class="ttl">수주 보드 · 할 일 노선도</div>
-  <div class="tabs"><button data-view="all">전체 노선도</button><button data-view="case">PO 화면</button></div>
+  <div class="tabs"><button data-view="case">PO 화면</button><button data-view="all">전체 노선도</button></div>
   <label class="qa"><span class="k">N</span><input id="qa" placeholder="할 일을 적고 Enter — 고른 PO의 지금 역에 들어갑니다"><span class="to" id="qato"></span></label>
   <span class="sv" id="sv" hidden></span><div class="gwrap"><button class="gear" id="gear" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="gmenu" id="gmenu"></div></div>
 </div>
 <div class="wrap">
-  <aside class="sl" aria-label="업체 · PO 목록"><section class="td" aria-label="오늘 임시 할 일"><label class="td-h"><b>오늘 임시</b><input id="tdi" autocomplete="off" placeholder="적고 Enter"></label><div class="td-l" id="tdl"></div></section>
+  <aside class="sl" aria-label="업체 · PO 목록"><section class="td" aria-label="오늘 임시 할 일"><label class="td-h"><b>오늘 임시</b><input id="tdi" autocomplete="off" placeholder="적고 Enter"><button type="button" class="td-e" id="tde">편집</button></label><div class="td-l" id="tdl"></div></section>
     <div class="sl-sc"><div id="cases"></div></div>
     <div class="sl-rz" title="끌어서 폭 조절 · 두 번 누르면 처음 폭"></div><button type="button" class="sl-gp" title="목록 접기 · 펼치기 (Ctrl+\)" aria-label="왼쪽 목록 접기 · 펼치기"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M5.5 2L2 6l3.5 4"/></svg></button>
     <input type="file" id="impf" accept=".json,application/json" hidden></aside>
@@ -24,6 +24,6 @@
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="rail.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="rail.js?v=30"></script>
+<script src="app.js?v=30"></script>
 </body></html>
