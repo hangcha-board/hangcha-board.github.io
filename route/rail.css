@@ -130,8 +130,8 @@ body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
 .td-w.add0{visibility:hidden;border-style:dashed;border-color:#8a8a85;color:#5a5956}.td-r:hover .td-w.add0,.td-w.add0:focus-visible{visibility:visible}.td-w:hover{border-color:#1b1a17}
 .td-r.dn .td-w{visibility:hidden!important}.td-b .ws{padding:0 2px 5px;margin-top:-2px}.td-r.dn .ws{opacity:.5}.td-g .td-w.add0{visibility:hidden}
 /* [오늘 임시] 탭 = 같은 칸을 화면 전체로. 한 줄 = 번호 · 체크 · 글 · 쪼으기/대기 · SENT · BY · 내부|이름 · ✕ (줄 끼리 자리 맞춤). 끄는 동안 따라오는 줄(.td-g)도 같은 모양이라 body 기준으로 씀 */
-body[data-v=today] :is(.sl,.rp,#map,#hd,#board,#help){display:none}body[data-v=today] .qa{visibility:hidden}
-body[data-v=today] .wrap{grid-template-columns:minmax(0,1fr)}body[data-v=today] .main{display:flex;flex-direction:column;overflow:hidden;padding:12px 18px}
+body[data-v=today] :is(.rp,#map,#hd,#board,#help){display:none}body[data-v=today] .qa{visibility:hidden}
+body[data-v=today] .wrap{grid-template-columns:var(--slw,256px) minmax(0,1fr)}html.sloff body[data-v=today] .wrap{grid-template-columns:18px minmax(0,1fr)}body[data-v=today] .main{display:flex;flex-direction:column;overflow:hidden;padding:10px 14px}
 body[data-v=today] .td{flex:0 1 auto;min-height:0;max-height:none;margin:0;font-size:15px;line-height:22px}
 body[data-v=today] .td-h{height:42px;padding:0 12px 0 14px}body[data-v=today] .td-h b{font-size:16px}body[data-v=today] .td-e{width:56px;height:26px;font-size:13px;line-height:24px}
 body[data-v=today] .td-i{height:46px;margin:0 10px 10px;padding:0 14px;gap:10px}body[data-v=today] .td-i input{height:38px;font-size:16px}body[data-v=today] .td-i span{font-size:22px}
