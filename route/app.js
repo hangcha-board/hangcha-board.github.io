@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=38;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=39;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -39,7 +39,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  35:['[대기]로 바꾼 할 일 아래에 [보낸 날 12월 29일]과 [회신 대기 3일]이 색 있는 네모로 나옵니다. 회신 대기 날수는 보낸 날부터 저절로 셉니다','상대가 [고객사]인지 [내부]인지도 색 네모로 나옵니다. 네모를 누르시면 바로 바뀝니다. 아직 고르지 않은 줄은 점선으로 보입니다'],
  36:['[대기] 아래의 네모들을 SENT 12/29 BY 12/30 한 줄로 줄였습니다. SENT는 보낸 날, BY는 회신 받을 날(기한)입니다. 날짜를 누르시면 바로 바꾸실 수 있고, BY가 지나면 빨갛게 보입니다','앱의 날짜 표시를 다시 12/29로 되돌렸습니다'],
  37:['[대기] 아래의 SENT와 BY를 서로 다른 네모로 나누고 더 작게 줄였습니다','[대기]로 바꾸실 때 이미 지나 있던 기한은 BY로 보이지 않고 [기한] 칸에 그대로 남습니다'],
- 38:['내부 · 고객사와 이름을 한 네모 안에 넣고 가는 선으로 나누었습니다','네모의 색을 없앴습니다. 기한이 지난 BY만 빨간 글자로 보입니다']};
+ 38:['내부 · 고객사와 이름을 한 네모 안에 넣고 가는 선으로 나누었습니다','네모의 색을 없앴습니다. 기한이 지난 BY만 빨간 글자로 보입니다'],
+ 39:['왼쪽 목록 폭을 조절하신 것도 Ctrl+Z로 되돌리고 Ctrl+Y로 다시 하실 수 있습니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
@@ -101,6 +102,10 @@ function lost(by){const h=new Set(S.tasks.map(t=>String(t.id))),g=[...known.valu
 const save=()=>{absorb();lost('me');if(dirty){S.at=Date.now();dirty=false;pend=true;LS.set('sr_pend:'+(A.sub||''),true);if(signed()){clearTimeout(wt);wt=setTimeout(syncNow,1200)}}
  lsOK=wrDoc();if(!signed())setSt(lsOK?'local':'none')};
 const snap=()=>{dirty=true;redo=[];undo.push(JSON.stringify(S));if(undo.length>80)undo.shift()};
+/* 왼쪽 목록 폭도 되돌리기 줄에 한 칸으로(12/29 09:29 승훈 "폭 조절했다가 컨트롤 Z Y 는 왜 안 먹히냐"). 'w:폭'(0 = 처음 폭) 글로 넣어 할 일 자료(S)와 안 섞이고 저장 · 동기화도 안 함 */
+const isW=u=>u.startsWith('w:');let slw=+LS.get('sr_slw',0)||0;
+const setW=n=>{slw=n;const d=document.documentElement;if(n){d.style.setProperty('--slw',n+'px');LS.set('sr_slw',n)}else{d.style.removeProperty('--slw');LS.del('sr_slw')}};
+const snapW=n=>{if(n===slw)return;redo=[];undo.push('w:'+slw);if(undo.length>80)undo.shift();setW(n)};
 /* 세 갈래 합치기: 마지막으로 맞춘 판(B) 기준으로 이쪽(L)과 저쪽(R)에서 바뀐 것만 모음. 같은 것을 둘 다 고쳤으면 칸별로 합치고, 같은 칸이면 이쪽 */
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function mergeNotes(b,l,r){b=b||{};l=l||{};r=r||{};const o=Array.isArray(l)?[]:{};
@@ -124,7 +129,7 @@ function merge3(B,L,R){if(!okDoc(R))return L;if(!okDoc(B))B={cases:[],tasks:[]};
  return {v:1,sel:L.sel,at:Math.max(L.at||0,R.at||0),cases:mergeList(B.cases,L.cases,R.cases),tasks:mergeList(B.tasks,L.tasks,R.tasks)}}
 const pure=d=>JSON.stringify({cases:d.cases,tasks:d.tasks});
 /* 다른 창 · 다른 PC 에서 바뀐 것(B → R)을 지금 자료와 되돌리기 목록에 얹음. 되돌리기에도 얹어야 Ctrl+Z 가 남의 글을 지우지 않음 */
-function take(B,R){lost('me');const m=L=>JSON.parse(JSON.stringify(merge3(B,L,R)));S=m(S);const h=u=>JSON.stringify(m(JSON.parse(u)));undo=undo.map(h);redo=redo.map(h);if(!S.cases.some(c=>c.id===S.sel)&&S.cases[0])S.sel=S.cases[0].id;lost('sync')}
+function take(B,R){lost('me');const m=L=>JSON.parse(JSON.stringify(merge3(B,L,R)));S=m(S);const h=u=>isW(u)?u:JSON.stringify(m(JSON.parse(u)));undo=undo.map(h);redo=redo.map(h);if(!S.cases.some(c=>c.id===S.sel)&&S.cases[0])S.sel=S.cases[0].id;lost('sync')}
 function absorb(){const raw=rdDoc();if(raw===null||raw===seen)return false;let D,B=null;try{D=JSON.parse(raw);B=JSON.parse(seen)}catch(e){}
  if(!okDoc(D))return false;const b=pure(S);take(B,D);seen=raw;return pure(S)!==b}
 /* 저절로 다시 그리기: 치는 중 · 끄는 중이면 자료만 받아 두고 끝난 뒤에 그림 */
@@ -329,10 +334,10 @@ addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shi
  else if(co!==undefined){if(!slFd[co])foldCo(co)}
  else{const p=R.slice(0,i).reverse().find(x=>x.dataset.co!==undefined);if(p)foldCo(p.dataset.co)}});
 /* 접은 목록: 손잡이(또는 Ctrl+\)를 눌러야만 펼침. 마우스를 올렸다고 겹쳐 띄우지 말 것(12/27 승훈). 오른쪽 끝을 끌면 폭, 두 번 누르면 처음 폭 */
-{const d=document.documentElement,el=$('.sl');const w=LS.get('sr_slw',0);if(w)d.style.setProperty('--slw',w+'px');if(LS.get('sr_sloff',0))d.classList.add('sloff');
- const rz=$('.sl-rz');rz.addEventListener('dblclick',()=>{d.style.removeProperty('--slw');LS.del('sr_slw')});
- rz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const x=e.clientX,w0=el.offsetWidth;let n=0;rz.setPointerCapture(e.pointerId);document.body.classList.add('slrz');
-  const mv=v=>{n=Math.round(Math.max(180,Math.min(480,w0+v.clientX-x)));d.style.setProperty('--slw',n+'px')},up=()=>{rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);rz.removeEventListener('pointercancel',up);document.body.classList.remove('slrz');if(n)LS.set('sr_slw',n)};
+{const d=document.documentElement,el=$('.sl');if(slw)d.style.setProperty('--slw',slw+'px');if(LS.get('sr_sloff',0))d.classList.add('sloff');
+ const rz=$('.sl-rz');rz.addEventListener('dblclick',()=>snapW(0));
+ rz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const a=document.activeElement;if(a&&a!==document.body)a.blur();const x=e.clientX,w0=el.offsetWidth;let n=0;rz.setPointerCapture(e.pointerId);document.body.classList.add('slrz');
+  const mv=v=>{n=Math.round(Math.max(180,Math.min(480,w0+v.clientX-x)));d.style.setProperty('--slw',n+'px')},up=()=>{rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);rz.removeEventListener('pointercancel',up);document.body.classList.remove('slrz');if(n&&n!==w0)snapW(n);else setW(slw)};
   rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);rz.addEventListener('pointercancel',up)})}
 const ed=(id,f,v,cls,ph)=>edit&&edit.id===id&&edit.f===f?`<div class="${cls} ein" contenteditable="true" spellcheck="false" data-ph="${ph}" data-ef="${f}" data-eid="${id}">${esc(v)}</div>`:`<div class="${cls} ec" data-ef="${f}" data-eid="${id}">${v?esc(v):`<span class="ph2">${ph}</span>`}</div>`;
 /* 딸린 할 일 (12/27 승훈): t.p = 큰 할 일의 id. 들여쓰기는 "어디에 속하는지"만 뜻함(묻는 순서 · 상태와 무관). 한 단계만. 큰 할 일이 없어지거나 다른 역이면 따로 있는 할 일로 봄 */
@@ -561,7 +566,7 @@ function seeCh(o){const c=C();if(!c||view!=='case')return;const m=L=>new Map(L.f
 $('#qa').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.value.trim()){add(ev.target.value);ev.target.value='';const c=C();if(c){const q=rng(c)[pg];if(c.cur<q[0]||c.cur>q[1]){LV=null;pg=pgOf(c.id,c.cur)}tb=c.cur}render()}};
 document.addEventListener('keydown',ev=>{const tag=document.activeElement.tagName,ce=document.activeElement.isContentEditable;
  const zy=(ev.ctrlKey||ev.metaKey)&&!ev.altKey?(ev.code==='KeyY'||ev.code==='KeyZ'&&ev.shiftKey?'y':ev.code==='KeyZ'?'z':''):'';
- if(zy&&!(tag==='INPUT'&&document.activeElement.value)&&!ce){ev.preventDefault();closeWB(0);const u=(zy==='z'?undo:redo).pop();if(u){(zy==='z'?redo:undo).push(JSON.stringify(S));const o=S;S=JSON.parse(u);dirty=true;edit=null;seeCh(o);render()}return}
+ if(zy&&!(tag==='INPUT'&&document.activeElement.value)&&!ce){ev.preventDefault();closeWB(0);const u=(zy==='z'?undo:redo).pop();if(u&&isW(u)){(zy==='z'?redo:undo).push('w:'+slw);if(document.documentElement.classList.contains('sloff'))slFold();setW(+u.slice(2))}else if(u){(zy==='z'?redo:undo).push(JSON.stringify(S));const o=S;S=JSON.parse(u);dirty=true;edit=null;seeCh(o);render()}return}
  if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&tag!=='INPUT'&&!ce){ev.preventDefault();$('#qa').focus()}});
 pg=0;let vBack=null;try{vBack=JSON.parse(sessionStorage.getItem('sr_back2')||'null');sessionStorage.removeItem('sr_back2')}catch(e){}
 if(vBack&&Date.now()-vBack.at<120000&&[0,1,2].includes(vBack.pg)){if(vBack.view==='all')view='all';pg=vBack.pg;tb=vBack.tb===undefined?null:vBack.tb}render();if(vBack&&vBack.y)setTimeout(()=>scrollTo(0,vBack.y),50);
