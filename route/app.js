@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=43;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=44;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -44,7 +44,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  40:['위쪽에 [오늘 임시] 탭을 만들었습니다. 왼쪽의 [오늘 임시]와 같은 목록을 화면 전체로 크게 쓰실 수 있습니다','[오늘 임시] 탭은 [내가 할 일]과 [지켜보는 중]으로 나뉩니다. [대기]로 바꾸신 줄은 아래 [지켜보는 중]으로 내려가고, 답 받을 날(BY)이 지나면 [쪼을 차례]로 다시 올라옵니다'],
  41:['[오늘 임시]를 맨 앞 탭으로 옮겼습니다. 앱을 여시면 이 화면이 먼저 나옵니다','[오늘 임시] 화면에서도 왼쪽에 업체 목록이 보입니다'],
  42:['[오늘 임시] 화면은 줄 맨 왼쪽의 손잡이를 끌어 바로 순서를 바꾸실 수 있습니다. 번호는 끄는 동안 저절로 다시 매겨집니다','번호를 점 없이 1, 2, 3으로 보이게 했습니다','[오늘 임시] 화면의 [대기] · SENT · BY · 이름을 오른쪽으로 옮겨 제목 자리를 넓혔습니다'],
- 43:['[오늘 임시]에 적으신 글에서 업체 이름을 알아보고 제목 앞에 보여 드립니다. 왼쪽 목록에 있는 업체이면 영어로 쓰셔도, 소리 나는 대로 한글로 쓰셔도 알아봅니다','사람 이름처럼 다르게 부르시는 말은 오른쪽 위 톱니 > [업체 이름 알아보기]에 한 번만 적어 주세요','[내가 처리할 차례]가 생겼습니다. 누르실 때마다 [쪼으기] → [대기] → [내가 처리할 차례]로 바뀝니다. PO 화면에서는 [내 차례]로 보입니다','[오늘 임시] 화면의 [쪼으기] · [대기] · [내가 처리할 차례]를 글이 끝나는 바로 뒤로 옮겼습니다']};
+ 43:['[오늘 임시]에 적으신 글에서 업체 이름을 알아보고 제목 앞에 보여 드립니다. 왼쪽 목록에 있는 업체이면 영어로 쓰셔도, 소리 나는 대로 한글로 쓰셔도 알아봅니다','사람 이름처럼 다르게 부르시는 말은 오른쪽 위 톱니 > [업체 이름 알아보기]에 한 번만 적어 주세요','[내가 처리할 차례]가 생겼습니다. 누르실 때마다 [쪼으기] → [대기] → [내가 처리할 차례]로 바뀝니다. PO 화면에서는 [내 차례]로 보입니다','[오늘 임시] 화면의 [쪼으기] · [대기] · [내가 처리할 차례]를 글이 끝나는 바로 뒤로 옮겼습니다'],
+ 44:['[오늘 임시]에 적으시다가 F2를 누르시면 하위(1-1), F3을 누르시면 하하위(1-1-1) 칸이 열립니다. Enter는 같은 단계의 다음 칸이고, F1은 지금까지 적으신 것을 목록에 넣고 새 할 일로 돌아갑니다','이미 적으신 줄도 누르시고 F2, F3을 누르시면 그 아래에 이어서 적으실 수 있습니다','Alt+Enter는 같은 할 일 안에서 줄만 바꿉니다','하위 할 일은 하나씩 체크하실 수 있고, 모두 체크하시면 위의 할 일도 끝난 것으로 바뀝니다. 지금 하실 순서는 굵게 보입니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
@@ -245,18 +246,34 @@ const TD='~today';let tdEd=false;   // tdEd = [편집] 중(✕ 자리에 끄는 
  * 대기 = b, 단 BY 가 지난 대기는 쪼을 차례라 a. 보여 줄 때만 나누고 저장된 순서는 그대로. 체크해도 제자리.
  * tdH = 지금 손대고 있는 줄. 마우스가 그 줄을 떠날 때까지 자리를 안 옮김(누르자마자 사라지지 않게 · 이어서 BY 나 이름을 적게) */
 const tdLate=t=>t.w!=='me'&&!t.bo&&past(t.due),tdG=t=>t.w!=='me'&&!tdLate(t)?'b':'a';let tdH=null;
-const tdShow=t=>tdH&&String(t.id)===tdH.id?tdH.g:tdG(t);
-document.addEventListener('pointerdown',e=>{if(view!=='today')return;const r=e.target.closest&&e.target.closest('#tdl .td-r');if(r&&!(tdH&&tdH.id===r.dataset.td))tdH={id:r.dataset.td,g:r.parentElement.dataset.g}},true);
+/* 하위 할 일(12/29 20:20 승훈 "알트 엔터는 그냥 줄바꿈하는 걸로", 20:28 "엔터 = 같은 계층 다음 칸, F2 = 하위, F3 = 하하위, F1 = 다시 원래 상태"): p = 위 할 일의 id. 몇 단계든 됨(PO 화면은 한 단계라 옮길 때 폄).
+ * 묶음은 맨 위 할 일(건) 통째로 움직임. 기준 = tdRep: 지금 할 순서(안 끝난 첫 하위). 그게 대기면 건 전체가 지켜보는 중 */
+const tdPar=t=>t.p==null?null:S.tasks.find(x=>x.c===TD&&x!==t&&String(x.id)===String(t.p))||null,tdKids=t=>S.tasks.filter(x=>x.c===TD&&x!==t&&x.p!=null&&String(x.p)===String(t.id));
+const tdDesc=t=>tdKids(t).flatMap(x=>[x,...tdDesc(x)]),tdTop=t=>{let m=t,p,n=0;while((p=tdPar(m))&&n++<20)m=p;return m};
+const tdRep=t=>{const K=tdKids(t);return t.w!=='me'||!K.length?t:tdRep(K.find(x=>!x.dn)||K[K.length-1])};
+/* 체크: 위를 체크하면 아래도 다, 아래를 다 체크하면 위도. 하나라도 풀면 위도 풀림 */
+function tdDn(t){t.dn=!t.dn;if(t.dn)tdDesc(t).forEach(x=>x.dn=true);tdUp(t)}
+function tdUp(t){for(let m=tdPar(t),n=0;m&&n++<20;m=tdPar(m))m.dn=tdKids(m).every(x=>x.dn)}
+const tdMk=(v,p)=>Object.assign({id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())},p?{p:p.id}:{});
+/* 새 하위 줄을 만들고 바로 적게 함. at = 이 줄 바로 뒤(없으면 맨 끝, 0 = 맨 앞). 빈 채로 떠나면 없던 일(tdNew) */
+let tdNew=null;
+/* t 다음에 d 단계(0 = 건) 칸을 엶. 위 단계로 가면 그 단계의 바로 다음 칸, 두 단계를 건너뛸 수는 없음 */
+function tdLv(t,d,clean){const A=[t];for(let m;A.length<20&&(m=tdPar(A[0]));)A.unshift(m);if(d<A.length)return tdAdd(A[d-1],'',A[d],clean,t);const K=tdKids(t);tdAdd(d>A.length&&K.length?K[K.length-1]:t,'',undefined,clean,t)}
+function tdAdd(m,v,at,clean,from){const K=tdKids(m),k=tdMk(v,m),a=at===0?m:at||K[K.length-1]||m,D=a===m?[]:tdDesc(a),z=D[D.length-1]||a;while(S.tasks.some(x=>x.id===k.id))k.id++;S.tasks.splice(S.tasks.indexOf(z)+1,0,k);k.dn=false;tdUp(k);tdNew=v?null:{id:String(k.id),from:(from||m).id,n:clean?undo.length:-1};tdFoc(k.id)}
+/* 다시 그리고 그 줄에 커서. 그리는 동안 옛 칸에서 나는 focusout 은 무시(tdMv) */
+let tdMv=0;function tdFoc(id){dirty=true;tdMv=1;render();tdMv=0;const e=document.querySelector(`#tdl [data-td="${id}"] .td-t`);if(!e)return;e.focus({preventScroll:true});const s=getSelection(),r=document.createRange();r.selectNodeContents(e);r.collapse(false);s.removeAllRanges();s.addRange(r);e.closest('.td-r').scrollIntoView({block:'nearest'})}
+const tdShow=t=>tdH&&String(tdTop(T(tdH.id)||{}).id)===String(t.id)?tdH.g:tdG(tdRep(t));
+document.addEventListener('pointerdown',e=>{if(view!=='today')return;const r=e.target.closest&&e.target.closest('#tdl .td-r');if(r&&!(tdH&&tdH.id===r.dataset.td))tdH={id:r.dataset.td,g:r.closest('.td-gp').dataset.g}},true);
 document.addEventListener('pointermove',e=>{if(!tdH||e.buttons||dragging||WB||DP&&DP.el.classList.contains('on')||document.getElementById('cm'))return;const r=e.target.closest&&e.target.closest('.td-r');if(r&&r.dataset.td===tdH.id||$('#tdl').contains(document.activeElement))return;
- const t=T(tdH.id),g=tdH.g;tdH=null;if(view==='today'&&t&&tdG(t)!==g)render()});
-function todayR(){const L=$('#tdl'),A=S.tasks.filter(t=>t.c===TD),big=view==='today';if(!big)tdH=null;
- const P=new Map();if(big&&L.dataset.big)L.querySelectorAll('.td-r').forEach(r=>P.set(r.dataset.td,[r.getBoundingClientRect().top,r.parentElement.dataset.g]));L.dataset.big=big?1:'';
- const gp=(k,name,V)=>{const n=V.filter(t=>!t.dn).length,l=k==='a'?V.filter(t=>!t.dn&&tdLate(t)).length:0;return V.length?`<div class="td-s">${name} <b>${n}</b>${l?`<em>쪼을 차례 ${l}</em>`:''}</div><div class="td-gp" data-g="${k}">${tdRows(V)}</div>`:''};
+ const t=T(tdH.id),g=tdH.g;tdH=null;if(view==='today'&&t&&tdG(tdRep(tdTop(t)))!==g)render()});
+function todayR(){const L=$('#tdl'),A=S.tasks.filter(t=>t.c===TD&&!tdPar(t)),big=view==='today';if(!big)tdH=null;tdFit();
+ const P=new Map();if(big&&L.dataset.big)L.querySelectorAll('.td-r').forEach(r=>P.set(r.dataset.td,[r.getBoundingClientRect().top,r.closest('.td-gp').dataset.g]));L.dataset.big=big?1:'';
+ const gp=(k,name,V)=>{const n=V.filter(t=>!t.dn).length,l=k==='a'?V.filter(t=>!t.dn&&tdLate(tdRep(t))).length:0;return V.length?`<div class="td-s">${name} <b>${n}</b>${l?`<em>쪼을 차례 ${l}</em>`:''}</div><div class="td-gp" data-g="${k}">${tdRows(V)}</div>`:''};
  L.innerHTML=!big?`<div class="td-gp">${tdRows(A)}</div>`:gp('a','내가 할 일',A.filter(t=>tdShow(t)==='a'))+gp('b','지켜보는 중',A.filter(t=>tdShow(t)==='b'));
  /* 묶음이 바뀐 줄은 미끄러져 옮겨 가고 잠깐 표시. 안 보이는 데로 갔으면 글로 알림 */
- if(P.size){const R=[...L.querySelectorAll('.td-r')],mv=R.filter(r=>{const p=P.get(r.dataset.td);return p&&p[1]!==r.parentElement.dataset.g});
+ if(P.size){const R=[...L.querySelectorAll('.td-r')],mv=R.filter(r=>{const p=P.get(r.dataset.td);return p&&p[1]!==r.closest('.td-gp').dataset.g});
   if(mv.length){R.forEach(r=>{const p=P.get(r.dataset.td),d=p?p[0]-r.getBoundingClientRect().top:0;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:260,easing:'ease'})});
-   mv.forEach(r=>r.classList.add('mvd'));const l=L.getBoundingClientRect(),r=mv[0],q=r.offsetTop-L.offsetTop-L.scrollTop;if(q<0||q+r.offsetHeight>l.height)toastMsg(r.parentElement.dataset.g==='b'?'아래 [지켜보는 중]으로 옮겼습니다':'위 [내가 할 일]로 옮겼습니다')}}
+   mv.forEach(r=>r.classList.add('mvd'));const l=L.getBoundingClientRect(),r=mv[0],q=r.offsetTop-L.offsetTop-L.scrollTop;if(q<0||q+r.offsetHeight>l.height)toastMsg(r.closest('.td-gp').dataset.g==='b'?'아래 [지켜보는 중]으로 옮겼습니다':'위 [내가 할 일]로 옮겼습니다')}}
  document.body.style.setProperty('--co',L.querySelector('.td-c,.td-px')?'76px':'0px');
  const b=$('#tde');b.textContent=tdEd?'저장':'편집';b.classList.toggle('on',tdEd)}
 /* 손잡이: [오늘 임시] 화면은 줄 맨 왼쪽에 늘(12/29 11:46 승훈 "손잡이도 좌측에 만들어 움직이게"), 좁은 왼쪽 칸은 [편집]을 눌렀을 때 ✕ 자리에 */
@@ -277,13 +294,14 @@ function coFind(D,t){const H=[];const W=[...t.matchAll(/[가-힣]+/g)];D.forEach
   o.R.forEach(r=>{const m=r.exec(t);if(m)add(m.index,m[0].length,1)});o.X.forEach(r=>{const m=r.exec(t);if(m)add(m.index,m[0].length,0)});
   if(o.Q.length||o.P.length)W.forEach(m=>{const p=o.P.find(v=>m[0].startsWith(v));if(p)add(m.index,p.length,1);for(let i=2;i<=m[0].length&&i<9;i++)if(o.Q.includes(sndK(m[0].slice(0,i)))){add(m.index,i,1);break}});
   if(b)H.push(b)});return H.sort((a,b)=>a.at-b.at||b.len-a.len)}
-const tdRows=V=>{const big=view==='today',D=big?coDict():[],F=V.map(t=>D.length?coFind(D,t.t):[]);
- return V.map((t,i)=>{const late=big&&!t.dn&&tdLate(t),me=t.w==='me',mn=me&&!t.q&&t.mn,f=F[i][0],n=F[i].length>1?f.n+' 외 '+(F[i].length-1):f?f.n:'',tip=F[i].map(x=>x.n).join(', ');
+const tdRows=V=>{const big=view==='today',D=big?coDict():[],one=(t,no,d,now)=>{const K=tdKids(t),F=D.length&&!d?coFind(D,t.t):[],late=big&&!t.dn&&tdLate(t),me=t.w==='me',mn=me&&!t.q&&t.mn,f=F[0],n=F.length>1?f.n+' 외 '+(F.length-1):f?f.n:'',tip=F.map(x=>x.n).join(', ');
  /* 맨 앞에 "업체: "라고 쓴 줄은 그 글자를 업체 자리에 앉힘(두 번 나오지 않게). 글은 그대로라 누르면 고칠 수 있음 */
  const m=f&&f.own&&!f.at?/^\s*[:：]\s*(?=\S)/.exec(t.t.slice(f.len)):null,px=m?f.len+m[0].length:0;
- const tag=`<button type="button" class="who td-w${late?' me':me?t.q?' me':mn?' mn':' add0':''}" data-w="${t.id}" title="${late?'답 받을 날(BY)이 지났습니다 · 누르면 쪼으기':wTip(t)}">${late?'쪼을 차례':mn?big?'내가 처리할 차례':'내 차례':me?'쪼으기':'대기'}</button>`,
+ if(!now&&K.length&&!t.dn)now=tdRep(t);
+ const tag=K.length&&me&&!t.q&&!mn?'':`<button type="button" class="who td-w${late?' me':me?t.q?' me':mn?' mn':' add0':''}" data-w="${t.id}" title="${late?'답 받을 날(BY)이 지났습니다 · 누르면 쪼으기':wTip(t)}">${late?'쪼을 차례':mn?big?'내가 처리할 차례':'내 차례':me?'쪼으기':'대기'}</button>`,
   txt=`<div class="td-t" contenteditable="true" spellcheck="false">${px?`<span class="td-px" data-n="${esc(n)}">${esc(t.t.slice(0,px))}</span>`:''}${esc(t.t.slice(px))}</div>`;
- return `<div class="td-r${t.dn?' dn':''}" data-td="${t.id}">${big?`<div class="td-d" title="끌어서 순서 바꾸기">${GRIP}</div>`:''}<span class="td-n">${i+1}</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-b">${big?`${n&&!px?`<button type="button" class="td-c" title="${esc(tip)} · 글에서 알아본 업체입니다. 누르면 부르는 말 고치기">${esc(n)}</button>`:''}<div class="td-f${px?' px':''}">${txt}${tag}</div>`:tag+txt}${wSub(t)}</div>${tdEd&&!big?'<div class="td-d" title="끌어서 순서 바꾸기">≡</div>':'<button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button>'}</div>`}).join('')};
+ return `<div class="td-u" data-u="${t.id}"><div class="td-r${t.dn?' dn':''}${d?' k':''}${now===t?' now':''}" data-td="${t.id}"${d?` style="--d:${d}"`:''}>${big?`<div class="td-d" title="끌어서 순서 바꾸기">${GRIP}</div>`:''}<span class="td-n">${no}</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-b">${big?`${n&&!px?`<button type="button" class="td-c" title="${esc(tip)} · 글에서 알아본 업체입니다. 누르면 부르는 말 고치기">${esc(n)}</button>`:''}<div class="td-f${px?' px':''}">${txt}${tag}</div>`:tag+txt}${wSub(t)}</div>${tdEd&&!big?'<div class="td-d" title="끌어서 순서 바꾸기">≡</div>':'<button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button>'}</div>${K.length?`<div class="td-ks">${K.map((x,i)=>one(x,no+'-'+(i+1),d+1,now)).join('')}</div>`:''}</div>`};
+ return V.map((t,i)=>one(t,i+1,0,null)).join('')};
 /* 업체를 부르는 말 적는 창(톱니 · 줄 앞 업체 이름). 창 하나에서 고친 것은 Ctrl+Z 한 번 */
 function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.map(c=>c.k)),ex=alL().filter(t=>!ks.has(SL.key(t.t))),of=k=>alL().filter(t=>SL.key(t.t)===k);
  const row=(i,k,n,x,id)=>`<div class="fb-r" data-k="${esc(k)}" data-al="${id||''}"><span class="no">${i+1}</span>${k?`<span><b>${esc(n)}</b></span>`:`<input data-f="t" value="${esc(n)}" placeholder="업체 이름" aria-label="업체 이름">`}<input data-f="x" value="${esc(x)}" placeholder="쉼표로 나누어 적기" aria-label="부르는 말"></div>`;
@@ -295,34 +313,69 @@ function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.
   else{if(!t){t={id:r.dataset.al?+r.dataset.al:uid(),c:AL,st:0,w:'me',nx:'',due:'',fx:0,src:'',dn:true,cd:iso(new Date())};S.tasks.push(t);if(!k)r.dataset.al=t.id}t.t=n;t.x=x;if(L.length>1)S.tasks=S.tasks.filter(y=>y===t||!L.includes(y))}
   save();todayR();
   if(!k&&r===box.querySelector('.vn').lastElementChild&&n)r.insertAdjacentHTML('afterend',row(box.querySelectorAll('.fb-r').length-1,'','',''))})}
-{const L=$('#tdl'),I=$('#tdi'),idOf=e=>e.closest('[data-td]').dataset.td,line=v=>String(v).replace(/\s+/g,' ').trim();
- I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.blur();return}const v=line(I.value);if(e.key!=='Enter'||!v)return;e.preventDefault();
-  snap();const k=S.tasks.findIndex(t=>t.c===TD);S.tasks.splice(k<0?S.tasks.length:k,0,{id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())});I.value='';LS.del('sr_tdraft');L.scrollTop=0;render()});
+{const L=$('#tdl'),I=$('#tdi'),idOf=e=>e.closest('[data-td]').dataset.td,line=v=>String(v).replace(/\s+/g,' ').trim(),ml=v=>String(v).split('\n').map(line).join('\n').trim(),txt=x=>{const c=x.cloneNode(true);c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));c.querySelectorAll('div').forEach(d=>d.prepend('\n'));return ml(c.textContent)},SB=/^(\t+)└ ?/;
+ /* 한글 조합 중에 누른 키는 글자가 다 들어간 뒤에 한 번만 */
+ let kt=0;const key=(e,f)=>{e.preventDefault();clearTimeout(kt);if(e.isComposing||e.keyCode===229)kt=setTimeout(f,60);else f()};
+ /* F1 · F2 · F3 = 단계. 글이 있는 칸이면 그 글은 두고 누른 단계의 다음 칸, 빈 칸이면 그 칸의 단계만 바뀜. Enter = 같은 단계 다음 칸. Alt+Enter = 같은 할 일 안의 줄바꿈.
+  * 적는 칸의 하위 줄 = 탭 n개 + └ */
+ const fk=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return 0;const m=/^F([123])$/.exec(e.code||'')||/^F([123])$/.exec(e.key||'');return m?+m[1]:0};let last=null;   // last = 방금 넣은 건: 빈 적는 칸에서 F2 를 누르면 그 아래로
+ const inp=()=>I.dispatchEvent(new Event('input')),at=()=>{const a=I.value.slice(0,I.selectionStart).split('\n'),i=a.length-1,l=I.value.split('\n'),dep=k=>{for(;k>=0;k--){const m=SB.exec(l[k]);if(m)return m[1].length}return 0};return {l,i,d:dep(i)}},
+  put=v=>{I.setRangeText(v,I.selectionStart,I.selectionEnd,'end');inp();I.scrollTop=I.scrollHeight},
+  /* 커서가 있는 할 일의 첫 줄 s · 끝 줄 e · 단계 d · 글이 비었는지 */
+  cur=()=>{const o=at(),l=o.l;let s=o.i,e=o.i;while(s>0&&!SB.test(l[s]))s--;while(e<l.length-1&&!SB.test(l[e+1]))e++;return {l,s,e,d:o.d,emp:!line(l.slice(s,e+1).join(' ').replace(SB,'')),pos:k=>l.slice(0,k).join('\n').length+(k?1:0)}},
+  nl=(o,d)=>{const c=o.pos(o.e)+o.l[o.e].length;I.setSelectionRange(c,c);put('\n'+'\t'.repeat(d)+'└ ')},
+  drop=o=>{const a=o.pos(o.s);I.setRangeText('',Math.max(0,a-1),o.pos(o.e)+o.l[o.e].length,'end');inp()},
+  iLv=n=>{if(!line(I.value.replace(/└/g,''))){const t=last&&T(last);if(n===1){I.value='';inp()}else if(t&&t.c===TD){I.value='';inp();snap();tdLv(t,n-1,true)}return}
+   if(n===1){commit();return}const o=cur();if(!o.emp||!o.s){nl(o,Math.min(n-1,o.d+1));return}
+   const c=o.pos(o.s-1);I.setSelectionRange(c,c);const r=cur().d,d=Math.min(n-1,r+1),h=o.pos(o.s);I.setRangeText('\t'.repeat(d)+'└ ',h,o.pos(o.e)+o.l[o.e].length,'end');inp()},
+  iEnt=()=>{const o=cur();if(!o.d)commit();else if(o.emp){drop(o);commit()}else nl(o,o.d)},
+  iNl=()=>{const o=at();put('\n'+(o.d?'\t'.repeat(o.d)+'   ':''))},
+  parse=v=>{const A=[];v.split('\n').forEach(l=>{const m=SB.exec(l);if(m||!A.length)A.push({d:m?m[1].length:0,t:m?l.slice(m[0].length):l});else A[A.length-1].t+='\n'+l});return A.map(a=>({d:a.d,t:ml(a.t)})).filter(a=>a.t)};
+ const commit=()=>{const V=parse(I.value);if(!V.length)return;
+  snap();const k=S.tasks.findIndex(t=>t.c===TD),b=uid(),N=[],up=[];V.forEach((v,i)=>{while(up.length&&up[up.length-1].d>=v.d)up.pop();const t=Object.assign(tdMk(v.t,i?(up[up.length-1]||{t:N[0]}).t:null),{id:b+i});N.push(t);up.push({d:i?v.d:-1,t})});S.tasks.splice(k<0?S.tasks.length:k,0,...N);last=N[0].id;I.value='';LS.del('sr_tdraft');L.scrollTop=0;render()};
+ I.addEventListener('keydown',e=>{const f=fk(e);if(f){key(e,()=>iLv(f));return}if(e.key==='Enter'&&(e.altKey||e.shiftKey)){key(e,iNl);return}
+  if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.blur();return}
+  if(e.key==='Backspace'&&I.selectionStart===I.selectionEnd){const c=I.selectionStart,m=/\n\t+(?:└ | {3})$/.exec(I.value.slice(0,c));if(m){e.preventDefault();I.setRangeText('',c-m[0].length,c,'end');inp()}return}
+  if(e.key==='Enter'){e.preventDefault();iEnt()}});
  $('#tde').addEventListener('click',e=>{e.preventDefault();tdEd=!tdEd;render()});
- L.addEventListener('pointerdown',e=>{const h=e.target.closest('.td-d');if(!h||e.button>0)return;e.preventDefault();if(L.contains(document.activeElement))document.activeElement.blur();tdDrag(h.closest('.td-r'),e)});
+ L.addEventListener('pointerdown',e=>{const h=e.target.closest('.td-d');if(!h||e.button>0)return;e.preventDefault();if(L.contains(document.activeElement))document.activeElement.blur();tdDrag(h.closest('.td-u'),e)});
  /* Enter 안 누른 글도 새로 고침 · 새 버전 때 남게 */
- I.value=LS.get('sr_tdraft','')||'';I.addEventListener('input',()=>{if(I.value)LS.set('sr_tdraft',I.value);else LS.del('sr_tdraft')});
+ I.value=LS.get('sr_tdraft','')||'';I.addEventListener('input',()=>{tdFit();if(I.value)LS.set('sr_tdraft',I.value);else LS.del('sr_tdraft')});
  L.addEventListener('mousedown',e=>{if(e.button||!e.target.classList.contains('td-f'))return;e.preventDefault();const x=e.target.querySelector('.td-t'),r=document.createRange(),s=getSelection();x.focus();r.selectNodeContents(x);r.collapse(false);s.removeAllRanges();s.addRange(r)});
- L.addEventListener('click',e=>{if(e.target.closest('.td-c')){coBox();return}const x=e.target.closest('.td-x');if(!x)return;const id=idOf(x);snap();S.tasks=S.tasks.filter(t=>String(t.id)!==id);render()});
- L.addEventListener('keydown',e=>{const x=e.target.closest('.td-t');if(!x||e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();x.blur()}else if(e.key==='Escape'){const t=T(idOf(x));if(t)x.textContent=t.t;x.blur()}});
+ L.addEventListener('click',e=>{if(e.target.closest('.td-c')){coBox();return}const x=e.target.closest('.td-x');if(!x)return;const t=T(idOf(x));if(!t)return;const D=[t,...tdDesc(t)];snap();S.tasks=S.tasks.filter(y=>!D.includes(y));render();if(D.length>1)toastMsg(`하위 할 일 ${D.length-1}개도 함께 삭제했습니다. 되돌리기 Ctrl+Z`)});
+ /* 줄에서: n = 누른 단계(0 = Enter, 같은 단계). 있던 건(1, 2 …)을 고치고 Enter 는 저장만 */
+ const home=()=>I.focus({preventScroll:true}),rLv=(x,n)=>{if(!x.isConnected)return;const t=T(idOf(x)),v=txt(x);if(!t)return;const nw=tdNew&&tdNew.id===String(t.id)?tdNew:null,m=tdPar(t);let d=0;for(let q=m;q&&d<20;q=tdPar(q))d++;
+  if(n===1||!v&&!nw||!v&&!n){x.blur();if(n===1||nw)home();return}if(!n&&!d){x.blur();return}
+  if(!v){const q=T(nw.from);if(!q){x.blur();return}S.tasks=S.tasks.filter(y=>y!==t);tdNew=null;tdLv(q,n-1,nw.n===undo.length);return}
+  let clean=v===t.t;if(nw){t.t=v;tdNew=null;snap();clean=true}else{snap();t.t=v}
+  tdLv(t,n?n-1:d,clean)};
+ L.addEventListener('keydown',e=>{const x=e.target.closest('.td-t');if(!x)return;
+  const f=fk(e);if(f){key(e,()=>rLv(x,f));return}if(e.key==='Enter'&&(e.altKey||e.shiftKey)){key(e,()=>document.execCommand('insertLineBreak'));return}
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Enter'){e.preventDefault();rLv(x,0)}else if(e.key==='Escape'){const t=T(idOf(x));if(t)x.textContent=t.t;x.blur()}});
  L.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,line(e.clipboardData.getData('text/plain')))});
  /* 여기서 바로 다시 그리면 옆 줄 ✕ 를 누르던 클릭이 사라지므로, 저장만 하고 그리기는 잠시 뒤에(needR) */
- L.addEventListener('focusout',e=>{const x=e.target.closest('.td-t');if(!x||!x.isConnected)return;const t=T(idOf(x)),v=line(x.textContent);if(!t||v===t.t){if(t)x.textContent=t.t;return}
+ L.addEventListener('focusout',e=>{const x=e.target.closest('.td-t');if(!x||tdMv||!x.isConnected)return;const t=T(idOf(x)),v=txt(x),nw=t&&tdNew&&tdNew.id===String(t.id)?tdNew:null;
+  if(nw){tdNew=null;if(v){t.t=v;x.textContent=v}else{S.tasks=S.tasks.filter(y=>y!==t);if(nw.n===undo.length)undo.pop()}dirty=true;save();needR=1;return}
+  if(t&&!v&&tdKids(t).length){x.textContent=t.t;return}
+  if(!t||v===t.t){if(t)x.textContent=t.t;return}
   snap();if(v){t.t=v;x.textContent=v}else S.tasks=S.tasks.filter(y=>y!==t);save();needR=1});
  L.addEventListener('mousedown',e=>{if(e.button===2)e.preventDefault()});
  L.addEventListener('contextmenu',e=>{const r=e.target.closest('.td-r');if(!r)return;e.preventDefault();e.stopPropagation();if(L.contains(document.activeElement))document.activeElement.blur();if(T(idOf(r)))tdMenu(r,e.clientX,e.clientY)})}
+/* 적는 칸은 줄 수만큼 길어짐 */
+function tdFit(){const I=$('#tdi'),big=view==='today';I.placeholder=big?'할 일을 적고 Enter · F2 하위 · F3 하하위 · F1 새 할 일':'할 일을 적고 Enter';I.style.height='auto';I.style.height=Math.min(I.scrollHeight,big?262:128)+'px'}
 /* 오늘 임시 순서 바꾸기: 잡은 줄이 손을 따라오고 다른 줄이 비켜남. 칸 위 · 아래 끝에 대면 칸 안에서 스크롤 */
-function tdDrag(r,ev){const L=$('#tdl'),G=r.parentElement,b=r.getBoundingClientRect(),dy=ev.clientY-b.top,g=r.cloneNode(true),ids=()=>[...G.children].map(x=>x.dataset.td),o0=ids().join();
+function tdDrag(r,ev){const L=$('#tdl'),G=r.parentElement,b=r.getBoundingClientRect(),dy=ev.clientY-b.top,g=r.cloneNode(true),ids=()=>[...G.children].map(x=>x.dataset.u),up0=G.classList.contains('td-ks')?G.previousElementSibling.querySelector('.td-n').textContent+'-':'',num=(L,h)=>[...L.children].forEach((x,i)=>{x.querySelector('.td-n').textContent=h+(i+1);const k=x.querySelector('.td-ks');if(k)num(k,h+(i+1)+'-')}),o0=ids().join();
  g.classList.add('td-g');Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px'});document.body.append(g);r.classList.add('td-p');document.body.classList.add('drag');dragging=true;let y=ev.clientY;
  const mv=e=>{if(e)y=e.clientY;const l=L.getBoundingClientRect(),k=G.getBoundingClientRect();g.style.top=Math.max(l.top-6,k.top-6,Math.min(y-dy,Math.min(l.bottom,k.bottom)-b.height+6))+'px';
   const R=[...G.children],c=g.getBoundingClientRect().top-k.top;let q=0;   // q = 잡은 줄을 뺐을 때 그 줄이 시작하는 높이
   const n=R.filter(x=>x!==r).find(x=>{const h=x.offsetHeight,f=c<q+h/2;q+=h;return f})||null;
   if(n===r.nextElementSibling)return;const t0=new Map(R.map(x=>[x,x.offsetTop]));G.insertBefore(r,n);
   R.forEach(x=>{const d=t0.get(x)-x.offsetTop;if(d&&x!==r)x.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:150,easing:'ease'})});
-  [...G.children].forEach((x,i)=>{x.querySelector('.td-n').textContent=i+1;if(x===r)g.querySelector('.td-n').textContent=i+1})};
+  num(G,up0);const N=[...r.querySelectorAll('.td-n')];g.querySelectorAll('.td-n').forEach((e,i)=>e.textContent=N[i].textContent)};
  const tick=setInterval(()=>{const l=L.getBoundingClientRect(),d=y<l.top+16?-6:y>l.bottom-16?6:0,s=L.scrollTop;if(d){L.scrollTop+=d;if(L.scrollTop!==s)mv()}},16);
  const up=e=>{clearInterval(tick);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();document.body.classList.remove('drag');dragging=false;
-  if(e.type==='pointerup'&&ids().join()!==o0){const V=ids().map(T).filter(Boolean);snap();const at=S.tasks.map((t,i)=>V.includes(t)?i:-1).filter(i=>i>=0);at.forEach((p,k)=>S.tasks[p]=V[k])}
+  if(e.type==='pointerup'&&ids().join()!==o0){const V=ids().map(T).filter(Boolean).flatMap(t=>[t,...tdDesc(t)]);snap();const at=S.tasks.map((t,i)=>V.includes(t)?i:-1).filter(i=>i>=0);at.forEach((p,k)=>S.tasks[p]=V[k])}
   render()};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 /* 오늘 임시 줄 오른쪽 클릭 (12/28 승훈 "우클릭하면 리스트 있는 거 그대로 뜨고 폴더처럼 타고타고 들어가서 넣을 수 있게"): 업체 → PO → 역.
@@ -341,7 +394,7 @@ function tdMenu(r,x,y){closeCM();const id=r.dataset.td,R=SL.tree(S.cases),m=docu
  m.addEventListener('contextmenu',e=>e.preventDefault());
  m.addEventListener('click',e=>{const b=e.target.closest('.tm-i');if(!b)return;clearTimeout(tm);if(b.dataset.i!==undefined){sub(b);return}
   const t=T(id),c=S.cases.find(v=>v.id===b.dataset.c);closeCM();if(!t||!c)return;const st=b.dataset.s===undefined?c.cur:+b.dataset.s;
-  snap();S.tasks=S.tasks.filter(v=>v!==t);t.c=c.id;t.st=st;const k=S.tasks.findIndex(v=>v.c===c.id&&v.st===st);S.tasks.splice(k<0?S.tasks.length:k,0,t);flash=t.id;render();
+  snap();const D=tdDesc(t);S.tasks=S.tasks.filter(v=>v!==t&&!D.includes(v));delete t.p;[t,...D].forEach(v=>{v.c=c.id;v.st=st;const l=v.t.split('\n');if(l.length>1){v.t=l[0];v.x=[v.x,l.slice(1).join('\n').trim()].filter(Boolean).join('\n')}if(v!==t)v.p=t.id});const k=S.tasks.findIndex(v=>v.c===c.id&&v.st===st);S.tasks.splice(k<0?S.tasks.length:k,0,t,...D);flash=t.id;render();
   toastMsg(nm(c)+' · '+N(st)+' '+ST[st][0]+'에 넣었습니다. 되돌리기 Ctrl+Z')})}
 /* 목록 누르기 */
 function goCase(id){S.sel=id;LV=null;tb=null;const c=C();if(c)delete slFd[SL.key(SL.parts(c).co)];view='case';pg=0;edit=null;render();$('#qa').focus({preventScroll:true})}
@@ -514,7 +567,7 @@ function bind(){
  document.querySelectorAll('.ein').forEach(e=>e.addEventListener('paste',ev=>{ev.preventDefault();const t=(ev.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)}));
  document.querySelectorAll('#hd [data-hf]').forEach(e=>e.onclick=()=>{const c=C(),f=e.dataset.hf;inl(e,fval(SL.parts(c),f),FPH[f],v=>{setF(c.id,f,v);render()})});
  {const e=document.querySelector('[data-hco]');if(e)e.onclick=()=>edCo(e,selCo)}
- document.querySelectorAll('[data-d]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();snap();const t=T(e.dataset.d);t.dn=!t.dn;render()});
+ document.querySelectorAll('[data-d]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();snap();const t=T(e.dataset.d);if(t.c===TD)tdDn(t);else t.dn=!t.dn;render()});
  document.querySelectorAll('[data-w],[data-ws]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();wGo(e.dataset.w||e.dataset.ws,e,!e.dataset.w)});
  document.querySelectorAll('[data-wo]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const t=T(e.dataset.wo);if(!t||t.dn||t.w==='me')return;snap();if(t.wu){t.w='cu';delete t.wu}else t.w=t.w==='cu'?'in':'cu';render()});
  document.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{snap();const k=T(e.dataset.del);kids(k).forEach(x=>delete x.p);S.tasks=S.tasks.filter(t=>t!==k);render()});
@@ -628,8 +681,8 @@ function seeCh(o){const c=C();if(!c||view!=='case')return;const m=L=>new Map(L.f
 $('#qa').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.value.trim()){add(ev.target.value);ev.target.value='';const c=C();if(c){const q=rng(c)[pg];if(c.cur<q[0]||c.cur>q[1]){LV=null;pg=pgOf(c.id,c.cur)}tb=c.cur}render()}};
 document.addEventListener('keydown',ev=>{const tag=document.activeElement.tagName,ce=document.activeElement.isContentEditable;
  const zy=(ev.ctrlKey||ev.metaKey)&&!ev.altKey?(ev.code==='KeyY'||ev.code==='KeyZ'&&ev.shiftKey?'y':ev.code==='KeyZ'?'z':''):'';
- if(zy&&!(tag==='INPUT'&&document.activeElement.value)&&!ce){ev.preventDefault();closeWB(0);const u=(zy==='z'?undo:redo).pop();if(u&&isW(u)){(zy==='z'?redo:undo).push('w:'+slw);if(document.documentElement.classList.contains('sloff'))slFold();setW(+u.slice(2))}else if(u){(zy==='z'?redo:undo).push(JSON.stringify(S));const o=S;S=JSON.parse(u);dirty=true;edit=null;seeCh(o);render()}return}
- if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&tag!=='INPUT'&&!ce){ev.preventDefault();$(view==='today'?'#tdi':'#qa').focus()}});
+ if(zy&&!(/^(INPUT|TEXTAREA)$/.test(tag)&&document.activeElement.value)&&!ce){ev.preventDefault();closeWB(0);const u=(zy==='z'?undo:redo).pop();if(u&&isW(u)){(zy==='z'?redo:undo).push('w:'+slw);if(document.documentElement.classList.contains('sloff'))slFold();setW(+u.slice(2))}else if(u){(zy==='z'?redo:undo).push(JSON.stringify(S));const o=S;S=JSON.parse(u);dirty=true;edit=null;seeCh(o);render()}return}
+ if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(tag)&&!ce){ev.preventDefault();$(view==='today'?'#tdi':'#qa').focus()}});
 pg=0;let vBack=null;try{vBack=JSON.parse(sessionStorage.getItem('sr_back2')||'null');sessionStorage.removeItem('sr_back2')}catch(e){}
 if(vBack&&Date.now()-vBack.at<120000&&[0,1,2].includes(vBack.pg)){if(['today','case','all'].includes(vBack.view))view=vBack.view;pg=vBack.pg;tb=vBack.tb===undefined?null:vBack.tb}render();if(vBack&&vBack.y)setTimeout(()=>scrollTo(0,vBack.y),50);
 if(view==='today')$('#tdi').focus({preventScroll:true});
