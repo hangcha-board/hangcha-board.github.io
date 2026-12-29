@@ -103,14 +103,14 @@ body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
 .td-i:focus-within{box-shadow:0 0 0 3px #bdbbb6}
 .td-l{overflow:auto;scrollbar-width:thin;scrollbar-color:#c9c7c3 transparent}
 .td-r{background:#fff;display:grid;grid-template-columns:auto 17px minmax(0,1fr) 30px;align-items:start;border-top:1px solid #e4e3e0;padding-left:8px}
-.td-n{padding:4px 4px 4px 0;font-size:11px;font-weight:500;color:#5a5956;font-variant-numeric:tabular-nums}
+.td-n{min-width:13px;padding:4px 2px 4px 0;text-align:center;font-size:11.5px;font-weight:600;color:#5a5956;font-variant-numeric:tabular-nums}
 .td-t{padding:4px 2px;outline:0;cursor:text;overflow-wrap:anywhere;font-weight:500}.td-t:focus{background:#f3f3f0}
 .td-x{align-self:stretch;min-height:26px;color:#6b6a66;font-size:11px}.td-x:hover{background:#d92d20;color:#fff}
 .td-r .cb{width:13px;height:13px;margin-top:6.5px;border:1.2px solid #8a8a8a;border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#fff}.td-r .cb:hover{border-color:#1b1a17}
 .td-e{flex:none;width:42px;height:20px;border:1px solid #8f8f8a;border-radius:3px;background:#fff;font-size:12px;font-weight:500;line-height:18px}.td-e:hover{border-color:#1b1a17;background:#f3f3f0}
 .td-e.on,.td-e.on:hover{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}.td-e.on:hover{background:#1d4ed8}
 .td-d{align-self:stretch;min-height:26px;display:flex;align-items:center;justify-content:center;background:#ecebe9;color:#444340;font-size:20px;line-height:1;cursor:grab;user-select:none;touch-action:none}.td-d:hover{background:#dcdad6;color:#1b1a17}
-.td-g{position:fixed;z-index:70;background:#fff;border:1px solid #1b1a17;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.2);font-size:12.5px;line-height:18px;letter-spacing:-.005em;pointer-events:none;color:#1b1a17}.td-p>*{visibility:hidden}.td-p{background:#f3f3f0}
+.td-g{position:fixed;z-index:70;background:#fff;border:1px solid #1b1a17;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.2);font-size:12.5px;line-height:18px;letter-spacing:-.005em;pointer-events:none;color:#1b1a17}.td-p>*{visibility:hidden}.td-p{background:#f3f3f0;box-shadow:inset 0 0 0 1.5px #8a8a85}
 .td-r.dn .cb{background:#a3a3a3;border-color:#a3a3a3}.td-r.dn :is(.td-n,.td-t){opacity:.5}.td-r.sel{background:#ecebe9}
 .sloff .sl .td{display:none}
 /* 오늘 임시 오른쪽 클릭: 업체 → PO → 역. 칸이 옆으로 이어서 열림 */
@@ -135,11 +135,11 @@ body[data-v=today] .wrap{grid-template-columns:var(--slw,256px) minmax(0,1fr)}ht
 body[data-v=today] .td{flex:0 1 auto;min-height:0;max-height:none;margin:0;font-size:15px;line-height:22px}
 body[data-v=today] .td-h{height:42px;padding:0 12px 0 14px}body[data-v=today] .td-h b{font-size:16px}body[data-v=today] .td-e{width:56px;height:26px;font-size:13px;line-height:24px}
 body[data-v=today] .td-i{height:46px;margin:0 10px 10px;padding:0 14px;gap:10px}body[data-v=today] .td-i input{height:38px;font-size:16px}body[data-v=today] .td-i span{font-size:22px}
-body[data-v=today] .td-r{grid-template-columns:38px 26px minmax(0,1fr) 76px minmax(300px,36%) 44px;align-items:center;min-height:36px;padding-left:14px;font-size:15px;line-height:22px}body[data-v=today] .td-r:hover{background:#fafaf8}body[data-v=today] .td-r.sel{background:#ecebe9}
+body[data-v=today] .td-r{grid-template-columns:30px 34px 30px minmax(0,1fr) 76px 330px 44px;align-items:center;min-height:36px;padding-left:0;font-size:15px;line-height:22px}body[data-v=today] .td-r:hover{background:#fafaf8}body[data-v=today] .td-r.sel{background:#ecebe9}
 body[data-v=today] .td-b{display:contents}body[data-v=today] .td-r>*,body[data-v=today] .td-b>*{grid-row:1}
-body[data-v=today] .td-n{padding:0;font-size:13px}body[data-v=today] .td-r .cb{width:17px;height:17px;margin:0;font-size:13px}
-body[data-v=today] .td-t{grid-column:3;padding:6px 8px 6px 4px}body[data-v=today] .td-w{grid-column:4;float:none;justify-self:start;width:66px;height:22px;margin:0;font-size:12.5px;line-height:20px;text-align:center}body[data-v=today] :is(.td-x,.td-d){grid-column:6;font-size:14px}body[data-v=today] .td-d{font-size:22px}
-body[data-v=today] .td-b .ws{grid-column:5;display:grid;grid-template-columns:76px 66px minmax(0,1fr);gap:4px;width:auto;margin:0;padding:0}
+body[data-v=today] .td-n{grid-column:2;padding:0;font-size:14px;font-weight:600;color:#444340}body[data-v=today] .td-r .cb{grid-column:3;justify-self:center;width:17px;height:17px;margin:0;font-size:13px}
+body[data-v=today] .td-t{grid-column:4;padding:6px 8px 6px 4px}body[data-v=today] .td-w{grid-column:5;float:none;justify-self:start;width:66px;height:22px;margin:0;font-size:12.5px;line-height:20px;text-align:center}body[data-v=today] .td-x{grid-column:7;font-size:14px}body[data-v=today] .td-d{grid-column:1;background:none;color:#a8a6a1}body[data-v=today] .td-d svg{width:10px;height:16px;fill:currentColor}body[data-v=today] :is(.td-d:hover,.td-g .td-d){background:#ecebe9;color:#1b1a17}body[data-v=today] .td-e{display:none}
+body[data-v=today] .td-b .ws{grid-column:6;display:grid;grid-template-columns:76px 66px minmax(0,1fr);gap:4px;width:auto;margin:0;padding:0}
 body[data-v=today] .bx{height:20px;padding:0 5px;font-size:12px;line-height:18px}body[data-v=today] .bx small{margin-right:4px;font-size:9px;line-height:18px}body[data-v=today] .bx.s{grid-column:1}body[data-v=today] .bx.b{grid-column:2}
 body[data-v=today] .bx.ow{grid-column:3;justify-self:start;padding:0}body[data-v=today] .og{min-width:40px;padding:0 5px;font-size:11.5px}body[data-v=today] .wn{padding:0 6px}
 /* 두 묶음 머리글 · 지켜보는 중은 조금 흐리게 */
