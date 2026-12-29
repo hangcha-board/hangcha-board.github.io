@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=35;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=36;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -36,22 +36,21 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  32:['왼쪽 목록이 길 때 화면 전체가 아래로 밀리던 것을 고쳤습니다. 목록 안에서만 내려갑니다'],
  33:['자료를 요청해서 받는 일을 한 줄로 표시하실 수 있습니다. 차례 칸의 [내 차례]를 누르시면 [쪼으기]가 되고, 요청을 보내신 뒤 한 번 더 누르시면 [대기]로 바뀌면서 오늘 날짜가 들어갑니다. 이름은 그때 뜨는 작은 창에 적으시면 됩니다. 받으시면 체크해 주세요','역 안의 할 일, 딸린 할 일, [오늘 임시]에서 모두 됩니다. [오늘 임시]는 줄에 마우스를 올리시면 [쪼으기]가 나옵니다','[대기]를 누르시면 이름 · 보낸 날을 고치시거나 [쪼으기] · [내 차례]로 되돌리실 수 있습니다','날짜를 모두 12월 29일처럼 표시합니다'],
  34:['[쪼으기]와 [대기]는 누르실 때마다 서로 바뀝니다. 창은 뜨지 않고, [대기]로 바뀌면 오늘 날짜가 들어갑니다','이름 · 보낸 날은 제목 아래 작은 줄(12월 29일 · 이름 적기)을 누르시면 적으실 수 있습니다. [내 차례]로 되돌리는 것도 그 창에 있습니다'],
- 35:['[대기]로 바꾼 할 일 아래에 [보낸 날 12월 29일]과 [회신 대기 3일]이 색 있는 네모로 나옵니다. 회신 대기 날수는 보낸 날부터 저절로 셉니다','상대가 [고객사]인지 [내부]인지도 색 네모로 나옵니다. 네모를 누르시면 바로 바뀝니다. 아직 고르지 않은 줄은 점선으로 보입니다']};
+ 35:['[대기]로 바꾼 할 일 아래에 [보낸 날 12월 29일]과 [회신 대기 3일]이 색 있는 네모로 나옵니다. 회신 대기 날수는 보낸 날부터 저절로 셉니다','상대가 [고객사]인지 [내부]인지도 색 네모로 나옵니다. 네모를 누르시면 바로 바뀝니다. 아직 고르지 않은 줄은 점선으로 보입니다'],
+ 36:['[대기] 아래의 네모들을 SENT 12/29 BY 12/30 한 줄로 줄였습니다. SENT는 보낸 날, BY는 회신 받을 날(기한)입니다. 날짜를 누르시면 바로 바꾸실 수 있고, BY가 지나면 빨갛게 보입니다','앱의 날짜 표시를 다시 12/29로 되돌렸습니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
 /* 요청해서 받는 일 (12/29 승훈 "자료 받기가 결국 메일로 쪼으기, 그리고 받기 두 단계"): 줄을 나누지 않고 차례 딱지 하나로.
    내 차례 → 쪼으기(w=me, q=1) ↔ 대기(w=in|cu, ws=보낸 날, wn=상대) → 체크. 딱지는 왔다갔다만(12/29 08:38 승훈), 창은 아래 줄을 눌렀을 때만. wk = 쪼으기인 동안 기억하는 내부 · 고객사. 예전 자료의 사내 · 고객 대기는 ws · wn 이 없을 뿐 그대로 */
 const wLab=t=>t.w==='me'&&t.q?'쪼으기':LAB[t.w];
-/* 대기 며칠: 보낸 날부터 저절로 셈(보낸 날 당일 = 0) */
-const wDay=t=>{const d=dv(t.ws);return d?Math.round((new Date().setHours(0,0,0,0)-d)/864e5):-1};
-/* 제목 아래 작은 줄 (12/29 08:48 승훈 "무슨 날짜인지 모르겠어. 보낸 날 회신 대기 날 적어 줘. 약간 색깔 있는 네모로"): 날짜마다 이름을 붙인 색 네모 + 상대 이름 */
-const wSub=t=>{const me=t.w==='me',n=wDay(t),L=[];if(me&&!t.q)return '';
- if(!me&&t.ws)L.push(`<span class="wk s">보낸 날 ${esc(cdTxt(t.ws))}</span>`);
- if(!me&&!t.dn&&n>=0)L.push(`<span class="wk wt">회신 대기 ${n?n+'일':'오늘부터'}</span>`);
- if(!me&&!(t.dn&&t.wu))L.push(`<span class="wk o ${wOrg(t)}"${t.dn?'':` data-wo="${t.id}" title="누르면 ${t.w==='cu'&&!t.wu?'내부':'고객사'}"`}>${t.wu?'내부 · 고객사?':ORG[t.w]}</span>`);
- if(t.wn)L.push(`<span class="wn">${esc(t.wn)}</span>`);else if(!me&&!t.dn)L.push('<span class="wn e">이름 적기</span>');
- return L.length?`<div class="ws" data-ws="${t.id}" title="${me?'요청할 상대':t.dn?'':'누르면 이름 · 보낸 날 고치기'}">${L.join(' ')}</div>`:''};
+/* 제목 아래 작은 한 줄 (12/29 08:56 승훈 "너무 복잡하잖아. 간단하게 SENT 12/29 BY 12/30, SENT · BY 는 더 작게"):
+   SENT = 보낸 날(ws), BY = 회신 받을 날(= 기한 due, 비어 있으면 저절로 안 채움). 날짜를 누르면 바로 달력. 지난 BY 만 빨강 */
+const wSub=t=>{const me=t.w==='me',L=[],d=t.dn||me?null:dv(t.due),late=d&&d<new Date().setHours(0,0,0,0);if(me&&!t.q)return '';
+ if(!me&&!(t.dn&&!t.ws))L.push(`<span class="sb"><span${t.dn?'':` data-ds="${t.id}" title="보낸 날 · 누르면 바꾸기"`}><small>SENT</small>${t.ws?esc(cdTxt(t.ws)):'+'}</span>${t.dn&&!t.due?'':`<span class="${late?'late':''}"${t.dn?'':` data-du="${t.id}" title="회신 받을 날(기한)${late?' · 지남':''} · 누르면 바꾸기"`}><small>BY</small>${t.due?esc(cdTxt(t.due)||t.due):'+'}</span>`}</span>`);
+ if(!me&&!(t.dn&&t.wu))L.push(`<span class="og ${wOrg(t)}"${t.dn?'':` data-wo="${t.id}" title="누르면 ${t.w==='cu'&&!t.wu?'내부':'고객사'}"`}>${t.wu?'고객사/내부':ORG[t.w]}</span>`);
+ if(t.wn)L.push(`<span class="wn">${esc(t.wn)}</span>`);else if(!me&&!t.dn)L.push('<span class="wn e">이름 +</span>');
+ return L.length?`<div class="ws" data-ws="${t.id}"${me||t.dn?'':' title="누르면 이름 적기"'}>${L.join(' ')}</div>`:''};
 const wTip=t=>t.dn?'':t.w!=='me'?'누르면 쪼으기':t.q?'누르면 대기 · 오늘 날짜가 들어갑니다':'요청해서 받을 일이면 누르기 · 쪼으기';
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
@@ -209,7 +208,7 @@ const now=new Date();const NEXTW=(()=>{const d=new Date(now);do{d.setDate(d.getD
 const dv=s=>{const q=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(q)return new Date(+q[1],+q[2]-1,+q[3]);const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})/);if(!m)return null;let y=now.getFullYear();const d=new Date(y,+m[1]-1,+m[2]);if(d-now<-1000*86400*120)d.setFullYear(y+1);return d};
 const p2=n=>String(n).padStart(2,'0');const iso=d=>d?d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()):'';
 const wk=d=>'일월화수목금토'[d.getDay()];
-const md=d=>(d.getMonth()+1)+'월 '+d.getDate()+'일';   // 날짜는 어디서나 12월 29일 (12/29 승훈: 분수처럼 쓰지 말 것)
+const md=d=>(d.getMonth()+1)+'/'+d.getDate();   // 앱 안 날짜는 12/29 (33~35 에서 "12월 29일"로 바꿨다가 되돌림. 그 규칙은 채팅 · 통화용)
 const dueTxt=s=>{const d=dv(s);return d?`${md(d)}(${wk(d)})`:s};
 const urgent=s=>{const d=dv(s);return d&&d<=NEXTW};
 const open=id=>S.tasks.filter(t=>t.c===id&&!t.dn);
@@ -343,7 +342,7 @@ function tk(t,no){const ur=!t.dn&&t.w==='me'&&urgent(t.due);const c=t.dn?'#d0d0c
  (edm?`<div class="hdl" data-h="${t.id}" title="끌어서 옮기기">≡</div>`:'')+`<div class="no">${no}</div><div class="c1"><div class="cb" data-d="${t.id}">${t.dn?'✓':''}</div>${ed(t.id,'t',t.t,'t','제목')}${wSub(t)}</div>`+
  `<div class="xc">${ed(t.id,'x',t.x,'x','내용 적기')}${t.src?` <span class="src">${esc(t.src)}</span>`:''}</div>${ed(t.id,'nx',t.nx,'nx','할 일 적기')}`+
  `<div class="wc"><span class="who ${t.w==='me'&&!t.dn?'me':''}" data-w="${t.id}" title="${wTip(t)}">${t.dn?'끝':wLab(t)}</span></div>`+
- `<div class="uc">${t.due?`<span class="due ${ur?'ur':''}" data-du="${t.id}" title="기한 · 누르면 바꾸기">${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`)}</div>`+
+ `<div class="uc">${t.w!=='me'&&!(t.dn&&!t.ws)?'':t.due?`<span class="due ${ur?'ur':''}" data-du="${t.id}" title="기한 · 누르면 바꾸기">${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`)}</div>`+
  `<span class="cd" data-cd="${t.id}" title="${cdTip(t)}">${esc(cdTxt(t.cd))}</span><button class="del" data-del="${t.id}" title="삭제하기 (Ctrl+Z로 되살림)">✕</button></div>`}
 function cdOf(t){const n=Number(t.id);return iso(n>1e14&&n<1e16?new Date(n/100):new Date())}
 /* 작성일 설명: 앱에서 직접 쓴 것은 쓴 시각까지 */
@@ -389,7 +388,7 @@ function rpR(){const L=S.tasks.filter(t=>!t.dn&&S.cases.some(c=>c.id===t.c));
  $('#rp').innerHTML=Object.keys(g).sort((a,b)=>rank(a)-rank(b)).map(k=>{const me=k.startsWith('d:');const dd=k.slice(2);
   const lab=me?(dd?'기한 '+dueTxt(dd):'기한 없음'):({un:'답 기다리는 것 · 내부/고객사 안 고름',in:'내부 답 기다리는 것',cu:'고객사 답 기다리는 것'})[k.slice(2)];
   return `<div class="grp"><div class="gh"><span class="tg ${me?'me':''}">${me?'내 차례':(k==='w:un'?'대기':ORG[k.slice(2)])}</span><span style="${me&&urgent(dd)?'color:var(--me)':''}">${lab}</span><span class="c">${g[k].length}개</span></div>`+
-  g[k].sort(newer).map((t,n)=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t"><span class="rn">${n+1}.</span> ${esc(t.t)}</div>${par(t)?`<div class="cn">└ ${esc(par(t).t)}</div>`:''}<div class="cn">${esc(nm(c))} · ${N(t.st)} ${ST[t.st][0]}</div>${wSub(t)}${!me&&t.due?`<div class="cn">기한 ${esc(dueTxt(t.due))}</div>`:''}</div><div class="w">${me&&!t.q?'':`<span class="who ${me?'me':''}" data-w="${t.id}" title="${wTip(t)}">${me?'쪼으기':'대기'}</span>`}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
+  g[k].sort(newer).map((t,n)=>{const c=S.cases.find(x=>x.id===t.c);return `<div class="ri" data-go="${t.c}" data-gst="${t.st}"><div class="cb" data-d="${t.id}"></div><div><div class="t"><span class="rn">${n+1}.</span> ${esc(t.t)}</div>${par(t)?`<div class="cn">└ ${esc(par(t).t)}</div>`:''}<div class="cn">${esc(nm(c))} · ${N(t.st)} ${ST[t.st][0]}</div>${wSub(t)}</div><div class="w">${me&&!t.q?'':`<span class="who ${me?'me':''}" data-w="${t.id}" title="${wTip(t)}">${me?'쪼으기':'대기'}</span>`}</div></div>`}).join('')+'</div>'}).join('')||'<div class="note">안 끝난 일 없음</div>'}
 function mapR(){const m=$('#map');let R=SL.tree(S.cases),co=selCo===null?null:R.find(x=>x.k===selCo);if(!co)selCo=null;const L=co?co.L:R.flatMap(x=>x.L),pno=new Map(R.flatMap((x,i)=>x.g.flatMap((G,j)=>G.map(({c},k)=>[c.id,(i+1)+'-'+(j+1)+(G.length>1?'-'+(k+1):'')]))));
  if(!L.length){m.innerHTML='<div class="note">아직 없습니다. 왼쪽 위 + 업체 추가하기를 눌러 업체와 PO를 적어 주세요. 여러 PC에서 같이 보려면 오른쪽 위 톱니바퀴에서 구글 로그인을 하세요.</div>';return}
  let h='<div class="mrow mhead"><div class="mn">'+(co?`<span class="hf" data-hco="1" title="누르면 고치기">${esc(co.n||'업체 확인 필요')}</span>`:'PO')+'</div>'+ST.map((s,i)=>`<div class="ms"><b>${N(i)} ${s[0]}</b></div>`).join('')+'<div class="mr">남은 일</div></div>';
@@ -453,6 +452,7 @@ function bind(){
  document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.go;pg=pgOf(S.sel,+e.dataset.gst);tb=+e.dataset.gst;LV=null;view='case';render()});
  document.querySelectorAll('#board .hdl').forEach(h=>{h.onpointerdown=armDrag;h.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})});
  document.querySelectorAll('[data-du]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.du,e)});
+ document.querySelectorAll('[data-ds]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.ds,e,'ws')});
  document.querySelectorAll('[data-cd]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openDP(+e.dataset.cd,e,'cd')});
  document.querySelectorAll('[data-due]').forEach(e=>{let done=false;const sv=()=>{if(done)return;done=true;const t=T(e.dataset.due);if(t.due!==e.value.trim()){snap();t.due=e.value.trim();t.fx=0}edit=null;render()};
   e.onkeydown=ev=>{if(ev.key==='Enter')sv();if(ev.key==='Escape'){done=true;edit=null;render()}};e.onblur=sv});
@@ -590,7 +590,7 @@ function openDP(id,anchor,f){const t=T(id);if(!t)return;f=f||'due';
   el.querySelector('[data-a="clear"]').onclick=()=>{const t=T(DP.id);if(DP.f==='due'&&t&&t.due){snap();t.due='';t.fx=0}closeDP();render()};
  }
  const d=dv(t[f]),n=new Date();DP.id=id;DP.f=f;DP.y=d?d.getFullYear():n.getFullYear();DP.m=d?d.getMonth():n.getMonth();
- DP.el.querySelector('.dpl').textContent=(f==='cd'?'작성일 · ':f==='ws'?'보낸 날 · ':'')+t.t;DP.el.querySelector('[data-a="clear"]').style.display=f==='due'&&t.due?'':'none';
+ DP.el.querySelector('.dpl').textContent=(f==='cd'?'작성일 · ':f==='ws'?'SENT 보낸 날 · ':t.w!=='me'?'BY 회신 받을 날 · ':'')+t.t;DP.el.querySelector('[data-a="clear"]').style.display=f==='due'&&t.due?'':'none';
  drawDP();DP.bk.classList.add('on');DP.el.classList.add('on');placeDP(anchor);hist()}
 function placeDP(a){const el=DP.el;if(!a){el.style.left=(innerWidth-el.offsetWidth)/2+'px';el.style.top='120px';return}
  const r=a.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;let x=r.left,y=r.bottom+6;
