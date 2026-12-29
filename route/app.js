@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=42;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=43;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -43,12 +43,13 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  39:['왼쪽 목록 폭을 조절하신 것도 Ctrl+Z로 되돌리고 Ctrl+Y로 다시 하실 수 있습니다'],
  40:['위쪽에 [오늘 임시] 탭을 만들었습니다. 왼쪽의 [오늘 임시]와 같은 목록을 화면 전체로 크게 쓰실 수 있습니다','[오늘 임시] 탭은 [내가 할 일]과 [지켜보는 중]으로 나뉩니다. [대기]로 바꾸신 줄은 아래 [지켜보는 중]으로 내려가고, 답 받을 날(BY)이 지나면 [쪼을 차례]로 다시 올라옵니다'],
  41:['[오늘 임시]를 맨 앞 탭으로 옮겼습니다. 앱을 여시면 이 화면이 먼저 나옵니다','[오늘 임시] 화면에서도 왼쪽에 업체 목록이 보입니다'],
- 42:['[오늘 임시] 화면은 줄 맨 왼쪽의 손잡이를 끌어 바로 순서를 바꾸실 수 있습니다. 번호는 끄는 동안 저절로 다시 매겨집니다','번호를 점 없이 1, 2, 3으로 보이게 했습니다','[오늘 임시] 화면의 [대기] · SENT · BY · 이름을 오른쪽으로 옮겨 제목 자리를 넓혔습니다']};
+ 42:['[오늘 임시] 화면은 줄 맨 왼쪽의 손잡이를 끌어 바로 순서를 바꾸실 수 있습니다. 번호는 끄는 동안 저절로 다시 매겨집니다','번호를 점 없이 1, 2, 3으로 보이게 했습니다','[오늘 임시] 화면의 [대기] · SENT · BY · 이름을 오른쪽으로 옮겨 제목 자리를 넓혔습니다'],
+ 43:['[오늘 임시]에 적으신 글에서 업체 이름을 알아보고 제목 앞에 보여 드립니다. 왼쪽 목록에 있는 업체이면 영어로 쓰셔도, 소리 나는 대로 한글로 쓰셔도 알아봅니다','사람 이름처럼 다르게 부르시는 말은 오른쪽 위 톱니 > [업체 이름 알아보기]에 한 번만 적어 주세요','[내가 처리할 차례]가 생겼습니다. 누르실 때마다 [쪼으기] → [대기] → [내가 처리할 차례]로 바뀝니다. PO 화면에서는 [내 차례]로 보입니다','[오늘 임시] 화면의 [쪼으기] · [대기] · [내가 처리할 차례]를 글이 끝나는 바로 뒤로 옮겼습니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
 /* 요청해서 받는 일 (12/29 승훈 "자료 받기가 결국 메일로 쪼으기, 그리고 받기 두 단계"): 줄을 나누지 않고 차례 딱지 하나로.
-   내 차례 → 쪼으기(w=me, q=1) ↔ 대기(w=in|cu, ws=보낸 날, wn=상대) → 체크. 딱지는 왔다갔다만(12/29 08:38 승훈), 창은 아래 줄을 눌렀을 때만. wk = 쪼으기인 동안 기억하는 내부 · 고객사. 예전 자료의 사내 · 고객 대기는 ws · wn 이 없을 뿐 그대로 */
+   쪼으기(w=me, q=1) → 대기(w=in|cu, ws=보낸 날, wn=상대) → 내가 처리할 차례(w=me, mn=1. 12/29 20:07 승훈) → 다시 쪼으기. 누르면 바뀌기만(12/29 08:38 승훈), 창은 아래 줄을 눌렀을 때만. wk = 쪼으기인 동안 기억하는 내부 · 고객사. 예전 자료의 사내 · 고객 대기는 ws · wn 이 없을 뿐 그대로 */
 const wLab=t=>t.w==='me'&&t.q?'쪼으기':LAB[t.w];
 /* 제목 아래 작은 한 줄 = 네모 셋 + 이름 (12/29 승훈 "SENT 12/29 BY 12/30, SENT · BY 는 더 작게" → 09:10 "다른 박스로 구성하라고. 더 작게"):
    SENT = 보낸 날(ws), BY = 회신 받을 날(= 기한 due, 비어 있으면 저절로 안 채움). 날짜를 누르면 바로 달력. 지난 BY 만 빨강
@@ -63,7 +64,7 @@ const wSub=t=>{const me=t.w==='me',L=[],by=t.bo?'':t.due,late=!t.dn&&!me&&past(b
   wn=t.wn?`<span class="wn" title="${esc(t.wn)}">${esc(t.wn)}</span>`:me||t.dn?'':'<span class="wn e">이름 +</span>';
  if(og||wn)L.push(`<span class="bx ow${t.wu&&!me?' un':''}">${og}${wn}</span>`);
  return L.length?`<div class="ws" data-ws="${t.id}"${me||t.dn?'':' title="누르면 이름 적기"'}>${L.join(' ')}</div>`:''};
-const wTip=t=>t.dn?'':t.w!=='me'?'누르면 쪼으기':t.q?'누르면 대기 · 오늘 날짜가 들어갑니다':'요청해서 받을 일이면 누르기 · 쪼으기';
+const wTip=t=>t.dn?'':t.w!=='me'?'답을 받으셨으면 누르기 · 내가 처리할 차례':t.mn?'누르면 쪼으기':t.q?'누르면 대기 · 오늘 날짜가 들어갑니다':'요청해서 받을 일이면 누르기 · 쪼으기';
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
 let view='today';   // 열 때는 늘 [오늘 임시](12/29 10:45 승훈 "임시 할일을 제일 앞탭, 메인 화면으로"). 업체 · PO 를 누르면 PO 화면, 전체 노선도는 그 탭을 눌렀을 때만
@@ -93,14 +94,15 @@ function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.clas
  const m=document.getElementById('gmenu');if(!m)return;
  m.innerHTML=`<div class="gst ${/^(err|auth|none)$/.test(SY)?'bad':''}">${esc(document.getElementById('sv')?document.getElementById('sv').textContent:'')}</div>`+
   (signed()?`<div class="gem">${esc(A.email||'')}</div>${SY==='auth'?'<button class="gi strong" data-acc="relogin">다시 로그인</button>':''}`:'<button class="gi strong" data-acc="login">구글 로그인</button><div class="gnote">로그인하면 내 구글 드라이브에 저장되어 다른 PC에서도 볼 수 있습니다</div>')+
-  '<div class="gsep"></div><button class="gi" data-acc="find">지워진 할 일 찾기</button><button class="gi" data-acc="imp">가져오기 (파일)</button><button class="gi" data-acc="exp">내보내기 (파일로 저장)</button>'+
+  '<div class="gsep"></div><button class="gi" data-acc="co">업체 이름 알아보기</button><button class="gi" data-acc="find">지워진 할 일 찾기</button><button class="gi" data-acc="imp">가져오기 (파일)</button><button class="gi" data-acc="exp">내보내기 (파일로 저장)</button>'+
   (signed()?'<div class="gsep"></div><button class="gi" data-acc="logout">로그아웃</button>':'')+
   '<div class="gsep"></div><button class="gi" data-acc="vlog">업데이트 내역</button>'+(vNew()?`<button class="gi strong" data-acc="vgo">새 버전 ${VN.build} · 지금 바꾸기</button>`:'')+`<div class="gver">버전 ${BUILD}</div>`;
- m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport(),find:()=>fBox(),vlog:()=>vLog(),vgo:()=>vGo()})[k]()})}
+ m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport(),find:()=>fBox(),co:()=>coBox(),vlog:()=>vLog(),vgo:()=>vGo()})[k]()})}
 function closeGear(){const m=document.getElementById('gmenu');if(m&&m.classList.contains('on')){m.classList.remove('on');hist()}}
 /* 없어진 할 일 기록(12/28 승훈 "아까 적어둔 거 왜 사라졌지"): 어떤 까닭으로든 할 일이 자료에서 빠지면 남겨 둠. by = me(이 창에서 지움) · sync(다른 창 · PC 에서 받아 옴) */
+const AL='~al';   // 업체를 부르는 말(coBox). 할 일이 아님
 const tk0=()=>'sr_trash:'+(A.sub||''),mapT=()=>new Map(S.tasks.map(t=>[String(t.id),Object.assign({},t)]));let known=mapT();
-function lost(by){const h=new Set(S.tasks.map(t=>String(t.id))),g=[...known.values()].filter(t=>!h.has(String(t.id)));known=mapT();
+function lost(by){const h=new Set(S.tasks.map(t=>String(t.id))),g=[...known.values()].filter(t=>t.c!==AL&&!h.has(String(t.id)));known=mapT();
  if(g.length)LS.set(tk0(),g.map(t=>({at:Date.now(),by,t})).concat(LS.get(tk0(),[])||[]).slice(0,300))}
 const save=()=>{absorb();lost('me');if(dirty){S.at=Date.now();dirty=false;pend=true;LS.set('sr_pend:'+(A.sub||''),true);if(signed()){clearTimeout(wt);wt=setTimeout(syncNow,1200)}}
  lsOK=wrDoc();if(!signed())setSt(lsOK?'local':'none')};
@@ -255,10 +257,44 @@ function todayR(){const L=$('#tdl'),A=S.tasks.filter(t=>t.c===TD),big=view==='to
  if(P.size){const R=[...L.querySelectorAll('.td-r')],mv=R.filter(r=>{const p=P.get(r.dataset.td);return p&&p[1]!==r.parentElement.dataset.g});
   if(mv.length){R.forEach(r=>{const p=P.get(r.dataset.td),d=p?p[0]-r.getBoundingClientRect().top:0;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:260,easing:'ease'})});
    mv.forEach(r=>r.classList.add('mvd'));const l=L.getBoundingClientRect(),r=mv[0],q=r.offsetTop-L.offsetTop-L.scrollTop;if(q<0||q+r.offsetHeight>l.height)toastMsg(r.parentElement.dataset.g==='b'?'아래 [지켜보는 중]으로 옮겼습니다':'위 [내가 할 일]로 옮겼습니다')}}
+ document.body.style.setProperty('--co',L.querySelector('.td-c,.td-px')?'76px':'0px');
  const b=$('#tde');b.textContent=tdEd?'저장':'편집';b.classList.toggle('on',tdEd)}
 /* 손잡이: [오늘 임시] 화면은 줄 맨 왼쪽에 늘(12/29 11:46 승훈 "손잡이도 좌측에 만들어 움직이게"), 좁은 왼쪽 칸은 [편집]을 눌렀을 때 ✕ 자리에 */
 const GRIP='<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
-const tdRows=V=>V.map((t,i)=>{const big=view==='today',late=big&&!t.dn&&tdLate(t);return `<div class="td-r${t.dn?' dn':''}" data-td="${t.id}">${big?`<div class="td-d" title="끌어서 순서 바꾸기">${GRIP}</div>`:''}<span class="td-n">${i+1}</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-b"><button type="button" class="who td-w${late?' me':t.w==='me'?t.q?' me':' add0':''}" data-w="${t.id}" title="${late?'답 받을 날(BY)이 지났습니다 · 누르면 쪼으기':wTip(t)}">${late?'쪼을 차례':t.w==='me'?'쪼으기':'대기'}</button><div class="td-t" contenteditable="true" spellcheck="false">${esc(t.t)}</div>${wSub(t)}</div>${tdEd&&!big?'<div class="td-d" title="끌어서 순서 바꾸기">≡</div>':'<button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button>'}</div>`}).join('');
+/* 업체 이름 알아보기(12/29 20:07 승훈 "이름을 인식해서 앞에 나오게"): 고르지 않고 글에서 찾음. 저장하지 않고 그릴 때마다 찾으므로 글이나 업체를 고치면 따라 바뀜.
+ * 찾는 말 = 왼쪽 목록의 업체 이름 + coBox 에 적은 말(S.tasks 의 c=AL: t 업체, x 부르는 말들). 영어 이름은 소리대로 쓴 한글(snd) · 글자 이름(spl)도 */
+const alL=()=>S.tasks.filter(t=>t.c===AL),dbl=v=>v.replace(/(.)\1+/g,'$1');
+const HJ='k k n t t l m p p s s  z z z k t p h'.split(' '),HV=['a','e','a','e','o','e','o','e','o','oa','oe','oe','o','u','uo','ue','ui','u','','i','i'],HE=['','k','k','k','n','n','n','t','l','l','l','l','l','l','l','l','m','p','p','t','t','nk','z','t','k','t','p',''];
+const sndK=v=>dbl([...v].map(c=>{const n=c.charCodeAt(0)-44032;return n<0||n>11171?'?':HJ[n/588|0]+HV[(n/28|0)%21]+HE[n%28]}).join(''));
+const sndE=v=>dbl(v.toLowerCase().replace(/[^a-z]/g,'').replace(/ph/g,'p').replace(/th/g,'t').replace(/sh/g,'s').replace(/ch/g,'z').replace(/c(?=[eiy])/g,'s').replace(/x/g,'ks').replace(/[cqkg]/g,'k').replace(/j/g,'z').replace(/r/g,'l').replace(/[fvb]/g,'p').replace(/d/g,'t').replace(/w/g,'u').replace(/y/g,'i'));
+const SPL='에이 비 씨 디 이 에프 지 에이치 아이 제이 케이 엘 엠 엔 오 피 큐 알 에스 티 유 브이 더블유 엑스 와이 지'.split(' '),spl=v=>/^[a-z]{2,5}$/i.test(v)?[...v.toLowerCase()].map(c=>SPL[c.charCodeAt(0)-97]).join(''):'';
+const alW=v=>String(v||'').split(/[,，、/\n]/).map(x=>x.trim()).filter(x=>x.length>1);
+function coDict(){const M=new Map(),rx=v=>{const e=v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s*');return new RegExp((/^[a-z0-9]/i.test(v)?'(?<![a-z0-9])':/^[가-힣]/.test(v)?'(?<![가-힣])':'')+e+(/[a-z0-9]$/i.test(v)?'(?![a-z0-9])':''),'i')};
+ const put=(n,x)=>{const k=SL.key(n);if(!k)return;let o=M.get(k);if(!o){const N=[...new Set([n,n.replace(/\s*\([^)]*\)/g,'').trim()])].filter(v=>v.length>1),e=N.filter(v=>/^[a-z][a-z .&-]*$/i.test(v)),q=e.map(sndE).filter(v=>v.length>3);M.set(k,o={n,R:N.map(rx),Q:q,P:e.map(spl).filter(Boolean),X:[]})}alW(x).forEach(v=>o.X.push(rx(v)))};
+ SL.tree(S.cases).forEach(c=>put(c.n));alL().forEach(t=>put(t.t.trim(),t.x));return [...M.values()]}
+/* → [{n, at, len, own(업체 이름 자체로 찾음)}] 글에 나온 순서 */
+function coFind(D,t){const H=[];const W=[...t.matchAll(/[가-힣]+/g)];D.forEach(o=>{let b=null;const add=(at,len,own)=>{if(!b||at<b.at||at===b.at&&own&&!b.own)b={n:o.n,at,len,own}};
+  o.R.forEach(r=>{const m=r.exec(t);if(m)add(m.index,m[0].length,1)});o.X.forEach(r=>{const m=r.exec(t);if(m)add(m.index,m[0].length,0)});
+  if(o.Q.length||o.P.length)W.forEach(m=>{const p=o.P.find(v=>m[0].startsWith(v));if(p)add(m.index,p.length,1);for(let i=2;i<=m[0].length&&i<9;i++)if(o.Q.includes(sndK(m[0].slice(0,i)))){add(m.index,i,1);break}});
+  if(b)H.push(b)});return H.sort((a,b)=>a.at-b.at||b.len-a.len)}
+const tdRows=V=>{const big=view==='today',D=big?coDict():[],F=V.map(t=>D.length?coFind(D,t.t):[]);
+ return V.map((t,i)=>{const late=big&&!t.dn&&tdLate(t),me=t.w==='me',mn=me&&!t.q&&t.mn,f=F[i][0],n=F[i].length>1?f.n+' 외 '+(F[i].length-1):f?f.n:'',tip=F[i].map(x=>x.n).join(', ');
+ /* 맨 앞에 "업체: "라고 쓴 줄은 그 글자를 업체 자리에 앉힘(두 번 나오지 않게). 글은 그대로라 누르면 고칠 수 있음 */
+ const m=f&&f.own&&!f.at?/^\s*[:：]\s*(?=\S)/.exec(t.t.slice(f.len)):null,px=m?f.len+m[0].length:0;
+ const tag=`<button type="button" class="who td-w${late?' me':me?t.q?' me':mn?' mn':' add0':''}" data-w="${t.id}" title="${late?'답 받을 날(BY)이 지났습니다 · 누르면 쪼으기':wTip(t)}">${late?'쪼을 차례':mn?big?'내가 처리할 차례':'내 차례':me?'쪼으기':'대기'}</button>`,
+  txt=`<div class="td-t" contenteditable="true" spellcheck="false">${px?`<span class="td-px" data-n="${esc(n)}">${esc(t.t.slice(0,px))}</span>`:''}${esc(t.t.slice(px))}</div>`;
+ return `<div class="td-r${t.dn?' dn':''}" data-td="${t.id}">${big?`<div class="td-d" title="끌어서 순서 바꾸기">${GRIP}</div>`:''}<span class="td-n">${i+1}</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-b">${big?`${n&&!px?`<button type="button" class="td-c" title="${esc(tip)} · 글에서 알아본 업체입니다. 누르면 부르는 말 고치기">${esc(n)}</button>`:''}<div class="td-f${px?' px':''}">${txt}${tag}</div>`:tag+txt}${wSub(t)}</div>${tdEd&&!big?'<div class="td-d" title="끌어서 순서 바꾸기">≡</div>':'<button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button>'}</div>`}).join('')};
+/* 업체를 부르는 말 적는 창(톱니 · 줄 앞 업체 이름). 창 하나에서 고친 것은 Ctrl+Z 한 번 */
+function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.map(c=>c.k)),ex=alL().filter(t=>!ks.has(SL.key(t.t))),of=k=>alL().filter(t=>SL.key(t.t)===k);
+ const row=(i,k,n,x,id)=>`<div class="fb-r" data-k="${esc(k)}" data-al="${id||''}"><span class="no">${i+1}</span>${k?`<span><b>${esc(n)}</b></span>`:`<input data-f="t" value="${esc(n)}" placeholder="업체 이름" aria-label="업체 이름">`}<input data-f="x" value="${esc(x)}" placeholder="쉼표로 나누어 적기" aria-label="부르는 말"></div>`;
+ const rows=C.map((c,i)=>row(i,c.k,c.n,of(c.k).map(t=>t.x).filter(Boolean).join(', '))).concat(ex.map((t,i)=>row(C.length+i,'',t.t,t.x,t.id)));rows.push(row(rows.length,'','',''));
+ const box=vBox('업체 이름 알아보기','[오늘 임시]에 적으신 글에 이 이름이나 부르는 말이 있으면 제목 앞에 업체를 보여 드립니다. 영어 이름을 소리 나는 대로 쓴 한글은 적지 않으셔도 알아봅니다.','<div class="fb-r fb-h"><span>번호</span><span>업체</span><span>부르는 말 (담당자 이름 등)</span></div>'+rows.join(''),'닫기');box.classList.add('fb','co');
+ box.addEventListener('input',e=>{const r=e.target.closest('.fb-r');if(!r)return;const v=f=>{const i=r.querySelector(`[data-f="${f}"]`);return i?i.value.trim():''};if(rec)dirty=true;else{snap();rec=1}
+  const k=r.dataset.k;let L=k?of(k):alL().filter(t=>String(t.id)===r.dataset.al),t=L[0];const n=k?C.find(c=>c.k===k).n:v('t'),x=v('x');
+  if(k?!x:!n&&!x)S.tasks=S.tasks.filter(y=>!L.includes(y));
+  else{if(!t){t={id:r.dataset.al?+r.dataset.al:uid(),c:AL,st:0,w:'me',nx:'',due:'',fx:0,src:'',dn:true,cd:iso(new Date())};S.tasks.push(t);if(!k)r.dataset.al=t.id}t.t=n;t.x=x;if(L.length>1)S.tasks=S.tasks.filter(y=>y===t||!L.includes(y))}
+  save();todayR();
+  if(!k&&r===box.querySelector('.vn').lastElementChild&&n)r.insertAdjacentHTML('afterend',row(box.querySelectorAll('.fb-r').length-1,'','',''))})}
 {const L=$('#tdl'),I=$('#tdi'),idOf=e=>e.closest('[data-td]').dataset.td,line=v=>String(v).replace(/\s+/g,' ').trim();
  I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.blur();return}const v=line(I.value);if(e.key!=='Enter'||!v)return;e.preventDefault();
   snap();const k=S.tasks.findIndex(t=>t.c===TD);S.tasks.splice(k<0?S.tasks.length:k,0,{id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())});I.value='';LS.del('sr_tdraft');L.scrollTop=0;render()});
@@ -266,7 +302,8 @@ const tdRows=V=>V.map((t,i)=>{const big=view==='today',late=big&&!t.dn&&tdLate(t
  L.addEventListener('pointerdown',e=>{const h=e.target.closest('.td-d');if(!h||e.button>0)return;e.preventDefault();if(L.contains(document.activeElement))document.activeElement.blur();tdDrag(h.closest('.td-r'),e)});
  /* Enter 안 누른 글도 새로 고침 · 새 버전 때 남게 */
  I.value=LS.get('sr_tdraft','')||'';I.addEventListener('input',()=>{if(I.value)LS.set('sr_tdraft',I.value);else LS.del('sr_tdraft')});
- L.addEventListener('click',e=>{const x=e.target.closest('.td-x');if(!x)return;const id=idOf(x);snap();S.tasks=S.tasks.filter(t=>String(t.id)!==id);render()});
+ L.addEventListener('mousedown',e=>{if(e.button||!e.target.classList.contains('td-f'))return;e.preventDefault();const x=e.target.querySelector('.td-t'),r=document.createRange(),s=getSelection();x.focus();r.selectNodeContents(x);r.collapse(false);s.removeAllRanges();s.addRange(r)});
+ L.addEventListener('click',e=>{if(e.target.closest('.td-c')){coBox();return}const x=e.target.closest('.td-x');if(!x)return;const id=idOf(x);snap();S.tasks=S.tasks.filter(t=>String(t.id)!==id);render()});
  L.addEventListener('keydown',e=>{const x=e.target.closest('.td-t');if(!x||e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();x.blur()}else if(e.key==='Escape'){const t=T(idOf(x));if(t)x.textContent=t.t;x.blur()}});
  L.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,line(e.clipboardData.getData('text/plain')))});
  /* 여기서 바로 다시 그리면 옆 줄 ✕ 를 누르던 클릭이 사라지므로, 저장만 하고 그리기는 잠시 뒤에(needR) */
@@ -324,7 +361,7 @@ function setF(id,f,v){const c=S.cases.find(x=>x.id===id);if(!c||v===null)return 
 /* 목록에서 고치기: 모델 칸 → Enter → PO 번호 칸 → Enter → 할 일 칸 */
 function edRow(id,f,flow){const e=[...document.querySelectorAll('.sl .sl-p')].find(x=>x.dataset.own===id),h=e&&e.querySelector(`[data-le="${f}"]`),c=S.cases.find(x=>x.id===id);if(!h||!c)return;e.scrollIntoView({block:'nearest'});
  inl(h,fval(SL.parts(c),f),FPH[f],(v,next)=>{setF(id,f,v);render();if(next&&flow&&f==='n')edRow(id,'s',1);else if(next)$('#qa').focus({preventScroll:true})})}
-function edCo(host,k){const R=SL.tree(S.cases).find(x=>x.k===k);if(!R)return;inl(host,R.n,FPH.co,v=>{if(v&&v!==R.n){snap();R.L.forEach(x=>{const c=S.cases.find(y=>y.id===x.id);if(!c)return;const p=SL.parts(c);c.n=p.rest;c.co=v});const nk=SL.key(v);if(slFd[k]){delete slFd[k];slFd[nk]=1;LS.set('sr_fold',slFd)}if(selCo===k)selCo=nk}render()})}
+function edCo(host,k){const R=SL.tree(S.cases).find(x=>x.k===k);if(!R)return;inl(host,R.n,FPH.co,v=>{if(v&&v!==R.n){snap();R.L.forEach(x=>{const c=S.cases.find(y=>y.id===x.id);if(!c)return;const p=SL.parts(c);c.n=p.rest;c.co=v});const nk=SL.key(v);alL().forEach(t=>{if(SL.key(t.t)===k)t.t=v});if(slFd[k]){delete slFd[k];slFd[nk]=1;LS.set('sr_fold',slFd)}if(selCo===k)selCo=nk}render()})}
 function newPo(co){snap();const id='c'+uid().toString(36),k=SL.key(co),c={id,co,n:'',s:'',cur:0,notes:{}};let at=-1;S.cases.forEach((x,i)=>{if(SL.key(SL.parts(x).co)===k)at=i});if(at<0)S.cases.push(c);else S.cases.splice(at+1,0,c);
  S.sel=id;view='case';pg=0;edit=null;delete slFd[k];slSec=0;render();edRow(id,'n',1)}
 function addCo(){slSec=0;slAdd=1;sideR();const h=$('#sl-newco');h.scrollIntoView({block:'nearest'});inl(h,'',FPH.co+' 적고 Enter',(v,next)=>{slAdd=0;if(v)newPo(v);else render()})}
@@ -508,16 +545,16 @@ function bind(){
  {const e=document.querySelector('[data-kid]');if(e){let done=false;const sv=more=>{if(done)return;done=true;const m=T(e.dataset.kid);if(m&&e.value.trim())addKid(m,e.value);else more=0;edit=more?{id:m.id,f:'kid'}:null;render()};
   e.onkeydown=ev=>{if(ev.isComposing)return;if(ev.key==='Enter'){ev.preventDefault();sv(1)}if(ev.key==='Escape'){done=true;edit=null;render()}};e.onblur=()=>sv(0);e.focus()}}
 }
-/* 차례 딱지 누르기: 내 차례 → 쪼으기 ↔ 대기(오늘 날짜). sub = 제목 아래 작은 줄: 이름 · 보낸 날 창 */
+/* 차례 딱지 누르기: 쪼으기 → 대기(오늘 날짜) → 내가 처리할 차례 → 쪼으기. BY 가 지나 [쪼을 차례]로 보이는 줄은 바로 쪼으기로. sub = 제목 아래 작은 줄: 이름 · 보낸 날 창 */
 let WB=null,wbOff=null;   // wbOff = 지금 누름으로 막 닫힌 창의 할 일(같은 딱지를 또 누르면 닫히기만)
 function wGo(id,e,sub){const t=T(id);if(!t||t.dn)return;if(sub){if(t.w!=='me'&&wbOff!=id)openWB(id,e.getBoundingClientRect());return}
- snap();if(t.w!=='me'){wBack(t);if(!t.wu)t.wk=t.w;delete t.wu;t.w='me';t.q=1;delete t.ws}
- else if(!t.q)t.q=1;else{const k=t.wk||wOf(t.wn,t);t.w=k||'cu';if(!k)t.wu=1;delete t.wk;delete t.q;t.ws=iso(new Date());if(past(t.due))t.bo=1}render()}
+ snap();if(t.w!=='me'){const late=view==='today'&&t.c===TD&&tdLate(t);wBack(t);if(!t.wu)t.wk=t.w;delete t.wu;t.w='me';delete t.ws;if(late)t.q=1;else t.mn=1}
+ else if(!t.q){t.q=1;delete t.mn}else{const k=t.wk||wOf(t.wn,t);t.w=k||'cu';if(!k)t.wu=1;delete t.wk;delete t.q;t.ws=iso(new Date());if(past(t.due))t.bo=1}render()}
 /* 같은 이름을 전에 내부 · 고객사 어느 쪽으로 골랐는지 */
 const wOf=(n,me)=>{const x=n&&S.tasks.filter(v=>v!==me&&v.wn===n&&v.w!=='me'&&!v.wu).sort((a,b)=>(b.ws||'').localeCompare(a.ws||''))[0];return x?x.w:''};
 /* rec = 이 창에서 되돌리기 한 칸을 이미 만들었는지. 창 하나에서 고친 것은 Ctrl+Z 한 번 */
 function openWB(id,r){closeWB(1);let rec=0;const t0=T(id);if(!t0)return;const el=document.createElement('div');el.id='wb';el.setAttribute('role','dialog');el.setAttribute('aria-label','대기');
- el.innerHTML=`<div class="wb-t"></div><label class="wb-r"><span>상대</span><input autocomplete="off" placeholder="이름을 적고 Enter"></label><div class="wb-r"><span>보낸 날</span><button type="button" data-x="date"></button><button type="button" data-x="now">오늘 다시 보냄</button></div><div class="wb-r"><span>답할 곳</span><button type="button" data-x="cu">고객사</button><button type="button" data-x="in">내부</button></div><div class="wb-f"><button type="button" data-x="q">쪼으기로</button><button type="button" data-x="me">내 차례로</button><button type="button" data-x="ok">확인</button></div>`;
+ el.innerHTML=`<div class="wb-t"></div><label class="wb-r"><span>상대</span><input autocomplete="off" placeholder="이름을 적고 Enter"></label><div class="wb-r"><span>보낸 날</span><button type="button" data-x="date"></button><button type="button" data-x="now">오늘 다시 보냄</button></div><div class="wb-r"><span>답할 곳</span><button type="button" data-x="cu">고객사</button><button type="button" data-x="in">내부</button></div><div class="wb-f"><button type="button" data-x="q">쪼으기로</button><button type="button" data-x="me">${t0.c===TD?'표시 없애기':'내 차례로'}</button><button type="button" data-x="ok">확인</button></div>`;
  document.body.append(el);const I=el.querySelector('input'),B=k=>el.querySelector(`[data-x="${k}"]`);I.value=t0.wn||'';let hand=0;
  const paint=()=>{const t=T(id);if(!t||t.w==='me'){closeWB(0);return}el.querySelector('.wb-t').textContent=t.t;B('date').textContent=t.ws?dueTxt(t.ws):'날짜 넣기';B('now').style.visibility=t.ws===iso(new Date())?'hidden':'';['in','cu'].forEach(k=>{B(k).classList.toggle('on',wOrg(t)===k);B(k).setAttribute('aria-pressed',wOrg(t)===k)})};
  const set=(f,late)=>{const t=T(id),v=I.value.replace(/\s+/g,' ').trim();if(!t)return;if(!f&&v===(t.wn||''))return;if(rec)dirty=true;else{snap();rec=1}
@@ -610,7 +647,7 @@ $('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)ret
   /* 이미 있는 할 일은 글을 안 건드리고, 파일에 적힌 큰 할 일 밑으로 넣기만 함 */
   const all=S.tasks.concat(nt),lk=d.tasks.filter(t=>t&&t.p!=null).map(t=>[S.tasks.find(x=>String(x.id)===String(t.id)),all.find(x=>String(x.id)===String(t.p))]).filter(([a,b])=>a&&b&&a!==b&&a.p==null&&b.p==null&&a.c===b.c&&a.st===b.st&&!all.some(x=>String(x.p)===String(a.id)));
   if(!nc.length&&!nt.length&&!lk.length){toastMsg('새로 넣을 노선도 · 할 일이 없습니다(이미 모두 있음)');return}
-  snap();S.cases=S.cases.concat(nc);S.tasks=nt.concat(S.tasks);lk.forEach(([a,b])=>{a.p=b.id});if(nc[0]){S.sel=nc[0].id;pg=0}render();toastMsg('노선도 '+nc.length+'개 · 할 일 '+nt.length+'개를 가져왔습니다'+(lk.length?' · '+lk.length+'개는 큰 할 일 안으로 넣었습니다':''))};
+  snap();S.cases=S.cases.concat(nc);S.tasks=nt.concat(S.tasks);lk.forEach(([a,b])=>{a.p=b.id});if(nc[0]){S.sel=nc[0].id;pg=0}render();toastMsg('노선도 '+nc.length+'개 · 할 일 '+nt.filter(t=>t.c!==AL).length+'개를 가져왔습니다'+(lk.length?' · '+lk.length+'개는 큰 할 일 안으로 넣었습니다':''))};
  r.readAsText(f)};
 
 const CHEV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
@@ -666,13 +703,13 @@ function vList(from,to){let h='';for(let n=to;n>from;n--)if(NOTES[n])h+=`<div cl
 function vBox(title,sub,html,btn,lock,onBtn){const d=document.createElement('div');d.id='vbox';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  d.innerHTML=`<div class="vb"><strong>${esc(title)}</strong>${sub?`<span>${esc(sub)}</span>`:''}<div class="vn">${html}</div><button type="button" class="vok">${esc(btn)}</button></div>`;document.body.appendChild(d);
  const b=d.querySelector('.vok');const off=()=>{document.removeEventListener('keydown',key,true);d.remove();hist()};d.off=off;if(lock)d.dataset.lock=1;
- const key=e=>{if(lock){if(!d.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();b.focus()}return}if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();off()}};
+ const key=e=>{if(e.isComposing||e.keyCode===229)return;if(lock){if(!d.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();b.focus()}return}if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();off()}};
  document.addEventListener('keydown',key,true);d.addEventListener('click',e=>{if(lock&&e.target!==b)return;if(e.target===d||e.target===b){if(onBtn)onBtn(b);else off()}});b.focus();hist();return d}
 function vLog(){vBox('업데이트 내역','지금 버전 '+BUILD+(vNew()?' · 새 버전 '+VN.build+' 있음':''),vList(0,BUILD),'닫기')}
 /* 지워진 할 일 찾기: 이 브라우저의 기록(sr_trash) + 드라이브의 예전 판들(구글이 30일까지 둠). 지금 없는 할 일만, 최근 것부터 */
 function fBox(){const F=new Map(),box=vBox('지워진 할 일 찾기','지금은 없는 할 일을 최근 것부터 보여 드립니다. [되살리기]를 누르시면 있던 곳으로 돌아갑니다.','<div class="fb-s"></div><div class="fb-l"></div>','닫기');box.classList.add('fb');
  const say=(h)=>{const e=box.querySelector('.fb-s');if(e)e.innerHTML=h},cn=(D,c)=>{const x=D.find(v=>v.id===c)||S.cases.find(v=>v.id===c);return x?nm(x):'지워진 PO'},where=(D,t)=>t.c===TD?'오늘 임시':cn(D,t.c)+' · '+N(t.st)+' '+(ST[t.st]||[''])[0];
- const put=(t,at,w)=>{if(!t||t.id==null||!T(t.t))return;const k=String(t.id),o=F.get(k);if(!o||at>o.at)F.set(k,{t,at,w,td:(o&&o.td)||t.c===TD});else if(t.c===TD)o.td=true},when=a=>{const d=new Date(a);return `${md(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+ const put=(t,at,w)=>{if(!t||t.id==null||t.c===AL||!T(t.t))return;const k=String(t.id),o=F.get(k);if(!o||at>o.at)F.set(k,{t,at,w,td:(o&&o.td)||t.c===TD});else if(t.c===TD)o.td=true},when=a=>{const d=new Date(a);return `${md(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
  const T=v=>String(v==null?'':v).trim();
  const draw=()=>{const e=box.querySelector('.fb-l');if(!e)return;const L=[...F.values()].map(o=>({o,now:S.tasks.find(x=>String(x.id)===String(o.t.id))})).filter(({o,now})=>!now||(o.td&&now.c!==TD)).sort((a,b)=>b.o.at-a.o.at);
   e.innerHTML=L.length?`<div class="fb-r fb-h"><span>번호</span><span>할 일</span><span>있던 곳</span><span>마지막 저장</span><span></span></div>`+L.map(({o,now},i)=>`<div class="fb-r"><span class="no">${i+1}</span><span>${esc(o.t.t)}${o.t.x?`<small>${esc(o.t.x)}</small>`:''}</span><span>${esc(now?'오늘 임시':o.w)}</span><span>${when(o.at)}</span>${now?`<span>지금은 ${esc(where([],now))}에 있습니다</span>`:`<button type="button" data-fb="${esc(o.t.id)}">되살리기</button>`}</div>`).join(''):'<div class="fb-e">찾은 것이 없습니다.</div>'};
