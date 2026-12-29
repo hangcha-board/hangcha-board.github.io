@@ -112,7 +112,7 @@ body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
 .td-d{align-self:stretch;min-height:26px;display:flex;align-items:center;justify-content:center;background:#ecebe9;color:#444340;font-size:20px;line-height:1;cursor:grab;user-select:none;touch-action:none}.td-d:hover{background:#dcdad6;color:#1b1a17}
 .td-g{position:fixed;z-index:70;background:#fff;border:1px solid #1b1a17;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.2);font-size:12.5px;line-height:18px;letter-spacing:-.005em;pointer-events:none;color:#1b1a17}.td-p>*{visibility:hidden}.td-p{background:#f3f3f0}
 .td-r.dn .cb{background:#a3a3a3;border-color:#a3a3a3}.td-r.dn :is(.td-n,.td-t){opacity:.5}.td-r.sel{background:#ecebe9}
-.sloff .td{display:none}
+.sloff .sl .td{display:none}
 /* 오늘 임시 오른쪽 클릭: 업체 → PO → 역. 칸이 옆으로 이어서 열림 */
 #cm.tmw{position:static;width:auto;padding:0}
 .tm{position:fixed;z-index:60;min-width:150px;max-width:270px;max-height:calc(100vh - 16px);overflow:auto;padding:4px;border:1px solid #b0aea9;border-radius:6px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.16);font-size:12.5px;line-height:18px;color:#1b1a17}
@@ -128,4 +128,22 @@ body.slrz,body.slrz *{cursor:col-resize!important;user-select:none}
 /* 오늘 임시의 쪼으기 · 대기 딱지: 첫 줄 오른쪽 제자리. 아직 안 정한 줄은 자리만 비워 두고 마우스를 올리면 보임 */
 .td-b{min-width:0}.td-w{float:right;height:18px;margin:4px 0 0 4px;padding:0 5px;border-radius:2px;background:#fff;line-height:16px;letter-spacing:-.02em}
 .td-w.add0{visibility:hidden;border-style:dashed;border-color:#8a8a85;color:#5a5956}.td-r:hover .td-w.add0,.td-w.add0:focus-visible{visibility:visible}.td-w:hover{border-color:#1b1a17}
-.td-r.dn .td-w{visibility:hidden}.td-b .ws{padding:0 2px 5px;margin-top:-2px}.td-r.dn .ws{opacity:.5}.td-g .td-w.add0{visibility:hidden}
+.td-r.dn .td-w{visibility:hidden!important}.td-b .ws{padding:0 2px 5px;margin-top:-2px}.td-r.dn .ws{opacity:.5}.td-g .td-w.add0{visibility:hidden}
+/* [오늘 임시] 탭 = 같은 칸을 화면 전체로. 한 줄 = 번호 · 체크 · 글 · 쪼으기/대기 · SENT · BY · 내부|이름 · ✕ (줄 끼리 자리 맞춤). 끄는 동안 따라오는 줄(.td-g)도 같은 모양이라 body 기준으로 씀 */
+body[data-v=today] :is(.sl,.rp,#map,#hd,#board,#help){display:none}body[data-v=today] .qa{visibility:hidden}
+body[data-v=today] .wrap{grid-template-columns:minmax(0,1fr)}body[data-v=today] .main{display:flex;flex-direction:column;overflow:hidden;padding:12px 18px}
+body[data-v=today] .td{flex:0 1 auto;min-height:0;max-height:none;margin:0;font-size:15px;line-height:22px}
+body[data-v=today] .td-h{height:42px;padding:0 12px 0 14px}body[data-v=today] .td-h b{font-size:16px}body[data-v=today] .td-e{width:56px;height:26px;font-size:13px;line-height:24px}
+body[data-v=today] .td-i{height:46px;margin:0 10px 10px;padding:0 14px;gap:10px}body[data-v=today] .td-i input{height:38px;font-size:16px}body[data-v=today] .td-i span{font-size:22px}
+body[data-v=today] .td-r{grid-template-columns:38px 26px minmax(0,1fr) 76px minmax(300px,36%) 44px;align-items:center;min-height:36px;padding-left:14px;font-size:15px;line-height:22px}body[data-v=today] .td-r:hover{background:#fafaf8}body[data-v=today] .td-r.sel{background:#ecebe9}
+body[data-v=today] .td-b{display:contents}body[data-v=today] .td-r>*,body[data-v=today] .td-b>*{grid-row:1}
+body[data-v=today] .td-n{padding:0;font-size:13px}body[data-v=today] .td-r .cb{width:17px;height:17px;margin:0;font-size:13px}
+body[data-v=today] .td-t{grid-column:3;padding:6px 8px 6px 4px}body[data-v=today] .td-w{grid-column:4;float:none;justify-self:start;width:66px;height:22px;margin:0;font-size:12.5px;line-height:20px;text-align:center}body[data-v=today] :is(.td-x,.td-d){grid-column:6;font-size:14px}body[data-v=today] .td-d{font-size:22px}
+body[data-v=today] .td-b .ws{grid-column:5;display:grid;grid-template-columns:76px 66px minmax(0,1fr);gap:4px;width:auto;margin:0;padding:0}
+body[data-v=today] .bx{height:20px;padding:0 5px;font-size:12px;line-height:18px}body[data-v=today] .bx small{margin-right:4px;font-size:9px;line-height:18px}body[data-v=today] .bx.s{grid-column:1}body[data-v=today] .bx.b{grid-column:2}
+body[data-v=today] .bx.ow{grid-column:3;justify-self:start;padding:0}body[data-v=today] .og{min-width:40px;padding:0 5px;font-size:11.5px}body[data-v=today] .wn{padding:0 6px}
+/* 두 묶음 머리글 · 지켜보는 중은 조금 흐리게 */
+.td-s{display:flex;align-items:center;gap:5px;height:30px;padding:0 14px;border-top:1px solid #b0aea9;background:#ecebe9;font-size:13px;font-weight:600;color:#1b1a17}.td-s b{font-weight:600;color:#5a5956}.td-s em{margin-left:6px;font-style:normal;color:var(--me)}
+.td-gp+.td-s{margin-top:0;border-top-width:2px}
+.td-gp[data-g=b] .td-t{font-weight:400;color:#5a5956}
+.td-r.mvd{animation:tdmv 1.6s ease-out}@keyframes tdmv{0%,35%{background:#dcdad6}100%{background:#fff}}
