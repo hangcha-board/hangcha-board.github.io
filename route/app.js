@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=41;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=42;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -42,7 +42,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  38:['내부 · 고객사와 이름을 한 네모 안에 넣고 가는 선으로 나누었습니다','네모의 색을 없앴습니다. 기한이 지난 BY만 빨간 글자로 보입니다'],
  39:['왼쪽 목록 폭을 조절하신 것도 Ctrl+Z로 되돌리고 Ctrl+Y로 다시 하실 수 있습니다'],
  40:['위쪽에 [오늘 임시] 탭을 만들었습니다. 왼쪽의 [오늘 임시]와 같은 목록을 화면 전체로 크게 쓰실 수 있습니다','[오늘 임시] 탭은 [내가 할 일]과 [지켜보는 중]으로 나뉩니다. [대기]로 바꾸신 줄은 아래 [지켜보는 중]으로 내려가고, 답 받을 날(BY)이 지나면 [쪼을 차례]로 다시 올라옵니다'],
- 41:['[오늘 임시]를 맨 앞 탭으로 옮겼습니다. 앱을 여시면 이 화면이 먼저 나옵니다','[오늘 임시] 화면에서도 왼쪽에 업체 목록이 보입니다']};
+ 41:['[오늘 임시]를 맨 앞 탭으로 옮겼습니다. 앱을 여시면 이 화면이 먼저 나옵니다','[오늘 임시] 화면에서도 왼쪽에 업체 목록이 보입니다'],
+ 42:['[오늘 임시] 화면은 줄 맨 왼쪽의 손잡이를 끌어 바로 순서를 바꾸실 수 있습니다. 번호는 끄는 동안 저절로 다시 매겨집니다','번호를 점 없이 1, 2, 3으로 보이게 했습니다','[오늘 임시] 화면의 [대기] · SENT · BY · 이름을 오른쪽으로 옮겨 제목 자리를 넓혔습니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
@@ -255,7 +256,9 @@ function todayR(){const L=$('#tdl'),A=S.tasks.filter(t=>t.c===TD),big=view==='to
   if(mv.length){R.forEach(r=>{const p=P.get(r.dataset.td),d=p?p[0]-r.getBoundingClientRect().top:0;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:260,easing:'ease'})});
    mv.forEach(r=>r.classList.add('mvd'));const l=L.getBoundingClientRect(),r=mv[0],q=r.offsetTop-L.offsetTop-L.scrollTop;if(q<0||q+r.offsetHeight>l.height)toastMsg(r.parentElement.dataset.g==='b'?'아래 [지켜보는 중]으로 옮겼습니다':'위 [내가 할 일]로 옮겼습니다')}}
  const b=$('#tde');b.textContent=tdEd?'저장':'편집';b.classList.toggle('on',tdEd)}
-const tdRows=V=>V.map((t,i)=>{const late=view==='today'&&!t.dn&&tdLate(t);return `<div class="td-r${t.dn?' dn':''}" data-td="${t.id}"><span class="td-n">${i+1}.</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-b"><button type="button" class="who td-w${late?' me':t.w==='me'?t.q?' me':' add0':''}" data-w="${t.id}" title="${late?'답 받을 날(BY)이 지났습니다 · 누르면 쪼으기':wTip(t)}">${late?'쪼을 차례':t.w==='me'?'쪼으기':'대기'}</button><div class="td-t" contenteditable="true" spellcheck="false">${esc(t.t)}</div>${wSub(t)}</div>${tdEd?'<div class="td-d" title="끌어서 순서 바꾸기">≡</div>':'<button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button>'}</div>`}).join('');
+/* 손잡이: [오늘 임시] 화면은 줄 맨 왼쪽에 늘(12/29 11:46 승훈 "손잡이도 좌측에 만들어 움직이게"), 좁은 왼쪽 칸은 [편집]을 눌렀을 때 ✕ 자리에 */
+const GRIP='<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
+const tdRows=V=>V.map((t,i)=>{const big=view==='today',late=big&&!t.dn&&tdLate(t);return `<div class="td-r${t.dn?' dn':''}" data-td="${t.id}">${big?`<div class="td-d" title="끌어서 순서 바꾸기">${GRIP}</div>`:''}<span class="td-n">${i+1}</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-b"><button type="button" class="who td-w${late?' me':t.w==='me'?t.q?' me':' add0':''}" data-w="${t.id}" title="${late?'답 받을 날(BY)이 지났습니다 · 누르면 쪼으기':wTip(t)}">${late?'쪼을 차례':t.w==='me'?'쪼으기':'대기'}</button><div class="td-t" contenteditable="true" spellcheck="false">${esc(t.t)}</div>${wSub(t)}</div>${tdEd&&!big?'<div class="td-d" title="끌어서 순서 바꾸기">≡</div>':'<button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button>'}</div>`}).join('');
 {const L=$('#tdl'),I=$('#tdi'),idOf=e=>e.closest('[data-td]').dataset.td,line=v=>String(v).replace(/\s+/g,' ').trim();
  I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.blur();return}const v=line(I.value);if(e.key!=='Enter'||!v)return;e.preventDefault();
   snap();const k=S.tasks.findIndex(t=>t.c===TD);S.tasks.splice(k<0?S.tasks.length:k,0,{id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())});I.value='';LS.del('sr_tdraft');L.scrollTop=0;render()});
@@ -278,7 +281,8 @@ function tdDrag(r,ev){const L=$('#tdl'),G=r.parentElement,b=r.getBoundingClientR
   const R=[...G.children],c=g.getBoundingClientRect().top-k.top;let q=0;   // q = 잡은 줄을 뺐을 때 그 줄이 시작하는 높이
   const n=R.filter(x=>x!==r).find(x=>{const h=x.offsetHeight,f=c<q+h/2;q+=h;return f})||null;
   if(n===r.nextElementSibling)return;const t0=new Map(R.map(x=>[x,x.offsetTop]));G.insertBefore(r,n);
-  R.forEach(x=>{const d=t0.get(x)-x.offsetTop;if(d&&x!==r)x.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:150,easing:'ease'})})};
+  R.forEach(x=>{const d=t0.get(x)-x.offsetTop;if(d&&x!==r)x.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:150,easing:'ease'})});
+  [...G.children].forEach((x,i)=>{x.querySelector('.td-n').textContent=i+1;if(x===r)g.querySelector('.td-n').textContent=i+1})};
  const tick=setInterval(()=>{const l=L.getBoundingClientRect(),d=y<l.top+16?-6:y>l.bottom-16?6:0,s=L.scrollTop;if(d){L.scrollTop+=d;if(L.scrollTop!==s)mv()}},16);
  const up=e=>{clearInterval(tick);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();document.body.classList.remove('drag');dragging=false;
   if(e.type==='pointerup'&&ids().join()!==o0){const V=ids().map(T).filter(Boolean);snap();const at=S.tasks.map((t,i)=>V.includes(t)?i:-1).filter(i=>i>=0);at.forEach((p,k)=>S.tasks[p]=V[k])}
