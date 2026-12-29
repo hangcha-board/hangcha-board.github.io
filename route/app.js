@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=40;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=41;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -41,7 +41,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  37:['[대기] 아래의 SENT와 BY를 서로 다른 네모로 나누고 더 작게 줄였습니다','[대기]로 바꾸실 때 이미 지나 있던 기한은 BY로 보이지 않고 [기한] 칸에 그대로 남습니다'],
  38:['내부 · 고객사와 이름을 한 네모 안에 넣고 가는 선으로 나누었습니다','네모의 색을 없앴습니다. 기한이 지난 BY만 빨간 글자로 보입니다'],
  39:['왼쪽 목록 폭을 조절하신 것도 Ctrl+Z로 되돌리고 Ctrl+Y로 다시 하실 수 있습니다'],
- 40:['위쪽에 [오늘 임시] 탭을 만들었습니다. 왼쪽의 [오늘 임시]와 같은 목록을 화면 전체로 크게 쓰실 수 있습니다','[오늘 임시] 탭은 [내가 할 일]과 [지켜보는 중]으로 나뉩니다. [대기]로 바꾸신 줄은 아래 [지켜보는 중]으로 내려가고, 답 받을 날(BY)이 지나면 [쪼을 차례]로 다시 올라옵니다']};
+ 40:['위쪽에 [오늘 임시] 탭을 만들었습니다. 왼쪽의 [오늘 임시]와 같은 목록을 화면 전체로 크게 쓰실 수 있습니다','[오늘 임시] 탭은 [내가 할 일]과 [지켜보는 중]으로 나뉩니다. [대기]로 바꾸신 줄은 아래 [지켜보는 중]으로 내려가고, 답 받을 날(BY)이 지나면 [쪼을 차례]로 다시 올라옵니다'],
+ 41:['[오늘 임시]를 맨 앞 탭으로 옮겼습니다. 앱을 여시면 이 화면이 먼저 나옵니다','[오늘 임시] 화면에서도 왼쪽에 업체 목록이 보입니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
@@ -64,7 +65,7 @@ const wSub=t=>{const me=t.w==='me',L=[],by=t.bo?'':t.due,late=!t.dn&&!me&&past(b
 const wTip=t=>t.dn?'':t.w!=='me'?'누르면 쪼으기':t.q?'누르면 대기 · 오늘 날짜가 들어갑니다':'요청해서 받을 일이면 누르기 · 쪼으기';
 
 const SEED={v:1,sel:'',cases:[],tasks:[]};
-let view='case';   // 열 때는 늘 PO 화면(12/28 승훈 "뭘 클릭하든 PO 화면이 먼저 뜨게"). 전체 노선도는 그 탭을 눌렀을 때만
+let view='today';   // 열 때는 늘 [오늘 임시](12/29 10:45 승훈 "임시 할일을 제일 앞탭, 메인 화면으로"). 업체 · PO 를 누르면 PO 화면, 전체 노선도는 그 탭을 눌렀을 때만
 let S, pg=1, flash=-1, edit=null, undo=[], redo=[];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const uid=()=>Date.now()*100+Math.floor(Math.random()*100);
@@ -342,7 +343,7 @@ addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shi
  const a=document.activeElement,inp=a&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName));
  if((ev.key==='Enter'||ev.key===' ')&&a&&a.dataset&&(a.dataset.own||a.dataset.co||a.dataset.sec)&&a.closest('.sl')){ev.preventDefault();a.click();return}
  if(!/^Arrow(Up|Down|Left|Right)$/.test(ev.key)||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.isComposing)return;
- if(inp&&!(a.id==='qa'&&!a.value))return;if(view==='today'||!slKey&&!(a&&a.closest&&a.closest('.sl')))return;if(document.getElementById('vbox')||document.getElementById('cm')||(DP&&DP.el.classList.contains('on')))return;
+ if(inp&&!(a.id==='qa'&&!a.value))return;if(!slKey&&!(a&&a.closest&&a.closest('.sl')))return;if(document.getElementById('vbox')||document.getElementById('cm')||(DP&&DP.el.classList.contains('on')))return;
  const R=[...document.querySelectorAll('.sl [data-nav]')],cu=R.find(x=>x.classList.contains('cur'))||R.find(x=>x.classList.contains('on'))||R[0],i=R.indexOf(cu);if(!cu)return;ev.preventDefault();
  const go=x=>{if(!x||x===cu)return;const t=Date.now();hKey=t-slGo<1500?1:0;slGo=t;x.click();hKey=0;const n=$('.sl :is(.cur,.on)');if(n)n.scrollIntoView({block:'nearest'})},co=cu.dataset.co;
  const ok=x=>x.dataset.co===undefined||slFd[x.dataset.co];   // 펼친 업체 줄은 건너뜀(그 PO 가 바로 아래 있음)
@@ -432,7 +433,7 @@ function mapR(){const m=$('#map');let R=SL.tree(S.cases),co=selCo===null?null:R.
   h+=`<div class="mr"><div class="cnt">${chips(op)||'<span class="tg">없음</span>'}</div>${nx?`<div class="nx2 ${urgent(iso(nx))?'ur':''}">가장 빠른 기한 ${dueTxt(iso(nx))}</div>`:''}</div></div>`});
  m.innerHTML=h}
 /* [오늘 임시] 탭 (12/29 10:30 승훈 "나는 이렇게 적는 게 편한 거 같은데, 탭 하나 만들어봐. 오늘 임시를 아예 풀 화면으로"):
- * 왼쪽 칸을 따로 하나 더 그리지 않고 그 칸(.td)을 통째로 가운데로 옮김 → 목록 · 적던 글 · 누르는 동작이 늘 하나. 이 탭에서는 왼쪽 · 오른쪽 목록을 숨김 */
+ * 왼쪽 칸을 따로 하나 더 그리지 않고 그 칸(.td)을 통째로 가운데로 옮김 → 목록 · 적던 글 · 누르는 동작이 늘 하나. 왼쪽 업체 목록은 그대로 보이고(10:45 승훈 "리스트는 좌측에 나오게") 오른쪽 목록만 숨김 */
 function viewR(){{const t=$('.td'),to=$(view==='today'?'.main':'.sl');if(t.parentElement!==to){const l=$('#tdl'),y=l.scrollTop;to.prepend(t);l.scrollTop=y}}document.body.dataset.v=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));}
 /* ───────── 뒤로 가기 = 바로 전 화면 (12/27 승훈 "어떤 창을 켜든 뭐하든 바로 전화면으로 돌아오게") ─────────
  * 화면(보기 · 업체 · 노선도 · 쪽)이 바뀌거나 창(톱니 · 달력 · 내역)이 뜰 때마다 브라우저 방문 기록에 한 칸. 주소는 안 바뀜.
@@ -589,7 +590,8 @@ document.addEventListener('keydown',ev=>{const tag=document.activeElement.tagNam
  if(zy&&!(tag==='INPUT'&&document.activeElement.value)&&!ce){ev.preventDefault();closeWB(0);const u=(zy==='z'?undo:redo).pop();if(u&&isW(u)){(zy==='z'?redo:undo).push('w:'+slw);if(document.documentElement.classList.contains('sloff'))slFold();setW(+u.slice(2))}else if(u){(zy==='z'?redo:undo).push(JSON.stringify(S));const o=S;S=JSON.parse(u);dirty=true;edit=null;seeCh(o);render()}return}
  if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&tag!=='INPUT'&&!ce){ev.preventDefault();$(view==='today'?'#tdi':'#qa').focus()}});
 pg=0;let vBack=null;try{vBack=JSON.parse(sessionStorage.getItem('sr_back2')||'null');sessionStorage.removeItem('sr_back2')}catch(e){}
-if(vBack&&Date.now()-vBack.at<120000&&[0,1,2].includes(vBack.pg)){if(vBack.view==='all'||vBack.view==='today')view=vBack.view;pg=vBack.pg;tb=vBack.tb===undefined?null:vBack.tb}render();if(vBack&&vBack.y)setTimeout(()=>scrollTo(0,vBack.y),50);
+if(vBack&&Date.now()-vBack.at<120000&&[0,1,2].includes(vBack.pg)){if(['today','case','all'].includes(vBack.view))view=vBack.view;pg=vBack.pg;tb=vBack.tb===undefined?null:vBack.tb}render();if(vBack&&vBack.y)setTimeout(()=>scrollTo(0,vBack.y),50);
+if(view==='today')$('#tdi').focus({preventScroll:true});
 setSt(signed()?(tokOK()?'busy':'wait'):(lsOK?'local':'none'));gisLoad();if(signed()&&tokOK())syncNow();
 const doExport=()=>{const d=new Date(),n=d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
  const b=new Blob([JSON.stringify({app:'suju-route',v:1,cases:S.cases,tasks:S.tasks},null,1)],{type:'application/json'});
