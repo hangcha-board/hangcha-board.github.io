@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=36;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=37;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -37,18 +37,23 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  33:['자료를 요청해서 받는 일을 한 줄로 표시하실 수 있습니다. 차례 칸의 [내 차례]를 누르시면 [쪼으기]가 되고, 요청을 보내신 뒤 한 번 더 누르시면 [대기]로 바뀌면서 오늘 날짜가 들어갑니다. 이름은 그때 뜨는 작은 창에 적으시면 됩니다. 받으시면 체크해 주세요','역 안의 할 일, 딸린 할 일, [오늘 임시]에서 모두 됩니다. [오늘 임시]는 줄에 마우스를 올리시면 [쪼으기]가 나옵니다','[대기]를 누르시면 이름 · 보낸 날을 고치시거나 [쪼으기] · [내 차례]로 되돌리실 수 있습니다','날짜를 모두 12월 29일처럼 표시합니다'],
  34:['[쪼으기]와 [대기]는 누르실 때마다 서로 바뀝니다. 창은 뜨지 않고, [대기]로 바뀌면 오늘 날짜가 들어갑니다','이름 · 보낸 날은 제목 아래 작은 줄(12월 29일 · 이름 적기)을 누르시면 적으실 수 있습니다. [내 차례]로 되돌리는 것도 그 창에 있습니다'],
  35:['[대기]로 바꾼 할 일 아래에 [보낸 날 12월 29일]과 [회신 대기 3일]이 색 있는 네모로 나옵니다. 회신 대기 날수는 보낸 날부터 저절로 셉니다','상대가 [고객사]인지 [내부]인지도 색 네모로 나옵니다. 네모를 누르시면 바로 바뀝니다. 아직 고르지 않은 줄은 점선으로 보입니다'],
- 36:['[대기] 아래의 네모들을 SENT 12/29 BY 12/30 한 줄로 줄였습니다. SENT는 보낸 날, BY는 회신 받을 날(기한)입니다. 날짜를 누르시면 바로 바꾸실 수 있고, BY가 지나면 빨갛게 보입니다','앱의 날짜 표시를 다시 12/29로 되돌렸습니다']};
+ 36:['[대기] 아래의 네모들을 SENT 12/29 BY 12/30 한 줄로 줄였습니다. SENT는 보낸 날, BY는 회신 받을 날(기한)입니다. 날짜를 누르시면 바로 바꾸실 수 있고, BY가 지나면 빨갛게 보입니다','앱의 날짜 표시를 다시 12/29로 되돌렸습니다'],
+ 37:['[대기] 아래의 SENT와 BY를 서로 다른 네모로 나누고 더 작게 줄였습니다','[대기]로 바꾸실 때 이미 지나 있던 기한은 BY로 보이지 않고 [기한] 칸에 그대로 남습니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
 /* 요청해서 받는 일 (12/29 승훈 "자료 받기가 결국 메일로 쪼으기, 그리고 받기 두 단계"): 줄을 나누지 않고 차례 딱지 하나로.
    내 차례 → 쪼으기(w=me, q=1) ↔ 대기(w=in|cu, ws=보낸 날, wn=상대) → 체크. 딱지는 왔다갔다만(12/29 08:38 승훈), 창은 아래 줄을 눌렀을 때만. wk = 쪼으기인 동안 기억하는 내부 · 고객사. 예전 자료의 사내 · 고객 대기는 ws · wn 이 없을 뿐 그대로 */
 const wLab=t=>t.w==='me'&&t.q?'쪼으기':LAB[t.w];
-/* 제목 아래 작은 한 줄 (12/29 08:56 승훈 "너무 복잡하잖아. 간단하게 SENT 12/29 BY 12/30, SENT · BY 는 더 작게"):
-   SENT = 보낸 날(ws), BY = 회신 받을 날(= 기한 due, 비어 있으면 저절로 안 채움). 날짜를 누르면 바로 달력. 지난 BY 만 빨강 */
-const wSub=t=>{const me=t.w==='me',L=[],d=t.dn||me?null:dv(t.due),late=d&&d<new Date().setHours(0,0,0,0);if(me&&!t.q)return '';
- if(!me&&!(t.dn&&!t.ws))L.push(`<span class="sb"><span${t.dn?'':` data-ds="${t.id}" title="보낸 날 · 누르면 바꾸기"`}><small>SENT</small>${t.ws?esc(cdTxt(t.ws)):'+'}</span>${t.dn&&!t.due?'':`<span class="${late?'late':''}"${t.dn?'':` data-du="${t.id}" title="회신 받을 날(기한)${late?' · 지남':''} · 누르면 바꾸기"`}><small>BY</small>${t.due?esc(cdTxt(t.due)||t.due):'+'}</span>`}</span>`);
- if(!me&&!(t.dn&&t.wu))L.push(`<span class="og ${wOrg(t)}"${t.dn?'':` data-wo="${t.id}" title="누르면 ${t.w==='cu'&&!t.wu?'내부':'고객사'}"`}>${t.wu?'고객사/내부':ORG[t.w]}</span>`);
+/* 제목 아래 작은 한 줄 = 네모 셋 + 이름 (12/29 승훈 "SENT 12/29 BY 12/30, SENT · BY 는 더 작게" → 09:10 "다른 박스로 구성하라고. 더 작게"):
+   SENT = 보낸 날(ws), BY = 회신 받을 날(= 기한 due, 비어 있으면 저절로 안 채움). 날짜를 누르면 바로 달력. 지난 BY 만 빨강
+   bo=1 = 내 차례일 때 적은, 대기로 바꾼 날 이미 지나 있던 기한 → BY 로 안 보이고 [기한] 칸에 그대로. by=1 = 대기 중에 고른 BY (쪼으기로 갔다 와도 BY) */
+const past=s=>{const d=dv(s);return !!d&&d<new Date().setHours(0,0,0,0)};
+const wBack=t=>{if(t.due&&!t.bo)t.by=1;delete t.bo};
+const wSub=t=>{const me=t.w==='me',L=[],by=t.bo?'':t.due,late=!t.dn&&!me&&past(by);if(me&&!t.q)return '';
+ if(!me&&!(t.dn&&!t.ws)){L.push(`<span class="bx s"${t.dn?'':` data-ds="${t.id}" title="보낸 날 · 누르면 바꾸기"`}><small>SENT</small>${t.ws?esc(cdTxt(t.ws)):'+'}</span>`);
+  if(by||!t.dn)L.push(`<span class="bx b${late?' late':''}"${t.dn?'':` data-du="${t.id}" title="회신 받을 날(기한)${late?' · 지남':''} · 누르면 바꾸기"`}><small>BY</small>${by?esc(cdTxt(by)||by):'+'}</span>`)}
+ if(!me&&!(t.dn&&t.wu))L.push(`<span class="bx og ${wOrg(t)}"${t.dn?'':` data-wo="${t.id}" title="누르면 ${t.w==='cu'&&!t.wu?'내부':'고객사'}"`}>${t.wu?'고객사/내부':ORG[t.w]}</span>`);
  if(t.wn)L.push(`<span class="wn">${esc(t.wn)}</span>`);else if(!me&&!t.dn)L.push('<span class="wn e">이름 +</span>');
  return L.length?`<div class="ws" data-ws="${t.id}"${me||t.dn?'':' title="누르면 이름 적기"'}>${L.join(' ')}</div>`:''};
 const wTip=t=>t.dn?'':t.w!=='me'?'누르면 쪼으기':t.q?'누르면 대기 · 오늘 날짜가 들어갑니다':'요청해서 받을 일이면 누르기 · 쪼으기';
@@ -342,7 +347,7 @@ function tk(t,no){const ur=!t.dn&&t.w==='me'&&urgent(t.due);const c=t.dn?'#d0d0c
  (edm?`<div class="hdl" data-h="${t.id}" title="끌어서 옮기기">≡</div>`:'')+`<div class="no">${no}</div><div class="c1"><div class="cb" data-d="${t.id}">${t.dn?'✓':''}</div>${ed(t.id,'t',t.t,'t','제목')}${wSub(t)}</div>`+
  `<div class="xc">${ed(t.id,'x',t.x,'x','내용 적기')}${t.src?` <span class="src">${esc(t.src)}</span>`:''}</div>${ed(t.id,'nx',t.nx,'nx','할 일 적기')}`+
  `<div class="wc"><span class="who ${t.w==='me'&&!t.dn?'me':''}" data-w="${t.id}" title="${wTip(t)}">${t.dn?'끝':wLab(t)}</span></div>`+
- `<div class="uc">${t.w!=='me'&&!(t.dn&&!t.ws)?'':t.due?`<span class="due ${ur?'ur':''}" data-du="${t.id}" title="기한 · 누르면 바꾸기">${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`)}</div>`+
+ `<div class="uc">${t.w!=='me'&&!t.bo&&!(t.dn&&!t.ws)?'':t.due?`<span class="due ${ur?'ur':''}" data-du="${t.id}" title="기한 · 누르면 바꾸기">${esc(dueTxt(t.due))}</span>`:(t.dn?'':`<span class="due empty" data-du="${t.id}">기한 +</span>`)}</div>`+
  `<span class="cd" data-cd="${t.id}" title="${cdTip(t)}">${esc(cdTxt(t.cd))}</span><button class="del" data-del="${t.id}" title="삭제하기 (Ctrl+Z로 되살림)">✕</button></div>`}
 function cdOf(t){const n=Number(t.id);return iso(n>1e14&&n<1e16?new Date(n/100):new Date())}
 /* 작성일 설명: 앱에서 직접 쓴 것은 쓴 시각까지 */
@@ -473,8 +478,8 @@ function bind(){
 /* 차례 딱지 누르기: 내 차례 → 쪼으기 ↔ 대기(오늘 날짜). sub = 제목 아래 작은 줄: 이름 · 보낸 날 창 */
 let WB=null,wbOff=null;   // wbOff = 지금 누름으로 막 닫힌 창의 할 일(같은 딱지를 또 누르면 닫히기만)
 function wGo(id,e,sub){const t=T(id);if(!t||t.dn)return;if(sub){if(t.w!=='me'&&wbOff!=id)openWB(id,e.getBoundingClientRect());return}
- snap();if(t.w!=='me'){if(!t.wu)t.wk=t.w;delete t.wu;t.w='me';t.q=1;delete t.ws}
- else if(!t.q)t.q=1;else{const k=t.wk||wOf(t.wn,t);t.w=k||'cu';if(!k)t.wu=1;delete t.wk;delete t.q;t.ws=iso(new Date())}render()}
+ snap();if(t.w!=='me'){wBack(t);if(!t.wu)t.wk=t.w;delete t.wu;t.w='me';t.q=1;delete t.ws}
+ else if(!t.q)t.q=1;else{const k=t.wk||wOf(t.wn,t);t.w=k||'cu';if(!k)t.wu=1;delete t.wk;delete t.q;t.ws=iso(new Date());if(!t.by&&past(t.due))t.bo=1}render()}
 /* 같은 이름을 전에 내부 · 고객사 어느 쪽으로 골랐는지 */
 const wOf=(n,me)=>{const x=n&&S.tasks.filter(v=>v!==me&&v.wn===n&&v.w!=='me'&&!v.wu).sort((a,b)=>(b.ws||'').localeCompare(a.ws||''))[0];return x?x.w:''};
 /* rec = 이 창에서 되돌리기 한 칸을 이미 만들었는지. 창 하나에서 고친 것은 Ctrl+Z 한 번 */
@@ -488,7 +493,7 @@ function openWB(id,r){closeWB(1);let rec=0;const t0=T(id);if(!t0)return;const el
  el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const k=b.dataset.x;
   if(k==='ok'){closeWB(1)}else if(k==='date'){set();paint();openDP(id,b,'ws')}else if(k==='now'){set(t=>{t.ws=iso(new Date())});paint()}
   else if(k==='in'||k==='cu'){hand=1;set(t=>{t.w=k;delete t.wu});paint()}
-  else{set(t=>{if(k==='q'&&!t.wu)t.wk=t.w;delete t.wu;t.w='me';delete t.ws;if(k==='q')t.q=1;else delete t.q});closeWB(0)}});
+  else{set(t=>{if(t.w!=='me')wBack(t);if(k==='q'&&!t.wu)t.wk=t.w;delete t.wu;t.w='me';delete t.ws;if(k==='q')t.q=1;else delete t.q});closeWB(0)}});
  I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();closeWB(1)}});
  paint();const w=el.offsetWidth,h=el.offsetHeight;el.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';el.style.top=(r.bottom+5+h>innerHeight-8?Math.max(8,r.top-5-h):r.bottom+5)+'px';
  I.focus({preventScroll:true});I.select();hist()}
@@ -587,7 +592,7 @@ function openDP(id,anchor,f){const t=T(id);if(!t)return;f=f||'due';
   el.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{const k=DP.y*12+DP.m+Number(b.dataset.m);DP.y=Math.floor(k/12);DP.m=k-DP.y*12;drawDP()});
   el.querySelector('[data-a="close"]').onclick=()=>closeDP();
   el.querySelector('[data-a="today"]').onclick=()=>setDP(iso(new Date()));
-  el.querySelector('[data-a="clear"]').onclick=()=>{const t=T(DP.id);if(DP.f==='due'&&t&&t.due){snap();t.due='';t.fx=0}closeDP();render()};
+  el.querySelector('[data-a="clear"]').onclick=()=>{const t=T(DP.id);if(DP.f==='due'&&t&&t.due){snap();t.due='';t.fx=0;delete t.bo;delete t.by}closeDP();render()};
  }
  const d=dv(t[f]),n=new Date();DP.id=id;DP.f=f;DP.y=d?d.getFullYear():n.getFullYear();DP.m=d?d.getMonth():n.getMonth();
  DP.el.querySelector('.dpl').textContent=(f==='cd'?'작성일 · ':f==='ws'?'SENT 보낸 날 · ':t.w!=='me'?'BY 회신 받을 날 · ':'')+t.t;DP.el.querySelector('[data-a="clear"]').style.display=f==='due'&&t.due?'':'none';
@@ -606,7 +611,7 @@ function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t[DP.f])):'',today
  const g=DP.el.querySelector('.dpg');g.innerHTML=h;
  g.querySelectorAll('button').forEach(b=>b.onclick=()=>setDP(DP.y+'-'+p2(DP.m+1)+'-'+p2(+b.dataset.d)))}
 /* 날짜 칸 · [오늘] 공통: 그 날짜를 넣고 닫기 */
-function setDP(v){const t=T(DP.id);if(t&&iso(dv(t[DP.f]))!==v){snap();t[DP.f]=v;if(DP.f==='due')t.fx=0}closeDP();render();if(WB)WB.paint()}
+function setDP(v){const t=T(DP.id);if(t&&(iso(dv(t[DP.f]))!==v||DP.f==='due'&&t.bo)){snap();t[DP.f]=v;if(DP.f==='due'){t.fx=0;delete t.bo;if(t.w!=='me')t.by=1;else delete t.by}}closeDP();render();if(WB)WB.paint()}
 function closeDP(){if(!DP||!DP.el.classList.contains('on'))return;DP.bk.classList.remove('on');DP.el.classList.remove('on');hist()}
 document.addEventListener('scroll',()=>{if(DP&&DP.el.classList.contains('on'))closeDP()},true);addEventListener('resize',()=>{if(DP)closeDP()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DP&&DP.el.classList.contains('on')){ev.stopPropagation();closeDP()}},true);
