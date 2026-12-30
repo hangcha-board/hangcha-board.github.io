@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=44;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=45;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -45,7 +45,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  41:['[오늘 임시]를 맨 앞 탭으로 옮겼습니다. 앱을 여시면 이 화면이 먼저 나옵니다','[오늘 임시] 화면에서도 왼쪽에 업체 목록이 보입니다'],
  42:['[오늘 임시] 화면은 줄 맨 왼쪽의 손잡이를 끌어 바로 순서를 바꾸실 수 있습니다. 번호는 끄는 동안 저절로 다시 매겨집니다','번호를 점 없이 1, 2, 3으로 보이게 했습니다','[오늘 임시] 화면의 [대기] · SENT · BY · 이름을 오른쪽으로 옮겨 제목 자리를 넓혔습니다'],
  43:['[오늘 임시]에 적으신 글에서 업체 이름을 알아보고 제목 앞에 보여 드립니다. 왼쪽 목록에 있는 업체이면 영어로 쓰셔도, 소리 나는 대로 한글로 쓰셔도 알아봅니다','사람 이름처럼 다르게 부르시는 말은 오른쪽 위 톱니 > [업체 이름 알아보기]에 한 번만 적어 주세요','[내가 처리할 차례]가 생겼습니다. 누르실 때마다 [쪼으기] → [대기] → [내가 처리할 차례]로 바뀝니다. PO 화면에서는 [내 차례]로 보입니다','[오늘 임시] 화면의 [쪼으기] · [대기] · [내가 처리할 차례]를 글이 끝나는 바로 뒤로 옮겼습니다'],
- 44:['[오늘 임시]에 적으시다가 F2를 누르시면 하위(1-1), F3을 누르시면 하하위(1-1-1) 칸이 열립니다. Enter는 같은 단계의 다음 칸이고, F1은 지금까지 적으신 것을 목록에 넣고 새 할 일로 돌아갑니다','이미 적으신 줄도 누르시고 F2, F3을 누르시면 그 아래에 이어서 적으실 수 있습니다','Alt+Enter는 같은 할 일 안에서 줄만 바꿉니다','하위 할 일은 하나씩 체크하실 수 있고, 모두 체크하시면 위의 할 일도 끝난 것으로 바뀝니다. 지금 하실 순서는 굵게 보입니다']};
+ 44:['[오늘 임시]에 적으시다가 F2를 누르시면 하위(1-1), F3을 누르시면 하하위(1-1-1) 칸이 열립니다. Enter는 같은 단계의 다음 칸이고, F1은 지금까지 적으신 것을 목록에 넣고 새 할 일로 돌아갑니다','이미 적으신 줄도 누르시고 F2, F3을 누르시면 그 아래에 이어서 적으실 수 있습니다','Alt+Enter는 같은 할 일 안에서 줄만 바꿉니다','하위 할 일은 하나씩 체크하실 수 있고, 모두 체크하시면 위의 할 일도 끝난 것으로 바뀝니다. 지금 하실 순서는 굵게 보입니다'],
+ 45:['[오늘 임시]에 업체 이름의 첫 글자만 치시면 바로 아래에 업체가 나옵니다. 그때 Enter를 누르시면 앞에 업체 명패가 붙고, 이어서 내용을 적으시면 됩니다. 후보가 여럿이면 위아래 화살표로 고르실 수 있습니다','업체를 고르지 않고 계속 적으시면 명패 없이 적으신 글만 들어갑니다. 글에서 업체를 저절로 찾아 붙이지 않습니다','명패를 잘못 붙이셨으면 내용이 빈 상태에서 Backspace를 누르시면 떨어집니다. 이미 넣으신 줄은 명패를 누르시면 바꾸거나 떼실 수 있습니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
@@ -95,7 +96,7 @@ function paintAcct(){const g=document.getElementById('gear');if(!g)return;g.clas
  const m=document.getElementById('gmenu');if(!m)return;
  m.innerHTML=`<div class="gst ${/^(err|auth|none)$/.test(SY)?'bad':''}">${esc(document.getElementById('sv')?document.getElementById('sv').textContent:'')}</div>`+
   (signed()?`<div class="gem">${esc(A.email||'')}</div>${SY==='auth'?'<button class="gi strong" data-acc="relogin">다시 로그인</button>':''}`:'<button class="gi strong" data-acc="login">구글 로그인</button><div class="gnote">로그인하면 내 구글 드라이브에 저장되어 다른 PC에서도 볼 수 있습니다</div>')+
-  '<div class="gsep"></div><button class="gi" data-acc="co">업체 이름 알아보기</button><button class="gi" data-acc="find">지워진 할 일 찾기</button><button class="gi" data-acc="imp">가져오기 (파일)</button><button class="gi" data-acc="exp">내보내기 (파일로 저장)</button>'+
+  '<div class="gsep"></div><button class="gi" data-acc="co">업체 이름</button><button class="gi" data-acc="find">지워진 할 일 찾기</button><button class="gi" data-acc="imp">가져오기 (파일)</button><button class="gi" data-acc="exp">내보내기 (파일로 저장)</button>'+
   (signed()?'<div class="gsep"></div><button class="gi" data-acc="logout">로그아웃</button>':'')+
   '<div class="gsep"></div><button class="gi" data-acc="vlog">업데이트 내역</button>'+(vNew()?`<button class="gi strong" data-acc="vgo">새 버전 ${VN.build} · 지금 바꾸기</button>`:'')+`<div class="gver">버전 ${BUILD}</div>`;
  m.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;closeGear();({login:()=>authGo('select_account','login'),relogin:()=>authGo('','login'),logout,imp:()=>$('#impf').click(),exp:()=>doExport(),find:()=>fBox(),co:()=>coBox(),vlog:()=>vLog(),vgo:()=>vGo()})[k]()})}
@@ -254,7 +255,7 @@ const tdRep=t=>{const K=tdKids(t);return t.w!=='me'||!K.length?t:tdRep(K.find(x=
 /* 체크: 위를 체크하면 아래도 다, 아래를 다 체크하면 위도. 하나라도 풀면 위도 풀림 */
 function tdDn(t){t.dn=!t.dn;if(t.dn)tdDesc(t).forEach(x=>x.dn=true);tdUp(t)}
 function tdUp(t){for(let m=tdPar(t),n=0;m&&n++<20;m=tdPar(m))m.dn=tdKids(m).every(x=>x.dn)}
-const tdMk=(v,p)=>Object.assign({id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date())},p?{p:p.id}:{});
+const tdMk=(v,p)=>Object.assign({id:uid(),c:TD,st:0,w:'me',t:v,x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:iso(new Date()),co:''},p?{p:p.id}:{});
 /* 새 하위 줄을 만들고 바로 적게 함. at = 이 줄 바로 뒤(없으면 맨 끝, 0 = 맨 앞). 빈 채로 떠나면 없던 일(tdNew) */
 let tdNew=null;
 /* t 다음에 d 단계(0 = 건) 칸을 엶. 위 단계로 가면 그 단계의 바로 다음 칸, 두 단계를 건너뛸 수는 없음 */
@@ -274,11 +275,26 @@ function todayR(){const L=$('#tdl'),A=S.tasks.filter(t=>t.c===TD&&!tdPar(t)),big
  if(P.size){const R=[...L.querySelectorAll('.td-r')],mv=R.filter(r=>{const p=P.get(r.dataset.td);return p&&p[1]!==r.closest('.td-gp').dataset.g});
   if(mv.length){R.forEach(r=>{const p=P.get(r.dataset.td),d=p?p[0]-r.getBoundingClientRect().top:0;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:260,easing:'ease'})});
    mv.forEach(r=>r.classList.add('mvd'));const l=L.getBoundingClientRect(),r=mv[0],q=r.offsetTop-L.offsetTop-L.scrollTop;if(q<0||q+r.offsetHeight>l.height)toastMsg(r.closest('.td-gp').dataset.g==='b'?'아래 [지켜보는 중]으로 옮겼습니다':'위 [내가 할 일]로 옮겼습니다')}}
- document.body.style.setProperty('--co',L.querySelector('.td-c,.td-px')?'76px':'0px');
+ {const N=[...L.querySelectorAll('.td-c'),...L.querySelectorAll('.td-px')].map(e=>e.dataset.n||e.textContent);document.body.style.setProperty('--co',big&&N.length?coW(N.concat(coAll().map(o=>coS(o.n)))):'0px')}
  const b=$('#tde');b.textContent=tdEd?'저장':'편집';b.classList.toggle('on',tdEd)}
 /* 손잡이: [오늘 임시] 화면은 줄 맨 왼쪽에 늘(12/29 11:46 승훈 "손잡이도 좌측에 만들어 움직이게"), 좁은 왼쪽 칸은 [편집]을 눌렀을 때 ✕ 자리에 */
 const GRIP='<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
-/* 업체 이름 알아보기(12/29 20:07 승훈 "이름을 인식해서 앞에 나오게"): 고르지 않고 글에서 찾음. 저장하지 않고 그릴 때마다 찾으므로 글이나 업체를 고치면 따라 바뀜.
+/* 업체 명패(12/30 09:34 승훈 "b 또는 바 라고 치면 바로 밑에 드롭다운으로 … 엔터를 치면 앞에 명패 박아주고 내가 내용을 계속 입력 … 엔터 안 치고 쭉 쳐나가다 그냥 엔터 치면 아무 이름 없이 그냥 내용만"):
+ * 할 일의 co = 고른 업체('' = 안 고름). co 가 아예 없는 것은 v44 까지 적은 글이라 예전처럼 글에서 찾아 보여 줌(아래 coFind) */
+const coS=n=>{let v=String(n||'').replace(/\s*\([^)]*\)/g,'').trim()||String(n||''),w;while((w=v.replace(/[\s,]+(?:solutions?|inc|corp|corporation|co|company|ltd|limited|llc|gmbh|technolog(?:y|ies)|semiconductors?|group)\.?$/i,''))!==v)v=w;return v};
+/* 고를 업체 = coBox 에 적은 이름 + 왼쪽 목록. 부르는 말이나 짧은 이름이 같으면 한 업체 */
+function coAll(){const A=[],K=SL.key,put=(n,x)=>{n=String(n||'').trim();if(!n)return;const k=[n,coS(n)].map(K),o=A.find(o=>[o.n,coS(o.n),...o.x].some(w=>k.includes(K(w))));if(o)o.x.push(n,...x);else A.push({n,x})};
+ alL().forEach(t=>put(t.t,alW(t.x)));SL.tree(S.cases).forEach(c=>put(c.n,[]));return A}
+/* 친 글자로 시작하는 업체: 이름 · 부르는 말 → 소리(바 = BA…) · 글자 이름(에이 = A…). 받침이 다음 글자의 첫소리로 넘어가기 전(밪 → 바즈)도 봄 */
+const JC='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JF={1:0,4:2,7:3,8:5,16:6,17:7,19:9,20:10,21:11,22:12,23:14,24:15,25:16,26:17,27:18};
+function coHit(q){q=q.toLowerCase();const ko=/^[가-힣]*[가-힣ㄱ-ㅎ]$/.test(q),Q=[];
+ if(ko){const l=q.slice(-1),h=q.slice(0,-1),j=JC.indexOf(l);if(j>=0)Q.push(dbl(sndK(h)+HJ[j]));else{Q.push(sndK(q));const c=l.charCodeAt(0)-44032,f=JF[c%28];if(f!==undefined)Q.push(dbl(sndK(h+String.fromCharCode(44032+c-c%28))+HJ[f]))}}
+ const sc=o=>{const W=[o.n,coS(o.n),...o.x];if(W.some(w=>w.toLowerCase().startsWith(q)))return 0;if(!ko)return 9;
+  if(W.some(w=>{const v=/[가-힣]/.test(w)?sndK(w.replace(/[^가-힣]/g,'')):sndE(w);return Q.some(z=>z&&v.startsWith(z))}))return 1;return W.some(w=>spl(w).startsWith(q))?2:9};
+ return coAll().map(o=>[sc(o),o]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,8).map(a=>a[1])}
+/* 업체 칸 폭: 고를 수 있는 업체 가운데 가장 긴 짧은 이름에 맞춤(줄이 늘어도 안 흔들리게) */
+let coCv=null;const coW=N=>{const g=coCv||(coCv=document.createElement('canvas').getContext('2d'));g.font='600 13px '+getComputedStyle(document.body).fontFamily;return Math.min(156,Math.max(76,Math.ceil(Math.max(...N.map(n=>g.measureText(n).width)))+24))+'px'};
+/* 업체 이름 알아보기(v44 까지 적은 글만, 12/29 20:07 승훈 "이름을 인식해서 앞에 나오게"): 고르지 않고 글에서 찾음. 저장하지 않고 그릴 때마다 찾으므로 글이나 업체를 고치면 따라 바뀜.
  * 찾는 말 = 왼쪽 목록의 업체 이름 + coBox 에 적은 말(S.tasks 의 c=AL: t 업체, x 부르는 말들). 영어 이름은 소리대로 쓴 한글(snd) · 글자 이름(spl)도 */
 const alL=()=>S.tasks.filter(t=>t.c===AL),dbl=v=>v.replace(/(.)\1+/g,'$1');
 const HJ='k k n t t l m p p s s  z z z k t p h'.split(' '),HV=['a','e','a','e','o','e','o','e','o','oa','oe','oe','o','u','uo','ue','ui','u','','i','i'],HE=['','k','k','k','n','n','n','t','l','l','l','l','l','l','l','l','m','p','p','t','t','nk','z','t','k','t','p',''];
@@ -294,23 +310,34 @@ function coFind(D,t){const H=[];const W=[...t.matchAll(/[가-힣]+/g)];D.forEach
   o.R.forEach(r=>{const m=r.exec(t);if(m)add(m.index,m[0].length,1)});o.X.forEach(r=>{const m=r.exec(t);if(m)add(m.index,m[0].length,0)});
   if(o.Q.length||o.P.length)W.forEach(m=>{const p=o.P.find(v=>m[0].startsWith(v));if(p)add(m.index,p.length,1);for(let i=2;i<=m[0].length&&i<9;i++)if(o.Q.includes(sndK(m[0].slice(0,i)))){add(m.index,i,1);break}});
   if(b)H.push(b)});return H.sort((a,b)=>a.at-b.at||b.len-a.len)}
-const tdRows=V=>{const big=view==='today',D=big?coDict():[],one=(t,no,d,now)=>{const K=tdKids(t),F=D.length&&!d?coFind(D,t.t):[],late=big&&!t.dn&&tdLate(t),me=t.w==='me',mn=me&&!t.q&&t.mn,f=F[0],n=F.length>1?f.n+' 외 '+(F.length-1):f?f.n:'',tip=F.map(x=>x.n).join(', ');
+const tdRows=V=>{const big=view==='today',D=big?coDict():[],one=(t,no,d,now)=>{const K=tdKids(t),own=t.co!==undefined,F=!own&&D.length&&!d?coFind(D,t.t):[],late=big&&!t.dn&&tdLate(t),me=t.w==='me',mn=me&&!t.q&&t.mn,f=F[0],n=own?d?'':coS(t.co):F.length>1?coS(f.n)+' 외 '+(F.length-1):f?coS(f.n):'',tip=own?t.co:F.map(x=>x.n).join(', '),nb=n?`<button type="button" class="td-c" data-n="${esc(n)}" title="${esc(tip)} · 누르면 업체 바꾸기"><b>${esc(n)}</b></button>`:'';
  /* 맨 앞에 "업체: "라고 쓴 줄은 그 글자를 업체 자리에 앉힘(두 번 나오지 않게). 글은 그대로라 누르면 고칠 수 있음 */
  const m=f&&f.own&&!f.at?/^\s*[:：]\s*(?=\S)/.exec(t.t.slice(f.len)):null,px=m?f.len+m[0].length:0;
  if(!now&&K.length&&!t.dn)now=tdRep(t);
  const tag=K.length&&me&&!t.q&&!mn?'':`<button type="button" class="who td-w${late?' me':me?t.q?' me':mn?' mn':' add0':''}" data-w="${t.id}" title="${late?'답 받을 날(BY)이 지났습니다 · 누르면 쪼으기':wTip(t)}">${late?'쪼을 차례':mn?big?'내가 처리할 차례':'내 차례':me?'쪼으기':'대기'}</button>`,
   txt=`<div class="td-t" contenteditable="true" spellcheck="false">${px?`<span class="td-px" data-n="${esc(n)}">${esc(t.t.slice(0,px))}</span>`:''}${esc(t.t.slice(px))}</div>`;
- return `<div class="td-u" data-u="${t.id}"><div class="td-r${t.dn?' dn':''}${d?' k':''}${now===t?' now':''}" data-td="${t.id}"${d?` style="--d:${d}"`:''}>${big?`<div class="td-d" title="끌어서 순서 바꾸기">${GRIP}</div>`:''}<span class="td-n">${no}</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-b">${big?`${n&&!px?`<button type="button" class="td-c" title="${esc(tip)} · 글에서 알아본 업체입니다. 누르면 부르는 말 고치기">${esc(n)}</button>`:''}<div class="td-f${px?' px':''}">${txt}${tag}</div>`:tag+txt}${wSub(t)}</div>${tdEd&&!big?'<div class="td-d" title="끌어서 순서 바꾸기">≡</div>':'<button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button>'}</div>${K.length?`<div class="td-ks">${K.map((x,i)=>one(x,no+'-'+(i+1),d+1,now)).join('')}</div>`:''}</div>`};
+ return `<div class="td-u" data-u="${t.id}"><div class="td-r${t.dn?' dn':''}${d?' k':''}${now===t?' now':''}" data-td="${t.id}"${d?` style="--d:${d}"`:''}>${big?`<div class="td-d" title="끌어서 순서 바꾸기">${GRIP}</div>`:''}<span class="td-n">${no}</span><div class="cb" data-d="${t.id}" role="checkbox" aria-checked="${!!t.dn}" title="${t.dn?'끝남 취소하기':'끝남으로 표시하기'}">${t.dn?'✓':''}</div><div class="td-b">${big?`${px?'':nb}<div class="td-f${px?' px':''}">${txt}${tag}</div>`:tag+nb+txt}${wSub(t)}</div>${tdEd&&!big?'<div class="td-d" title="끌어서 순서 바꾸기">≡</div>':'<button type="button" class="td-x" title="삭제하기 (Ctrl+Z로 되살림)" aria-label="삭제하기">✕</button>'}</div>${K.length?`<div class="td-ks">${K.map((x,i)=>one(x,no+'-'+(i+1),d+1,now)).join('')}</div>`:''}</div>`};
  return V.map((t,i)=>one(t,i+1,0,null)).join('')};
+/* 줄 앞 명패를 누르면: 업체 바꾸기 · 떼기 */
+function coMenu(b,id){closeCM();const t=T(id);if(!t)return;const A=coAll(),r=b.getBoundingClientRect(),m=document.createElement('div');m.id='cm';m.className='tmw';
+ m.innerHTML=`<div class="tm cp" role="menu">${A.map((o,i)=>`<button type="button" class="tm-i${SL.key(o.n)===SL.key(t.co)?' on':''}" data-i="${i}"><span class="tm-t">${esc(o.n)}</span></button>`).join('')}<button type="button" class="tm-i no" data-i="-1"><span class="tm-t">업체 없음</span></button></div>`;document.body.appendChild(m);
+ const q=m.firstChild;q.style.left=Math.min(r.left,innerWidth-q.offsetWidth-8)+'px';q.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-q.offsetHeight-8))+'px';
+ q.addEventListener('click',e=>{const x=e.target.closest('.tm-i');if(!x)return;e.stopPropagation();const o=A[+x.dataset.i],v=o?o.n:'',t=T(id);closeCM();if(t&&t.co!==v){snap();t.co=v;render()}})}
+/* 주소 끝 #co=이름:부르는 말,부르는 말|이름… 으로 업체 이름을 한 번에 넣음(# 뒤는 서버로 안 감. 저장소가 공개라 업체 이름을 코드에 안 적으려고) */
+function coHash(){const m=/^#co=(.+)$/.exec(location.hash);if(!m)return;let v='';try{v=decodeURIComponent(m[1])}catch(e){}history.replaceState(history.state,'',location.pathname+location.search);
+ const N=v.split('|').map(x=>x.split(':')).map(([n,x])=>[(n||'').trim().slice(0,40),alW((x||'').slice(0,200))]).filter(a=>a[0]).slice(0,30);if(!N.length)return;let c=0;const b=JSON.stringify(S);
+ N.forEach(([n,x])=>{const o=alL().find(t=>SL.key(t.t)===SL.key(n));if(o){const h=alW(o.x),w=x.filter(y=>!h.some(z=>SL.key(z)===SL.key(y)));if(w.length){o.x=h.concat(w).join(', ');c++}}else{let id=uid();while(T(id))id++;S.tasks.push({id,c:AL,st:0,w:'me',t:n,x:x.join(', '),nx:'',due:'',fx:0,src:'',dn:true,cd:iso(new Date())});c++}});
+ if(c){const a=S;S=JSON.parse(b);snap();S=a;render()}toastMsg(c?`업체 이름 ${N.length}곳을 넣었습니다`:'이미 들어 있는 업체 이름입니다')}
+addEventListener('hashchange',coHash);
 /* 업체를 부르는 말 적는 창(톱니 · 줄 앞 업체 이름). 창 하나에서 고친 것은 Ctrl+Z 한 번 */
 function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.map(c=>c.k)),ex=alL().filter(t=>!ks.has(SL.key(t.t))),of=k=>alL().filter(t=>SL.key(t.t)===k);
  const row=(i,k,n,x,id)=>`<div class="fb-r" data-k="${esc(k)}" data-al="${id||''}"><span class="no">${i+1}</span>${k?`<span><b>${esc(n)}</b></span>`:`<input data-f="t" value="${esc(n)}" placeholder="업체 이름" aria-label="업체 이름">`}<input data-f="x" value="${esc(x)}" placeholder="쉼표로 나누어 적기" aria-label="부르는 말"></div>`;
  const rows=C.map((c,i)=>row(i,c.k,c.n,of(c.k).map(t=>t.x).filter(Boolean).join(', '))).concat(ex.map((t,i)=>row(C.length+i,'',t.t,t.x,t.id)));rows.push(row(rows.length,'','',''));
- const box=vBox('업체 이름 알아보기','[오늘 임시]에 적으신 글에 이 이름이나 부르는 말이 있으면 제목 앞에 업체를 보여 드립니다. 영어 이름을 소리 나는 대로 쓴 한글은 적지 않으셔도 알아봅니다.','<div class="fb-r fb-h"><span>번호</span><span>업체</span><span>부르는 말 (담당자 이름 등)</span></div>'+rows.join(''),'닫기');box.classList.add('fb','co');
+ const box=vBox('업체 이름','[오늘 임시]에 첫 글자를 치시면 아래에 나오는 업체입니다. 부르는 말을 적어 두시면 그 말로도 나옵니다. 영어 이름을 소리 나는 대로 쓴 한글은 적지 않으셔도 됩니다.','<div class="fb-r fb-h"><span>번호</span><span>업체</span><span>부르는 말 (담당자 이름 등)</span></div>'+rows.join(''),'닫기');box.classList.add('fb','co');
  box.addEventListener('input',e=>{const r=e.target.closest('.fb-r');if(!r)return;const v=f=>{const i=r.querySelector(`[data-f="${f}"]`);return i?i.value.trim():''};if(rec)dirty=true;else{snap();rec=1}
   const k=r.dataset.k;let L=k?of(k):alL().filter(t=>String(t.id)===r.dataset.al),t=L[0];const n=k?C.find(c=>c.k===k).n:v('t'),x=v('x');
   if(k?!x:!n&&!x)S.tasks=S.tasks.filter(y=>!L.includes(y));
-  else{if(!t){t={id:r.dataset.al?+r.dataset.al:uid(),c:AL,st:0,w:'me',nx:'',due:'',fx:0,src:'',dn:true,cd:iso(new Date())};S.tasks.push(t);if(!k)r.dataset.al=t.id}t.t=n;t.x=x;if(L.length>1)S.tasks=S.tasks.filter(y=>y===t||!L.includes(y))}
+  else{if(!t){t={id:r.dataset.al?+r.dataset.al:uid(),c:AL,st:0,w:'me',nx:'',due:'',fx:0,src:'',dn:true,cd:iso(new Date())};S.tasks.push(t);if(!k)r.dataset.al=t.id}if(!k){const o=SL.key(t.t);r.was=r.was||S.tasks.filter(y=>o&&y.co&&SL.key(y.co)===o).map(y=>y.id);if(n)S.tasks.forEach(y=>{if(r.was.includes(y.id))y.co=n})}t.t=n;t.x=x;if(L.length>1)S.tasks=S.tasks.filter(y=>y===t||!L.includes(y))}
   save();todayR();
   if(!k&&r===box.querySelector('.vn').lastElementChild&&n)r.insertAdjacentHTML('afterend',row(box.querySelectorAll('.fb-r').length-1,'','',''))})}
 {const L=$('#tdl'),I=$('#tdi'),idOf=e=>e.closest('[data-td]').dataset.td,line=v=>String(v).replace(/\s+/g,' ').trim(),ml=v=>String(v).split('\n').map(line).join('\n').trim(),txt=x=>{const c=x.cloneNode(true);c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));c.querySelectorAll('div').forEach(d=>d.prepend('\n'));return ml(c.textContent)},SB=/^(\t+)└ ?/;
@@ -325,24 +352,41 @@ function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.
   cur=()=>{const o=at(),l=o.l;let s=o.i,e=o.i;while(s>0&&!SB.test(l[s]))s--;while(e<l.length-1&&!SB.test(l[e+1]))e++;return {l,s,e,d:o.d,emp:!line(l.slice(s,e+1).join(' ').replace(SB,'')),pos:k=>l.slice(0,k).join('\n').length+(k?1:0)}},
   nl=(o,d)=>{const c=o.pos(o.e)+o.l[o.e].length;I.setSelectionRange(c,c);put('\n'+'\t'.repeat(d)+'└ ')},
   drop=o=>{const a=o.pos(o.s);I.setRangeText('',Math.max(0,a-1),o.pos(o.e)+o.l[o.e].length,'end');inp()},
-  iLv=n=>{if(!line(I.value.replace(/└/g,''))){const t=last&&T(last);if(n===1){I.value='';inp()}else if(t&&t.c===TD){I.value='';inp();snap();tdLv(t,n-1,true)}return}
+  iLv=n=>{if(!line(I.value.replace(/└/g,''))){if(bk)return;const t=last&&T(last);if(n===1){I.value='';inp()}else if(t&&t.c===TD){I.value='';inp();snap();tdLv(t,n-1,true)}return}
    if(n===1){commit();return}const o=cur();if(!o.emp||!o.s){nl(o,Math.min(n-1,o.d+1));return}
    const c=o.pos(o.s-1);I.setSelectionRange(c,c);const r=cur().d,d=Math.min(n-1,r+1),h=o.pos(o.s);I.setRangeText('\t'.repeat(d)+'└ ',h,o.pos(o.e)+o.l[o.e].length,'end');inp()},
   iEnt=()=>{const o=cur();if(!o.d)commit();else if(o.emp){drop(o);commit()}else nl(o,o.d)},
   iNl=()=>{const o=at();put('\n'+(o.d?'\t'.repeat(o.d)+'   ':''))},
   parse=v=>{const A=[];v.split('\n').forEach(l=>{const m=SB.exec(l);if(m||!A.length)A.push({d:m?m[1].length:0,t:m?l.slice(m[0].length):l});else A[A.length-1].t+='\n'+l});return A.map(a=>({d:a.d,t:ml(a.t)})).filter(a=>a.t)};
+ /* 명패: bk = 고른 업체. 첫 글자를 치면 아래에 후보(P), Enter 로 맨 위(또는 화살표로 고른 것)가 붙음. 띄어 쓰거나 이어서 써서 이름과 달라지면 후보가 사라져 Enter 는 그냥 넣기 */
+ const B=$('#tdk');let bk='',P=null,off='',cmp=0,gd=null;
+ const setB=n=>{bk=n||'';B.textContent=coS(bk);B.title=bk;B.hidden=!bk;if(bk)LS.set('sr_tdraftk',bk);else LS.del('sr_tdraftk');tdFit()},
+  pX=()=>{if(P){P.el.remove();P=null}},pOn=i=>{P.i=(i+P.A.length)%P.A.length;[...P.el.children].forEach((b,k)=>{b.classList.toggle('on',k===P.i);b.setAttribute('aria-selected',k===P.i)})},
+  pShow=()=>{const q=I.value,A=bk||!q||/\s/.test(q)||q.length>24||q===off||document.activeElement!==I?[]:coHit(q);if(q!==off)off='';if(!A.length){pX();return}
+   if(!P){const el=document.createElement('div');el.className='tm cp';el.setAttribute('role','listbox');document.body.appendChild(el);P={el};el.addEventListener('mousedown',e=>{e.preventDefault();const b=e.target.closest('.tm-i');if(b&&!e.button)pick(P.A[+b.dataset.i])})}
+   P.A=A;P.el.innerHTML=A.map((o,i)=>`<button type="button" tabindex="-1" role="option" class="tm-i" data-i="${i}"><span class="tm-t">${esc(o.n)}</span></button>`).join('');pOn(0);
+   const r=I.closest('.td-i').getBoundingClientRect(),x=I.getBoundingClientRect().left;P.el.style.left=Math.min(x-9,innerWidth-P.el.offsetWidth-8)+'px';P.el.style.top=r.bottom+4+'px'},
+  /* 한글 조합이 안 끝났으면 끝난 뒤에. gd = 비운 직후 조합하던 글자가 다시 들어오면 지움 */
+  pick=o=>{if(cmp){I.addEventListener('compositionend',()=>setTimeout(()=>pick(o)),{once:true});return}gd={v:I.value.slice(-1),t:Date.now()};pX();I.value='';setB(o.n);inp()};
+ I.addEventListener('compositionstart',()=>cmp=1);I.addEventListener('compositionend',()=>cmp=0);
+ I.addEventListener('blur',pX);addEventListener('resize',pX);
  const commit=()=>{const V=parse(I.value);if(!V.length)return;
-  snap();const k=S.tasks.findIndex(t=>t.c===TD),b=uid(),N=[],up=[];V.forEach((v,i)=>{while(up.length&&up[up.length-1].d>=v.d)up.pop();const t=Object.assign(tdMk(v.t,i?(up[up.length-1]||{t:N[0]}).t:null),{id:b+i});N.push(t);up.push({d:i?v.d:-1,t})});S.tasks.splice(k<0?S.tasks.length:k,0,...N);last=N[0].id;I.value='';LS.del('sr_tdraft');L.scrollTop=0;render()};
- I.addEventListener('keydown',e=>{const f=fk(e);if(f){key(e,()=>iLv(f));return}if(e.key==='Enter'&&(e.altKey||e.shiftKey)){key(e,iNl);return}
+  snap();const k=S.tasks.findIndex(t=>t.c===TD),b=uid(),N=[],up=[];V.forEach((v,i)=>{while(up.length&&up[up.length-1].d>=v.d)up.pop();const t=Object.assign(tdMk(v.t,i?(up[up.length-1]||{t:N[0]}).t:null),{id:b+i});N.push(t);up.push({d:i?v.d:-1,t})});S.tasks.splice(k<0?S.tasks.length:k,0,...N);N[0].co=bk;last=N[0].id;I.value='';LS.del('sr_tdraft');pX();setB('');L.scrollTop=0;render()};
+ I.addEventListener('keydown',e=>{if(P&&!e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){const c=e.key==='Process'?e.code:e.key;
+   if(c==='Enter'||c==='NumpadEnter'){const o=P.A[P.i];key(e,()=>{if(P||cmp)pick(o)});return}
+   if(c==='ArrowDown'||c==='ArrowUp'){key(e,()=>{if(P)pOn(P.i+(c==='ArrowDown'?1:-1))});return}
+   if(c==='Escape'){e.preventDefault();e.stopPropagation();off=I.value;pX();return}}
+  if(e.key==='Backspace'&&bk&&!I.value&&!e.isComposing){e.preventDefault();setB('');return}
+  const f=fk(e);if(f){key(e,()=>iLv(f));return}if(e.key==='Enter'&&(e.altKey||e.shiftKey)){key(e,iNl);return}
   if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.blur();return}
   if(e.key==='Backspace'&&I.selectionStart===I.selectionEnd){const c=I.selectionStart,m=/\n\t+(?:└ | {3})$/.exec(I.value.slice(0,c));if(m){e.preventDefault();I.setRangeText('',c-m[0].length,c,'end');inp()}return}
   if(e.key==='Enter'){e.preventDefault();iEnt()}});
  $('#tde').addEventListener('click',e=>{e.preventDefault();tdEd=!tdEd;render()});
  L.addEventListener('pointerdown',e=>{const h=e.target.closest('.td-d');if(!h||e.button>0)return;e.preventDefault();if(L.contains(document.activeElement))document.activeElement.blur();tdDrag(h.closest('.td-u'),e)});
  /* Enter 안 누른 글도 새로 고침 · 새 버전 때 남게 */
- I.value=LS.get('sr_tdraft','')||'';I.addEventListener('input',()=>{tdFit();if(I.value)LS.set('sr_tdraft',I.value);else LS.del('sr_tdraft')});
+ setB(LS.get('sr_tdraftk','')||'');I.value=LS.get('sr_tdraft','')||'';I.addEventListener('input',()=>{if(gd&&I.value){if(Date.now()-gd.t<200&&I.value===gd.v&&!cmp)I.value='';gd=null}tdFit();pShow();if(I.value)LS.set('sr_tdraft',I.value);else LS.del('sr_tdraft')});
  L.addEventListener('mousedown',e=>{if(e.button||!e.target.classList.contains('td-f'))return;e.preventDefault();const x=e.target.querySelector('.td-t'),r=document.createRange(),s=getSelection();x.focus();r.selectNodeContents(x);r.collapse(false);s.removeAllRanges();s.addRange(r)});
- L.addEventListener('click',e=>{if(e.target.closest('.td-c')){coBox();return}const x=e.target.closest('.td-x');if(!x)return;const t=T(idOf(x));if(!t)return;const D=[t,...tdDesc(t)];snap();S.tasks=S.tasks.filter(y=>!D.includes(y));render();if(D.length>1)toastMsg(`하위 할 일 ${D.length-1}개도 함께 삭제했습니다. 되돌리기 Ctrl+Z`)});
+ L.addEventListener('click',e=>{const cb=e.target.closest('.td-c');if(cb){coMenu(cb,idOf(cb));return}const x=e.target.closest('.td-x');if(!x)return;const t=T(idOf(x));if(!t)return;const D=[t,...tdDesc(t)];snap();S.tasks=S.tasks.filter(y=>!D.includes(y));render();if(D.length>1)toastMsg(`하위 할 일 ${D.length-1}개도 함께 삭제했습니다. 되돌리기 Ctrl+Z`)});
  /* 줄에서: n = 누른 단계(0 = Enter, 같은 단계). 있던 건(1, 2 …)을 고치고 Enter 는 저장만 */
  const home=()=>I.focus({preventScroll:true}),rLv=(x,n)=>{if(!x.isConnected)return;const t=T(idOf(x)),v=txt(x);if(!t)return;const nw=tdNew&&tdNew.id===String(t.id)?tdNew:null,m=tdPar(t);let d=0;for(let q=m;q&&d<20;q=tdPar(q))d++;
   if(n===1||!v&&!nw||!v&&!n){x.blur();if(n===1||nw)home();return}if(!n&&!d){x.blur();return}
@@ -363,7 +407,7 @@ function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.
  L.addEventListener('mousedown',e=>{if(e.button===2)e.preventDefault()});
  L.addEventListener('contextmenu',e=>{const r=e.target.closest('.td-r');if(!r)return;e.preventDefault();e.stopPropagation();if(L.contains(document.activeElement))document.activeElement.blur();if(T(idOf(r)))tdMenu(r,e.clientX,e.clientY)})}
 /* 적는 칸은 줄 수만큼 길어짐 */
-function tdFit(){const I=$('#tdi'),big=view==='today';I.placeholder=big?'할 일을 적고 Enter · F2 하위 · F3 하하위 · F1 새 할 일':'할 일을 적고 Enter';I.style.height='auto';I.style.height=Math.min(I.scrollHeight,big?262:128)+'px'}
+function tdFit(){const I=$('#tdi'),big=view==='today';I.placeholder=!$('#tdk').hidden?'내용을 적고 Enter':big?'할 일을 적고 Enter · F2 하위 · F3 하하위 · F1 새 할 일':'할 일을 적고 Enter';I.style.height='auto';I.style.height=Math.min(I.scrollHeight,big?262:128)+'px'}
 /* 오늘 임시 순서 바꾸기: 잡은 줄이 손을 따라오고 다른 줄이 비켜남. 칸 위 · 아래 끝에 대면 칸 안에서 스크롤 */
 function tdDrag(r,ev){const L=$('#tdl'),G=r.parentElement,b=r.getBoundingClientRect(),dy=ev.clientY-b.top,g=r.cloneNode(true),ids=()=>[...G.children].map(x=>x.dataset.u),up0=G.classList.contains('td-ks')?G.previousElementSibling.querySelector('.td-n').textContent+'-':'',num=(L,h)=>[...L.children].forEach((x,i)=>{x.querySelector('.td-n').textContent=h+(i+1);const k=x.querySelector('.td-ks');if(k)num(k,h+(i+1)+'-')}),o0=ids().join();
  g.classList.add('td-g');Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px'});document.body.append(g);r.classList.add('td-p');document.body.classList.add('drag');dragging=true;let y=ev.clientY;
@@ -414,7 +458,7 @@ function setF(id,f,v){const c=S.cases.find(x=>x.id===id);if(!c||v===null)return 
 /* 목록에서 고치기: 모델 칸 → Enter → PO 번호 칸 → Enter → 할 일 칸 */
 function edRow(id,f,flow){const e=[...document.querySelectorAll('.sl .sl-p')].find(x=>x.dataset.own===id),h=e&&e.querySelector(`[data-le="${f}"]`),c=S.cases.find(x=>x.id===id);if(!h||!c)return;e.scrollIntoView({block:'nearest'});
  inl(h,fval(SL.parts(c),f),FPH[f],(v,next)=>{setF(id,f,v);render();if(next&&flow&&f==='n')edRow(id,'s',1);else if(next)$('#qa').focus({preventScroll:true})})}
-function edCo(host,k){const R=SL.tree(S.cases).find(x=>x.k===k);if(!R)return;inl(host,R.n,FPH.co,v=>{if(v&&v!==R.n){snap();R.L.forEach(x=>{const c=S.cases.find(y=>y.id===x.id);if(!c)return;const p=SL.parts(c);c.n=p.rest;c.co=v});const nk=SL.key(v);alL().forEach(t=>{if(SL.key(t.t)===k)t.t=v});if(slFd[k]){delete slFd[k];slFd[nk]=1;LS.set('sr_fold',slFd)}if(selCo===k)selCo=nk}render()})}
+function edCo(host,k){const R=SL.tree(S.cases).find(x=>x.k===k);if(!R)return;inl(host,R.n,FPH.co,v=>{if(v&&v!==R.n){snap();R.L.forEach(x=>{const c=S.cases.find(y=>y.id===x.id);if(!c)return;const p=SL.parts(c);c.n=p.rest;c.co=v});const nk=SL.key(v);alL().forEach(t=>{if(SL.key(t.t)===k)t.t=v});S.tasks.forEach(t=>{if(t.co&&SL.key(t.co)===k)t.co=v});if(slFd[k]){delete slFd[k];slFd[nk]=1;LS.set('sr_fold',slFd)}if(selCo===k)selCo=nk}render()})}
 function newPo(co){snap();const id='c'+uid().toString(36),k=SL.key(co),c={id,co,n:'',s:'',cur:0,notes:{}};let at=-1;S.cases.forEach((x,i)=>{if(SL.key(SL.parts(x).co)===k)at=i});if(at<0)S.cases.push(c);else S.cases.splice(at+1,0,c);
  S.sel=id;view='case';pg=0;edit=null;delete slFd[k];slSec=0;render();edRow(id,'n',1)}
 function addCo(){slSec=0;slAdd=1;sideR();const h=$('#sl-newco');h.scrollIntoView({block:'nearest'});inl(h,'',FPH.co+' 적고 Enter',(v,next)=>{slAdd=0;if(v)newPo(v);else render()})}
@@ -788,5 +832,5 @@ function checkVer(){if(location.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)
 ['pointerdown','keydown','wheel','touchstart'].forEach(k=>addEventListener(k,()=>{vAct=Date.now();vHand=1},{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)vHid=Date.now();else{vAway=vHid?Date.now()-vHid:0;vHid=0;vHand=0;checkVer()}});
 setInterval(checkVer,120000);addEventListener('focus',checkVer);
-hInit();vOnce();checkVer();
+hInit();vOnce();checkVer();coHash();
 }
