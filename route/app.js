@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=48;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=49;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -49,7 +49,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  45:['[오늘 임시]에 업체 이름의 첫 글자만 치시면 바로 아래에 업체가 나옵니다. 그때 Enter를 누르시면 앞에 업체 명패가 붙고, 이어서 내용을 적으시면 됩니다. 후보가 여럿이면 위아래 화살표로 고르실 수 있습니다','업체를 고르지 않고 계속 적으시면 명패 없이 적으신 글만 들어갑니다. 글에서 업체를 저절로 찾아 붙이지 않습니다','명패를 잘못 붙이셨으면 내용이 빈 상태에서 Backspace를 누르시면 떨어집니다. 이미 넣으신 줄은 명패를 누르시면 바꾸거나 떼실 수 있습니다'],
  46:['[오늘 임시]에서 업체 이름이나 부르는 말을 끝까지 적고 스페이스바를 누르시면 앞에 명패가 붙습니다. 앞 글자만 적으셨을 때는 붙지 않습니다','Enter를 누르시면 적으신 글이 바로 확정됩니다. 아래에 나온 업체는 아래 화살표로 고르고 Enter를 누르시거나 마우스로 누르시면 붙습니다','명패가 필요 없으시면 붙은 직후 Backspace를 누르시면 됩니다. 명패가 떨어지고 적으신 글자가 돌아옵니다'],
  47:['[오늘 임시] 목록 오른쪽 위에 [정렬]을 만들었습니다. 업체별로 모으거나 완료한 것을 위로 올리실 수 있습니다','정렬하셔도 직접 놓으신 순서는 그대로 남습니다. [정렬]에서 [내가 놓은 순서]를 누르시면 돌아옵니다'],
- 48:['[오늘 임시]를 정렬해 두셔도 새로 적으신 할 일은 맨 위에 쌓입니다. 같은 정렬을 다시 누르시면 새 할 일도 제자리로 들어갑니다']};
+ 48:['[오늘 임시]를 정렬해 두셔도 새로 적으신 할 일은 맨 위에 쌓입니다. 같은 정렬을 다시 누르시면 새 할 일도 제자리로 들어갑니다'],
+ 49:['[오늘 임시]에 이미 적어 두신 할 일도, 글 맨 앞에 업체 이름이나 부르는 말을 적고 스페이스바를 누르시면 명패가 붙습니다. 이미 다른 명패가 있으면 바뀝니다. 바로 Backspace를 누르시면 되돌아갑니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
@@ -420,12 +421,26 @@ function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.
   let clean=v===t.t;if(nw){t.t=v;tdNew=null;snap();clean=true}else{snap();t.t=v}
   tdLv(t,n?n-1:d,clean)};
  L.addEventListener('keydown',e=>{const x=e.target.closest('.td-t');if(!x)return;
+  if(rb&&String(rb.id)===idOf(x)&&e.key==='Backspace'&&!e.isComposing&&!e.ctrlKey&&!e.metaKey){e.preventDefault();rUn();return}if(!/^(Shift|Control|Alt|Meta|HangulMode|HanjaMode)$/.test(e.key))rb=null;
   const f=fk(e);if(f){key(e,()=>rLv(x,f));return}if(e.key==='Enter'&&(e.altKey||e.shiftKey)){key(e,()=>document.execCommand('insertLineBreak'));return}
   if(e.isComposing||e.keyCode===229)return;
   if(e.key==='Enter'){e.preventDefault();rLv(x,0)}else if(e.key==='Escape'){const t=T(idOf(x));if(t)x.textContent=t.t;x.blur()}});
+ /* 적어 둔 줄의 글 맨 앞에 이름을 다 치고 스페이스 = 명패(12/30 16:35 승훈 "이미 있는 글에 맨 앞에 커서 놓고 글파 스페이스 한칸 띄우면 글파 마크 떠야지"). 하위 줄은 명패가 없어 그냥 글자.
+  * rb = 막 붙인 것(바로 Backspace 면 되돌림) · ro = 되돌린 이름(그 줄에서 다시 안 붙게) */
+ let rb=null,ro='';
+ const car=(x,n)=>{const r=document.createRange(),k=x.firstChild,s=getSelection();if(k&&k.nodeType===3)r.setStart(k,Math.min(n,k.length));else r.setStart(x,0);r.collapse(true);s.removeAllRanges();s.addRange(r)},
+  rGo=(id,v,n)=>{tdFoc(id);const x=L.querySelector(`[data-td="${id}"] .td-t`);if(x){x.textContent=v;car(x,n)}},
+  rCo=x=>{const s=getSelection(),t=x.isConnected&&T(idOf(x));if(!t||tdPar(t)||!s.isCollapsed||!s.rangeCount||!x.contains(s.anchorNode))return;
+   const a=document.createRange();a.selectNodeContents(x);a.setEnd(s.anchorNode,s.anchorOffset);const m=/^(\S+)[ \u00a0\u3000]$/.exec(a.toString());if(!m||a.cloneContents().querySelector('br,div')||ro===t.id+'|'+m[1])return;const o=coIs(m[1]);if(!o)return;
+   const z=document.createRange(),d=document.createElement('div');z.selectNodeContents(x);z.setStart(s.anchorNode,s.anchorOffset);d.append(z.cloneContents());const full=txt(d),h=/^(\S+?)\s*[:：]\s*(?=\S)/.exec(full),v=t.co===undefined?full.slice(tdCo({t:full},coDict()).px||(h&&coIs(h[1])?h[0].length:0)):full,g=x.closest('.td-gp').dataset.g;
+   if(view==='today'&&!(tdH&&tdH.id===String(t.id)))tdH={id:String(t.id),g,k:tdKey(t)};
+   const b={id:t.id,q:m[1],full,co:t.co,t:t.t};snap();b.n=undo.length;t.co=o.n;if(v)t.t=v;rGo(t.id,v,0);rb=b},
+  rUn=()=>{const b=rb,t=T(b.id);rb=null;if(!t)return;if(undo.length===b.n)undo.pop();else snap();if(b.co===undefined)delete t.co;else t.co=b.co;t.t=b.t;ro=b.id+'|'+b.q;rGo(b.id,b.q+b.full,b.q.length)};
+ L.addEventListener('input',e=>{const x=e.target.closest('.td-t');if(!x)return;rb=null;if(!/[ \u00a0\u3000]$/.test(e.data||''))return;if(e.isComposing)x.addEventListener('compositionend',()=>setTimeout(()=>rCo(x)),{once:true});else rCo(x)});
+ L.addEventListener('mousedown',()=>{rb=null});
  L.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,line(e.clipboardData.getData('text/plain')))});
  /* 여기서 바로 다시 그리면 옆 줄 ✕ 를 누르던 클릭이 사라지므로, 저장만 하고 그리기는 잠시 뒤에(needR) */
- L.addEventListener('focusout',e=>{const x=e.target.closest('.td-t');if(!x||tdMv||!x.isConnected)return;const t=T(idOf(x)),v=txt(x),nw=t&&tdNew&&tdNew.id===String(t.id)?tdNew:null;
+ L.addEventListener('focusout',e=>{const x=e.target.closest('.td-t');if(!x||tdMv||!x.isConnected)return;rb=null;ro='';const t=T(idOf(x)),v=txt(x),nw=t&&tdNew&&tdNew.id===String(t.id)?tdNew:null;
   if(nw){tdNew=null;if(v){t.t=v;x.textContent=v}else{S.tasks=S.tasks.filter(y=>y!==t);if(nw.n===undo.length)undo.pop()}dirty=true;save();needR=1;return}
   if(t&&!v&&tdKids(t).length){x.textContent=t.t;return}
   if(!t||v===t.t){if(t)x.textContent=t.t;return}
