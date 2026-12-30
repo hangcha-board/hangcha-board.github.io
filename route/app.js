@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=47;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=48;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -48,7 +48,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  44:['[오늘 임시]에 적으시다가 F2를 누르시면 하위(1-1), F3을 누르시면 하하위(1-1-1) 칸이 열립니다. Enter는 같은 단계의 다음 칸이고, F1은 지금까지 적으신 것을 목록에 넣고 새 할 일로 돌아갑니다','이미 적으신 줄도 누르시고 F2, F3을 누르시면 그 아래에 이어서 적으실 수 있습니다','Alt+Enter는 같은 할 일 안에서 줄만 바꿉니다','하위 할 일은 하나씩 체크하실 수 있고, 모두 체크하시면 위의 할 일도 끝난 것으로 바뀝니다. 지금 하실 순서는 굵게 보입니다'],
  45:['[오늘 임시]에 업체 이름의 첫 글자만 치시면 바로 아래에 업체가 나옵니다. 그때 Enter를 누르시면 앞에 업체 명패가 붙고, 이어서 내용을 적으시면 됩니다. 후보가 여럿이면 위아래 화살표로 고르실 수 있습니다','업체를 고르지 않고 계속 적으시면 명패 없이 적으신 글만 들어갑니다. 글에서 업체를 저절로 찾아 붙이지 않습니다','명패를 잘못 붙이셨으면 내용이 빈 상태에서 Backspace를 누르시면 떨어집니다. 이미 넣으신 줄은 명패를 누르시면 바꾸거나 떼실 수 있습니다'],
  46:['[오늘 임시]에서 업체 이름이나 부르는 말을 끝까지 적고 스페이스바를 누르시면 앞에 명패가 붙습니다. 앞 글자만 적으셨을 때는 붙지 않습니다','Enter를 누르시면 적으신 글이 바로 확정됩니다. 아래에 나온 업체는 아래 화살표로 고르고 Enter를 누르시거나 마우스로 누르시면 붙습니다','명패가 필요 없으시면 붙은 직후 Backspace를 누르시면 됩니다. 명패가 떨어지고 적으신 글자가 돌아옵니다'],
- 47:['[오늘 임시] 목록 오른쪽 위에 [정렬]을 만들었습니다. 업체별로 모으거나 완료한 것을 위로 올리실 수 있습니다','정렬하셔도 직접 놓으신 순서는 그대로 남습니다. [정렬]에서 [내가 놓은 순서]를 누르시면 돌아옵니다']};
+ 47:['[오늘 임시] 목록 오른쪽 위에 [정렬]을 만들었습니다. 업체별로 모으거나 완료한 것을 위로 올리실 수 있습니다','정렬하셔도 직접 놓으신 순서는 그대로 남습니다. [정렬]에서 [내가 놓은 순서]를 누르시면 돌아옵니다'],
+ 48:['[오늘 임시]를 정렬해 두셔도 새로 적으신 할 일은 맨 위에 쌓입니다. 같은 정렬을 다시 누르시면 새 할 일도 제자리로 들어갑니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
@@ -266,17 +267,19 @@ function tdAdd(m,v,at,clean,from){const K=tdKids(m),k=tdMk(v,m),a=at===0?m:at||K
 /* 다시 그리고 그 줄에 커서. 그리는 동안 옛 칸에서 나는 focusout 은 무시(tdMv) */
 let tdMv=0;function tdFoc(id){dirty=true;tdMv=1;render();tdMv=0;const e=document.querySelector(`#tdl [data-td="${id}"] .td-t`);if(!e)return;e.focus({preventScroll:true});const s=getSelection(),r=document.createRange();r.selectNodeContents(e);r.collapse(false);s.removeAllRanges();s.addRange(r);e.closest('.td-r').scrollIntoView({block:'nearest'})}
 /* 정렬(12/30 15:53 승훈 "우측에 그냥 정렬 만들자 업체별 이런 식으로"): '' 내가 놓은 순서 · co 업체별(이름순, 업체 없음은 맨 아래) · dn 완료한 것 위로.
- * 보여 줄 때만 바꾸고 저장된 순서는 그대로. 맨 위 할 일(건) 단위라 하위는 같이 움직임. 정렬한 채로 끌면 보이는 순서가 내 순서가 됨(tdDrag) */
-let tdSo=LS.get('sr_tdso','')||'',tdRl=null,soWas=false;const SOS=[['','내가 놓은 순서'],['co','업체별'],['dn','완료한 것 위로']];
-const tdKey=(t,D)=>tdSo==='co'?coS(tdCo(t,D||coDict()).n).toLowerCase():tdSo==='dn'?!!t.dn:'';
+ * 보여 줄 때만 바꾸고 저장된 순서는 그대로. 맨 위 할 일(건) 단위라 하위는 같이 움직임. 정렬한 채로 끌면 보이는 순서가 내 순서가 됨(tdDrag).
+ * 정렬을 누른 뒤에 생긴 줄(tdSk 에 없는 것)은 다시 누를 때까지 맨 위에 쌓임(12/30 16:31 승훈 "정렬을 했어도 새로운 줄을 추가하면 제일 위에 쌓여야지") */
+let tdSo=LS.get('sr_tdso','')||'',tdSk=null,tdRl=null,soWas=false;const SOS=[['','내가 놓은 순서'],['co','업체별'],['dn','완료한 것 위로']];
+const tdIds=()=>S.tasks.filter(t=>t.c===TD).map(t=>String(t.id)),soMark=()=>{tdSk=new Set(tdIds());LS.set('sr_tdsk',[...tdSk])};
+const tdKey=(t,D)=>tdSo&&tdSk&&!tdSk.has(String(t.id))?null:tdSo==='co'?coS(tdCo(t,D||coDict()).n).toLowerCase():tdSo==='dn'?!!t.dn:'';
 const tdHeld=t=>!!tdH&&String(tdTop(T(tdH.id)||{}).id)===String(t.id);
-function tdSort(V){if(!tdSo)return V;const D=tdSo==='co'?coDict():null,M=new Map(V.map(t=>[t,tdHeld(t)?tdH.k:tdKey(t,D)]));
- return V.slice().sort((a,b)=>{const x=M.get(a),y=M.get(b);return tdSo==='dn'?y-x:(!x)-(!y)||x.localeCompare(y,'ko')})}
-function soSet(v){tdSo=v;if(v)LS.set('sr_tdso',v);else LS.del('sr_tdso');tdH=null}
+function tdSort(V){if(!tdSo)return V;if(!tdSk){const k=LS.get('sr_tdsk',null);if(Array.isArray(k))tdSk=new Set(k);else soMark()}const D=tdSo==='co'?coDict():null,M=new Map(V.map(t=>[t,tdHeld(t)?tdH.k:tdKey(t,D)]));
+ return V.slice().sort((a,b)=>{const x=M.get(a),y=M.get(b);return x===null||y===null?(x!==null)-(y!==null):tdSo==='dn'?y-x:(!x)-(!y)||x.localeCompare(y,'ko')})}
+function soSet(v){tdSo=v;if(v){LS.set('sr_tdso',v);soMark()}else{LS.del('sr_tdso');LS.del('sr_tdsk');tdSk=null}tdH=null}
 function soMenu(b){if(soWas){soWas=false;return}closeCM();const r=b.getBoundingClientRect(),m=document.createElement('div');m.id='cm';m.className='tmw';
  m.innerHTML=`<div class="tm cp so" role="menu">${SOS.map(([k,n])=>`<button type="button" class="tm-i${k===tdSo?' on':''}" role="menuitemradio" aria-checked="${k===tdSo}" data-k="${k}"><span class="tm-t">${n}</span></button>`).join('')}</div>`;document.body.appendChild(m);
  const q=m.firstChild;q.style.left=Math.max(8,r.right-q.offsetWidth)+'px';q.style.top=r.bottom+4+'px';
- q.addEventListener('click',e=>{const x=e.target.closest('.tm-i');if(!x)return;e.stopPropagation();closeCM();if(x.dataset.k===tdSo)return;soSet(x.dataset.k);$('#tdl').scrollTop=0;render()})}
+ q.addEventListener('click',e=>{const x=e.target.closest('.tm-i');if(!x)return;e.stopPropagation();closeCM();if(!x.dataset.k&&!tdSo)return;soSet(x.dataset.k);$('#tdl').scrollTop=0;render()})}
 const tdShow=t=>tdH&&String(tdTop(T(tdH.id)||{}).id)===String(t.id)?tdH.g:tdG(tdRep(t));
 document.addEventListener('pointerdown',e=>{if(view!=='today')return;soWas=!!(e.target.closest&&e.target.closest('.td-so')&&document.querySelector('#cm .so'));const r=e.target.closest&&e.target.closest('#tdl .td-r');if(r&&!(tdH&&tdH.id===r.dataset.td))tdH={id:r.dataset.td,g:r.closest('.td-gp').dataset.g,k:tdKey(tdTop(T(r.dataset.td)||{}))}},true);
 document.addEventListener('pointermove',e=>{if(!tdH||e.buttons||dragging||WB||DP&&DP.el.classList.contains('on')||document.getElementById('cm'))return;const r=e.target.closest&&e.target.closest('.td-r');if(r&&r.dataset.td===tdH.id||$('#tdl').contains(document.activeElement))return;
@@ -392,7 +395,7 @@ function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.
  I.addEventListener('compositionstart',()=>cmp=1);I.addEventListener('compositionend',()=>cmp=0);
  I.addEventListener('blur',pX);addEventListener('resize',pX);
  const commit=()=>{const V=parse(I.value);if(!V.length)return;
-  snap();const k=S.tasks.findIndex(t=>t.c===TD),b=uid(),N=[],up=[];V.forEach((v,i)=>{while(up.length&&up[up.length-1].d>=v.d)up.pop();const t=Object.assign(tdMk(v.t,i?(up[up.length-1]||{t:N[0]}).t:null),{id:b+i});N.push(t);up.push({d:i?v.d:-1,t})});S.tasks.splice(k<0?S.tasks.length:k,0,...N);N[0].co=bk;last=N[0].id;I.value='';LS.del('sr_tdraft');pX();setB('');L.scrollTop=0;render();if(tdSo&&view==='today'){const r=L.querySelector(`[data-td="${last}"]`);if(r){r.classList.add('mvd');r.scrollIntoView({block:'nearest'})}}};
+  snap();const k=S.tasks.findIndex(t=>t.c===TD),b=uid(),N=[],up=[];V.forEach((v,i)=>{while(up.length&&up[up.length-1].d>=v.d)up.pop();const t=Object.assign(tdMk(v.t,i?(up[up.length-1]||{t:N[0]}).t:null),{id:b+i});N.push(t);up.push({d:i?v.d:-1,t})});S.tasks.splice(k<0?S.tasks.length:k,0,...N);N[0].co=bk;last=N[0].id;I.value='';LS.del('sr_tdraft');pX();setB('');L.scrollTop=0;render()};
  I.addEventListener('keydown',e=>{if(P&&!e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){const c=e.key==='Process'?e.code:e.key;
    if(P.i>=0&&(c==='Enter'||c==='NumpadEnter')){const o=P.A[P.i];key(e,()=>{if(P||cmp)pick(o)});return}
    if(c==='ArrowDown'||c==='ArrowUp'){key(e,()=>{if(!P)return;const n=P.A.length;pOn(c==='ArrowDown'?(P.i+1)%n:P.i>0?P.i-1:n-1)});return}
