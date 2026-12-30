@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=45;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=46;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -46,7 +46,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  42:['[오늘 임시] 화면은 줄 맨 왼쪽의 손잡이를 끌어 바로 순서를 바꾸실 수 있습니다. 번호는 끄는 동안 저절로 다시 매겨집니다','번호를 점 없이 1, 2, 3으로 보이게 했습니다','[오늘 임시] 화면의 [대기] · SENT · BY · 이름을 오른쪽으로 옮겨 제목 자리를 넓혔습니다'],
  43:['[오늘 임시]에 적으신 글에서 업체 이름을 알아보고 제목 앞에 보여 드립니다. 왼쪽 목록에 있는 업체이면 영어로 쓰셔도, 소리 나는 대로 한글로 쓰셔도 알아봅니다','사람 이름처럼 다르게 부르시는 말은 오른쪽 위 톱니 > [업체 이름 알아보기]에 한 번만 적어 주세요','[내가 처리할 차례]가 생겼습니다. 누르실 때마다 [쪼으기] → [대기] → [내가 처리할 차례]로 바뀝니다. PO 화면에서는 [내 차례]로 보입니다','[오늘 임시] 화면의 [쪼으기] · [대기] · [내가 처리할 차례]를 글이 끝나는 바로 뒤로 옮겼습니다'],
  44:['[오늘 임시]에 적으시다가 F2를 누르시면 하위(1-1), F3을 누르시면 하하위(1-1-1) 칸이 열립니다. Enter는 같은 단계의 다음 칸이고, F1은 지금까지 적으신 것을 목록에 넣고 새 할 일로 돌아갑니다','이미 적으신 줄도 누르시고 F2, F3을 누르시면 그 아래에 이어서 적으실 수 있습니다','Alt+Enter는 같은 할 일 안에서 줄만 바꿉니다','하위 할 일은 하나씩 체크하실 수 있고, 모두 체크하시면 위의 할 일도 끝난 것으로 바뀝니다. 지금 하실 순서는 굵게 보입니다'],
- 45:['[오늘 임시]에 업체 이름의 첫 글자만 치시면 바로 아래에 업체가 나옵니다. 그때 Enter를 누르시면 앞에 업체 명패가 붙고, 이어서 내용을 적으시면 됩니다. 후보가 여럿이면 위아래 화살표로 고르실 수 있습니다','업체를 고르지 않고 계속 적으시면 명패 없이 적으신 글만 들어갑니다. 글에서 업체를 저절로 찾아 붙이지 않습니다','명패를 잘못 붙이셨으면 내용이 빈 상태에서 Backspace를 누르시면 떨어집니다. 이미 넣으신 줄은 명패를 누르시면 바꾸거나 떼실 수 있습니다']};
+ 45:['[오늘 임시]에 업체 이름의 첫 글자만 치시면 바로 아래에 업체가 나옵니다. 그때 Enter를 누르시면 앞에 업체 명패가 붙고, 이어서 내용을 적으시면 됩니다. 후보가 여럿이면 위아래 화살표로 고르실 수 있습니다','업체를 고르지 않고 계속 적으시면 명패 없이 적으신 글만 들어갑니다. 글에서 업체를 저절로 찾아 붙이지 않습니다','명패를 잘못 붙이셨으면 내용이 빈 상태에서 Backspace를 누르시면 떨어집니다. 이미 넣으신 줄은 명패를 누르시면 바꾸거나 떼실 수 있습니다'],
+ 46:['[오늘 임시]에서 업체 이름이나 부르는 말을 끝까지 적고 스페이스바를 누르시면 앞에 명패가 붙습니다. 앞 글자만 적으셨을 때는 붙지 않습니다','Enter를 누르시면 적으신 글이 바로 확정됩니다. 아래에 나온 업체는 아래 화살표로 고르고 Enter를 누르시거나 마우스로 누르시면 붙습니다','명패가 필요 없으시면 붙은 직후 Backspace를 누르시면 됩니다. 명패가 떨어지고 적으신 글자가 돌아옵니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
@@ -292,6 +293,9 @@ function coHit(q){q=q.toLowerCase();const ko=/^[가-힣]*[가-힣ㄱ-ㅎ]$/.test
  const sc=o=>{const W=[o.n,coS(o.n),...o.x];if(W.some(w=>w.toLowerCase().startsWith(q)))return 0;if(!ko)return 9;
   if(W.some(w=>{const v=/[가-힣]/.test(w)?sndK(w.replace(/[^가-힣]/g,'')):sndE(w);return Q.some(z=>z&&v.startsWith(z))}))return 1;return W.some(w=>spl(w).startsWith(q))?2:9};
  return coAll().map(o=>[sc(o),o]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,8).map(a=>a[1])}
+/* 이름을 다 쳤는지: 이름 · 짧은 이름 · 부르는 말과 똑같거나, 영어 이름을 소리대로 다 쓴 한글 */
+function coIs(q){q=q.toLowerCase();const ko=/^[가-힣]+$/.test(q),W=o=>[o.n,coS(o.n),...o.x].map(w=>w.trim()),A=coAll();
+ return A.find(o=>W(o).some(w=>w.toLowerCase()===q))||ko&&A.find(o=>W(o).some(w=>w&&!/[가-힣]/.test(w)&&sndE(w)===sndK(q)))||null}
 /* 업체 칸 폭: 고를 수 있는 업체 가운데 가장 긴 짧은 이름에 맞춤(줄이 늘어도 안 흔들리게) */
 let coCv=null;const coW=N=>{const g=coCv||(coCv=document.createElement('canvas').getContext('2d'));g.font='600 13px '+getComputedStyle(document.body).fontFamily;return Math.min(156,Math.max(76,Math.ceil(Math.max(...N.map(n=>g.measureText(n).width)))+24))+'px'};
 /* 업체 이름 알아보기(v44 까지 적은 글만, 12/29 20:07 승훈 "이름을 인식해서 앞에 나오게"): 고르지 않고 글에서 찾음. 저장하지 않고 그릴 때마다 찾으므로 글이나 업체를 고치면 따라 바뀜.
@@ -333,7 +337,7 @@ addEventListener('hashchange',coHash);
 function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.map(c=>c.k)),ex=alL().filter(t=>!ks.has(SL.key(t.t))),of=k=>alL().filter(t=>SL.key(t.t)===k);
  const row=(i,k,n,x,id)=>`<div class="fb-r" data-k="${esc(k)}" data-al="${id||''}"><span class="no">${i+1}</span>${k?`<span><b>${esc(n)}</b></span>`:`<input data-f="t" value="${esc(n)}" placeholder="업체 이름" aria-label="업체 이름">`}<input data-f="x" value="${esc(x)}" placeholder="쉼표로 나누어 적기" aria-label="부르는 말"></div>`;
  const rows=C.map((c,i)=>row(i,c.k,c.n,of(c.k).map(t=>t.x).filter(Boolean).join(', '))).concat(ex.map((t,i)=>row(C.length+i,'',t.t,t.x,t.id)));rows.push(row(rows.length,'','',''));
- const box=vBox('업체 이름','[오늘 임시]에 첫 글자를 치시면 아래에 나오는 업체입니다. 부르는 말을 적어 두시면 그 말로도 나옵니다. 영어 이름을 소리 나는 대로 쓴 한글은 적지 않으셔도 됩니다.','<div class="fb-r fb-h"><span>번호</span><span>업체</span><span>부르는 말 (담당자 이름 등)</span></div>'+rows.join(''),'닫기');box.classList.add('fb','co');
+ const box=vBox('업체 이름','[오늘 임시]에 업체 이름이나 부르는 말을 적고 스페이스바를 누르시면 앞에 명패가 붙습니다. 두 글자 이상만 됩니다.','<div class="fb-r fb-h"><span>번호</span><span>업체</span><span>부르는 말 (담당자 이름 등)</span></div>'+rows.join(''),'닫기');box.classList.add('fb','co');
  box.addEventListener('input',e=>{const r=e.target.closest('.fb-r');if(!r)return;const v=f=>{const i=r.querySelector(`[data-f="${f}"]`);return i?i.value.trim():''};if(rec)dirty=true;else{snap();rec=1}
   const k=r.dataset.k;let L=k?of(k):alL().filter(t=>String(t.id)===r.dataset.al),t=L[0];const n=k?C.find(c=>c.k===k).n:v('t'),x=v('x');
   if(k?!x:!n&&!x)S.tasks=S.tasks.filter(y=>!L.includes(y));
@@ -358,25 +362,26 @@ function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.
   iEnt=()=>{const o=cur();if(!o.d)commit();else if(o.emp){drop(o);commit()}else nl(o,o.d)},
   iNl=()=>{const o=at();put('\n'+(o.d?'\t'.repeat(o.d)+'   ':''))},
   parse=v=>{const A=[];v.split('\n').forEach(l=>{const m=SB.exec(l);if(m||!A.length)A.push({d:m?m[1].length:0,t:m?l.slice(m[0].length):l});else A[A.length-1].t+='\n'+l});return A.map(a=>({d:a.d,t:ml(a.t)})).filter(a=>a.t)};
- /* 명패: bk = 고른 업체. 첫 글자를 치면 아래에 후보(P), Enter 로 맨 위(또는 화살표로 고른 것)가 붙음. 띄어 쓰거나 이어서 써서 이름과 달라지면 후보가 사라져 Enter 는 그냥 넣기 */
- const B=$('#tdk');let bk='',P=null,off='',cmp=0,gd=null;
- const setB=n=>{bk=n||'';B.textContent=coS(bk);B.title=bk;B.hidden=!bk;if(bk)LS.set('sr_tdraftk',bk);else LS.del('sr_tdraftk');tdFit()},
-  pX=()=>{if(P){P.el.remove();P=null}},pOn=i=>{P.i=(i+P.A.length)%P.A.length;[...P.el.children].forEach((b,k)=>{b.classList.toggle('on',k===P.i);b.setAttribute('aria-selected',k===P.i)})},
+ /* 명패: bk = 고른 업체. 이름을 다 치고(coIs) 스페이스 = 명패. 앞 글자만 치고 스페이스는 그냥 빈칸. Enter 는 늘 확정이고, 아래 후보(P)를 화살표로 직접 고른 때만 명패(12/30 승훈).
+  * 스페이스는 눌린 키가 아니라 글자가 들어온 뒤에 봄(한글 조합 중이면 글자가 먼저 끝나고 빈칸이 들어옴). sp = 스페이스로 붙인 직후 Backspace 로 되살릴 글자 */
+ const B=$('#tdk');let bk='',P=null,off='',cmp=0,gd=null,sp='';
+ const setB=n=>{bk=n||'';sp='';B.textContent=coS(bk);B.title=bk;B.hidden=!bk;if(bk)LS.set('sr_tdraftk',bk);else LS.del('sr_tdraftk');tdFit()},
+  pX=()=>{if(P){P.el.remove();P=null}},pOn=i=>{P.i=i;[...P.el.children].forEach((b,k)=>{b.classList.toggle('on',k===P.i);b.setAttribute('aria-selected',k===P.i)})},
   pShow=()=>{const q=I.value,A=bk||!q||/\s/.test(q)||q.length>24||q===off||document.activeElement!==I?[]:coHit(q);if(q!==off)off='';if(!A.length){pX();return}
    if(!P){const el=document.createElement('div');el.className='tm cp';el.setAttribute('role','listbox');document.body.appendChild(el);P={el};el.addEventListener('mousedown',e=>{e.preventDefault();const b=e.target.closest('.tm-i');if(b&&!e.button)pick(P.A[+b.dataset.i])})}
-   P.A=A;P.el.innerHTML=A.map((o,i)=>`<button type="button" tabindex="-1" role="option" class="tm-i" data-i="${i}"><span class="tm-t">${esc(o.n)}</span></button>`).join('');pOn(0);
+   P.A=A;P.el.innerHTML=A.map((o,i)=>`<button type="button" tabindex="-1" role="option" class="tm-i" data-i="${i}"><span class="tm-t">${esc(o.n)}</span></button>`).join('');pOn(-1);
    const r=I.closest('.td-i').getBoundingClientRect(),x=I.getBoundingClientRect().left;P.el.style.left=Math.min(x-9,innerWidth-P.el.offsetWidth-8)+'px';P.el.style.top=r.bottom+4+'px'},
   /* 한글 조합이 안 끝났으면 끝난 뒤에. gd = 비운 직후 조합하던 글자가 다시 들어오면 지움 */
-  pick=o=>{if(cmp){I.addEventListener('compositionend',()=>setTimeout(()=>pick(o)),{once:true});return}gd={v:I.value.slice(-1),t:Date.now()};pX();I.value='';setB(o.n);inp()};
+  pick=(o,q)=>{if(cmp){I.addEventListener('compositionend',()=>setTimeout(()=>pick(o,q)),{once:true});return}const l=I.value.slice(-1);gd={v:q||/[가-힣ㄱ-ㅎ]/.test(l)?l:'',t:Date.now()};pX();I.value='';setB(o.n);inp();sp=q||''};
  I.addEventListener('compositionstart',()=>cmp=1);I.addEventListener('compositionend',()=>cmp=0);
  I.addEventListener('blur',pX);addEventListener('resize',pX);
  const commit=()=>{const V=parse(I.value);if(!V.length)return;
   snap();const k=S.tasks.findIndex(t=>t.c===TD),b=uid(),N=[],up=[];V.forEach((v,i)=>{while(up.length&&up[up.length-1].d>=v.d)up.pop();const t=Object.assign(tdMk(v.t,i?(up[up.length-1]||{t:N[0]}).t:null),{id:b+i});N.push(t);up.push({d:i?v.d:-1,t})});S.tasks.splice(k<0?S.tasks.length:k,0,...N);N[0].co=bk;last=N[0].id;I.value='';LS.del('sr_tdraft');pX();setB('');L.scrollTop=0;render()};
  I.addEventListener('keydown',e=>{if(P&&!e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){const c=e.key==='Process'?e.code:e.key;
-   if(c==='Enter'||c==='NumpadEnter'){const o=P.A[P.i];key(e,()=>{if(P||cmp)pick(o)});return}
-   if(c==='ArrowDown'||c==='ArrowUp'){key(e,()=>{if(P)pOn(P.i+(c==='ArrowDown'?1:-1))});return}
+   if(P.i>=0&&(c==='Enter'||c==='NumpadEnter')){const o=P.A[P.i];key(e,()=>{if(P||cmp)pick(o)});return}
+   if(c==='ArrowDown'||c==='ArrowUp'){key(e,()=>{if(!P)return;const n=P.A.length;pOn(c==='ArrowDown'?(P.i+1)%n:P.i>0?P.i-1:n-1)});return}
    if(c==='Escape'){e.preventDefault();e.stopPropagation();off=I.value;pX();return}}
-  if(e.key==='Backspace'&&bk&&!I.value&&!e.isComposing){e.preventDefault();setB('');return}
+  if(e.key==='Backspace'&&bk&&!I.value&&!e.isComposing){e.preventDefault();const q=sp;setB('');if(q){off=q;I.value=q;I.setSelectionRange(q.length,q.length);inp()}return}
   const f=fk(e);if(f){key(e,()=>iLv(f));return}if(e.key==='Enter'&&(e.altKey||e.shiftKey)){key(e,iNl);return}
   if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){I.blur();return}
   if(e.key==='Backspace'&&I.selectionStart===I.selectionEnd){const c=I.selectionStart,m=/\n\t+(?:└ | {3})$/.exec(I.value.slice(0,c));if(m){e.preventDefault();I.setRangeText('',c-m[0].length,c,'end');inp()}return}
@@ -384,7 +389,9 @@ function coBox(){let rec=0;const C=SL.tree(S.cases).filter(c=>c.n),ks=new Set(C.
  $('#tde').addEventListener('click',e=>{e.preventDefault();tdEd=!tdEd;render()});
  L.addEventListener('pointerdown',e=>{const h=e.target.closest('.td-d');if(!h||e.button>0)return;e.preventDefault();if(L.contains(document.activeElement))document.activeElement.blur();tdDrag(h.closest('.td-u'),e)});
  /* Enter 안 누른 글도 새로 고침 · 새 버전 때 남게 */
- setB(LS.get('sr_tdraftk','')||'');I.value=LS.get('sr_tdraft','')||'';I.addEventListener('input',()=>{if(gd&&I.value){if(Date.now()-gd.t<200&&I.value===gd.v&&!cmp)I.value='';gd=null}tdFit();pShow();if(I.value)LS.set('sr_tdraft',I.value);else LS.del('sr_tdraft')});
+ setB(LS.get('sr_tdraftk','')||'');I.value=LS.get('sr_tdraft','')||'';I.addEventListener('input',()=>{if(gd&&I.value){if(Date.now()-gd.t<200&&I.value===gd.v&&!cmp)I.value='';gd=null}if(I.value)sp='';
+  const m=P&&!bk&&/^(\S+)[ \u00a0\u3000]$/.exec(I.value),o=m&&coIs(m[1]);if(o){pick(o,m[1]);return}
+  tdFit();pShow();if(I.value)LS.set('sr_tdraft',I.value);else LS.del('sr_tdraft')});
  L.addEventListener('mousedown',e=>{if(e.button||!e.target.classList.contains('td-f'))return;e.preventDefault();const x=e.target.querySelector('.td-t'),r=document.createRange(),s=getSelection();x.focus();r.selectNodeContents(x);r.collapse(false);s.removeAllRanges();s.addRange(r)});
  L.addEventListener('click',e=>{const cb=e.target.closest('.td-c');if(cb){coMenu(cb,idOf(cb));return}const x=e.target.closest('.td-x');if(!x)return;const t=T(idOf(x));if(!t)return;const D=[t,...tdDesc(t)];snap();S.tasks=S.tasks.filter(y=>!D.includes(y));render();if(D.length>1)toastMsg(`하위 할 일 ${D.length-1}개도 함께 삭제했습니다. 되돌리기 Ctrl+Z`)});
  /* 줄에서: n = 누른 단계(0 = Enter, 같은 단계). 있던 건(1, 2 …)을 고치고 Enter 는 저장만 */
