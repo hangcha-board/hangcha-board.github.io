@@ -1,7 +1,7 @@
 {
 const ST=[['RFQ','사양(ERS) 받고 견적 요청'],['사양 검토·견적','사양서·비교표·견적서'],['PO','주문서 → 수주보고서'],['설계·제작','도면·FDS, 공장 제작'],['출하 검사·출하','출하 전 검사·운송장'],['운송·도착','통관, 수령 확인(POD)'],['설치 준비','날짜·인원·출입·매뉴얼'],['설치·시운전','반입·배관·전기·첫 운전'],['검수 완료','고객사 확인, 대금']];
 const N=i=>(i+1)+'.';
-const BUILD=52;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
+const BUILD=53;   /* 올릴 때마다 +1, route/ver.json 의 build 도 같이. NOTES 에 그 버전 바뀐 것 */
 const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브에 저장 · 전체 노선도 / 건 화면 탭','기한을 누르면 달력','글씨 전체 1px 키움'],
  2:['맨 위 입력창을 눈에 띄게','설정은 오른쪽 위 톱니 하나로(로그인 · 로그아웃 · 저장 상태 · 가져오기 · 내보내기)'],
  3:['기한 달력이 누른 버튼 바로 아래 작게 뜸'],
@@ -53,7 +53,8 @@ const NOTES={1:['노선도 웹앱 첫 판: 구글 로그인 · 내 드라이브�
  49:['[오늘 일정]에 이미 적어 두신 할 일도, 글 맨 앞에 업체 이름이나 부르는 말을 적고 스페이스바를 누르시면 명패가 붙습니다. 이미 다른 명패가 있으면 바뀝니다. 바로 Backspace를 누르시면 되돌아갑니다'],
  50:['[오늘 일정] 화면의 모양을 새로 정리했습니다. 적으시는 방법과 글쇠는 그대로입니다','목록 맨 위에 열 머리글(번호 · 업체 · 할 일 · SENT 보낸 날 · BY 받을 날 · 상대)이 생겼고, 목록을 내리셔도 위에 붙어 있습니다. [정렬]은 이 줄의 오른쪽 끝에 있습니다','하위 할 일은 가지 선과 조금 작은 글씨로 위 할 일 아래에 묶어 보여 드립니다','대기 정보가 없는 줄은 글이 줄 끝까지 이어져 화면이 좁아도 덜 꺾입니다','제목 줄 오른쪽에 글쇠 안내(Enter, F1 ~ F3, 스페이스바 명패, 오른쪽 클릭, Ctrl + Z)가 늘 보입니다','묶음 이름 옆에 완료한 개수가 보이고, 제목 옆에 오늘 날짜가 보입니다','새로 넣으신 할 일은 잠깐 옅게 표시됩니다. 체크 칸은 누르는 자리를 넓혔습니다','업체가 없는 줄에 마우스를 올리시면 [+ 업체]가 보이고, 누르시면 업체를 고르실 수 있습니다'],
  51:['[오늘 일정] 화면을 새 모양으로 바꿨습니다. 적어 두신 할 일과 글쇠, 기능은 그대로입니다','맨 위 검은 띠의 흰 칸에 할 일을 적으시면 됩니다. 띠 왼쪽에 오늘 날짜가 보입니다','[내가 할 일]과 [지켜보는 중]을 흰 판 두 장으로 나누고, 줄 사이 선을 없앴습니다. 마우스를 올린 줄만 옅게 표시됩니다','쪼을 차례가 있으면 [내가 할 일] 옆에 빨간 점으로 알려 드립니다','[정렬]은 맨 위 판의 오른쪽 위에 있습니다','글쇠 안내(Enter, F1 ~ F3 등)는 화면 맨 아래 한 줄로 옮겼습니다','줄 글씨를 한 단계 줄였습니다. 다른 탭은 그대로입니다'],
- 52:['[오늘 임시]의 이름을 [오늘 일정 To Do]로 바꿨습니다. 맨 위 탭, 화면 제목, 안내 글에 모두 같은 이름으로 나옵니다','이름만 바뀌었습니다. 쓰시는 방법과 적어 두신 할 일은 그대로입니다']};
+ 52:['[오늘 임시]의 이름을 [오늘 일정 To Do]로 바꿨습니다. 맨 위 탭, 화면 제목, 안내 글에 모두 같은 이름으로 나옵니다','이름만 바뀌었습니다. 쓰시는 방법과 적어 두신 할 일은 그대로입니다'],
+ 53:['맨 위에 [출하 달력] 탭을 만들었습니다. 확정된 출하만 적는 곳입니다. 달력에서 날짜를 누르시고 업체를 고르시면 됩니다','출하를 넣으시면 언제 누구에게 무엇을 물어볼지 출하일에서 거꾸로 세어 채워 드립니다. 날짜, 사람, 내용은 모두 누르면 바꾸실 수 있습니다','출하일을 바꾸시면 물어볼 날도 함께 옮겨집니다. 달력에서 출하를 끌어 다른 날짜에 놓으셔도 됩니다','물어볼 날이 되면 [오늘 일정] 맨 위 [출하 쪼기]에 사람별로 모아 보여 드립니다. 물어보셨으면 [물어봤음], 확인되셨으면 출하일 앞 네모를 누르세요','출하마다 제작과 검사, 운송사, 서류, 실제 출하, CRM 출하 요청서까지 어디까지 확인됐는지 볼 수 있습니다','적어 두신 할 일과 다른 화면은 그대로입니다']};
 const LAB={me:'내 차례',in:'대기',cu:'대기'};
 /* 상대가 어느 쪽인지 (12/29 08:48 승훈 "고객사인지 내부인지도 해 줘야지"): 화면 말은 내부 · 고객사. wu=1 = 아직 안 고름(w 는 예전 버전용으로 cu) */
 const ORG={me:'나',un:'안 고름',in:'내부',cu:'고객사'},wOrg=t=>t.w!=='me'&&t.wu?'un':t.w;
@@ -302,7 +303,7 @@ function todayR(){const L=$('#tdl'),A=S.tasks.filter(t=>t.c===TD&&!tdPar(t)),big
  const so=SOS.find(o=>o[0]===tdSo)||SOS[0];$('#tdd').textContent=big?dueTxt(iso(new Date())):'';
  const SO=`<button type="button" class="td-so${tdSo?' on':''}" aria-haspopup="menu" title="목록 정렬하기">정렬${tdSo?': '+(tdSo==='dn'?'완료 위로':so[1]):''}</button>`,CH='<div class="td-ch"><span class="c2">번호</span><span class="c4">업체</span><span class="c5">할 일</span><span class="c6"><i>SENT 보낸 날</i><i>BY 받을 날</i><i>상대</i></span></div>';
  let so1=1;const gp=(k,name,V)=>{V=tdSort(V);const n=V.filter(t=>!t.dn).length,d=V.length-n,l=k==='a'?V.filter(t=>!t.dn&&tdLate(tdRep(t))).length:0;return V.length?`<section class="td-pn" data-g="${k}" aria-label="${name}"><div class="td-ph"><div class="td-s">${name} <b>${n}</b>${l?`<em>쪼을 차례 ${l}</em>`:''}${d?`<i>완료 ${d}</i>`:''}</div>${so1--?SO:''}${CH}</div><div class="td-gp" data-g="${k}">${tdRows(V)}</div></section>`:''};
- L.innerHTML=!big?`<div class="td-gp">${tdRows(A)}</div>`:A.length?gp('a','내가 할 일',A.filter(t=>tdShow(t)==='a'))+gp('b','지켜보는 중',A.filter(t=>tdShow(t)==='b')):'<div class="td-0">적어 두신 할 일이 없습니다.<br>위 칸에 할 일을 적고 Enter를 누르시면 이 아래에 쌓입니다.</div>';
+ L.innerHTML=(big?shToday():'')+(!big?`<div class="td-gp">${tdRows(A)}</div>`:A.length?gp('a','내가 할 일',A.filter(t=>tdShow(t)==='a'))+gp('b','지켜보는 중',A.filter(t=>tdShow(t)==='b')):'<div class="td-0">적어 두신 할 일이 없습니다.<br>위 칸에 할 일을 적고 Enter를 누르시면 이 아래에 쌓입니다.</div>');
  /* 묶음이 바뀐 줄은 미끄러져 옮겨 가고 잠깐 표시. 안 보이는 데로 갔으면 글로 알림 */
  if(P.size){const R=[...L.querySelectorAll('.td-r')],mv=R.filter(r=>{const p=P.get(r.dataset.td);return p&&p[1]!==r.closest('.td-gp').dataset.g}),ids=R.map(r=>r.dataset.td).filter(i=>P.has(i)),has=new Set(ids),sl=[...P.keys()].filter(i=>has.has(i)).join()!==ids.join();
   if(!mv.length&&tdRl)mv.push(...R.filter(r=>r.dataset.td===tdRl));
@@ -512,7 +513,7 @@ function setF(id,f,v){const c=S.cases.find(x=>x.id===id);if(!c||v===null)return 
 /* 목록에서 고치기: 모델 칸 → Enter → PO 번호 칸 → Enter → 할 일 칸 */
 function edRow(id,f,flow){const e=[...document.querySelectorAll('.sl .sl-p')].find(x=>x.dataset.own===id),h=e&&e.querySelector(`[data-le="${f}"]`),c=S.cases.find(x=>x.id===id);if(!h||!c)return;e.scrollIntoView({block:'nearest'});
  inl(h,fval(SL.parts(c),f),FPH[f],(v,next)=>{setF(id,f,v);render();if(next&&flow&&f==='n')edRow(id,'s',1);else if(next)$('#qa').focus({preventScroll:true})})}
-function edCo(host,k){const R=SL.tree(S.cases).find(x=>x.k===k);if(!R)return;inl(host,R.n,FPH.co,v=>{if(v&&v!==R.n){snap();R.L.forEach(x=>{const c=S.cases.find(y=>y.id===x.id);if(!c)return;const p=SL.parts(c);c.n=p.rest;c.co=v});const nk=SL.key(v);alL().forEach(t=>{if(SL.key(t.t)===k)t.t=v});S.tasks.forEach(t=>{if(t.co&&SL.key(t.co)===k)t.co=v});if(slFd[k]){delete slFd[k];slFd[nk]=1;LS.set('sr_fold',slFd)}if(selCo===k)selCo=nk}render()})}
+function edCo(host,k){const R=SL.tree(S.cases).find(x=>x.k===k);if(!R)return;inl(host,R.n,FPH.co,v=>{if(v&&v!==R.n){snap();R.L.forEach(x=>{const c=S.cases.find(y=>y.id===x.id);if(!c)return;const p=SL.parts(c);c.n=p.rest;c.co=v});const nk=SL.key(v);alL().forEach(t=>{if(SL.key(t.t)===k)t.t=v});S.tasks.forEach(t=>{if(t.co&&SL.key(t.co)===k)t.co=v;if(t.c===SD&&SL.key(t.t)===k)t.t=v});if(slFd[k]){delete slFd[k];slFd[nk]=1;LS.set('sr_fold',slFd)}if(selCo===k)selCo=nk}render()})}
 function newPo(co){snap();const id='c'+uid().toString(36),k=SL.key(co),c={id,co,n:'',s:'',cur:0,notes:{}};let at=-1;S.cases.forEach((x,i)=>{if(SL.key(SL.parts(x).co)===k)at=i});if(at<0)S.cases.push(c);else S.cases.splice(at+1,0,c);
  S.sel=id;view='case';pg=0;edit=null;delete slFd[k];slSec=0;render();edRow(id,'n',1)}
 function addCo(){slSec=0;slAdd=1;sideR();const h=$('#sl-newco');h.scrollIntoView({block:'nearest'});inl(h,'',FPH.co+' 적고 Enter',(v,next)=>{slAdd=0;if(v)newPo(v);else render()})}
@@ -627,11 +628,126 @@ function mapR(){const m=$('#map');let R=SL.tree(S.cases),co=selCo===null?null:R.
 /* [오늘 임시] 탭 (12/29 10:30 승훈 "나는 이렇게 적는 게 편한 거 같은데, 탭 하나 만들어봐. 오늘 임시를 아예 풀 화면으로"):
  * 왼쪽 칸을 따로 하나 더 그리지 않고 그 칸(.td)을 통째로 가운데로 옮김 → 목록 · 적던 글 · 누르는 동작이 늘 하나. 왼쪽 업체 목록은 그대로 보이고(10:45 승훈 "리스트는 좌측에 나오게") 오른쪽 목록만 숨김 */
 function viewR(){{const t=$('.td'),to=$(view==='today'?'.main':'.sl');if(t.parentElement!==to){const l=$('#tdl'),y=l.scrollTop;to.prepend(t);l.scrollTop=y}}document.body.dataset.v=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));}
+/* ───────── 출하 달력 (v53, 1/2 승훈 "출하 확정된 건들을 달력으로", "1/4 출하면 내가 적어도 2~3주전부터는 쪼아야한다는걸 알아야", "진짜 실용성있게") ─────────
+ * 확정된 출하만 적는 곳(미확정 · 예정 표시는 일부러 안 만듦). 저장은 할 일(S.tasks)에 숨은 묶음으로 넣어 합치기 · 동기화 · 되돌리기를 그대로 씀:
+ *  SH 출하 한 건 = 출하일(sd) 하나 × 업체(co) · 공장(fb) 하나. it = 나가는 장비 줄들 [{po 번호, n 품목, q 수량(숫자나 '1세트(3개)' 같은 글), tl 자리 번호, pn 품번, zx ZEX}] · ad 도착일(출하일과 섞지 말 것) · tr 운송 방법 · tm 운송 조건 · x 메모
+ *  SK 확인할 것 한 줄(p = 출하 id). t 이름 · x 물어볼 말 · wh 누구에게 · off 출하일 며칠 전(0 당일, '' 날짜 없음) · dn/da 확인됨과 그날 · aq 물어본 날(ap 그 앞 것)
+ *  SD 업체마다의 기본 순서(sp). 사람 이름은 코드에 안 적고 여기(가져오기 파일)에만
+ * 물을 날은 저장하지 않고 늘 출하일에서 거꾸로 셈 → 출하일을 바꾸면 저절로 같이 옮겨짐 */
+const SH='~ship',SK='~shk',SD='~shd',shIn=t=>t.c===SH||t.c===SK||t.c===SD;
+const SHK=[['mk','제작 · 검사 끝','출하일에 맞게 나오는지',21],['ca','운송사 정해짐','고객사가 지정한 운송사가 어디인지',21],['dc','필수 서류 넘김','PO 등 서류 다 드렸는지',14],['iv','상업송장 등 서류 준비','송장 · 패킹 리스트 됐는지',7],['fi','운송사 최종 확인','정해진 운송사와 가져가는 날이 그대로인지',7],['fd','출하일 최종 확인','출하일이 그대로인지',7],['sh','실제 출하','장비가 실제로 나갔는지',0],['cr','CRM 출하 요청서','출하 확인하고 CRM 출하 요청서 올리기',0]];
+const SHN={mk:'제작 · 검사',ca:'운송사',dc:'필수 서류',iv:'송장 등 서류',fi:'운송사 최종',fd:'출하일 최종',sh:'실제 출하',cr:'CRM 요청서'};
+let shM=iso(new Date()).slice(0,7),shSel=null,shDr=null;   // 보는 달 · 고른 출하 · 새로 넣는 중인 날짜
+const DAY=864e5,addD=(s,n)=>{const d=dv(s);if(!d)return'';d.setDate(d.getDate()+n);return iso(d)},difD=(a,b)=>Math.round((dv(a)-dv(b))/DAY),tdy=()=>iso(new Date());
+const ships=()=>S.tasks.filter(t=>t.c===SH&&dv(t.sd)).sort((a,b)=>a.sd.localeCompare(b.sd)||String(a.co).localeCompare(String(b.co),'ko')||String(a.fb||'').localeCompare(String(b.fb||''),'ko'));
+const shOf=k=>S.tasks.find(t=>t.c===SH&&String(t.id)===String(k.p)),offN=k=>k.off===''||k.off==null?null:+k.off,shQ=k=>{const s=shOf(k),o=offN(k);return s&&o!==null?addD(s.sd,-o):''};
+const shKs=s=>{const r=k=>{const o=offN(k);return o===null?-1e6:o*10-(k.k==='cr'?2:k.k==='sh'?1:0)};return S.tasks.filter(t=>t.c===SK&&String(t.p)===String(s.id)).map((k,i)=>[k,i]).sort((a,b)=>r(b[0])-r(a[0])||a[1]-b[1]).map(a=>a[0])};
+/* 나갔는지: [실제 출하]를 체크한 것. 그 줄을 지웠으면 출하일이 지난 것 */
+const shOut=(s,K)=>{const k=(K||shKs(s)).find(k=>k.k==='sh');return k?!!k.dn:s.sd<tdy()};
+/* 지금 물어볼 차례: 물을 날이 됐고 아직 확인 안 됨. 나간 뒤에는 CRM 요청서만. 운송사가 안 정해졌으면 [운송사 최종 확인]은 아직 안 물음 */
+const shNow=(k,s,out)=>{const q=shQ(k);return !k.dn&&!!q&&q<=tdy()&&(k.k==='cr')===out&&!(k.k==='fi'&&S.tasks.some(x=>x.c===SK&&x.k==='ca'&&!x.dn&&String(x.p)===String(k.p)))};
+/* 좁은 칸에서 긴 업체 이름은 적어 두신 부르는 말 가운데 짧은 영어 대문자로 */
+const coT=n=>{const v=coS(n);if(v.length<9)return v;const t=alL().find(t=>SL.key(t.t)===SL.key(String(n)));return t&&alW(t.x).find(w=>/^[A-Z]{2,6}$/.test(w))||v},shNm=s=>[coT(s.co),s.fb].filter(Boolean).join(' '),offT=o=>o===null?'날짜 없음':o===0?'출하 당일':o<0?-o+'일 뒤':o%7?o+'일 전':o/7+'주 전',leftT=d=>{const n=difD(d,tdy());return n>0?n+'일 남음':n?-n+'일 지남':'오늘'};
+const shIt=s=>Array.isArray(s.it)?s.it:[],qN=v=>{const m=/^\s*([\d,]+)\s*$/.exec(String(v==null?'':v));return m?+m[1].replace(/,/g,''):null};
+/* 같은 것끼리 더함. 숫자는 숫자끼리, '1세트(3개)' 같은 글은 세트 수와 개수를 각각 더함 */
+const qSum=L=>{let n=0,a=0,b=0,o=[];L.forEach(v=>{const q=qN(v),m=/^\s*(\d+)\s*세트\s*\(\s*(\d+)\s*개\s*\)\s*$/.exec(String(v||''));if(q!==null)n+=q;else if(m){a+=+m[1];b+=+m[2]}else if(String(v||'').trim())o.push(String(v).trim())});return [n?n+'대':'',a?`${a}세트(${b}개)`:'',...o].filter(Boolean)};
+const shSum=s=>shSu(s).join(' · '),shSu=s=>{const M=new Map();shIt(s).forEach(i=>{const n=String(i.n||'').trim();if(n)(M.get(n)||M.set(n,[]).get(n)).push(i.q)});return [...M].map(([n,L])=>[n,qSum(L).join(' + ')].filter(Boolean).join(' '))};
+const shTp=co=>{const k=SL.key(coS(co));return k?S.tasks.find(t=>t.c===SD&&SL.key(coS(t.t))===k):null},shBase=co=>{const t=shTp(co);return t&&Array.isArray(t.sp)&&t.sp.length?t.sp:SHK.map(([k,t,x,off])=>({k,t,x,wh:'',off}))};
+const shId=()=>{let n=uid();while(S.tasks.some(t=>String(t.id)===String(n)))n++;return n},shMk=(c,o)=>Object.assign({id:shId(),c,st:0,w:'me',t:'',x:'',nx:'',due:'',fx:0,src:'',dn:false,cd:tdy()},o);
+const shPp=co=>{const A=[],put=v=>{v=String(v||'').trim();if(v&&!A.includes(v))A.push(v)},k=SL.key(coS(co));const t=shTp(co);if(t)(t.sp||[]).forEach(x=>put(x.wh));S.tasks.filter(t=>t.c===SK).sort((a,b)=>{const f=x=>{const s=shOf(x);return s&&SL.key(coS(s.co))===k?0:1};return f(a)-f(b)}).forEach(t=>put(t.wh));S.tasks.filter(t=>t.c===SD).forEach(t=>(t.sp||[]).forEach(x=>put(x.wh)));return A};
+/* 넣기 · 지우기 · 고치기 */
+function shAdd(co,sd){snap();const s=shMk(SH,{co,sd,ad:'',fb:'',tr:'',tm:'',it:[{po:'',n:'',q:''}]});S.tasks.push(s);shBase(co).forEach(b=>S.tasks.push(shMk(SK,{p:s.id,k:b.k||'',t:b.t,x:b.x||'',wh:b.wh||'',off:b.off})));shDr=null;shSel=String(s.id);shM=sd.slice(0,7);render();const e=document.querySelector(`#ship [data-sf="${s.id}|fb"]`);if(e)e.focus({preventScroll:true})}
+function shDel(id){const s=T(id);if(!s)return;const n=shNm(s);snap();S.tasks=S.tasks.filter(t=>t!==s&&!(t.c===SK&&String(t.p)===String(id)));shSel=null;render();toastMsg(`${md(dv(s.sd))} ${n} 출하를 삭제했습니다. 되돌리기 Ctrl+Z`)}
+function shMove(id,v){const s=T(id);if(!s||s.sd===v)return;snap();s.sd=v;shSel=String(id);if(view==='ship')shM=v.slice(0,7);render();toastMsg(`출하일을 ${dueTxt(v)}로 바꿨습니다. 물어볼 날도 함께 옮겼습니다. 되돌리기 Ctrl+Z`)}
+function shTick(k){snap();k.dn=!k.dn;if(k.dn)k.da=tdy();else delete k.da;render()}
+function shAsk(L){if(!L.length)return;const d=tdy(),all=L.every(k=>k.aq===d);snap();L.forEach(k=>{if(all){if(k.ap)k.aq=k.ap;else delete k.aq;delete k.ap}else if(k.aq!==d){if(k.aq)k.ap=k.aq;k.aq=d}});render()}
+/* 적는 칸(data-sf="id|칸"). 저장은 칸을 떠날 때 · Enter. 누르던 단추가 사라지지 않게 그리기는 누름이 끝난 뒤 */
+let shMv=0,shT=0;const shLater=()=>{clearTimeout(shT);shT=setTimeout(()=>{if(ptr||dragging)shLater();else if(view==='ship')render()},60)};
+const shGet=key=>{const [id,f]=key.split('|'),t=T(id);if(!t)return null;const m=/^it\.(\d+)\.(\w+)$/.exec(f);return {t,f,m,v:String((m?(shIt(t)[+m[1]]||{})[m[2]]:t[f])||'')}};
+function shSet(e){const o=shGet(e.dataset.sf);if(!o)return;const v=e.tagName==='TEXTAREA'?e.value.replace(/\s+$/,''):e.value.replace(/\s+/g,' ').trim();if(v===o.v)return;if(o.f==='t'&&!v){e.value=o.v;return}snap();if(o.m){const A=shIt(o.t).map(x=>Object.assign({},x));A[+o.m[1]]=Object.assign({},A[+o.m[1]],{[o.m[2]]:v});o.t.it=A}else o.t[o.f]=v;save();shLater()}
+const sI=(key,ph,cls,need)=>{const o=shGet(key),v=o?o.v:'';return `<span class="si${cls?' '+cls:''}${need&&!v?' need':''}"><input data-sf="${key}" value="${esc(v)}" placeholder="${ph}" title="${esc(v||ph)}" aria-label="${ph}" autocomplete="off" spellcheck="false"></span>`};
+/* 고르는 작은 목록: 누른 단추 바로 아래. inp = 목록에 없는 것을 직접 적는 칸 */
+function shMenu(b,L,cur,ok,inp){closeCM();const r=b.getBoundingClientRect(),m=document.createElement('div');m.id='cm';m.className='tmw';
+ m.innerHTML=`<div class="tm cp" role="menu">${L.map(([k,n,s],i)=>`<button type="button" class="tm-i${k===cur?' on':''}" data-i="${i}"><span class="tm-t">${esc(n)}</span>${s?`<span class="tm-n">${esc(s)}</span>`:''}</button>`).join('')}${inp?`<input class="sm-i" placeholder="${inp}" aria-label="${inp}" autocomplete="off">`:''}</div>`;document.body.appendChild(m);
+ const q=m.firstChild,I=q.querySelector('input');q.style.left=Math.max(8,Math.min(r.left,innerWidth-q.offsetWidth-8))+'px';q.style.top=(r.bottom+4+q.offsetHeight>innerHeight-8?Math.max(8,r.top-4-q.offsetHeight):r.bottom+4)+'px';
+ q.addEventListener('click',e=>{const x=e.target.closest('.tm-i');if(!x)return;e.stopPropagation();closeCM();ok(L[+x.dataset.i][0],b)});
+ if(I){I.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229||e.key!=='Enter')return;e.preventDefault();const v=I.value.replace(/\s+/g,' ').trim();if(v){closeCM();ok(v,b)}});I.focus({preventScroll:true})}}
+/* ── 화면 ── */
+const shI=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+function shipR(){const X=$('#ship');if(view!=='ship'){if(X.innerHTML)X.innerHTML='';return}
+ const a=document.activeElement,ak=a&&X.contains(a)&&a.dataset.sf,av=ak?[a.value,a.selectionStart,a.selectionEnd]:null,sc=['.sh-g','.sh-p'].map(q=>{const e=X.querySelector(q);return e?e.scrollTop:0}),wasId=X.dataset.id;
+ const A=ships(),t0=tdy();let s=A.find(x=>String(x.id)===String(shSel));if(!s){s=A.find(x=>!shOut(x)&&x.sd>=t0)||A.find(x=>!shOut(x))||A[A.length-1]||null;shSel=s?String(s.id):null}
+ const [y,m]=shM.split('-').map(Number),f=new Date(y,m-1,1),st=iso(new Date(y,m-1,1-f.getDay())),wks=Math.ceil((f.getDay()+new Date(y,m,0).getDate())/7),by=new Map(),mk=new Map();
+ A.forEach(x=>(by.get(x.sd)||by.set(x.sd,[]).get(x.sd)).push(x));if(s&&!shDr)shKs(s).forEach(k=>{const q=shQ(k);if(q&&q!==s.sd)(mk.get(q)||mk.set(q,[]).get(q)).push(k)});
+ let g='';for(let i=0;i<wks*7;i++){const d=addD(st,i),o=dv(d);g+=`<div class="sh-d${d.slice(0,7)!==shM?' ot':''}${d===t0?' tdy':''}${i%7===0?' sun':i%7===6?' sat':''}${shDr===d?' dr':''}" data-day="${d}"><div class="sh-n"><b>${o.getDate()===1||!i?md(o):o.getDate()}</b><i title="이날 출하 추가하기">+</i></div>${(by.get(d)||[]).map(x=>shChip(x,s)).join('')}${(mk.get(d)||[]).map(k=>`<div class="sh-m${k.dn?' ok':shNow(k,s,shOut(s))?' nw':''}" title="${esc(shNm(s))} 출하 ${offT(offN(k))} · ${esc(k.t)}">${esc(SHN[k.k]&&k.t===SHK.find(z=>z[0]===k.k)[1]?SHN[k.k]:k.t)}</div>`).join('')}</div>`}
+ const U=A.filter(x=>!shOut(x)),po=new Set(U.flatMap(x=>shIt(x).map(i=>String(i.po||'').trim()).filter(Boolean))).size;
+ shMv=1;X.innerHTML=`<div class="sh-h"><div class="sh-t"><b>출하 달력</b><span>${A.length?`남은 출하 ${U.length}건${po?` · PO ${po}개`:''}`:'확정된 출하만 적습니다'}</span></div><div class="sh-v"><button type="button" data-mv="-1" aria-label="이전 달">${shI('M15 5l-7 7 7 7')}</button><b>${y}년 ${m}월</b><button type="button" data-mv="1" aria-label="다음 달">${shI('M9 5l7 7-7 7')}</button><button type="button" class="sh-o" data-mv="0"${shM===t0.slice(0,7)?' disabled':''}>이번 달</button></div><button type="button" class="sh-a" data-new="1">+ 출하 추가하기</button></div>
+ <div class="sh-b"><div class="sh-g"><div class="sh-w">${[...'일월화수목금토'].map(w=>`<span>${w}</span>`).join('')}</div><div class="sh-gr">${g}</div></div><div class="sh-p">${shDr?shNew():s?shPan(s):'<div class="sh-0"><b>아직 적으신 출하가 없습니다</b>달력에서 출하일을 누르시고 업체를 고르시면,<br>언제 누구에게 무엇을 물어볼지 자동으로 채워집니다.</div>'}</div></div>`;
+ shMv=0;X.dataset.id=shDr?'':shSel||'';X.querySelector('.sh-g').scrollTop=sc[0];if(wasId===X.dataset.id)X.querySelector('.sh-p').scrollTop=sc[1];
+ if(ak){const e=X.querySelector(`[data-sf="${ak}"]`);if(e){e.value=av[0];e.focus({preventScroll:true});try{e.setSelectionRange(av[1],av[2])}catch(x){}}}}
+function shChip(x,s){const K=shKs(x),out=shOut(x,K),n=K.filter(k=>k.dn).length,hot=!out&&K.some(k=>shNow(k,x,out)&&k.aq!==tdy())&&difD(x.sd,tdy())<=7,sm=shSum(x);
+ return `<div class="sh-c${s===x&&!shDr?' on':''}${out?' out':''}" role="button" tabindex="0" draggable="true" data-sh="${x.id}" title="${esc(shNm(x))} 출하${sm?'\n'+esc(sm):''}\n확인된 것 ${n} / ${K.length}"><b>${hot?'<em></em>':''}${esc(shNm(x))}</b>${(L=>L.slice(0,L.length>4?3:4).map(v=>`<span>${esc(v)}</span>`).join('')+(L.length>4?`<span>외 ${L.length-3}가지</span>`:''))(shSu(x))}<div class="sh-r"><u>${K.map(k=>`<i${k.dn?' class="k"':''}></i>`).join('')}</u><small>${out?'출하됨':n+'/'+K.length}</small></div></div>`}
+function shNew(){const A=coAll();return `<div class="sh-ph"><div><b>${dueTxt(shDr)} 출하 추가하기</b><span>다른 날이면 달력에서 그 날짜를 누르세요</span></div><button type="button" class="sh-x" data-cancel="1">취소</button></div><div class="sh-s">업체를 고르세요</div><div class="sh-co">${A.map((o,i)=>`<button type="button" data-nc="${i}">${i+1}. ${esc(o.n)}</button>`).join('')}</div><span class="si nw"><input id="shco" placeholder="${A.length?'목록에 없으면 업체 이름을 적고 Enter':'업체 이름을 적고 Enter'}" autocomplete="off"></span>`}
+function shPan(s){const K=shKs(s),out=shOut(s,K),n=K.filter(k=>k.dn).length,I=shIt(s),id=s.id,tot=qSum(I.map(i=>i.q)).join(' + '),J=L=>JSON.stringify(L.map(k=>[k.k||'',k.t,k.x||'',k.wh||'',offN(k)])),df=J(K)!==J(shBase(s.co)),now=K.filter(k=>shNow(k,s,out)).length;
+ const dt=(f,ph)=>`<button type="button" class="sh-dt${s[f]?'':' e'}" data-dt="${f}">${s[f]?esc(dueTxt(s[f])):ph}</button>`;
+ return `<div class="sh-ph"><div><b>${esc(shNm(s)||'업체 없음')}</b><span class="${!out&&difD(s.sd,tdy())<=7?'hot':''}">${out?'출하됨':'출하까지 '+leftT(s.sd)}</span></div><button type="button" class="sh-x" data-del1="1" title="이 출하 삭제하기 (Ctrl+Z로 되살림)">삭제하기</button></div>
+ <div class="sh-f"><label>출하일</label>${dt('sd','날짜 고르기')}<label>도착일</label>${dt('ad','날짜 고르기')}<label>업체</label><button type="button" class="sh-dt" data-co1="1">${esc(s.co||'고르기')}</button><label>공장 · 납품처</label>${sI(id+'|fb','적기')}<label>운송 방법</label>${sI(id+'|tr','적기')}<label>운송 조건</label>${sI(id+'|tm','적기')}</div>
+ <div class="sh-s">확인할 것 <b>${n} / ${K.length}</b><i>체크 안 된 것은 아직 확인 안 됨</i>${now?`<em>지금 물을 것 ${now}</em>`:''}</div><div class="sh-k">${K.map((k,i)=>shRow(k,i+1,s,out)).join('')}</div>
+ <div class="sh-l"><button type="button" data-addk="1">+ 확인할 것 추가하기</button>${s.co&&df?`<button type="button" data-base="1" title="다음에 ${esc(coS(s.co))} 출하를 추가하시면 이 순서와 담당자로 채워집니다">이 순서를 ${esc(coS(s.co))} 기본으로 저장하기</button>`:''}</div>
+ <div class="sh-s">나가는 장비</div><div class="sh-i"><div class="sh-ir h0"><span>번호</span><span>PO 번호</span><span>품목</span><span>수량</span><span></span></div>${I.map((x,i)=>{const p=id+'|it.'+i+'.';return `<div class="sh-ir"><span>${i+1}</span>${sI(p+'po','PO 적기','',1)}${sI(p+'n','품목 적기','',1)}${sI(p+'q','수량','q',1)}<button type="button" class="sh-rx" data-dit="${i}" title="이 줄 삭제하기" aria-label="이 줄 삭제하기">✕</button><div class="sh-i2"><label>자리</label>${sI(p+'tl','적기')}<label>품번</label>${sI(p+'pn','적기')}<label>ZEX</label>${sI(p+'zx','적기')}</div></div>`}).join('')}${I.length>1&&tot?`<div class="sh-ir sum"><span></span><span>합계</span><span>${esc(tot)}</span></div>`:''}</div>
+ <div class="sh-l"><button type="button" data-addi="1">+ 장비 추가하기</button></div>
+ <div class="sh-s">메모</div><textarea class="sh-tx" data-sf="${id}|x" placeholder="적기" aria-label="메모" rows="2">${esc(s.x||'')}</textarea>`}
+function shRow(k,no,s,out){const q=shQ(k),nw=shNow(k,s,out),d=tdy();
+ return `<div class="sh-kr${k.dn?' ok':nw?' nw':''}" data-k="${k.id}"><span class="no">${no}</span><button type="button" class="ck" data-tick="${k.id}" role="checkbox" aria-checked="${!!k.dn}" title="${k.dn?'확인 취소하기':'확인됨으로 표시하기'}">${k.dn?'✓':''}</button>${sI(k.id+'|t','이름','t')}<button type="button" class="sh-of" data-off="${k.id}" title="누르면 언제 물어볼지 바꾸기">${q?esc(dueTxt(q)):''}<small>${k.k==='cr'&&offN(k)===0?'출하 뒤':offT(offN(k))}</small></button><button type="button" class="sh-rx" data-dk="${k.id}" title="이 줄 삭제하기" aria-label="이 줄 삭제하기">✕</button>
+ <div class="sh-k2"><button type="button" class="wh${k.wh?'':' need'}" data-wh="${k.id}" title="누르면 물어볼 사람 바꾸기">${esc(k.wh||'누구에게')}</button>${sI(k.id+'|x','물어볼 내용 적기','x')}${k.dn?`<span class="sh-st">${k.da?md(dv(k.da))+' ':''}확인됨</span>`:`<button type="button" class="sh-aq${k.aq===d?' on':''}" data-aq="${k.id}" title="오늘 물어봤으면 누르세요">${k.aq?md(dv(k.aq))+' 물어봄':'물어봤음'}</button>`}</div>${k.src?`<div class="sh-sr">${esc(k.src)}</div>`:''}</div>`}
+/* ── [오늘 일정] 맨 위 판: 오늘 누구에게 무엇을 물을지. 같은 사람에게 같은 것을 묻는 출하는 한 줄로 모음(전화 한 통에 다 묻게).
+ * 오늘 확인한 것은 그날은 제자리에 체크된 채로 둠(12/27 "체크하면 제자리에") */
+function shToday(){const d=tdy(),G=new Map();let nx='';
+ ships().forEach(s=>{const K=shKs(s),out=shOut(s,K);K.forEach(k=>{const q=shQ(k);if(!q)return;if(!k.dn&&!out&&k.k!=='cr'&&q>d&&(!nx||q<nx))nx=q;if(!(shNow(k,s,out)||k.dn&&k.da===d&&q<=d))return;const w=k.wh||'',x=k.x||k.t,i=w+'\n'+x;(G.get(i)||G.set(i,{w,x,L:[]}).get(i)).L.push([k,s])})});
+ if(!G.size)return'';const P=new Map();G.forEach(r=>(P.get(r.w)||P.set(r.w,[]).get(r.w)).push(r));let no=0,left=0;
+ const h=[...P].map(([w,R])=>`<div class="sq-p"><div class="sq-w${w?'':' need'}"><b>${esc(w||'누구에게 물을지 안 적음')}</b></div><div>${R.map(r=>{const o=r.L.filter(([k])=>!k.dn).map(a=>a[0]),as=o.length&&o.every(k=>k.aq===d),la=o.map(k=>k.aq||'').filter(Boolean).sort().pop();if(o.length&&!as)left++;
+  return `<div class="sq-r${!o.length?' dn':as?' as':''}"><span class="no">${++no}</span><span class="sq-x">${esc(r.x)}</span><span class="sq-c">${r.L.map(([k,s])=>{const n=difD(s.sd,d);return `<span class="sq-i${k.dn?' dn':''}"><button type="button" class="ck" data-tick="${k.id}" role="checkbox" aria-checked="${!!k.dn}" title="${k.dn?'확인 취소하기':'확인됐으면 누르세요'}">${k.dn?'✓':''}</button><button type="button" class="sq-g" data-gs="${s.id}" title="출하 달력에서 보기">${md(dv(s.sd))} ${esc(shNm(s))} <small class="${n<=7&&!k.dn?'hot':''}">${leftT(s.sd)}</small></button></span>`}).join('')}</span><span class="sq-a">${o.length?`<button type="button" class="sh-aq${as?' on':''}" data-aq="${o.map(k=>k.id).join()}" title="${as?'다시 누르면 취소됩니다':'오늘 물어봤으면 누르세요'}">${as?'오늘 물어봄':'물어봤음'}</button>${!as&&la?`<small>${md(dv(la))} 물어봄, 답 없음</small>`:''}`:''}</span></div>`}).join('')}</div></div>`).join('');
+ return `<section class="td-pn sq" aria-label="출하 때문에 오늘 물어볼 것"><div class="td-ph"><div class="td-s">출하 쪼기 <b>${left}</b>${nx?`<i>다음에 물어볼 날 ${dueTxt(nx)}</i>`:''}</div><button type="button" class="sq-v" data-gv="1">출하 달력 보기</button><div class="sq-h"><span>누구에게</span><span>번호</span><span>물어볼 것</span><span>출하일 · 확인되면 체크</span><span>물어본 날</span></div></div>${h}</section>`}
+{const X=$('#ship'),day=e=>{const d=e.target.closest('[data-day]');return d?d.dataset.day:''};
+ const go=id=>{shDr=null;shSel=String(id);render()};
+ document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-tick],[data-aq],[data-gs],[data-gv]');if(!q||!q.closest('#ship,#tdl'))return;e.stopPropagation();const D=q.dataset;
+  if(D.tick){const k=T(D.tick);if(k)shTick(k)}else if(D.aq)shAsk(D.aq.split(',').map(T).filter(Boolean));
+  else{if(D.gs){const s=T(D.gs);if(!s)return;shSel=D.gs;shM=s.sd.slice(0,7)}shDr=null;view='ship';render()}});
+ X.addEventListener('click',e=>{const t=e.target.closest('button,[data-sh]'),D=t?t.dataset:{},s=T(shSel);
+  if(!t){const d=e.target.closest('.sh-m')?'':day(e);if(d){shDr=d;render()}return}
+  if(D.sh){go(D.sh);return}
+  if(D.mv!==undefined){if(D.mv==='0')shM=tdy().slice(0,7);else{const [y,m]=shM.split('-').map(Number);shM=iso(new Date(y,m-1+ +D.mv,1)).slice(0,7)}render();return}
+  if(D.new){shDr=shM===tdy().slice(0,7)?tdy():shM+'-01';render();return}
+  if(D.cancel){shDr=null;render();return}
+  if(D.nc!==undefined){const o=coAll()[+D.nc];if(o)shAdd(o.n,shDr);return}
+  if(!s)return;
+  if(D.del1)shDel(s.id);
+  else if(D.dt)openDP(s.id,t,D.dt);
+  else if(D.co1)shMenu(t,coAll().map(o=>[o.n,o.n]),s.co,v=>{const s=T(shSel);if(s&&v!==s.co){snap();s.co=v;render()}},'새 업체 이름을 적고 Enter');
+  else if(D.wh)shMenu(t,shPp(s.co).map(n=>[n,n]),(T(D.wh)||{}).wh,v=>{const k=T(D.wh);if(k&&v!==k.wh){snap();k.wh=v;render()}},'이름과 직함을 적고 Enter');
+  else if(D.off)shMenu(t,[28,21,14,10,7,5,3,1,0].map(n=>[n,offT(n),dueTxt(addD(s.sd,-n))]).concat([['dp','달력에서 고르기'],['','날짜 없음']]),offN(T(D.off)),(v)=>{const k=T(D.off);if(!k)return;if(v==='dp'){openDP(k.id,document.querySelector(`#ship [data-off="${k.id}"]`),'qd');return}if(k.off!==v){snap();k.off=v;render()}});
+  else if(D.dk){snap();S.tasks=S.tasks.filter(x=>String(x.id)!==D.dk);render()}
+  else if(D.addk){snap();const k=shMk(SK,{p:s.id,k:'',t:'새로 확인할 것',wh:'',off:7});S.tasks.push(k);render();const e=X.querySelector(`[data-sf="${k.id}|t"]`);if(e){e.focus();e.select()}}
+  else if(D.base){snap();const sp=shKs(s).map(k=>({k:k.k||'',t:k.t,x:k.x||'',wh:k.wh||'',off:offN(k)===null?'':offN(k)})),b=shTp(s.co);if(b)b.sp=sp;else S.tasks.push(shMk(SD,{t:s.co,sp,dn:true}));render();toastMsg(`${coS(s.co)} 출하를 새로 추가하시면 이 순서로 채워집니다`)}
+  else if(D.addi){snap();const L=shIt(s),z=L[L.length-1];s.it=L.concat([{po:z&&z.po||'',n:'',q:''}]);render();const e=X.querySelector(`[data-sf="${s.id}|it.${s.it.length-1}.n"]`);if(e)e.focus()}
+  else if(D.dit!==undefined){snap();s.it=shIt(s).filter((_,i)=>i!==+D.dit);render()}});
+ X.addEventListener('focusout',e=>{if(!shMv&&e.target.dataset.sf&&e.target.isConnected)shSet(e.target)});
+ X.addEventListener('keydown',e=>{const t=e.target;if(e.isComposing||e.keyCode===229)return;
+  if(t.id==='shco'){if(e.key==='Enter'){e.preventDefault();const v=t.value.replace(/\s+/g,' ').trim();if(v)shAdd((coIs(v)||{n:v}).n,shDr)}return}
+  if(t.dataset.sf){if(e.key==='Enter'&&!(t.tagName==='TEXTAREA'&&(e.shiftKey||e.altKey))){e.preventDefault();t.blur()}else if(e.key==='Escape'){const o=shGet(t.dataset.sf);if(o)t.value=o.v;t.blur()}return}
+  if((e.key==='Enter'||e.key===' ')&&t.dataset.sh){e.preventDefault();go(t.dataset.sh)}});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&shDr&&view==='ship'&&!document.getElementById('cm')&&!document.getElementById('vbox')){shDr=null;render()}});
+ /* 달력에서 끌어서 출하일 바꾸기 */
+ let dg='';const off=()=>X.querySelectorAll('.ov').forEach(e=>e.classList.remove('ov'));
+ X.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-sh]');if(!c)return;dg=c.dataset.sh;dragging=true;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')});
+ X.addEventListener('dragover',e=>{const c=e.target.closest('[data-day]');if(!dg||!c)return;e.preventDefault();if(!c.classList.contains('ov')){off();c.classList.add('ov')}});
+ X.addEventListener('drop',e=>{const d=day(e);if(!dg||!d)return;e.preventDefault();const i=dg;dg='';dragging=false;off();shDr=null;shMove(i,d)});
+ X.addEventListener('dragend',()=>{dg='';dragging=false;off()})}
 /* ───────── 뒤로 가기 = 바로 전 화면 (12/27 승훈 "어떤 창을 켜든 뭐하든 바로 전화면으로 돌아오게") ─────────
  * 화면(보기 · 업체 · 노선도 · 쪽)이 바뀌거나 창(톱니 · 달력 · 내역)이 뜰 때마다 브라우저 방문 기록에 한 칸. 주소는 안 바뀜.
  * 창을 ✕ · Esc 로 닫으면 그 칸은 빈 칸(dup) → 다음 화면이 그 자리를 쓰고, 뒤로 가기 때는 건너뜀. 지워진 노선도도 건너뜀 */
 let HC=null,hOff=1,hKey=0,DP=null;
-const scr=()=>JSON.stringify(view==='today'?['today']:view==='all'?['all',selCo]:['case',(C()||{}).id||'',pg,tb]);
+const scr=()=>JSON.stringify(view==='today'?['today']:view==='ship'?['ship',shM,shSel]:view==='all'?['all',selCo]:['case',(C()||{}).id||'',pg,tb]);
 const popNow=()=>{const b=document.getElementById('vbox');if(b)return b.dataset.lock?'':'box';if(DP&&DP.el.classList.contains('on'))return 'dp';if(WB)return 'wb';const m=document.getElementById('gmenu');return m&&m.classList.contains('on')?'gear':''};
 const scY=()=>['.main','.sl-sc'].map(q=>{const e=$(q);return e?e.scrollTop:0}).concat(scrollY);
 const toY=y=>{if(!y)return;['.main','.sl-sc'].forEach((q,i)=>{const e=$(q);if(e)e.scrollTop=y[i]});scrollTo(0,y[2])};
@@ -641,6 +757,7 @@ function hist(y){if(hOff)return;const k=scr(),p=popNow();if(k===HC.k&&p===HC.p)r
  if(HC.p||HC.dup||hKey)hSet({i:HC.i,k,p});else{hSet(Object.assign({},HC,{y:y||scY()}));hSet({i:HC.i+1,k,p},1)}}
 function hGo(t){let a;try{a=JSON.parse(t.k)}catch(e){return false}
  if(a[0]==='today')view='today';
+ else if(a[0]==='ship'){view='ship';shM=a[1];shSel=a[2];shDr=null}
  else if(a[0]==='all'){if(a[1]!==null&&!SL.tree(S.cases).some(x=>x.k===a[1]))return false;view='all';selCo=a[1]}
  else{if(a[1]&&!S.cases.some(c=>c.id===a[1]))return false;view='case';if(a[1])S.sel=a[1];pg=a[2];tb=a[3]===undefined?null:a[3];LV=null}
  edit=null;render();toY(t.y);return true}
@@ -653,7 +770,7 @@ function hInit(){try{history.scrollRestoration='manual'}catch(e){}const t=histor
 const wAt=t=>{const n=Number(t.id);return n>1e14&&n<1e16?n:0},newer=(a,b)=>(b.cd||'').localeCompare(a.cd||'')||wAt(b)-wAt(a);
 /* 버전 18 까지 아래로 쌓인 할 일을 한 번만 최근 순으로 바꿈. 그 뒤로는 새 일이 맨 위에 들어가고, 끌어서 바꾼 순서는 그대로 둠 */
 function ordOnce(){if(LS.get('sr_newest',0))return;LS.set('sr_newest',1);const b=S.tasks.map(t=>t.id).join();S.tasks.sort(newer);if(S.tasks.map(t=>t.id).join()!==b)dirty=true}
-function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});ordOnce();save();needR=0;rDay=new Date().getDate();viewR();todayR();sideR();mainR();if(view==='all')mapR();rpR();bind();hist(y0);
+function render(){const y0=scY();if(inlEnd)inlEnd(1);S.tasks.forEach(t=>{if(!t.cd)t.cd=cdOf(t)});ordOnce();save();needR=0;rDay=new Date().getDate();viewR();todayR();sideR();mainR();if(view==='all')mapR();shipR();rpR();bind();hist(y0);
  const e=document.querySelector('.ein');if(e){e.focus({preventScroll:cAt>=0});const r=document.createRange(),n=e.firstChild;r.selectNodeContents(e);if(cAt>=0&&n&&n.nodeType===3){r.setStart(n,Math.min(cAt,n.length));r.collapse(true)}else r.collapse(false);cAt=-1;const s=getSelection();s.removeAllRanges();s.addRange(r)}
  const di=document.querySelector('[data-due]');if(di){di.focus();di.select()}}
 const T=id=>S.tasks.find(x=>x.id==id);
@@ -673,7 +790,7 @@ function bind(){
  document.querySelectorAll('[data-tb]').forEach(e=>{const go=()=>{const n=+e.dataset.tb;if(n===tb)return;tb=n;edit=null;render();$('.main').scrollTop=0};e.onclick=go;e.onkeydown=ev=>{if(ev.target===e&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go();const x=document.querySelector(`[data-tb="${tb}"]`);if(x)x.focus()}}});
  document.querySelectorAll('[data-edm]').forEach(e=>e.onclick=()=>{edm=!edm;render()});
  document.querySelectorAll('[data-cur]').forEach(e=>e.onclick=ev=>{ev.preventDefault();snap();C().cur=+e.dataset.cur;render()});
- document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>{view=e.dataset.view;selCo=null;tb=null;render();if(view==='today')$('#tdi').focus({preventScroll:true})});
+ document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>{view=e.dataset.view;selCo=null;shDr=null;tb=null;render();if(view==='today')$('#tdi').focus({preventScroll:true})});
  document.querySelectorAll('[data-mgo]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();S.sel=e.dataset.mgo;pg=pgOf(S.sel,+e.dataset.mst);tb=+e.dataset.mst;LV=null;view='case';edit=null;render()});
  document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.go;pg=pgOf(S.sel,+e.dataset.gst);tb=+e.dataset.gst;LV=null;view='case';render()});
  document.querySelectorAll('#board .hdl').forEach(h=>{h.onpointerdown=armDrag;h.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})});
@@ -780,9 +897,9 @@ $('#qa').onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.value.trim()){add(ev.targ
 document.addEventListener('keydown',ev=>{const tag=document.activeElement.tagName,ce=document.activeElement.isContentEditable;
  const zy=(ev.ctrlKey||ev.metaKey)&&!ev.altKey?(ev.code==='KeyY'||ev.code==='KeyZ'&&ev.shiftKey?'y':ev.code==='KeyZ'?'z':''):'';
  if(zy&&!(/^(INPUT|TEXTAREA)$/.test(tag)&&document.activeElement.value)&&!ce){ev.preventDefault();closeWB(0);const u=(zy==='z'?undo:redo).pop();if(u&&isW(u)){(zy==='z'?redo:undo).push('w:'+slw);if(document.documentElement.classList.contains('sloff'))slFold();setW(+u.slice(2))}else if(u){(zy==='z'?redo:undo).push(JSON.stringify(S));const o=S;S=JSON.parse(u);dirty=true;edit=null;seeCh(o);render()}return}
- if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(tag)&&!ce){ev.preventDefault();$(view==='today'?'#tdi':'#qa').focus()}});
+ if((ev.key==='n'||ev.key==='N'||ev.key==='/')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(tag)&&!ce){ev.preventDefault();if(view==='ship'){shDr=tdy();render();return}$(view==='today'?'#tdi':'#qa').focus()}});
 pg=0;let vBack=null;try{vBack=JSON.parse(sessionStorage.getItem('sr_back2')||'null');sessionStorage.removeItem('sr_back2')}catch(e){}
-if(vBack&&Date.now()-vBack.at<120000&&[0,1,2].includes(vBack.pg)){if(['today','case','all'].includes(vBack.view))view=vBack.view;pg=vBack.pg;tb=vBack.tb===undefined?null:vBack.tb}render();if(vBack&&vBack.y)setTimeout(()=>scrollTo(0,vBack.y),50);
+if(vBack&&Date.now()-vBack.at<120000&&[0,1,2].includes(vBack.pg)){if(['today','case','all','ship'].includes(vBack.view))view=vBack.view;pg=vBack.pg;tb=vBack.tb===undefined?null:vBack.tb}render();if(vBack&&vBack.y)setTimeout(()=>scrollTo(0,vBack.y),50);
 if(view==='today')$('#tdi').focus({preventScroll:true});
 setSt(signed()?(tokOK()?'busy':'wait'):(lsOK?'local':'none'));gisLoad();if(signed()&&tokOK())syncNow();
 const doExport=()=>{const d=new Date(),n=d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
@@ -791,17 +908,20 @@ const doExport=()=>{const d=new Date(),n=d.getFullYear()+p2(d.getMonth()+1)+p2(d
 $('#gear').onclick=ev=>{ev.stopPropagation();paintAcct();$('#gmenu').classList.toggle('on');hist()};
 document.addEventListener('pointerdown',ev=>{const m=$('#gmenu');if(m&&m.classList.contains('on')&&!ev.target.closest('#gmenu,#gear'))closeGear()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeGear()});
-$('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const r=new FileReader();
+$('#impf').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const r=new FileReader();r.onerror=()=>toastMsg('파일을 읽지 못했습니다');
  r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){toastMsg('파일을 읽지 못했습니다');return}
   if(!okDoc(d)){toastMsg('이 앱에서 내보낸 파일이 아닙니다');return}
-  const nc=d.cases.filter(c=>c&&c.id&&!S.cases.some(x=>x.id===c.id)),nt=d.tasks.filter(t=>t&&t.id!=null&&!S.tasks.some(x=>String(x.id)===String(t.id)));nt.forEach(t=>{if(!t.cd)t.cd=iso(new Date())});
+  const nc=d.cases.filter(c=>c&&c.id&&!S.cases.some(x=>x.id===c.id));let nt=d.tasks.filter(t=>t&&t.id!=null&&!S.tasks.some(x=>String(x.id)===String(t.id)));nt.forEach(t=>{if(!t.cd)t.cd=iso(new Date())});
+  /* 출하 달력 자료: 이미 있는 출하(고쳤거나 줄을 지웠을 수 있음) · 업체 기본 순서는 건드리지 않음. 업체 이름은 앱에 있는 이름으로 맞춤 */
+  {const old=new Set(S.tasks.filter(t=>t.c===SH).map(t=>String(t.id))),nmOf=n=>(coIs(String(n||'').trim())||{n}).n;nt=nt.filter(t=>!(t.c===SK&&old.has(String(t.p)))).filter(t=>{if(t.c===SH)t.co=nmOf(t.co);if(t.c===SD){t.t=nmOf(t.t);return !shTp(t.t)}return true})}
   /* 이미 있는 할 일은 글을 안 건드리고, 파일에 적힌 큰 할 일 밑으로 넣기만 함 */
   const all=S.tasks.concat(nt),lk=d.tasks.filter(t=>t&&t.p!=null).map(t=>[S.tasks.find(x=>String(x.id)===String(t.id)),all.find(x=>String(x.id)===String(t.p))]).filter(([a,b])=>a&&b&&a!==b&&a.p==null&&b.p==null&&a.c===b.c&&a.st===b.st&&!all.some(x=>String(x.p)===String(a.id)));
-  if(!nc.length&&!nt.length&&!lk.length){toastMsg('새로 넣을 노선도 · 할 일이 없습니다(이미 모두 있음)');return}
-  snap();S.cases=S.cases.concat(nc);S.tasks=nt.concat(S.tasks);lk.forEach(([a,b])=>{a.p=b.id});if(nc[0]){S.sel=nc[0].id;pg=0}render();toastMsg('노선도 '+nc.length+'개 · 할 일 '+nt.filter(t=>t.c!==AL).length+'개를 가져왔습니다'+(lk.length?' · '+lk.length+'개는 큰 할 일 안으로 넣었습니다':''))};
+  if(!nc.length&&!nt.length&&!lk.length){toastMsg('새로 넣을 내용이 없습니다(이미 모두 있음)');return}
+  snap();S.cases=S.cases.concat(nc);S.tasks=nt.concat(S.tasks);lk.forEach(([a,b])=>{a.p=b.id});if(nc[0]){S.sel=nc[0].id;pg=0}const ns=nt.filter(t=>t.c===SH).sort((a,b)=>String(a.sd).localeCompare(b.sd)),nw=nt.filter(t=>t.c!==AL&&!shIn(t)).length;if(ns.length&&!nc.length&&!nw){view='ship';shSel=null;shDr=null}render();toastMsg([ns.length?'출하 '+ns.length+'건':'',nc.length||nw||!ns.length?'노선도 '+nc.length+'개 · 할 일 '+nw+'개':''].filter(Boolean).join(' · ')+(nc.length||nw||!ns.length?'를':'을')+' 가져왔습니다'+(lk.length?' · '+lk.length+'개는 큰 할 일 안으로 넣었습니다':''))};
  r.readAsText(f)};
 
 const CHEV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+const dpV=(t,f)=>f==='qd'?shQ(t):t[f];   // qd = 물어볼 날(출하일에서 거꾸로 센 값)
 function openDP(id,anchor,f){const t=T(id);if(!t)return;f=f||'due';
  if(!DP){const bk=document.createElement('div');bk.className='dpback';const el=document.createElement('div');el.className='dp';el.setAttribute('role','dialog');
   el.innerHTML='<div class="dph"><div class="dps"><button type="button" class="nav" data-m="-12" aria-label="1년 전">'+CHEV('M12.5 5l-7 7 7 7M19 5l-7 7 7 7')+'</button><button type="button" class="nav" data-m="-1" aria-label="이전 달">'+CHEV('M15 5l-7 7 7 7')+'</button></div>'+
@@ -814,16 +934,16 @@ function openDP(id,anchor,f){const t=T(id);if(!t)return;f=f||'due';
   el.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{const k=DP.y*12+DP.m+Number(b.dataset.m);DP.y=Math.floor(k/12);DP.m=k-DP.y*12;drawDP()});
   el.querySelector('[data-a="close"]').onclick=()=>closeDP();
   el.querySelector('[data-a="today"]').onclick=()=>setDP(iso(new Date()));
-  el.querySelector('[data-a="clear"]').onclick=()=>{const t=T(DP.id);if(DP.f==='due'&&t&&t.due){snap();t.due='';t.fx=0;delete t.bo}closeDP();render()};
+  el.querySelector('[data-a="clear"]').onclick=()=>{const t=T(DP.id);if(DP.f==='ad'&&t&&t.ad){snap();t.ad=''}if(DP.f==='due'&&t&&t.due){snap();t.due='';t.fx=0;delete t.bo}closeDP();render()};
  }
- const d=dv(t[f]),n=new Date();DP.id=id;DP.f=f;DP.y=d?d.getFullYear():n.getFullYear();DP.m=d?d.getMonth():n.getMonth();
- DP.el.querySelector('.dpl').textContent=(f==='cd'?'작성일 · ':f==='ws'?'SENT 보낸 날 · ':t.w!=='me'?'BY 회신 받을 날 · ':'')+t.t;DP.el.querySelector('[data-a="clear"]').style.display=f==='due'&&t.due?'':'none';
+ const d=dv(dpV(t,f)),n=new Date();DP.id=id;DP.f=f;DP.y=d?d.getFullYear():n.getFullYear();DP.m=d?d.getMonth():n.getMonth();
+ DP.el.querySelector('.dpl').textContent=(f==='sd'?'출하일 · '+shNm(t):f==='ad'?'도착일 · '+shNm(t):f==='qd'?'물어볼 날 · ':f==='cd'?'작성일 · ':f==='ws'?'SENT 보낸 날 · ':t.w!=='me'?'BY 회신 받을 날 · ':'')+t.t;{const c=DP.el.querySelector('[data-a="clear"]');c.style.display=(f==='due'||f==='ad')&&t[f]?'':'none';c.textContent=f==='due'?'기한 삭제하기':'날짜 삭제하기'}
  drawDP();DP.bk.classList.add('on');DP.el.classList.add('on');placeDP(anchor);hist()}
 function placeDP(a){const el=DP.el;if(!a){el.style.left=(innerWidth-el.offsetWidth)/2+'px';el.style.top='120px';return}
  const r=a.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;let x=r.left,y=r.bottom+6;
  if(x+w>innerWidth-8)x=innerWidth-8-w;if(x<8)x=8;if(y+h>innerHeight-8)y=Math.max(8,r.top-6-h);
  el.style.left=x+'px';el.style.top=y+'px'}
-function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t[DP.f])):'',todayS=iso(new Date());
+function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(dpV(t,DP.f))):'',todayS=iso(new Date());
  DP.el.querySelector('.dpt').textContent=y+'년 '+(m+1)+'월';
  const n0=new Date();DP.el.querySelector('[data-a="today"]').classList.toggle('away',y!==n0.getFullYear()||m!==n0.getMonth());
  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();let h='';
@@ -833,7 +953,7 @@ function drawDP(){const y=DP.y,m=DP.m,t=T(DP.id),cur=t?iso(dv(t[DP.f])):'',today
  const g=DP.el.querySelector('.dpg');g.innerHTML=h;
  g.querySelectorAll('button').forEach(b=>b.onclick=()=>setDP(DP.y+'-'+p2(DP.m+1)+'-'+p2(+b.dataset.d)))}
 /* 날짜 칸 · [오늘] 공통: 그 날짜를 넣고 닫기 */
-function setDP(v){const t=T(DP.id);if(t&&(iso(dv(t[DP.f]))!==v||DP.f==='due'&&t.bo)){snap();t[DP.f]=v;if(DP.f==='due'){t.fx=0;delete t.bo}}closeDP();render();if(WB)WB.paint()}
+function setDP(v){const t=T(DP.id);if(t&&DP.f==='sd'){closeDP();shMove(t.id,v);return}if(t&&DP.f==='qd'){const s=shOf(t);closeDP();if(s&&shQ(t)!==v){snap();t.off=difD(s.sd,v);render()}return}if(t&&(iso(dv(t[DP.f]))!==v||DP.f==='due'&&t.bo)){snap();t[DP.f]=v;if(DP.f==='due'){t.fx=0;delete t.bo}}closeDP();render();if(WB)WB.paint()}
 function closeDP(){if(!DP||!DP.el.classList.contains('on'))return;DP.bk.classList.remove('on');DP.el.classList.remove('on');hist()}
 document.addEventListener('scroll',()=>{if(DP&&DP.el.classList.contains('on'))closeDP()},true);addEventListener('resize',()=>{if(DP)closeDP()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DP&&DP.el.classList.contains('on')){ev.stopPropagation();closeDP()}},true);
@@ -858,13 +978,13 @@ function vBox(title,sub,html,btn,lock,onBtn){const d=document.createElement('div
  document.addEventListener('keydown',key,true);d.addEventListener('click',e=>{if(lock&&e.target!==b)return;if(e.target===d||e.target===b){if(onBtn)onBtn(b);else off()}});b.focus();hist();return d}
 function vLog(){vBox('업데이트 내역','지금 버전 '+BUILD+(vNew()?' · 새 버전 '+VN.build+' 있음':''),vList(0,BUILD),'닫기')}
 /* 지워진 할 일 찾기: 이 브라우저의 기록(sr_trash) + 드라이브의 예전 판들(구글이 30일까지 둠). 지금 없는 할 일만, 최근 것부터 */
-function fBox(){const F=new Map(),box=vBox('지워진 할 일 찾기','지금은 없는 할 일을 최근 것부터 보여 드립니다. [되살리기]를 누르시면 있던 곳으로 돌아갑니다.','<div class="fb-s"></div><div class="fb-l"></div>','닫기');box.classList.add('fb');
- const say=(h)=>{const e=box.querySelector('.fb-s');if(e)e.innerHTML=h},cn=(D,c)=>{const x=D.find(v=>v.id===c)||S.cases.find(v=>v.id===c);return x?nm(x):'지워진 PO'},where=(D,t)=>t.c===TD?'오늘 일정':cn(D,t.c)+' · '+N(t.st)+' '+(ST[t.st]||[''])[0];
- const put=(t,at,w)=>{if(!t||t.id==null||t.c===AL||!T(t.t))return;const k=String(t.id),o=F.get(k);if(!o||at>o.at)F.set(k,{t,at,w,td:(o&&o.td)||t.c===TD});else if(t.c===TD)o.td=true},when=a=>{const d=new Date(a);return `${md(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+function fBox(){const F=new Map(),KS=new Map(),box=vBox('지워진 할 일 찾기','지금은 없는 할 일을 최근 것부터 보여 드립니다. [되살리기]를 누르시면 있던 곳으로 돌아갑니다.','<div class="fb-s"></div><div class="fb-l"></div>','닫기');box.classList.add('fb');
+ const say=(h)=>{const e=box.querySelector('.fb-s');if(e)e.innerHTML=h},cn=(D,c)=>{const x=D.find(v=>v.id===c)||S.cases.find(v=>v.id===c);return x?nm(x):'지워진 PO'},where=(D,t)=>t.c===TD?'오늘 일정':t.c===SH?'출하 달력':cn(D,t.c)+' · '+N(t.st)+' '+(ST[t.st]||[''])[0];
+ const put=(t,at,w)=>{if(!t||t.id==null||t.c===AL||t.c===SD)return;if(t.c===SK){const k=String(t.p)+'|'+t.id,o=KS.get(k);if(!o||at>o.at)KS.set(k,{t,at});return}if(t.c===SH)t=Object.assign({},t,{t:`${md(dv(t.sd))} ${shNm(t)} 출하`});if(!T(t.t))return;const k=String(t.id),o=F.get(k);if(!o||at>o.at)F.set(k,{t,at,w,td:(o&&o.td)||t.c===TD});else if(t.c===TD)o.td=true},when=a=>{const d=new Date(a);return `${md(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
  const T=v=>String(v==null?'':v).trim();
  const draw=()=>{const e=box.querySelector('.fb-l');if(!e)return;const L=[...F.values()].map(o=>({o,now:S.tasks.find(x=>String(x.id)===String(o.t.id))})).filter(({o,now})=>!now||(o.td&&now.c!==TD)).sort((a,b)=>b.o.at-a.o.at);
   e.innerHTML=L.length?`<div class="fb-r fb-h"><span>번호</span><span>할 일</span><span>있던 곳</span><span>마지막 저장</span><span></span></div>`+L.map(({o,now},i)=>`<div class="fb-r"><span class="no">${i+1}</span><span>${esc(o.t.t)}${o.t.x?`<small>${esc(o.t.x)}</small>`:''}</span><span>${esc(now?'오늘 일정':o.w)}</span><span>${when(o.at)}</span>${now?`<span>지금은 ${esc(where([],now))}에 있습니다</span>`:`<button type="button" data-fb="${esc(o.t.id)}">되살리기</button>`}</div>`).join(''):'<div class="fb-e">찾은 것이 없습니다.</div>'};
- box.addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(b){const o=F.get(b.dataset.fb);if(!o||S.tasks.some(x=>String(x.id)===b.dataset.fb))return;snap();const t=Object.assign({},o.t);if(t.c!==TD&&!S.cases.some(c=>c.id===t.c)){t.c=TD;t.st=0}if(t.p!=null&&!S.tasks.some(x=>String(x.id)===String(t.p)))delete t.p;
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(b){const o=F.get(b.dataset.fb);if(!o||S.tasks.some(x=>String(x.id)===b.dataset.fb))return;snap();const t=Object.assign({},o.t);if(t.c===SH){t.t='';KS.forEach((o,k)=>{if(k.startsWith(t.id+'|')&&!S.tasks.some(x=>String(x.id)===String(o.t.id)))S.tasks.push(Object.assign({},o.t))})}else if(t.c!==TD&&!S.cases.some(c=>c.id===t.c)){t.c=TD;t.st=0}if(t.p!=null&&!S.tasks.some(x=>String(x.id)===String(t.p)))delete t.p;
    const k=S.tasks.findIndex(x=>x.c===t.c&&x.st===t.st);S.tasks.splice(k<0?S.tasks.length:k,0,t);render();draw();toastMsg(where([],t)+'에 되살렸습니다')}
   if(e.target.closest('[data-fbl]')){authGo('','login');wait(60)}});
  (LS.get(tk0(),[])||[]).forEach(r=>put(r.t,r.at,where([],r.t)));draw();
